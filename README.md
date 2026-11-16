@@ -33,6 +33,7 @@ java -jar target/student-management-system-1.0.0.jar --spring.profiles.active=h2
 | 知道某条业务规则怎么落地的 | `backend/README.md` §六（BR01—BR15 落地表） |
 | 看**增量一**的实验报告（第 8 周交） | `02-交付报告/实验报告-增量1-成绩录入与确认.md` |
 | 看**增量二**的实验报告（第 12 周交） | `02-交付报告/实验报告-增量2-学生成绩查询.md` |
+| **现场/远程放映项目演示** | `03-分析与审计/项目演示-成绩管理系统.html`（单文件 HTML，双击即可放映 · **soft-editorial 风格 / 1920×1080 固定画布** · ← → 翻页 · 图全内嵌，不用起服务） |
 | 拍期中演示视频 | `04-规划与待定/原型视频分镜脚本.md`（10 个镜头 + 旁白 + 现场 2 分半剪法） |
 | **现场演示被提问怎么答** | `02-交付报告/展示速查卡.md`（一页纸：30 秒开场、7 步演示、13 个高频问答、7 条翻车预案） |
 | 知道第 8/10/12 周分别要交什么 | `04-规划与待定/教学安排解读与四周行动计划.md` |
@@ -85,6 +86,11 @@ python tools/verify_mysql.py
 # 检查文档里的数字是否和代码对得上（接口/表/类/用例/测试表/图片）
 python tools/check_docs.py
 
+# 重新生成项目演示（先抓界面图，再按 soft-editorial 版式生成单文件 HTML）
+python backend/tools/capture_deck_shots.py        # 需服务在 8080 运行
+python backend/tools/build_deck_stage.py          # 当前版本：fixed-stage 1920×1080
+python backend/tools/build_deck.py                # 旧版（100vh 滚动，已弃用，留作对照）
+
 # 把实验报告转成 Word（改完 md 后重跑一次即可；截图会一起嵌进去）
 cd ..
 cd 02-交付报告 && python ../backend/tools/md_to_docx.py 实验报告-增量1-成绩录入与确认.md
@@ -114,15 +120,20 @@ cd 02-交付报告 && python ../backend/tools/md_to_docx.py 实验报告-增量1
 │   ├─ 实验报告-增量2-学生成绩查询.md / .docx
 │   ├─ 展示速查卡.md           ← 现场一页纸
 │   └─ 实验报告截图/            ← 10 张 PNG（增量一 7 + 增量二 3），1440×900，脚本自动生成
-├─ 03-分析与审计/              ← 对标开源项目与标准的差距分析
+├─ 03-分析与审计/              ← 差距分析 + 演示文稿
 │   ├─ 功能与非功能需求差距分析.md
 │   ├─ UIUX审计与优化方案.md
-│   └─ UIUX-skill选型与最优解.md
+│   ├─ UIUX-skill选型与最优解.md
+│   ├─ PPT-skill选型调研.md
+│   ├─ 项目演示-成绩管理系统.html  ← 15 页演示（图片内嵌，离线可放映）
+│   ├─ deck-assets/            ← 7 张源截图（构建演示时内嵌；中间产物不入库）
+│   └─ _archive/               ← 归档：v1 旧架构演示与其生成脚本（勿用于交付）
 ├─ 04-规划与待定/              ← 教学解读、选题、分镜、未决问题
 │   ├─ 教学安排解读与四周行动计划.md
 │   ├─ 结课项目选题与增量规划.md
 │   ├─ 原型视频分镜脚本.md
 │   └─ 待确认问题清单.md        ← Q01/Q04/Q05/Q06
+├─ vendor/frontend-slides/     ← 克隆的开源 skill（MIT © 2025 Zara Zhang，见其 SOURCE.md/README.md）
 └─ backend/                    ← Spring Boot 3.4.5 + MyBatis 工程
     ├─ src/main/java/…          ← 73 个 Java 类
     ├─ src/main/resources/static/ ← 免构建前端（index.html / app.css / app.js / api.js）
