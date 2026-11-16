@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>学生管理系统 · 设计图集（底图 33 态 + 门面成图）</title>
+<style>
+:root{--bg:#F9FBFE;--surface:#FFF;--ink:#253349;--ink2:#5A6B84;--ink3:#8A99B0;
+--line:#DDE7F2;--pri:#3E72C4;--pri-deep:#2F5AA3;--tint:#EEF4FB;--r:12px;
+--sh:0 1px 2px rgba(37,51,73,.05),0 4px 14px rgba(62,114,196,.07);
+--font-sans:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+--mono:ui-monospace,"Cascadia Code",Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.65 var(--font-sans);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+.mono{font-family:var(--mono)}
+/* ---------- 顶栏 ---------- */
+.top{position:sticky;top:0;z-index:50;background:rgba(249,251,254,.88);backdrop-filter:blur(10px);
+border-bottom:1px solid var(--line);padding:14px 28px 12px}
+.top h1{font-size:17px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.top h1 .logo{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,#5288CE,#3E72C4);
+color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800}
+.top .sub{font-size:12px;color:var(--ink3);margin-top:2px}
+.chips{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--ink2);border-radius:999px;
+padding:4px 13px;font-size:12.5px;cursor:pointer;font-family:inherit;transition:.15s}
+.chip:hover{border-color:#B9CDE8;color:var(--pri)}
+.chip.on{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:600}
+/* ---------- 主体 ---------- */
+main{max-width:1280px;margin:0 auto;padding:26px 28px 60px}
+.sec-head{display:flex;align-items:baseline;gap:10px;margin:30px 0 14px}
+section:first-of-type .sec-head{margin-top:6px}
+.sec-head h2{font-size:16px}
+.sec-head h2::before{content:"";display:inline-block;width:4px;height:14px;border-radius:2px;
+background:var(--pri);margin-right:9px;vertical-align:-1px}
+.sec-head .cnt{font-size:12px;color:var(--ink3)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:16px}
+.wide{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;
+box-shadow:var(--sh);margin-bottom:16px;cursor:zoom-in;transition:.18s}
+.wide:hover{border-color:#B9CDE8;transform:translateY(-1px)}
+.wide img{width:100%;display:block}
+.wide figcaption{padding:10px 16px;font-size:12.5px;color:var(--ink2);border-top:1px solid var(--line)}
+/* ---------- 卡片 ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;
+box-shadow:var(--sh);cursor:zoom-in;transition:.18s}
+.card:hover{border-color:#B9CDE8;transform:translateY(-2px);box-shadow:0 6px 20px rgba(62,114,196,.13)}
+.card .ph{position:relative;background:#F3F7FC}
+.card .ph img{width:100%;display:block}
+.card .no{position:absolute;left:10px;top:10px;background:rgba(37,51,73,.78);color:#fff;font-size:11px;
+padding:2px 8px;border-radius:6px;letter-spacing:.03em;backdrop-filter:blur(3px)}
+.card .kind{position:absolute;right:10px;top:10px;background:var(--tint);color:var(--pri-deep);font-size:11px;
+padding:2px 8px;border-radius:6px;border:1px solid #D5E3F4}
+.card figcaption{display:flex;justify-content:space-between;align-items:center;gap:8px;
+padding:10px 14px;border-top:1px solid var(--line);font-size:13px}
+.card figcaption span{font-size:11px;color:var(--ink3)}
+.hidden{display:none!important}
+/* ---------- 附录 ---------- */
+details{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);margin-top:30px}
+summary{cursor:pointer;padding:13px 18px;font-size:13.5px;color:var(--ink2);font-weight:600;user-select:none}
+summary:hover{color:var(--pri)}
+details .inner{padding:0 18px 18px}
+/* ---------- 灯箱 ---------- */
+.lb{position:fixed;inset:0;z-index:99;display:none;align-items:center;justify-content:center;
+background:rgba(23,36,56,.88);backdrop-filter:blur(4px)}
+.lb.show{display:flex}
+.lb img{max-width:88vw;max-height:82vh;border-radius:8px;box-shadow:0 24px 80px rgba(0,0,0,.45)}
+.lb .cap{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);color:#EAF1FA;font-size:13px;
+background:rgba(37,51,73,.72);padding:7px 16px;border-radius:999px;white-space:nowrap}
+.lb .nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;
+border:1px solid rgba(255,255,255,.28);background:rgba(37,51,73,.55);color:#fff;font-size:19px;cursor:pointer}
+.lb .nav:hover{background:var(--pri)}
+.lb .prev{left:22px}.lb .next{right:22px}
+.lb .x{position:absolute;top:18px;right:22px;width:38px;height:38px;border-radius:50%;border:none;
+background:rgba(37,51,73,.55);color:#fff;font-size:16px;cursor:pointer}
+.lb .x:hover{background:#C05A4E}
+@media(max-width:860px){.grid{grid-template-columns:1fr}main{padding:20px 14px 50px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1><span class="logo">图</span>学生管理系统 · 设计图集
+    <span style="font-weight:400;font-size:12px;color:var(--ink3)">底图 33 态 + 门面成图 6 页</span></h1>
+  <div class="sub">来源：系统页面设计详情/底图 · 门面成图　|　点击任意图片查看大图，← → 切换，Esc 关闭</div>
+  <nav class="chips"><button class="chip on" data-f="all" onclick="FIL.pick(this)">全部</button><button class="chip" data-f="mian" onclick="FIL.pick(this)">门面成图</button><button class="chip" data-f="login" onclick="FIL.pick(this)">P1 登录</button><button class="chip" data-f="dash" onclick="FIL.pick(this)">P2 看板</button><button class="chip" data-f="courses" onclick="FIL.pick(this)">P3 我的课程</button><button class="chip" data-f="classes" onclick="FIL.pick(this)">P4 班级目录</button><button class="chip" data-f="workspace" onclick="FIL.pick(this)">P5 工作台</button><button class="chip" data-f="grades" onclick="FIL.pick(this)">P6 学生端</button></nav>
+</header>
+<main>
+  <section id="mian" class=""><div class="sec-head"><h2>门面成图 · 6 大页面定稿</h2><span class="cnt">6 张</span></div><div class="grid"><figure class="card" data-page="P1" data-kind="门面成图" onclick="LB.open(0)"><div class="ph"><span class="no mono">P1-01</span><span class="kind">门面成图</span><img loading="lazy" src="门面成图/门面-P1-01-登录.png" alt="P1-01 登录"></div><figcaption><b>登录</b><span class="mono">P1-01</span></figcaption></figure>
+<figure class="card" data-page="P2" data-kind="门面成图" onclick="LB.open(1)"><div class="ph"><span class="no mono">P2-01</span><span class="kind">门面成图</span><img loading="lazy" src="门面成图/门面-P2-01-教师看板.png" alt="P2-01 教师看板"></div><figcaption><b>教师看板</b><span class="mono">P2-01</span></figcaption></figure>
+<figure class="card" data-page="P3" data-kind="门面成图" onclick="LB.open(2)"><div class="ph"><span class="no mono">P3-04</span><span class="kind">门面成图</span><img loading="lazy" src="门面成图/门面-P3-04-我的课程.png" alt="P3-04 我的课程"></div><figcaption><b>我的课程</b><span class="mono">P3-04</span></figcaption></figure>
+<figure class="card" data-page="P4" data-kind="门面成图" onclick="LB.open(3)"><div class="ph"><span class="no mono">P4-01</span><span class="kind">门面成图</span><img loading="lazy" src="门面成图/门面-P4-01-班级与学生目录.png" alt="P4-01 班级与学生目录"></div><figcaption><b>班级与学生目录</b><span class="mono">P4-01</span></figcaption></figure>
+<figure class="card" data-page="P5" data-kind="门面成图" onclick="LB.open(4)"><div class="ph"><span class="no mono">P5-01</span><span class="kind">门面成图</span><img loading="lazy" src="门面成图/门面-P5-01-课程工作台（初始·草稿）.png" alt="P5-01 课程工作台（初始·草稿）"></div><figcaption><b>课程工作台（初始·草稿）</b><span class="mono">P5-01</span></figcaption></figure>
+<figure class="card" data-page="P6" data-kind="门面成图" onclick="LB.open(5)"><div class="ph"><span class="no mono">P6-01</span><span class="kind">门面成图</span><img loading="lazy" src="门面成图/门面-P6-01-我的课程与成绩.png" alt="P6-01 我的课程与成绩"></div><figcaption><b>我的课程与成绩</b><span class="mono">P6-01</span></figcaption></figure></div></section>
+  <section id="ov" class=""><div class="sec-head"><h2>总览拼图</h2><span class="cnt">3 张</span></div><figure class="wide" onclick="LB.ov('mian')"><img loading="lazy" src="门面成图/_总览-门面成图(6张).png" alt="_总览-门面成图(6张).png"><figcaption>门面成图 · 总览拼图</figcaption></figure><figure class="wide" onclick="LB.ov('di1')"><img loading="lazy" src="底图/_总览-7张底图.png" alt="_总览-7张底图.png"><figcaption>底图 · 核心 7 页总览</figcaption></figure><figure class="wide" onclick="LB.ov('di1')"><img loading="lazy" src="底图/_总览-其余状态(26张).png" alt="_总览-其余状态(26张).png"><figcaption>底图 · 其余 26 态总览</figcaption></figure></section>
+  <section id="P1" class=""><div class="sec-head"><h2>P1 · 登录</h2><span class="cnt">4 张</span></div><div class="grid"><figure class="card" data-page="P1" data-kind="底图" onclick="LB.open(6)"><div class="ph"><span class="no mono">P1-01</span><span class="kind">底图</span><img loading="lazy" src="底图/P1-01-登录-底图.png" alt="P1-01 登录"></div><figcaption><b>登录</b><span class="mono">P1-01</span></figcaption></figure>
+<figure class="card" data-page="P1" data-kind="底图" onclick="LB.open(7)"><div class="ph"><span class="no mono">P1-02</span><span class="kind">底图</span><img loading="lazy" src="底图/P1-02-登录-必填校验失败-底图.png" alt="P1-02 登录-必填校验失败"></div><figcaption><b>登录-必填校验失败</b><span class="mono">P1-02</span></figcaption></figure>
+<figure class="card" data-page="P1" data-kind="底图" onclick="LB.open(8)"><div class="ph"><span class="no mono">P1-03</span><span class="kind">底图</span><img loading="lazy" src="底图/P1-03-登录-凭据错误-底图.png" alt="P1-03 登录-凭据错误"></div><figcaption><b>登录-凭据错误</b><span class="mono">P1-03</span></figcaption></figure>
+<figure class="card" data-page="P1" data-kind="底图" onclick="LB.open(9)"><div class="ph"><span class="no mono">P1-04</span><span class="kind">底图</span><img loading="lazy" src="底图/P1-04-登录-提交中-底图.png" alt="P1-04 登录-提交中"></div><figcaption><b>登录-提交中</b><span class="mono">P1-04</span></figcaption></figure></div></section><section id="P2" class=""><div class="sec-head"><h2>P2 · 教师看板</h2><span class="cnt">3 张</span></div><div class="grid"><figure class="card" data-page="P2" data-kind="底图" onclick="LB.open(10)"><div class="ph"><span class="no mono">P2-01</span><span class="kind">底图</span><img loading="lazy" src="底图/P2-01-教师看板-底图.png" alt="P2-01 教师看板"></div><figcaption><b>教师看板</b><span class="mono">P2-01</span></figcaption></figure>
+<figure class="card" data-page="P2" data-kind="底图" onclick="LB.open(11)"><div class="ph"><span class="no mono">P2-02</span><span class="kind">底图</span><img loading="lazy" src="底图/P2-02-教师看板-加载中-底图.png" alt="P2-02 教师看板-加载中"></div><figcaption><b>教师看板-加载中</b><span class="mono">P2-02</span></figcaption></figure>
+<figure class="card" data-page="P2" data-kind="底图" onclick="LB.open(12)"><div class="ph"><span class="no mono">P2-03</span><span class="kind">底图</span><img loading="lazy" src="底图/P2-03-会话失效-返回登录-底图.png" alt="P2-03 会话失效-返回登录"></div><figcaption><b>会话失效-返回登录</b><span class="mono">P2-03</span></figcaption></figure></div></section><section id="P3" class=""><div class="sec-head"><h2>P3 · 我的课程</h2><span class="cnt">6 张</span></div><div class="grid"><figure class="card" data-page="P3" data-kind="底图" onclick="LB.open(13)"><div class="ph"><span class="no mono">P3-01</span><span class="kind">底图</span><img loading="lazy" src="底图/P3-01-我的课程-加载中-底图.png" alt="P3-01 我的课程-加载中"></div><figcaption><b>我的课程-加载中</b><span class="mono">P3-01</span></figcaption></figure>
+<figure class="card" data-page="P3" data-kind="底图" onclick="LB.open(14)"><div class="ph"><span class="no mono">P3-02</span><span class="kind">底图</span><img loading="lazy" src="底图/P3-02-我的课程-无课程-底图.png" alt="P3-02 我的课程-无课程"></div><figcaption><b>我的课程-无课程</b><span class="mono">P3-02</span></figcaption></figure>
+<figure class="card" data-page="P3" data-kind="底图" onclick="LB.open(15)"><div class="ph"><span class="no mono">P3-03</span><span class="kind">底图</span><img loading="lazy" src="底图/P3-03-我的课程-失败重试-底图.png" alt="P3-03 我的课程-失败重试"></div><figcaption><b>我的课程-失败重试</b><span class="mono">P3-03</span></figcaption></figure>
+<figure class="card" data-page="P3" data-kind="底图" onclick="LB.open(16)"><div class="ph"><span class="no mono">P3-04</span><span class="kind">底图</span><img loading="lazy" src="底图/P3-04-我的课程-底图.png" alt="P3-04 我的课程"></div><figcaption><b>我的课程</b><span class="mono">P3-04</span></figcaption></figure>
+<figure class="card" data-page="P3" data-kind="底图" onclick="LB.open(17)"><div class="ph"><span class="no mono">P3-05</span><span class="kind">底图</span><img loading="lazy" src="底图/P3-05-我的课程-搜索无匹配-底图.png" alt="P3-05 我的课程-搜索无匹配"></div><figcaption><b>我的课程-搜索无匹配</b><span class="mono">P3-05</span></figcaption></figure>
+<figure class="card" data-page="P3" data-kind="底图" onclick="LB.open(18)"><div class="ph"><span class="no mono">P3-06</span><span class="kind">底图</span><img loading="lazy" src="底图/P3-06-我的课程-新建课程弹窗-底图.png" alt="P3-06 我的课程-新建课程弹窗"></div><figcaption><b>我的课程-新建课程弹窗</b><span class="mono">P3-06</span></figcaption></figure></div></section><section id="P4" class=""><div class="sec-head"><h2>P4 · 班级与学生目录</h2><span class="cnt">7 张</span></div><div class="grid"><figure class="card" data-page="P4" data-kind="底图" onclick="LB.open(19)"><div class="ph"><span class="no mono">P4-01</span><span class="kind">底图</span><img loading="lazy" src="底图/P4-01-班级与学生目录-底图.png" alt="P4-01 班级与学生目录"></div><figcaption><b>班级与学生目录</b><span class="mono">P4-01</span></figcaption></figure>
+<figure class="card" data-page="P4" data-kind="底图" onclick="LB.open(20)"><div class="ph"><span class="no mono">P4-02</span><span class="kind">底图</span><img loading="lazy" src="底图/P4-02-班级与学生目录-加载中-底图.png" alt="P4-02 班级与学生目录-加载中"></div><figcaption><b>班级与学生目录-加载中</b><span class="mono">P4-02</span></figcaption></figure>
+<figure class="card" data-page="P4" data-kind="底图" onclick="LB.open(21)"><div class="ph"><span class="no mono">P4-03</span><span class="kind">底图</span><img loading="lazy" src="底图/P4-03-班级与学生目录-暂无班级-底图.png" alt="P4-03 班级与学生目录-暂无班级"></div><figcaption><b>班级与学生目录-暂无班级</b><span class="mono">P4-03</span></figcaption></figure>
+<figure class="card" data-page="P4" data-kind="底图" onclick="LB.open(22)"><div class="ph"><span class="no mono">P4-04</span><span class="kind">底图</span><img loading="lazy" src="底图/P4-04-班级与学生目录-该班尚无学生-底图.png" alt="P4-04 班级与学生目录-该班尚无学生"></div><figcaption><b>班级与学生目录-该班尚无学生</b><span class="mono">P4-04</span></figcaption></figure>
+<figure class="card" data-page="P4" data-kind="底图" onclick="LB.open(23)"><div class="ph"><span class="no mono">P4-05</span><span class="kind">底图</span><img loading="lazy" src="底图/P4-05-班级与学生目录-搜索无匹配-底图.png" alt="P4-05 班级与学生目录-搜索无匹配"></div><figcaption><b>班级与学生目录-搜索无匹配</b><span class="mono">P4-05</span></figcaption></figure>
+<figure class="card" data-page="P4" data-kind="底图" onclick="LB.open(24)"><div class="ph"><span class="no mono">P4-06</span><span class="kind">底图</span><img loading="lazy" src="底图/P4-06-班级与学生目录-失败重试-底图.png" alt="P4-06 班级与学生目录-失败重试"></div><figcaption><b>班级与学生目录-失败重试</b><span class="mono">P4-06</span></figcaption></figure>
+<figure class="card" data-page="P4" data-kind="底图" onclick="LB.open(25)"><div class="ph"><span class="no mono">P4-07</span><span class="kind">底图</span><img loading="lazy" src="底图/P4-07-班级与学生目录-添加学生弹窗-底图.png" alt="P4-07 班级与学生目录-添加学生弹窗"></div><figcaption><b>班级与学生目录-添加学生弹窗</b><span class="mono">P4-07</span></figcaption></figure></div></section><section id="P5" class=""><div class="sec-head"><h2>P5 · 课程工作台</h2><span class="cnt">8 张</span></div><div class="grid"><figure class="card" data-page="P5" data-kind="底图" onclick="LB.open(26)"><div class="ph"><span class="no mono">P5-01</span><span class="kind">底图</span><img loading="lazy" src="底图/P5-01-课程工作台-成绩录入草稿-底图.png" alt="P5-01 课程工作台-成绩录入草稿"></div><figcaption><b>课程工作台-成绩录入草稿</b><span class="mono">P5-01</span></figcaption></figure>
+<figure class="card" data-page="P5" data-kind="底图" onclick="LB.open(27)"><div class="ph"><span class="no mono">P5-02</span><span class="kind">底图</span><img loading="lazy" src="底图/P5-02-课程工作台-已确认只读-底图.png" alt="P5-02 课程工作台-已确认只读"></div><figcaption><b>课程工作台-已确认只读</b><span class="mono">P5-02</span></figcaption></figure>
+<figure class="card" data-page="P5" data-kind="底图" onclick="LB.open(28)"><div class="ph"><span class="no mono">P5-03</span><span class="kind">底图</span><img loading="lazy" src="底图/P5-03-课程工作台-加载中-底图.png" alt="P5-03 课程工作台-加载中"></div><figcaption><b>课程工作台-加载中</b><span class="mono">P5-03</span></figcaption></figure>
+<figure class="card" data-page="P5" data-kind="底图" onclick="LB.open(29)"><div class="ph"><span class="no mono">P5-04</span><span class="kind">底图</span><img loading="lazy" src="底图/P5-04-课程工作台-分组无成员-底图.png" alt="P5-04 课程工作台-分组无成员"></div><figcaption><b>课程工作台-分组无成员</b><span class="mono">P5-04</span></figcaption></figure>
+<figure class="card" data-page="P5" data-kind="底图" onclick="LB.open(30)"><div class="ph"><span class="no mono">P5-05</span><span class="kind">底图</span><img loading="lazy" src="底图/P5-05-课程工作台-搜索无匹配-底图.png" alt="P5-05 课程工作台-搜索无匹配"></div><figcaption><b>课程工作台-搜索无匹配</b><span class="mono">P5-05</span></figcaption></figure>
+<figure class="card" data-page="P5" data-kind="底图" onclick="LB.open(31)"><div class="ph"><span class="no mono">P5-06</span><span class="kind">底图</span><img loading="lazy" src="底图/P5-06-课程工作台-失败重试-底图.png" alt="P5-06 课程工作台-失败重试"></div><figcaption><b>课程工作台-失败重试</b><span class="mono">P5-06</span></figcaption></figure>
+<figure class="card" data-page="P5" data-kind="底图" onclick="LB.open(32)"><div class="ph"><span class="no mono">P5-07</span><span class="kind">底图</span><img loading="lazy" src="底图/P5-07-课程工作台-并发冲突保留输入-底图.png" alt="P5-07 课程工作台-并发冲突保留输入"></div><figcaption><b>课程工作台-并发冲突保留输入</b><span class="mono">P5-07</span></figcaption></figure>
+<figure class="card" data-page="P5" data-kind="底图" onclick="LB.open(33)"><div class="ph"><span class="no mono">P5-08</span><span class="kind">底图</span><img loading="lazy" src="底图/P5-08-课程工作台-分数非法-底图.png" alt="P5-08 课程工作台-分数非法"></div><figcaption><b>课程工作台-分数非法</b><span class="mono">P5-08</span></figcaption></figure></div></section><section id="P6" class=""><div class="sec-head"><h2>P6 · 我的课程与成绩</h2><span class="cnt">5 张</span></div><div class="grid"><figure class="card" data-page="P6" data-kind="底图" onclick="LB.open(34)"><div class="ph"><span class="no mono">P6-01</span><span class="kind">底图</span><img loading="lazy" src="底图/P6-01-我的课程与成绩-底图.png" alt="P6-01 我的课程与成绩"></div><figcaption><b>我的课程与成绩</b><span class="mono">P6-01</span></figcaption></figure>
+<figure class="card" data-page="P6" data-kind="底图" onclick="LB.open(35)"><div class="ph"><span class="no mono">P6-02</span><span class="kind">底图</span><img loading="lazy" src="底图/P6-02-我的课程与成绩-加载中-底图.png" alt="P6-02 我的课程与成绩-加载中"></div><figcaption><b>我的课程与成绩-加载中</b><span class="mono">P6-02</span></figcaption></figure>
+<figure class="card" data-page="P6" data-kind="底图" onclick="LB.open(36)"><div class="ph"><span class="no mono">P6-03</span><span class="kind">底图</span><img loading="lazy" src="底图/P6-03-我的课程与成绩-无课程-底图.png" alt="P6-03 我的课程与成绩-无课程"></div><figcaption><b>我的课程与成绩-无课程</b><span class="mono">P6-03</span></figcaption></figure>
+<figure class="card" data-page="P6" data-kind="底图" onclick="LB.open(37)"><div class="ph"><span class="no mono">P6-04</span><span class="kind">底图</span><img loading="lazy" src="底图/P6-04-我的课程与成绩-失败重试-底图.png" alt="P6-04 我的课程与成绩-失败重试"></div><figcaption><b>我的课程与成绩-失败重试</b><span class="mono">P6-04</span></figcaption></figure>
+<figure class="card" data-page="P6" data-kind="底图" onclick="LB.open(38)"><div class="ph"><span class="no mono">P6-05</span><span class="kind">底图</span><img loading="lazy" src="底图/P6-05-我的课程与成绩-筛选无匹配-底图.png" alt="P6-05 我的课程与成绩-筛选无匹配"></div><figcaption><b>我的课程与成绩-筛选无匹配</b><span class="mono">P6-05</span></figcaption></figure></div></section>
+  <details><summary>附录 · 3×2 生图输入（7 张，生成底图用的拼接素材）</summary>
+    <div class="inner"><div class="grid"><figure class="card" data-page="X3" onclick="LB.ov('x3',0)"><div class="ph"><span class="no mono">P1-01</span><img loading="lazy" src="底图/_3x2生图输入/P1-01-登录-底图-3x2.png" alt="P1-01"></div><figcaption><b>登录 · 3×2 生图输入</b><span class="mono">P1-01</span></figcaption></figure><figure class="card" data-page="X3" onclick="LB.ov('x3',1)"><div class="ph"><span class="no mono">P2-01</span><img loading="lazy" src="底图/_3x2生图输入/P2-01-教师看板-底图-3x2.png" alt="P2-01"></div><figcaption><b>教师看板 · 3×2 生图输入</b><span class="mono">P2-01</span></figcaption></figure><figure class="card" data-page="X3" onclick="LB.ov('x3',2)"><div class="ph"><span class="no mono">P3-04</span><img loading="lazy" src="底图/_3x2生图输入/P3-04-我的课程-底图-3x2.png" alt="P3-04"></div><figcaption><b>我的课程 · 3×2 生图输入</b><span class="mono">P3-04</span></figcaption></figure><figure class="card" data-page="X3" onclick="LB.ov('x3',3)"><div class="ph"><span class="no mono">P4-01</span><img loading="lazy" src="底图/_3x2生图输入/P4-01-班级与学生目录-底图-3x2.png" alt="P4-01"></div><figcaption><b>班级与学生目录 · 3×2 生图输入</b><span class="mono">P4-01</span></figcaption></figure><figure class="card" data-page="X3" onclick="LB.ov('x3',4)"><div class="ph"><span class="no mono">P5-01</span><img loading="lazy" src="底图/_3x2生图输入/P5-01-课程工作台-成绩录入草稿-底图-3x2.png" alt="P5-01"></div><figcaption><b>课程工作台-成绩录入草稿 · 3×2 生图输入</b><span class="mono">P5-01</span></figcaption></figure><figure class="card" data-page="X3" onclick="LB.ov('x3',5)"><div class="ph"><span class="no mono">P5-02</span><img loading="lazy" src="底图/_3x2生图输入/P5-02-课程工作台-已确认只读-底图-3x2.png" alt="P5-02"></div><figcaption><b>课程工作台-已确认只读 · 3×2 生图输入</b><span class="mono">P5-02</span></figcaption></figure><figure class="card" data-page="X3" onclick="LB.ov('x3',6)"><div class="ph"><span class="no mono">P6-01</span><img loading="lazy" src="底图/_3x2生图输入/P6-01-我的课程与成绩-底图-3x2.png" alt="P6-01"></div><figcaption><b>我的课程与成绩 · 3×2 生图输入</b><span class="mono">P6-01</span></figcaption></figure></div></div></details>
+</main>
+<div class="lb" id="lb" onclick="LB.bg(event)">
+  <button class="x" onclick="LB.close()">✕</button>
+  <button class="nav prev" onclick="LB.step(-1)">‹</button>
+  <img id="lb-img" src="" alt="">
+  <div class="cap" id="lb-cap"></div>
+  <button class="nav next" onclick="LB.step(1)">›</button>
+</div>
+<script>
+var ALL=[{"src": "门面成图/门面-P1-01-登录.png", "cap": "P1-01 · 登录（门面成图）", "page": "P1", "kind": "门面成图"}, {"src": "门面成图/门面-P2-01-教师看板.png", "cap": "P2-01 · 教师看板（门面成图）", "page": "P2", "kind": "门面成图"}, {"src": "门面成图/门面-P3-04-我的课程.png", "cap": "P3-04 · 我的课程（门面成图）", "page": "P3", "kind": "门面成图"}, {"src": "门面成图/门面-P4-01-班级与学生目录.png", "cap": "P4-01 · 班级与学生目录（门面成图）", "page": "P4", "kind": "门面成图"}, {"src": "门面成图/门面-P5-01-课程工作台（初始·草稿）.png", "cap": "P5-01 · 课程工作台（初始·草稿）（门面成图）", "page": "P5", "kind": "门面成图"}, {"src": "门面成图/门面-P6-01-我的课程与成绩.png", "cap": "P6-01 · 我的课程与成绩（门面成图）", "page": "P6", "kind": "门面成图"}, {"src": "底图/P1-01-登录-底图.png", "cap": "P1-01 · 登录（底图）", "page": "P1", "kind": "底图"}, {"src": "底图/P1-02-登录-必填校验失败-底图.png", "cap": "P1-02 · 登录-必填校验失败（底图）", "page": "P1", "kind": "底图"}, {"src": "底图/P1-03-登录-凭据错误-底图.png", "cap": "P1-03 · 登录-凭据错误（底图）", "page": "P1", "kind": "底图"}, {"src": "底图/P1-04-登录-提交中-底图.png", "cap": "P1-04 · 登录-提交中（底图）", "page": "P1", "kind": "底图"}, {"src": "底图/P2-01-教师看板-底图.png", "cap": "P2-01 · 教师看板（底图）", "page": "P2", "kind": "底图"}, {"src": "底图/P2-02-教师看板-加载中-底图.png", "cap": "P2-02 · 教师看板-加载中（底图）", "page": "P2", "kind": "底图"}, {"src": "底图/P2-03-会话失效-返回登录-底图.png", "cap": "P2-03 · 会话失效-返回登录（底图）", "page": "P2", "kind": "底图"}, {"src": "底图/P3-01-我的课程-加载中-底图.png", "cap": "P3-01 · 我的课程-加载中（底图）", "page": "P3", "kind": "底图"}, {"src": "底图/P3-02-我的课程-无课程-底图.png", "cap": "P3-02 · 我的课程-无课程（底图）", "page": "P3", "kind": "底图"}, {"src": "底图/P3-03-我的课程-失败重试-底图.png", "cap": "P3-03 · 我的课程-失败重试（底图）", "page": "P3", "kind": "底图"}, {"src": "底图/P3-04-我的课程-底图.png", "cap": "P3-04 · 我的课程（底图）", "page": "P3", "kind": "底图"}, {"src": "底图/P3-05-我的课程-搜索无匹配-底图.png", "cap": "P3-05 · 我的课程-搜索无匹配（底图）", "page": "P3", "kind": "底图"}, {"src": "底图/P3-06-我的课程-新建课程弹窗-底图.png", "cap": "P3-06 · 我的课程-新建课程弹窗（底图）", "page": "P3", "kind": "底图"}, {"src": "底图/P4-01-班级与学生目录-底图.png", "cap": "P4-01 · 班级与学生目录（底图）", "page": "P4", "kind": "底图"}, {"src": "底图/P4-02-班级与学生目录-加载中-底图.png", "cap": "P4-02 · 班级与学生目录-加载中（底图）", "page": "P4", "kind": "底图"}, {"src": "底图/P4-03-班级与学生目录-暂无班级-底图.png", "cap": "P4-03 · 班级与学生目录-暂无班级（底图）", "page": "P4", "kind": "底图"}, {"src": "底图/P4-04-班级与学生目录-该班尚无学生-底图.png", "cap": "P4-04 · 班级与学生目录-该班尚无学生（底图）", "page": "P4", "kind": "底图"}, {"src": "底图/P4-05-班级与学生目录-搜索无匹配-底图.png", "cap": "P4-05 · 班级与学生目录-搜索无匹配（底图）", "page": "P4", "kind": "底图"}, {"src": "底图/P4-06-班级与学生目录-失败重试-底图.png", "cap": "P4-06 · 班级与学生目录-失败重试（底图）", "page": "P4", "kind": "底图"}, {"src": "底图/P4-07-班级与学生目录-添加学生弹窗-底图.png", "cap": "P4-07 · 班级与学生目录-添加学生弹窗（底图）", "page": "P4", "kind": "底图"}, {"src": "底图/P5-01-课程工作台-成绩录入草稿-底图.png", "cap": "P5-01 · 课程工作台-成绩录入草稿（底图）", "page": "P5", "kind": "底图"}, {"src": "底图/P5-02-课程工作台-已确认只读-底图.png", "cap": "P5-02 · 课程工作台-已确认只读（底图）", "page": "P5", "kind": "底图"}, {"src": "底图/P5-03-课程工作台-加载中-底图.png", "cap": "P5-03 · 课程工作台-加载中（底图）", "page": "P5", "kind": "底图"}, {"src": "底图/P5-04-课程工作台-分组无成员-底图.png", "cap": "P5-04 · 课程工作台-分组无成员（底图）", "page": "P5", "kind": "底图"}, {"src": "底图/P5-05-课程工作台-搜索无匹配-底图.png", "cap": "P5-05 · 课程工作台-搜索无匹配（底图）", "page": "P5", "kind": "底图"}, {"src": "底图/P5-06-课程工作台-失败重试-底图.png", "cap": "P5-06 · 课程工作台-失败重试（底图）", "page": "P5", "kind": "底图"}, {"src": "底图/P5-07-课程工作台-并发冲突保留输入-底图.png", "cap": "P5-07 · 课程工作台-并发冲突保留输入（底图）", "page": "P5", "kind": "底图"}, {"src": "底图/P5-08-课程工作台-分数非法-底图.png", "cap": "P5-08 · 课程工作台-分数非法（底图）", "page": "P5", "kind": "底图"}, {"src": "底图/P6-01-我的课程与成绩-底图.png", "cap": "P6-01 · 我的课程与成绩（底图）", "page": "P6", "kind": "底图"}, {"src": "底图/P6-02-我的课程与成绩-加载中-底图.png", "cap": "P6-02 · 我的课程与成绩-加载中（底图）", "page": "P6", "kind": "底图"}, {"src": "底图/P6-03-我的课程与成绩-无课程-底图.png", "cap": "P6-03 · 我的课程与成绩-无课程（底图）", "page": "P6", "kind": "底图"}, {"src": "底图/P6-04-我的课程与成绩-失败重试-底图.png", "cap": "P6-04 · 我的课程与成绩-失败重试（底图）", "page": "P6", "kind": "底图"}, {"src": "底图/P6-05-我的课程与成绩-筛选无匹配-底图.png", "cap": "P6-05 · 我的课程与成绩-筛选无匹配（底图）", "page": "P6", "kind": "底图"}];
+var OV={"mian": [["门面成图/_总览-门面成图(6张).png", "门面成图 · 总览拼图"]], "di1": [["底图/_总览-7张底图.png", "底图 · 总览拼图"], ["底图/_总览-其余状态(26张).png", "底图 · 总览拼图"]], "x3": [["底图/_3x2生图输入/P1-01-登录-底图-3x2.png", "P1-01 · 3×2 生图输入"], ["底图/_3x2生图输入/P2-01-教师看板-底图-3x2.png", "P2-01 · 3×2 生图输入"], ["底图/_3x2生图输入/P3-04-我的课程-底图-3x2.png", "P3-04 · 3×2 生图输入"], ["底图/_3x2生图输入/P4-01-班级与学生目录-底图-3x2.png", "P4-01 · 3×2 生图输入"], ["底图/_3x2生图输入/P5-01-课程工作台-成绩录入草稿-底图-3x2.png", "P5-01 · 3×2 生图输入"], ["底图/_3x2生图输入/P5-02-课程工作台-已确认只读-底图-3x2.png", "P5-02 · 3×2 生图输入"], ["底图/_3x2生图输入/P6-01-我的课程与成绩-底图-3x2.png", "P6-01 · 3×2 生图输入"]]};
+var LB={i:0,list:ALL,
+ open:function(n){this.i=n;this.show()},
+ ov:function(g,n){n=n||0;var a=g==="mian"?OV.mian:g==="di1"?OV.di1:OV.x3;
+   this.list=a.map(function(x,i){return {src:x[0],cap:(x[1]||"")+(g==="mian"?" · 门面成图总览":g==="di1"?" · 底图总览":" · 3×2 生图输入")}});
+   this.i=n;this.show()},
+ show:function(){var it=this.list[this.i];if(!it)return;
+   document.getElementById("lb-img").src=it.src;
+   document.getElementById("lb-cap").textContent=(this.i+1)+" / "+this.list.length+"　"+it.cap;
+   document.getElementById("lb").classList.add("show")},
+ step:function(d){this.i=(this.i+d+this.list.length)%this.list.length;this.show()},
+ close:function(){document.getElementById("lb").classList.remove("show")},
+ bg:function(e){if(e.target.id==="lb")this.close()}};
+document.addEventListener("keydown",function(e){
+ if(!document.getElementById("lb").classList.contains("show"))return;
+ if(e.key==="Escape")LB.close();if(e.key==="ArrowLeft")LB.step(-1);if(e.key==="ArrowRight")LB.step(1);});
+var FIL={pick:function(btn){document.querySelectorAll(".chip").forEach(function(c){c.classList.remove("on")});
+ btn.classList.add("on");var f=btn.dataset.f;
+ document.querySelectorAll(".card,.wide").forEach(function(el){
+   var ok=f==="all"||el.dataset.page===f||(f==="mian"&&el.dataset.kind==="门面成图");
+   el.classList.toggle("hidden",!ok)});
+ document.querySelectorAll("main>section").forEach(function(s){
+   var vis=[].slice.call(s.querySelectorAll(".card,.wide")).some(function(el){return !el.classList.contains("hidden")});
+   s.classList.toggle("hidden",!vis)});
+ if(f==="mian"){document.getElementById("ov").classList.remove("hidden")}}};
+</script>
+</body>
+</html>

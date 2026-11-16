@@ -1,0 +1,44 @@
+package com.example.sms.domain;
+
+import java.math.BigDecimal;
+
+/** 成绩单里的一行学生的：学号、姓名、分数（null=未录入）。 */
+public class ScoreRow {
+
+    private String studentId;
+    private String sno;
+    private String name;
+    private BigDecimal score;
+
+    public String getStudentId() {
+        return studentId;
+    }
+
+    public void setStudentId(String studentId) {
+        this.studentId = studentId;
+    }
+
+    public String getSno() {
+        return sno;
+    }
+
+    public void setSno(String sno) {
+        this.sno = sno;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public BigDecimal getScore() {
+        return score;
+    }
+
+    public void setScore(BigDecimal score) {
+        this.score = score;
+    }
+}

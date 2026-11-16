@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.sms.mapper.SchoolClassMapper">
+
+    <!-- studentCount 由子查询算出，不落库 -->
+    <sql id="cols">
+        c.class_id, c.name, c.created_at,
+        (SELECT COUNT(*) FROM student s WHERE s.class_id = c.class_id) AS student_count
+    </sql>
+
+    <select id="findAll" resultType="com.example.sms.domain.SchoolClass">
+        SELECT <include refid="cols"/>
+        FROM school_class c
+        ORDER BY c.created_at, c.class_id
+    </select>
+
+    <select id="findById" resultType="com.example.sms.domain.SchoolClass">
+        SELECT <include refid="cols"/>
+        FROM school_class c
+        WHERE c.class_id = #{classId}
+    </select>
+
+    <select id="findByName" resultType="com.example.sms.domain.SchoolClass">
+        SELECT <include refid="cols"/>
+        FROM school_class c
+        WHERE c.name = #{name}
+    </select>
+
+    <insert id="insert">
+        INSERT INTO school_class (class_id, name, created_at)
+        VALUES (#{classId}, #{name}, #{createdAt})
+    </insert>
+
+    <update id="updateName">
+        UPDATE school_class SET name = #{name} WHERE class_id = #{classId}
+    </update>
+
+    <!-- 条件删除：有学生或被历史课程分组引用时不删（人数为 0 也可能不能删） -->
+    <delete id="deleteIfUnused">
+        DELETE FROM school_class
+        WHERE class_id = #{classId}
+          AND NOT EXISTS (SELECT 1 FROM student s WHERE s.class_id = #{classId})
+          AND NOT EXISTS (SELECT 1 FROM course_group g WHERE g.class_id = #{classId})
+    </delete>
+
+    <select id="countStudents" resultType="int">
+        SELECT COUNT(*) FROM student WHERE class_id = #{classId}
+    </select>
+
+    <!-- BR06：人数为 0 也可能因为「被历史课程分组引用」而不能删 -->
+    <select id="countGroupRefs" resultType="int">
+        SELECT COUNT(*) FROM course_group WHERE class_id = #{classId}
+    </select>
+
+    <select id="countScoreSheets" resultType="int">
+        SELECT COUNT(*)
+        FROM scoresheet sh
+        JOIN course_group g ON g.group_id = sh.group_id
+        WHERE g.class_id = #{classId}
+    </select>
+
+    <select id="findMaxClassId" resultType="java.lang.String">
+        SELECT MAX(class_id) FROM school_class
+    </select>
+
+</mapper>

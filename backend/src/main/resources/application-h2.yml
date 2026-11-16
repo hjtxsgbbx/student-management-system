@@ -1,0 +1,31 @@
+# ============================================================
+# 演示配置：H2 内存库（MySQL 兼容模式）
+# 启动：mvn spring-boot:run -Dspring-boot.run.profiles=h2
+# 无需安装 MySQL，启动时自动建表并灌入种子数据（每次重启复位）
+# ============================================================
+spring:
+  datasource:
+    url: jdbc:h2:mem:sms;MODE=MySQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ''
+    driver-class-name: org.h2.Driver
+
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/h2/schema.sql
+      data-locations: classpath:db/h2/data.sql
+      encoding: UTF-8
+
+  h2:
+    console:
+      # 仅演示用的内存库控制台；只监听本机，且生产 profile 不加载本文件。
+      enabled: true
+      path: /h2-console
+      settings:
+        web-allow-others: false
+
+logging:
+  level:
+    com.example.sms: INFO
+    com.example.sms.mapper: DEBUG

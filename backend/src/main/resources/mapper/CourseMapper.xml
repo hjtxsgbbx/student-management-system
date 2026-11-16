@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.sms.mapper.CourseMapper">
+
+    <!--
+      三项统计口径（BR13 / S22）：
+        totalStudents = 课程实际成员数
+        notRecorded   = score 为 NULL 的成员数（未录入）
+        failed        = 已填且 < 60 的成员数（含草稿）
+      m.student_id IS NOT NULL 这个条件是必需的：课程一个成员都没有时，
+      LEFT JOIN 仍会产出一行空行，不排除的话「未录入」会被算成 1。
+    -->
+    <sql id="statCols">
+        c.course_id, c.code, c.name, c.owner_teacher_id, t.name AS owner_name, c.created_at,
+        COUNT(m.student_id) AS total_students,
+        COALESCE(SUM(CASE WHEN m.student_id IS NOT NULL AND s.score IS NULL THEN 1 ELSE 0 END), 0)
+            AS not_recorded,
+        COALESCE(SUM(CASE WHEN s.score IS NOT NULL AND s.score &lt; 60 THEN 1 ELSE 0 END), 0)
+            AS failed
+    </sql>
+
+    <sql id="statFrom">
+        FROM course c
+        JOIN teacher t ON t.teacher_id = c.owner_teacher_id
+        LEFT JOIN course_member m ON m.course_id = c.course_id
+        LEFT JOIN scoresheet sh ON sh.group_id = m.group_id
+        LEFT JOIN score s ON s.scoresheet_id = sh.scoresheet_id AND s.student_id = m.student_id
+    </sql>
+
+    <sql id="statGroup">
+        GROUP BY c.course_id, c.code, c.name, c.owner_teacher_id, t.name, c.created_at
+    </sql>
+
+    <select id="findByOwner" resultType="com.example.sms.domain.CourseListRow">
+        SELECT <include refid="statCols"/>
+        <include refid="statFrom"/>
+        WHERE c.owner_teacher_id = #{teacherId}
+        <if test="q != null and q != ''">
+            AND (c.code LIKE CONCAT('%', #{q}, '%') OR c.name LIKE CONCAT('%', #{q}, '%'))
+        </if>
+        <include refid="statGroup"/>
+        ORDER BY c.created_at, c.course_id
+    </select>
+
+    <select id="findStatById" resultType="com.example.sms.domain.CourseListRow">
+        SELECT <include refid="statCols"/>
+        <include refid="statFrom"/>
+        WHERE c.course_id = #{courseId}
+        <include refid="statGroup"/>
+    </select>
+
+    <select id="findById" resultType="com.example.sms.domain.Course">
+        SELECT course_id, code, name, owner_teacher_id, created_at
+        FROM course WHERE course_id = #{courseId}
+    </select>
+
+    <select id="findByCode" resultType="com.example.sms.domain.Course">
+        SELECT course_id, code, name, owner_teacher_id, created_at
+        FROM course WHERE code = #{code}
+    </select>
+
+    <insert id="insert">
+        INSERT INTO course (course_id, code, name, owner_teacher_id, created_at)
+        VALUES (#{courseId}, #{code}, #{name}, #{ownerTeacherId}, #{createdAt})
+    </insert>
+
+    <select id="lockById" resultType="java.lang.String">
+        SELECT course_id FROM course WHERE course_id = #{courseId} FOR UPDATE
+    </select>
+
+    <!-- 条件删除：把"还有成员就不能删"下沉到 SQL，消除 check-then-act 的窗口 -->
+    <delete id="deleteIfEmpty">
+        DELETE FROM course
+        WHERE course_id = #{courseId}
+          AND NOT EXISTS (SELECT 1 FROM course_member m WHERE m.course_id = #{courseId})
+    </delete>
+
+    <select id="countMembers" resultType="int">
+        SELECT COUNT(*) FROM course_member WHERE course_id = #{courseId}
+    </select>
+
+    <select id="countMembersWithDraftScore" resultType="int">
+        SELECT COUNT(*)
+        FROM course_member m
+        JOIN scoresheet sh ON sh.group_id = m.group_id
+        JOIN score s ON s.scoresheet_id = sh.scoresheet_id AND s.student_id = m.student_id
+        WHERE m.course_id = #{courseId} AND s.score IS NOT NULL
+    </select>
+
+    <select id="countScores" resultType="int">
+        SELECT COUNT(*)
+        FROM score s
+        JOIN scoresheet sh ON sh.scoresheet_id = s.scoresheet_id
+        WHERE sh.course_id = #{courseId} AND s.score IS NOT NULL
+    </select>
+
+    <select id="findMaxCourseId" resultType="java.lang.String">
+        SELECT MAX(course_id) FROM course
+    </select>
+
+</mapper>

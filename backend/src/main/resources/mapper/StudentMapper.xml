@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.sms.mapper.StudentMapper">
+
+    <sql id="cols">
+        st.student_id, st.sno, st.name, st.class_id, st.login_name, st.password, st.created_at,
+        c.name AS class_name
+    </sql>
+
+    <select id="findById" resultType="com.example.sms.domain.Student">
+        SELECT <include refid="cols"/>
+        FROM student st
+        LEFT JOIN school_class c ON c.class_id = st.class_id
+        WHERE st.student_id = #{studentId}
+    </select>
+
+    <select id="findByLoginName" resultType="com.example.sms.domain.Student">
+        SELECT <include refid="cols"/>
+        FROM student st
+        LEFT JOIN school_class c ON c.class_id = st.class_id
+        WHERE st.login_name = #{loginName}
+    </select>
+
+    <update id="updateAccount">
+        UPDATE student SET login_name = #{loginName}, password = #{password}
+        WHERE student_id = #{studentId} AND login_name IS NULL
+    </update>
+
+    <select id="findBySno" resultType="com.example.sms.domain.Student">
+        SELECT <include refid="cols"/>
+        FROM student st
+        LEFT JOIN school_class c ON c.class_id = st.class_id
+        WHERE st.sno = #{sno}
+    </select>
+
+    <!-- 搜索匹配依据：学号前缀 或 姓名片段（S03） -->
+    <select id="searchInClass" resultType="com.example.sms.domain.Student">
+        SELECT <include refid="cols"/>
+        FROM student st
+        LEFT JOIN school_class c ON c.class_id = st.class_id
+        WHERE st.class_id = #{classId}
+        <if test="q != null and q != ''">
+            AND (st.sno LIKE CONCAT(#{q}, '%') OR st.name LIKE CONCAT('%', #{q}, '%'))
+        </if>
+        ORDER BY st.sno
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="findByClass" resultType="com.example.sms.domain.Student">
+        SELECT <include refid="cols"/>
+        FROM student st
+        LEFT JOIN school_class c ON c.class_id = st.class_id
+        WHERE st.class_id = #{classId}
+        ORDER BY st.sno
+    </select>
+
+    <select id="countInClass" resultType="int">
+        SELECT COUNT(*)
+        FROM student st
+        WHERE st.class_id = #{classId}
+        <if test="q != null and q != ''">
+            AND (st.sno LIKE CONCAT(#{q}, '%') OR st.name LIKE CONCAT('%', #{q}, '%'))
+        </if>
+    </select>
+
+    <insert id="insert">
+        INSERT INTO student (student_id, sno, name, class_id, login_name, password, created_at)
+        VALUES (#{studentId}, #{sno}, #{name}, #{classId}, #{loginName}, #{password}, #{createdAt})
+    </insert>
+
+    <!-- 条件删除：已加入课程或仍有已填成绩时不删 -->
+    <delete id="deleteIfUnreferenced">
+        DELETE FROM student
+        WHERE student_id = #{studentId}
+          AND NOT EXISTS (SELECT 1 FROM course_member m WHERE m.student_id = #{studentId})
+          AND NOT EXISTS (SELECT 1 FROM score sc WHERE sc.student_id = #{studentId} AND sc.score IS NOT NULL)
+    </delete>
+
+    <select id="countByLoginName" resultType="int">
+        SELECT COUNT(*) FROM student WHERE login_name = #{loginName}
+    </select>
+
+    <select id="countCourseMemberships" resultType="int">
+        SELECT COUNT(*) FROM course_member WHERE student_id = #{studentId}
+    </select>
+
+    <select id="countScores" resultType="int">
+        SELECT COUNT(*)
+        FROM score s
+        WHERE s.student_id = #{studentId} AND s.score IS NOT NULL
+    </select>
+
+    <select id="findCourseIdsByStudent" resultType="java.lang.String">
+        SELECT course_id FROM course_member WHERE student_id = #{studentId}
+    </select>
+
+    <select id="findMaxStudentId" resultType="java.lang.String">
+        SELECT MAX(student_id) FROM student
+    </select>
+
+    <!--
+      学生侧课程列表：已加入的全部课程，含尚未公布的。
+      sheet_status 决定能不能下发分数（BR15）——草稿分数在 Java 层被丢弃，永不出库。
+    -->
+    <select id="findCoursesOfStudent" resultType="com.example.sms.domain.StudentCourseRow">
+        SELECT c.course_id, c.code, c.name, sh.status AS sheet_status, s.score
+        FROM course_member m
+        JOIN course c ON c.course_id = m.course_id
+        JOIN scoresheet sh ON sh.group_id = m.group_id
+        LEFT JOIN score s ON s.scoresheet_id = sh.scoresheet_id AND s.student_id = m.student_id
+        WHERE m.student_id = #{studentId}
+        ORDER BY c.created_at, c.course_id
+    </select>
+
+</mapper>

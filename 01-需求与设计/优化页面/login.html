@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>登录验证</title>
+</head>
+
+<body>
+  <h1>登录</h1>
+
+  <!-- novalidate：关闭浏览器原生提示，改由 JS 统一校验 -->
+  <form id="login-form" novalidate>
+    <p>
+      <label for="username">用户名：</label>
+      <input
+        id="username"
+        name="username"
+        type="text"
+        autocomplete="username"
+        placeholder="3–20 位字母、数字或下划线"
+      >
+      <span id="username-error" role="alert"></span>
+    </p>
+
+    <p>
+      <label for="password">密码：</label>
+      <input
+        id="password"
+        name="password"
+        type="password"
+        autocomplete="current-password"
+        placeholder="至少 6 位，同时包含字母和数字"
+      >
+      <button type="button" id="toggle-password">显示密码</button>
+      <span id="password-error" role="alert"></span>
+    </p>
+
+    <button type="submit" id="submit-btn">登录</button>
+    <p id="form-message" role="status" aria-live="polite"></p>
+  </form>
+
+  <p>演示账号：demo_user / 密码：demo1234</p>
+
+  <script>
+    // ============================================================
+    // 1. 获取页面元素
+    // ============================================================
+    const form = document.getElementById('login-form');
+    const usernameInput = document.getElementById('username');
+    const passwordInput = document.getElementById('password');
+    const usernameError = document.getElementById('username-error');
+    const passwordError = document.getElementById('password-error');
+    const togglePasswordBtn = document.getElementById('toggle-password');
+    const submitBtn = document.getElementById('submit-btn');
+    const formMessage = document.getElementById('form-message');
+
+    // 演示账号。真实项目中账号密码不能写在前端，
+    // 必须提交到服务端校验（前端校验只负责用户体验）。
+    const DEMO_ACCOUNT = {
+      username: 'demo_user',
+      password: 'demo1234'
+    };
+
+    // ============================================================
+    // 2. 校验函数：返回错误文案，返回空字符串 '' 表示校验通过
+    // ============================================================
+    function validateUsername(value) {
+      if (!value) return '请输入用户名';
+      if (!/^[A-Za-z0-9_]{3,20}$/.test(value)) {
+        return '用户名需为 3–20 位字母、数字或下划线';
+      }
+      return '';
+    }
+
+    function validatePassword(value) {
+      if (!value) return '请输入密码';
+      if (value.length < 6) return '密码至少需要 6 位';
+      if (!/[A-Za-z]/.test(value) || !/\d/.test(value)) {
+        return '密码需同时包含字母和数字';
+      }
+      return '';
+    }
+
+    // ============================================================
+    // 3. 显示 / 清除错误提示
+    // ============================================================
+    function setFieldError(input, errorEl, message) {
+      errorEl.textContent = message;
+      // 同步 aria-invalid，让屏幕阅读器知道当前字段是否合法
+      input.setAttribute('aria-invalid', message ? 'true' : 'false');
+    }
+
+    function showFormMessage(message) {
+      formMessage.textContent = message;
+    }
+
+    // ==================================
+加载更多

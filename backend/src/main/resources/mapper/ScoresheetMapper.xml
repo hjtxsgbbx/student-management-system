@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.sms.mapper.ScoresheetMapper">
+
+    <sql id="cols">
+        scoresheet_id, course_id, group_id, status, version, confirmed_at, confirmed_by
+    </sql>
+
+    <select id="findById" resultType="com.example.sms.domain.Scoresheet">
+        SELECT <include refid="cols"/>
+        FROM scoresheet WHERE scoresheet_id = #{scoresheetId}
+    </select>
+
+    <select id="findByGroupId" resultType="com.example.sms.domain.Scoresheet">
+        SELECT <include refid="cols"/>
+        FROM scoresheet WHERE group_id = #{groupId}
+    </select>
+
+    <insert id="insert">
+        INSERT INTO scoresheet (scoresheet_id, course_id, group_id, status, version,
+                                confirmed_at, confirmed_by)
+        VALUES (#{scoresheetId}, #{courseId}, #{groupId}, #{status}, #{version},
+                #{confirmedAt}, #{confirmedBy})
+    </insert>
+
+    <!-- 乐观锁闸门（BR12）：WHERE 里带上期望版本，只有抢到的那个请求能改成功 -->
+    <update id="increaseVersionIfMatch">
+        UPDATE scoresheet
+        SET version = version + 1
+        WHERE scoresheet_id = #{scoresheetId} AND version = #{expectedVersion}
+    </update>
+
+    <!-- 最终确认：整班永久只读（BR10） -->
+    <update id="confirmIfDraft">
+        UPDATE scoresheet
+        SET status = 'CONFIRMED',
+            confirmed_at = #{confirmedAt},
+            confirmed_by = #{confirmedBy},
+            version = version + 1
+        WHERE scoresheet_id = #{scoresheetId}
+          AND status = 'DRAFT'
+          AND version = #{expectedVersion}
+    </update>
+
+    <select id="findMaxScoresheetId" resultType="java.lang.String">
+        SELECT MAX(scoresheet_id) FROM scoresheet
+    </select>
+
+    <delete id="deleteByGroupId">
+        DELETE FROM scoresheet WHERE group_id = #{groupId}
+    </delete>
+
+</mapper>

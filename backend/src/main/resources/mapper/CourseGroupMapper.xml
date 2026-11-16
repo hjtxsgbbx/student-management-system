@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.sms.mapper.CourseGroupMapper">
+
+    <!-- 分组是「加入时」的快照，class_name_snapshot 不随学生转班变化（BR05） -->
+    <select id="findByCourse" resultType="com.example.sms.domain.GroupRow">
+        SELECT g.group_id,
+               sh.scoresheet_id,
+               g.class_id,
+               g.class_name_snapshot AS class_name,
+               sh.status,
+               (SELECT COUNT(*) FROM course_member m WHERE m.group_id = g.group_id) AS member_count
+        FROM course_group g
+        JOIN scoresheet sh ON sh.group_id = g.group_id
+        WHERE g.course_id = #{courseId}
+        ORDER BY g.class_name_snapshot, g.group_id
+    </select>
+
+    <select id="findById" resultType="com.example.sms.domain.CourseGroup">
+        SELECT group_id, course_id, class_id, class_name_snapshot, created_at
+        FROM course_group
+        WHERE group_id = #{groupId}
+    </select>
+
+    <select id="findByCourseAndClass" resultType="com.example.sms.domain.CourseGroup">
+        SELECT group_id, course_id, class_id, class_name_snapshot, created_at
+        FROM course_group
+        WHERE course_id = #{courseId} AND class_id = #{classId}
+    </select>
+
+    <insert id="insert">
+        INSERT INTO course_group (group_id, course_id, class_id, class_name_snapshot, created_at)
+        VALUES (#{groupId}, #{courseId}, #{classId}, #{classNameSnapshot}, #{createdAt})
+    </insert>
+
+    <delete id="deleteById">
+        DELETE FROM course_group WHERE group_id = #{groupId}
+    </delete>
+
+    <select id="countMembers" resultType="int">
+        SELECT COUNT(*) FROM course_member WHERE group_id = #{groupId}
+    </select>
+
+    <select id="findMaxGroupId" resultType="java.lang.String">
+        SELECT MAX(group_id) FROM course_group
+    </select>
+
+</mapper>

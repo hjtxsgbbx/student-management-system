@@ -1,0 +1,332 @@
+package com.example.sms.workspace;
+
+import com.example.sms.common.ApiException;
+import com.example.sms.common.FieldErrors;
+import com.example.sms.common.Times;
+import com.example.sms.course.CourseService;
+import com.example.sms.domain.CourseGroup;
+import com.example.sms.domain.CourseListRow;
+import com.example.sms.domain.ScoreRow;
+import com.example.sms.domain.Scoresheet;
+import com.example.sms.mapper.CourseGroupMapper;
+import com.example.sms.mapper.CourseMapper;
+import com.example.sms.mapper.ScoreMapper;
+import com.example.sms.mapper.ScoresheetMapper;
+import com.example.sms.workspace.dto.SaveScoresRequest;
+import com.example.sms.workspace.dto.ScoreCell;
+import com.example.sms.workspace.dto.ScoreInput;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * P5 成绩区：E5-5 ~ E5-7。
+ *
+ * <p>三条不可含糊的口径：
+ * <ul>
+ *   <li>score 为 null = 未录入，与 0 分不同（BR08）；</li>
+ *   <li>确认后整班永久只读，不是「提示一下仍可覆盖」（BR10）；</li>
+ *   <li>并发冲突必须并列给出双方的值，不自动重试、不自动覆盖（BR12）。</li>
+ * </ul>
+ *
+ * <p>确认校验的范围是<b>全部成员</b>，不只当前页（P5 规则 5）。
+ */
+@Service
+public class ScoresheetService {
+
+    private static final BigDecimal MIN_SCORE = BigDecimal.ZERO;
+    private static final BigDecimal MAX_SCORE = new BigDecimal("100");
+    private static final String SCORE_RULE = "分数必须为 0—100 且最多一位小数";
+    private static final int DEFAULT_PAGE_SIZE = 4;
+    private static final int MAX_PAGE_SIZE = 100;   // 防止 pageSize=1000000 这类请求
+    private static final int SCAN_PAGE_SIZE = 4;
+
+    private final CourseService courseService;
+    private final CourseGroupMapper groupMapper;
+    private final ScoresheetMapper scoresheetMapper;
+    private final ScoreMapper scoreMapper;
+    private final CourseMapper courseMapper;
+
+    public ScoresheetService(CourseService courseService, CourseGroupMapper groupMapper,
+                             ScoresheetMapper scoresheetMapper, ScoreMapper scoreMapper,
+                             CourseMapper courseMapper) {
+        this.courseService = courseService;
+        this.groupMapper = groupMapper;
+        this.scoresheetMapper = scoresheetMapper;
+        this.scoreMapper = scoreMapper;
+        this.courseMapper = courseMapper;
+    }
+
+    /** E5-5：某分组的成绩单（含全部成员的分数）。 */
+    @Transactional(readOnly = true)
+    public Map<String, Object> getSheet(String teacherId, String courseId, String groupId,
+                                        String q, Integer page, Integer pageSize) {
+        Scoresheet sheet = requireSheet(teacherId, courseId, groupId);
+        CourseGroup group = groupMapper.findById(groupId);
+
+        String query = q == null || q.isBlank() ? null : q.trim();
+        int size = pageSize == null || pageSize < 1
+                ? DEFAULT_PAGE_SIZE : Math.min(pageSize, MAX_PAGE_SIZE);
+        int total = scoreMapper.countByGroup(groupId, query);
+        // 页码夹到 [1, 总页数]，避免出现「第 99 / 2 页」这种自相矛盾的分页条
+        int maxPage = Math.max(1, (total + size - 1) / size);
+        int currentPage = page == null || page < 1 ? 1 : Math.min(page, maxPage);
+        int offset = (currentPage - 1) * size;
+
+        List<ScoreCell> scores = scoreMapper.findByGroup(groupId, query, size, offset).stream()
+                .map(row -> new ScoreCell(row.getStudentId(), row.getSno(), row.getName(), row.getScore()))
+                .toList();
+
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("scoresheetId", sheet.getScoresheetId());
+        body.put("courseId", sheet.getCourseId());
+        body.put("groupId", sheet.getGroupId());
+        body.put("className", group == null ? null : group.getClassNameSnapshot());
+        body.put("status", sheet.getStatus());
+        body.put("locked", "CONFIRMED".equals(sheet.getStatus()));
+        body.put("version", sheet.getVersion());
+        if (sheet.getConfirmedAt() != null) {
+            body.put("confirmedAt", Times.of(sheet.getConfirmedAt()));
+            body.put("confirmedBy", sheet.getConfirmedBy());
+        }
+        if (query != null) {
+            body.put("query", query);
+        }
+        body.put("total", total);
+        if (query != null) {
+            body.put("matchedOf", scoreMapper.countByGroup(groupId, null));
+        }
+        body.put("page", currentPage);
+        body.put("pageSize", size);
+        body.put("scores", scores);
+        return body;
+    }
+
+    /** E5-6：暂存（整张覆盖，带版本号）。 */
+    @Transactional
+    public Map<String, Object> saveDraft(String teacherId, String courseId, String groupId,
+                                         SaveScoresRequest request) {
+        Scoresheet sheet = requireSheet(teacherId, courseId, groupId);
+        rejectLocked(sheet);
+
+        List<ScoreRow> latest = scoreMapper.findAllByGroup(groupId);
+        Map<String, ScoreRow> latestById = new LinkedHashMap<>();
+        for (ScoreRow row : latest) {
+            latestById.put(row.getStudentId(), row);
+        }
+
+        Integer yourVersion = request.version();
+        if (yourVersion == null || !yourVersion.equals(sheet.getVersion())) {
+            throw staleVersion(sheet, yourVersion, request.scores(), latestById);
+        }
+
+        List<ScoreInput> inputs = request.scores() == null ? List.of() : request.scores();
+
+        // 先整体校验：只要有一行非法，整次暂存都不生效（不做部分保存）
+        List<Map<String, Object>> fieldErrors = new ArrayList<>();
+        for (ScoreInput input : inputs) {
+            ScoreRow known = latestById.get(input.studentId());
+            if (known == null) {
+                fieldErrors.add(FieldErrors.scoreRow(input.studentId(), null, null,
+                        input.score(), "该学生不在本成绩单中"));
+                continue;
+            }
+            String reason = scoreError(input.score());
+            if (reason != null) {
+                fieldErrors.add(FieldErrors.scoreRow(input.studentId(), known.getSno(),
+                        known.getName(), input.score(), reason));
+            }
+        }
+        if (!fieldErrors.isEmpty()) {
+            Map<String, Object> details = new LinkedHashMap<>();
+            details.put("fieldErrors", fieldErrors);
+            details.put("partialSave", false);
+            throw ApiException.withDetails(HttpStatus.BAD_REQUEST, "INVALID_SCORE",
+                    "存在非法分数，本次没有保存任何一行", details);
+        }
+
+        // 乐观锁闸门：先原子地"占住"这一版，再写分数。
+        // 抢不到（影响行数 0）说明别人在这期间改过 → 放弃本次写入。
+        int bumped = scoresheetMapper.increaseVersionIfMatch(sheet.getScoresheetId(), yourVersion);
+        if (bumped == 0) {
+            Scoresheet fresh = scoresheetMapper.findById(sheet.getScoresheetId());
+            throw staleVersion(fresh == null ? sheet : fresh, yourVersion, inputs, latestById);
+        }
+
+        LocalDateTime now = Times.now();
+        for (ScoreInput input : inputs) {
+            int updated = scoreMapper.updateScore(sheet.getScoresheetId(), input.studentId(),
+                    input.score(), now);
+            if (updated == 0) {
+                scoreMapper.insertScore(sheet.getScoresheetId(), input.studentId(),
+                        input.score(), now);
+            }
+        }
+
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("version", sheet.getVersion() + 1);
+        body.put("savedDraftCount", inputs.size());
+        body.put("untouchedPagesPreserved", true);
+        body.put("courseStats", courseStats(courseId));
+        return body;
+    }
+
+    /** E5-7：最终确认（整班永久只读；校验范围含全部成员）。 */
+    @Transactional
+    public Map<String, Object> confirm(String teacherId, String courseId, String groupId) {
+        Scoresheet sheet = requireSheet(teacherId, courseId, groupId);
+        rejectLocked(sheet);
+
+        List<ScoreRow> all = scoreMapper.findAllByGroup(groupId);
+        List<Map<String, Object>> notRecorded = new ArrayList<>();
+        List<Map<String, Object>> invalid = new ArrayList<>();
+        for (ScoreRow row : all) {
+            if (row.getScore() == null) {
+                Map<String, Object> item = new LinkedHashMap<>();
+                item.put("studentId", row.getStudentId());
+                item.put("sno", row.getSno());
+                item.put("name", row.getName());
+                notRecorded.add(item);
+            } else if (scoreError(row.getScore()) != null) {
+                Map<String, Object> item = new LinkedHashMap<>();
+                item.put("studentId", row.getStudentId());
+                item.put("sno", row.getSno());
+                item.put("name", row.getName());
+                item.put("value", row.getScore());
+                invalid.add(item);
+            }
+        }
+
+        if (!notRecorded.isEmpty() || !invalid.isEmpty()) {
+            Map<String, Object> details = new LinkedHashMap<>();
+            details.put("notRecorded", notRecorded);
+            details.put("invalid", invalid);
+            details.put("scannedPages", scannedPages(all.size()));
+            throw ApiException.withDetails(HttpStatus.CONFLICT, "INCOMPLETE_SHEET",
+                    "本班仍有未录入或非法的分数，整班不公布", details);
+        }
+
+        LocalDateTime now = Times.now();
+        // 条件更新：只有"当前仍是草稿 + 版本没变"才置为已确认。
+        // 两个人同时点确认时，只有第一个能成功，confirmed_by 不会被后者覆盖。
+        int rows = scoresheetMapper.confirmIfDraft(sheet.getScoresheetId(), sheet.getVersion(),
+                now, teacherId);
+        if (rows == 0) {
+            Scoresheet fresh = scoresheetMapper.findById(sheet.getScoresheetId());
+            if (fresh != null && "CONFIRMED".equals(fresh.getStatus())) {
+                rejectLocked(fresh);          // → 409 SHEET_LOCKED
+            }
+            throw ApiException.of(HttpStatus.CONFLICT, "STALE_VERSION",
+                    "成绩单在确认过程中被修改，请刷新后重新确认");
+        }
+
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("status", "CONFIRMED");
+        body.put("locked", true);
+        body.put("confirmedAt", Times.of(now));
+        body.put("studentVisible", true);
+        body.put("otherGroupsAffected", false);
+        return body;
+    }
+
+    private ApiException staleVersion(Scoresheet sheet, Integer yourVersion,
+                                      List<ScoreInput> inputs,
+                                      Map<String, ScoreRow> latestById) {
+        List<Map<String, Object>> yourValues = new ArrayList<>();
+        if (inputs != null) {
+            for (ScoreInput input : inputs) {
+                ScoreRow known = latestById.get(input.studentId());
+                Map<String, Object> row = new LinkedHashMap<>();
+                row.put("studentId", input.studentId());
+                row.put("name", known == null ? null : known.getName());
+                row.put("score", input.score());
+                yourValues.add(row);
+            }
+        }
+
+        List<Map<String, Object>> latestValues = new ArrayList<>();
+        for (ScoreRow row : latestById.values()) {
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("studentId", row.getStudentId());
+            item.put("name", row.getName());
+            item.put("score", row.getScore());
+            latestValues.add(item);
+        }
+
+        Map<String, Object> details = new LinkedHashMap<>();
+        details.put("yourVersion", yourVersion);
+        details.put("currentVersion", sheet.getVersion());
+        details.put("yourValues", yourValues);
+        details.put("latestValues", latestValues);
+        details.put("rejectedWrite", true);
+        return ApiException.withDetails(HttpStatus.CONFLICT, "STALE_VERSION",
+                "该成绩单已被其他窗口更新", details);
+    }
+
+    private Map<String, Object> courseStats(String courseId) {
+        CourseListRow stat = courseMapper.findStatById(courseId);
+        Map<String, Object> stats = new LinkedHashMap<>();
+        stats.put("totalStudents", stat == null || stat.getTotalStudents() == null
+                ? 0 : stat.getTotalStudents());
+        stats.put("notRecorded", stat == null || stat.getNotRecorded() == null
+                ? 0 : stat.getNotRecorded());
+        stats.put("failed", stat == null || stat.getFailed() == null ? 0 : stat.getFailed());
+        return stats;
+    }
+
+    private void rejectLocked(Scoresheet sheet) {
+        if (!"CONFIRMED".equals(sheet.getStatus())) {
+            return;
+        }
+        Map<String, Object> details = new LinkedHashMap<>();
+        details.put("locked", true);
+        details.put("lockedAt", Times.of(sheet.getConfirmedAt()));
+        details.put("lockedBy", sheet.getConfirmedBy());
+        details.put("noWrite", true);
+        throw ApiException.withDetails(HttpStatus.CONFLICT, "SHEET_LOCKED",
+                "该班级成绩单已最终确认，不能再修改", details);
+    }
+
+    private Scoresheet requireSheet(String teacherId, String courseId, String groupId) {
+        courseService.requireOwnedCourse(teacherId, courseId);
+
+        CourseGroup group = groupMapper.findById(groupId);
+        if (group == null || !group.getCourseId().equals(courseId)) {
+            throw ApiException.of(HttpStatus.NOT_FOUND, "NOT_FOUND", "该班级分组不存在");
+        }
+        Scoresheet sheet = scoresheetMapper.findByGroupId(groupId);
+        if (sheet == null) {
+            throw ApiException.of(HttpStatus.NOT_FOUND, "NOT_FOUND", "该成绩单不存在");
+        }
+        return sheet;
+    }
+
+    /** 分数校验：0—100 且最多一位小数；null 合法（表示未录入）。 */
+    static String scoreError(BigDecimal score) {
+        if (score == null) {
+            return null;
+        }
+        if (score.compareTo(MIN_SCORE) < 0 || score.compareTo(MAX_SCORE) > 0) {
+            return SCORE_RULE;
+        }
+        if (score.stripTrailingZeros().scale() > 1) {
+            return SCORE_RULE;
+        }
+        return null;
+    }
+
+    private static List<Integer> scannedPages(int total) {
+        int pages = total == 0 ? 1 : (total + SCAN_PAGE_SIZE - 1) / SCAN_PAGE_SIZE;
+        List<Integer> result = new ArrayList<>();
+        for (int i = 1; i <= pages; i++) {
+            result.add(i);
+        }
+        return result;
+    }
+}

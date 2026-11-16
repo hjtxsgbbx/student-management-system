@@ -1,0 +1,53 @@
+package com.example.sms.domain;
+
+import java.time.LocalDateTime;
+
+/** 课程。code 与 name 创建后不可修改（BR07）。 */
+public class Course {
+
+    private String courseId;
+    private String code;
+    private String name;
+    private String ownerTeacherId;
+    private LocalDateTime createdAt;
+
+    public String getCourseId() {
+        return courseId;
+    }
+
+    public void setCourseId(String courseId) {
+        this.courseId = courseId;
+    }
+
+    public String getCode() {
+        return code;
+    }
+
+    public void setCode(String code) {
+        this.code = code;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getOwnerTeacherId() {
+        return ownerTeacherId;
+    }
+
+    public void setOwnerTeacherId(String ownerTeacherId) {
+        this.ownerTeacherId = ownerTeacherId;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+}

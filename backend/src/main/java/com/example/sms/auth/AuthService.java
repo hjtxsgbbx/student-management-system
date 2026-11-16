@@ -1,0 +1,158 @@
+package com.example.sms.auth;
+
+import com.example.sms.auth.dto.LoginRequest;
+import com.example.sms.auth.dto.LoginResponse;
+import com.example.sms.auth.dto.MeResponse;
+import com.example.sms.auth.dto.RegisterRequest;
+import com.example.sms.auth.dto.NavigationItem;
+import com.example.sms.auth.dto.UserSummary;
+import com.example.sms.common.ApiException;
+import com.example.sms.common.Role;
+import com.example.sms.common.ValidationEx;
+import com.example.sms.domain.Student;
+import com.example.sms.domain.Teacher;
+import com.example.sms.mapper.StudentMapper;
+import com.example.sms.mapper.TeacherMapper;
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** 认证与身份。角色一律由服务器按凭据判定（BR01）。 */
+@Service
+public class AuthService {
+
+    private static final List<String> COURSE_STORIES = List.of("S10", "S11", "S12", "S22");
+    private static final List<String> DIRECTORY_STORIES =
+            List.of("S03", "S04", "S05", "S06", "S07", "S08", "S09");
+    private static final List<String> STUDENT_STORIES = List.of("S21", "S24", "S25", "S26");
+
+    private final TeacherMapper teacherMapper;
+    private final StudentMapper studentMapper;
+    private final TokenStore tokenStore;
+
+    public AuthService(TeacherMapper teacherMapper, StudentMapper studentMapper, TokenStore tokenStore) {
+        this.teacherMapper = teacherMapper;
+        this.studentMapper = studentMapper;
+        this.tokenStore = tokenStore;
+    }
+
+    @Transactional(readOnly = true)
+    public LoginResponse login(LoginRequest request) {
+        String loginName = request.loginName().trim();
+        String password = request.password();
+
+        Teacher teacher = teacherMapper.findByLoginName(loginName);
+        if (teacher != null && password.equals(teacher.getPassword())) {
+            CurrentUser user = new CurrentUser(teacher.getTeacherId(), teacher.getLoginName(),
+                    teacher.getName(), Role.TEACHER, teacher.getDepartment());
+            return new LoginResponse(tokenStore.issue(user), UserSummary.of(user), "/teacher/dashboard");
+        }
+
+        Student student = studentMapper.findByLoginName(loginName);
+        if (student != null && password.equals(student.getPassword())) {
+            CurrentUser user = new CurrentUser(student.getStudentId(), student.getLoginName(),
+                    student.getName(), Role.STUDENT, null);
+            return new LoginResponse(tokenStore.issue(user), UserSummary.of(user), "/student/grades");
+        }
+
+        // 输错了：401 BAD_CREDENTIALS（与「登录过期」的 401 UNAUTHORIZED 分开）
+        throw ApiException.of(HttpStatus.UNAUTHORIZED, "BAD_CREDENTIALS", "登录名或口令不正确");
+    }
+
+    /**
+     * 学生自助注册（E1-3）。
+     *
+     * <p>规则：注册不是"新造一个学生"，而是给**教师已建好的档案**补一个账号——
+     * 学号必须已在名单中、姓名必须与名单一致，否则拒绝。这样不会被随便注册进来蹭成绩，
+     * 也保留了 BR04「账号由教师掌控」的语义；区别只是口令由学生自己设。
+     *
+     * <p>成功后直接返回 token（注册即登录），由服务端决定跳转，页面不自行拼路由。
+     */
+    @Transactional
+    public LoginResponse register(RegisterRequest request) {
+        String sno = trim(request.sno());
+        String name = trim(request.name());
+        String password = request.password();
+
+        if (sno.isEmpty()) {
+            throw ValidationEx.field("sno", request.sno(), "学号不能为空");
+        }
+        if (name.isEmpty()) {
+            throw ValidationEx.field("name", request.name(), "姓名不能为空");
+        }
+        if (password == null || password.length() < 6) {
+            throw ValidationEx.field("password", null, "口令至少 6 位");
+        }
+
+        Student student = studentMapper.findBySno(sno);
+        if (student == null) {
+            throw ApiException.of(HttpStatus.NOT_FOUND, "NOT_IN_ROSTER",
+                    "学号不在学生名单中，请联系任课教师添加后再注册");
+        }
+        if (!student.getName().equals(name)) {
+            throw ValidationEx.field("name", request.name(), "姓名与学号不匹配");
+        }
+        if (student.getLoginName() != null && !student.getLoginName().isEmpty()) {
+            throw ApiException.of(HttpStatus.CONFLICT, "ALREADY_REGISTERED",
+                    "该学号已注册，请直接登录；忘记口令请联系任课教师");
+        }
+
+        String loginName = allocateLoginName("s" + sno);
+        // 条件更新：只有仍未注册（login_name IS NULL）才写得进去，避免并发重复注册
+        if (studentMapper.updateAccount(student.getStudentId(), loginName, password) == 0) {
+            throw ApiException.of(HttpStatus.CONFLICT, "ALREADY_REGISTERED",
+                    "该学号已注册，请直接登录；忘记口令请联系任课教师");
+        }
+
+        CurrentUser user = new CurrentUser(student.getStudentId(), loginName,
+                student.getName(), Role.STUDENT, null);
+        return new LoginResponse(tokenStore.issue(user), UserSummary.of(user), "/student/grades");
+    }
+
+    /** 学号撞了登录名时自动加后缀（与教师添加学生时同一套规则）。 */
+    private String allocateLoginName(String baseName) {
+        String candidate = baseName;
+        int suffix = 1;
+        while (studentMapper.countByLoginName(candidate) > 0) {
+            suffix++;
+            candidate = baseName + "-" + suffix;
+        }
+        return candidate;
+    }
+
+    private static String trim(String value) {
+        return value == null ? "" : value.trim();
+    }
+
+    @Transactional(readOnly = true)
+    public MeResponse me(CurrentUser user) {
+        return new MeResponse(user.userId(), user.loginName(), user.name(), user.role().name(),
+                subtitleOf(user), navigationOf(user));
+    }
+
+    /** 顶栏用户条的副文字：教师显示部门，学生显示当前班级。 */
+    private String subtitleOf(CurrentUser user) {
+        if (user.isTeacher()) {
+            return user.department();
+        }
+        Student student = studentMapper.findById(user.userId());
+        return student == null ? null : student.getClassName();
+    }
+
+    /** 导航项由服务端下发：教师两项、学生一项（BR02）。 */
+    private List<NavigationItem> navigationOf(CurrentUser user) {
+        if (user.isTeacher()) {
+            return List.of(
+                    new NavigationItem("courses", "我的课程", "/teacher/courses", COURSE_STORIES),
+                    new NavigationItem("directory", "班级与学生目录", "/teacher/classes", DIRECTORY_STORIES));
+        }
+        return List.of(
+                new NavigationItem("grades", "我的课程与成绩", "/student/grades", STUDENT_STORIES));
+    }
+
+    /** 退出只清当前客户端这一个会话（BR14）。 */
+    public void logout(String token) {
+        tokenStore.revoke(token);
+    }
+}

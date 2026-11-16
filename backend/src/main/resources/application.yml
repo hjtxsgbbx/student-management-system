@@ -1,0 +1,42 @@
+# ============================================================
+# 默认配置：MySQL
+# 建库与导入数据见 backend/sql/ 下的三个脚本
+# ============================================================
+server:
+  port: 8080
+
+spring:
+  application:
+    name: student-management-system
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/sms?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+      connection-timeout: 10000
+
+  jackson:
+    date-format: yyyy-MM-dd'T'HH:mm:ssXXX
+    time-zone: Asia/Shanghai
+
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.example.sms.domain
+  configuration:
+    map-underscore-to-camel-case: true
+    default-statement-timeout: 10
+
+# 应用自定义：会话有效期（分钟）
+app:
+  auth:
+    session-timeout-minutes: 120
+
+logging:
+  level:
+    com.example.sms: INFO
+    # 生产默认 INFO：DEBUG 会把 SQL 参数（登录名、分数等）打进日志。
+    # 演示/排查需要看 SQL 时，用 --logging.level.com.example.sms.mapper=DEBUG 临时打开。
+    com.example.sms.mapper: INFO

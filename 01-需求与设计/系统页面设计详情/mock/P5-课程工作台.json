@@ -1,0 +1,186 @@
+{
+  "$page": "P5 · 课程工作台",
+  "role": "TEACHER",
+  "routes": ["/teacher/courses/{courseId}"],
+  "states": ["加载中", "成员区 · 正常", "成绩区 · 正常（草稿）", "空 · 该分组没有成员", "空结果 · 搜索无匹配", "失败 · 读取失败", "失败 · 暂存失败（保留已填输入）", "分数非法", "只读 · 已确认", "确认被拒", "并发冲突 · 待核对", "冲突后再写入 · 已锁定", "移除被拒 · 有草稿成绩", "移除被拒 · 已锁定", "按班批量加入 · 预览", "按班批量加入 · 结果", "单人加入 · 重复提示", "Q04 未决（非界面态，见文末）"],
+  "mockNotice": "一页两区。成员区按「加入时班级分组」显示；成绩区按「课程＋加入时班级」逐张成绩单切换。分数为 null 表示未录入，与 0 分是两种不同的事实。",
+  "endpoints": [
+    { "id": "E5-1", "method": "GET", "path": "/api/teacher/courses/{courseId}/members", "desc": "课程成员，按加入时班级分组", "usedBy": ["加载中", "成员区 · 正常"] },
+    { "id": "E5-2", "method": "POST", "path": "/api/teacher/courses/{courseId}/members:bulk", "desc": "按班批量加入（预览与执行同一接口，dryRun 区分）", "usedBy": ["按班批量加入 · 预览", "按班批量加入 · 结果"] },
+    { "id": "E5-3", "method": "POST", "path": "/api/teacher/courses/{courseId}/members", "desc": "单人加入", "usedBy": ["单人加入 · 重复提示"] },
+    { "id": "E5-4", "method": "DELETE", "path": "/api/teacher/courses/{courseId}/members/{studentId}", "desc": "移除成员", "usedBy": ["移除被拒 · 有草稿成绩", "移除被拒 · 已锁定"] },
+    { "id": "E5-5", "method": "GET", "path": "/api/teacher/courses/{courseId}/scoresheets/{groupId}", "desc": "某班级分组的成绩单（含其他分页的全部成员与已有分数）", "usedBy": ["加载中", "成绩区 · 正常（草稿）", "空 · 该分组没有成员", "空结果 · 搜索无匹配", "失败 · 读取失败", "只读 · 已确认"] },
+    { "id": "E5-6", "method": "PUT", "path": "/api/teacher/courses/{courseId}/scoresheets/{groupId}", "desc": "暂存（整张覆盖，带版本号）", "usedBy": ["失败 · 暂存失败", "分数非法", "并发冲突 · 待核对", "冲突后再写入 · 已锁定"] },
+    { "id": "E5-7", "method": "POST", "path": "/api/teacher/courses/{courseId}/scoresheets/{groupId}/confirm", "desc": "最终确认（整班永久只读）", "usedBy": ["只读 · 已确认", "确认被拒"] }
+  ],
+  "fixtures": {
+    "E5-1.ok": {
+      "httpStatus": 200,
+      "response": {
+        "courseId": "crs_01", "code": "JAVA2026A", "name": "JavaWeb 应用开发",
+        "ownerTeacherId": "t_01", "ownerName": "李明", "memberTotal": 8, "groupCount": 2,
+        "groups": [
+          { "groupId": "grp_01a", "scoresheetId": "sh_01a", "classId": "cls_01", "className": "2026计算机应用1班", "memberCount": 4, "confirmed": false },
+          { "groupId": "grp_01b", "scoresheetId": "sh_01b", "classId": "cls_02", "className": "2026计算机应用2班", "memberCount": 4, "confirmed": false }
+        ],
+        "members": [
+          { "studentId": "stu_0101", "sno": "2026010101", "name": "张伟", "groupId": "grp_01a", "joinedClassName": "2026计算机应用1班", "hasDraftScore": true },
+          { "studentId": "stu_0102", "sno": "2026010102", "name": "李静", "groupId": "grp_01a", "joinedClassName": "2026计算机应用1班", "hasDraftScore": true },
+          { "studentId": "stu_0103", "sno": "2026010103", "name": "王强", "groupId": "grp_01a", "joinedClassName": "2026计算机应用1班", "hasDraftScore": true },
+          { "studentId": "stu_0104", "sno": "2026010104", "name": "赵敏", "groupId": "grp_01a", "joinedClassName": "2026计算机应用1班", "hasDraftScore": true }
+        ]
+      },
+      "uiHint": "joinedClassName 是加入时的快照：学生之后转班，这里的分组不变（BR05）"
+    },
+    "E5-5.draft": {
+      "httpStatus": 200,
+      "response": {
+        "scoresheetId": "sh_01a", "courseId": "crs_01", "groupId": "grp_01a",
+        "className": "2026计算机应用1班", "status": "DRAFT", "locked": false,
+        "version": 6, "total": 8, "page": 1, "pageSize": 4,
+        "scores": [
+          { "studentId": "stu_0101", "sno": "2026010101", "name": "张伟", "score": null },
+          { "studentId": "stu_0102", "sno": "2026010102", "name": "李静", "score": 0 },
+          { "studentId": "stu_0103", "sno": "2026010103", "name": "王强", "score": 59.9 },
+          { "studentId": "stu_0104", "sno": "2026010104", "name": "赵敏", "score": 60 }
+        ]
+      },
+      "uiHint": "score 为 null → 虚线空框「未录入」；填了 0 → 就是 0 分，计入不及格"
+    },
+    "E5-5.confirmed": {
+      "httpStatus": 200,
+      "response": {
+        "scoresheetId": "sh_01a", "courseId": "crs_01", "groupId": "grp_01a",
+        "className": "2026计算机应用1班", "status": "CONFIRMED", "locked": true,
+        "confirmedAt": "2026-09-27T15:42:00+08:00", "confirmedBy": "t_02",
+        "total": 8, "page": 1, "pageSize": 4,
+        "scores": [
+          { "studentId": "stu_0101", "sno": "2026010101", "name": "张伟", "score": 78 },
+          { "studentId": "stu_0102", "sno": "2026010102", "name": "李静", "score": 91.5 },
+          { "studentId": "stu_0103", "sno": "2026010103", "name": "王强", "score": 63 },
+          { "studentId": "stu_0104", "sno": "2026010104", "name": "赵敏", "score": 55 }
+        ]
+      },
+      "uiHint": "整班永久只读；同一课程的其他班级不受影响"
+    },
+    "E5-5.groupEmpty": {
+      "httpStatus": 200,
+      "response": { "scoresheetId": "sh_09a", "className": "2026计算机应用1班", "status": "DRAFT", "locked": false, "total": 0, "items": [] },
+      "uiHint": "「该分组没有成员」——本身没有数据"
+    },
+    "E5-5.noMatch": {
+      "httpStatus": 200,
+      "request": { "q": "2026019999" },
+      "response": { "scoresheetId": "sh_01a", "query": "2026019999", "total": 0, "matchedOf": 4, "items": [] },
+      "uiHint": "「搜索无匹配」——回显搜索词并给「清除筛选」"
+    },
+    "E5-5.error": {
+      "httpStatus": 500,
+      "response": { "code": 500, "error": "INTERNAL_ERROR", "message": "成绩单读取失败" },
+      "uiHint": "必须与「没有成员」区分，并给重试入口"
+    },
+    "E5-6.ok": {
+      "httpStatus": 200,
+      "request": { "version": 6, "scores": [{ "studentId": "stu_0101", "score": null }, { "studentId": "stu_0102", "score": 0 }, { "studentId": "stu_0103", "score": 59.9 }, { "studentId": "stu_0104", "score": 60 }] },
+      "response": { "version": 7, "savedDraftCount": 4, "untouchedPagesPreserved": true, "courseStats": { "totalStudents": 8, "notRecorded": 2, "failed": 3 } }
+    },
+    "E5-6.saveFailed": {
+      "httpStatus": 500,
+      "response": { "code": 500, "error": "INTERNAL_ERROR", "message": "暂存失败，请稍后重试" },
+      "uiHint": "页面必须保留用户刚填的全部输入，不能清空（附件一第 5 节）"
+    },
+    "E5-6.invalidScore": {
+      "httpStatus": 400,
+      "request": { "version": 6, "scores": [{ "studentId": "stu_0101", "score": null }, { "studentId": "stu_0102", "score": 0 }, { "studentId": "stu_0103", "score": 100.55 }, { "studentId": "stu_0104", "score": 60 }] },
+      "response": {
+        "code": 400, "error": "INVALID_SCORE", "message": "存在非法分数，本次没有保存任何一行",
+        "fieldErrors": [{ "studentId": "stu_0103", "sno": "2026010103", "name": "王强", "value": 100.55, "reason": "分数必须为 0—100 且最多一位小数" }],
+        "partialSave": false
+      },
+      "uiHint": "必须指出是哪名学生、什么原因；不做部分保存"
+    },
+    "E5-6.staleVersion": {
+      "httpStatus": 409,
+      "request": { "version": 6, "scores": [{ "studentId": "stu_0101", "score": 85 }] },
+      "response": {
+        "code": 409, "error": "STALE_VERSION", "message": "该成绩单已被其他窗口更新",
+        "yourVersion": 6, "currentVersion": 7,
+        "yourValues": [{ "studentId": "stu_0101", "name": "张伟", "score": 85 }],
+        "latestValues": [{ "studentId": "stu_0101", "name": "张伟", "score": 78 }, { "studentId": "stu_0102", "name": "李静", "score": 0 }],
+        "rejectedWrite": true
+      },
+      "uiHint": "拒绝覆盖；保留教师刚填的值；给「保留我填的」与「查看最新值」两个并列动作（BR12）"
+    },
+    "E5-6.sheetLocked": {
+      "httpStatus": 409,
+      "request": { "version": 6 },
+      "response": {
+        "code": 409, "error": "SHEET_LOCKED", "message": "该班级成绩单已最终确认，不能再修改",
+        "locked": true, "lockedAt": "2026-09-27T15:42:00+08:00", "lockedBy": "t_02", "noWrite": true
+      }
+    },
+    "E5-7.ok": {
+      "httpStatus": 200,
+      "response": { "status": "CONFIRMED", "locked": true, "confirmedAt": "2026-09-27T16:45:00+08:00", "studentVisible": true, "otherGroupsAffected": false }
+    },
+    "E5-7.incomplete": {
+      "httpStatus": 409,
+      "request": { "scoresheetId": "sh_01a", "includeAllPages": true },
+      "response": {
+        "code": 409, "error": "INCOMPLETE_SHEET", "message": "本班仍有未录入或非法的分数，整班不公布",
+        "notRecorded": [{ "studentId": "stu_0101", "sno": "2026010101", "name": "张伟" }, { "studentId": "stu_0102", "sno": "2026010102", "name": "李静" }],
+        "invalid": [{ "studentId": "stu_0103", "sno": "2026010103", "name": "王强", "value": 100.55 }],
+        "scannedPages": [1, 2]
+      },
+      "uiHint": "校验范围含其他分页；只要有一个没填好，整班都不公布（BR10）"
+    },
+    "E5-2.preview": {
+      "httpStatus": 200,
+      "request": { "dryRun": true, "classId": "cls_02" },
+      "response": {
+        "className": "2026计算机应用2班", "classStudentCount": 10,
+        "alreadyMember": 2, "toAdd": 8,
+        "sample": [
+          { "sno": "2026010201", "name": "孙悦", "action": "ADD" },
+          { "sno": "2026010202", "name": "周航", "action": "ADD" },
+          { "sno": "2026010203", "name": "吴迪", "action": "SKIP_ALREADY_MEMBER" }
+        ]
+      }
+    },
+    "E5-2.ok": {
+      "httpStatus": 200,
+      "request": { "dryRun": false, "classId": "cls_02" },
+      "response": {
+        "added": 8, "skipped": 2, "memberTotalAfter": 16,
+        "autoSyncNewStudents": false,
+        "note": "之后该班级新增的学生不会自动进入本课程，需要再次执行批量加入"
+      }
+    },
+    "E5-3.alreadyMember": {
+      "httpStatus": 409,
+      "request": { "studentId": "stu_0102" },
+      "response": {
+        "code": 409, "error": "ALREADY_MEMBER", "message": "该学生已在本人课程中",
+        "existing": { "studentId": "stu_0102", "sno": "2026010102", "name": "李静", "joinedClassName": "2026计算机应用1班", "currentClassName": "2026计算机应用1班", "score": 0 }
+      },
+      "uiHint": "不增加成员、不改动已有分组"
+    },
+    "E5-4.hasDraftScore": {
+      "httpStatus": 409,
+      "request": { "studentId": "stu_0101" },
+      "response": { "code": 409, "error": "HAS_DRAFT_SCORE", "message": "该成员已有草稿成绩，请先清空并暂存", "existingScore": 78 }
+    },
+    "E5-4.sheetLocked": {
+      "httpStatus": 409,
+      "request": { "studentId": "stu_0101" },
+      "response": { "code": 409, "error": "SHEET_LOCKED", "message": "该成员所在的成绩单已最终确认，不能移除", "scoresheet": "sh_01a", "className": "2026计算机应用1班" }
+    }
+  },
+  "openQuestion": {
+    "id": "Q04",
+    "question": "成绩单锁定（已最终确认）后，还能不能继续新增课程成员？",
+    "status": "未决",
+    "impact": "S14 验收里的「未锁定」只限定那一个成功示例，不等于「锁定时一定拒绝」。开发前必须先定这条规则，不能把建议口径当规则用。",
+    "relatedFixtures": ["E5-3.alreadyMember", "E5-4.sheetLocked", "E5-6.sheetLocked"]
+  }
+}

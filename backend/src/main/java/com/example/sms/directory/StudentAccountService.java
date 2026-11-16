@@ -1,0 +1,205 @@
+package com.example.sms.directory;
+
+import com.example.sms.common.ApiException;
+import com.example.sms.common.Ids;
+import com.example.sms.common.Times;
+import com.example.sms.common.ValidationEx;
+import com.example.sms.directory.dto.AccountInfo;
+import com.example.sms.directory.dto.CreateStudentRequest;
+import com.example.sms.directory.dto.PreviewInfo;
+import com.example.sms.domain.SchoolClass;
+import com.example.sms.domain.Student;
+import com.example.sms.mapper.SchoolClassMapper;
+import com.example.sms.mapper.StudentMapper;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * P4「添加学生」：账号与档案<b>一起成功或一起失败</b>（BR04）。
+ *
+ * <p>凭据只在创建结果里出现一次（BR04），列表与详情永不返回口令。
+ */
+@Service
+public class StudentAccountService {
+
+    /** 教学环境固定初始凭据（设计稿 globals.teachingCredential）。 */
+    private static final String INITIAL_PASSWORD = "123456";
+    private static final String PREVIEW_PASSWORD_HINT = "创建成功后一次性显示";
+
+    private final StudentMapper studentMapper;
+    private final SchoolClassMapper classMapper;
+
+    public StudentAccountService(StudentMapper studentMapper, SchoolClassMapper classMapper) {
+        this.studentMapper = studentMapper;
+        this.classMapper = classMapper;
+    }
+
+    /**
+     * 添加学生。dryRun=true 时只做账号预览，不落库。
+     */
+    @Transactional
+    public Map<String, Object> create(CreateStudentRequest request) {
+        String name = trim(request.name());
+        String sno = trim(request.sno());
+        String classId = trim(request.classId());
+
+        if (name.isEmpty()) {
+            throw ValidationEx.field("name", request.name(), "姓名不能为空");
+        }
+        if (sno.isEmpty()) {
+            throw ValidationEx.field("sno", request.sno(), "学号不能为空");
+        }
+        if (classId.isEmpty()) {
+            throw ValidationEx.field("classId", request.classId(), "必须选择班级");
+        }
+
+        SchoolClass clazz = classMapper.findById(classId);
+        if (clazz == null) {
+            throw ApiException.of(HttpStatus.NOT_FOUND, "NOT_FOUND", "该班级已被删除");
+        }
+
+        // 学号冲突：提示与谁冲突，同时保证不留下多余账号
+        Student conflict = studentMapper.findBySno(sno);
+        if (conflict != null) {
+            Map<String, Object> conflictWith = new LinkedHashMap<>();
+            conflictWith.put("studentId", conflict.getStudentId());
+            conflictWith.put("sno", conflict.getSno());
+            conflictWith.put("name", conflict.getName());
+
+            Map<String, Object> atomicity = new LinkedHashMap<>();
+            atomicity.put("accountCreated", false);
+            atomicity.put("profileCreated", false);
+
+            Map<String, Object> details = new LinkedHashMap<>();
+            details.put("conflictWith", conflictWith);
+            details.put("atomicity", atomicity);
+
+            throw ApiException.withDetails(HttpStatus.CONFLICT, "SNO_TAKEN",
+                    "该学号已存在", details);
+        }
+
+        String baseName = "s" + sno;
+        String loginName = allocateLoginName(baseName);
+        boolean baseNameTaken = !loginName.equals(baseName);
+
+        if (Boolean.TRUE.equals(request.dryRun())) {
+            Map<String, Object> body = new LinkedHashMap<>();
+            body.put("preview", new PreviewInfo(loginName, PREVIEW_PASSWORD_HINT,
+                    clazz.getClassId(), clazz.getName()));
+            return body;
+        }
+
+        Student row = new Student();
+        row.setStudentId(newStudentId(sno));
+        row.setSno(sno);
+        row.setName(name);
+        row.setClassId(classId);
+        row.setLoginName(loginName);
+        row.setPassword(INITIAL_PASSWORD);
+        row.setCreatedAt(Times.now());
+        try {
+            studentMapper.insert(row);
+        } catch (DuplicateKeyException e) {
+            // 并发下两个请求同时加同一个学号：交给上层当"学号已存在"处理，不要 500
+            Student now = studentMapper.findBySno(sno);
+            Map<String, Object> conflictWith = new LinkedHashMap<>();
+            conflictWith.put("studentId", now == null ? null : now.getStudentId());
+            conflictWith.put("sno", sno);
+            conflictWith.put("name", now == null ? null : now.getName());
+            Map<String, Object> atomicity = new LinkedHashMap<>();
+            atomicity.put("accountCreated", false);
+            atomicity.put("profileCreated", false);
+            Map<String, Object> details = new LinkedHashMap<>();
+            details.put("conflictWith", conflictWith);
+            details.put("atomicity", atomicity);
+            throw ApiException.withDetails(HttpStatus.CONFLICT, "SNO_TAKEN", "该学号已存在", details);
+        }
+
+        AccountInfo account = new AccountInfo(loginName, INITIAL_PASSWORD, true,
+                baseNameTaken ? baseName : null, baseNameTaken ? Boolean.TRUE : null);
+
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("studentId", row.getStudentId());
+        body.put("sno", row.getSno());
+        body.put("name", row.getName());
+        body.put("classId", clazz.getClassId());
+        body.put("className", clazz.getName());
+        body.put("account", account);
+        return body;
+    }
+
+    /** 删除学生：已加入课程或仍有成绩关联 → 拒绝（BR06）。 */
+    @Transactional
+    public void delete(String studentId) {
+        Student student = studentMapper.findById(studentId);
+        if (student == null) {
+            throw ApiException.of(HttpStatus.NOT_FOUND, "NOT_FOUND", "该学生已被删除");
+        }
+
+        int memberships = studentMapper.countCourseMemberships(studentId);
+        int scoreCount = studentMapper.countScores(studentId);
+        if (memberships > 0 || scoreCount > 0) {
+            List<String> joinedCourses = studentMapper.findCourseIdsByStudent(studentId);
+
+            Map<String, Object> relation = new LinkedHashMap<>();
+            relation.put("sno", student.getSno());
+            relation.put("name", student.getName());
+            relation.put("joinedCourses", joinedCourses);
+            relation.put("scoreRecordCount", scoreCount);
+
+            String message = memberships > 0
+                    ? "该学生已加入课程，无法删除"
+                    : "该学生仍有成绩关联，无法删除";
+            throw ApiException.withDetails(HttpStatus.CONFLICT, "STUDENT_IN_COURSE", message,
+                    Map.of("relation", relation));
+        }
+        // 条件删除兜底：预检与删除之间仍可能有人把他加进课程 / 录了成绩
+        int deleted = studentMapper.deleteIfUnreferenced(studentId);
+        if (deleted == 0) {
+            Student still = studentMapper.findById(studentId);
+            if (still == null) {
+                throw ApiException.of(HttpStatus.NOT_FOUND, "NOT_FOUND", "该学生已被删除");
+            }
+            int nowMemberships = studentMapper.countCourseMemberships(studentId);
+            int nowScores = studentMapper.countScores(studentId);
+            Map<String, Object> relation = new LinkedHashMap<>();
+            relation.put("sno", still.getSno());
+            relation.put("name", still.getName());
+            relation.put("joinedCourses", studentMapper.findCourseIdsByStudent(studentId));
+            relation.put("scoreRecordCount", nowScores);
+            String message = nowMemberships > 0
+                    ? "该学生已加入课程，无法删除"
+                    : "该学生仍有成绩关联，无法删除";
+            throw ApiException.withDetails(HttpStatus.CONFLICT, "STUDENT_IN_COURSE", message,
+                    Map.of("relation", relation));
+        }
+    }
+
+    /** 基础名被占用时自动加后缀，并把<b>最终</b>登录名返回（E4-6.suffixAllocated）。 */
+    private String allocateLoginName(String baseName) {
+        String candidate = baseName;
+        int suffix = 1;
+        while (studentMapper.countByLoginName(candidate) > 0) {
+            suffix++;
+            candidate = baseName + "-" + suffix;
+        }
+        return candidate;
+    }
+
+    private String newStudentId(String sno) {
+        String derived = Ids.studentIdOf(sno);
+        if (derived != null && studentMapper.findById(derived) == null) {
+            return derived;
+        }
+        return Ids.next("stu_", studentMapper.findMaxStudentId(), 4);
+    }
+
+    private static String trim(String value) {
+        return value == null ? "" : value.trim();
+    }
+}

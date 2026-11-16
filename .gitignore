@@ -1,0 +1,23 @@
+# ---- 构建产物 ----
+backend/target/
+*.class
+*.jar
+
+# ---- Python 缓存 ----
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# ---- 日志与临时 ----
+*.log
+tmp/
+
+# ---- 系统文件 ----
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- IDE ----
+.idea/
+*.iml
+.vscode/

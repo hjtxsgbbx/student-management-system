@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.sms.mapper.ScoreMapper">
+
+    <!-- score 为 NULL 时 JSON 里就是 null：未录入 ≠ 0 分（BR08） -->
+    <sql id="groupFrom">
+        FROM course_member m
+        JOIN student st ON st.student_id = m.student_id
+        LEFT JOIN scoresheet sh ON sh.group_id = m.group_id
+        LEFT JOIN score s ON s.scoresheet_id = sh.scoresheet_id AND s.student_id = m.student_id
+    </sql>
+
+    <select id="findByGroup" resultType="com.example.sms.domain.ScoreRow">
+        SELECT st.student_id, st.sno, st.name, s.score
+        <include refid="groupFrom"/>
+        WHERE m.group_id = #{groupId}
+        <if test="q != null and q != ''">
+            AND (st.sno LIKE CONCAT(#{q}, '%') OR st.name LIKE CONCAT('%', #{q}, '%'))
+        </if>
+        ORDER BY st.sno
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="findAllByGroup" resultType="com.example.sms.domain.ScoreRow">
+        SELECT st.student_id, st.sno, st.name, s.score
+        <include refid="groupFrom"/>
+        WHERE m.group_id = #{groupId}
+        ORDER BY st.sno
+    </select>
+
+    <select id="countByGroup" resultType="int">
+        SELECT COUNT(*)
+        FROM course_member m
+        JOIN student st ON st.student_id = m.student_id
+        WHERE m.group_id = #{groupId}
+        <if test="q != null and q != ''">
+            AND (st.sno LIKE CONCAT(#{q}, '%') OR st.name LIKE CONCAT('%', #{q}, '%'))
+        </if>
+    </select>
+
+    <update id="updateScore">
+        UPDATE score
+        SET score = #{score}, updated_at = #{updatedAt}
+        WHERE scoresheet_id = #{scoresheetId} AND student_id = #{studentId}
+    </update>
+
+    <insert id="insertScore">
+        INSERT INTO score (scoresheet_id, student_id, score, updated_at)
+        VALUES (#{scoresheetId}, #{studentId}, #{score}, #{updatedAt})
+    </insert>
+
+</mapper>

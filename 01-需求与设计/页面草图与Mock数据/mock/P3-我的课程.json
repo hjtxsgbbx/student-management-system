@@ -1,0 +1,91 @@
+{
+  "$page": "P3 · 我的课程",
+  "role": "TEACHER",
+  "routes": ["/teacher/courses"],
+  "states": ["加载中", "空结果 · 无课程", "失败 ＋ 重试", "正常（卡片 ＋ 三项统计）", "统计为零", "新建课程弹窗", "新建校验失败", "删除二次确认", "删除被拒", "越权被拒（无界面，见 X-01）"],
+  "mockNotice": "四项统计口径（BR13 / S22）：totalStudents 按课程实际成员计；notRecorded 按 score 为 null 计；failed 只统计已填且低于 60 的分数（含草稿），未录入不计为不及格。",
+  "endpoints": [
+    { "id": "E3-1", "method": "GET", "path": "/api/teacher/courses", "desc": "本人创建的课程列表（含三项统计）", "usedBy": ["加载中", "空结果 · 无课程", "失败 ＋ 重试", "正常", "统计为零"] },
+    { "id": "E3-2", "method": "POST", "path": "/api/teacher/courses", "desc": "新建课程（归属自动记为当前登录教师）", "usedBy": ["新建课程弹窗", "新建校验失败"] },
+    { "id": "E3-3", "method": "DELETE", "path": "/api/teacher/courses/{courseId}", "desc": "删除课程（成员数必须为 0）", "usedBy": ["删除二次确认", "删除被拒"] }
+  ],
+  "fixtures": {
+    "E3-1.ok": {
+      "httpStatus": 200,
+      "response": {
+        "items": [
+          { "courseId": "crs_01", "code": "JAVA2026A", "name": "JavaWeb 应用开发", "ownerTeacherId": "t_01", "ownerName": "李明", "createdAt": "2026-09-01T08:30:00+08:00", "stats": { "totalStudents": 8, "notRecorded": 2, "failed": 3 } },
+          { "courseId": "crs_02", "code": "WEB-101", "name": "Web 前端基础", "ownerTeacherId": "t_01", "ownerName": "李明", "createdAt": "2026-09-02T09:00:00+08:00", "stats": { "totalStudents": 4, "notRecorded": 1, "failed": 2 } },
+          { "courseId": "crs_03", "code": "DB-201", "name": "数据库应用", "ownerTeacherId": "t_01", "ownerName": "李明", "createdAt": "2026-09-03T10:00:00+08:00", "stats": { "totalStudents": 3, "notRecorded": 0, "failed": 1 } },
+          { "courseId": "crs_04", "code": "PY-101", "name": "Python 程序设计", "ownerTeacherId": "t_01", "ownerName": "李明", "createdAt": "2026-09-05T11:00:00+08:00", "stats": { "totalStudents": 0, "notRecorded": 0, "failed": 0 } }
+        ]
+      },
+      "uiHint": "只列本人创建的课程，不是全部课程（BR02）"
+    },
+    "E3-1.empty": {
+      "httpStatus": 200,
+      "response": { "items": [] },
+      "uiHint": "空态必须自带「新建课程」入口"
+    },
+    "E3-1.zero": {
+      "$note": "统计为零的样例：crs_04 没有任何成员，三个统计位都必须显示数字 0，不能留空",
+      "httpStatus": 200,
+      "response": {
+        "items": [
+          { "courseId": "crs_03", "code": "DB-201", "name": "数据库应用", "stats": { "totalStudents": 3, "notRecorded": 0, "failed": 1 } },
+          { "courseId": "crs_04", "code": "PY-101", "name": "Python 程序设计", "stats": { "totalStudents": 0, "notRecorded": 0, "failed": 0 } }
+        ]
+      },
+      "verifyExample": {
+        "$ref": "S22 验收算例",
+        "given": "某课程 4 名学生，分数分别为 未录入 / 0 / 59.9 / 60",
+        "expect": { "totalStudents": 4, "notRecorded": 1, "failed": 2 },
+        "why": "0 是合法分数且算不及格；未录入不等于 0 分"
+      }
+    },
+    "E3-1.error": {
+      "httpStatus": 500,
+      "response": { "code": 500, "error": "INTERNAL_ERROR", "message": "课程列表读取失败" },
+      "uiHint": "必须与「没有课程」区分；同时给重试入口"
+    },
+    "E3-1.forbidden": {
+      "httpStatus": 403,
+      "response": { "code": 403, "error": "FORBIDDEN", "message": "当前身份无权访问该资源" },
+      "uiHint": "由服务器拒绝，响应体不含任何课程数据"
+    },
+    "E3-2.ok": {
+      "httpStatus": 201,
+      "request": { "code": "NET-401", "name": "计算机网络基础" },
+      "response": { "courseId": "crs_06", "code": "NET-401", "name": "计算机网络基础", "ownerTeacherId": "t_01", "ownerName": "李明", "createdAt": "2026-09-27T16:40:00+08:00", "stats": { "totalStudents": 0, "notRecorded": 0, "failed": 0 } }
+    },
+    "E3-2.badRequest": {
+      "httpStatus": 400,
+      "request": { "code": "JAVA2026A", "name": "JavaWeb 应用开发（提高班）" },
+      "response": {
+        "code": 400, "error": "VALIDATION_FAILED", "message": "课程代码已被使用",
+        "fieldErrors": [{ "field": "code", "value": "JAVA2026A", "reason": "该课程代码已被使用" }]
+      },
+      "uiHint": "指出是哪个字段的问题，弹窗不关闭、不新增；字段级错误要落在字段上，不能只弹全局提示"
+    },
+    "E3-2.nameEmpty": {
+      "httpStatus": 400,
+      "request": { "code": "NET-401", "name": "   " },
+      "response": { "code": 400, "error": "VALIDATION_FAILED", "message": "课程名称不能为空", "fieldErrors": [{ "field": "name", "reason": "课程名称不能为空（去首尾空格后判断）" }] }
+    },
+    "E3-3.confirmThenOk": {
+      "httpStatus": 200,
+      "request": { "courseId": "crs_04" },
+      "response": { "deleted": true, "courseId": "crs_04" },
+      "uiHint": "删除前需二次确认；成员数必须为 0"
+    },
+    "E3-3.hasMembers": {
+      "httpStatus": 409,
+      "request": { "courseId": "crs_01" },
+      "response": {
+        "code": 409, "error": "HAS_MEMBERS", "message": "课程仍有 8 名成员，无法删除",
+        "relation": { "courseId": "crs_01", "code": "JAVA2026A", "memberCount": 8, "membersWithDraftScore": 2, "scoreRecordCount": 0 }
+      },
+      "uiHint": "即使还没有录入成绩，只要有成员就拒绝；拒绝时必须说明原因，且不改变课程的任何数据"
+    }
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "$page": "P6 · 我的课程与成绩",
+  "role": "STUDENT",
+  "routes": ["/student/grades"],
+  "states": ["加载中", "失败 ＋ 重试", "正常 · 含已通过", "正常 · 含未通过（0 分）", "未公布", "未分班", "空 · 无课程", "筛选无匹配", "转班之后", "越权被拒（无界面，见 X-01）"],
+  "mockNotice": "学生侧只有一个界面，四块内容共用同一次加载。BR15 学生视图口径：「未公布」是独立状态，不得按分数反推、不得计入「未通过」。",
+  "endpoints": [
+    { "id": "E6-1", "method": "GET", "path": "/api/student/me", "desc": "学生本人身份与当前归属班级", "usedBy": ["加载中", "正常", "未分班", "转班之后"] },
+    { "id": "E6-2", "method": "GET", "path": "/api/student/courses", "desc": "本人已加入的全部课程与成绩／通过状态，支持按状态筛选", "usedBy": ["正常", "未公布", "空 · 无课程", "筛选无匹配", "失败 ＋ 重试"] }
+  ],
+  "fixtures": {
+    "E6-1.ok": {
+      "httpStatus": 200,
+      "response": { "studentId": "stu_0101", "sno": "2026010101", "name": "张伟", "classId": "cls_01", "className": "2026计算机应用1班" },
+      "uiHint": "className 显示的是「当前班级」，不是加入课程时的历史分组（BR05、BR15）"
+    },
+    "E6-1.noClass": {
+      "httpStatus": 200,
+      "response": { "studentId": "stu_0101", "sno": "2026010101", "name": "张伟", "classId": null, "className": null, "classLabel": "未分班" },
+      "uiHint": "未分班必须明确显示「未分班」，不能留空白"
+    },
+    "E6-1.afterTransfer": {
+      "httpStatus": 200,
+      "response": { "studentId": "stu_0101", "sno": "2026010101", "name": "张伟", "classId": "cls_02", "className": "2026计算机应用2班", "previousClassName": "2026计算机应用1班" },
+      "uiHint": "转班后这里显示乙班；课程里的分组仍是加入时的甲班，两者不一致是预期的"
+    },
+    "E6-2.ok": {
+      "httpStatus": 200,
+      "response": {
+        "total": 4,
+        "items": [
+          { "courseId": "crs_01", "code": "JAVA2026A", "name": "JavaWeb 应用开发", "publishStatus": "UNPUBLISHED", "score": null, "passStatus": null, "statusLabel": "未公布" },
+          { "courseId": "crs_02", "code": "WEB-101", "name": "Web 前端基础", "publishStatus": "PUBLISHED", "score": 88.5, "passStatus": "PASSED", "statusLabel": "已通过" },
+          { "courseId": "crs_03", "code": "DB-201", "name": "数据库应用", "publishStatus": "PUBLISHED", "score": 42, "passStatus": "FAILED", "statusLabel": "未通过" },
+          { "courseId": "crs_05", "code": "PY-301", "name": "Python 程序设计（提高）", "publishStatus": "PUBLISHED", "score": 0, "passStatus": "FAILED", "statusLabel": "未通过" }
+        ],
+        "passLine": 60.0
+      },
+      "uiHint": "未公布的课程也必须列出来——「已加入的全部课程」不等于「已出成绩的课程」（S25）"
+    },
+    "E6-2.draftLeakCheck": {
+      "$note": "关键样例：crs_01 的草稿里张伟已被填 0 分，但成绩单尚未确认",
+      "httpStatus": 200,
+      "response": {
+        "items": [
+          { "courseId": "crs_01", "code": "JAVA2026A", "name": "JavaWeb 应用开发", "publishStatus": "UNPUBLISHED", "score": null, "passStatus": null, "statusLabel": "未公布", "serverDraftScoreHidden": true }
+        ]
+      },
+      "uiHint": "即使草稿里已填 0，学生侧也只能看到「未公布」；不得显示 0，更不得推出「未通过」（BR11、BR15）"
+    },
+    "E6-2.filterPassed": {
+      "httpStatus": 200,
+      "request": { "status": "PASSED" },
+      "response": { "filter": "PASSED", "total": 1, "items": [{ "courseId": "crs_02", "code": "WEB-101", "name": "Web 前端基础", "publishStatus": "PUBLISHED", "score": 88.5, "passStatus": "PASSED", "statusLabel": "已通过" }] }
+    },
+    "E6-2.filterFailed": {
+      "httpStatus": 200,
+      "request": { "status": "FAILED" },
+      "response": {
+        "filter": "FAILED", "total": 2,
+        "items": [
+          { "courseId": "crs_03", "code": "DB-201", "name": "数据库应用", "publishStatus": "PUBLISHED", "score": 42, "passStatus": "FAILED", "statusLabel": "未通过" },
+          { "courseId": "crs_05", "code": "PY-301", "name": "Python 程序设计（提高）", "publishStatus": "PUBLISHED", "score": 0, "passStatus": "FAILED", "statusLabel": "未通过", "zeroIsRealScore": true }
+        ]
+      },
+      "uiHint": "0 分必须显示 0.0 并标记未通过；0 与「未录入」完全不同（BR08）"
+    },
+    "E6-2.filterUnpublished": {
+      "httpStatus": 200,
+      "request": { "status": "UNPUBLISHED" },
+      "response": { "filter": "UNPUBLISHED", "total": 1, "items": [{ "courseId": "crs_01", "code": "JAVA2026A", "name": "JavaWeb 应用开发", "publishStatus": "UNPUBLISHED", "score": null, "passStatus": null, "statusLabel": "未公布" }] }
+    },
+    "E6-2.filterNoMatch": {
+      "httpStatus": 200,
+      "request": { "status": "FAILED", "$variant": "该生所有课程都已通过" },
+      "response": { "filter": "FAILED", "total": 0, "matchedOf": 4, "items": [] },
+      "uiHint": "筛选无匹配与「无课程」必须区分，并回显当前筛选档"
+    },
+    "E6-2.empty": {
+      "httpStatus": 200,
+      "response": { "total": 0, "items": [] },
+      "uiHint": "「无课程」≠「未公布」：一个是没有课，一个是成绩还没出（S21、S25）"
+    },
+    "E6-2.error": {
+      "httpStatus": 500,
+      "response": { "code": 500, "error": "INTERNAL_ERROR", "message": "课程与成绩读取失败" },
+      "uiHint": "必须与「无课程」区分"
+    },
+    "E6-2.forbidden": {
+      "httpStatus": 403,
+      "response": { "code": 403, "error": "FORBIDDEN", "message": "只能查看本人的成绩" },
+      "uiHint": "请求他人成绩一律拒绝，且响应体不含任何他人数据（BR02）"
+    }
+  },
+  "stateSemantics": {
+    "$doc": "学生侧最容易被合并、也最不能合并的三组状态",
+    "未录入": "教师端概念，学生侧看不到；学生侧只可能是「未公布」",
+    "未公布": "成绩单尚未最终确认 → 不显示分数、不显示通过状态、不得反推",
+    "未通过": "已确认且本人分数 < 60.0；0 分显示 0.0 并计为未通过",
+    "已通过": "已确认且本人分数 ≥ 60.0",
+    "无课程": "没有任何已加入的课程，与「未公布」是两个不同的空"
+  }
+}

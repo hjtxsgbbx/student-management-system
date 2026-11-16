@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.sms.mapper.IdSeqMapper">
+
+    <!-- 单行 UPDATE：行锁把发号串行化，避免并发下算出同一个号 -->
+    <update id="bump">
+        UPDATE id_seq SET next_val = next_val + 1 WHERE seq_name = #{name}
+    </update>
+
+    <!-- 加锁读：MySQL 默认 REPEATABLE READ，普通 SELECT 读的是事务开始时的快照，
+         看不到自己刚 UPDATE 上去的值（也看不到并发事务提交后的值），会算出重复号。
+         FOR UPDATE 是"当前读"，永远返回最新已提交版本。 -->
+    <select id="current" resultType="java.lang.Integer">
+        SELECT next_val FROM id_seq WHERE seq_name = #{name} FOR UPDATE
+    </select>
+
+</mapper>

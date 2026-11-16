@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.sms.mapper.TeacherMapper">
+
+    <sql id="cols">
+        teacher_id, login_name, name, password, department, created_at
+    </sql>
+
+    <select id="findByLoginName" resultType="com.example.sms.domain.Teacher">
+        SELECT <include refid="cols"/>
+        FROM teacher
+        WHERE login_name = #{loginName}
+    </select>
+
+    <select id="findById" resultType="com.example.sms.domain.Teacher">
+        SELECT <include refid="cols"/>
+        FROM teacher
+        WHERE teacher_id = #{teacherId}
+    </select>
+
+    <select id="findNameById" resultType="java.lang.String">
+        SELECT name FROM teacher WHERE teacher_id = #{teacherId}
+    </select>
+
+</mapper>

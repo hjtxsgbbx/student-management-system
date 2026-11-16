@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P4-05 班级与学生目录-搜索无匹配 · 设计图集</title>
+<style>
+:root{--bg:#F9FBFE;--surface:#FFF;--ink:#253349;--ink2:#5A6B84;--ink3:#8A99B0;
+--line:#DDE7F2;--pri:#3E72C4;--pri-deep:#2F5AA3;--tint:#EEF4FB;--r:12px;
+--sh:0 1px 2px rgba(37,51,73,.05),0 6px 18px rgba(62,114,196,.09);
+--font-sans:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+--mono:ui-monospace,"Cascadia Code",Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.65 var(--font-sans);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+.mono{font-family:var(--mono)}
+.top{position:sticky;top:0;z-index:10;background:rgba(249,251,254,.9);backdrop-filter:blur(10px);
+border-bottom:1px solid var(--line);padding:12px 26px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.back{font-size:13px;color:var(--ink2);text-decoration:none;border:1px solid var(--line);background:var(--surface);
+border-radius:8px;padding:5px 12px;transition:.15s;white-space:nowrap}
+.back:hover{color:var(--pri);border-color:#B9CDE8}
+.tt{display:flex;align-items:center;gap:10px;min-width:0}
+.tt h1{font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.no{background:var(--pri);color:#fff;font-size:12px;padding:2.5px 9px;border-radius:7px;letter-spacing:.04em;white-space:nowrap}
+.kind{font-size:11.5px;color:var(--pri-deep);background:var(--tint);border:1px solid #D5E3F4;
+padding:2px 9px;border-radius:6px;white-space:nowrap}
+.sys{margin-left:auto;font-size:12.5px;color:var(--pri-deep);text-decoration:none;background:var(--tint);
+border:1px solid #C9DAF0;border-radius:8px;padding:5px 13px;transition:.15s;white-space:nowrap}
+.sys:hover{background:var(--pri);color:#fff;border-color:var(--pri)}
+main{max-width:1240px;margin:0 auto;padding:22px 26px 46px}
+.crumb{font-size:12.5px;color:var(--ink3);margin-bottom:12px}
+.crumb b{color:var(--ink2);font-weight:600}
+.shot{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;
+box-shadow:var(--sh)}
+.shot img{width:100%;display:block}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.pg{text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+padding:12px 16px;transition:.15s;min-width:0}
+.pg:hover{border-color:#B9CDE8;box-shadow:var(--sh)}
+.pg small{display:block;font-size:11px;color:var(--ink3);margin-bottom:3px}
+.pg b{font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.pg b .mono{color:var(--pri);margin-right:6px;font-size:12px}
+.pg.next{text-align:right}
+.foot{text-align:center;font-size:11.5px;color:var(--ink3);margin-top:26px}
+@media(max-width:720px){.pager{grid-template-columns:1fr}.top{padding:10px 14px}main{padding:16px 14px 40px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="back" href="../_图集索引.html">← 图集索引</a>
+  <div class="tt"><span class="no mono">P4-05</span><h1>班级与学生目录-搜索无匹配</h1><span class="kind">底图</span></div>
+  <a class="sys" href="../../优化页面/index.html?role=teacher&page=classes">在演示系统中打开 ↗</a>
+</header>
+<main>
+  <div class="crumb"><b>P4 · 班级与学生目录</b> · 设计图集第 27 / 49 张　|　键盘 ← → 可翻页</div>
+  <figure class="shot"><img src="../底图/P4-05-班级与学生目录-搜索无匹配-底图.png" alt="P4-05 班级与学生目录-搜索无匹配"></figure>
+  <div class="pager">
+    <a class="pg prev" href="P4-04.html"><small>← 上一张</small><b><span class="mono">P4-04</span>班级与学生目录-该班尚无学生</b></a>
+    <a class="pg next" href="P4-06.html"><small>下一张 →</small><b><span class="mono">P4-06</span>班级与学生目录-失败重试</b></a>
+  </div>
+  <div class="foot">学生管理系统 · 设计图集 · 底图 33 态 + 门面成图 6 页 · 图片来源于「系统页面设计详情」</div>
+</main>
+<script>
+document.addEventListener("keydown",function(e){
+  if(e.key==="ArrowLeft")location.href="P4-04.html";
+  if(e.key==="ArrowRight")location.href="P4-06.html";});
+</script>
+</body>
+</html>

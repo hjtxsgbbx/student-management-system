@@ -1,0 +1,149 @@
+{
+  "$page": "P4 · 班级与学生目录",
+  "role": "TEACHER",
+  "routes": ["/teacher/classes", "/teacher/classes/{classId}"],
+  "states": ["加载中", "空 · 暂无班级", "正常（主从）", "空 · 该班没有学生", "空结果 · 搜索无匹配", "失败 ＋ 重试", "新建班级弹窗", "名称冲突", "目标已消失", "添加学生 · 预览", "添加学生 · 结果态（一次性凭据）", "学号冲突", "账号名被占用 · 自动后缀", "删除被拒 · 班级", "删除被拒 · 学生", "凭据不再重复显示", "越权被拒（无界面，见 X-01）"],
+  "mockNotice": "本页是全系统最重的两页之一。左栏是「共享目录」（全体教师共同维护），右栏只显示所选班级的学生——两份数据边界不同，不能混在一栏。",
+  "endpoints": [
+    { "id": "E4-1", "method": "GET", "path": "/api/classes", "desc": "共享班级列表", "usedBy": ["加载中", "空 · 暂无班级", "正常", "失败 ＋ 重试"] },
+    { "id": "E4-2", "method": "POST", "path": "/api/classes", "desc": "新建班级（名称全局唯一）", "usedBy": ["新建班级弹窗", "名称冲突"] },
+    { "id": "E4-3", "method": "PATCH", "path": "/api/classes/{classId}", "desc": "重命名班级", "usedBy": ["目标已消失"] },
+    { "id": "E4-4", "method": "DELETE", "path": "/api/classes/{classId}", "desc": "删除班级（无学生且未被历史课程分组引用）", "usedBy": ["删除被拒 · 班级"] },
+    { "id": "E4-5", "method": "GET", "path": "/api/classes/{classId}/students", "desc": "该班学生，支持学号前缀或姓名片段搜索与分页", "usedBy": ["正常", "空 · 该班没有学生", "空结果 · 搜索无匹配", "凭据不再重复显示"] },
+    { "id": "E4-6", "method": "POST", "path": "/api/student-accounts", "desc": "添加学生并建账号（原子操作）", "usedBy": ["添加学生 · 预览", "添加学生 · 结果态", "学号冲突", "账号名被占用"] },
+    { "id": "E4-7", "method": "DELETE", "path": "/api/students/{studentId}", "desc": "删除学生（无课程成员且无成绩关联）", "usedBy": ["删除被拒 · 学生"] }
+  ],
+  "fixtures": {
+    "E4-1.ok": {
+      "httpStatus": 200,
+      "response": {
+        "items": [
+          { "classId": "cls_01", "name": "2026计算机应用1班", "studentCount": 6 },
+          { "classId": "cls_02", "name": "2026计算机应用2班", "studentCount": 10 },
+          { "classId": "cls_03", "name": "2026软件技术1班", "studentCount": 9 },
+          { "classId": "cls_04", "name": "2026网络技术1班", "studentCount": 8 }
+        ]
+      },
+      "uiHint": "共享目录：其他教师创建／改名的班级，刷新后本教师也能看到"
+    },
+    "E4-1.empty": {
+      "httpStatus": 200,
+      "response": { "items": [] },
+      "uiHint": "「本身没有数据」的空态，必须与「搜索无匹配」在文案与图标上区分"
+    },
+    "E4-1.error": {
+      "httpStatus": 500,
+      "response": { "code": 500, "error": "INTERNAL_ERROR", "message": "共享目录读取失败" },
+      "uiHint": "不得显示成「没有学生」"
+    },
+    "E4-5.ok": {
+      "httpStatus": 200,
+      "response": {
+        "classId": "cls_01", "className": "2026计算机应用1班",
+        "total": 6, "page": 1, "pageSize": 5,
+        "items": [
+          { "studentId": "stu_0101", "sno": "2026010101", "name": "张伟", "classId": "cls_01", "className": "2026计算机应用1班" },
+          { "studentId": "stu_0102", "sno": "2026010102", "name": "李静", "classId": "cls_01", "className": "2026计算机应用1班" },
+          { "studentId": "stu_0103", "sno": "2026010103", "name": "王强", "classId": "cls_01", "className": "2026计算机应用1班" },
+          { "studentId": "stu_0104", "sno": "2026010104", "name": "赵敏", "classId": "cls_01", "className": "2026计算机应用1班" },
+          { "studentId": "stu_0105", "sno": "2026010105", "name": "陈晨", "classId": "cls_01", "className": "2026计算机应用1班" }
+        ]
+      },
+      "uiHint": "列表里没有「口令」这一栏：凭据只在创建结果里出现一次"
+    },
+    "E4-5.classEmpty": {
+      "httpStatus": 200,
+      "response": { "classId": "cls_02", "className": "2026计算机应用2班", "total": 0, "page": 1, "pageSize": 5, "items": [] },
+      "uiHint": "「该班为空」——数据本身就是空的"
+    },
+    "E4-5.noMatch": {
+      "httpStatus": 200,
+      "request": { "q": "2026019999" },
+      "response": { "classId": "cls_01", "className": "2026计算机应用1班", "query": "2026019999", "total": 0, "matchedOf": 6, "items": [] },
+      "uiHint": "「搜索无匹配」——必须回显搜索词与总人数（6 人中 0 人命中），并提供「清除筛选」，不得显示成「这个班没有学生」"
+    },
+    "E4-2.ok": {
+      "httpStatus": 201,
+      "request": { "name": "2026计算机应用3班" },
+      "response": { "classId": "cls_05", "name": "2026计算机应用3班", "studentCount": 0, "createdAt": "2026-09-27T16:40:00+08:00" }
+    },
+    "E4-2.nameTaken": {
+      "httpStatus": 409,
+      "request": { "name": "2026计算机应用1班" },
+      "response": { "code": 409, "error": "NAME_TAKEN", "message": "该班级名称已存在" },
+      "uiHint": "不新增、也不覆盖已有班级；错误落在「班级名称」字段上"
+    },
+    "E4-3.notFound": {
+      "httpStatus": 404,
+      "request": { "classId": "cls_09", "name": "2026计算机应用1班（新）" },
+      "response": { "code": 404, "error": "NOT_FOUND", "message": "该班级已被删除" },
+      "uiHint": "共享目录会被其他教师同时修改：必须把「目标不存在」与「名称冲突」分成两种提示"
+    },
+    "E4-6.beforeCreate": {
+      "$note": "提交前的一次账号预览（不落库）",
+      "httpStatus": 200,
+      "request": { "name": "孙悦", "sno": "2026010107", "classId": "cls_01" },
+      "response": {
+        "preview": { "loginName": "s2026010107", "initialPassword": "创建成功后一次性显示", "classId": "cls_01", "className": "2026计算机应用1班" }
+      }
+    },
+    "E4-6.ok": {
+      "httpStatus": 201,
+      "request": { "name": "孙悦", "sno": "2026010107", "classId": "cls_01" },
+      "response": {
+        "studentId": "stu_0107", "sno": "2026010107", "name": "孙悦",
+        "classId": "cls_01", "className": "2026计算机应用1班",
+        "account": { "loginName": "s2026010107", "initialPassword": "123456", "showOnce": true }
+      },
+      "uiHint": "凭据只在这次创建结果里显示一次；关闭后目录不再显示（BR04）"
+    },
+    "E4-6.suffixAllocated": {
+      "httpStatus": 201,
+      "request": { "name": "孙悦", "sno": "2026010107", "classId": "cls_01" },
+      "response": {
+        "studentId": "stu_0107", "sno": "2026010107", "name": "孙悦",
+        "account": {
+          "baseName": "s2026010107", "baseNameTaken": true,
+          "loginName": "s2026010107-2", "initialPassword": "123456", "showOnce": true
+        }
+      },
+      "uiHint": "必须把「最终」登录名返回给教师，不能要求教师自行推算后缀规则"
+    },
+    "E4-6.snoTaken": {
+      "httpStatus": 409,
+      "request": { "name": "孙悦", "sno": "2026010101", "classId": "cls_01" },
+      "response": {
+        "code": 409, "error": "SNO_TAKEN", "message": "该学号已存在",
+        "conflictWith": { "studentId": "stu_0101", "sno": "2026010101", "name": "张伟" },
+        "atomicity": { "accountCreated": false, "profileCreated": false }
+      },
+      "uiHint": "提示冲突的同时必须保证不留下多余账号——不能出现「账号建了、档案没建」的半成品（BR04）"
+    },
+    "E4-4.classInUse": {
+      "httpStatus": 409,
+      "request": { "classId": "cls_01" },
+      "response": {
+        "code": 409, "error": "CLASS_IN_USE", "message": "班级仍被引用，无法删除",
+        "relation": { "studentCount": 6, "historyCourseGroupRefs": 2, "hasScoreSheet": true }
+      },
+      "uiHint": "拒绝时说明关联关系；历史成绩保持可查——正是「课程快照引用班级」这条规则在挡"
+    },
+    "E4-4.classInUse.zeroStudents": {
+      "httpStatus": 409,
+      "request": { "classId": "cls_04" },
+      "response": {
+        "code": 409, "error": "CLASS_IN_USE", "message": "班级人数为 0，但仍被历史课程分组引用，无法删除",
+        "relation": { "studentCount": 0, "historyCourseGroupRefs": 1, "hasScoreSheet": true }
+      },
+      "uiHint": "人数为 0 也不等于可以删：只要被历史课程分组引用就必须拒绝"
+    },
+    "E4-7.studentInCourse": {
+      "httpStatus": 409,
+      "request": { "studentId": "stu_0101" },
+      "response": {
+        "code": 409, "error": "STUDENT_IN_COURSE", "message": "该学生已加入课程，无法删除",
+        "relation": { "sno": "2026010101", "name": "张伟", "joinedCourses": ["crs_01", "crs_02"], "scoreRecordCount": 1 }
+      }
+    }
+  }
+}

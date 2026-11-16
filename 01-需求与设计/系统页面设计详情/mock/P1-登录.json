@@ -1,0 +1,58 @@
+{
+  "$page": "P1 · 登录",
+  "role": "ANONYMOUS",
+  "routes": ["/login"],
+  "states": ["初始（空表单）", "提交中", "凭据错误", "登录过期返回", "成功（跳转，无界面）"],
+  "mockNotice": "本页是全系统唯一的数据空页：不请求任何业务数据，只有认证接口。",
+  "endpoints": [
+    {
+      "id": "E1-1", "method": "POST", "path": "/api/auth/login",
+      "desc": "按凭据判断身份，返回角色与本人基本信息",
+      "usedBy": ["提交中", "凭据错误", "成功"]
+    },
+    {
+      "id": "E1-2", "method": "GET", "path": "/api/me",
+      "desc": "读取当前会话身份；会话失效时返回 401，页面据此回到登录页",
+      "usedBy": ["登录过期返回"]
+    }
+  ],
+  "fixtures": {
+    "E1-1.ok.teacher": {
+      "httpStatus": 200,
+      "request": { "loginName": "teacher01", "password": "123456" },
+      "response": {
+        "token": "mock-token-teacher-01",
+        "user": { "userId": "t_01", "loginName": "teacher01", "name": "李明", "role": "TEACHER" },
+        "redirectTo": "/teacher/dashboard"
+      }
+    },
+    "E1-1.ok.student": {
+      "httpStatus": 200,
+      "request": { "loginName": "s2026010101", "password": "123456" },
+      "response": {
+        "token": "mock-token-student-01",
+        "user": { "userId": "stu_0101", "loginName": "s2026010101", "name": "张伟", "role": "STUDENT" },
+        "redirectTo": "/student/grades"
+      }
+    },
+    "E1-1.badCredentials": {
+      "httpStatus": 401,
+      "request": { "loginName": "teacher01", "password": "wrong-password" },
+      "response": { "code": 401, "error": "BAD_CREDENTIALS", "message": "登录名或口令不正确" },
+      "uiHint": "停留本页；保留已填登录名，清空口令；用文字＋颜色同时表达错误"
+    },
+    "E1-1.submitting": {
+      "$note": "提交中：客户端状态，无服务端响应；用于验证「阻止重复提交」",
+      "uiHint": "按钮置灰、显示「登录中…」，期间不响应再次点击"
+    },
+    "E1-2.expired": {
+      "httpStatus": 401,
+      "response": { "code": 401, "error": "UNAUTHORIZED", "message": "登录已过期，请重新登录" },
+      "uiHint": "与「凭据错误」区分：本态提示的是「没登录／登录已过期」，不是「口令输错」"
+    },
+    "E1-2.ok": {
+      "httpStatus": 200,
+      "response": { "userId": "t_01", "loginName": "teacher01", "name": "李明", "role": "TEACHER" }
+    }
+  }
+}

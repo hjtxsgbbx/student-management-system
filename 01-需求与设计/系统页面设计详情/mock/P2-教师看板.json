@@ -1,0 +1,42 @@
+{
+  "$page": "P2 · 教师看板",
+  "role": "TEACHER",
+  "routes": ["/teacher/dashboard"],
+  "states": ["加载中", "正常（身份有效）", "身份失效（跳登录，无界面）"],
+  "mockNotice": "本页不查询任何列表，因此没有「空结果」状态；页面本身不展示业务数据，只做导航。",
+  "endpoints": [
+    {
+      "id": "E2-1", "method": "GET", "path": "/api/me",
+      "desc": "读取当前身份，用于顶栏身份徽章与角色导航",
+      "usedBy": ["加载中", "正常（身份有效）", "身份失效"]
+    }
+  ],
+  "fixtures": {
+    "E2-1.ok.teacher": {
+      "httpStatus": 200,
+      "response": {
+        "userId": "t_01", "loginName": "teacher01", "name": "李明", "role": "TEACHER",
+        "navigation": [
+          { "key": "courses", "label": "我的课程", "to": "/teacher/courses", "carriesStories": ["S10", "S11", "S12", "S22"] },
+          { "key": "directory", "label": "班级与学生目录", "to": "/teacher/classes", "carriesStories": ["S03", "S04", "S05", "S06", "S07", "S08", "S09"] }
+        ]
+      },
+      "uiHint": "两项并列；看板上不放 S22 的三项统计（统计已定在「我的课程」的课程卡片上）"
+    },
+    "E2-1.ok.student": {
+      "httpStatus": 200,
+      "response": {
+        "userId": "stu_0101", "loginName": "s2026010101", "name": "张伟", "role": "STUDENT",
+        "navigation": [
+          { "key": "grades", "label": "我的课程与成绩", "to": "/student/grades", "carriesStories": ["S21", "S24", "S25", "S26"] }
+        ]
+      },
+      "uiHint": "学生看不到任何教师入口（BR02）；学生侧只有一个界面，顶栏不给第二项"
+    },
+    "E2-1.expired": {
+      "httpStatus": 401,
+      "response": { "code": 401, "error": "UNAUTHORIZED", "message": "登录已过期，请重新登录" },
+      "uiHint": "回到登录页并要求重新登录；不显示任何业务数据"
+    }
+  }
+}
