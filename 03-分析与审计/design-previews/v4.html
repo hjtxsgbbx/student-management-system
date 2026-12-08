@@ -1,0 +1,56 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>成绩单 Report</title></head><body>
+<style>
+
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden}
+.slide{width:1920px;height:1080px;position:relative;overflow:hidden}
+.serif{font-family:'Noto Serif SC','Songti SC',SimSun,serif}
+.sans{font-family:'Microsoft YaHei','PingFang SC',sans-serif}
+.mono{font-family:Consolas,'Cascadia Mono','Courier New',monospace;font-variant-numeric:tabular-nums}
+
+.slide{background:#FFFDF8;color:#20242B;font-family:'Microsoft YaHei',sans-serif;padding:96px 120px}
+.form{position:absolute;left:120px;right:120px;top:96px;border:2px solid #20242B}
+.tt{text-align:center;font-family:'Noto Serif SC',serif;font-size:64px;font-weight:700;
+ letter-spacing:.16em;padding:34px 0 26px;border-bottom:2px solid #20242B}
+.meta{display:grid;grid-template-columns:repeat(4,1fr);font-size:20px;border-bottom:1px solid #20242B}
+.meta div{padding:16px 20px;border-right:1px solid #CBD0D6}
+.meta div:last-child{border-right:0}
+.meta b{font-weight:600;font-family:Consolas,monospace;margin-left:10px}
+.grid{display:grid;grid-template-columns:2.6fr 1fr 1fr 1.6fr;font-size:23px}
+.grid .h{background:#EEF0F3;font-weight:600;padding:16px 20px;border-bottom:1px solid #20242B;
+ border-right:1px solid #CBD0D6}
+.grid .c{padding:19px 20px;border-bottom:1px solid #DCE0E5;border-right:1px solid #DCE0E5}
+.grid .c.n{font-family:Consolas,monospace;font-variant-numeric:tabular-nums}
+.pen{position:absolute;right:150px;top:326px;font-family:'Noto Serif SC',serif;font-size:26px;
+ color:#B3261E;transform:rotate(-6deg)}
+.red{color:#B3261E;font-weight:700}
+.stamp{position:absolute;right:170px;bottom:120px;width:210px;height:210px;border:6px double #B3261E;
+ border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ color:#B3261E;transform:rotate(-11deg);opacity:.9}
+.stamp .a{font-size:26px;font-weight:700;letter-spacing:.14em}
+.stamp .b{font-size:19px;margin-top:10px;letter-spacing:.1em}
+.foot{position:absolute;left:120px;bottom:120px;font-size:21px;color:#5C646F;line-height:1.9}
+.foot b{color:#20242B}
+</style>
+<div class="slide">
+  <div class="form">
+    <div class="tt">成 绩 单</div>
+    <div class="meta">
+      <div>课程<b>JavaWeb 应用开发</b></div>
+      <div>班级<b>2026 计算机应用 1 班</b></div>
+      <div>成员<b>6 人</b></div>
+      <div>状态<b class="red">草稿 · 未确认</b></div>
+    </div>
+    <div class="grid">
+      <div class="h">项目</div><div class="h">权重</div><div class="h">得分</div><div class="h">备注</div>
+      <div class="c">期末总评</div><div class="c n">100%</div><div class="c n">—</div><div class="c red">未录入</div>
+      <div class="c">阶段一</div><div class="c n">30%</div><div class="c n">0</div><div class="c">计不及格</div>
+      <div class="c">阶段二</div><div class="c n">30%</div><div class="c n">59.9</div><div class="c">差 0.1</div>
+      <div class="c">阶段三</div><div class="c n">40%</div><div class="c n">60</div><div class="c">刚好通过</div>
+    </div>
+  </div>
+  <div class="pen">留空 ≠ 0 分 ↗</div>
+  <div class="stamp"><span class="a">尚 未 确 认</span><span class="b">DRAFT</span></div>
+  <div class="foot">共 <b>6 个界面 · 23 个接口 · 198 项自动化测试</b><br>
+      确认之后整班只读，学生侧方可查询</div>
+</div></body></html>

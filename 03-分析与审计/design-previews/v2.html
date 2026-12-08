@@ -1,0 +1,49 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>公文 Official</title></head><body>
+<style>
+
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden}
+.slide{width:1920px;height:1080px;position:relative;overflow:hidden}
+.serif{font-family:'Noto Serif SC','Songti SC',SimSun,serif}
+.sans{font-family:'Microsoft YaHei','PingFang SC',sans-serif}
+.mono{font-family:Consolas,'Cascadia Mono','Courier New',monospace;font-variant-numeric:tabular-nums}
+
+.slide{background:#FFFFFF;color:#1A1A1A;font-family:'Noto Serif SC',SimSun,serif;padding:0 150px}
+.redbar{height:10px;background:#B02418;margin-top:70px}
+.redbar2{height:3px;background:#B02418;margin-top:5px}
+.doc{position:absolute;left:150px;right:150px;top:112px;text-align:center}
+.org{font-size:26px;color:#B02418;letter-spacing:.34em;margin-bottom:40px}
+.title{font-size:96px;font-weight:700;letter-spacing:.04em;line-height:1.2}
+.no{font-size:20px;color:#666;margin-top:26px;letter-spacing:.06em}
+.body{position:absolute;left:150px;right:150px;top:520px;font-size:27px;line-height:2.05;color:#2A2A2A}
+.body p{text-indent:2em;margin-bottom:14px}
+.body em{font-style:normal;font-weight:700}
+.items{position:absolute;left:150px;top:760px;font-size:26px;line-height:1.95;color:#333}
+.items div{display:flex;gap:22px}
+.items .n{font-weight:700;color:#B02418;min-width:2.2em}
+.seal{position:absolute;right:190px;bottom:150px;width:186px;height:186px;border:5px solid #B02418;
+ border-radius:6px;display:flex;align-items:center;justify-content:center;text-align:center;
+ color:#B02418;font-size:25px;line-height:1.5;letter-spacing:.1em;transform:rotate(-7deg);opacity:.86;
+ font-weight:700}
+.date{position:absolute;right:190px;bottom:104px;font-size:22px;color:#555;letter-spacing:.08em}
+</style>
+<div class="slide">
+  <div class="redbar"></div><div class="redbar2"></div>
+  <div class="doc">
+    <div class="org">成 绩 管 理 系 统</div>
+    <div class="title">课程增量交付说明</div>
+    <div class="no">编号：SMS－2026－11－001</div>
+  </div>
+  <div class="body">
+    <p>本期交付覆盖教师建课、整班录入、最终确认与学生查询四个环节，共 <em>6 个界面、23 个接口</em>，
+       对应业务规则 BR01 至 BR15。</p>
+    <p>系统以服务器判定权限，界面只呈现获批数据；<em>成绩单一经最终确认，整班写入即被拒绝</em>，学生侧此刻方可查询。</p>
+  </div>
+  <div class="items">
+    <div><span class="n">一、</span><span>未录入与 0 分为两种事实，前者不进统计，后者计入不及格。</span></div>
+    <div><span class="n">二、</span><span>教师未确认时，学生侧不下发任何分数字段。</span></div>
+    <div><span class="n">三、</span><span>越权访问返回 403，响应体不携带业务字段。</span></div>
+  </div>
+  <div class="seal">成绩管理<br>系统专用章</div>
+  <div class="date">二〇二六年十一月十六日</div>
+</div></body></html>

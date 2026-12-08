@@ -1,0 +1,86 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>D4 分栏卡片</title></head><body>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1440px;height:900px;overflow:hidden;background:#F5F6F8;
+ font-family:'Microsoft YaHei',sans-serif;color:#20262E}
+.hd{padding:22px 34px 6px;display:flex;align-items:baseline;gap:14px}
+.hd h1{font-size:24px;font-weight:700}
+.hd .m{font-size:13px;color:#7A828C}
+.hd .r{margin-left:auto;font-size:13px;color:#7A828C}
+.bar{padding:8px 34px 16px;display:flex;gap:10px;align-items:center}
+.sel{background:#fff;border:1px solid #DFE3E8;border-radius:8px;padding:8px 12px;font-size:13.5px}
+.pill{font-size:12.5px;font-weight:600;border-radius:999px;padding:6px 13px;background:#FFF3D6;color:#8A5A00}
+.stat{margin-left:auto;display:flex;gap:8px}
+.stat span{background:#fff;border:1px solid #DFE3E8;border-radius:8px;padding:7px 12px;font-size:12.5px;color:#5B6470}
+.stat b{color:#20262E;font-size:15px}
+.grid{padding:0 34px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.card{background:#fff;border:1px solid #E4E8EC;border-radius:12px;padding:22px 22px;
+ display:flex;flex-direction:column;gap:16px}
+.card .t{display:flex;align-items:center;gap:10px}
+.card .av{width:34px;height:34px;border-radius:50%;background:#E9EDF2;color:#5B6470;
+ display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600}
+.card .nm{font-size:15.5px;font-weight:600}
+.card .id{font-size:11.5px;color:#95A0AC;font-family:Consolas,monospace}
+.card .badge{margin-left:auto;font-size:11.5px;border-radius:999px;padding:3px 9px}
+.b-none{background:#F0F2F5;color:#7A828C}
+.b-ok{background:#E7F4EB;color:#1E6B3A}
+.b-bad{background:#FDECEA;color:#A32B22}
+.field{display:flex;align-items:center;gap:10px}
+.field label{font-size:12px;color:#7A828C;width:34px}
+.field input{flex:1;height:48px;border:1px solid #DFE3E8;border-radius:8px;padding:0 12px;
+ font-family:Consolas,monospace;font-size:17px;font-weight:600;text-align:right}
+.field input.empty{border-style:dashed;background:#FBFCFD;color:#A6AEB8;font-weight:500}
+.hint{font-size:12px;color:#95A0AC}
+.foot{position:absolute;left:0;right:0;bottom:0;height:72px;background:#fff;border-top:1px solid #E4E8EC;
+ display:flex;align-items:center;padding:0 34px;gap:20px;font-size:13px;color:#5B6470}
+.foot .btn{border-radius:9px;padding:11px 22px;font-size:14px;font-family:inherit;border:1px solid #DFE3E8;background:#fff}
+.foot .p{background:#1E6B3A;color:#fff;border-color:#1E6B3A;margin-left:auto}
+.note{position:absolute;left:34px;right:34px;bottom:86px;display:flex;gap:12px}
+.note div{flex:1;font-size:12.5px;border-radius:9px;padding:10px 14px}
+.n1{background:#FFFBEF;color:#6B5320;border:1px solid #F0DFB8}
+.n2{background:#FEF1F0;color:#8A2E27;border:1px solid #F3D3CF}
+</style>
+<div class="hd"><h1>JavaWeb 应用开发</h1><span class="m">JAV2026A · 8 名成员</span>
+ <span class="r">成绩录入</span></div>
+<div class="bar"><div class="sel">2026计算机应用1班　▾</div><div class="pill">草稿 · 未确认</div>
+ <div class="stat"><span>成员 <b>6</b></span><span>未录入 <b>2</b></span><span>不及格 <b>2</b></span></div></div>
+<div class="grid"><div class="card">
+  <div class="t"><div class="av">张</div>
+   <div><div class="nm">张伟</div><div class="id">2026010101</div></div>
+   <span class="badge b-none">未录入</span></div>
+  <div class="field"><label>成绩</label><input class="empty" value="未录入" readonly></div>
+  <div class="hint">留空不计入统计</div></div>
+<div class="card">
+  <div class="t"><div class="av">李</div>
+   <div><div class="nm">李静</div><div class="id">2026010102</div></div>
+   <span class="badge b-bad">不及格</span></div>
+  <div class="field"><label>成绩</label><input value="0" readonly></div>
+  <div class="hint">低于及格线 60</div></div>
+<div class="card">
+  <div class="t"><div class="av">王</div>
+   <div><div class="nm">王强</div><div class="id">2026010103</div></div>
+   <span class="badge b-bad">不及格</span></div>
+  <div class="field"><label>成绩</label><input value="59.9" readonly></div>
+  <div class="hint">低于及格线 60</div></div>
+<div class="card">
+  <div class="t"><div class="av">赵</div>
+   <div><div class="nm">赵敏</div><div class="id">2026010104</div></div>
+   <span class="badge b-ok">已录入</span></div>
+  <div class="field"><label>成绩</label><input value="60" readonly></div>
+  <div class="hint">已计入统计</div></div>
+<div class="card">
+  <div class="t"><div class="av">陈</div>
+   <div><div class="nm">陈曦</div><div class="id">2026010105</div></div>
+   <span class="badge b-ok">已录入</span></div>
+  <div class="field"><label>成绩</label><input value="88.5" readonly></div>
+  <div class="hint">已计入统计</div></div>
+<div class="card">
+  <div class="t"><div class="av">刘</div>
+   <div><div class="nm">刘洋</div><div class="id">2026010106</div></div>
+   <span class="badge b-none">未录入</span></div>
+  <div class="field"><label>成绩</label><input class="empty" value="未录入" readonly></div>
+  <div class="hint">留空不计入统计</div></div></div>
+<div class="note"><div class="n1">留空 = 未录入，不进统计　·　填 0 = 0 分，计入不及格</div>
+ <div class="n2">及格线 60 分，按已填分数统计</div></div>
+<div class="foot"><span>暂存与确认均以整张成绩单为单位</span>
+ <button class="btn">暂存草稿</button><button class="btn p">最终确认</button></div></body></html>

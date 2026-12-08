@@ -1,0 +1,53 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>台账 Ledger</title></head><body>
+<style>
+
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden}
+.slide{width:1920px;height:1080px;position:relative;overflow:hidden}
+.serif{font-family:'Noto Serif SC','Songti SC',SimSun,serif}
+.sans{font-family:'Microsoft YaHei','PingFang SC',sans-serif}
+.mono{font-family:Consolas,'Cascadia Mono','Courier New',monospace;font-variant-numeric:tabular-nums}
+
+.slide{background:#FAFAF7;color:#1B2430;font-family:'Microsoft YaHei',sans-serif}
+.hdr{position:absolute;left:110px;top:96px;right:110px;display:flex;justify-content:space-between;
+ align-items:flex-end;border-bottom:3px solid #1B2430;padding-bottom:18px}
+.hdr h1{font-size:72px;font-weight:700;letter-spacing:-.02em}
+.hdr .sub{font-size:22px;color:#5A6673;padding-bottom:8px}
+.nums{position:absolute;left:110px;top:250px;width:520px}
+.row{display:flex;align-items:baseline;justify-content:space-between;
+ border-bottom:1px solid #C9CFD6;padding:26px 0}
+.row .k{font-size:20px;color:#5A6673}
+.row .v{font-family:Consolas,monospace;font-size:76px;font-weight:600;letter-spacing:-.03em;
+ font-variant-numeric:tabular-nums;color:#12456B}
+.tbl{position:absolute;left:740px;top:250px;right:110px}
+.tbl .hd{display:grid;grid-template-columns:1.1fr 2fr 1.2fr 1fr;gap:0;
+ font-size:19px;color:#fff;background:#12456B;padding:14px 18px;letter-spacing:.02em}
+.tbl .tr{display:grid;grid-template-columns:1.1fr 2fr 1.2fr 1fr;font-size:21px;
+ padding:17px 18px;border-bottom:1px solid #DDE2E8}
+.tbl .tr:nth-child(even){background:#F1F3F6}
+.tbl .tr b{font-family:Consolas,monospace;font-weight:600;font-variant-numeric:tabular-nums}
+.tag{font-size:18px;color:#8A2F2F}
+.stamp{position:absolute;left:110px;bottom:96px;font-size:20px;color:#7A848E}
+.stamp b{color:#1B2430}
+</style>
+<div class="slide">
+  <div class="hdr">
+    <h1>成绩管理系统</h1>
+    <div class="sub">课程增量开发　第 8 / 10 / 12 周交付</div>
+  </div>
+  <div class="nums">
+    <div class="row"><span class="k">界面</span><span class="v">6</span></div>
+    <div class="row"><span class="k">接口</span><span class="v">23</span></div>
+    <div class="row"><span class="k">自动化测试</span><span class="v">198</span></div>
+    <div class="row"><span class="k">数据表</span><span class="v">9</span></div>
+  </div>
+  <div class="tbl">
+    <div class="hd"><span>学号</span><span>姓名</span><span>成绩</span><span>状态</span></div>
+    <div class="tr"><b>2026010101</b><span>张伟</span><b>—</b><span class="tag">未录入</span></div>
+    <div class="tr"><b>2026010102</b><span>李静</span><b>0</b><span>已录入</span></div>
+    <div class="tr"><b>2026010103</b><span>王强</span><b>59.9</b><span class="tag">不及格</span></div>
+    <div class="tr"><b>2026010104</b><span>赵敏</span><b>60</b><span>已录入</span></div>
+    <div class="tr"><b>2026010105</b><span>陈曦</span><b>88.5</b><span>已录入</span></div>
+  </div>
+  <div class="stamp">核心差别　<b>未录入（—）</b> 与 <b>0 分</b> 是两件事，统计口径也不同</div>
+</div></body></html>

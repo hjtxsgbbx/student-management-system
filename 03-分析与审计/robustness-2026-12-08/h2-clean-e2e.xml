@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="11" time="20.507" timestamp="2026-12-08T11:20:10.878495+08:00" hostname="xsgbbx"><testcase classname="tools.e2e_test" name="test_login_lands_on_role_page" time="2.060" /><testcase classname="tools.e2e_test" name="test_course_list_stats" time="5.841"><failure message="AssertionError: Locator expected to have text '3'&#10;Actual value: 2 &#10;Call log:&#10;  - Expect &quot;to_have_text&quot; with timeout 5000ms&#10;  - waiting for locator(&quot;.stat-card.warn .value&quot;)&#10;    9 × locator resolved to &lt;div class=&quot;value&quot;&gt;2&lt;/div&gt;&#10;      - unexpected value &quot;2&quot;">tools\e2e_test.py:86: in test_course_list_stats
+    expect(page.locator(".stat-card.warn .value")).to_have_text("3")
+E   AssertionError: Locator expected to have text '3'
+E   Actual value: 2 
+E   Call log:
+E     - Expect "to_have_text" with timeout 5000ms
+E     - waiting for locator(".stat-card.warn .value")
+E       9 × locator resolved to &lt;div class="value"&gt;2&lt;/div&gt;
+E         - unexpected value "2"</failure></testcase><testcase classname="tools.e2e_test" name="test_workspace_null_vs_zero" time="0.780"><failure message="AssertionError: assert 'hasvalue' not in 'score-input hasvalue'&#10;  &#10;  'hasvalue' is contained here:&#10;    score-input hasvalue&#10;  ?             ++++++++">tools\e2e_test.py:98: in test_workspace_null_vs_zero
+    assert "hasvalue" not in (empty_box.get_attribute("class") or "")
+E   AssertionError: assert 'hasvalue' not in 'score-input hasvalue'
+E     
+E     'hasvalue' is contained here:
+E       score-input hasvalue
+E     ?             ++++++++</failure></testcase><testcase classname="tools.e2e_test" name="test_guarded_route_redirects_to_login" time="0.617" /><testcase classname="tools.e2e_test" name="test_demo_chain_save_confirm_then_student_sees_score" time="4.204" /><testcase classname="tools.e2e_test" name="test_directory_create_class_then_empty_state" time="1.323" /><testcase classname="tools.e2e_test" name="test_directory_name_conflict_inline" time="1.060" /><testcase classname="tools.e2e_test" name="test_directory_search_no_match" time="1.348" /><testcase classname="tools.e2e_test" name="test_directory_delete_rejected_shows_relation" time="0.955" /><testcase classname="tools.e2e_test" name="test_switch_filter_does_not_refetch" time="1.488" /><testcase classname="tools.e2e_test" name="test_student_can_register_then_lands_on_grades" time="0.716" /></testsuite></testsuites>

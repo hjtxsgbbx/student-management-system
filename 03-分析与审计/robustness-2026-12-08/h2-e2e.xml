@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites><testsuite name="pytest" errors="0" failures="3" skipped="1" tests="11" time="39.517" timestamp="2026-12-08T11:06:03.406045+08:00" hostname="xsgbbx"><testcase classname="tools.e2e_test" name="test_login_lands_on_role_page" time="14.053" /><testcase classname="tools.e2e_test" name="test_course_list_stats" time="6.041"><failure message="AssertionError: Locator expected to have text '3'&#10;Actual value: 2 &#10;Call log:&#10;  - Expect &quot;to_have_text&quot; with timeout 5000ms&#10;  - waiting for locator(&quot;.stat-card.warn .value&quot;)&#10;    9 × locator resolved to &lt;div class=&quot;value&quot;&gt;2&lt;/div&gt;&#10;      - unexpected value &quot;2&quot;">tools\e2e_test.py:86: in test_course_list_stats
+    expect(page.locator(".stat-card.warn .value")).to_have_text("3")
+E   AssertionError: Locator expected to have text '3'
+E   Actual value: 2 
+E   Call log:
+E     - Expect "to_have_text" with timeout 5000ms
+E     - waiting for locator(".stat-card.warn .value")
+E       9 × locator resolved to &lt;div class="value"&gt;2&lt;/div&gt;
+E         - unexpected value "2"</failure></testcase><testcase classname="tools.e2e_test" name="test_workspace_null_vs_zero" time="5.809"><failure message="AssertionError: Locator expected to be visible&#10;Actual value: None&#10;Error: element(s) not found &#10;Call log:&#10;  - Expect &quot;to_be_visible&quot; with timeout 5000ms&#10;  - waiting for locator(&quot;input.score-input[data-student=\&quot;stu_0101\&quot;]&quot;)">tools\e2e_test.py:97: in test_workspace_null_vs_zero
+    expect(empty_box).to_be_visible()
+E   AssertionError: Locator expected to be visible
+E   Actual value: None
+E   Error: element(s) not found 
+E   Call log:
+E     - Expect "to_be_visible" with timeout 5000ms
+E     - waiting for locator("input.score-input[data-student=\"stu_0101\"]")</failure></testcase><testcase classname="tools.e2e_test" name="test_guarded_route_redirects_to_login" time="0.631" /><testcase classname="tools.e2e_test" name="test_demo_chain_save_confirm_then_student_sees_score" time="0.808"><skipped type="pytest.skip" message="crs_01 的 1 班已确认（不可逆），重启服务后再跑">C:\Users\xsgbbbx\Desktop\javaweb\学生管理系统\backend\tools\e2e_test.py:131: crs_01 的 1 班已确认（不可逆），重启服务后再跑</skipped></testcase><testcase classname="tools.e2e_test" name="test_directory_create_class_then_empty_state" time="1.402" /><testcase classname="tools.e2e_test" name="test_directory_name_conflict_inline" time="1.036" /><testcase classname="tools.e2e_test" name="test_directory_search_no_match" time="1.328" /><testcase classname="tools.e2e_test" name="test_directory_delete_rejected_shows_relation" time="1.004" /><testcase classname="tools.e2e_test" name="test_switch_filter_does_not_refetch" time="1.497" /><testcase classname="tools.e2e_test" name="test_student_can_register_then_lands_on_grades" time="5.691"><failure message="AssertionError: Locator expected to have text '我的课程与成绩'&#10;Actual value: None&#10;Error: element(s) not found &#10;Call log:&#10;  - Expect &quot;to_have_text&quot; with timeout 5000ms&#10;  - waiting for locator(&quot;.topbar .title&quot;)">tools\e2e_test.py:275: in test_student_can_register_then_lands_on_grades
+    expect(page.locator(".topbar .title")).to_have_text("我的课程与成绩")
+E   AssertionError: Locator expected to have text '我的课程与成绩'
+E   Actual value: None
+E   Error: element(s) not found 
+E   Call log:
+E     - Expect "to_have_text" with timeout 5000ms
+E     - waiting for locator(".topbar .title")</failure></testcase></testsuite></testsuites>

@@ -125,6 +125,7 @@ cd 02-交付报告 && python ../backend/tools/md_to_docx.py 实验报告-增量1
 │   ├─ UIUX审计与优化方案.md
 │   ├─ UIUX-skill选型与最优解.md
 │   ├─ PPT-skill选型调研.md
+│   ├─ 前端审美skill选型.md      ← 前端设计 skill 调研与组合技（含 AI 破绽自审）
 │   ├─ 项目演示-成绩管理系统.html  ← 15 页演示（图片内嵌，离线可放映）
 │   ├─ deck-assets/            ← 7 张源截图（构建演示时内嵌；中间产物不入库）
 │   └─ _archive/               ← 归档：v1 旧架构演示与其生成脚本（勿用于交付）
@@ -133,7 +134,9 @@ cd 02-交付报告 && python ../backend/tools/md_to_docx.py 实验报告-增量1
 │   ├─ 结课项目选题与增量规划.md
 │   ├─ 原型视频分镜脚本.md
 │   └─ 待确认问题清单.md        ← Q01/Q04/Q05/Q06
-├─ vendor/frontend-slides/     ← 克隆的开源 skill（MIT © 2025 Zara Zhang，见其 SOURCE.md/README.md）
+├─ vendor/
+│   ├─ frontend-slides/          ← 演示文稿 skill（MIT © 2025 Zara Zhang，commit 9906a34）
+│   └─ anthropic-frontend-design/ ← 前端审美 skill 正源（Apache-2.0，anthropics/skills）
 └─ backend/                    ← Spring Boot 3.4.5 + MyBatis 工程
     ├─ src/main/java/…          ← 73 个 Java 类
     ├─ src/main/resources/static/ ← 免构建前端（index.html / app.css / app.js / api.js）

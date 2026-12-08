@@ -1,0 +1,48 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>D5 终端等宽</title></head><body>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1440px;height:900px;overflow:hidden;background:#0E1418;color:#C8D3D9;
+ font-family:Consolas,'Cascadia Mono',monospace;font-size:14.5px;line-height:1.75}
+.pad{padding:22px 28px;height:900px;display:flex;flex-direction:column}
+.hd{color:#7FD1A0}
+.hd .dim{color:#5C6B75}
+.sep{color:#2A3740;white-space:pre;overflow:hidden;height:1.6em}
+.box{border:1px solid #2A3740;padding:12px 16px;margin:10px 0}
+.k{color:#5C6B75}
+.v{color:#E6EEF2}
+.warn{color:#D9B45A}.bad{color:#E06C5E}.ok{color:#7FD1A0}.blank{color:#8A9AA4}
+table{width:100%;border-collapse:collapse;margin-top:6px}
+th{text-align:left;color:#5C6B75;font-weight:400;padding:4px 10px;border-bottom:1px solid #2A3740}
+td{padding:13px 12px;border-bottom:1px solid #1B262D}
+tr:hover td{background:#141C22}
+td.n{color:#8A9AA4}
+.cur{background:#141C22;outline:1px solid #2A3740}
+.cur td{color:#E6EEF2}
+.inp{display:inline-block;min-width:80px;border-bottom:1px dashed #3B4C57;color:#8A9AA4}
+.inp.filled{border-bottom:1px solid #7FD1A0;color:#E6EEF2}
+.prompt{color:#7FD1A0}
+.bar{display:flex;gap:10px;margin-top:auto;padding-top:14px;border-top:1px solid #2A3740}
+.btn{border:1px solid #2A3740;color:#C8D3D9;background:transparent;padding:8px 18px;
+ font-family:inherit;font-size:13px}
+.btn.p{border-color:#7FD1A0;color:#0E1418;background:#7FD1A0}
+.hint{margin-top:10px;color:#5C6B75;font-size:12.5px}
+</style>
+<div class="pad">
+ <div class="hd">scoresheet <span class="dim">// JavaWeb 应用开发 · JAV2026A</span></div>
+ <div class="hd"><span class="dim">group=</span>2026计算机应用1班 <span class="dim">status=</span>DRAFT <span class="dim">members=</span>8</div>
+ <div class="sep">─────────────────────────────────────────────────────────────────────────────</div>
+ <div><span class="k">rules:</span> <span class="warn">blank → NOT_RECORDED (excluded from stats)</span>　
+  <span class="bad">0 → ZERO_SCORE (counts as failed)</span></div>
+ <table>
+  <tr><th style="width:150px">student_id</th><th>name</th><th style="width:130px">score</th><th style="width:150px">state</th></tr>
+  <tr><td class="n">2026010101</td><td>张伟</td><td><span class="inp">________</span></td><td><span class="warn">NOT_RECORDED</span></td></tr>
+<tr><td class="n">2026010102</td><td>李静</td><td><span class="inp filled">0</span></td><td><span class="bad">FAILED</span></td></tr>
+<tr><td class="n">2026010103</td><td>王强</td><td><span class="inp filled">59.9</span></td><td><span class="bad">FAILED</span></td></tr>
+<tr><td class="n">2026010104</td><td>赵敏</td><td><span class="inp filled">60</span></td><td><span class="ok">RECORDED</span></td></tr>
+<tr><td class="n">2026010105</td><td>陈曦</td><td><span class="inp filled">88.5</span></td><td><span class="ok">RECORDED</span></td></tr>
+<tr><td class="n">2026010106</td><td>刘洋</td><td><span class="inp">________</span></td><td><span class="warn">NOT_RECORDED</span></td></tr>
+ </table>
+ <div class="hint"><span class="prompt">$</span> summary: 6 members · 2 not_recorded · 2 failed · pass_line=60</div>
+ <div class="bar"><button class="btn">:w 暂存</button><button class="btn p">:confirm 最终确认</button>
+  <span style="margin-left:auto;color:#5C6B75">mode=DRAFT　整张成绩单覆盖</span></div>
+</div></body></html>

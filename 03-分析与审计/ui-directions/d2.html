@@ -1,0 +1,63 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>D2 纸质点名册</title></head><body>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1440px;height:900px;overflow:hidden;background:#E8E3D6;
+ font-family:'Microsoft YaHei',sans-serif;color:#1E1B16}
+.sheet{position:absolute;inset:0;padding:26px 40px;background:#FFFCF2}
+.hd{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:2px solid #1E1B16;padding-bottom:10px}
+.hd h1{font-family:'Noto Serif SC',SimSun,serif;font-size:34px;font-weight:700;letter-spacing:.1em}
+.hd .r{font-size:12px;color:#6E665A;text-align:right;line-height:1.7}
+.sub{margin:12px 0 6px;display:flex;gap:26px;font-size:13px;color:#4A443B}
+.sub b{font-weight:600}
+.stamp{position:absolute;right:44px;top:132px;width:132px;height:132px;border:4px double #A8322A;
+ border-radius:50%;display:flex;align-items:center;justify-content:center;color:#A8322A;
+ transform:rotate(-12deg);opacity:.82;font-family:'Noto Serif SC',serif;font-size:19px;
+ font-weight:700;text-align:center;line-height:1.35;letter-spacing:.1em}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}
+th{font-family:'Noto Serif SC',serif;font-size:13px;font-weight:600;letter-spacing:.08em;
+ text-align:left;padding:9px 12px;border-bottom:1.5px solid #1E1B16;border-top:1px solid #1E1B16}
+td{padding:0 12px;height:52px;border-bottom:1px solid #CFC7B6}
+tr:nth-child(even) td{background:#FBF7EA}
+.rn{width:44px;color:#9A9082;font-family:Consolas,monospace;font-size:12px}
+.mono{font-family:Consolas,monospace}
+.blank{border-bottom:1.5px dashed #A8322A;display:inline-block;min-width:74px;color:#A8322A}
+.pen{font-family:'Noto Serif SC',serif;color:#A8322A}
+.tag{font-size:12px;letter-spacing:.06em}
+.tag.no{color:#A8322A}.tag.ok{color:#4A6B3A}
+.foot2{position:absolute;left:40px;right:40px;bottom:24px;display:flex;align-items:center;
+ gap:18px;border-top:1.5px solid #1E1B16;padding-top:12px;font-size:12.5px;color:#4A443B}
+.btn{font-family:'Noto Serif SC',serif;border:1.5px solid #1E1B16;background:transparent;
+ padding:8px 18px;font-size:14px;letter-spacing:.08em;color:#1E1B16}
+.btn.solid{background:#1E1B16;color:#FFFCF2}
+.note{position:absolute;left:40px;right:200px;bottom:78px;font-size:13px;line-height:1.9;color:#4A443B}
+.note em{font-style:normal;color:#A8322A;font-family:'Noto Serif SC',serif}
+</style>
+<div class="sheet">
+ <div class="hd">
+  <h1>成绩记录册</h1>
+  <div class="r">课程　JavaWeb 应用开发<br>编号　JAV2026A　·　共 8 名成员</div>
+ </div>
+ <div class="sub">
+  <span>班级　<b>2026计算机应用1班</b></span>
+  <span>教师　<b>李明</b></span>
+  <span>状态　<b class="pen">草稿 · 未确认</b></span>
+  <span style="margin-left:auto">第 <b>1</b> 页</span>
+ </div>
+ <div class="stamp">草稿<br>未确认</div>
+ <table>
+  <tr><th class="rn">序</th><th>学号</th><th>姓名</th><th style="width:150px">成绩</th><th style="width:110px">备注</th></tr>
+  <tr><td class="rn">01</td><td class="mono">2026010101</td><td>张伟</td><td><span class="blank">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td><span class="tag no">未录入</span></td></tr>
+<tr><td class="rn">02</td><td class="mono">2026010102</td><td>李静</td><td><span class="mono">0</span></td><td><span class="tag no">不及格</span></td></tr>
+<tr><td class="rn">03</td><td class="mono">2026010103</td><td>王强</td><td><span class="mono">59.9</span></td><td><span class="tag no">不及格</span></td></tr>
+<tr><td class="rn">04</td><td class="mono">2026010104</td><td>赵敏</td><td><span class="mono">60</span></td><td><span class="tag ok">已录</span></td></tr>
+<tr><td class="rn">05</td><td class="mono">2026010105</td><td>陈曦</td><td><span class="mono">88.5</span></td><td><span class="tag ok">已录</span></td></tr>
+<tr><td class="rn">06</td><td class="mono">2026010106</td><td>刘洋</td><td><span class="blank">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td><span class="tag no">未录入</span></td></tr>
+ </table>
+ <div class="note">
+  <em>一、</em>留空为「未录入」，不计入统计；<em>二、</em>填 0 为合法分数，计入不及格（BR08）；
+  <em>三、</em>确认后整班只读，学生侧方可查询。
+ </div>
+ <div class="foot2"><span>共 6 名成员　未录入 2 名　不及格 2 名</span>
+  <span style="margin-left:auto"></span>
+  <button class="btn">暂存</button><button class="btn solid">最终确认</button></div>
+</div></body></html>

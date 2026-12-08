@@ -1,0 +1,41 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>黑板 Chalkboard</title></head><body>
+<style>
+
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden}
+.slide{width:1920px;height:1080px;position:relative;overflow:hidden}
+.serif{font-family:'Noto Serif SC','Songti SC',SimSun,serif}
+.sans{font-family:'Microsoft YaHei','PingFang SC',sans-serif}
+.mono{font-family:Consolas,'Cascadia Mono','Courier New',monospace;font-variant-numeric:tabular-nums}
+
+.slide{background:#2F3D35;color:#E8EFE4;font-family:'Noto Serif SC',serif;
+ background-image:radial-gradient(circle at 22% 18%, rgba(255,255,255,.055), transparent 42%),
+                  radial-gradient(circle at 78% 76%, rgba(255,255,255,.045), transparent 46%)}
+.t{position:absolute;left:150px;top:140px;font-size:154px;line-height:1.14;letter-spacing:.03em}
+.t .u{position:relative;display:inline-block}
+.t .u:after{content:"";position:absolute;left:-6px;right:-6px;bottom:2px;height:13px;
+ background:#D9C77A;transform:rotate(-1.3deg);border-radius:7px;opacity:.95}
+.chalk{position:absolute;left:152px;top:520px;font-size:34px;line-height:1.95;color:#C9D6C6}
+.circle{position:absolute;border:3px solid #D9C77A;border-radius:50%;opacity:.9}
+.c1{width:146px;height:146px;left:150px;top:686px;transform:rotate(-8deg)}
+.c1t{position:absolute;left:192px;top:730px;font-size:56px;color:#F0E3AE;font-family:Consolas,monospace}
+.c2{width:146px;height:146px;left:352px;top:686px;transform:rotate(6deg)}
+.c2t{position:absolute;left:394px;top:730px;font-size:56px;color:#F0E3AE;font-family:Consolas,monospace}
+.lbl1{position:absolute;left:140px;top:850px;font-size:25px;color:#A9B9A6}
+.lbl2{position:absolute;left:342px;top:850px;font-size:25px;color:#A9B9A6}
+.arrow{position:absolute;right:250px;top:470px;font-size:32px;color:#C9D6C6;transform:rotate(-6deg)}
+.arrow b{color:#D9C77A}
+.note{position:absolute;right:180px;top:560px;width:620px;font-size:34px;line-height:1.85;color:#CBD8C8}
+.note:before{content:"";position:absolute;left:-34px;top:14px;width:3px;height:120px;background:#D9C77A;opacity:.7}
+.ft{position:absolute;left:152px;bottom:96px;font-size:21px;color:#8FA18C}
+</style>
+<div class="slide">
+  <div class="t">成绩管理<br><span class="u">系统</span></div>
+  <div class="chalk">一门课，一张成绩单，一群学生。<br>规则先讲清，剩下的交给界面。</div>
+  <div class="circle c1"></div><div class="c1t">6</div>
+  <div class="circle c2"></div><div class="c2t">23</div>
+  <div class="circle" style="width:146px;height:146px;left:554px;top:686px;transform:rotate(-5deg)"></div><div style="position:absolute;left:588px;top:726px;font-size:44px;color:#F0E3AE;font-family:Consolas,monospace">198</div><div class="lbl1">个 界面</div><div class="lbl2">个 接口</div><div style="position:absolute;left:544px;top:850px;font-size:25px;color:#A9B9A6">项 测试</div>
+  <div class="arrow">← <b>记住这两个数</b></div>
+  <div class="note">最容易讲错的一条：<br>留空不是 0 分，是「还没录」。</div>
+  <div class="ft">第 8 / 10 / 12 周交付　·　BR01–BR15</div>
+</div></body></html>

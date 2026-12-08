@@ -1,0 +1,94 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>D1 密排表格</title></head><body>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1440px;height:900px;overflow:hidden;font-family:'Microsoft YaHei',sans-serif;
+ background:#FAFBFC;color:#111820;font-size:13px}
+.app{display:flex;height:900px}
+.side{width:236px;background:#F1F3F5;border-right:1px solid #E3E6EA;padding:14px 10px;display:flex;flex-direction:column}
+.logo{width:26px;height:26px;border-radius:6px;background:#111820;color:#fff;display:flex;
+ align-items:center;justify-content:center;font-size:13px;margin-bottom:18px;font-weight:700}
+.course{padding:7px 9px;border-radius:5px;margin-bottom:3px;display:flex;gap:8px;align-items:center;cursor:default}
+.course.on{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.06);font-weight:600}
+.course .tag{font-size:11px;color:#8A939E;background:#E7EAEE;border-radius:3px;padding:1px 4px}
+.nav{margin-top:16px;font-size:12px;color:#5B6470}
+.nav div{padding:6px 9px;border-radius:5px}
+.nav div:hover{background:#E9ECEF}
+.side .me{margin-top:auto;display:flex;gap:9px;align-items:center;padding:9px;border-top:1px solid #E3E6EA}
+.me .av{width:26px;height:26px;border-radius:50%;background:#111820;color:#fff;display:flex;
+ align-items:center;justify-content:center;font-size:12px}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.top{height:52px;border-bottom:1px solid #E3E6EA;display:flex;align-items:center;
+ padding:0 20px;gap:12px;background:#fff}
+.top h1{font-size:15px;font-weight:600}
+.top .meta{font-size:12px;color:#8A939E}
+.top .btn{margin-left:auto;background:#111820;color:#fff;border:0;border-radius:5px;
+ padding:7px 13px;font-size:12px;font-family:inherit;cursor:default}
+.tabs{display:flex;gap:2px;padding:0 20px;border-bottom:1px solid #E3E6EA;background:#fff}
+.tabs div{padding:11px 13px;font-size:13px;color:#5B6470;border-bottom:2px solid transparent}
+.tabs div.on{color:#111820;font-weight:600;border-bottom-color:#111820}
+.bar{padding:12px 20px;display:flex;align-items:center;gap:10px}
+.sel{border:1px solid #D5DAE0;border-radius:5px;padding:6px 10px;background:#fff;font-size:13px}
+.badge{font-size:12px;color:#8A5A00;background:#FFF4DC;border:1px solid #F0DFB8;
+ border-radius:4px;padding:3px 8px}
+.tablewrap{padding:0 20px;flex:1;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:500;color:#8A939E;font-size:11.5px;letter-spacing:.02em;
+ padding:0 10px 7px;border-bottom:1px solid #E3E6EA}
+td{padding:0 12px;height:56px;border-bottom:1px solid #F0F2F5}
+tr:hover td{background:#F7F9FB}
+td.n{font-family:Consolas,monospace;font-size:13px;color:#5B6470}
+input.sc{width:100px;height:32px;border:1px solid #D5DAE0;border-radius:4px;padding:0 8px;
+ font-family:Consolas,monospace;font-size:13px;text-align:left}
+input.sc.empty{border-style:dashed;border-color:#C3CAD2;color:#A6AEB8}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.s-none{color:#8A939E}.s-none .dot{background:#C3CAD2}
+.s-ok{color:#1E6B3A}.s-ok .dot{background:#2E9E5B}
+.s-fail{color:#A32B22}.s-fail .dot{background:#D24B40}
+.notes{padding:10px 20px 0;display:flex;flex-direction:column;gap:6px}
+.note{font-size:12.5px;padding:7px 11px;border-radius:4px;border-left:2px solid}
+.note.w{background:#FFFBEF;border-color:#E0B84C;color:#6B5320}
+.note.d{background:#FEF1F0;border-color:#D24B40;color:#8A2E27}
+.foot{height:46px;border-top:1px solid #E3E6EA;display:flex;align-items:center;padding:0 20px;
+ gap:16px;font-size:12px;color:#8A939E;background:#fff}
+.foot .btn{border:0;border-radius:5px;padding:7px 14px;font-size:12.5px;font-family:inherit}
+.foot .b1{background:#EFF1F4;color:#3A424C}
+.foot .b2{background:#1E6B3A;color:#fff;margin-left:auto}
+</style>
+<div class="app">
+ <aside class="side">
+  <div class="logo">学</div>
+  <div style="font-size:11px;color:#8A939E;margin-bottom:8px">我的课程</div>
+  <div class="course on"><span class="tag">计1</span>2026计算机应用 1 班</div>
+  <div class="course"><span class="tag">计2</span>2026计算机应用 2 班</div>
+  <div class="nav" style="font-size:12px;color:#5B6470;margin-top:20px">
+    <div>成员与成绩</div><div>全部成员</div><div>按班批量加入</div>
+  </div>
+  <div class="me"><div class="av">李</div><div><div style="font-size:12.5px">李明</div>
+   <div style="font-size:11px;color:#8A939E">教师 · 计算机系</div></div></div>
+ </aside>
+ <div class="main">
+  <div class="top"><h1>JavaWeb 应用开发</h1>
+   <span class="meta">JAV2026A · 8 名成员 · 2 个班级分组</span>
+   <button class="btn">批量加入</button></div>
+  <div class="tabs"><div class="on">成绩录入</div><div>成员管理</div><div>作业</div><div>设置</div></div>
+  <div class="bar"><div class="sel">2026计算机应用1班　▾</div><div class="badge">草稿 · 未确认</div>
+   <span style="margin-left:auto;font-size:12px;color:#A6AEB8">暂存与确认按整张成绩单</span></div>
+  <div class="tablewrap">
+   <table>
+    <tr><th style="width:130px">学号</th><th>姓名</th><th style="width:110px">成绩</th><th style="width:110px">状态</th></tr>
+    <tr><td class="n">2026010101</td><td>张伟</td><td><input class="sc empty" value="未录入" readonly></td><td><span class="s-none"><span class="dot"></span>未录入</span></td></tr>
+<tr><td class="n">2026010102</td><td>李静</td><td><input class="sc" value="0" readonly></td><td><span class="s-fail"><span class="dot"></span>已录入</span></td></tr>
+<tr><td class="n">2026010103</td><td>王强</td><td><input class="sc" value="59.9" readonly></td><td><span class="s-fail"><span class="dot"></span>已录入</span></td></tr>
+<tr><td class="n">2026010104</td><td>赵敏</td><td><input class="sc" value="60" readonly></td><td><span class="s-ok"><span class="dot"></span>已录入</span></td></tr>
+<tr><td class="n">2026010105</td><td>陈曦</td><td><input class="sc" value="88.5" readonly></td><td><span class="s-ok"><span class="dot"></span>已录入</span></td></tr>
+<tr><td class="n">2026010106</td><td>刘洋</td><td><input class="sc empty" value="未录入" readonly></td><td><span class="s-none"><span class="dot"></span>未录入</span></td></tr>
+   </table>
+  </div>
+  <div class="notes">
+   <div class="note w">1 名成员尚未录入 —— 留空表示「未录入」，与 0 分是两种不同的事实</div>
+   <div class="note d">2 名成员不及格 —— 及格线 60 分，按已填分数统计</div>
+  </div>
+  <div class="foot"><span>6 名成员　·　未录入 2 名　·　不及格 2 名</span>
+   <button class="btn b1">暂存草稿</button><button class="btn b2">最终确认</button></div>
+ </div>
+</div></body></html>

@@ -1,0 +1,57 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>蓝图 Blueprint</title></head><body>
+<style>
+
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden}
+.slide{width:1920px;height:1080px;position:relative;overflow:hidden}
+.serif{font-family:'Noto Serif SC','Songti SC',SimSun,serif}
+.sans{font-family:'Microsoft YaHei','PingFang SC',sans-serif}
+.mono{font-family:Consolas,'Cascadia Mono','Courier New',monospace;font-variant-numeric:tabular-nums}
+
+.slide{background:#12365A;color:#DCE9F5;
+ background-image:linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),
+                  linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px);
+ background-size:48px 48px;font-family:'Microsoft YaHei',sans-serif}
+.frame{position:absolute;inset:64px;border:1.5px solid rgba(220,233,245,.55)}
+.title{position:absolute;left:120px;top:132px;font-size:88px;font-weight:700;letter-spacing:.01em}
+.title span{color:#7FD1E8}
+.rule{position:absolute;left:120px;top:262px;width:640px;height:1.5px;background:#7FD1E8}
+.sub{position:absolute;left:120px;top:292px;font-size:23px;color:#9DB8CF;letter-spacing:.04em}
+.dims{position:absolute;left:120px;top:400px;width:700px}
+.dim{display:flex;align-items:center;gap:18px;margin-bottom:26px;font-family:Consolas,monospace;font-size:20px}
+.dim .k{width:150px;color:#9DB8CF}
+.dim .bar{height:16px;background:rgba(127,209,232,.28);border:1px solid #7FD1E8}
+.dim .v{color:#DCE9F5}
+.leader{position:absolute;left:940px;top:400px;font-size:22px;color:#9DB8CF;line-height:2.1}
+.leader b{color:#DCE9F5;font-family:Consolas,monospace}
+.block{position:absolute;right:120px;bottom:120px;width:520px;border:1.5px solid rgba(220,233,245,.6)}
+.block .r{display:grid;grid-template-columns:150px 1fr;font-size:18px;border-bottom:1px solid rgba(220,233,245,.28)}
+.block .r:last-child{border-bottom:0}
+.block .r span{padding:11px 16px}
+.block .r span:first-child{color:#9DB8CF;border-right:1px solid rgba(220,233,245,.28)}
+.block .r span:last-child{font-family:Consolas,monospace;color:#DCE9F5}
+.anno{position:absolute;left:120px;bottom:150px;font-size:20px;color:#8FB0C9;max-width:660px;line-height:1.9}
+</style>
+<div class="slide">
+  <div class="frame"></div>
+  <div class="title">成绩管理<span>系统</span></div>
+  <div class="rule"></div>
+  <div class="sub">课程增量交付　·　BR01–BR15　·　第 8 / 10 / 12 周</div>
+  <div class="dims">
+    <div class="dim"><span class="k">界面  UI</span><span class="bar" style="width:156px"></span><span class="v">6</span></div>
+    <div class="dim"><span class="k">接口  API</span><span class="bar" style="width:460px"></span><span class="v">23</span></div>
+    <div class="dim"><span class="k">数据表  TBL</span><span class="bar" style="width:216px"></span><span class="v">9</span></div>
+    <div class="dim"><span class="k">测试  TEST</span><span class="bar" style="width:594px"></span><span class="v">198</span></div>
+  </div>
+  <div class="leader">分层：浏览器 → Controller → Service → Mapper → MySQL / H2<br>
+    规则落点：<b>Service</b>（BR01–BR15）· 闸门下沉到 <b>SQL</b><br>
+    权限：拦截器一刀切，越权返回 <b>403</b> 且不带业务字段</div>
+  <div class="anno">留空 = 未录入（不进统计）　／　填 0 = 0 分（计入不及格）<br>
+    最终确认后整班写入拒绝，学生侧方才下发</div>
+  <div class="block">
+    <div class="r"><span>图名</span><span>SMS-COVER</span></div>
+    <div class="r"><span>版本</span><span>v1.0</span></div>
+    <div class="r"><span>日期</span><span>2026-11-16</span></div>
+    <div class="r"><span>比例</span><span>1920 × 1080</span></div>
+  </div>
+</div></body></html>
