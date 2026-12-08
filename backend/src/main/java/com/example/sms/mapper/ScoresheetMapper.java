@@ -13,6 +13,8 @@ public interface ScoresheetMapper {
 
     Scoresheet findByGroupId(@Param("groupId") String groupId);
 
+    Scoresheet findByGroupIdForUpdate(@Param("groupId") String groupId);
+
     int insert(Scoresheet row);
 
     /**

@@ -17,6 +17,11 @@
         FROM scoresheet WHERE group_id = #{groupId}
     </select>
 
+    <select id="findByGroupIdForUpdate" resultType="com.example.sms.domain.Scoresheet">
+        SELECT <include refid="cols"/>
+        FROM scoresheet WHERE group_id = #{groupId} FOR UPDATE
+    </select>
+
     <insert id="insert">
         INSERT INTO scoresheet (scoresheet_id, course_id, group_id, status, version,
                                 confirmed_at, confirmed_by)
@@ -28,7 +33,7 @@
     <update id="increaseVersionIfMatch">
         UPDATE scoresheet
         SET version = version + 1
-        WHERE scoresheet_id = #{scoresheetId} AND version = #{expectedVersion}
+        WHERE scoresheet_id = #{scoresheetId} AND status = 'DRAFT' AND version = #{expectedVersion}
     </update>
 
     <!-- 最终确认：整班永久只读（BR10） -->

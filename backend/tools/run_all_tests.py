@@ -5,10 +5,9 @@
     python tools/run_all_tests.py --skip-e2e      # 不跑浏览器那层
 
 它会按顺序跑：
-    1) mvn package                   —— 73 个 JUnit 用例，同时重建 jar（后面两层跑的是 jar）
-    2) 启动 h2 服务 → smoke_test.py  —— 84 项黑盒断言
-    3) → e2e_test.py                 —— 9 条前端 E2E（复用刚起的服务）
-    4) 关掉服务（h2 内存库，数据自动复位）
+    1) mvn package：运行 JUnit 并重建 jar；若失败，不复用旧包。
+    2) 冒烟、原型 E2E、成绩册 E2E 各用自己的随机回环端口及 H2 内存库。
+    3) 检查文档，汇总结果。
 
 退出码：全部通过 0，有任何一层失败 1。可直接挂在 CI 或实验报告的"自测结果"里。
 """
@@ -18,13 +17,7 @@ import re
 import shutil
 import subprocess
 import sys
-import time
-import urllib.error
-import urllib.request
-
-BACKEND = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BASE = "http://127.0.0.1:8080"
-JAR = os.path.join(BACKEND, "target", "student-management-system-1.0.0.jar")
+from local_test_server import BACKEND, JAR, client_env, test_server
 
 # IntelliJ 自带的 Maven（本机没配 PATH 时用它）
 IDEA_MVN = (r"C:\Program Files\JetBrains\IntelliJ IDEA Community Edition 2025.2"
@@ -32,50 +25,18 @@ IDEA_MVN = (r"C:\Program Files\JetBrains\IntelliJ IDEA Community Edition 2025.2"
 
 
 def find_mvn():
-    for cand in (shutil.which("mvn"), IDEA_MVN):
+    for cand in (os.environ.get('SMS_MVN'), shutil.which("mvn"), IDEA_MVN):
         if cand and os.path.exists(cand):
             return cand
     return None
 
 
-def run(cmd, cwd, timeout=900):
+def run(cmd, cwd, timeout=900, env=None):
     print("  $", " ".join(cmd) if isinstance(cmd, list) else cmd)
+    if env is None:
+        env = dict(os.environ, PYTHONIOENCODING='utf-8')
     return subprocess.run(cmd, cwd=cwd, timeout=timeout,
-                          capture_output=True, text=True, encoding="utf-8", errors="replace")
-
-
-def port_busy():
-    try:
-        urllib.request.urlopen(BASE + "/", timeout=2)
-        return True
-    except urllib.error.HTTPError:
-        return True          # 有响应就算在跑
-    except Exception:
-        return False
-
-
-def start_server():
-    print("[起服务] java -jar ... --spring.profiles.active=h2")
-    log = open(os.path.join(BACKEND, "target", "run-all-tests-server.log"), "w", encoding="utf-8")
-    proc = subprocess.Popen(["java", "-jar", JAR, "--spring.profiles.active=h2"],
-                            cwd=BACKEND, stdout=log, stderr=subprocess.STDOUT)
-    for _ in range(60):
-        time.sleep(1)
-        if port_busy():
-            print("  服务就绪")
-            return proc
-    proc.kill()
-    raise RuntimeError("服务 60 秒内没起来，看 target/run-all-tests-server.log")
-
-
-def stop_server(proc):
-    if proc and proc.poll() is None:
-        proc.terminate()
-        try:
-            proc.wait(timeout=15)
-        except subprocess.TimeoutExpired:
-            proc.kill()
-        print("  服务已停止")
+                          capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
 
 
 def main():
@@ -100,66 +61,39 @@ def main():
                       out, re.MULTILINE)
         if m:
             total, fail, err, skip = map(int, m.groups())
-            ok = fail == 0 and err == 0
+            ok = r.returncode == 0 and total > 0 and fail == 0 and err == 0 and skip == 0
             results.append(("JUnit", ok, f"{total} 个用例 / 失败 {fail} / 错误 {err}"))
             print(f"  {total} 个用例，失败 {fail}，错误 {err}")
         else:
-            ok = r.returncode == 0
-            results.append(("JUnit", ok, "已运行" if ok else "构建失败"))
-            print("  解析不到汇总行，按退出码判断:", r.returncode)
+            results.append(("JUnit", False, "未找到用例汇总或构建失败"))
+        if not results[-1][1]:
+            print(out[-2500:])
 
-    if not os.path.exists(JAR):
+    if not results[-1][1] or not JAR.is_file():
         print("\n! 没有 jar，后面两层无法跑。先 mvn package")
         summarize(results)
         return 1
 
     # ---------- 2) 冒烟 + 3) E2E ----------
-    if port_busy():
-        print("\n! 8080 已被占用。请先停掉那个服务（本脚本要自己起一个干净的）。")
-        results.append(("黑盒冒烟", False, "8080 被占用"))
-        if not args.skip_e2e:
-            results.append(("前端 E2E", False, "未运行"))
-        summarize(results)
-        return 1
-
-    proc = None
-    try:
-        print("\n===== 2/4 黑盒冒烟（真实 HTTP）=====")
-        proc = start_server()
-        r = run([sys.executable, os.path.join("tools", "smoke_test.py")], BACKEND)
-        out = (r.stdout or "") + (r.stderr or "")
-        m = re.search(r"通过 (\d+) 项，失败 (\d+) 项", out)
-        ok = bool(m) and int(m.group(2)) == 0
-        results.append(("黑盒冒烟", ok, f"通过 {m.group(1)} / 失败 {m.group(2)}" if m else "解析失败"))
-        print("  " + (f"通过 {m.group(1)}，失败 {m.group(2)}" if m else "解析不到汇总"))
-
-        if args.skip_e2e:
-            results.append(("前端 E2E", True, "已跳过"))
-        else:
-            print("\n===== 3/4 前端 E2E（Playwright）=====")
-            # 冒烟会写数据（确认成绩单等），E2E 也假设干净数据 → 重启一次
-            stop_server(proc)
-            proc = start_server()
-            r = run([sys.executable, "-m", "pytest", os.path.join("tools", "e2e_test.py"), "-q"],
-                    BACKEND, timeout=600)
-            out = (r.stdout or "") + (r.stderr or "")
-            m = re.search(r"(\d+) passed", out)
-            bad = re.search(r"(\d+) (failed|error)", out)
-            ok = r.returncode == 0
-            summary = (f"{m.group(1)} 条通过" if m else "已运行")
-            if bad:
-                summary += f"，{bad.group(1)} 条失败"
-            results.append(("前端 E2E", ok, summary))
-            print("  " + summary)
-    finally:
-        stop_server(proc)
+    layers = [('黑盒冒烟', ['tools/smoke_test.py'], r'通过 \d+ 项，失败 0 项')]
+    if not args.skip_e2e:
+        layers.extend((name, ['-m', 'pytest', '-q', 'tools/' + file], r'\d+ passed') for name, file in
+                      [('原型 E2E', 'e2e_test.py'), ('成绩册 E2E', 'gradebook_e2e_test.py')])
+    for name, cmd, expected in layers:
+        with test_server('--spring.profiles.active=h2') as base:
+            r = run([sys.executable, *cmd], BACKEND, env=client_env(base))
+            out = r.stdout + r.stderr
+            m = re.search(expected, out)
+            ok = r.returncode == 0 and bool(m) and not re.search(r'\d+ skipped', out)
+            results.append((name, ok, m[0] if ok else out[-1800:]))
+            print(name, results[-1][2], flush=True)
 
     # ---------- 4) 文档一致性（不需要服务） ----------
     print("\n===== 4/4 文档一致性（数字是否与代码对得上）=====")
     r = run([sys.executable, os.path.join("tools", "check_docs.py")], BACKEND, timeout=180)
     out = (r.stdout or "") + (r.stderr or "")
     ok = r.returncode == 0
-    detail = "全部一致" if ok else "有漂移，运行 python tools/check_docs.py 看详情"
+    detail = "全部一致" if ok else out.strip()[-1700:]
     results.append(("文档一致性", ok, detail))
     print("  " + detail)
 

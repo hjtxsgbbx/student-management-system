@@ -10,6 +10,10 @@ public class StudentCourseRow {
     private String name;
     private String sheetStatus;
     private BigDecimal score;
+    private String feedback;
+
+    public String getFeedback() { return feedback; }
+    public void setFeedback(String feedback) { this.feedback = feedback; }
 
     public String getCourseId() {
         return courseId;

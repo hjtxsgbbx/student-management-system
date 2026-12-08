@@ -3,10 +3,11 @@
 用法：先启动应用（h2 profile），再 `python tools/smoke_test.py`
 """
 import json
+import os
 import urllib.error
 import urllib.request
 
-BASE = "http://127.0.0.1:8080"
+BASE = os.environ.get("SMS_BASE_URL", "http://127.0.0.1:8080").rstrip("/")
 
 passed = 0
 failed = 0
@@ -339,3 +340,4 @@ print()
 print("=" * 46)
 print("  通过 %d 项，失败 %d 项" % (passed, failed))
 print("=" * 46)
+raise SystemExit(1 if failed else 0)

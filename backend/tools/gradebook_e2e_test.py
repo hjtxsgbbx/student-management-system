@@ -1,0 +1,109 @@
+"""期末版验收；对独立、全新演示实例运行。复用现有 Edge 登录夹具。"""
+import csv
+import io
+
+from playwright.sync_api import expect
+from e2e_test import BASE, STUDENT, TEACHER, browser, login, page  # noqa: F401
+
+
+def test_board_filters_chart_and_opens_exact_group(page):
+    login(page, TEACHER)
+    page.select_option('#board-course', 'crs_01')
+    expect(page.locator('#metric-recorded')).to_have_text('6 / 8')
+    expect(page.locator('#band-below60')).to_have_text('3')
+    page.get_by_role('button', name='仅已公布').click()
+    expect(page.locator('#distribution')).to_contain_text('暂无已公布分数')
+    page.get_by_role('button', name='含草稿').click()
+    page.locator('#queue a[href$="group=grp_01b"]').click()
+    expect(page.locator('#group-select')).to_have_value('grp_01b')
+    expect(page.locator('input[data-student="stu_0201"]')).to_be_visible()
+
+
+def test_export_feedback_and_private_printable_report(page):
+    login(page, TEACHER)
+    page.goto(BASE + '/#/teacher/courses/crs_03?group=grp_03a')
+    with page.expect_download() as downloading:
+        page.click('#export-sheet')
+    text = downloading.value.path().read_text(encoding='utf-8-sig')
+    rows = list(csv.reader(io.StringIO(text)))
+    assert len(rows) == 4 and any('42.0' in row for row in rows)
+    page.locator('[data-note="stu_0101"]').click()
+    page.get_by_label('给学生的评语').fill('答辩验收：再练一次进程调度。')
+    page.get_by_role('button', name='保存评语').click()
+    expect(page.locator('dialog')).to_have_count(0)
+    page.click('[data-logout]')
+    login(page, STUDENT)
+    page.get_by_role('link', name='个人成绩单').click()
+    report = page.locator('#transcript')
+    expect(report).to_contain_text('答辩验收：再练一次进程调度。')
+    expect(report).to_contain_text('0.0')
+    expect(report).not_to_contain_text('JavaWeb 应用开发')
+    assert page.locator('#transcript tbody tr').count() == 2
+    page.emulate_media(media='print')
+    expect(page.locator('.rail')).to_be_hidden()
+    expect(report).to_be_visible()
+
+
+def test_mobile_nav_and_empty_filter(page):
+    page.set_viewport_size({'width':390, 'height':844})
+    login(page, STUDENT)
+    expect(page.get_by_role('link', name='个人成绩单')).to_be_visible()
+    page.get_by_role('button', name='展开侧栏').click()
+    page.locator('[data-filter="PASSED"]').click()
+    expect(page.get_by_text('当前筛选没有课程')).to_be_visible()
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+
+
+def test_feedback_conflict_keeps_edits_and_shows_current_note(page):
+    login(page, TEACHER)
+    url = BASE + '/#/teacher/courses/crs_03?group=grp_03a'
+    page.goto(url)
+    other = page.context.new_page()
+    try:
+        other.goto(url)
+        for tab in (page, other):
+            tab.locator('[data-note="stu_0105"]').click()
+        other.get_by_label('给学生的评语').fill('先完成本章练习。')
+        other.get_by_role('button', name='保存评语').click()
+        expect(other.locator('dialog')).to_have_count(0)
+        page.get_by_label('给学生的评语').fill('再整理一份错题清单。')
+        save = page.get_by_role('button', name='保存评语')
+        save.click()
+        expect(save).to_be_disabled()
+        page.get_by_role('button', name='查看最新评语').click()
+        expect(page.locator('#note-error')).to_contain_text('先完成本章练习。')
+        expect(page.get_by_label('给学生的评语')).to_have_value('再整理一份错题清单。')
+        save.click()
+        expect(page.locator('dialog')).to_have_count(0)
+    finally:
+        other.close()
+
+
+def test_publish_feedback_refresh_and_print_same_student(page, browser):
+    # Separate contexts let the student stay signed in while the teacher works.
+    student = browser.new_context()
+    try:
+        pupil = student.new_page()
+        login(pupil, STUDENT)
+        course = pupil.get_by_role('row').filter(has_text='JavaWeb 应用开发')
+        expect(course).to_contain_text('未公布')
+        login(page, TEACHER)
+        page.locator('#queue a[href$="group=grp_01a"]').click()
+        page.get_by_label('张伟的成绩').fill('78')
+        page.click('#ws-save')
+        expect(page.get_by_text('版本 v7', exact=False)).to_be_visible()
+        pupil.click('#refresh-grades')
+        expect(course).to_contain_text('未公布')
+        page.click('#ws-confirm')
+        expect(page.locator('[data-group="grp_01a"]')).to_contain_text('已确认')
+        page.locator('[data-note="stu_0101"]').click()
+        page.get_by_label('给学生的评语').fill('接下来练习事务回滚。')
+        page.get_by_role('button', name='保存评语').click()
+        expect(page.locator('dialog')).to_have_count(0)
+        pupil.click('#refresh-grades')
+        expect(course).to_contain_text('78.0')
+        pupil.get_by_role('link', name='个人成绩单').click()
+        expect(pupil.locator('#transcript tr').filter(has_text='JavaWeb 应用开发')).to_contain_text('接下来练习事务回滚。')
+        assert pupil.pdf(prefer_css_page_size=True).startswith(b'%PDF-')
+    finally:
+        student.close()

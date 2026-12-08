@@ -17,7 +17,7 @@ function shell(opts) {
       .replace('/teacher/dashboard', '#/teacher/dashboard')
       .replace('/student/grades', '#/student/grades');
     const active = opts.activeKey === n.key ? ' active' : '';
-    return `<button class="nav-item${active}" title="${esc(n.label)}" data-nav="${esc(to)}">${icon}</button>`;
+    return `<button class="nav-item${active}" title="${esc(n.label)}" aria-label="${esc(n.label)}" ${active ? 'aria-current="page"' : ''} data-nav="${esc(to)}">${icon}</button>`;
   }).join('');
 
   // 教师落点「我的看板」不在服务端 navigation 里（那里只有两项业务入口），
@@ -32,13 +32,13 @@ function shell(opts) {
 
   return `
   <div class="shell">
-    <div class="rail">
+    <nav class="rail" aria-label="主导航">
       <div class="logo">学</div>
       ${navHtml}
       <div class="spacer"></div>
       <button class="nav-item" title="退出登录" aria-label="退出登录" data-logout="1">${ICON.logout}</button>
-    </div>
-    <div class="side">
+    </nav>
+    <aside class="side" id="app-sidebar" aria-label="当前页面导航">
       <h2>${esc(opts.sideTitle || '')}</h2>
       ${opts.sideHtml || ''}
       <div class="spacer"></div>
@@ -49,9 +49,10 @@ function shell(opts) {
           <span>${me && me.role === 'TEACHER' ? '教师' : '学生'}${sub ? ' · ' + esc(sub) : ''}</span>
         </div>
       </div>
-    </div>
-    <div class="content">
+    </aside>
+    <main class="content">
       <div class="topbar">
+        <button class="side-toggle" type="button" aria-label="展开侧栏" title="展开侧栏" aria-controls="app-sidebar" aria-expanded="false">☰</button>
         <div class="icon-brick">${opts.topIcon || ICON.courses}</div>
         <div>
           <div class="title">${esc(opts.topTitle || '')}</div>
@@ -67,11 +68,22 @@ function shell(opts) {
           <div class="spacer"></div>
           <span class="${opts.footRight && opts.footRight.indexOf('<') === -1 ? 'updated' : ''}">${opts.footRight || ''}</span>
         </div>` : ''}
-    </div>
+    </main>
   </div>`;
 }
 
 function bindShell() {
+  const toggle = document.querySelector('.side-toggle');
+  if (toggle) {
+    const setOpen = open => {
+      toggle.closest('.shell').classList.toggle('side-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? '收起侧栏' : '展开侧栏');
+      toggle.title = toggle.getAttribute('aria-label');
+    };
+    toggle.onclick = () => setOpen(toggle.getAttribute('aria-expanded') !== 'true');
+    toggle.closest('.shell').onkeydown = e => { if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') { setOpen(false); toggle.focus(); } };
+  }
   document.querySelectorAll('[data-nav]').forEach(btn => {
     btn.addEventListener('click', () => go(btn.getAttribute('data-nav')));
   });
@@ -224,26 +236,7 @@ function renderLogin() {
     <div class="login-card">
       <div class="login-left">
         <div class="mark">学</div>
-        <h1>成绩管理系统</h1>
-        <div class="sub">教师建课、整班录入、最终确认；学生查看本人在读课程与成绩。<br>权限由服务器按凭据判定，界面只显示你获准访问的数据。</div>
-        <div class="tiles">
-          <div class="tile">
-            <div class="dot" style="background:#E7F2E7">${ICON.directory}</div>
-            <b>班级与学生目录</b><span>全体教师共同维护的共享目录</span>
-          </div>
-          <div class="tile">
-            <div class="dot" style="background:#F1F2E0">${ICON.grades}</div>
-            <b>整班录入</b><span>按加入时班级分组逐张成绩单</span>
-          </div>
-          <div class="tile">
-            <div class="dot" style="background:#FBEFE0">${ICON.lock}</div>
-            <b>状态分档</b><span>未录入 / 未公布 / 未通过 三者不混</span>
-          </div>
-          <div class="tile">
-            <div class="dot" style="background:#F6ECE4">${ICON.users}</div>
-            <b>视角隔离</b><span>教师与学生看到的不是同一份数据</span>
-          </div>
-        </div>
+        <div class="portal-heading"><span>教务工作区</span><h1>成绩管理系统</h1><p>课程档案 · 成绩册</p></div>
       </div>
       <div class="login-right">
         <h2>登录</h2>
@@ -333,58 +326,6 @@ function renderLogin() {
   });
 
   nameEl.focus();
-}
-
-/* ---------------- 教师看板（只做导航） ---------------- */
-
-function renderTeacherDashboard() {
-  const me = Store.me;
-  const nav = me.navigation || [];
-
-  const cards = nav.map(n => `
-    <button class="panel clickable" style="padding:22px;text-align:left;border:1px solid var(--card-line);background:#fff"
-            data-nav="${esc(n.to.replace('/teacher/courses', '#/teacher/courses').replace('/teacher/classes', '#/teacher/classes'))}">
-      <div class="badge ${badgeClass(n.key)}" style="width:44px;height:44px;margin-bottom:14px">${ICON[n.key] || ICON.book}</div>
-      <div style="font-size:15px;font-weight:700;margin-bottom:6px">${esc(n.label)}</div>
-      <div class="muted" style="line-height:1.7">${esc((n.carriesStories || []).join(' · '))}</div>
-      <div style="color:var(--pri);font-weight:600;font-size:13px;margin-top:14px">进入 ›</div>
-    </button>`).join('');
-
-  app.innerHTML = shell({
-    activeKey: 'dashboard',
-    sideTitle: '概览',
-    sideHtml: `
-      <div class="side-row active"><span class="grow">看板总览</span></div>
-      <h2>快捷入口</h2>
-      ${nav.map(n => `<button class="side-row" data-nav="${esc(n.to.replace('/teacher/courses', '#/teacher/courses').replace('/teacher/classes', '#/teacher/classes'))}">
-        <span class="grow">${esc(n.label)}</span></button>`).join('')}`,
-    topIcon: ICON.dashboard,
-    topTitle: '我的看板',
-    topMeta: `${me.name} · 教师 · ${me.loginName}`,
-    topRight: '<span class="chip info">教师</span>',
-    body: `
-      <div style="margin-bottom:18px">
-        <div style="font-size:19px;font-weight:700;margin-bottom:6px">欢迎回来，${esc(me.name)}</div>
-        <div class="muted">两条路并列：管理本人课程，或维护共享的班级与学生目录。</div>
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:22px">${cards}</div>
-      <div class="panel" style="padding:18px 20px">
-        <div style="font-size:12px;color:var(--ink-3);margin-bottom:12px">账号与身份</div>
-        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px">
-          <div><div class="muted">登录名</div><div class="mono">${esc(me.loginName)}</div></div>
-          <div><div class="muted">姓名</div><div>${esc(me.name)}</div></div>
-          <div><div class="muted">角色</div><div>教师</div></div>
-          <div><div class="muted">所属</div><div>${esc(me.department || '—')}</div></div>
-        </div>
-      </div>
-      <div class="notice" style="margin-top:18px">
-        <div><b>为什么只看到这些？</b><br>
-        导航项由服务端按当前身份下发；教师只见本人创建的课程，班级目录是全体教师共享的。
-        <span class="muted">BR02 权限隔离 · BR05 班级快照</span></div>
-      </div>`,
-    footRight: '数据更新于 ' + nowText()
-  });
-  bindShell();
 }
 
 /* ---------------- 我的课程（P3） ---------------- */
@@ -644,7 +585,7 @@ function confirmDeleteCourse(courseId, name, code) {
 
 /* ---------------- 课程工作台（P5） ---------------- */
 
-const ws = { courseId: null, data: null, groupId: null, sheet: null, draft: {}, locked: false, tab: 'scores' };
+const ws = { courseId: null, data: null, groupId: null, page: 1, sheet: null, draft: {}, locked: false, tab: 'scores' };
 
 async function renderWorkspace(courseId) {
   ws.courseId = courseId;
@@ -657,9 +598,13 @@ async function renderWorkspace(courseId) {
   });
   bindShell();
 
+  const marker = app.firstElementChild;
   try {
-    ws.data = await api('GET', `/api/teacher/courses/${encodeURIComponent(courseId)}/members`);
+    const data = await api('GET', `/api/teacher/courses/${encodeURIComponent(courseId)}/members`);
+    if (!marker.isConnected) return;
+    ws.data = data;
   } catch (e) {
+    if (!marker.isConnected) return;
     app.innerHTML = shell({
       activeKey: 'courses', sideTitle: '课程工作台', sideHtml: '',
       topIcon: ICON.courses, topTitle: '课程工作台',
@@ -699,15 +644,21 @@ function renderWorkspaceEmpty() {
 }
 
 async function loadSheet() {
+  const marker = app.firstElementChild, group = ws.groupId, page = ws.page;
   try {
-    ws.sheet = await api('GET',
-      `/api/teacher/courses/${encodeURIComponent(ws.courseId)}/scoresheets/${encodeURIComponent(ws.groupId)}`);
+    const data = await api('GET',
+      `/api/teacher/courses/${encodeURIComponent(ws.courseId)}/scoresheets/${encodeURIComponent(group)}?page=${page}`);
+    if (!marker.isConnected || group !== ws.groupId || page !== ws.page) return;
+    ws.sheet = data; ws.page = data.page;
   } catch (e) {
+    if (!marker.isConnected || group !== ws.groupId || page !== ws.page) return;
     ws.sheet = null;
     renderWorkspaceError(e);
     return;
   }
   ws.locked = !!ws.sheet.locked;
+  const selected = ws.data.groups.find(g => g.groupId === group);
+  if (selected) selected.confirmed = ws.locked;
   ws.draft = {};
   (ws.sheet.scores || []).forEach(r => { ws.draft[r.studentId] = r.score === null ? '' : String(r.score); });
   renderScoresTab();
@@ -742,7 +693,7 @@ function bindSideGroups() {
       if (isDirty()) {
         if (!confirm('当前成绩单有未暂存的修改，切换分组会丢失。确定切换吗？')) return;
       }
-      ws.groupId = id;
+      ws.groupId = id; ws.page = 1;
       ws.tab = 'scores';
       renderWorkspace(ws.courseId);
     });
@@ -774,7 +725,7 @@ function renderScoresTab() {
           ? `<div class="score-box">${esc(fmtScore(r.score))}</div>`
           : `<div class="score-box empty">未录入</div>`)
       : `<input class="score-input${empty ? '' : ' hasvalue'}${invalid ? ' invalid' : ''}" data-student="${esc(r.studentId)}"
-             value="${esc(empty ? '' : val)}" placeholder="未录入" inputmode="decimal">`;
+             value="${esc(empty ? '' : val)}" aria-label="${esc(r.name)}的成绩" placeholder="未录入" inputmode="decimal">`;
 
     return `
       <tr class="row-hover">
@@ -782,6 +733,7 @@ function renderScoresTab() {
         <td>${esc(r.name)}</td>
         <td style="width:180px">${cell}</td>
         <td style="width:110px">${statusChip(hasValue)}</td>
+        ${ws.locked ? `<td>${hasValue ? `<button type="button" class="btn text" data-note="${esc(r.studentId)}">${r.feedback ? '查看评语' : '写评语'}</button>` : '—'}</td>` : ''}
       </tr>`;
   }).join('');
 
@@ -791,7 +743,7 @@ function renderScoresTab() {
   const lockedNotice = ws.locked
     ? `<div class="notice neutral">${ICON.lock}<div><b>整班永久只读</b> —— 本班成绩单已于 ${esc(
         sheet.confirmedAt ? sheet.confirmedAt.replace('T', ' ').slice(0, 16) : '')} 最终确认，不能再修改。
-        <span class="muted">同一课程的其他班级不受影响。只读是限制，不是成绩。</span></div></div>`
+        <span class="muted">分数已锁定；仍可为已公布的成绩写评语。</span></div></div>`
     : '';
 
   const pendingNotices = ws.locked ? '' : `
@@ -803,8 +755,6 @@ function renderScoresTab() {
     <div style="display:flex;gap:18px;border-bottom:1px solid var(--line);margin-bottom:16px">
       <button class="btn text" data-tab="scores" style="height:38px;border-bottom:2px solid var(--pri);border-radius:0;color:var(--pri);font-weight:700">成绩录入</button>
       <button class="btn text" data-tab="members" style="height:38px;border-radius:0;color:var(--ink-3)">成员管理</button>
-      <button class="btn text" disabled title="本期不做（设计稿留白页签，保留版式）" style="height:38px;border-radius:0;color:var(--ink-3);cursor:not-allowed">作业</button>
-      <button class="btn text" disabled title="本期不做（设计稿留白页签，保留版式）" style="height:38px;border-radius:0;color:var(--ink-3);cursor:not-allowed">设置</button>
     </div>`;
 
   const group = (d.groups || []).find(g => g.groupId === ws.groupId) || {};
@@ -819,11 +769,11 @@ function renderScoresTab() {
     topIcon: ICON.courses,
     topTitle: d.name,
     topMeta: `${d.code} · ${d.memberTotal} 名成员 · ${d.groupCount} 个班级分组`,
-    topRight: ws.locked ? '' : '<button class="btn" id="bulk-top">＋ 批量加入</button>',
+    topRight: ws.locked ? '<button class="btn ghost" id="export-sheet">导出成绩 CSV</button>' : '<button class="btn" id="bulk-top">＋ 批量加入</button>',
     body: `${tabBar}
       ${lockedNotice}
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
-        <select class="input" id="group-select" style="width:240px">
+        <select class="input" id="group-select" aria-label="班级分组" style="width:240px">
           ${(d.groups || []).map(g => `<option value="${esc(g.groupId)}" ${g.groupId === ws.groupId ? 'selected' : ''}>${esc(g.className)}</option>`).join('')}
         </select>
         ${ws.locked ? '<span class="chip ok">已确认 · 整班永久只读</span>' : '<span class="chip warn">草稿 · 未确认</span>'}
@@ -832,11 +782,12 @@ function renderScoresTab() {
       </div>
       <div class="panel">
         <table>
-          <thead><tr><th>学号</th><th>姓名</th><th>成绩</th><th>状态</th></tr></thead>
+          <thead><tr><th>学号</th><th>姓名</th><th>成绩</th><th>状态</th>${ws.locked ? '<th>教师反馈</th>' : ''}</tr></thead>
           <tbody>${rows || `<tr><td colspan="4">${emptyState({ icon: ICON.users, title: '该分组没有成员', desc: '成员被全部移除后不会残留空分组。' })}</td></tr>`}</tbody>
         </table>
       </div>
-      <div id="ws-msg" style="margin-top:14px"></div>
+      ${sheet.total > sheet.pageSize ? `<nav class="sheet-pages" aria-label="成绩单分页"><button class="btn ghost" data-sheet-page="${sheet.page-1}" ${sheet.page<=1?'disabled':''}>上一页</button><span>第 ${sheet.page} / ${Math.ceil(sheet.total/sheet.pageSize)} 页</span><button class="btn ghost" data-sheet-page="${sheet.page+1}" ${sheet.page*sheet.pageSize>=sheet.total?'disabled':''}>下一页</button></nav>` : ''}
+      <div id="ws-msg" role="status" style="margin-top:14px"></div>
       ${pendingNotices}`,
     footLeft: `<span>${scores.length} 名成员</span>
       <span style="color:var(--warn-fg)">未录入 ${notRecorded} 名</span>
@@ -868,6 +819,16 @@ function validScore(v) {
 }
 
 function bindWorkspaceActions() {
+  const exportBtn = document.getElementById('export-sheet');
+  if (exportBtn) exportBtn.onclick = () => Gradebook.exportSheet(exportBtn, ws.courseId, ws.groupId);
+  document.querySelectorAll('[data-note]').forEach(b => b.onclick = () => {
+    const row = ws.sheet.scores.find(r => r.studentId === b.dataset.note);
+    Gradebook.noteEditor(row, ws.courseId, ws.groupId, loadSheet);
+  });
+  document.querySelectorAll('[data-sheet-page]').forEach(b => b.onclick = () => {
+    if (isDirty() && !confirm('当前页有未暂存的修改。要放弃修改并翻页吗？')) return;
+    ws.page = Number(b.dataset.sheetPage); loadSheet();
+  });
   const bulkTop = document.getElementById('bulk-top');
   if (bulkTop) bulkTop.addEventListener('click', () => openBulk());
   const bulkSide = document.getElementById('bulk-btn');
@@ -875,11 +836,13 @@ function bindWorkspaceActions() {
 
   const sel = document.getElementById('group-select');
   if (sel) sel.addEventListener('change', () => {
-    ws.groupId = sel.value;
+    if (isDirty() && !confirm('当前成绩单有未暂存的修改。要放弃修改并切换分组吗？')) { sel.value=ws.groupId; return; }
+    ws.groupId = sel.value; ws.page = 1;
     renderWorkspace(ws.courseId);
   });
 
   document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => {
+    if (ws.tab === 'scores' && isDirty() && !confirm('当前页有未暂存的修改。要放弃修改并切换吗？')) return;
     ws.tab = b.getAttribute('data-tab');
     if (ws.tab === 'members') renderMembersTab(); else loadSheet();
   }));
@@ -930,10 +893,12 @@ async function saveDraft() {
     const res = await api('PUT',
       `/api/teacher/courses/${encodeURIComponent(ws.courseId)}/scoresheets/${encodeURIComponent(ws.groupId)}`,
       { version: ws.sheet.version, scores: currentScores() });
+    if (!msg.isConnected) return;
     ws.sheet.version = res.version;
     toast('已暂存草稿（v' + res.version + '）');
     await loadSheet();
   } catch (e) {
+    if (!msg.isConnected) return;
     if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '暂存草稿'; }
     if (e.error === 'STALE_VERSION') {
       // 并发冲突：保留已填输入，并列两个动作，不自动覆盖（BR12）
@@ -969,15 +934,18 @@ async function saveDraft() {
 
 async function confirmSheet() {
   const msg = document.getElementById('ws-msg');
+  if (isDirty()) { msg.innerHTML = '<div class="notice warn">请先暂存当前页的修改，再最终确认。</div>'; return; }
   msg.innerHTML = '';
   const btn = document.getElementById('ws-confirm');
   if (btn) { btn.disabled = true; btn.textContent = '确认中…'; }
   try {
     await api('POST',
       `/api/teacher/courses/${encodeURIComponent(ws.courseId)}/scoresheets/${encodeURIComponent(ws.groupId)}/confirm`);
+    if (!msg.isConnected) return;
     toast('已最终确认，整班转为只读');
     await loadSheet();
   } catch (e) {
+    if (!msg.isConnected) return;
     if (btn) { btn.disabled = false; btn.textContent = '最终确认'; }
     if (e.error === 'INCOMPLETE_SHEET') {
       const nr = (e.body.notRecorded || []).map(s => esc(s.name)).join('、') || '无';
@@ -1001,8 +969,6 @@ function renderMembersTab() {
     <div style="display:flex;gap:18px;border-bottom:1px solid var(--line);margin-bottom:16px">
       <button class="btn text" data-tab="scores" style="height:38px;border-radius:0;color:var(--ink-3)">成绩录入</button>
       <button class="btn text" data-tab="members" style="height:38px;border-bottom:2px solid var(--pri);border-radius:0;color:var(--pri);font-weight:700">成员管理</button>
-      <button class="btn text" disabled title="本期不做（设计稿留白页签，保留版式）" style="height:38px;border-radius:0;color:var(--ink-3);cursor:not-allowed">作业</button>
-      <button class="btn text" disabled title="本期不做（设计稿留白页签，保留版式）" style="height:38px;border-radius:0;color:var(--ink-3);cursor:not-allowed">设置</button>
     </div>`;
 
   const groupBlocks = groups.map(g => {
@@ -1152,7 +1118,7 @@ async function renderStudentGrades(filter) {
 
   let me, data;
 
-  if (stuCache) {
+  if (stuCache && stuCache.token === Store.token) {
     // 已经加载过：直接复用，切筛选不再打接口（也就不会闪骨架）
     me = stuCache.me;
     data = stuCache.data;
@@ -1164,13 +1130,13 @@ async function renderStudentGrades(filter) {
     });
     bindShell();
 
+    const marker = app.firstElementChild, token = Store.token;
     try {
-      me = await api('GET', '/api/student/me');
-      Store.student = me;
-      // 只取一次全量，筛选在前端做（之前这里发两次请求，两处口径可能漂移）
-      data = await api('GET', '/api/student/courses');
-      stuCache = { me, data };
+      [me,data] = await Promise.all([api('GET','/api/student/me'), api('GET','/api/student/courses')]);
+      if (!marker.isConnected || token !== Store.token) return;
+      stuCache = { me, data, token };
     } catch (e) {
+    if (!marker.isConnected || token !== Store.token) return;
     app.innerHTML = shell({
       activeKey: 'grades', sideTitle: '我的课程与成绩', sideHtml: '',
       topIcon: ICON.grades, topTitle: '我的课程与成绩',
@@ -1250,21 +1216,14 @@ async function renderStudentGrades(filter) {
     topIcon: ICON.grades,
     topTitle: '我的课程与成绩',
     topMeta: `${me.name} · ${classLabel}`,
+    topRight: '<button class="btn ghost" id="refresh-grades">刷新</button><a class="btn btn-link" href="#/student/report">个人成绩单</a>',
     body: `
-      <div class="panel" style="padding:16px 20px;margin-bottom:16px;display:flex;align-items:center;gap:12px">
-        <div class="badge c3" style="width:38px;height:38px">${esc(initialOf(me.name))}</div>
-        <div>
-          <div style="font-weight:700;font-size:15px">${esc(me.name)}</div>
-          <div class="muted">学号 <span class="mono">${esc(me.sno)}</span> · ${esc(classLabel)}</div>
-        </div>
-        <div class="grow"></div>
-        <div class="muted">共 ${counts.ALL} 门 · 已通过 ${counts.PASSED} · 未通过 ${counts.FAILED} · 未公布 ${counts.UNPUBLISHED}</div>
-      </div>
+      ${Gradebook.studentStrip(allItems)}
       <div class="panel-head" style="padding-left:0"><h3>我的课程</h3>
         <span class="hint">已加入的全部课程，含尚未公布成绩的</span></div>
       <div class="panel">
         ${items.length === 0 ? emptyBlock : `
-          <table>
+          <table class="student-courses">
             <thead><tr><th></th><th>课程</th><th style="text-align:right">分数</th><th style="text-align:right">状态</th></tr></thead>
             <tbody>${rows}</tbody>
           </table>`}
@@ -1286,6 +1245,7 @@ async function renderStudentGrades(filter) {
       go(k === 'ALL' ? '#/student/grades' : '#/student/grades?status=' + k);
     });
   });
+  document.getElementById('refresh-grades').onclick = () => { stuCache=null; renderStudentGrades(active); };
   const cf = document.getElementById('clear-filter');
   if (cf) cf.addEventListener('click', () => go('#/student/grades'));
 }
@@ -1961,12 +1921,12 @@ async function render() {
 
   if (hash.startsWith('#/teacher/dashboard')) {
     if (me.role !== 'TEACHER') { go('#/student/grades'); return; }
-    renderTeacherDashboard(); return;
+    Gradebook.board(); return;
   }
   if (hash.startsWith('#/teacher/courses/')) {
     if (me.role !== 'TEACHER') { go('#/student/grades'); return; }
     const id = hash.replace('#/teacher/courses/', '').split('?')[0];
-    ws.groupId = null; ws.tab = 'scores';
+    ws.groupId = new URLSearchParams(hash.split('?')[1] || '').get('group'); ws.page = 1; ws.tab = 'scores';
     renderWorkspace(id); return;
   }
   if (hash.startsWith('#/teacher/courses')) {
@@ -1978,6 +1938,10 @@ async function render() {
     renderDirectory();
     return;
   }
+  if (hash === '#/student/report') {
+    if (me.role !== 'STUDENT') { go('#/teacher/dashboard'); return; }
+    stuCache = null; Gradebook.transcript(); return;
+  }
   if (hash.startsWith('#/student/grades')) {
     if (me.role !== 'STUDENT') { go('#/teacher/dashboard'); return; }
     const m = hash.match(/status=([A-Z]+)/);
@@ -1988,5 +1952,4 @@ async function render() {
 }
 
 window.addEventListener('hashchange', render);
-window.addEventListener('DOMContentLoaded', render);
 render();

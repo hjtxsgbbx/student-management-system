@@ -1,7 +1,6 @@
 # 学生管理系统 · 后端工程
 
-> 本工程由 `01-需求与设计/系统页面设计详情/` 那份设计稿**直接生成**：23 个接口、字段口径、业务规则（BR01—BR15）
-> 全部来自设计稿，没有自己发明规则。设计与代码的对应关系见下文 §五。
+> 基础流程对应 `01-需求与设计/系统页面设计详情/`；期末增量加入了教学概览、班级导出、评语与个人成绩单。[设计依据](../03-分析与审计/期末成绩册设计依据.md)区分了原始需求与新增设计。
 
 ---
 
@@ -12,15 +11,15 @@
 | 项 | 内容 |
 |---|---|
 | 技术栈 | Java 17 · Spring Boot 3.4.5 · MyBatis 3.0.4 · MySQL 8（另带 H2 免安装模式） |
-| 覆盖页面 | P1 登录 · P2 教师看板 · P3 我的课程 · P4 班级与学生目录 · P5 课程工作台 · P6 我的课程与成绩 |
-| 接口 | **23** 个端点全部实现：22 个来自设计稿 ＋ 外壳的 `POST /api/auth/logout` ＋ 学生自助注册 `POST /api/auth/register` |
-| 数据表 | 9 张：8 张业务表（teacher / school_class / student / course / course_group / scoresheet / course_member / score）＋ 1 张发号表 `id_seq` |
-| **前端原型** | `static/` 下 4 个文件（原生 JS，免构建），6 个界面全部可用，由本服务直接托管 |
-| 自测 | **JUnit 95 个用例** ＋ **黑盒冒烟 92 项** ＋ **前端 E2E 11 条**（三层互补，见 §九） |
+| 覆盖页面 | 登录、学生注册、教师看板、我的课程、班级与学生目录、课程工作台、学生课程与成绩、个人成绩单 |
+| 接口 | **26** 个独立映射，含看板、分组导出和教师评语（§四） |
+| 数据表 | 10 张：9 张业务表（含 `grade_feedback`）和 1 张发号表 `id_seq` |
+| 前端 | 原生 JS/CSS，免构建；校园图随应用打包，无 CDN 依赖 |
+| 自测 | **101 个 JUnit 用例**、**92 项黑盒冒烟**、**16 条浏览器 E2E**（11 条原型 + 5 条期末成绩册，见 §九） |
 
 **前端已包含**，浏览器打开 <http://127.0.0.1:8080/> 即为可交互原型：登录 →（教师）看板／我的课程／课程工作台（成绩录入 + 成员管理）；（学生）我的课程与成绩。
 设计稿里的 `优化页面/*.html` 是视觉稿，本工程按 `页面设计规范.md` 的骨架/组件规则重新实现，没有直接复用；
-**配色取 `优化页面/ivy.css` 的「青藤 / 晨山」色板**（`--pri: #3A7D4E`、米白底 `#F7F7EC`、圆角 22px）。
+当前导航、图表和打印规则见 `static/gradebook.css`；旧 `ivy.css` 仅作设计参考。
 
 ---
 
@@ -30,7 +29,8 @@
 
 ```bash
 cd backend
-mvn spring-boot:run -Dspring-boot.run.profiles=h2
+mvn package
+java -jar target/student-management-system-1.0.0.jar --spring.profiles.active=h2 --server.address=127.0.0.1
 ```
 
 启动即自动建表 + 灌入种子数据（每次重启复位）。控制台在 <http://127.0.0.1:8080/h2-console>。
@@ -50,9 +50,13 @@ mysql -u root -p sms < sql/03-indexes-mysql.sql   # 可选：二级索引
 # 只有"导入历史数据"时才需要下面这步：把发号表对齐到现有最大编号
 # mysql -u root -p sms < sql/04-sync-id-seq.sql
 
-# 3. 改 src/main/resources/application.yml 里的账号口令，然后
+# 3. 在本地设置 SPRING_DATASOURCE_URL、SPRING_DATASOURCE_USERNAME、SPRING_DATASOURCE_PASSWORD，然后
 mvn spring-boot:run
 ```
+
+以上 `<` 为 Bash / cmd 输入重定向；PowerShell 用户可在 `backend/` 启动 `mysql -u root -p --default-character-set=utf8mb4 sms`，再在 mysql 提示符依次执行 `SOURCE sql/01-schema.sql;`、`SOURCE sql/02-data.sql;`、`SOURCE sql/03-indexes-mysql.sql;`。
+
+**已有上一版 MySQL 数据库**：先备份，停旧服务，只执行 `SOURCE sql/01-schema.sql;`，再启动新版；它以 `CREATE TABLE IF NOT EXISTS` 新增 `grade_feedback`，不改已有成绩。**不要重跑种子文件 `02-data.sql`**；已有成绩的评语初始为空。演示账号仅供本机虚构数据，不要将真实凭据写回仓库。
 
 ### 打开方式
 
@@ -110,12 +114,15 @@ backend/
             ├── index.html
             ├── app.css            ← 设计 token 与组件（骨架按 页面设计规范.md，色板按 ivy.css）
             ├── api.js             ← 接口客户端、错误模型、工具
-            └── app.js             ← 外壳 + 6 个界面 + 路由
+            ├── app.js             ← 外壳、课程、工作台与路由
+            ├── gradebook.js       ← 看板、成绩单、导出与评语
+            ├── gradebook.css      ← 看板、窄屏与打印规则
+            └── campus.webp        ← 本地登录插画
 ```
 
 ---
 
-## 四 接口清单（22 个来自设计稿 ＋ 1 个补充：学生自助注册）
+## 四 接口清单（26 个独立映射）
 
 | 编号 | 方法 | 路径 | 职责 | 实现位置 |
 |---|---|---|---|---|
@@ -138,11 +145,14 @@ backend/
 | E5-3 | POST | `/api/teacher/courses/{courseId}/members` | 单人加入 | `WorkspaceController.addOne` |
 | E5-4 | DELETE | `/api/teacher/courses/{courseId}/members/{studentId}` | 移除成员 | `WorkspaceController.removeMember` |
 | E5-5 | GET | `/api/teacher/courses/{courseId}/scoresheets/{groupId}` | 成绩单 | `WorkspaceController.scoresheet` |
-| E5-6 | PUT | `/api/teacher/courses/{courseId}/scoresheets/{groupId}` | 暂存（整张覆盖，带版本号） | `WorkspaceController.saveDraft` |
+| E5-6 | PUT | `/api/teacher/courses/{courseId}/scoresheets/{groupId}` | 按整张版本号校验，只写提交的学生行；未提交的页不变 | `WorkspaceController.saveDraft` |
 | E5-7 | POST | `/api/teacher/courses/{courseId}/scoresheets/{groupId}/confirm` | 最终确认（整班只读） | `WorkspaceController.confirm` |
 | E6-1 | GET | `/api/student/me` | 学生身份与当前班级 | `StudentSelfController.me` |
 | E6-2 | GET | `/api/student/courses` | 本人全部课程与成绩（可 `?status=`） | `StudentSelfController.courses` |
 | — | POST | `/api/auth/logout` | 退出（设计稿未列，外壳需要；BR14） | `AuthController.logout` |
+| G1 | GET | `/api/teacher/gradebook` | 本人课程各分组的录入进度、总分与分段人数；无成员课程也返回 | `GradebookController.board` |
+| G2 | GET | `/api/teacher/courses/{courseId}/scoresheets/{groupId}/export` | 本班所有已公布分数（跨页 CSV，UTF-8 BOM）；草稿返回 409 | `GradebookController.export` |
+| G3 | PUT | `/api/teacher/courses/{courseId}/scoresheets/{groupId}/feedback/{studentId}` | `{note, version}`，首次传 0；仅已公布分数可写，版本冲突 409 | `GradebookController.feedback` |
 
 > `members:bulk` 同时接受 `/members/bulk`，避免个别容器对路径冒号的兼容问题。
 >
@@ -211,13 +221,14 @@ java -jar target/student-management-system-1.0.0.jar --spring.profiles.active=h2
 | 界面 | 路由 | 实测确认的行为 |
 |---|---|---|
 | 登录 | `#/login` | 凭据错误 → 401 提示、**口令清空而登录名保留**；按角色落到不同页面 |
-| 教师看板 | `#/teacher/dashboard` | 两张入口卡并列（权重相同）、身份块、权限说明卡；导航由 `/api/me` 下发 |
+| 教师看板 | `#/teacher/dashboard` | 按课程筛选；分布可切换含草稿 / 仅已公布；班级进度直达所选分组 |
 | 我的课程 | `#/teacher/courses` | 三项统计（15/3/6 与种子数据一致）、只列本人课程、删除被拒说明关联人数 |
 | 班级与学生目录 | `#/teacher/classes` | 主从视图（侧栏班级 ＋ 学生表 ＋ 分页）；删除被拒时**回填关联数**；添加学生**一次性凭据**；学号冲突**点名到人**；搜索无匹配报「本班共 6 名，0 人匹配」 |
 | 课程工作台 · 成绩录入 | `#/teacher/courses/{id}` | **未录入=虚线空框 / 0 分=实底 / 非法=红边**；草稿标签、待处理黄红条、暂存与最终确认在页脚 |
 | 课程工作台 · 成员管理 | 同上（选项卡） | 按**加入时班级**分组、`hasDraftScore` 决定能否移除、BR05 快照说明 |
 | 课程工作台 · 已确认只读 | 同上 | **中性灰**只读条、分数变纯文本、顶栏「批量加入」消失、页脚无暂存/确认 |
 | 学生我的课程与成绩 | `#/student/grades` | 78.0 已通过 / — 未公布 / 42.0 未通过 / **0.0 未通过**；四档筛选带计数；信息条讲清 BR08／BR15 |
+| 个人成绩单 | `#/student/report` | 只列本人已公布课程与评语；A4 打印不含导航或按钮 |
 
 ### 8.3 前端刻意实现的三件事（评审看点）
 
@@ -228,11 +239,10 @@ java -jar target/student-management-system-1.0.0.jar --spring.profiles.active=h2
    切筛选在本地过滤——**切筛选不再发请求**（`tools/e2e_test.py::test_switch_filter_does_not_refetch` 会盯着这件事）。
    早期实现每次切筛选都重新 fetch（而且是两次），既浪费又容易让两处口径漂移。
 
-### 8.4 还没做的前端部分（如实说明）
+### 8.4 验证范围
 
-- 「作业」「设置」两个页签是**留白**（设计稿有意保留版式，不加功能）。
-- **新建班级 / 重命名班级弹窗**、**「暂无班级」空态**、**「该班还没有学生」空态**：代码已实现，但浏览器自动化对侧栏区域（x<308）的点击失效，这三处**没能在浏览器里点通**；其中「添加学生」弹窗（与本页同构）已实测通过，接口层另有断言覆盖。
-- 前端没有单元测试；验证方式是浏览器逐页人工走查（上表）+ 后端 92 项接口断言。
+- 本版工作台只显示可操作的成绩和成员页签；未实现作业或设置模块。
+- 班级新建、重命名、空班、删除与学生筛选已有 Edge E2E；图表可不依赖颜色读取。没有宣称覆盖所有浏览器或通过无障碍认证。
 
 ---
 
@@ -256,7 +266,7 @@ java -jar target/student-management-system-1.0.0.jar --spring.profiles.active=h2
 mvn test
 ```
 
-**95 个用例，0 失败**，分 7 个测试类：
+**101 个用例，0 失败**，分 8 个测试类：
 
 | 测试类 | 用例 | 覆盖 |
 |---|---|---|
@@ -267,6 +277,7 @@ mvn test
 | `StudentSelfApiTest` | 11 | E6-1／E6-2、BR15 不下发草稿、BR08 0 分计未通过、筛选无匹配 |
 | `DeleteGuardMapperTest` | 6 | 删除闸门**在 SQL 里**是否真的拦得住（有成员 / 有学生 / 有成绩时影响 0 行；不存在的 ID 不抛异常） |
 | `IdGeneratorTest` | 3 | 发号器契约：从种子值递增、四类序号互不干扰、连取 20 次不重复 |
+| `GradebookApiTest` | 6 | 零值与空课程、分段边界、读写归属、CSV 内容、评语版本、学生可见性 |
 
 隔离方式：`@ActiveProfiles("h2")` 用内存库，`@Transactional` 让每个用例结束时回滚——
 所以每个用例都从同一份种子数据开始，**不需要清理、不会互相污染**，也不碰 MySQL。
@@ -298,7 +309,7 @@ pip install playwright pytest
 python -m pytest tools/e2e_test.py -v
 ```
 
-**11 条用例，0 失败，约 15 秒**：
+原型套件共 **11 条**，部分关键场景如下。另有 **5 条**成绩册 E2E：分组跳转、CSV 与个人报告、窄屏筛选、两窗口评语冲突、从草稿到学生刷新并打印。手动单跑后者用 `python -m pytest -q tools/gradebook_e2e_test.py`。两个套件各需全新种子；推荐交给 `python -X utf8 tools/run_all_tests.py` 自动隔离。
 
 | 用例 | 验什么 |
 |---|---|
@@ -323,7 +334,7 @@ python tools/concurrency_probe.py --target confirm    # 压「最终确认」
 python tools/concurrency_probe.py --target bulk -n 8  # 压「按班批量加入」的幂等性
 ```
 
-三个场景各验一件事：
+四个场景各验一件事：
 
 | target | 压什么 | 期望 | 实测 |
 |---|---|---|---|
@@ -338,8 +349,7 @@ python tools/concurrency_probe.py --target bulk -n 8  # 压「按班批量加入
 
 ### 9.5 在**真 MySQL**上验证过（这一步最容易漏）
 
-前面所有测试都跑在 H2 上。为了确认交付到 MySQL 也能用，我们用 `mysql:8.4.11` 容器
-（端口 3307、独立库 `sms_verify`）实测了一遍。
+历史验证使用 `mysql:8.4.11`、端口 3307。现行脚本使用唯一容器、随机凭据、独立库 `sms_verify`；MySQL 和应用都只绑定各自的随机回环端口。旧服务无需停止。每个测试套件重建种子，结束后只按本次返回的容器 ID 清理（含匿名卷）。
 
 **一条命令复现**（需 Docker，跑完自动删容器）：
 
@@ -347,7 +357,7 @@ python tools/concurrency_probe.py --target bulk -n 8  # 压「按班批量加入
 cd backend && python tools/verify_mysql.py
 ```
 
-实测结果：
+早期版本实测记录（保留原始数字）；[期末版验收结果](../02-交付报告/期末演示.md)另列。
 
 | 项 | 结果 |
 |---|---|
@@ -459,13 +469,9 @@ P6 样例 `E6-2.ok` 里张伟在 `crs_02` 显示 `88.5 / 已通过`，但 `_seed
 > 前端单独部署到别的域名/端口时，启动加 `--app.cors.allowed-origin-patterns=http://192.168.1.10:5173`。
 > 不配就是仅本机；IPv6 回环 `[::1]` 不在默认白名单，需要时显式加上。
 
-## 十一 下一步可以做什么
+## 十一 期末版的边界
 
-1. **接前端**：按 §四 的契约实现 `优化页面/` 的交互；注意三态（加载中骨架屏／空结果／失败）与
-   「搜索无匹配 ≠ 没有数据」这两个最容易做漏的地方。
-2. **补单元测试**：`springboot-tdd` 那套（JUnit 5 + MockMvc + Testcontainers），把 92 项冒烟断言沉淀成测试类。
-3. **定 Q01/Q04**：定了之后一处改动即可（Q04 已经留了开关）。
-4. **加分项**：把 `tools/smoke_test.py` 的断言改写成 `MockMvc` 集成测试，进 CI。
+前端与后端已接通。Q01、Q04 仍以课程评审意见为准；将来使用真实数据时，需先完善密码存储、会话策略和运维备份，不能将本机教学样例直接上线。旧审计记录保留当时数字，当前可复现流程见[期末演示与验收](../02-交付报告/期末演示.md)。
 
 ### 9.8 文档一致性检查（改完代码跑一下）
 

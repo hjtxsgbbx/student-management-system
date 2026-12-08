@@ -132,6 +132,10 @@ INSERT INTO score (scoresheet_id, student_id, score, updated_at) VALUES
 -- 注意：这样做会改变 P3 里 crs_02 的三项统计（未录入 1→0、不及格 2→1）。
 -- ============================================================
 
+-- ---------- 已公布课程的教学评语 ----------
+INSERT INTO grade_feedback (scoresheet_id, student_id, note, version) VALUES
+('sh_03a', 'stu_0101', '请用例子说明主键和外键的区别，并画一张表关系图。', 1);
+
 -- ---------- 业务 ID 序号（next_val = 已用到的编号） ----------
 INSERT INTO id_seq (seq_name, next_val) VALUES
 ('course', 5), ('class', 4), ('group', 5), ('scoresheet', 5);

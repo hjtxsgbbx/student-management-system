@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -67,7 +68,7 @@ public class ScoresheetService {
     @Transactional(readOnly = true)
     public Map<String, Object> getSheet(String teacherId, String courseId, String groupId,
                                         String q, Integer page, Integer pageSize) {
-        Scoresheet sheet = requireSheet(teacherId, courseId, groupId);
+        Scoresheet sheet = requireSheet(teacherId, courseId, groupId, false);
         CourseGroup group = groupMapper.findById(groupId);
 
         String query = q == null || q.isBlank() ? null : q.trim();
@@ -80,7 +81,8 @@ public class ScoresheetService {
         int offset = (currentPage - 1) * size;
 
         List<ScoreCell> scores = scoreMapper.findByGroup(groupId, query, size, offset).stream()
-                .map(row -> new ScoreCell(row.getStudentId(), row.getSno(), row.getName(), row.getScore()))
+                .map(row -> new ScoreCell(row.getStudentId(), row.getSno(), row.getName(), row.getScore(),
+                        row.getFeedback(), row.getFeedbackVersion()))
                 .toList();
 
         Map<String, Object> body = new LinkedHashMap<>();
@@ -109,10 +111,10 @@ public class ScoresheetService {
     }
 
     /** E5-6：暂存（整张覆盖，带版本号）。 */
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Map<String, Object> saveDraft(String teacherId, String courseId, String groupId,
                                          SaveScoresRequest request) {
-        Scoresheet sheet = requireSheet(teacherId, courseId, groupId);
+        Scoresheet sheet = requireSheet(teacherId, courseId, groupId, true);
         rejectLocked(sheet);
 
         List<ScoreRow> latest = scoreMapper.findAllByGroup(groupId);
@@ -178,9 +180,9 @@ public class ScoresheetService {
     }
 
     /** E5-7：最终确认（整班永久只读；校验范围含全部成员）。 */
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Map<String, Object> confirm(String teacherId, String courseId, String groupId) {
-        Scoresheet sheet = requireSheet(teacherId, courseId, groupId);
+        Scoresheet sheet = requireSheet(teacherId, courseId, groupId, true);
         rejectLocked(sheet);
 
         List<ScoreRow> all = scoreMapper.findAllByGroup(groupId);
@@ -293,14 +295,17 @@ public class ScoresheetService {
                 "该班级成绩单已最终确认，不能再修改", details);
     }
 
-    private Scoresheet requireSheet(String teacherId, String courseId, String groupId) {
+    private Scoresheet requireSheet(String teacherId, String courseId, String groupId, boolean forWrite) {
         courseService.requireOwnedCourse(teacherId, courseId);
 
         CourseGroup group = groupMapper.findById(groupId);
         if (group == null || !group.getCourseId().equals(courseId)) {
             throw ApiException.of(HttpStatus.NOT_FOUND, "NOT_FOUND", "该班级分组不存在");
         }
-        Scoresheet sheet = scoresheetMapper.findByGroupId(groupId);
+        // Writers wait on this sheet only. READ_COMMITTED lets the subsequent score query
+        // see the winning writer's values too, not an earlier permission-check snapshot.
+        Scoresheet sheet = forWrite ? scoresheetMapper.findByGroupIdForUpdate(groupId)
+                                    : scoresheetMapper.findByGroupId(groupId);
         if (sheet == null) {
             throw ApiException.of(HttpStatus.NOT_FOUND, "NOT_FOUND", "该成绩单不存在");
         }

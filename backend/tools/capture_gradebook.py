@@ -1,0 +1,49 @@
+"""从独立 H2 种子生成答辩用截图和 A4 PDF；不连接既有服务。先 mvn package。"""
+import os
+from playwright.sync_api import expect, sync_playwright
+from local_test_server import BACKEND, test_server
+
+OUTPUT = BACKEND.parent / '02-交付报告' / '期末演示截图'
+
+
+def capture():
+    OUTPUT.mkdir(exist_ok=True)
+    with test_server('--spring.profiles.active=h2') as base, sync_playwright() as pw:
+        browser = pw.chromium.launch(channel=os.environ.get('SMS_BROWSER_CHANNEL', 'msedge'))
+        ctx = browser.new_context(viewport={'width': 1440, 'height': 900}, locale='zh-CN')
+        page = ctx.new_page()
+        page.set_default_timeout(10000)
+
+        def shot(name):
+            page.evaluate('document.fonts.ready')
+            page.screenshot(path=OUTPUT / (name + '.png'), animations='disabled')
+
+        page.goto(base + '/#/login')
+        page.click('#fill-teacher')
+        page.click('#login-btn')
+        expect(page.locator('#metric-recorded')).to_have_text('12 / 15')
+        shot('01-teacher-board')
+        page.locator('#queue a[href$="group=grp_01a"]').click()
+        expect(page.get_by_label('张伟的成绩')).to_have_value('')
+        shot('02-course-workspace')
+        page.click('[data-logout]')
+        page.click('#fill-student')
+        page.click('#login-btn')
+        page.get_by_role('link', name='个人成绩单').click()
+        report = page.locator('#transcript')
+        expect(report).to_contain_text('主键和外键')
+        shot('03-transcript')
+        page.pdf(path=OUTPUT / 'transcript-a4.pdf', prefer_css_page_size=True, print_background=True)
+        page.get_by_role('link', name='返回我的课程', exact=False).click()
+        page.set_viewport_size({'width': 390, 'height': 844})
+        expect(page.get_by_role('button', name='展开侧栏')).to_be_visible()
+        expect(page.get_by_role('row').filter(has_text='JavaWeb 应用开发')).to_contain_text('未公布')
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        shot('04-mobile-student')
+        ctx.close()
+        browser.close()
+
+
+if __name__ == '__main__':
+    capture()
+    print(OUTPUT)

@@ -12,8 +12,9 @@
     </sql>
 
     <select id="findByGroup" resultType="com.example.sms.domain.ScoreRow">
-        SELECT st.student_id, st.sno, st.name, s.score
+        SELECT st.student_id, st.sno, st.name, s.score, f.note AS feedback, COALESCE(f.version, 0) AS feedback_version
         <include refid="groupFrom"/>
+        LEFT JOIN grade_feedback f ON f.scoresheet_id = s.scoresheet_id AND f.student_id = s.student_id
         WHERE m.group_id = #{groupId}
         <if test="q != null and q != ''">
             AND (st.sno LIKE CONCAT(#{q}, '%') OR st.name LIKE CONCAT('%', #{q}, '%'))

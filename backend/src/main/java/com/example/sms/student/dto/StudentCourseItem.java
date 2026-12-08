@@ -16,5 +16,6 @@ public record StudentCourseItem(String courseId, String code, String name,
                                 String publishStatus, BigDecimal score,
                                 String passStatus, String statusLabel,
                                 @JsonInclude(JsonInclude.Include.NON_NULL)
-                                Boolean serverDraftScoreHidden) {
+                                Boolean serverDraftScoreHidden,
+                                @JsonInclude(JsonInclude.Include.NON_NULL) String feedback) {
 }

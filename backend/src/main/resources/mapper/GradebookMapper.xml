@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.sms.mapper.GradebookMapper">
+    <select id="findGroups" resultType="com.example.sms.gradebook.GroupSummary">
+        SELECT c.course_id, c.code, c.name AS course_name, g.group_id, g.class_name_snapshot AS class_name,
+               sh.status, COUNT(m.student_id) AS members, COUNT(s.score) AS recorded,
+               COALESCE(SUM(s.score), 0) AS points,
+               SUM(CASE WHEN s.score &lt; 60 THEN 1 ELSE 0 END) AS below60,
+               SUM(CASE WHEN s.score &gt;= 60 AND s.score &lt; 70 THEN 1 ELSE 0 END) AS from60,
+               SUM(CASE WHEN s.score &gt;= 70 AND s.score &lt; 85 THEN 1 ELSE 0 END) AS from70,
+               SUM(CASE WHEN s.score &gt;= 85 THEN 1 ELSE 0 END) AS from85
+        FROM course c
+        LEFT JOIN course_group g ON g.course_id = c.course_id
+        LEFT JOIN scoresheet sh ON sh.group_id = g.group_id AND sh.course_id = c.course_id
+        LEFT JOIN course_member m ON m.group_id = g.group_id AND m.course_id = c.course_id
+        LEFT JOIN score s ON s.scoresheet_id = sh.scoresheet_id AND s.student_id = m.student_id
+        WHERE c.owner_teacher_id = #{teacherId}
+        GROUP BY c.course_id, c.code, c.name, g.group_id, g.class_name_snapshot, sh.status
+        ORDER BY c.course_id, g.group_id
+    </select>
+    <select id="countPublishedMember" resultType="int">
+        SELECT COUNT(*) FROM scoresheet sh
+        JOIN course_member m ON m.course_id = sh.course_id AND m.group_id = sh.group_id
+        JOIN score s ON s.scoresheet_id = sh.scoresheet_id AND s.student_id = m.student_id
+        WHERE sh.scoresheet_id=#{sheetId} AND m.student_id=#{studentId}
+          AND sh.status='CONFIRMED' AND s.score IS NOT NULL
+    </select>
+    <insert id="insertNote">
+        INSERT INTO grade_feedback (scoresheet_id, student_id, note, version) VALUES (#{sheetId}, #{studentId}, #{note}, 1)
+    </insert>
+    <update id="reviseNote">
+        UPDATE grade_feedback SET note=#{note}, version=version+1
+        WHERE scoresheet_id=#{sheetId} AND student_id=#{studentId} AND version=#{version}
+    </update>
+</mapper>

@@ -1,211 +1,101 @@
-"""在真 MySQL 上跑一遍验证（一条命令，自动收尾）。
+"""在独占、随机回环端口的 MySQL 容器上验证。先 mvn package，再运行本脚本。
 
-为什么需要它：
-    本项目日常测试都跑在 H2 上，但交付环境是 MySQL，而**两者的隔离级别不同**
-    （H2 = READ COMMITTED，MySQL = REPEATABLE READ），并发写唯一键的路径在 H2 上
-    永远测不出问题。这个脚本用 Docker 起一个临时 MySQL，把四层验证跑一遍。
-
-用法（在 backend/ 下）：
-    python tools/verify_mysql.py
-    python tools/verify_mysql.py --keep      # 保留容器，便于手动检查
-
-安全性说明：
-    * 只用**固定名字** sms-verify-mysql 与**端口 3307**，不会碰你已有的 MySQL 容器；
-    * 结束时删除的也只是这一个容器；
-    * 数据库是临时的，跑完即弃（不影响任何现有数据）。
-
-前置：Docker Desktop 在运行，且本地已有 mysql:8.x 镜像（没有会自动拉取）。
+默认只清理本次 docker run 返回的容器 ID 与其匿名卷；--keep 保留它供排查。
 """
 import argparse
-import json
 import os
 import re
-import shutil
+import secrets
 import subprocess
 import sys
 import time
-import urllib.error
-import urllib.request
+from uuid import uuid4
 
-BACKEND = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CONTAINER = "sms-verify-mysql"
-PORT = 3307
-DB = "sms_verify"
-ROOT_PWD = "verify123"
-JAR = os.path.join(BACKEND, "target", "student-management-system-1.0.0.jar")
-BASE = "http://127.0.0.1:8080"
-JDBC = (f"jdbc:mysql://127.0.0.1:{PORT}/{DB}?useUnicode=true&characterEncoding=utf8"
-        "&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true")
+from local_test_server import BACKEND, JAR, client_env, test_server
 
-RESULTS = []
+DB = 'sms_verify'
+IMAGE = 'mysql:8.4.11'
 
 
-def run(cmd, shell=False, timeout=600, stdin_file=None):
-    return subprocess.run(cmd, shell=shell, cwd=BACKEND, timeout=timeout,
-                          capture_output=True, text=True, encoding="utf-8",
-                          errors="replace", stdin=stdin_file)
+def run(cmd, *, env=None, stdin=None, timeout=900, check=True):
+    r = subprocess.run(cmd, cwd=BACKEND, env=env, stdin=stdin, capture_output=True,
+                       text=True, encoding='utf-8', errors='replace', timeout=timeout)
+    if check and r.returncode:
+        raise RuntimeError((r.stdout + r.stderr).strip()[-3000:])
+    return r
 
 
-def step(name, ok, detail=""):
-    RESULTS.append((name, ok, detail))
-    print(f"  [{'OK' if ok else 'FAIL'}] {name}  {detail}")
+def verify(keep):
+    if not JAR.is_file():
+        raise RuntimeError('没有打包后的 JAR，请先在 backend/ 下运行 mvn package')
+    root_pwd, pwd = secrets.token_hex(20), secrets.token_hex(20)
+    docker_env = dict(os.environ, MYSQL_ROOT_PASSWORD=root_pwd, MYSQL_PASSWORD=pwd,
+                      MYSQL_DATABASE=DB, MYSQL_USER='sms_test', MYSQL_PWD=root_pwd)
+    # No pre-delete and no lookup by shared name. If the run fails, nothing else is touched.
+    cid = run(['docker', 'run', '-d', '--name', 'sms-verify-' + uuid4().hex,
+               '-p', '127.0.0.1::3306', '-e', 'MYSQL_ROOT_PASSWORD', '-e', 'MYSQL_DATABASE',
+               '-e', 'MYSQL_USER', '-e', 'MYSQL_PASSWORD', IMAGE,
+               '--character-set-server=utf8mb4', '--collation-server=utf8mb4_0900_ai_ci'],
+              env=docker_env).stdout.strip()
+    if not re.fullmatch(r'[0-9a-f]{64}', cid):
+        raise RuntimeError('没有收到有效的自建容器 ID；不按名称执行清理')
 
+    def sql(*args, stdin=None, check=True):
+        return run(['docker', 'exec', '-i', '-e', 'MYSQL_PWD', cid, 'mysql', '--protocol=TCP',
+                    '-h127.0.0.1', '-uroot', '--default-character-set=utf8mb4', '-NB', *args],
+                   stdin=stdin, env=docker_env, check=check, timeout=30)
 
-def docker_ok():
-    if not shutil.which("docker"):
-        return False
-    r = run(["docker", "version", "--format", "{{.Server.Version}}"], timeout=60)
-    return r.returncode == 0
-
-
-def start_container():
-    run(["docker", "rm", "-f", CONTAINER], timeout=120)
-    r = run(["docker", "run", "-d", "--name", CONTAINER,
-             "-e", f"MYSQL_ROOT_PASSWORD={ROOT_PWD}",
-             "-e", f"MYSQL_DATABASE={DB}",
-             "-p", f"{PORT}:3306",
-             "mysql:8.4.11",
-             "--character-set-server=utf8mb4",
-             "--collation-server=utf8mb4_0900_ai_ci"], timeout=900)
-    if r.returncode != 0:
-        step("启动 MySQL 容器", False, (r.stderr or "")[:160])
-        return False
-    for _ in range(60):
-        time.sleep(2)
-        ping = run(["docker", "exec", CONTAINER, "mysqladmin", "ping",
-                    "-uroot", f"-p{ROOT_PWD}", "--silent"], timeout=60)
-        if ping.returncode == 0:
-            time.sleep(6)          # 初始化后会有一次重启，多等一会
-            step("启动 MySQL 容器", True, f"端口 {PORT}，库 {DB}")
-            return True
-    step("启动 MySQL 容器", False, "60 秒内没起来")
-    return False
-
-
-def load_sql():
-    # 关键：--default-character-set=utf8mb4，否则中文会被二次编码成乱码
-    for f in ("01-schema.sql", "02-data.sql", "03-indexes-mysql.sql"):
-        path = os.path.join(BACKEND, "sql", f)
-        with open(path, "rb") as fh:
-            r = run(["docker", "exec", "-i", CONTAINER, "mysql", "-uroot", f"-p{ROOT_PWD}",
-                     "--default-character-set=utf8mb4", DB], stdin_file=fh)
-        if r.returncode != 0:
-            step(f"导入 {f}", False, (r.stderr or "")[:160])
-            return False
-    r = run(["docker", "exec", CONTAINER, "mysql", "-uroot", f"-p{ROOT_PWD}",
-             "--default-character-set=utf8mb4", DB, "-e",
-             "SELECT COUNT(*) FROM student; SELECT name FROM teacher WHERE teacher_id='t_01';"])
-    ok = "33" in r.stdout and "李明" in r.stdout          # 顺便验中文没乱码
-    step("导入 schema + 种子数据", ok, "33 名学生；中文未乱码" if ok else r.stdout[:160])
-    return ok
-
-
-def reset_db():
-    run(["docker", "exec", CONTAINER, "mysql", "-uroot", f"-p{ROOT_PWD}", "-e",
-         f"DROP DATABASE {DB}; CREATE DATABASE {DB} CHARACTER SET utf8mb4 "
-         "COLLATE utf8mb4_0900_ai_ci;"], timeout=120)
-    return load_sql()
-
-
-def start_app():
-    log = open(os.path.join(BACKEND, "target", "verify-mysql-app.log"), "w", encoding="utf-8")
-    proc = subprocess.Popen(["java", "-jar", JAR,
-                             f"--spring.datasource.url={JDBC}",
-                             "--spring.datasource.username=root",
-                             f"--spring.datasource.password={ROOT_PWD}"],
-                            cwd=BACKEND, stdout=log, stderr=subprocess.STDOUT)
-    for _ in range(60):
-        time.sleep(1)
-        try:
-            urllib.request.urlopen(BASE + "/", timeout=2)
-            step("应用连接 MySQL 启动", True, "JDBC → 3307")
-            return proc
-        except urllib.error.HTTPError:
-            step("应用连接 MySQL 启动", True, "JDBC → 3307")
-            return proc
-        except Exception:
-            continue
-    proc.kill()
-    step("应用连接 MySQL 启动", False, "60 秒内没起来，见 target/verify-mysql-app.log")
-    return None
-
-
-def run_layer(label, cmd, pattern_ok, timeout=600):
-    r = run(cmd, timeout=timeout)
-    out = (r.stdout or "") + (r.stderr or "")
-    m = re.search(pattern_ok, out)
-    ok = r.returncode == 0 and (m is not None or "全部" in out)
-    step(label, ok, (m.group(0) if m else out.strip().splitlines()[-1][:80] if out.strip() else ""))
-    return ok
-
-
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--keep", action="store_true", help="保留容器便于检查")
-    args = ap.parse_args()
-
-    if not os.path.exists(JAR):
-        print("没有 jar，先 mvn package -DskipTests")
-        return 1
-    if not docker_ok():
-        print("Docker 不可用。手工验证步骤见 README §9.5。")
-        return 1
-
-    print("=== 在真 MySQL 上验证（临时容器，用后即删）===")
-    proc = None
     try:
-        if not start_container() or not load_sql():
-            return 1
-
-        proc = start_app()
-        if proc is None:
-            return 1
-
-        print("\n--- 并发探针（需要干净的草稿态）---")
-        for t in ("save", "confirm", "bulk", "create"):
-            run_layer(f"探针 {t}",
-                      [sys.executable, os.path.join("tools", "concurrency_probe.py"),
-                       "--target", t, "-n", "8"],
-                      r"✔ 通过")
-
-        print("\n--- 黑盒冒烟（重置数据后）---")
-        reset_db()
-        run_layer("黑盒冒烟",
-                  [sys.executable, os.path.join("tools", "smoke_test.py")],
-                  r"通过 (\d+) 项，失败 0 项")
-
-        print("\n--- 前端 E2E（重置数据后）---")
-        reset_db()
-        env = dict(os.environ, SMS_BASE_URL=BASE)
-        r = subprocess.run([sys.executable, "-m", "pytest",
-                            os.path.join("tools", "e2e_test.py"), "-q"],
-                           cwd=BACKEND, capture_output=True, text=True,
-                           encoding="utf-8", errors="replace", timeout=900, env=env)
-        out = (r.stdout or "") + (r.stderr or "")
-        m = re.search(r"(\d+) passed", out)
-        step("前端 E2E", r.returncode == 0 and m is not None,
-             m.group(0) if m else out.strip().splitlines()[-1][:80] if out.strip() else "")
-    finally:
-        if proc and proc.poll() is None:
-            proc.terminate()
-            try:
-                proc.wait(timeout=20)
-            except subprocess.TimeoutExpired:
-                proc.kill()
-        if not args.keep:
-            run(["docker", "rm", "-f", CONTAINER], timeout=120)
-            print("\n临时容器已删除")
+        address = run(['docker', 'port', cid, '3306/tcp']).stdout.strip()
+        if not re.fullmatch(r'127\.0\.0\.1:\d+', address):
+            raise RuntimeError('MySQL 没有单独绑定回环地址')
+        for _ in range(90):
+            if sql(DB, '-e', 'SELECT 1', check=False).returncode == 0:
+                break
+            time.sleep(1)
         else:
-            print(f"\n容器保留：{CONTAINER}（端口 {PORT}），用完记得 docker rm -f {CONTAINER}")
+            raise TimeoutError('MySQL 未能接受 TCP 连接')
+        version = sql(DB, '-e', 'SELECT VERSION()').stdout.strip()
+        print(f'MySQL {version} 就绪，{address}，临时容器 {cid[:12]}', flush=True)
+        app_env = dict(os.environ, SPRING_DATASOURCE_URL=f'jdbc:mysql://{address}/{DB}?characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true',
+                       SPRING_DATASOURCE_USERNAME='sms_test', SPRING_DATASOURCE_PASSWORD=pwd)
 
-    print("\n" + "=" * 46)
-    for name, ok, detail in RESULTS:
-        print(f"  [{'OK' if ok else 'FAIL'}]  {name}：{detail}")
-    all_ok = all(ok for _, ok, _ in RESULTS)
-    print("=" * 46)
-    print("  " + ("MySQL 上全部通过" if all_ok else "有失败，见上方"))
-    return 0 if all_ok else 1
+        def seed():
+            sql('-e', f'DROP DATABASE {DB}; CREATE DATABASE {DB} CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci')
+            for file in ('01-schema.sql', '02-data.sql', '03-indexes-mysql.sql', '01-schema.sql'):
+                # The second DDL run verifies that upgrading/initializing existing tables is non-destructive.
+                with (BACKEND / 'sql' / file).open('rb') as fh:
+                    sql(DB, stdin=fh)
+            count = sql(DB, '-e', "SELECT (SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE()), (SELECT COUNT(*) FROM student), (SELECT COUNT(*) FROM grade_feedback), (SELECT name FROM teacher WHERE teacher_id='t_01')").stdout.strip()
+            if count.split('\t') != ['10', '33', '1', '李明']:
+                raise RuntimeError('种子或中文编码异常：' + count)
+
+        probes = [(f'并发 {t}', ['tools/concurrency_probe.py', '--target', t, '-n', '8'], '✔ 通过')
+                  for t in ('save', 'confirm', 'bulk', 'create')]
+        groups = [probes, [('黑盒冒烟', ['tools/smoke_test.py'], r'通过 \d+ 项，失败 0 项')],
+                  [('原型 E2E', ['-m', 'pytest', '-q', 'tools/e2e_test.py'], r'\d+ passed')],
+                  [('成绩册 E2E', ['-m', 'pytest', '-q', 'tools/gradebook_e2e_test.py'], r'\d+ passed')]]
+        for stages in groups:
+            seed()
+            with test_server('--spring.profiles.active=mysql', env=app_env) as base:
+                for name, args, expected in stages:
+                    result = run([sys.executable, *args], env=client_env(base))
+                    m = re.search(expected, result.stdout)
+                    if not m or re.search(r'\d+ skipped', result.stdout):
+                        raise RuntimeError(name + ' 没有完整通过：' + result.stdout[-1000:])
+                    print(f'{name}: {m[0]}', flush=True)
+    finally:
+        if keep:
+            print(f'本次容器已保留：{cid}（检查完可运行 docker rm -fv {cid}）')
+        else:
+            run(['docker', 'rm', '-fv', cid], timeout=90)
+            print(f'已清理本次容器 {cid[:12]} 及匿名卷')
 
 
-if __name__ == "__main__":
-    sys.exit(main())
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--keep', action='store_true', help='保留本次容器供检查')
+    try:
+        verify(parser.parse_args().keep)
+    except (OSError, RuntimeError, subprocess.TimeoutExpired) as exc:
+        sys.exit(str(exc))

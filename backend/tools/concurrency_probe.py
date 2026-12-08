@@ -25,11 +25,12 @@
 """
 import argparse
 import json
+import os
 import threading
 import urllib.error
 import urllib.request
 
-BASE = "http://127.0.0.1:8080"
+BASE = os.environ.get("SMS_BASE_URL", "http://127.0.0.1:8080").rstrip("/")
 SHEET = "/api/teacher/courses/crs_01/scoresheets/grp_01a"
 EMPTY_COURSE = "/api/teacher/courses/crs_04"      # 种子里没有成员的课
 CLASS_ID = "cls_01"                                # 该班 6 人
@@ -94,13 +95,17 @@ def probe_save(token, n):
     def one(i):
         st, b = call("PUT", SHEET, token,
                      {"version": version, "scores": [{"studentId": "stu_0101", "score": (i + 1) * 10 % 100}]})
-        return st, b.get("error") or "OK"
+        value = next((r.get('score') for r in b.get('latestValues', []) if r['studentId'] == 'stu_0101'), None)
+        return st, b.get("error") or "OK", b.get('currentVersion'), value
 
     results = fire(n, one)
-    show(results)
-    ok = sum(1 for st, _ in results if st == 200)
-    conflict = sum(1 for st, _ in results if st == 409)
+    show([(st, err) for st, err, _, _ in results])
+    ok = sum(1 for st, *_ in results if st == 200)
     st2, sheet2 = call("GET", SHEET, token)
+    if st2 != 200:
+        return False
+    winner = next(r['score'] for r in sheet2['scores'] if r['studentId'] == 'stu_0101')
+    conflict = results.count((409, 'STALE_VERSION', version + 1, winner))
     print(f"成功 {ok} / 冲突 {conflict}，最终版本 v{sheet2['version']}（期望 v{version + 1}）")
     return ok == 1 and conflict == n - 1 and sheet2["version"] == version + 1
 
@@ -129,7 +134,8 @@ def probe_confirm(token, n):
     ok = sum(1 for st, _ in results if st == 200)
     st2, sheet2 = call("GET", SHEET, token)
     print(f"成功 {ok}（期望 1），最终 confirmedBy={sheet2.get('confirmedBy')}")
-    return ok == 1 and sheet2.get("locked") is True
+    return (ok == 1 and results.count((409, "SHEET_LOCKED")) == n - 1
+            and sheet2.get("locked") is True and sheet2.get("confirmedBy") == "t_01")
 
 
 def probe_bulk(token, n):
@@ -149,7 +155,7 @@ def probe_bulk(token, n):
     bad = [r for r in results if r[0] >= 500]
     st2, after = call("GET", EMPTY_COURSE + "/members", token)
     print(f"5xx 数量 {len(bad)}（期望 0），最终成员数 {after.get('memberTotal')}（期望 6）")
-    return len(bad) == 0 and after.get("memberTotal") == 6
+    return len(results) == n and all(st == 200 for st, _ in results) and after.get("memberTotal") == 6
 
 
 def probe_create(token, n):

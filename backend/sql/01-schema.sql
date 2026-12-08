@@ -96,6 +96,16 @@ CREATE TABLE IF NOT EXISTS score (
   PRIMARY KEY (scoresheet_id, student_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- 教师反馈独立于不可修改的已确认分数。现有数据库可安全重跑本 DDL 添加新表。
+CREATE TABLE IF NOT EXISTS grade_feedback (
+  scoresheet_id VARCHAR(32) NOT NULL,
+  student_id VARCHAR(32) NOT NULL,
+  note VARCHAR(240) NOT NULL,
+  version INT NOT NULL,
+  PRIMARY KEY (scoresheet_id, student_id),
+  FOREIGN KEY (scoresheet_id, student_id) REFERENCES score(scoresheet_id, student_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- 业务 ID 序号表：给 course / class / group / scoresheet 发号。
 -- 为什么不用「读最大值 + 1」：并发创建时大家都读到同一个 max，算出同一个号，撞主键。
 -- 这里靠 UPDATE ... SET next_val = next_val + 1 的行锁把发号串行化。

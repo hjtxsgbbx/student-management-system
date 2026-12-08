@@ -31,6 +31,7 @@ BK_README = os.path.join(BACKEND, "README.md")
 REPORTS_DIR = os.path.join(PROJECT, "02-交付报告")
 REPORT1 = os.path.join(REPORTS_DIR, "实验报告-增量1-成绩录入与确认.md")
 REPORT2 = os.path.join(REPORTS_DIR, "实验报告-增量2-学生成绩查询.md")
+FINAL_DEMO = os.path.join(REPORTS_DIR, "期末演示.md")
 
 
 # ---------------- 代码侧真实数字 ----------------
@@ -174,7 +175,7 @@ def main():
     print("  已检查" if not problems else "  发现问题，见下")
 
     print("\n=== 3) 图片引用 ===")
-    for doc in (REPORT1, REPORT2):
+    for doc in (ROOT_README, REPORT1, REPORT2, FINAL_DEMO):
         check_images(doc, problems)
     for extra in args.extra:
         check_images(os.path.abspath(extra), problems)

@@ -1,24 +1,26 @@
-# 学生管理系统 · 项目索引
+# 学生管理系统 · 教学成绩册
 
-> 这是一个「成绩管理系统」的完整交付：从**用户故事和页面设计稿**，到**可运行的 后端 + 前端**、
-> **三层自动化测试**、**两份实验报告**和**演示视频分镜**。
->
-> 一句话导航：**想跑起来 → 看 §1；想知道某件事在哪 → 看 §2；想交作业 → 看 §3。**
+教师从看板找到还缺分的班级，补录、确认、导出或写评语；学生刷新后看到本人已公布的成绩与反馈，可以打印一份 A4 成绩单。两种角色读的是同一份业务数据。
+
+**答辩入口：** [三分钟演示稿、实拍截图与打印样张](02-交付报告/期末演示.md) · [Canvas / Moodle / W3C 调研与设计取舍](03-分析与审计/期末成绩册设计依据.md) · [接口与测试说明](backend/README.md)
+
+![教师教学概览，包含录入进度、分数分布与班级待办](02-交付报告/期末演示截图/01-teacher-board.png)
 
 ---
 
-## 1 最快上手（30 秒）
+## 1 从新克隆的仓库启动
 
 ```bash
 cd backend
-java -jar target/student-management-system-1.0.0.jar --spring.profiles.active=h2
+mvn package
+java -jar target/student-management-system-1.0.0.jar --spring.profiles.active=h2 --server.address=127.0.0.1
 ```
 
 然后浏览器打开 <http://127.0.0.1:8080/>，点登录页上的 **「填入教师演示账号」** → **登录**。
 
-- 没有 jar？先 `mvn package -DskipTests`（IDEA 打开 `backend/` 会自动识别 Maven 工程）
+- 首次构建需要 JDK 17 和 Maven；IDEA 用户也可以从 Maven 面板运行 `package`。H2 在进程内，重启恢复教学种子；运行时不依赖外网、MySQL 或 Node。
 - 想用 MySQL 而不是内存库？见 `backend/README.md` §二
-- 六个界面、23 个接口、9 张表的完整说明 → `backend/README.md`
+- 8 个页面、26 个接口、10 张表。默认端口被占用时在启动命令末尾加 `--server.port=18177`，用对应端口访问。
 
 **固定教学凭据**：教师 `teacher01 / 123456`；学生 `s2026010101 / 123456`
 
@@ -29,7 +31,7 @@ java -jar target/student-management-system-1.0.0.jar --spring.profiles.active=h2
 | 我想… | 看这份 |
 |---|---|
 | 跑起来看看原型长什么样 | `backend/`（前端就在里面，见 §1） |
-| 知道接口有哪些、字段什么意思 | `backend/README.md` §四（23 个端点对照表） |
+| 知道接口有哪些、字段什么意思 | [后端说明](backend/README.md) §四（26 个端点对照表） |
 | 知道某条业务规则怎么落地的 | `backend/README.md` §六（BR01—BR15 落地表） |
 | 看**增量一**的实验报告（第 8 周交） | `02-交付报告/实验报告-增量1-成绩录入与确认.md` |
 | 看**增量二**的实验报告（第 12 周交） | `02-交付报告/实验报告-增量2-学生成绩查询.md` |
@@ -54,7 +56,7 @@ java -jar target/student-management-system-1.0.0.jar --spring.profiles.active=h2
 | 第 10 周：现场运行原型 + 讲模块功能 | `backend/` 可运行；**现场话术与预案见 `02-交付报告/展示速查卡.md`** | 就绪 |
 | 第 10 周：大模型使用心得 | 分镜脚本 §六（4 条，含真实案例） | 就绪 |
 | 第 12 周：增量二 + 实验报告 | `02-交付报告/实验报告-增量2-学生成绩查询.md` / **同名 `.docx`**（含 3 张自动截图） | 只缺姓名日期 |
-| 结课项目设计 | `04-规划与待定/结课项目选题与增量规划.md` | 就绪 |
+| 结课项目设计与演示 | [成绩册设计依据](03-分析与审计/期末成绩册设计依据.md)、[三分钟演示](02-交付报告/期末演示.md) | 可按干净种子复演 |
 
 **两个增量**＝教师侧「成绩录入与确认」＋ 学生侧「成绩查询」，其余界面作为完整度一并实现。
 
@@ -66,7 +68,7 @@ java -jar target/student-management-system-1.0.0.jar --spring.profiles.active=h2
 cd backend
 
 # 一条命令跑完三层测试（会自动起停服务，最后给汇总表）
-python tools/run_all_tests.py
+python -X utf8 tools/run_all_tests.py
 
 # 只跑单元/集成测试（不需要起服务）
 mvn test
@@ -86,10 +88,12 @@ python tools/verify_mysql.py
 # 检查文档里的数字是否和代码对得上（接口/表/类/用例/测试表/图片）
 python tools/check_docs.py
 
-# 重新生成项目演示（先抓界面图，再按 soft-editorial 版式生成单文件 HTML）
-python backend/tools/capture_deck_shots.py        # 需服务在 8080 运行
-python backend/tools/build_deck_stage.py          # 当前版本：fixed-stage 1920×1080
-python backend/tools/build_deck.py                # 旧版（100vh 滚动，已弃用，留作对照）
+# 重拍期末演示截图 / 个人成绩单 PDF（会启动独立 H2，不影响现场演示数据）
+python -X utf8 tools/capture_gradebook.py
+
+# 重新生成早期设计阶段演示（需另起专用服务）
+python tools/capture_deck_shots.py
+python tools/build_deck_stage.py
 
 # 把实验报告转成 Word（改完 md 后重跑一次即可；截图会一起嵌进去）
 cd ..
@@ -138,15 +142,15 @@ cd 02-交付报告 && python ../backend/tools/md_to_docx.py 实验报告-增量1
 │   ├─ frontend-slides/          ← 演示文稿 skill（MIT © 2025 Zara Zhang，commit 9906a34）
 │   └─ anthropic-frontend-design/ ← 前端审美 skill 正源（Apache-2.0，anthropics/skills）
 └─ backend/                    ← Spring Boot 3.4.5 + MyBatis 工程
-    ├─ src/main/java/…          ← 73 个 Java 类
-    ├─ src/main/resources/static/ ← 免构建前端（index.html / app.css / app.js / api.js）
-    └─ tools/                  ← 10 个脚本（三层测试、截图、并发探针、MySQL 验证、文档一致性）
+    ├─ src/main/java/…          ← 77 个生产 Java 文件
+    ├─ src/main/resources/static/ ← 免构建前端（含 gradebook.js / gradebook.css）
+    └─ tools/                  ← 三层测试、截图、并发探针、MySQL 验证、文档一致性
 ```
 
 | 路径 | 是什么 | 谁产出 |
 |---|---|---|
 | `backend/` | **可运行系统**：Spring Boot 3.4.5 + MyBatis；前端在 `src/main/resources/static/` | 我们 |
-| `backend/tools/` | **10 个脚本**：冒烟、E2E、测试总控、两套截图、4 类并发探针、真 MySQL 验证、**文档一致性检查**、md→docx、POJO 生成 | 我们 |
+| `backend/tools/` | 冒烟、浏览器 E2E、独立测试服务、截图和 PDF、4 类并发探针、真 MySQL 验证、文档一致性检查 | 我们 |
 | `02-交付报告/` | 两份实验报告（md + docx）、现场速查卡、10 张自动截图 | 我们 |
 | `03-分析与审计/` | 功能/非功能差距分析、UIUX 审计、skill 选型 | 我们 |
 | `04-规划与待定/` | 教学解读、选题规划、分镜脚本、待确认问题清单 | 我们 |
@@ -162,9 +166,7 @@ cd 02-交付报告 && python ../backend/tools/md_to_docx.py 实验报告-增量1
 > 其余按用途归档；移动后脚本引用已同步（`tools/check_docs.py` 会校验报告路径与图片引用）。
 
 > 设计稿的口径以 `01-需求与设计/系统页面设计详情/页面设计规范.md` 为准（浅蓝教育风 v2）；
-> **当前界面按 `01-需求与设计/优化页面/ivy.css` 的「青藤 / 晨山」色板实现**——骨架仍是 E 版三栏，只换色板与圆角，
-> 所以界面是绿色系，而 `01-需求与设计/系统页面设计详情/底图/` 那 33 张是浅蓝版（设计稿的两个阶段）。
-> `01-需求与设计/优化页面/` 里的绿色系是另一条废弃支线，别照着它做。
+> 期末版沿用三栏工作台，把青绿色用于导航、录入和确认；看板、个人成绩单与打印规则在 `gradebook.css`。历史设计图不代表当前运行效果。
 
 ---
 
@@ -176,7 +178,7 @@ cd 02-交付报告 && python ../backend/tools/md_to_docx.py 实验报告-增量1
 | Maven | 3.6+（或直接用 IDEA 自带的） | 必需 |
 | MySQL | 8.x | 可选（不装就用 h2 profile） |
 | Python | 3.10+ | 可选（跑测试脚本/截图） |
-| Playwright + Edge | `pip install playwright` | 可选（只跑 E2E 和截图脚本时需要） |
+| Playwright + Edge | `python -m pip install playwright pytest` | 可选（只跑 E2E 和截图脚本时需要） |
 
 浏览器用系统 Edge 即可（脚本里 `channel="msedge"`），**不用下载 Playwright 专属 chromium**。
 
@@ -190,7 +192,7 @@ cd 02-交付报告 && python ../backend/tools/md_to_docx.py 实验报告-增量1
 | 会话 | 内存 `TokenStore`，重启即失效 | 多实例部署需换 Redis |
 | `id_seq` 发号表 | 从种子值开始；**导入历史数据后要跑 `sql/04-sync-id-seq.sql` 对齐** | 不对齐只是多几次重试，不会崩 |
 | 未分班 / 转班两态 | 接口已实现并断言，但**种子里造不出**，所以没有截图 | 报告里已注明 |
-| 「作业」「设置」页签 | 留白（设计稿有意保留版式） | 无功能 |
+| 功能范围 | 没有作业、考勤或跨学期历史数据 | 不做无依据的趋势图、排名或预测 |
 | 移除成员（E5-4） | 仍是「先查再删」，并发下可能留孤儿 score 行 | 后果轻，已记录不改（报告 §5.5） |
 | 数据库兼容性 | H2 与 MySQL **隔离级别不同**（READ COMMITTED vs REPEATABLE READ），并发写唯一键的行为不一样 | 并发路径以 MySQL 为准；换库后跑一次 `python tools/verify_mysql.py`（§9.5） |
 
@@ -202,10 +204,11 @@ cd 02-交付报告 && python ../backend/tools/md_to_docx.py 实验报告-增量1
 
 | 项 | 数量 |
 |---|---|
-| 页面 / 界面 | 6 个（登录、看板、我的课程、班级目录、课程工作台、学生成绩） |
-| 接口 | **23** 个（22 个设计稿 ＋ 退出 ＋ 学生注册） |
-| 数据表 | 9 张（8 业务 + 1 发号） |
-| 后端代码 | **73** 个 Java 类（约 3900 行）＋ 9 个 Mapper XML |
-| 前端代码 | 1 个 `app.css` + 2 个 JS，约 2500 行，免构建 |
-| 测试 | **95** 个 JUnit ＋ **92** 项冒烟断言 ＋ **11** 条前端 E2E |
+| 页面 / 界面 | 8 个：登录、注册、教师看板、我的课程、班级目录、课程工作台、学生成绩、个人成绩单 |
+| 接口 | **26** 个独立控制器映射（含期末新增的看板、班级 CSV 和评语） |
+| 数据表 | 10 张（9 业务 + 1 发号） |
+| Java 类 | 77 个生产 Java 文件 |
+| Mapper | 10 个 MyBatis XML |
+| 前端代码 | 2 个 CSS + 3 个 JS，浏览器直接加载 |
+| 测试 | **101** 个 JUnit ＋ **92** 项冒烟断言 ＋ **16** 条前端 E2E（11 条原型 + 5 条成绩册） |
 | 修复的真实缺陷 | **6 个**：NPE（移除成员 / 重复加入）、批量加入并发 500、创建撞号 500、暂存丢更新、确认覆盖确认人、**只在 MySQL 上出现的并发 500**（隔离级别差异，见 §9.5） |

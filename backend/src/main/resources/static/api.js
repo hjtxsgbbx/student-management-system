@@ -1,6 +1,6 @@
 /* ============================================================
    前端原型 · API 客户端与工具
-   全部 22 个端点来自设计稿 mock；错误体统一 {code,error,message,...}
+   设计稿接口和成绩册扩展共用错误体 {code,error,message,...}
    ============================================================ */
 
 const TOKEN_KEY = 'sms.token';
@@ -25,9 +25,10 @@ class ApiError extends Error {
   }
 }
 
-async function api(method, path, body) {
+async function api(method, path, body, asBlob = false) {
   const headers = { 'Content-Type': 'application/json' };
-  if (Store.token) headers['Authorization'] = 'Bearer ' + Store.token;
+  const token = Store.token;
+  if (token) headers['Authorization'] = 'Bearer ' + token;
 
   const resp = await fetch(path, {
     method,
@@ -35,6 +36,7 @@ async function api(method, path, body) {
     body: body === undefined ? undefined : JSON.stringify(body)
   });
 
+  if (resp.ok && asBlob) return resp.blob();
   const text = await resp.text();
   let data = null;
   if (text) {
@@ -42,7 +44,7 @@ async function api(method, path, body) {
   }
 
   if (!resp.ok) {
-    if (resp.status === 401) {
+    if (resp.status === 401 && Store.token === token) {
       Store.reset();
       if (!location.hash.startsWith('#/login')) {
         go('#/login', { expired: true });

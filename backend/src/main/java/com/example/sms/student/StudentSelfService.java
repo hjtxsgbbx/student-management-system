@@ -62,14 +62,14 @@ public class StudentSelfService {
 
             if (!published) {
                 all.add(new StudentCourseItem(row.getCourseId(), row.getCode(), row.getName(),
-                        "UNPUBLISHED", null, null, "未公布", Boolean.TRUE));
+                        "UNPUBLISHED", null, null, "未公布", Boolean.TRUE, null));
                 continue;
             }
 
             boolean passed = row.getScore().compareTo(PASS_LINE) >= 0;
             all.add(new StudentCourseItem(row.getCourseId(), row.getCode(), row.getName(),
                     "PUBLISHED", row.getScore(), passed ? "PASSED" : "FAILED",
-                    passed ? "已通过" : "未通过", null));
+                    passed ? "已通过" : "未通过", null, row.getFeedback()));
         }
 
         String filter = status == null || status.isBlank() ? null : status.trim().toUpperCase();

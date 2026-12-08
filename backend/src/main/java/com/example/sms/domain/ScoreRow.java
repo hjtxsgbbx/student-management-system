@@ -9,6 +9,13 @@ public class ScoreRow {
     private String sno;
     private String name;
     private BigDecimal score;
+    private String feedback;
+    private int feedbackVersion;
+
+    public String getFeedback() { return feedback; }
+    public void setFeedback(String feedback) { this.feedback = feedback; }
+    public int getFeedbackVersion() { return feedbackVersion; }
+    public void setFeedbackVersion(int version) { feedbackVersion = version; }
 
     public String getStudentId() {
         return studentId;

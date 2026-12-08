@@ -96,6 +96,16 @@ CREATE TABLE IF NOT EXISTS score (
   PRIMARY KEY (scoresheet_id, student_id)
 );
 
+-- 教师反馈独立于不可修改的已确认分数，有自己的乐观锁版本。
+CREATE TABLE IF NOT EXISTS grade_feedback (
+  scoresheet_id VARCHAR(32) NOT NULL,
+  student_id VARCHAR(32) NOT NULL,
+  note VARCHAR(240) NOT NULL,
+  version INT NOT NULL,
+  PRIMARY KEY (scoresheet_id, student_id),
+  FOREIGN KEY (scoresheet_id, student_id) REFERENCES score(scoresheet_id, student_id)
+);
+
 -- 业务 ID 序号表：给 course / class / group / scoresheet 发号。
 -- 为什么不用「读最大值 + 1」：并发创建时大家都读到同一个 max，算出同一个号，撞主键。
 -- 这里靠 UPDATE ... SET next_val = next_val + 1 的行锁把发号串行化。
