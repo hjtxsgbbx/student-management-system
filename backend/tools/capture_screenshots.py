@@ -113,6 +113,7 @@ def main():
         page.click('[data-group="grp_01b"]')  # 切到 2 班（孙悦未录入）
         expect(page.locator("#ws-confirm")).to_be_visible()
         page.click("#ws-confirm")
+        page.click('#publish-now')
         expect(page.locator("#ws-msg")).to_contain_text("整班不公布")
         page.wait_for_timeout(300)
         shot(page, "05-确认被拒-未录入.png")
@@ -127,6 +128,7 @@ def main():
         page.click("#ws-save")
         page.wait_for_timeout(600)
         page.click("#ws-confirm")
+        page.click('#publish-now')
         expect(page.locator(".notice.neutral")).to_contain_text("整班永久只读")
         page.wait_for_timeout(400)
         shot(page, "06-已确认-整班只读.png")

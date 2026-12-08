@@ -140,6 +140,7 @@ def test_demo_chain_save_confirm_then_student_sees_score(page):
 
     # 2) 最终确认 → 整班只读
     page.click("#ws-confirm")
+    page.get_by_role('button', name='确认公布').click()
     # 只读提示条是中性色那条（「整班永久只读」还会出现在状态标签与页脚，所以精确定位）
     expect(page.locator(".notice.neutral")).to_contain_text("整班永久只读")
     # 只读态不再有暂存/确认按钮，也没有批量加入

@@ -95,6 +95,7 @@ def test_publish_feedback_refresh_and_print_same_student(page, browser):
         pupil.click('#refresh-grades')
         expect(course).to_contain_text('未公布')
         page.click('#ws-confirm')
+        page.get_by_role('button', name='确认公布').click()
         expect(page.locator('[data-group="grp_01a"]')).to_contain_text('已确认')
         page.locator('[data-note="stu_0101"]').click()
         page.get_by_label('给学生的评语').fill('接下来练习事务回滚。')

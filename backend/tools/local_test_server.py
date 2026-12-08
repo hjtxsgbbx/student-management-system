@@ -8,18 +8,18 @@ import tempfile
 import time
 
 BACKEND = Path(__file__).resolve().parents[1]
-JAR = BACKEND / 'target/student-management-system-1.0.0.jar'
+JAR = Path(os.environ.get('SMS_TEST_JAR', BACKEND / 'target/student-management-system-1.0.0.jar'))
 
 
 @contextmanager
-def test_server(*args, env=None):
+def test_server(*args, env=None, jar=JAR):
     # Let Tomcat bind port 0; probing a free port first leaves a race. Only use
     # the port reported by this JVM, never an existing service on 8080.
     # Use independent handles: inspecting startup must not move the JVM's write offset.
-    with tempfile.NamedTemporaryFile(prefix='sms-test-', suffix='.log', dir=JAR.parent,
+    with tempfile.NamedTemporaryFile(prefix='sms-test-', suffix='.log', dir=jar.parent,
                                      delete=False) as output:
         path = Path(output.name)
-        proc = subprocess.Popen(['java', '-jar', str(JAR), *args, '--server.address=127.0.0.1', '--server.port=0'],
+        proc = subprocess.Popen(['java', '-jar', str(jar), *args, '--server.address=127.0.0.1', '--server.port=0'],
                                 cwd=BACKEND, env=env, stdout=output, stderr=subprocess.STDOUT)
     try:
         with path.open('rb') as log:

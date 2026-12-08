@@ -74,7 +74,8 @@ def verify(keep):
                   for t in ('save', 'confirm', 'bulk', 'create')]
         groups = [probes, [('黑盒冒烟', ['tools/smoke_test.py'], r'通过 \d+ 项，失败 0 项')],
                   [('原型 E2E', ['-m', 'pytest', '-q', 'tools/e2e_test.py'], r'\d+ passed')],
-                  [('成绩册 E2E', ['-m', 'pytest', '-q', 'tools/gradebook_e2e_test.py'], r'\d+ passed')]]
+                  [('成绩册 E2E', ['-m', 'pytest', '-q', 'tools/gradebook_e2e_test.py'], r'\d+ passed')],
+                  [('工作区 UX', ['-m', 'pytest', '-q', 'tools/workspace_ui_test.py'], r'\d+ passed')]]
         for stages in groups:
             seed()
             with test_server('--spring.profiles.active=mysql', env=app_env) as base:

@@ -5,95 +5,82 @@
    ============================================================ */
 
 const app = document.getElementById('app');
+const compactShell = matchMedia('(max-width:760px)');
+compactShell.addEventListener('change', event => {
+  const open = app.querySelector('.side-open');
+  if (!event.matches && open) {
+    open.querySelector('.close-side').click();
+    open.querySelector('.rail [aria-current="page"]')?.focus({preventScroll:true});
+  }
+});
 
 /* ---------------- 外壳 ---------------- */
 
 function shell(opts) {
-  const nav = (Store.me && Store.me.navigation) || [];
-  let navHtml = nav.map(n => {
-    const icon = ICON[n.key] || ICON.courses;
-    const to = n.to.replace('/teacher/courses', '#/teacher/courses')
-      .replace('/teacher/classes', '#/teacher/classes')
-      .replace('/teacher/dashboard', '#/teacher/dashboard')
-      .replace('/student/grades', '#/student/grades');
-    const active = opts.activeKey === n.key ? ' active' : '';
-    return `<button class="nav-item${active}" title="${esc(n.label)}" aria-label="${esc(n.label)}" ${active ? 'aria-current="page"' : ''} data-nav="${esc(to)}">${icon}</button>`;
-  }).join('');
-
-  // 教师落点「我的看板」不在服务端 navigation 里（那里只有两项业务入口），
-  // 但它是登录落点，必须在轨道上有一个可回去的位置。
-  if (Store.me && Store.me.role === 'TEACHER') {
-    const dashActive = opts.activeKey === 'dashboard' ? ' active' : '';
-    navHtml = `<button class="nav-item${dashActive}" title="我的看板" aria-label="我的看板" data-nav="#/teacher/dashboard">${ICON.dashboard}</button>` + navHtml;
-  }
-
-  const me = Store.me;
-  const sub = me ? (me.department || '') : '';
-
-  return `
-  <div class="shell">
-    <nav class="rail" aria-label="主导航">
-      <div class="logo">学</div>
-      ${navHtml}
-      <div class="spacer"></div>
-      <button class="nav-item" title="退出登录" aria-label="退出登录" data-logout="1">${ICON.logout}</button>
-    </nav>
-    <aside class="side" id="app-sidebar" aria-label="当前页面导航">
-      <h2>${esc(opts.sideTitle || '')}</h2>
-      ${opts.sideHtml || ''}
-      <div class="spacer"></div>
-      <div class="userbar">
-        <div class="avatar">${esc(initialOf(me && me.name))}</div>
-        <div class="who">
-          <b>${esc(me ? me.name : '')}</b>
-          <span>${me && me.role === 'TEACHER' ? '教师' : '学生'}${sub ? ' · ' + esc(sub) : ''}</span>
-        </div>
-      </div>
+  const me = Store.me || {};
+  const teacher = me.role === 'TEACHER';
+  const entries = [...(teacher ? [{key:'dashboard', label:'我的看板', to:'/teacher/dashboard'}] : []), ...(me.navigation || [])];
+  const short = {dashboard:'教学概览', courses:'我的课程', directory:'班级目录', grades:'课程与成绩'};
+  const zone = teacher ? '教学工作区' : '学生工作区';
+  const section = short[opts.activeKey] || zone;
+  const activeNav = location.hash === '#/student/report' ? 'report' : opts.activeKey;
+  const nav = entries.map(n => `<button type="button" class="nav-item ${activeNav === n.key ? 'active' : ''}" aria-label="${esc(n.label)}" title="${esc(n.label)}" ${activeNav === n.key ? 'aria-current="page"' : ''} data-nav="#${esc(n.to)}">${ICON[n.key] || ICON.book}<span>${esc(short[n.key] || n.label)}</span></button>`).join('');
+  const report = !teacher ? `<a class="report-nav" href="#/student/report" ${location.hash === '#/student/report' ? 'aria-current="page"' : ''}>${glyph('file-text')}<span>成绩单</span></a>` : '';
+  const hasContext = Boolean(opts.sideHtml);
+  const actions = opts.topRight || '';
+  document.title = `${opts.topTitle || section} · 学序 Folio`;
+  return `<div class="shell" data-view="${esc(opts.activeKey)}" data-route="${esc(location.hash)}">
+    <a class="skip-link" href="#main-content">跳至主要内容</a>
+    <aside class="side" id="app-aside" aria-label="工作区导航">${brand()}
+      <nav class="rail" aria-label="主导航"><span class="nav-label">工作空间</span>${nav}${report}
+        <button type="button" class="nav-item logout" data-logout title="退出登录" aria-label="退出登录">${ICON.logout}<span>退出</span></button>
+      </nav>
+      <div class="side-context" id="app-sidebar"><header><h2>${esc(opts.sideTitle || '页面导航')}</h2><button type="button" class="close-side icon-button" title="收起侧栏" aria-label="收起侧栏">${glyph('x')}</button></header>${opts.sideHtml || ''}</div>
+      <div class="userbar"><span class="avatar">${esc(initialOf(me.name))}</span><div class="who"><b>${esc(me.name)}</b><span>${teacher ? '教师' : '学生'}${me.department ? ' · '+esc(me.department) : ''}</span></div></div>
     </aside>
-    <main class="content">
-      <div class="topbar">
-        <button class="side-toggle" type="button" aria-label="展开侧栏" title="展开侧栏" aria-controls="app-sidebar" aria-expanded="false">☰</button>
-        <div class="icon-brick">${opts.topIcon || ICON.courses}</div>
-        <div>
-          <div class="title">${esc(opts.topTitle || '')}</div>
-          ${opts.topMeta ? `<div class="meta">${esc(opts.topMeta)}</div>` : ''}
-        </div>
-        <div class="spacer"></div>
-        ${opts.topRight || ''}
-      </div>
-      <div class="body">${opts.body || ''}</div>
-      ${opts.footLeft || opts.footRight ? `
-        <div class="footbar">
-          ${opts.footLeft || ''}
-          <div class="spacer"></div>
-          <span class="${opts.footRight && opts.footRight.indexOf('<') === -1 ? 'updated' : ''}">${opts.footRight || ''}</span>
-        </div>` : ''}
-    </main>
-  </div>`;
+    <button type="button" class="side-shade" tabindex="-1" aria-label="关闭页面导航"></button>
+    <main class="content" id="main-content" tabindex="-1"><header class="topbar">
+      ${hasContext ? `<button type="button" class="side-toggle icon-button" aria-controls="app-sidebar" aria-expanded="false" aria-label="展开侧栏" title="展开侧栏">${glyph('panel-left-open')}</button>` : ''}
+      <div class="breadcrumb"><span>${zone}</span>${glyph('chevron-right')}<div class="title">${esc(opts.topTitle || section)}</div></div>
+      ${opts.topMeta ? `<span class="meta">${esc(opts.topMeta)}</span>` : ''}<div class="spacer"></div>
+      ${actions ? `<div class="top-actions">${actions}</div>` : `<time class="bar-date" datetime="${nowText().slice(0,10)}">${glyph('calendar-days')}${esc(new Intl.DateTimeFormat('zh-CN',{month:'long',day:'numeric',weekday:'long'}).format(new Date()))}</time>`}
+    </header><div class="body"><div class="body-inner">${opts.body || ''}</div></div>
+    ${opts.footLeft || opts.footRight ? `<footer class="footbar"><div class="foot-info">${opts.footLeft || ''}</div><div class="foot-actions">${opts.footRight || ''}</div></footer>` : ''}</main></div>`;
 }
 
 function bindShell() {
-  const toggle = document.querySelector('.side-toggle');
+  const shell = app.querySelector('.shell');
+  const toggle = shell.querySelector('.side-toggle');
+  const context = shell.querySelector('.side-context');
+  const setOpen = open => {
+    shell.classList.toggle('side-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    if (open) { context.setAttribute('role','dialog'); context.setAttribute('aria-modal','true'); context.setAttribute('aria-label','页面导航'); }
+    else { context.removeAttribute('role'); context.removeAttribute('aria-modal'); context.removeAttribute('aria-label'); }
+    shell.querySelector('.content').inert = open;
+    shell.querySelector('.rail').inert = open;
+    (open ? context.querySelector('.close-side') : toggle).focus();
+  };
   if (toggle) {
-    const setOpen = open => {
-      toggle.closest('.shell').classList.toggle('side-open', open);
-      toggle.setAttribute('aria-expanded', String(open));
-      toggle.setAttribute('aria-label', open ? '收起侧栏' : '展开侧栏');
-      toggle.title = toggle.getAttribute('aria-label');
+    toggle.onclick = () => setOpen(true);
+    context.querySelector('.close-side').onclick = shell.querySelector('.side-shade').onclick = () => setOpen(false);
+    context.onkeydown = e => {
+      if (!shell.classList.contains('side-open')) return;
+      if (e.key === 'Escape') { e.preventDefault(); setOpen(false); }
+      if (e.key === 'Tab') {
+        const targets = [...context.querySelectorAll('a[href],button:not(:disabled),input:not(:disabled)')].filter(el => el.getClientRects().length);
+        const first = targets[0], last = targets[targets.length-1];
+        if ((e.shiftKey && document.activeElement === first) || (!e.shiftKey && document.activeElement === last)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+      }
     };
-    toggle.onclick = () => setOpen(toggle.getAttribute('aria-expanded') !== 'true');
-    toggle.closest('.shell').onkeydown = e => { if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') { setOpen(false); toggle.focus(); } };
   }
-  document.querySelectorAll('[data-nav]').forEach(btn => {
-    btn.addEventListener('click', () => go(btn.getAttribute('data-nav')));
-  });
-  const out = document.querySelector('[data-logout]');
-  if (out) out.addEventListener('click', async () => {
-    try { await api('POST', '/api/auth/logout'); } catch (e) { /* 退出失败也回登录页 */ }
-    Store.reset();
-    stuCache = null;
-    go('#/login');
-  });
+  shell.querySelector('.skip-link').onclick = e => { e.preventDefault(); shell.querySelector('main').focus(); };
+  shell.querySelectorAll('[data-nav]').forEach(btn => { btn.onclick = () => go(btn.dataset.nav); });
+  shell.querySelector('[data-logout]').onclick = async () => {
+    if (app.querySelector('.score-table') && isDirty() && !confirm('还有未暂存的成绩。放弃修改并退出？')) return;
+    try { await api('POST', '/api/auth/logout'); } catch (e) { /* 本地退出仍有效 */ }
+    Store.reset(); stuCache = null; go('#/login');
+  };
 }
 
 /* ---------------- 通用状态 ---------------- */
@@ -122,15 +109,14 @@ function emptyState(o) {
   </div>`;
 }
 
-/** 失败态：错误码 + 请求号 + 重试（与「没有数据」必须区分） */
+/** 读取失败不等于没有记录；只回显服务端实际提供的诊断信息。 */
 function errorState(err, retryActionId) {
-  const reqId = 'req-' + Math.random().toString(36).slice(2, 8);
   return `
   <div class="empty">
     <div class="brick" style="color:var(--bad-fg)">${ICON.alert}</div>
     <h4>读取失败</h4>
     <p>${esc(err.message || '服务暂时不可用')}<br>
-       <span class="err-code">${esc(err.error || 'INTERNAL_ERROR')} · ${reqId} · 数据没有丢失</span></p>
+       <span class="err-code">${esc(err.error || '连接失败')}</span></p>
     <button class="btn" id="${retryActionId}">重试</button>
   </div>`;
 }
@@ -140,37 +126,14 @@ function errorState(err, retryActionId) {
 
 /** 学生自助注册（E1-3）：只能给教师已建好的名单补账号，不能凭空造人。 */
 function renderRegister() {
-  app.innerHTML = `
-  <div class="login-wrap">
-    <div class="login-card" style="width:560px">
-      <div class="login-right" style="width:100%;flex:1;padding:34px 36px">
-        <h2>学生注册</h2>
-        <div class="sub">凭学号与姓名注册；学号必须已在教师录入的名单中</div>
-        <div id="reg-err"></div>
-        <div class="field">
-          <label for="reg-sno">学号</label>
-          <input class="input" id="reg-sno" autocomplete="username" placeholder="如 2026010408">
-        </div>
-        <div class="field">
-          <label for="reg-name">姓名</label>
-          <input class="input" id="reg-name" placeholder="与名单一致的姓名">
-        </div>
-        <div class="field">
-          <label for="reg-pwd">口令</label>
-          <input class="input" id="reg-pwd" type="password" autocomplete="new-password" placeholder="至少 6 位">
-        </div>
-        <div class="field">
-          <label for="reg-pwd2">确认口令</label>
-          <input class="input" id="reg-pwd2" type="password" autocomplete="new-password" placeholder="再输一次">
-        </div>
-        <button class="btn" id="reg-btn">注册并登录</button>
-        <div style="margin-top:14px;font-size:12.5px;text-align:center">
-          <a href="#/login" style="color:var(--pri);font-weight:600;text-decoration:none">← 返回登录</a>
-        </div>
-        <div class="foot">注册不会新建学生档案：学号必须已在教师维护的名单中，且姓名需与名单一致。忘记口令请联系任课教师重置。</div>
-      </div>
-    </div>
-  </div>`;
+  app.innerHTML = authLayout(`<h2>学生注册</h2><p class="auth-sub">使用班级名册中的学号和姓名创建账号。</p>
+    <form id="register-form" novalidate><div id="reg-err" role="alert"></div>
+      <div class="field"><label for="reg-sno">学号</label><input class="input" id="reg-sno" autocomplete="username" placeholder="输入学号"></div>
+      <div class="field"><label for="reg-name">姓名</label><input class="input" id="reg-name" autocomplete="name" placeholder="与班级名册一致"></div>
+      <div class="field"><label for="reg-pwd">口令</label><input class="input" id="reg-pwd" type="password" autocomplete="new-password" placeholder="至少 6 位"></div>
+      <div class="field"><label for="reg-pwd2">确认口令</label><input class="input" id="reg-pwd2" type="password" autocomplete="new-password" placeholder="再次输入口令"></div>
+      <button class="btn submit" type="submit" id="reg-btn"><span>注册并登录</span>${glyph('arrow-right')}</button>
+    </form><p class="auth-foot"><a href="#/login">${glyph('chevron-left')}返回登录</a></p>`, true);
 
   const snoEl = document.getElementById('reg-sno');
   const nameEl = document.getElementById('reg-name');
@@ -180,13 +143,14 @@ function renderRegister() {
   const errBox = document.getElementById('reg-err');
 
   const fail = (msg, el) => {
-    if (el) el.classList.add('invalid');
+    if (el) { el.classList.add('invalid'); el.setAttribute('aria-invalid','true'); el.focus(); }
     errBox.innerHTML = `<div class="login-err">${ICON.alert}<div>${esc(msg)}</div></div>`;
   };
 
   async function submit() {
     errBox.innerHTML = '';
-    [snoEl, nameEl, pwdEl, pwd2El].forEach(el => el.classList.remove('invalid'));
+    if (btn.disabled) return;
+    [snoEl, nameEl, pwdEl, pwd2El].forEach(el => { el.classList.remove('invalid'); el.removeAttribute('aria-invalid'); });
 
     const sno = snoEl.value.trim();
     const name = nameEl.value.trim();
@@ -217,51 +181,20 @@ function renderRegister() {
     }
   }
 
-  btn.addEventListener('click', submit);
-  [snoEl, nameEl, pwdEl].forEach((el, i, arr) => {
-    el.addEventListener('keydown', ev => {
-      if (ev.key === 'Enter') { (arr[i + 1] || pwd2El).focus(); }
-    });
-  });
-  pwd2El.addEventListener('keydown', ev => { if (ev.key === 'Enter') submit(); });
-  snoEl.focus();
+  document.getElementById('register-form').onsubmit = e => { e.preventDefault(); submit(); };
 }
 
 function renderLogin() {
   const expired = Store.routeState && Store.routeState.expired;
   Store.routeState = null;
 
-  app.innerHTML = `
-  <div class="login-wrap">
-    <div class="login-card">
-      <div class="login-left">
-        <div class="mark">学</div>
-        <div class="portal-heading"><span>教务工作区</span><h1>成绩管理系统</h1><p>课程档案 · 成绩册</p></div>
-      </div>
-      <div class="login-right">
-        <h2>登录</h2>
-        <div class="sub">使用教学环境分配给你的登录名</div>
-        <div id="login-err"></div>
-        <div class="field">
-          <label for="loginName">登录名</label>
-          <input class="input" id="loginName" autocomplete="username" placeholder="如 teacher01">
-        </div>
-        <div class="field">
-          <label for="password">口令</label>
-          <input class="input" id="password" type="password" autocomplete="current-password" placeholder="如 123456">
-        </div>
-        <button class="btn" id="login-btn">登录</button>
-        <div style="display:flex;gap:8px;margin-top:10px">
-          <button class="btn ghost" id="fill-teacher" style="flex:1;height:32px;font-size:12.5px;font-weight:400">填入教师演示账号</button>
-          <button class="btn ghost" id="fill-student" style="flex:1;height:32px;font-size:12.5px;font-weight:400">填入学生演示账号</button>
-        </div>
-        <div style="margin-top:14px;font-size:12.5px;color:var(--ink-3);text-align:center">
-          学生第一次使用？<a href="#/register" style="color:var(--pri);font-weight:600;text-decoration:none">凭学号注册</a>
-        </div>
-        <div class="foot">教师账号由教学环境预置；学生账号由教师创建，或由学生凭学号+姓名自行注册。</div>
-      </div>
-    </div>
-  </div>`;
+  app.innerHTML = authLayout(`<h2>登录工作区</h2><p class="auth-sub">使用你的教师或学生账号登录。</p>
+    <form id="login-form" novalidate><div id="login-err" role="alert"></div>
+      <div class="field"><label for="loginName">登录名</label><div class="input-wrap">${glyph('user-round')}<input class="input" id="loginName" autocomplete="username" placeholder="输入登录名"></div></div>
+      <div class="field"><label for="password">口令</label><div class="input-wrap">${glyph('key-round')}<input class="input" id="password" type="password" autocomplete="current-password" placeholder="输入口令"><button type="button" class="icon-button" id="eye" aria-label="显示口令" title="显示口令">${glyph('eye')}</button></div></div>
+      <button class="btn submit" type="submit" id="login-btn"><span>登录</span>${glyph('arrow-right')}</button>
+    </form><div class="demo-roles"><h3>演示账号</h3><div><button type="button" id="fill-teacher" aria-pressed="false" aria-label="填入教师演示账号">${glyph('notebook-pen')}教师</button><button type="button" id="fill-student" aria-pressed="false" aria-label="填入学生演示账号">${glyph('graduation-cap')}学生</button></div></div>
+    <p class="auth-foot">首次使用？ <a href="#/register">凭学号注册 ${glyph('arrow-up-right')}</a></p>`);
 
   const nameEl = document.getElementById('loginName');
   const passEl = document.getElementById('password');
@@ -273,14 +206,19 @@ function renderLogin() {
   }
 
   async function submit() {
+    if (btn.disabled) return;
     errBox.innerHTML = '';
     nameEl.classList.remove('invalid');
     passEl.classList.remove('invalid');
+    nameEl.removeAttribute('aria-invalid'); passEl.removeAttribute('aria-invalid');
 
     const loginName = nameEl.value.trim();
     const password = passEl.value;
-    if (!loginName) { nameEl.classList.add('invalid'); errBox.innerHTML = fieldErr('登录名不能为空'); return; }
-    if (!password) { passEl.classList.add('invalid'); errBox.innerHTML = fieldErr('口令不能为空'); return; }
+    if (!loginName || !password) {
+      const el = !loginName ? nameEl : passEl;
+      el.classList.add('invalid'); el.setAttribute('aria-invalid','true');
+      errBox.innerHTML = fieldErr(!loginName ? '登录名不能为空' : '口令不能为空'); el.focus(); return;
+    }
 
     btn.disabled = true;
     btn.textContent = '登录中…';
@@ -292,11 +230,12 @@ function renderLogin() {
       go(res.redirectTo === '/student/grades' ? '#/student/grades' : '#/teacher/dashboard');
     } catch (e) {
       btn.disabled = false;
-      btn.textContent = '登录';
+      btn.innerHTML = `<span>登录</span>${glyph('arrow-right')}`;
       if (e.error === 'BAD_CREDENTIALS') {
         // 口令字段清空、登录名保留（P1-03）
         passEl.value = '';
         passEl.classList.add('invalid');
+        passEl.setAttribute('aria-invalid','true');
         errBox.innerHTML = `<div class="login-err">${ICON.alert}<div>登录名或口令不正确</div></div>`;
         passEl.focus();
       } else {
@@ -309,23 +248,23 @@ function renderLogin() {
     return `<div class="login-err">${ICON.alert}<div>${esc(msg)}</div></div>`;
   }
 
-  btn.addEventListener('click', submit);
-  passEl.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
-  nameEl.addEventListener('keydown', e => { if (e.key === 'Enter') passEl.focus(); });
-
-  // 现场演示用：一键填入固定教学凭据，避免当众敲密码
-  document.getElementById('fill-teacher').addEventListener('click', () => {
-    nameEl.value = 'teacher01';
-    passEl.value = '123456';
-    passEl.focus();
+  document.getElementById('login-form').onsubmit = e => { e.preventDefault(); submit(); };
+  document.getElementById('eye').onclick = e => {
+    const show = passEl.type === 'password'; passEl.type = show ? 'text' : 'password';
+    const eye = e.currentTarget; eye.innerHTML = glyph(show ? 'eye-off' : 'eye');
+    eye.title = show ? '隐藏口令' : '显示口令'; eye.setAttribute('aria-label', eye.title);
+  };
+  const roleButtons = [...document.querySelectorAll('.demo-roles button')];
+  roleButtons.forEach(b => b.onclick = () => {
+    nameEl.value = b.id === 'fill-teacher' ? 'teacher01' : 's2026010101'; passEl.value = '123456';
+    roleButtons.forEach(other => other.setAttribute('aria-pressed', String(other === b)));
+    [nameEl,passEl].forEach(el => { el.classList.remove('invalid'); el.removeAttribute('aria-invalid'); });
+    errBox.textContent=''; btn.focus();
   });
-  document.getElementById('fill-student').addEventListener('click', () => {
-    nameEl.value = 's2026010101';
-    passEl.value = '123456';
-    passEl.focus();
-  });
-
-  nameEl.focus();
+  document.getElementById('login-form').oninput = e => {
+    roleButtons.forEach(other => other.setAttribute('aria-pressed','false'));
+    e.target.removeAttribute('aria-invalid'); e.target.classList.remove('invalid'); errBox.textContent='';
+  };
 }
 
 /* ---------------- 我的课程（P3） ---------------- */
@@ -344,12 +283,14 @@ async function renderCourses() {
   bindShell();
 
   let data;
+  const marker = app.firstElementChild;
   try {
     data = await api('GET', '/api/teacher/courses');
   } catch (e) {
-    renderCoursesError(e);
+    if (marker.isConnected) renderCoursesError(e);
     return;
   }
+  if (!marker.isConnected) return;
 
   const items = data.items || [];
   const sum = items.reduce((a, c) => ({
@@ -362,7 +303,7 @@ async function renderCourses() {
     <tr class="row-hover clickable" data-course="${esc(c.courseId)}">
       <td style="width:52px"><div class="badge ${badgeClass(c.courseId)}">${esc((c.name || '').slice(0, 1))}</div></td>
       <td>
-        <div style="font-weight:600;margin-bottom:3px">${esc(c.name)}</div>
+        <a class="row-link" href="#/teacher/courses/${encodeURIComponent(c.courseId)}">${esc(c.name)}</a>
         <div class="muted"><span class="mono">${esc(c.code)}</span> · ${c.stats.totalStudents} 名学生${
           c.stats.notRecorded > 0 ? ` · <span style="color:var(--warn-fg)">${c.stats.notRecorded} 项未录入</span>` : ''
         }</div>
@@ -379,20 +320,20 @@ async function renderCourses() {
     ? emptyState({
         icon: ICON.book, title: '还没有课程',
         desc: '你还没有创建任何课程。课程创建后才能加入成员并录入成绩。',
-        action: '新建课程', actionId: 'new-course'
+        action: '新建课程', actionId: 'new-course-empty'
       })
     : `
       <div class="stats">
-        <div class="stat-card info"><div class="label">学生总数</div><div class="value">${sum.s}</div><div class="note">按课程实际成员计</div></div>
+        <div class="stat-card info"><div class="label">选课人次</div><div class="value">${sum.s}</div><div class="note">按课程成员累计</div></div>
         <div class="stat-card warn"><div class="label">未录入总数</div><div class="value">${sum.n}</div><div class="note">分数为空的成员数</div></div>
         <div class="stat-card bad"><div class="label">不及格总数</div><div class="value">${sum.f}</div><div class="note">已填且低于 60 分（含草稿）</div></div>
       </div>
       <div class="panel">
         <div class="panel-head">
           <h3>全部课程</h3>
-          <span class="hint">${items.length} 门课程 · ${sum.s} 名学生</span>
+          <span class="hint">${items.length} 门课程 · ${sum.s} 选课人次</span>
         </div>
-        <table>
+        <table class="course-list">
           <thead><tr>
             <th></th><th>课程</th>
             <th class="num">学生</th><th class="num">未录入</th><th class="num">不及格</th>
@@ -413,10 +354,10 @@ async function renderCourses() {
       `<h2>快捷入口</h2><button class="side-row" id="new-course-side"><span class="grow">＋ 新建课程</span></button>`,
     topIcon: ICON.courses,
     topTitle: '全部课程',
-    topMeta: `${items.length} 门课程 · ${sum.s} 名学生`,
-    topRight: `<button class="btn" id="new-course">＋ 新建课程</button>`,
-    body: bodyHtml,
-    footLeft: `<span>${items.length} 门课程</span><span>${sum.s} 名学生</span>
+    topMeta: `${items.length} 门课程 · ${sum.s} 选课人次`,
+    topRight: `<button class="btn" id="new-course">${ICON.plus}新建课程</button>`,
+    body: pageIntro('课程目录', '我的课程') + bodyHtml,
+    footLeft: `<span>${items.length} 门课程</span><span>${sum.s} 选课人次</span>
       <span style="color:var(--warn-fg)">${sum.n} 项未录入</span>
       <span style="color:var(--bad-fg)">${sum.f} 项不及格</span>`,
     footRight: '数据更新于 ' + nowText()
@@ -424,10 +365,12 @@ async function renderCourses() {
   bindShell();
 
   document.querySelectorAll('[data-course]').forEach(el => {
-    el.addEventListener('click', () => go('#/teacher/courses/' + el.getAttribute('data-course')));
+    el.addEventListener('click', e => { if (!e.target.closest('a')) go('#/teacher/courses/' + el.getAttribute('data-course')); });
   });
 
   const openNew = () => openCreateCourse();
+  const emptyNew = document.getElementById('new-course-empty');
+  if (emptyNew) emptyNew.onclick = openNew;
   const nb = document.getElementById('new-course');
   if (nb) nb.addEventListener('click', openNew);
   const nbs = document.getElementById('new-course-side');
@@ -455,12 +398,12 @@ function renderCoursesError(err) {
 }
 
 function openCreateCourse() {
-  const mask = document.createElement('div');
+  const mask = document.createElement('dialog');
   mask.className = 'modal-mask';
   mask.innerHTML = `
     <div class="modal">
       <h3>新建课程</h3>
-      <div class="sub">课程代码与名称创建后不可修改（BR07）</div>
+      <div class="sub">课程代码与名称创建后不可修改</div>
       <div class="field">
         <label for="c-code">课程代码</label>
         <input class="input" id="c-code" placeholder="2—20 位大写字母、数字或短横线，如 NET-401">
@@ -476,17 +419,9 @@ function openCreateCourse() {
         <button class="btn" id="c-submit">创建</button>
       </div>
     </div>`;
-  document.body.appendChild(mask);
+  mountModal(mask);
 
-  // 关闭：支持 Esc（WCAG 2.1.2 不能把键盘困在弹窗里），并把焦点还给触发元素
-  const trigger = document.activeElement;
-  const onKey = ev => { if (ev.key === 'Escape') { ev.preventDefault(); close(); } };
-  const close = () => {
-    document.removeEventListener('keydown', onKey);
-    mask.remove();
-    if (trigger && typeof trigger.focus === 'function') trigger.focus();
-  };
-  document.addEventListener('keydown', onKey);
+  const close = () => mask.close();
   mask.querySelector('#c-cancel').addEventListener('click', close);
   mask.addEventListener('click', e => { if (e.target === mask) close(); });
 
@@ -544,7 +479,7 @@ function openCreateCourse() {
 }
 
 function confirmDeleteCourse(courseId, name, code) {
-  const mask = document.createElement('div');
+  const mask = document.createElement('dialog');
   mask.className = 'modal-mask';
   mask.innerHTML = `
     <div class="modal">
@@ -556,8 +491,8 @@ function confirmDeleteCourse(courseId, name, code) {
         <button class="btn" id="d-ok" style="background:var(--bad-fg)">确认删除</button>
       </div>
     </div>`;
-  document.body.appendChild(mask);
-  const close = () => mask.remove();
+  mountModal(mask);
+  const close = () => mask.close();
   mask.querySelector('#d-cancel').addEventListener('click', close);
   mask.addEventListener('click', e => { if (e.target === mask) close(); });
 
@@ -574,7 +509,7 @@ function confirmDeleteCourse(courseId, name, code) {
           <div class="notice bad" style="margin:0">
             <div><b>${esc(e.message)}</b><br>
             成员 ${r.memberCount} 人 · 已有草稿成绩 ${r.membersWithDraftScore} 人 · 成绩记录 ${r.scoreRecordCount} 条<br>
-            <span class="muted">只要有成员就不能删除，「还没录成绩」不构成理由（BR06）。课程数据未改变。</span></div>
+            <span class="muted">请先移除课程成员，再删除课程。</span></div>
           </div>`;
       } else {
         mask.querySelector('#del-err').innerHTML = `<div class="notice bad" style="margin:0">${esc(e.message)}</div>`;
@@ -680,8 +615,7 @@ function sideGroupsHtml(groups) {
   return (groups || []).map(g => `
     <button class="side-row ${g.groupId === ws.groupId ? 'active' : ''}" data-group="${esc(g.groupId)}">
       <span class="badge ${badgeClass(g.classId)}" style="width:22px;height:22px;flex:0 0 22px;font-size:10px">${esc(shortLabel(g.className))}</span>
-      <span class="grow">${esc(g.className)}</span>
-      <span class="meta">${g.memberCount} 人 · ${g.confirmed ? '已确认' : '草稿'}</span>
+      <span class="grow side-copy"><b>${esc(g.className)}</b><small>${g.memberCount} 人 · ${g.confirmed ? '已确认' : '草稿'}</small></span>
     </button>`).join('');
 }
 
@@ -729,10 +663,10 @@ function renderScoresTab() {
 
     return `
       <tr class="row-hover">
-        <td class="mono" style="width:130px">${esc(r.sno)}</td>
+        <td class="mono">${esc(r.sno)}</td>
         <td>${esc(r.name)}</td>
-        <td style="width:180px">${cell}</td>
-        <td style="width:110px">${statusChip(hasValue)}</td>
+        <td>${cell}</td>
+        <td class="record-state">${statusChip(hasValue)}</td>
         ${ws.locked ? `<td>${hasValue ? `<button type="button" class="btn text" data-note="${esc(r.studentId)}">${r.feedback ? '查看评语' : '写评语'}</button>` : '—'}</td>` : ''}
       </tr>`;
   }).join('');
@@ -748,20 +682,16 @@ function renderScoresTab() {
 
   const pendingNotices = ws.locked ? '' : `
     ${notRecorded > 0 ? `<div class="notice warn">${ICON.alert}<div><b>${notRecorded} 名成员尚未录入</b> ——
-      留空表示「未录入」，与 0 分是两种不同的事实；0 分会计入不及格（BR08）。</div></div>` : ''}
-    ${failed > 0 ? `<div class="notice bad">${ICON.alert}<div><b>${failed} 名成员不及格</b> —— 及格线 60 分，按已填分数统计（含草稿）。</div></div>` : ''}`;
+      本页留空的成绩不计作 0 分。</div></div>` : ''}
+    ${failed > 0 ? `<div class="notice neutral">${ICON.grades}<div>本页已录入的成绩中，<b>${failed} 项低于 60 分</b>。</div></div>` : ''}`;
 
-  const tabBar = `
-    <div style="display:flex;gap:18px;border-bottom:1px solid var(--line);margin-bottom:16px">
-      <button class="btn text" data-tab="scores" style="height:38px;border-bottom:2px solid var(--pri);border-radius:0;color:var(--pri);font-weight:700">成绩录入</button>
-      <button class="btn text" data-tab="members" style="height:38px;border-radius:0;color:var(--ink-3)">成员管理</button>
-    </div>`;
+  const tabBar = workspaceTabs('scores');
 
   const group = (d.groups || []).find(g => g.groupId === ws.groupId) || {};
 
   app.innerHTML = shell({
     activeKey: 'courses',
-    sideTitle: d.name,
+    sideTitle: '教学班',
     sideHtml: sideGroupsHtml(d.groups) + `
       <h2>成员与成绩</h2>
       <div class="side-row"><span class="grow">全部成员</span><span class="meta">${d.memberTotal}</span></div>
@@ -769,21 +699,22 @@ function renderScoresTab() {
     topIcon: ICON.courses,
     topTitle: d.name,
     topMeta: `${d.code} · ${d.memberTotal} 名成员 · ${d.groupCount} 个班级分组`,
-    topRight: ws.locked ? '<button class="btn ghost" id="export-sheet">导出成绩 CSV</button>' : '<button class="btn" id="bulk-top">＋ 批量加入</button>',
-    body: `${tabBar}
+    topRight: ws.locked ? `<button class="btn ghost" id="export-sheet">${glyph('download')}导出成绩 CSV</button>` : `<button class="btn" id="bulk-top">${ICON.plus}批量加入</button>`,
+    body: `${pageIntro('课程工作台',d.name,`${d.code} · ${d.memberTotal} 名成员`)}${tabBar}
       ${lockedNotice}
-      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+      <div class="sheet-tools">
         <select class="input" id="group-select" aria-label="班级分组" style="width:240px">
           ${(d.groups || []).map(g => `<option value="${esc(g.groupId)}" ${g.groupId === ws.groupId ? 'selected' : ''}>${esc(g.className)}</option>`).join('')}
         </select>
         ${ws.locked ? '<span class="chip ok">已确认 · 整班永久只读</span>' : '<span class="chip warn">草稿 · 未确认</span>'}
         <div class="grow"></div>
-        <span class="muted">暂存与确认按整张成绩单，不只当前页 · 版本 v${sheet.version}</span>
+        <span class="muted">版本 v${sheet.version}</span>
       </div>
-      <div class="panel">
-        <table>
+      <div class="panel sheet-panel"><div class="panel-head"><h3>班级成绩册</h3><span class="hint">${sheet.total} 名成员</span><div class="spacer"></div>
+        ${ws.locked ? '' : `<button class="btn ghost" id="next-unfilled" ${notRecorded ? '' : 'disabled'}>${glyph('list-end')}下一项空分</button>`}</div>
+        <table class="score-table${ws.locked ? ' is-locked' : ''}">
           <thead><tr><th>学号</th><th>姓名</th><th>成绩</th><th>状态</th>${ws.locked ? '<th>教师反馈</th>' : ''}</tr></thead>
-          <tbody>${rows || `<tr><td colspan="4">${emptyState({ icon: ICON.users, title: '该分组没有成员', desc: '成员被全部移除后不会残留空分组。' })}</td></tr>`}</tbody>
+          <tbody>${rows || `<tr><td colspan="${ws.locked ? 5 : 4}">${emptyState({ icon: ICON.users, title: '该分组没有成员', desc: '成员被全部移除后不会残留空分组。' })}</td></tr>`}</tbody>
         </table>
       </div>
       ${sheet.total > sheet.pageSize ? `<nav class="sheet-pages" aria-label="成绩单分页"><button class="btn ghost" data-sheet-page="${sheet.page-1}" ${sheet.page<=1?'disabled':''}>上一页</button><span>第 ${sheet.page} / ${Math.ceil(sheet.total/sheet.pageSize)} 页</span><button class="btn ghost" data-sheet-page="${sheet.page+1}" ${sheet.page*sheet.pageSize>=sheet.total?'disabled':''}>下一页</button></nav>` : ''}
@@ -795,8 +726,8 @@ function renderScoresTab() {
       <span class="muted">本班共 ${sheet.total} 名成员（含其他分页）</span>`,
     footRight: ws.locked
       ? '<span class="chip neutral">整班永久只读</span>'
-      : `<button class="btn text" id="ws-save">暂存草稿</button>
-         <button class="btn" id="ws-confirm">最终确认</button>`
+      : `<span id="draft-indicator" role="status">已暂存</span><button class="btn ghost" id="ws-save">${glyph('notebook-pen')}暂存草稿</button>
+         <button class="btn" id="ws-confirm">${glyph('file-check-2')}最终确认</button>`
   });
   bindShell();
   bindSideGroups();
@@ -849,20 +780,58 @@ function bindWorkspaceActions() {
 
   if (ws.locked) return;
 
-  document.querySelectorAll('[data-student]').forEach(inp => {
+  const fields = [...document.querySelectorAll('input[data-student]')];
+  const originals = new Map(ws.sheet.scores.map(r => [r.studentId, r.score]));
+  const dirtyFields = new Set();
+  const nextEmpty = document.getElementById('next-unfilled');
+  const indicator = document.getElementById('draft-indicator');
+  let lastField = -1;
+  nextEmpty.onclick = () => {
+    for (let step = 1; step <= fields.length; step++) {
+      const field = fields[(lastField + step) % fields.length];
+      if (!field.value.trim()) { field.focus(); break; }
+    }
+  };
+  fields.forEach((inp, index) => {
+    inp.onfocus = () => { lastField = index; };
+    inp.onkeydown = e => {
+      if (e.key !== 'Enter' || e.isComposing) return;
+      e.preventDefault(); const next=fields[index+(e.shiftKey ? -1 : 1)];
+      if (next) { next.focus(); next.select(); }
+    };
     inp.addEventListener('input', () => {
       const id = inp.getAttribute('data-student');
       ws.draft[id] = inp.value;
       const v = inp.value.trim();
       inp.classList.toggle('invalid', v !== '' && !validScore(v));
       inp.classList.toggle('hasvalue', v !== '');
+      const invalid = v !== '' && !validScore(v), orig = originals.get(id);
+      inp.setAttribute('aria-invalid', String(invalid));
+      const changed = v !== (orig == null ? '' : String(orig));
+      if (changed) dirtyFields.add(id); else dirtyFields.delete(id);
+      const row=inp.closest('tr'); row.classList.toggle('edited',changed);
+      row.querySelector('.record-state').innerHTML=invalid ? '<span class="chip bad">格式有误</span>' : changed ? '<span class="chip info">未暂存</span>' : statusChip(orig != null);
+      indicator.textContent=dirtyFields.size ? `${dirtyFields.size} 项未暂存` : '已暂存';
+      indicator.classList.toggle('pending',Boolean(dirtyFields.size));
+      nextEmpty.disabled=!fields.some(el=>!el.value.trim());
     });
   });
 
   const save = document.getElementById('ws-save');
   if (save) save.addEventListener('click', () => saveDraft());
   const confirmBtn = document.getElementById('ws-confirm');
-  if (confirmBtn) confirmBtn.addEventListener('click', () => confirmSheet());
+  if (confirmBtn) confirmBtn.addEventListener('click', reviewPublication);
+}
+
+function reviewPublication() {
+  const msg = document.getElementById('ws-msg');
+  if (isDirty()) { msg.innerHTML='<div class="notice warn">请先暂存当前页的修改，再最终确认。</div>'; msg.scrollIntoView({block:'nearest'}); return; }
+  const group = ws.data.groups.find(g => g.groupId === ws.groupId);
+  const d = document.createElement('dialog'); d.className = 'modal-mask publish-dialog';
+  d.innerHTML = `<div class="modal"><div class="dialog-icon">${glyph('file-check-2')}</div><h3>公布本班成绩？</h3><p class="sub">公布后学生即可查看，整班分数将锁定，不能撤回。</p><dl class="publish-facts"><dt>课程</dt><dd>${esc(ws.data.name)}</dd><dt>班级</dt><dd>${esc(group.className)}</dd><dt>本班成员</dt><dd>${ws.sheet.total} 名</dd></dl><div class="actions"><button class="btn ghost" id="publish-cancel" autofocus>返回检查</button><button class="btn" id="publish-now">${glyph('file-check-2')}确认公布</button></div></div>`;
+  mountModal(d);
+  d.querySelector('#publish-cancel').onclick = () => d.close();
+  d.querySelector('#publish-now').onclick = () => { d.close(); confirmSheet(); };
 }
 
 function currentScores() {
@@ -884,6 +853,7 @@ async function saveDraft() {
     msg.innerHTML = `<div class="notice bad">${ICON.alert}<div>存在非法分数，本次没有保存任何一行：
       ${bad.map(r => `<b>${esc(r.name)}</b> · ${esc(r.sno)} · ${esc(ws.draft[r.studentId])}`).join('；')}
       <br><span class="muted">分数必须为 0—100 且最多一位小数；不做部分保存。</span></div></div>`;
+    document.querySelector('input.score-input.invalid')?.focus();
     return;
   }
 
@@ -901,7 +871,7 @@ async function saveDraft() {
     if (!msg.isConnected) return;
     if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '暂存草稿'; }
     if (e.error === 'STALE_VERSION') {
-      // 并发冲突：保留已填输入，并列两个动作，不自动覆盖（BR12）
+      // 并发冲突：保留已填输入，并列两个动作，不自动覆盖
       msg.innerHTML = `
         <div class="notice bad">${ICON.alert}<div>
           <b>${esc(e.message)}</b> —— 你的版本 v${esc(e.body.yourVersion)}，服务器当前 v${esc(e.body.currentVersion)}。
@@ -965,11 +935,7 @@ function renderMembersTab() {
   const groups = d.groups || [];
   const members = d.members || [];
 
-  const tabBar = `
-    <div style="display:flex;gap:18px;border-bottom:1px solid var(--line);margin-bottom:16px">
-      <button class="btn text" data-tab="scores" style="height:38px;border-radius:0;color:var(--ink-3)">成绩录入</button>
-      <button class="btn text" data-tab="members" style="height:38px;border-bottom:2px solid var(--pri);border-radius:0;color:var(--pri);font-weight:700">成员管理</button>
-    </div>`;
+  const tabBar = workspaceTabs('members');
 
   const groupBlocks = groups.map(g => {
     const rows = members.filter(m => m.groupId === g.groupId).map(m => `
@@ -990,9 +956,9 @@ function renderMembersTab() {
           <h3>${esc(g.className)}</h3>
           <span class="hint">${g.memberCount} 人 · ${g.confirmed ? '已确认' : '草稿'}</span>
           <div class="spacer"></div>
-          <span class="muted">加入时班级快照，学生转班后不变（BR05）</span>
+          <span class="muted">加入时班级快照，学生转班后不变</span>
         </div>
-        <table>
+        <table class="member-table">
           <thead><tr><th>学号</th><th>姓名</th><th>分组依据</th><th>成绩</th><th></th></tr></thead>
           <tbody>${rows || `<tr><td colspan="5"><div class="empty" style="padding:28px"><p>该分组没有成员</p></div></td></tr>`}</tbody>
         </table>
@@ -1010,7 +976,7 @@ function renderMembersTab() {
     topTitle: d.name,
     topMeta: `${d.code} · ${d.memberTotal} 名成员 · ${d.groupCount} 个班级分组`,
     topRight: '<button class="btn" id="bulk-top">＋ 批量加入</button>',
-    body: `${tabBar}
+    body: `${pageIntro('课程工作台',d.name,`${d.code} · ${d.memberTotal} 名成员`)}${tabBar}
       <div id="ws-msg"></div>
       ${groupBlocks || emptyState({ icon: ICON.users, title: '还没有成员', desc: '按班批量加入后才有分组。' })}`,
     footLeft: `<span>${d.memberTotal} 名成员</span><span>${d.groupCount} 个分组</span>`,
@@ -1051,7 +1017,7 @@ async function openBulk() {
     return;
   }
 
-  const mask = document.createElement('div');
+  const mask = document.createElement('dialog');
   mask.className = 'modal-mask';
   mask.innerHTML = `
     <div class="modal">
@@ -1070,8 +1036,8 @@ async function openBulk() {
         <button class="btn" id="b-run" disabled>执行加入</button>
       </div>
     </div>`;
-  document.body.appendChild(mask);
-  const close = () => mask.remove();
+  mountModal(mask);
+  const close = () => mask.close();
   mask.querySelector('#b-cancel').addEventListener('click', close);
   mask.addEventListener('click', e => { if (e.target === mask) close(); });
 
@@ -1216,11 +1182,10 @@ async function renderStudentGrades(filter) {
     topIcon: ICON.grades,
     topTitle: '我的课程与成绩',
     topMeta: `${me.name} · ${classLabel}`,
-    topRight: '<button class="btn ghost" id="refresh-grades">刷新</button><a class="btn btn-link" href="#/student/report">个人成绩单</a>',
+    topRight: `<button class="btn ghost icon-button" id="refresh-grades" title="刷新成绩" aria-label="刷新成绩">${glyph('refresh-cw')}</button><a class="btn btn-link" href="#/student/report">${glyph('file-text')}个人成绩单</a>`,
     body: `
       ${Gradebook.studentStrip(allItems)}
-      <div class="panel-head" style="padding-left:0"><h3>我的课程</h3>
-        <span class="hint">已加入的全部课程，含尚未公布成绩的</span></div>
+      <div class="list-heading"><h2>${active === 'ALL' ? '我的课程' : labelOf(active)+'课程'}</h2><span class="hint">${items.length} 门</span></div>
       <div class="panel">
         ${items.length === 0 ? emptyBlock : `
           <table class="student-courses">
@@ -1228,9 +1193,7 @@ async function renderStudentGrades(filter) {
             <tbody>${rows}</tbody>
           </table>`}
       </div>
-      <div class="notice" style="margin-top:16px">${ICON.clock}<div>
-        <b>未公布</b>表示教师尚未最终确认整班成绩单，此时不显示分数，<b>也不代表未通过</b>；
-        <b>0 分</b>是真实分数，计入未通过。</div></div>`,
+      <p class="grade-legend">${ICON.clock} 未公布的课程不计入均分；已公布的 0 分计入。</p>`,
     footLeft: `<span>共 ${counts.ALL} 门课程</span>
       <span style="color:var(--ok-fg)">${counts.PASSED} 门已通过</span>
       <span style="color:var(--bad-fg)">${counts.FAILED} 门未通过</span>
@@ -1271,6 +1234,7 @@ const dir = {
   err: null,
   relation: null
 };
+let directoryRequest = 0;
 
 async function renderDirectory() {
   app.innerHTML = shell({
@@ -1283,11 +1247,14 @@ async function renderDirectory() {
   });
   bindShell();
 
+  const marker = app.firstElementChild;
   try {
     const res = await api('GET', '/api/classes');
+    if (!marker.isConnected) return;
     dir.classes = res.items || [];
     dir.err = null;
   } catch (e) {
+    if (!marker.isConnected) return;
     app.innerHTML = shell({
       activeKey: 'directory',
       sideTitle: '班级与学生目录',
@@ -1317,26 +1284,35 @@ async function renderDirectory() {
 }
 
 async function loadStudents() {
+  const ticket = ++directoryRequest, token = Store.token, route = location.hash, classId = dir.classId;
+  const current = () => ticket === directoryRequest && route === location.hash && token === Store.token && classId === dir.classId;
   const qs = new URLSearchParams();
   if (dir.q) qs.set('q', dir.q);
   qs.set('page', String(dir.page));
   qs.set('pageSize', String(dir.pageSize));
   try {
-    dir.data = await api('GET',
+    const response = await api('GET',
       `/api/classes/${encodeURIComponent(dir.classId)}/students?` + qs.toString());
+    if (!current()) return;
+    dir.data = response;
     dir.err = null;
     // 数据可能已变（新增/删除学生），上一轮删除被拒的关联数不再可信
     dir.relation = null;
   } catch (e) {
+    if (!current()) return;
     dir.data = null;
     dir.err = e;
   }
+  const input = document.activeElement;
+  const focused = input?.id === 'stu-search';
+  const caret = focused ? input.selectionStart : 0;
   paintDirectory();
+  if (focused) { const next=document.getElementById('stu-search'); next?.focus({preventScroll:true}); next?.setSelectionRange(caret,caret); }
 }
 
 function classRowHtml(c) {
   const active = c.classId === dir.classId ? ' active' : '';
-  return `<button class="side-row${active}" data-class="${esc(c.classId)}">
+  return `<button class="side-row${active}" data-class="${esc(c.classId)}" ${c.name.includes(dir.classFilter) ? '' : 'hidden'}>
     <span class="badge ${badgeClass(c.classId)}" style="width:22px;height:22px;flex:0 0 22px;font-size:9px">${esc(shortLabel(c.name))}</span>
     <span class="grow">${esc(c.name)}</span>
     <span class="meta">${c.studentCount} 人</span>
@@ -1349,12 +1325,13 @@ function paintDirectory() {
 
   const sideHtml = `
     <div style="padding:0 4px 6px">
-      <input class="input" id="class-search" placeholder="搜索班级" value="${esc(dir.classFilter)}" style="height:32px;font-size:12.5px">
+      <input class="input" id="class-search" aria-label="搜索班级" placeholder="搜索班级" value="${esc(dir.classFilter)}">
     </div>
-    ${shown.map(classRowHtml).join('')}
+    ${dir.classes.map(classRowHtml).join('')}
+    <p class="muted" data-no-class role="status" ${dir.classFilter && !shown.length ? '' : 'hidden'}>没有匹配的班级</p>
     <h2>快捷操作</h2>
     <button class="side-row" id="new-class-side"><span class="grow">＋ 新建班级</span></button>
-    <button class="side-row" id="batch-add-side"><span class="grow">批量添加学生</span></button>`;
+    <button class="side-row" id="batch-add-side" ${dir.classes.length ? '' : 'disabled'}><span class="grow">添加学生</span></button>`;
 
   // ① 一个班级都没有
   if (dir.classes.length === 0) {
@@ -1405,9 +1382,9 @@ function paintDirectory() {
     topIcon: ICON.directory,
     topTitle: current.name,
     topMeta: `${current.studentCount} 名学生 · 共享目录`,
-    topRight: `<button class="btn ghost" id="rename-class" style="margin-right:8px">重命名</button>
-               <button class="btn" id="add-student">＋ 添加学生</button>`,
-    body: bodyHtml,
+    topRight: `<button class="btn ghost" id="rename-class">${glyph('square-pen')}重命名</button>
+               <button class="btn" id="add-student">${ICON.plus}添加学生</button>`,
+    body: pageIntro('班级目录', current.name) + bodyHtml,
     footLeft: `<span>${dir.classes.length} 个班级</span>
       <span>${totalStudents} 名学生</span>
       <span>当前班级 ${current.studentCount} 名学生</span>`,
@@ -1440,6 +1417,7 @@ function paintDirectory() {
       clearTimeout(timer);
       const v = searchEl.value;
       timer = setTimeout(() => {
+        if (!searchEl.isConnected) return;
         dir.q = v.trim();
         dir.page = 1;
         loadStudents();
@@ -1493,8 +1471,8 @@ function studentsBodyHtml(d, current) {
     : `共 ${d.total} 名学生 · 第 ${d.page} / ${pages} 页`;
 
   const toolbar = `
-    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
-      <input class="input" id="stu-search" placeholder="按学号或姓名搜索" value="${esc(dir.q)}" style="width:280px">
+    <div class="directory-tools">
+      <label class="input-wrap">${ICON.search}<input class="input" id="stu-search" aria-label="搜索学生" placeholder="按学号或姓名搜索" value="${esc(dir.q)}"></label>
       <div class="grow"></div>
       <span class="muted">${countLine}</span>
     </div>`;
@@ -1531,7 +1509,7 @@ function studentsBodyHtml(d, current) {
         </td>
       </tr>`).join('');
     tableHtml = `
-      <table>
+      <table class="directory-table">
         <thead><tr><th>学号</th><th>姓名</th><th>当前班级</th><th></th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
@@ -1549,25 +1527,24 @@ function studentsBodyHtml(d, current) {
     ? `<div class="notice bad" style="margin:12px 0 0">
          ${ICON.alert}<div><b>删除会被拒绝</b> —— ${esc(rel.message)}<br>
          学生 ${rel.studentCount} 人 · 被历史课程分组引用 ${rel.historyCourseGroupRefs} 处 · 历史成绩单 ${rel.hasScoreSheet ? '有' : '无'}
-         <br><span class="muted">历史成绩保持可查，正是「课程快照引用班级」这条规则在挡（BR06）。</span></div>
+         <br><span class="muted">保留班级档案可确保历史成绩仍可查询。</span></div>
        </div>`
     : (current.studentCount === 0
         ? `<div class="notice ok" style="margin:12px 0 0">${ICON.check}<div>
-             本班人数为 0。若也未被历史课程分组引用，即可删除（BR06）。</div></div>`
+             本班人数为 0。若也未被历史课程分组引用，即可删除。</div></div>`
         : `<div class="notice" style="margin:12px 0 0">${ICON.alert}<div>
-           删除前会先检查下列关联（BR06）；被引用时会拒绝并说明原因。</div></div>`);
+           有学生或历史课程引用的班级不能删除。</div></div>`);
 
   return `
     ${toolbar}
     <div class="panel">${tableHtml}</div>
-    <div class="panel" style="padding:16px 20px;margin-top:16px">
+    <div class="class-details">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
         <h3 style="margin:0;font-size:14px">班级信息</h3>
-        <span class="muted">删除前会先检查下列关联（BR06）</span>
         <div class="grow"></div>
         <button class="btn text danger" id="del-class">删除班级</button>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px">
+      <div class="class-facts">
         <div><div class="muted">班级名称</div><div>${esc(current.name)}</div></div>
         <div><div class="muted">学生人数</div><div class="mono">${current.studentCount}</div></div>
         <div><div class="muted">被历史课程分组引用</div>
@@ -1602,12 +1579,9 @@ function bindDirectorySide() {
   if (cs) {
     cs.addEventListener('input', () => {
       dir.classFilter = cs.value.trim();
-      const focused = document.activeElement === cs;
-      paintDirectory();
-      if (focused) {
-        const again = document.getElementById('class-search');
-        if (again) { again.focus(); again.setSelectionRange(again.value.length, again.value.length); }
-      }
+      const rows = [...document.querySelectorAll('[data-class]')];
+      rows.forEach(row => { row.hidden = !row.querySelector('.grow').textContent.includes(dir.classFilter); });
+      document.querySelector('[data-no-class]').hidden = !dir.classFilter || rows.some(row => !row.hidden);
     });
   }
 }
@@ -1616,7 +1590,7 @@ function bindDirectorySide() {
 
 function openClassModal(mode, current) {
   const isCreate = mode === 'create';
-  const mask = document.createElement('div');
+  const mask = document.createElement('dialog');
   mask.className = 'modal-mask';
   mask.innerHTML = `
     <div class="modal" style="width:520px">
@@ -1632,8 +1606,8 @@ function openClassModal(mode, current) {
         <button class="btn" id="cls-ok">${isCreate ? '创建' : '保存'}</button>
       </div>
     </div>`;
-  document.body.appendChild(mask);
-  const close = () => mask.remove();
+  mountModal(mask);
+  const close = () => mask.close();
   const nameEl = mask.querySelector('#cls-name');
   const errEl = mask.querySelector('#cls-err');
   const okBtn = mask.querySelector('#cls-ok');
@@ -1696,7 +1670,7 @@ function openClassModal(mode, current) {
 /* ---- 添加学生：预览 → 结果（一次性凭据） ---- */
 
 function openStudentModal(classId, className) {
-  const mask = document.createElement('div');
+  const mask = document.createElement('dialog');
   mask.className = 'modal-mask';
   mask.innerHTML = `
     <div class="modal" style="width:560px">
@@ -1714,7 +1688,7 @@ function openStudentModal(classId, className) {
       </div>
       <div class="field">
         <div style="font-size:12.5px;font-weight:600;color:var(--ink-2);margin-bottom:2px">初始口令</div>
-        <div class="muted" style="padding:8px 0">由系统生成，创建成功后一次性显示（BR04）</div>
+        <div class="muted" style="padding:8px 0">由系统生成，创建成功后一次性显示</div>
       </div>
       <div id="stu-result"></div>
       <div class="actions">
@@ -1723,7 +1697,7 @@ function openStudentModal(classId, className) {
         <button class="btn" id="stu-create">创建</button>
       </div>
     </div>`;
-  document.body.appendChild(mask);
+  mountModal(mask);
 
   const snoEl = mask.querySelector('#stu-sno');
   const nameEl = mask.querySelector('#stu-name');
@@ -1735,7 +1709,7 @@ function openStudentModal(classId, className) {
 
   let done = false;
   function close() {
-    mask.remove();
+    mask.close();
     if (done) renderDirectory();
   }
   mask.querySelector('#stu-cancel').addEventListener('click', close);
@@ -1797,7 +1771,7 @@ function openStudentModal(classId, className) {
             最终登录名：<b class="mono">${esc(r.account.loginName)}</b><br>
             初始口令：<b class="mono">${esc(r.account.initialPassword)}</b>
           </div>
-          <div class="muted" style="margin-top:6px">关闭后不再显示（BR04）；忘记时向教师重新取得同一个凭据，不重建账号。</div>
+          <div class="muted" style="margin-top:6px">关闭后不再显示；忘记时向教师重新取得同一个凭据，不重建账号。</div>
           </div>
         </div>`;
       createBtn.textContent = '完成';
@@ -1816,7 +1790,7 @@ function openStudentModal(classId, className) {
 /* ---- 删除班级 / 学生 ---- */
 
 function openDeleteClass(current) {
-  const mask = document.createElement('div');
+  const mask = document.createElement('dialog');
   mask.className = 'modal-mask';
   mask.innerHTML = `
     <div class="modal" style="width:560px">
@@ -1828,8 +1802,8 @@ function openDeleteClass(current) {
         <button class="btn" id="dc-ok" style="background:var(--bad-fg)">确认删除</button>
       </div>
     </div>`;
-  document.body.appendChild(mask);
-  const close = () => mask.remove();
+  mountModal(mask);
+  const close = () => mask.close();
   mask.querySelector('#dc-cancel').addEventListener('click', close);
   mask.addEventListener('click', e => { if (e.target === mask) close(); });
 
@@ -1861,7 +1835,7 @@ function openDeleteClass(current) {
 }
 
 function openDeleteStudent(studentId, name, sno) {
-  const mask = document.createElement('div');
+  const mask = document.createElement('dialog');
   mask.className = 'modal-mask';
   mask.innerHTML = `
     <div class="modal" style="width:560px">
@@ -1873,8 +1847,8 @@ function openDeleteStudent(studentId, name, sno) {
         <button class="btn" id="ds-ok" style="background:var(--bad-fg)">确认删除</button>
       </div>
     </div>`;
-  document.body.appendChild(mask);
-  const close = () => mask.remove();
+  mountModal(mask);
+  const close = () => mask.close();
   mask.querySelector('#ds-cancel').addEventListener('click', close);
   mask.addEventListener('click', e => { if (e.target === mask) close(); });
 
@@ -1892,7 +1866,7 @@ function openDeleteStudent(studentId, name, sno) {
             ${ICON.alert}<div><b>${esc(e.message)}</b><br>
             已加入课程：${(r.joinedCourses || []).map(esc).join('、') || '无'} ·
             成绩记录 ${r.scoreRecordCount} 条
-            <br><span class="muted">原记录不变（BR06）。</span></div>
+            <br><span class="muted">原记录不变。</span></div>
           </div>`;
       } else {
         mask.querySelector('#ds-err').innerHTML =
@@ -1906,6 +1880,10 @@ function openDeleteStudent(studentId, name, sno) {
 
 async function render() {
   const hash = location.hash || '#/login';
+  const previous = app.querySelector('.shell')?.dataset.route;
+  if (Store.token && previous && previous !== hash && app.querySelector('.score-table') && isDirty() && !confirm('还有未暂存的成绩。放弃修改并离开？')) {
+    history.replaceState(history.state, '', previous); return;
+  }
 
   if (hash.startsWith('#/register')) { renderRegister(); return; }
   if (hash.startsWith('#/login')) { renderLogin(); return; }

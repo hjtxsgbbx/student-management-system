@@ -6,7 +6,7 @@
 
 它会按顺序跑：
     1) mvn package：运行 JUnit 并重建 jar；若失败，不复用旧包。
-    2) 冒烟、原型 E2E、成绩册 E2E 各用自己的随机回环端口及 H2 内存库。
+    2) 冒烟、原型 E2E、成绩册 E2E、工作区 UX 各用自己的随机回环端口及 H2 内存库。
     3) 检查文档，汇总结果。
 
 退出码：全部通过 0，有任何一层失败 1。可直接挂在 CI 或实验报告的"自测结果"里。
@@ -17,7 +17,7 @@ import re
 import shutil
 import subprocess
 import sys
-from local_test_server import BACKEND, JAR, client_env, test_server
+from local_test_server import BACKEND, client_env, test_server
 
 # IntelliJ 自带的 Maven（本机没配 PATH 时用它）
 IDEA_MVN = (r"C:\Program Files\JetBrains\IntelliJ IDEA Community Edition 2025.2"
@@ -45,6 +45,8 @@ def main():
     args = ap.parse_args()
 
     os.chdir(BACKEND)
+    build_dir = BACKEND / 'target/verification'
+    jar = build_dir / 'student-management-system-1.0.0.jar'
     results = []          # (层, 是否通过, 摘要)
 
     # ---------- 1) JUnit ----------
@@ -55,7 +57,7 @@ def main():
         print("  ! 找不到 mvn，跳过")
     else:
         # 用 package 而不是 test：后面两层跑的是 jar 里的前端，jar 不重建就会测到旧代码。
-        r = run([mvn, "-B", "package"], BACKEND)
+        r = run([mvn, '-B', f'-Dsms.build.directory={build_dir}', 'package'], BACKEND)
         out = (r.stdout or "") + (r.stderr or "")
         m = re.search(r"Tests run: (\d+), Failures: (\d+), Errors: (\d+), Skipped: (\d+)$",
                       out, re.MULTILINE)
@@ -69,7 +71,7 @@ def main():
         if not results[-1][1]:
             print(out[-2500:])
 
-    if not results[-1][1] or not JAR.is_file():
+    if not results[-1][1] or not jar.is_file():
         print("\n! 没有 jar，后面两层无法跑。先 mvn package")
         summarize(results)
         return 1
@@ -78,9 +80,10 @@ def main():
     layers = [('黑盒冒烟', ['tools/smoke_test.py'], r'通过 \d+ 项，失败 0 项')]
     if not args.skip_e2e:
         layers.extend((name, ['-m', 'pytest', '-q', 'tools/' + file], r'\d+ passed') for name, file in
-                      [('原型 E2E', 'e2e_test.py'), ('成绩册 E2E', 'gradebook_e2e_test.py')])
+                      [('原型 E2E', 'e2e_test.py'), ('成绩册 E2E', 'gradebook_e2e_test.py'),
+                       ('工作区 UX', 'workspace_ui_test.py')])
     for name, cmd, expected in layers:
-        with test_server('--spring.profiles.active=h2') as base:
+        with test_server('--spring.profiles.active=h2', jar=jar) as base:
             r = run([sys.executable, *cmd], BACKEND, env=client_env(base))
             out = r.stdout + r.stderr
             m = re.search(expected, out)

@@ -19,6 +19,9 @@ def capture():
             page.screenshot(path=OUTPUT / (name + '.png'), animations='disabled')
 
         page.goto(base + '/#/login')
+        expect(page.get_by_role('heading', name='登录工作区')).to_be_visible()
+        page.locator('.campus-plate').evaluate('img => img.decode()')
+        shot('00-login')
         page.click('#fill-teacher')
         page.click('#login-btn')
         expect(page.locator('#metric-recorded')).to_have_text('12 / 15')

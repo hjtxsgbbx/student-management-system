@@ -55,6 +55,7 @@ def publish_crs01(page):
     page.click("#ws-save")
     page.wait_for_timeout(600)
     page.click("#ws-confirm")
+    page.click('#publish-now')
     expect(page.locator(".notice.neutral")).to_contain_text("整班永久只读")
     page.wait_for_timeout(300)
     return True
