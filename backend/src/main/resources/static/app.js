@@ -292,96 +292,7 @@ async function renderCourses() {
   }
   if (!marker.isConnected) return;
 
-  const items = data.items || [];
-  const sum = items.reduce((a, c) => ({
-    s: a.s + c.stats.totalStudents,
-    n: a.n + c.stats.notRecorded,
-    f: a.f + c.stats.failed
-  }), { s: 0, n: 0, f: 0 });
-
-  const rows = items.map(c => `
-    <tr class="row-hover clickable" data-course="${esc(c.courseId)}">
-      <td style="width:52px"><div class="badge ${badgeClass(c.courseId)}">${esc((c.name || '').slice(0, 1))}</div></td>
-      <td>
-        <a class="row-link" href="#/teacher/courses/${encodeURIComponent(c.courseId)}">${esc(c.name)}</a>
-        <div class="muted"><span class="mono">${esc(c.code)}</span> · ${c.stats.totalStudents} 名学生${
-          c.stats.notRecorded > 0 ? ` · <span style="color:var(--warn-fg)">${c.stats.notRecorded} 项未录入</span>` : ''
-        }</div>
-      </td>
-      <td class="num" style="width:80px">${c.stats.totalStudents}</td>
-      <td class="num" style="width:90px">${c.stats.notRecorded}</td>
-      <td class="num" style="width:90px">${c.stats.failed}</td>
-      <td style="width:70px;text-align:right">
-        <button class="btn text danger" data-del="${esc(c.courseId)}" data-name="${esc(c.name)}" data-code="${esc(c.code)}">删除</button>
-      </td>
-    </tr>`).join('');
-
-  const bodyHtml = items.length === 0
-    ? emptyState({
-        icon: ICON.book, title: '还没有课程',
-        desc: '你还没有创建任何课程。课程创建后才能加入成员并录入成绩。',
-        action: '新建课程', actionId: 'new-course-empty'
-      })
-    : `
-      <div class="stats">
-        <div class="stat-card info"><div class="label">选课人次</div><div class="value">${sum.s}</div><div class="note">按课程成员累计</div></div>
-        <div class="stat-card warn"><div class="label">未录入总数</div><div class="value">${sum.n}</div><div class="note">分数为空的成员数</div></div>
-        <div class="stat-card bad"><div class="label">不及格总数</div><div class="value">${sum.f}</div><div class="note">已填且低于 60 分（含草稿）</div></div>
-      </div>
-      <div class="panel">
-        <div class="panel-head">
-          <h3>全部课程</h3>
-          <span class="hint">${items.length} 门课程 · ${sum.s} 选课人次</span>
-        </div>
-        <table class="course-list">
-          <thead><tr>
-            <th></th><th>课程</th>
-            <th class="num">学生</th><th class="num">未录入</th><th class="num">不及格</th>
-            <th></th>
-          </tr></thead>
-          <tbody>${rows}</tbody>
-        </table>
-      </div>`;
-
-  app.innerHTML = shell({
-    activeKey: 'courses',
-    sideTitle: '我的课程',
-    sideHtml: items.map(c => `
-      <button class="side-row" data-course="${esc(c.courseId)}">
-        <span class="badge ${badgeClass(c.courseId)}" style="width:22px;height:22px;flex:0 0 22px;font-size:10px">${esc((c.name || '').slice(0, 1))}</span>
-        <span class="grow">${esc(c.name)}</span>
-      </button>`).join('') +
-      `<h2>快捷入口</h2><button class="side-row" id="new-course-side"><span class="grow">＋ 新建课程</span></button>`,
-    topIcon: ICON.courses,
-    topTitle: '全部课程',
-    topMeta: `${items.length} 门课程 · ${sum.s} 选课人次`,
-    topRight: `<button class="btn" id="new-course">${ICON.plus}新建课程</button>`,
-    body: pageIntro('课程目录', '我的课程') + bodyHtml,
-    footLeft: `<span>${items.length} 门课程</span><span>${sum.s} 选课人次</span>
-      <span style="color:var(--warn-fg)">${sum.n} 项未录入</span>
-      <span style="color:var(--bad-fg)">${sum.f} 项不及格</span>`,
-    footRight: '数据更新于 ' + nowText()
-  });
-  bindShell();
-
-  document.querySelectorAll('[data-course]').forEach(el => {
-    el.addEventListener('click', e => { if (!e.target.closest('a')) go('#/teacher/courses/' + el.getAttribute('data-course')); });
-  });
-
-  const openNew = () => openCreateCourse();
-  const emptyNew = document.getElementById('new-course-empty');
-  if (emptyNew) emptyNew.onclick = openNew;
-  const nb = document.getElementById('new-course');
-  if (nb) nb.addEventListener('click', openNew);
-  const nbs = document.getElementById('new-course-side');
-  if (nbs) nbs.addEventListener('click', openNew);
-
-  document.querySelectorAll('[data-del]').forEach(btn => {
-    btn.addEventListener('click', ev => {
-      ev.stopPropagation(); // 行内删除要阻止冒泡，否则会进工作台
-      confirmDeleteCourse(btn.getAttribute('data-del'), btn.getAttribute('data-name'), btn.getAttribute('data-code'));
-    });
-  });
+  Learning.catalog(data.items || []);
 }
 
 function renderCoursesError(err) {
@@ -711,7 +622,7 @@ function renderScoresTab() {
         <span class="muted">版本 v${sheet.version}</span>
       </div>
       <div class="panel sheet-panel"><div class="panel-head"><h3>班级成绩册</h3><span class="hint">${sheet.total} 名成员</span><div class="spacer"></div>
-        ${ws.locked ? '' : `<button class="btn ghost" id="next-unfilled" ${notRecorded ? '' : 'disabled'}>${glyph('list-end')}下一项空分</button>`}</div>
+        ${ws.locked ? '' : `<button class="btn ghost" id="paste-scores">${glyph('clipboard-list')}粘贴录分</button><button class="btn ghost" id="next-unfilled" ${notRecorded ? '' : 'disabled'}>${glyph('list-end')}下一项空分</button>`}</div>
         <table class="score-table${ws.locked ? ' is-locked' : ''}">
           <thead><tr><th>学号</th><th>姓名</th><th>成绩</th><th>状态</th>${ws.locked ? '<th>教师反馈</th>' : ''}</tr></thead>
           <tbody>${rows || `<tr><td colspan="${ws.locked ? 5 : 4}">${emptyState({ icon: ICON.users, title: '该分组没有成员', desc: '成员被全部移除后不会残留空分组。' })}</td></tr>`}</tbody>
@@ -773,12 +684,17 @@ function bindWorkspaceActions() {
   });
 
   document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.tab === ws.tab) return;
+    // Overview changes the route; the shared route guard asks once about unsaved scores.
+    if (b.dataset.tab === 'overview') { go('#/teacher/courses/' + encodeURIComponent(ws.courseId) + '?view=overview'); return; }
     if (ws.tab === 'scores' && isDirty() && !confirm('当前页有未暂存的修改。要放弃修改并切换吗？')) return;
     ws.tab = b.getAttribute('data-tab');
     if (ws.tab === 'members') renderMembersTab(); else loadSheet();
   }));
 
-  if (ws.locked) return;
+  if (ws.tab !== 'scores' || ws.locked) return;
+  const paste = document.getElementById('paste-scores');
+  if (paste) paste.onclick = Learning.openPaste;
 
   const fields = [...document.querySelectorAll('input[data-student]')];
   const originals = new Map(ws.sheet.scores.map(r => [r.studentId, r.score]));
@@ -1130,7 +1046,7 @@ async function renderStudentGrades(filter) {
 
   const classLabel = me.classId ? me.className : (me.classLabel || '未分班');
 
-  const rows = items.map(c => {
+  const rows = items.map((c, index) => {
     const published = c.publishStatus === 'PUBLISHED';
     const scoreCell = published
       ? `<span class="mono" style="font-size:19px;font-weight:700;${c.passStatus === 'PASSED' ? 'color:var(--ok-fg)' : ''}">${fmtScore(c.score, true)}</span>`
@@ -1139,10 +1055,10 @@ async function renderStudentGrades(filter) {
       ? '<span class="chip warn">未公布</span>'
       : (c.passStatus === 'PASSED' ? '<span class="chip ok">已通过</span>' : '<span class="chip bad">未通过</span>');
     return `
-      <tr class="row-hover">
+      <tr class="row-hover" data-order="${index}" data-name="${esc(c.name)}" data-search="${esc((c.name+' '+c.code).toLocaleLowerCase())}" data-score="${published&&c.score!=null?Number(c.score):-1}">
         <td style="width:52px"><div class="badge ${badgeClass(c.courseId)}">${esc((c.name || '').slice(0, 1))}</div></td>
         <td>
-          <div style="font-weight:600;margin-bottom:3px">${esc(c.name)}</div>
+          <a class="row-link" href="#/student/courses/${encodeURIComponent(c.courseId)}">${esc(c.name)}</a>
           <div class="muted mono">${esc(c.code)}</div>
         </td>
         <td style="width:120px;text-align:right">${scoreCell}</td>
@@ -1185,7 +1101,8 @@ async function renderStudentGrades(filter) {
     topRight: `<button class="btn ghost icon-button" id="refresh-grades" title="刷新成绩" aria-label="刷新成绩">${glyph('refresh-cw')}</button><a class="btn btn-link" href="#/student/report">${glyph('file-text')}个人成绩单</a>`,
     body: `
       ${Gradebook.studentStrip(allItems)}
-      <div class="list-heading"><h2>${active === 'ALL' ? '我的课程' : labelOf(active)+'课程'}</h2><span class="hint">${items.length} 门</span></div>
+      <div class="student-course-tools"><div class="input-wrap">${ICON.search}<input class="input" type="search" id="student-course-search" aria-label="搜索我的课程" placeholder="查找课程名称或代码"></div><label class="select-label">排序<select class="input" id="student-course-sort"><option value="original">课程顺序</option><option value="name">课程名称</option><option value="score">已公布分数从高到低</option></select></label></div>
+      <div class="list-heading"><h2>${active === 'ALL' ? '我的课程' : labelOf(active)+'课程'}</h2><span class="hint" id="student-match-count" role="status">${items.length} 门</span></div>
       <div class="panel">
         ${items.length === 0 ? emptyBlock : `
           <table class="student-courses">
@@ -1193,6 +1110,7 @@ async function renderStudentGrades(filter) {
             <tbody>${rows}</tbody>
           </table>`}
       </div>
+      <div id="student-search-empty" hidden>${emptyState({icon:ICON.search,title:'没有匹配的课程',desc:'试试其他名称或课程代码。',action:'清除搜索',actionId:'student-clear-search'})}</div>
       <p class="grade-legend">${ICON.clock} 未公布的课程不计入均分；已公布的 0 分计入。</p>`,
     footLeft: `<span>共 ${counts.ALL} 门课程</span>
       <span style="color:var(--ok-fg)">${counts.PASSED} 门已通过</span>
@@ -1209,6 +1127,7 @@ async function renderStudentGrades(filter) {
     });
   });
   document.getElementById('refresh-grades').onclick = () => { stuCache=null; renderStudentGrades(active); };
+  Learning.bindStudentTools();
   const cf = document.getElementById('clear-filter');
   if (cf) cf.addEventListener('click', () => go('#/student/grades'));
 }
@@ -1903,8 +1822,10 @@ async function render() {
   }
   if (hash.startsWith('#/teacher/courses/')) {
     if (me.role !== 'TEACHER') { go('#/student/grades'); return; }
-    const id = hash.replace('#/teacher/courses/', '').split('?')[0];
-    ws.groupId = new URLSearchParams(hash.split('?')[1] || '').get('group'); ws.page = 1; ws.tab = 'scores';
+    const id = decodeURIComponent(hash.replace('#/teacher/courses/', '').split('?')[0]);
+    const view = new URLSearchParams(hash.split('?')[1] || '').get('view');
+    if (view === 'overview') { Learning.overview(id); return; }
+    ws.groupId = new URLSearchParams(hash.split('?')[1] || '').get('group'); ws.page = 1; ws.tab = view === 'members' ? 'members' : 'scores';
     renderWorkspace(id); return;
   }
   if (hash.startsWith('#/teacher/courses')) {
@@ -1915,6 +1836,10 @@ async function render() {
     if (me.role !== 'TEACHER') { go('#/student/grades'); return; }
     renderDirectory();
     return;
+  }
+  if (hash.startsWith('#/student/courses/')) {
+    if (me.role !== 'STUDENT') { go('#/teacher/dashboard'); return; }
+    Learning.studentDetail(decodeURIComponent(hash.split('/')[3].split('?')[0])); return;
   }
   if (hash === '#/student/report') {
     if (me.role !== 'STUDENT') { go('#/teacher/dashboard'); return; }

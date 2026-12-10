@@ -6,7 +6,7 @@
 
 它会按顺序跑：
     1) mvn package：运行 JUnit 并重建 jar；若失败，不复用旧包。
-    2) 冒烟、原型 E2E、成绩册 E2E、工作区 UX 各用自己的随机回环端口及 H2 内存库。
+    2) 冒烟、原型 E2E、成绩册 E2E、工作区 UX、课程深化 UX 各用自己的随机回环端口及 H2 内存库。
     3) 检查文档，汇总结果。
 
 退出码：全部通过 0，有任何一层失败 1。可直接挂在 CI 或实验报告的"自测结果"里。
@@ -81,7 +81,7 @@ def main():
     if not args.skip_e2e:
         layers.extend((name, ['-m', 'pytest', '-q', 'tools/' + file], r'\d+ passed') for name, file in
                       [('原型 E2E', 'e2e_test.py'), ('成绩册 E2E', 'gradebook_e2e_test.py'),
-                       ('工作区 UX', 'workspace_ui_test.py')])
+                       ('工作区 UX', 'workspace_ui_test.py'), ('课程深化 UX', 'learning_ui_test.py')])
     for name, cmd, expected in layers:
         with test_server('--spring.profiles.active=h2', jar=jar) as base:
             r = run([sys.executable, *cmd], BACKEND, env=client_env(base))

@@ -26,7 +26,7 @@ function pageIntro(index, title, detail = '') {
 }
 
 function workspaceTabs(active) {
-  return `<div class="workspace-tabs" role="group" aria-label="课程工作台视图">${[['scores','notebook-pen','成绩录入'],['members','users-round','成员管理']].map(([key,icon,label]) => `<button type="button" data-tab="${key}" aria-pressed="${key === active}">${glyph(icon)}${label}</button>`).join('')}</div>`;
+  return `<div class="workspace-tabs" role="group" aria-label="课程工作台视图">${[['overview','book-open','课程总览'],['scores','notebook-pen','成绩录入'],['members','users-round','成员管理']].map(([key,icon,label]) => `<button type="button" data-tab="${key}" aria-pressed="${key === active}">${glyph(icon)}${label}</button>`).join('')}</div>`;
 }
 
 function mountModal(mask) {

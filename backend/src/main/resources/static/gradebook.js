@@ -133,5 +133,5 @@ const Gradebook = (() => {
       } catch(e) { if (d.isConnected) { error.textContent=e.message; save.disabled = e.error === 'STALE_FEEDBACK'; reload.hidden = !save.disabled; } }
     }; d.showModal(); text.focus();
   }
-  return {board,studentStrip,transcript,exportSheet,noteEditor};
+  return {board,studentStrip,transcript,exportSheet,noteEditor,distribution};
 })();
