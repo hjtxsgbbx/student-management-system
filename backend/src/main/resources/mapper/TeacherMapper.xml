@@ -23,4 +23,13 @@
         SELECT name FROM teacher WHERE teacher_id = #{teacherId}
     </select>
 
+    <select id="findByIdForUpdate" resultType="com.example.sms.domain.Teacher">
+        SELECT * FROM teacher WHERE teacher_id = #{teacherId} FOR UPDATE
+    </select>
+    <select id="findByLoginNameForUpdate" resultType="com.example.sms.domain.Teacher">
+        SELECT * FROM teacher WHERE login_name = #{loginName} FOR UPDATE
+    </select>
+    <update id="updatePassword">
+        UPDATE teacher SET password = #{password} WHERE teacher_id = #{teacherId}
+    </update>
 </mapper>

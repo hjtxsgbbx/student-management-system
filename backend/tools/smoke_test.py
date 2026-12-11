@@ -307,28 +307,28 @@ check("教师调学生接口 403", st == 403, (st, stu_teacher))
 print()
 print("== E1-3 学生自助注册 ==")
 st, reg = call("POST", "/api/auth/register", None,
-               {"sno": "2026010408", "name": "龚悦", "password": "abc123456"})
+               {"sno": "2026010408", "name": "龚悦", "password": "abc123456789XYZ"})
 check("E1-3 待注册学生注册成功", st == 200, (st, reg))
 check("E1-3 注册即登录（返回 token 与学生角色）",
       bool((reg or {}).get("token")) and reg["user"]["role"] == "STUDENT", reg)
 check("E1-3 登录名为 s+学号", (reg or {}).get("user", {}).get("loginName") == "s2026010408", reg)
 
 st, reg_login = call("POST", "/api/auth/login", None,
-                     {"loginName": "s2026010408", "password": "abc123456"})
+                     {"loginName": "s2026010408", "password": "abc123456789XYZ"})
 check("E1-3 用自己设的口令能登录", st == 200, (st, reg_login))
 
 st, dup = call("POST", "/api/auth/register", None,
-               {"sno": "2026010408", "name": "龚悦", "password": "abc123456"})
+               {"sno": "2026010408", "name": "龚悦", "password": "abc123456789XYZ"})
 check("E1-3 重复注册 409 ALREADY_REGISTERED",
       st == 409 and dup.get("error") == "ALREADY_REGISTERED", (st, dup))
 
 st, notroster = call("POST", "/api/auth/register", None,
-                     {"sno": "99999999", "name": "张三", "password": "abc123456"})
+                     {"sno": "99999999", "name": "张三", "password": "abc123456789XYZ"})
 check("E1-3 学号不在名单 404 NOT_IN_ROSTER",
       st == 404 and notroster.get("error") == "NOT_IN_ROSTER", (st, notroster))
 
 st, badname = call("POST", "/api/auth/register", None,
-                   {"sno": "2026010407", "name": "张伟", "password": "abc123456"})
+                   {"sno": "2026010407", "name": "张伟", "password": "abc123456789XYZ"})
 check("E1-3 姓名不匹配 400 且点名 name 字段",
       st == 400 and badname.get("fieldErrors", [{}])[0].get("field") == "name", (st, badname))
 

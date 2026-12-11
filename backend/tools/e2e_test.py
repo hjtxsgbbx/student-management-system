@@ -269,8 +269,8 @@ def test_student_can_register_then_lands_on_grades(page):
     expect(page.locator("#reg-sno")).to_be_visible()
     page.fill("#reg-sno", "2026010408")
     page.fill("#reg-name", "龚悦")
-    page.fill("#reg-pwd", "abc123456")
-    page.fill("#reg-pwd2", "abc123456")
+    page.fill("#reg-pwd", "abc123456789XYZ!")
+    page.fill("#reg-pwd2", "abc123456789XYZ!")
     page.click("#reg-btn")
 
     expect(page.locator(".topbar .title")).to_have_text("我的课程与成绩")

@@ -1,5 +1,6 @@
 package com.example.sms.workspace;
 
+import com.example.sms.audit.GradeAuditRecorder;
 import com.example.sms.common.ApiException;
 import com.example.sms.common.FieldErrors;
 import com.example.sms.common.Times;
@@ -53,15 +54,17 @@ public class ScoresheetService {
     private final ScoresheetMapper scoresheetMapper;
     private final ScoreMapper scoreMapper;
     private final CourseMapper courseMapper;
+    private final GradeAuditRecorder audit;
 
     public ScoresheetService(CourseService courseService, CourseGroupMapper groupMapper,
                              ScoresheetMapper scoresheetMapper, ScoreMapper scoreMapper,
-                             CourseMapper courseMapper) {
+                             CourseMapper courseMapper, GradeAuditRecorder audit) {
         this.courseService = courseService;
         this.groupMapper = groupMapper;
         this.scoresheetMapper = scoresheetMapper;
         this.scoreMapper = scoreMapper;
         this.courseMapper = courseMapper;
+        this.audit = audit;
     }
 
     /** E5-5：某分组的成绩单（含全部成员的分数）。 */
@@ -171,6 +174,8 @@ public class ScoresheetService {
             }
         }
 
+        audit.scoreChanges(teacherId, sheet, latestById, inputs, now);
+
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("version", sheet.getVersion() + 1);
         body.put("savedDraftCount", inputs.size());
@@ -227,6 +232,8 @@ public class ScoresheetService {
             throw ApiException.of(HttpStatus.CONFLICT, "STALE_VERSION",
                     "成绩单在确认过程中被修改，请刷新后重新确认");
         }
+
+        audit.published(teacherId, sheet, now);
 
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("status", "CONFIRMED");

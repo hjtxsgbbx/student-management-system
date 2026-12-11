@@ -1,6 +1,9 @@
 package com.example.sms.gradebook;
 
+import com.example.sms.audit.FeedbackSnapshot;
+import com.example.sms.audit.GradeAuditRecorder;
 import com.example.sms.common.ApiException;
+import com.example.sms.common.Times;
 import com.example.sms.common.ValidationEx;
 import com.example.sms.course.CourseService;
 import com.example.sms.domain.ScoreRow;
@@ -13,6 +16,7 @@ import java.util.List;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -21,20 +25,27 @@ public class GradebookService {
     private final CourseService courses;
     private final ScoresheetMapper sheets;
     private final ScoreMapper scores;
+    private final GradeAuditRecorder audit;
 
-    public GradebookService(GradebookMapper book, CourseService courses, ScoresheetMapper sheets, ScoreMapper scores) {
+    public GradebookService(GradebookMapper book, CourseService courses, ScoresheetMapper sheets,
+                            ScoreMapper scores, GradeAuditRecorder audit) {
         this.book = book;
         this.courses = courses;
         this.sheets = sheets;
         this.scores = scores;
+        this.audit = audit;
     }
 
     @Transactional(readOnly = true)
     public List<GroupSummary> board(String teacher) { return book.findGroups(teacher); }
 
     private Scoresheet publishedSheet(String teacher, String courseId, String groupId) {
+        return publishedSheet(teacher, courseId, groupId, false);
+    }
+
+    private Scoresheet publishedSheet(String teacher, String courseId, String groupId, boolean forWrite) {
         courses.requireOwnedCourse(teacher, courseId);
-        Scoresheet sheet = sheets.findByGroupId(groupId);
+        Scoresheet sheet = forWrite ? sheets.findByGroupIdForUpdate(groupId) : sheets.findByGroupId(groupId);
         if (sheet == null || !courseId.equals(sheet.getCourseId())) {
             throw ApiException.of(HttpStatus.NOT_FOUND, "NOT_FOUND", "该课程没有这张成绩单");
         }
@@ -44,19 +55,22 @@ public class GradebookService {
         return sheet;
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public int feedback(String teacher, String courseId, String groupId, String studentId, String note, Integer version) {
-        Scoresheet sheet = publishedSheet(teacher, courseId, groupId);
+        Scoresheet sheet = publishedSheet(teacher, courseId, groupId, true);
         if (book.countPublishedMember(sheet.getScoresheetId(), studentId) != 1) {
             throw ApiException.of(HttpStatus.NOT_FOUND, "NOT_FOUND", "该生没有本班已公布成绩");
         }
         String text = note == null ? "" : note.strip();
         if (text.isEmpty() || text.length() > 240) throw ValidationEx.field("note", null, "评语需在 1 至 240 个字符内");
         if (version == null || version < 0) throw ValidationEx.field("version", version, "请提供当前评语版本");
+        FeedbackSnapshot before = audit.feedbackBefore(teacher, sheet, studentId);
+        if (version != (before == null ? 0 : before.version())) throw stale();
         try {
             if (version == 0) book.insertNote(sheet.getScoresheetId(), studentId, text);
             else if (book.reviseNote(sheet.getScoresheetId(), studentId, text, version) == 0) throw stale();
         } catch (DuplicateKeyException ex) { throw stale(); }
+        audit.feedbackChanged(teacher, sheet, studentId, before, text, Times.now());
         return version + 1;
     }
 

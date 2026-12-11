@@ -6,6 +6,9 @@ server:
   port: 8080
 
 spring:
+  flyway:
+    enabled: false
+
   application:
     name: student-management-system
 
@@ -34,6 +37,24 @@ mybatis:
 app:
   auth:
     session-timeout-minutes: 120
+    absolute-session-timeout-hours: 12
+    demo-mode: false
+    self-registration-enabled: false
+  request-id:
+    header: X-Request-ID
+  cors:
+    allowed-origin-patterns: http://localhost:[*],http://127.0.0.1:[*]
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
 
 logging:
   level:

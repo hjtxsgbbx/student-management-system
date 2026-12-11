@@ -20,7 +20,7 @@ java -jar target/student-management-system-1.0.0.jar --spring.profiles.active=h2
 
 - 首次构建需要 JDK 17 和 Maven；IDEA 用户也可以从 Maven 面板运行 `package`。H2 在进程内，重启恢复教学种子；运行时不依赖外网、MySQL 或 Node。
 - 想用 MySQL 而不是内存库？见 `backend/README.md` §二
-- 10 个页面、26 个接口、10 张表。默认端口被占用时在启动命令末尾加 `--server.port=18179`（或其他空闲端口），用对应端口访问。
+- 12 个页面、32 个接口、12 张应用表（含发号、会话及教学审计；Flyway history 另计）。默认端口被占用时在启动命令末尾加 `--server.port=18179`（或其他空闲端口），用对应端口访问。
 
 **固定教学凭据**：教师 `teacher01 / 123456`；学生 `s2026010101 / 123456`
 
@@ -31,7 +31,8 @@ java -jar target/student-management-system-1.0.0.jar --spring.profiles.active=h2
 | 我想… | 看这份 |
 |---|---|
 | 跑起来看看原型长什么样 | `backend/`（前端就在里面，见 §1） |
-| 知道接口有哪些、字段什么意思 | [后端说明](backend/README.md) §四（26 个端点对照表） |
+| 知道接口有哪些、字段什么意思 | [后端说明](backend/README.md) §四（32 个端点对照表） |
+| 部署生产、迁移旧库、引导首位教师 | [企业部署运行手册](02-交付报告/企业部署运行手册.md)；离线管理入口 `deploy/database_admin.py` |
 | 知道某条业务规则怎么落地的 | `backend/README.md` §六（BR01—BR15 落地表） |
 | 看**增量一**的实验报告（第 8 周交） | `02-交付报告/实验报告-增量1-成绩录入与确认.md` |
 | 看**增量二**的实验报告（第 12 周交） | `02-交付报告/实验报告-增量2-学生成绩查询.md` |
@@ -68,7 +69,7 @@ java -jar target/student-management-system-1.0.0.jar --spring.profiles.active=h2
 ```bash
 cd backend
 
-# 一条命令跑完三层测试（会自动起停服务，最后给汇总表）
+# JUnit + 打包、冒烟、五组浏览器测试（含企业 UI）、文档门禁
 python -X utf8 tools/run_all_tests.py
 
 # 只跑单元/集成测试（不需要起服务）
@@ -83,11 +84,19 @@ python tools/capture_student_screenshots.py
 # 并发探针：验证并发下不会丢更新 / 不会 500
 python tools/concurrency_probe.py --target save|confirm|bulk|create -n 8
 
-# 在真 MySQL 上跑一遍四层验证（需 Docker；自动起临时容器、跑完删除）
-python tools/verify_mysql.py
+# 使用本次验收包验证生产空库/旧库迁移、离线密码迁移和会话持久化
+# 需 Docker + JDK 17；只使用本次新建容器、随机回环端口及独立数据库
+python tools/verify_mysql.py --jar target/verification/student-management-system-1.0.0.jar --migrations-only
 
-# 检查文档里的数字是否和代码对得上（接口/表/类/用例/测试表/图片）
+# 完整 MySQL 验证：再运行并发探针、冒烟及五组浏览器测试
+python tools/verify_mysql.py --jar target/verification/student-management-system-1.0.0.jar
+
+# 文档数字/图片与 schema、V1/V2、生产配置及部署入口的静态契约
 python tools/check_docs.py
+# 仅核验迁移与部署契约，不比较文档计数（不能替代完整文档门禁）
+python tools/check_docs.py --contracts-only
+# 不构建、不启动服务的完整静态门禁
+python tools/run_all_tests.py --static-only
 
 # 重拍期末演示截图 / 个人成绩单 PDF（会启动独立 H2，不影响现场演示数据）
 python -X utf8 tools/capture_gradebook.py
@@ -141,15 +150,15 @@ cd 02-交付报告 && python ../backend/tools/md_to_docx.py 实验报告-增量1
 ├─ vendor/
 │   ├─ frontend-slides/          ← 演示文稿 skill（MIT © 2025 Zara Zhang，commit 9906a34）
 │   └─ anthropic-frontend-design/ ← 前端审美 skill 正源（Apache-2.0，anthropics/skills）
-└─ backend/                    ← Spring Boot 3.4.5 + MyBatis 工程
-    ├─ src/main/java/…          ← 77 个生产 Java 文件
-    ├─ src/main/resources/static/ ← 免构建前端（含 gradebook.js / learning.js）
-    └─ tools/                  ← 三层测试、截图、并发探针、MySQL 验证、文档一致性
+└─ backend/                    ← Spring Boot 3.5.16 + MyBatis 工程
+    ├─ src/main/java/…          ← 90 个生产 Java 文件
+    ├─ src/main/resources/static/ ← 免构建前端（含 gradebook.js / learning.js / enterprise.js）
+    └─ tools/                  ← H2/MySQL 分层验证、企业 UI、截图、并发与文档门禁
 ```
 
 | 路径 | 是什么 | 谁产出 |
 |---|---|---|
-| `backend/` | **可运行系统**：Spring Boot 3.4.5 + MyBatis；前端在 `src/main/resources/static/` | 我们 |
+| `backend/` | **可运行系统**：Spring Boot 3.5.16 + MyBatis；前端在 `src/main/resources/static/` | 我们 |
 | `backend/tools/` | 冒烟、浏览器 E2E、独立测试服务、截图和 PDF、4 类并发探针、真 MySQL 验证、文档一致性检查 | 我们 |
 | `02-交付报告/` | 两份实验报告（md + docx）、现场速查卡、10 张自动截图 | 我们 |
 | `03-分析与审计/` | 功能/非功能差距分析、UIUX 审计、skill 选型 | 我们 |
@@ -187,13 +196,13 @@ cd 02-交付报告 && python ../backend/tools/md_to_docx.py 实验报告-增量1
 
 | 项 | 现状 | 影响 |
 |---|---|---|
-| 口令存储 | 明文列（固定教学凭据 `123456`，设计稿已声明只用于虚构数据） | 生产必须换 BCrypt |
-| 会话 | 内存 `TokenStore`，重启即失效 | 多实例部署需换 Redis |
-| `id_seq` 发号表 | 从种子值开始；**导入历史数据后要跑 `sql/04-sync-id-seq.sql` 对齐** | 不对齐只是多几次重试，不会崩 |
+| 口令存储 | Argon2id；生产拒绝明文；演示凭据仅用于虚构数据 | 旧库需停写并显式离线摘要化；历史弱口令仍需轮换 |
+| 会话 | JDBC 持久化，只存 token 的 SHA-256；空闲 120 分钟、绝对 12 小时到期 | 前端仍存 Bearer token，XSS 风险与多实例运行仍须部署方验收 |
+| `id_seq` 发号表 | V2 为新库初始化四个计数器，保留旧库已有计数值；教学种子单独初始化 | 导入历史数据后须复核最大编号；停写备份后按 `sql/04-sync-id-seq.sql` 审查对齐 |
 | 未分班 / 转班两态 | 接口已实现并断言，但**种子里造不出**，所以没有截图 | 报告里已注明 |
 | 功能范围 | 没有作业、考勤或跨学期历史数据 | 不做无依据的趋势图、排名或预测 |
 | 移除成员（E5-4） | 仍是「先查再删」，并发下可能留孤儿 score 行 | 后果轻，已记录不改（报告 §5.5） |
-| 数据库兼容性 | H2 与 MySQL **隔离级别不同**（READ COMMITTED vs REPEATABLE READ），并发写唯一键的行为不一样 | 并发路径以 MySQL 为准；换库后跑一次 `python tools/verify_mysql.py`（§9.5） |
+| 数据库兼容性 | H2 与 MySQL **隔离级别不同**（READ COMMITTED vs REPEATABLE READ），并发写唯一键的行为不一样 | 并发路径以 MySQL 为准；使用新验收包运行上面的 MySQL 验证命令 |
 
 **未决问题**（不自己拍板，等评审）：`04-规划与待定/待确认问题清单.md` 的 Q01（能否改课程信息）、Q04（锁定后能否加成员，已做成配置开关）。
 
@@ -203,11 +212,14 @@ cd 02-交付报告 && python ../backend/tools/md_to_docx.py 实验报告-增量1
 
 | 项 | 数量 |
 |---|---|
-| 页面 / 界面 | 10 个：登录、注册、教师看板、课程目录、课程总览、班级目录、课程工作台、学生成绩、单课成绩详情、个人成绩单 |
-| 接口 | **26** 个独立控制器映射（含期末新增的看板、班级 CSV 和评语） |
-| 数据表 | 10 张（9 业务 + 1 发号） |
-| Java 类 | 77 个生产 Java 文件 |
-| Mapper | 10 个 MyBatis XML |
-| 前端代码 | 4 个 CSS + 5 个 JS；校园插画、图标随应用打包，浏览器直接加载 |
-| 测试 | **101** 个 JUnit ＋ **92** 项冒烟断言 ＋ **40** 条浏览器测试（11 条原型、5 条成绩册、6 条工作区交互、18 条课程深化） |
+| 页面 / 界面 | 12 个：登录、注册、教师看板、课程目录、课程总览、班级目录、课程工作台、学生成绩、单课成绩详情、个人成绩单、账号与安全、教学历史 |
+| 接口 | **32** 个独立控制器映射，含会话管理、改密、认证选项与教学审计 |
+| 数据表 | 12 张应用表，含 `id_seq`、`auth_session`、`grade_audit_event`；生产另有 Flyway history |
+| Java 类 | 90 个生产 Java 文件 |
+| Mapper | 11 个 MyBatis XML |
+| 前端代码 | 5 个 CSS + 6 个 JS；校园插画、图标随应用打包，浏览器直接加载 |
+| 测试 | **133** 个 JUnit 用例；黑盒冒烟与原型、成绩册、工作区、课程深化、企业 UI 五组浏览器套件；H2/MySQL 各 92 项冒烟和 69 条浏览器用例；本轮结果见[企业化一期验收报告](02-交付报告/企业化一期验收报告.md) |
 | 修复的真实缺陷 | **6 个**：NPE（移除成员 / 重复加入）、批量加入并发 500、创建撞号 500、暂存丢更新、确认覆盖确认人、**只在 MySQL 上出现的并发 500**（隔离级别差异，见 §9.5） |
+
+
+生产迁移使用两版 Flyway：V1 与 `16c5c41` 的原始十表 schema 一致；V2 扩大口令摘要列并增加会话、教学审计、业务索引及必要的发号器元数据。新库执行 V1→V2；已核对的旧库先显式 baseline 1，再执行 V2。迁移不导入教学账号、课程或成绩。首位教师通过离线 `init-teacher` 引导，口令只经隐藏输入或密钥注入提供，具体命令见[运行手册](02-交付报告/企业部署运行手册.md)。

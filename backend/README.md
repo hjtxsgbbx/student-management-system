@@ -1,21 +1,21 @@
 # 学序 Folio · 学生管理系统后端与前端
 
-> 基础流程对应 `01-需求与设计/系统页面设计详情/`；期末增量加入了教学概览、班级导出、评语与个人成绩单。[设计依据](../03-分析与审计/期末成绩册设计依据.md)区分了原始需求与新增设计。
+> 基础流程对应 `01-需求与设计/系统页面设计详情/`；期末增量加入了教学概览、班级导出、评语与个人成绩单；企业化一期加入口令摘要、持久会话、账号安全、教学历史和生产迁移。[设计依据](../03-分析与审计/期末成绩册设计依据.md)区分了原始需求与新增设计。
 
 ---
 
 ## 一 这是什么
 
-一份**可编译、可运行、接口已验证**的 Spring Boot 工程骨架：
+一份可编译、可运行的 Spring Boot 学生管理系统，含教师教学工作区与学生自助端：
 
 | 项 | 内容 |
 |---|---|
-| 技术栈 | Java 17 · Spring Boot 3.4.5 · MyBatis 3.0.4 · MySQL 8（另带 H2 免安装模式） |
-| 覆盖页面 | 登录、学生注册、教师看板、课程目录与总览、班级与学生目录、课程工作台、学生课程与单课成绩详情、个人成绩单 |
-| 接口 | **26** 个独立映射，含看板、分组导出和教师评语（§四） |
-| 数据表 | 10 张：9 张业务表（含 `grade_feedback`）和 1 张发号表 `id_seq` |
+| 技术栈 | Java 17 · Spring Boot 3.5.16 · MyBatis Starter 3.0.5 · MySQL 8（另带 H2 免安装模式） |
+| 覆盖页面 | 登录、学生注册、教师看板、课程目录与总览、班级与学生目录、课程工作台、学生课程与单课成绩详情、个人成绩单、账号安全、教学历史 |
+| 接口 | **32** 个独立映射，含会话管理、改密与成绩审计（§四） |
+| 数据表 | 12 张应用表：9 张教学业务表、`id_seq`、`auth_session`、`grade_audit_event`；生产另有 Flyway history |
 | 前端 | 原生 JS/CSS，免构建；校园图随应用打包，无 CDN 依赖 |
-| 自测 | **101 个 JUnit 用例**、**92 项黑盒冒烟**、**40 条浏览器测试**（11 条原型、5 条成绩册、6 条工作区交互、18 条课程深化，见 §九） |
+| 自测 | **133 个 JUnit 用例**、**92 项黑盒冒烟**、**69 条浏览器测试**（原型 11、成绩册 5、工作区 6、课程深化 18、企业 UI 29，见 §九） |
 
 **前端已包含**，浏览器打开 <http://127.0.0.1:8080/> 即为可交互原型：登录 →（教师）看板／我的课程／课程工作台（课程总览 + 成绩录入 + 成员管理）；（学生）我的课程与成绩。
 设计稿里的 `优化页面/*.html` 是视觉稿，本工程按 `页面设计规范.md` 的骨架/组件规则重新实现，没有直接复用；
@@ -56,7 +56,7 @@ mvn spring-boot:run
 
 以上 `<` 为 Bash / cmd 输入重定向；PowerShell 用户可在 `backend/` 启动 `mysql -u root -p --default-character-set=utf8mb4 sms`，再在 mysql 提示符依次执行 `SOURCE sql/01-schema.sql;`、`SOURCE sql/02-data.sql;`、`SOURCE sql/03-indexes-mysql.sql;`。
 
-**已有上一版 MySQL 数据库**：先备份，停旧服务，只执行 `SOURCE sql/01-schema.sql;`，再启动新版；它以 `CREATE TABLE IF NOT EXISTS` 新增 `grade_feedback`，不改已有成绩。**不要重跑种子文件 `02-data.sql`**；已有成绩的评语初始为空。演示账号仅供本机虚构数据，不要将真实凭据写回仓库。
+**已有上一版 MySQL 数据库**：先备份并停止旧服务，按[企业部署运行手册](../02-交付报告/企业部署运行手册.md)执行显式 `baseline 1`、`migrate`、离线 `passwords --dry-run` / `--execute`，验证后再启动 `prod`。`01-schema.sql` 仅是完整演示建表脚本，不能替代旧库增量迁移。**不要对已有库重跑种子文件 `02-data.sql`**。生产空库由 Flyway 执行 V1→V2，不导入演示账号；首位教师用 `deploy/database_admin.py init-teacher` 创建，口令通过隐藏输入或秘密环境变量提供。
 
 ### 打开方式
 
@@ -68,7 +68,7 @@ mvn package -DskipTests
 java -jar target/student-management-system-1.0.0.jar --spring.profiles.active=h2
 ```
 
-### 账号（固定教学凭据）
+### 账号（仅本机虚构教学数据）
 
 | 角色 | 登录名 | 口令 |
 |---|---|---|
@@ -77,6 +77,8 @@ java -jar target/student-management-system-1.0.0.jar --spring.profiles.active=h2
 | 学生（张伟） | `s2026010101` | `123456` |
 
 调用受保护接口带 token：`Authorization: Bearer <token>`（也接受 `X-Token`）。
+
+演示快捷入口和自助注册仅在 `h2` 演示配置启用。生产 `prod` 默认关闭两者；新建口令为 15–128 个 Unicode 字符，允许空格，数据库使用 Argon2id。会话仅存 token 摘要，空闲 120 分钟、绝对 12 小时到期，重启应用后仍保留；页面「账号与安全」可撤销会话或修改口令。
 
 ---
 
@@ -98,7 +100,8 @@ backend/
     │   ├── SmsApplication.java
     │   ├── common/                ← 错误模型、异常处理、ID 生成、时间口径
     │   ├── config/                ← 拦截器与 CORS
-    │   ├── auth/                  ← 登录、会话、/api/me、导航下发
+    │   ├── auth/                  ← Argon2id、JDBC 会话、改密与导航
+    │   ├── audit/                 ← 成绩变动、公布与评语审计
     │   ├── course/                ← P3 我的课程
     │   ├── directory/             ← P4 班级与学生目录
     │   ├── workspace/             ← P5 课程工作台
@@ -108,8 +111,10 @@ backend/
     └── resources/
         ├── application.yml        ← MySQL 配置
         ├── application-h2.yml     ← H2 演示配置
+        ├── application-prod.yml   ← 生产配置、Flyway 与健康探针
         ├── mapper/*.xml           ← SQL
         ├── db/h2/{schema,data}.sql
+        ├── db/migration/V*.sql     ← 生产增量迁移
         └── static/                ← 前端原型（本服务直接托管）
             ├── index.html
             ├── app.css            ← 共用外壳、色板与组件
@@ -121,12 +126,14 @@ backend/
             ├── gradebook.css      ← 看板、窄屏与打印规则
             ├── learning.js        ← 课程总览、粘贴录分、学生单课详情
             ├── learning.css       ← 课程目录、总览与详情版式
+            ├── enterprise.js      ← 账号安全、会话与教学历史
+            ├── enterprise.css     ← 企业增量页面样式
             └── art/               ← 本地校园插画、图标与许可证
 ```
 
 ---
 
-## 四 接口清单（26 个独立映射）
+## 四 接口清单（32 个独立映射）
 
 | 编号 | 方法 | 路径 | 职责 | 实现位置 |
 |---|---|---|---|---|
@@ -157,6 +164,12 @@ backend/
 | G1 | GET | `/api/teacher/gradebook` | 本人课程各分组的录入进度、总分与分段人数；无成员课程也返回 | `GradebookController.board` |
 | G2 | GET | `/api/teacher/courses/{courseId}/scoresheets/{groupId}/export` | 本班所有已公布分数（跨页 CSV，UTF-8 BOM）；草稿返回 409 | `GradebookController.export` |
 | G3 | PUT | `/api/teacher/courses/{courseId}/scoresheets/{groupId}/feedback/{studentId}` | `{note, version}`，首次传 0；仅已公布分数可写，版本冲突 409 | `GradebookController.feedback` |
+| A1 | GET | `/api/auth/options` | 演示/注册开关及统一口令长度策略 | `AuthController.options` |
+| A2 | GET | `/api/auth/sessions` | 本人有效会话，标识当前会话 | `AuthController.sessions` |
+| A3 | DELETE | `/api/auth/sessions/{sessionId}` | 撤销本人指定会话 | `AuthController.revokeSession` |
+| A4 | POST | `/api/auth/sessions/revoke-others` | 撤销除当前以外的本人会话 | `AuthController.revokeOthers` |
+| A5 | PUT | `/api/auth/password` | 验证当前口令、更新摘要并撤销全部会话 | `AuthController.changePassword` |
+| A6 | GET | `/api/teacher/audit` | 本人课程教学历史，按课程/动作/关键字筛选与分页 | `GradeAuditController.list` |
 
 > `members:bulk` 同时接受 `/members/bulk`，避免个别容器对路径冒号的兼容问题。
 >
@@ -195,11 +208,14 @@ backend/
 | **BR11/BR15** | 未公布不下发草稿；未公布 ≠ 未通过 | `StudentSelfService.courses`（未公布时 `score`/`passStatus` 置 null） |
 | **BR12** | 并发冲突并列双方的值，不自动重试/覆盖；**版本递增本身就是闸门**（`UPDATE … WHERE version = ?`，抢不到就放弃） | `ScoresheetService.saveDraft` + `ScoresheetMapper.increaseVersionIfMatch`，用 `tools/concurrency_probe.py` 验证 |
 | **BR13** | 三项统计口径（含草稿，未录入不计不及格） | `CourseMapper.xml` |
-| **BR14** | 退出只清当前客户端 | `TokenStore.revoke` |
+| **BR14** | 退出只撤销当前 Bearer 会话；改密撤销该账号全部会话 | `TokenStore.revoke`、`AuthService.changePassword` |
 
 ---
 
 ## 七 数据模型要点
+
+- `auth_session` 只保存 SHA-256 token 校验值，公开会话 ID 与秘密 token 分离；失效、撤销与改密的敏感写入在账号锁内复核会话。
+- `grade_audit_event` 在成绩或评语业务事务中写入前后值、操作者/对象快照、版本、时间及请求 ID；教师查询再次校验课程归属。该表是应用追溯记录，不具有独立于数据库管理员的防篡改保证。
 
 - **所有主键是字符串**（设计稿 `$conventions.idType`），如 `crs_01`、`stu_0107`。
 - **时间对外带时区偏移**：库里存 `DATETIME`，DTO 转 `OffsetDateTime`，输出 `2026-09-27T15:42:00+08:00`。
@@ -209,7 +225,7 @@ backend/
 
 ---
 
-## 八 前端原型（可交互，第 10 周演示用）
+## 八 Folio 前端（可交互）
 
 ### 8.1 怎么打开
 
@@ -224,6 +240,8 @@ java -jar target/student-management-system-1.0.0.jar --spring.profiles.active=h2
 
 | 界面 | 路由 | 实测确认的行为 |
 |---|---|---|
+| 账号与安全 | `#/account/security` | 师生可访问，列出/撤销会话，按统一口令策略改密；成功后退出并重新登录 |
+| 教学历史 | `#/teacher/audit` | 仅教师，课程/动作/关键字筛选与分页，包含加载、空态和错误态 |
 | 登录 | `#/login` | 凭据错误 → 401 提示、**口令清空而登录名保留**；按角色落到不同页面 |
 | 教师看板 | `#/teacher/dashboard` | 可按课程筛选；「继续录分」优先打开筛选范围内的待补录班级；分布可切换含草稿 / 仅已公布 |
 | 我的课程 | `#/teacher/courses` | 课程名称/代码检索、待办状态筛选、排序、卡片/列表切换；统计明确保持全部本人课程的口径 |
@@ -234,7 +252,7 @@ java -jar target/student-management-system-1.0.0.jar --spring.profiles.active=h2
 | 课程工作台 · 已确认只读 | 同上 | **中性灰**只读条、分数变纯文本、顶栏「批量加入」消失、页脚无暂存/确认 |
 | 学生我的课程与成绩 | `#/student/grades` | 78.0 已通过 / — 未公布 / 42.0 未通过 / **0.0 未通过**；四档筛选带计数；本地搜索/排序不额外请求；信息条讲清 BR08／BR15 |
 | 学生单课成绩详情 | `#/student/courses/{id}` | 只读本人数据；草稿不下发、不显示；0.0 与「未公布」分开；公开评语可单独查看并刷新 |
-| 个人成绩单 | `#/student/report` | 只列本人已公布课程与评语；A4 打印不含导航或按钮 |
+| 个人成绩单、账号安全、教学历史 | `#/student/report` | 只列本人已公布课程与评语；A4 打印不含导航或按钮 |
 
 ### 8.3 关键交互（评审看点）
 
@@ -254,7 +272,7 @@ java -jar target/student-management-system-1.0.0.jar --spring.profiles.active=h2
 
 ## 九 自测怎么跑（三层）
 
-> **一条命令跑完三层**：`python -X utf8 tools/run_all_tests.py`。脚本将本次 JAR 打包到 `target/verification/`，冒烟和四组浏览器测试各起独立 H2；最后检查文档并汇总。加 `--skip-e2e` 可跳过浏览器层。
+> **一条命令跑完三层**：`python -X utf8 tools/run_all_tests.py`。脚本将本次 JAR 打包到 `target/verification/`，冒烟和五组浏览器测试各起独立 H2；运行前先检查 3 项环境隔离回归，最后检查文档并汇总。加 `--skip-e2e` 可跳过浏览器层。
 
 三层互补，不是重复：
 
@@ -271,7 +289,7 @@ java -jar target/student-management-system-1.0.0.jar --spring.profiles.active=h2
 mvn test
 ```
 
-**101 个用例，0 失败**，分 8 个测试类：
+**133 个用例，0 失败**，分 12 个测试类：
 
 | 测试类 | 用例 | 覆盖 |
 |---|---|---|
@@ -283,9 +301,12 @@ mvn test
 | `DeleteGuardMapperTest` | 6 | 删除闸门**在 SQL 里**是否真的拦得住（有成员 / 有学生 / 有成绩时影响 0 行；不存在的 ID 不抛异常） |
 | `IdGeneratorTest` | 3 | 发号器契约：从种子值递增、四类序号互不干扰、连取 20 次不重复 |
 | `GradebookApiTest` | 6 | 零值与空课程、分段边界、读写归属、CSV 内容、评语版本、学生可见性 |
+| `EnterpriseAuthApiTest` | 15 | Argon2id、持久会话、空闲/绝对到期、本人撤销、在途撤销、改密与 Unicode/空格口令 |
+| `AuthConcurrencyTest` | 2 | 教师/学生旧凭据登录等待改密提交后必须失败 |
+| `ProductionPolicyApiTest` | 3 | 生产关闭注册、统一长度策略、随机初始口令与摘要存储 |
+| `GradeAuditApiTest` | 12 | 暂存/公布/评语追溯、归属和角色隔离、筛选分页、请求 ID 与事务回滚 |
 
-隔离方式：`@ActiveProfiles("h2")` 用内存库，`@Transactional` 让每个用例结束时回滚——
-所以每个用例都从同一份种子数据开始，**不需要清理、不会互相污染**，也不碰 MySQL。
+隔离方式：常规 MockMvc 用例在 H2 与 `@Transactional` 回滚下运行；生产策略用例单独加载关闭演示和注册的配置。并发用例使用独立事务、账号行锁及显式清理，验证改密提交后旧凭据不能补发会话。JUnit 不使用共享 MySQL 服务。
 
 > **这套测试已经抓到过一个真 bug**（记录在第 9.7 节），这是它比"肉眼看接口返回"更有价值的地方。
 
@@ -331,7 +352,9 @@ python -m pytest tools/e2e_test.py -v
 ⚠️ **重复跑之前要重启服务**：`test_demo_chain_...` 会真的把 crs_01 的 1 班成绩单**最终确认**（不可逆）。
 脚本里已加保护——检测到已锁定就 `pytest.skip`，不会误报失败。
 
-### 9.4 并发探针（不是测试，是"证伪工具"）
+企业 UI 另有 **29 条**用例（4 条真实 JAR 集成、25 条静态页面与受控 API 测试），覆盖师生导航、改密、会话撤销、审计筛选、生产选项失败默认关闭、旧请求/401 和跨标签登录切换隔离。
+
+### 9.4 并发探针
 
 ```bash
 python tools/concurrency_probe.py                    # 默认压「暂存」的乐观锁闸门
@@ -348,49 +371,18 @@ python tools/concurrency_probe.py --target bulk -n 8  # 压「按班批量加入
 | `bulk` | 8 个请求同时按班批量加入 | **一个 5xx 都不能有**，成员数正确 | `200×8`，5xx **0**，成员 6 ✔ |
 | `create` | 8 个请求同时新建课程 | **一个 5xx 都不能有，ID 全唯一** | `201×8`，`crs_06…crs_13` 唯一 ✔ |
 
-**为什么需要它**：这三类问题串行调用永远是对的（功能测试照不出来），只有并发才暴露。
+**为什么需要它**：这四类问题串行调用永远是对的（功能测试照不出来），只有并发才暴露。
 `bulk` 那一项在修复前实测是 **1 成功 + 3 个 500**——数据最终是对的，但用户看到服务器错误。
 数据已终态时（比如成绩单已确认）探针会输出「跳过」并返回退出码 2，不会被误读成失败。
 
-### 9.5 在**真 MySQL**上验证过（这一步最容易漏）
-
-历史验证使用 `mysql:8.4.11`、端口 3307。现行脚本使用唯一容器、随机凭据、独立库 `sms_verify`；MySQL 和应用都只绑定各自的随机回环端口。旧服务无需停止。每个测试套件重建种子，结束后只按本次返回的容器 ID 清理（含匿名卷）。
-
-**一条命令复现**（需 Docker，跑完自动删容器）：
+### 9.5 隔离 MySQL 验收
 
 ```bash
-cd backend && python tools/verify_mysql.py
+python -X utf8 tools/verify_mysql.py --jar target/verification/student-management-system-1.0.0.jar
+# 只验证生产迁移、口令及持久会话：追加 --migrations-only
 ```
 
-早期版本实测记录（保留原始数字）；[期末版验收结果](../02-交付报告/期末演示.md)另列。
-
-| 项 | 结果 |
-|---|---|
-| 导 schema + 种子 + 索引 | ✔ 9 张表、33 名学生、16 条成员、16 条成绩，全部就位 |
-| 92 项黑盒冒烟 | ✔ 通过 92，失败 0 |
-| 10 条前端 E2E（Playwright） | ✔ 10 passed |
-| 并发探针 `save` / `confirm` | ✔ 只放行 1 个，版本/确认人正确 |
-| 并发探针 `bulk` / `create` | ✔ 8×200 / 8×201，0 个 5xx |
-
-#### 换成真 MySQL 才暴露的问题（H2 上永远测不出来）
-
-第一轮在 MySQL 上跑 `bulk` 探针，**7 个请求 500**，而同样的代码在 H2 上是 8×200。
-根因是**隔离级别**：
-
-- MySQL 默认 **REPEATABLE READ**：一个事务里普通 `SELECT` 读到的是事务开始时的**快照**，
-  并发事务提交的新行**看不见**；
-- H2 默认 **READ COMMITTED**：读得到最新已提交数据。
-
-后果：按班加入时"分组不存在 → 插入"，撞唯一键之后在同一事务里**重查仍是空**，
-于是换个 ID 再试，反复撞同一个键，5 次重试耗尽 → 500。
-
-修法两步（`MemberService` + 新增 `workspace/GroupFinder`）：
-
-1. 建分组前先 `SELECT course_id FROM course WHERE course_id=? FOR UPDATE`，把同一门课的并发加人串行化；
-2. 撞唯一键后不再依赖本事务的快照，改用**独立事务**（`@Transactional(propagation = REQUIRES_NEW)`）
-   轮询"分组/成绩单是否已被别人建好"，最多等约 600ms。
-
-> 教训：**H2 测不出隔离级别的差异**。凡是"并发 + 唯一键"的逻辑，必须在真 MySQL 上压一遍。
+脚本新建随机回环端口的 MySQL 8.4 容器，各场景使用独立数据库，退出仅清理本次创建的容器 ID。它验证：空库 V1→V2 且无演示种子；旧库拒绝自动 baseline，显式 baseline 后保留成绩、NULL/0、评语与序号；离线口令预览/转换、首教师引导；数据库/JVM 重启后的会话、到期、撤销与改密；四类并发、冒烟与五组浏览器回归。不会复位已有 MySQL 服务。实际运行结果见[企业化一期验收报告](../02-交付报告/企业化一期验收报告.md)。
 
 ### 9.6 边界态审计（哪些"空"和"错"真的看过）
 
@@ -448,12 +440,12 @@ P6 样例 `E6-2.ok` 里张伟在 `crs_02` 显示 `88.5 / 已通过`，但 `_seed
 账号基础名 = `s` + 学号，学号唯一 ⇒ 正常流程下不会撞名，**后缀规则是防御性实现**
 （`StudentAccountService.allocateLoginName` 循环加 `-2`/`-3`）。只有当历史导入数据里已存在同基础名的账号时才会触发。
 
-### 4）教学环境的两处简化（**生产必须改**）
+### 4）企业化一期的安全与容量边界
 
 | 项 | 现状 | 生产建议 |
 |---|---|---|
-| 口令存储 | 明文列 `password`（固定教学凭据 `123456`，设计稿 §2.2 已声明只用于虚构数据） | 改 BCrypt/Argon2 + 每用户盐 |
-| 会话 | 内存 `TokenStore`，重启即失效 | 换 Redis 或库表会话，支持多实例 |
+| 口令存储 | Argon2id，生产随机初始口令，旧口令离线转换 | 配套泄漏口令检查、恢复流程与集中限流 |
+| 会话 | JDBC 持久化、仅存摘要、服务端到期与撤销 | 前端 Bearer 仍可被 JS 读取；评估 HttpOnly Cookie/CSRF、SSO/MFA |
 | 分页 | `LIMIT/OFFSET` | 数据量大时改游标分页 |
 
 ### 5）另外两点已实现但值得复核
@@ -476,21 +468,22 @@ P6 样例 `E6-2.ok` 里张伟在 `crs_02` 显示 `88.5 / 已通过`，但 `_seed
 
 ## 十一 期末版的边界
 
-前端与后端已接通。Q01、Q04 仍以课程评审意见为准；将来使用真实数据时，需先完善密码存储、会话策略和运维备份，不能将本机教学样例直接上线。旧审计记录保留当时数字，当前可复现流程见[期末演示与验收](../02-交付报告/期末演示.md)。
+前端与后端已接通，企业化一期覆盖账号安全、教学追溯和可复现生产迁移。Q01、Q04 仍以课程评审意见为准。SSO/MFA、租户隔离、集中限流、外部防篡改审计、容量压测及正式备份恢复演练未纳入本轮；测试通过不等同于生产认证。部署前按[企业部署运行手册](../02-交付报告/企业部署运行手册.md)使用独立生产数据库，验证备份、TLS、秘密注入和回滚。历史审计报告保留当时数字，本轮证据见[企业化一期验收报告](../02-交付报告/企业化一期验收报告.md)。
 
-### 9.8 文档一致性检查（改完代码跑一下）
+## 十二 文档一致性检查
 
 ```bash
 python tools/check_docs.py
 ```
 
-它把"代码里的真实数字"和"文档里写的数字"对一遍，只查三类**含义唯一**的地方：
+它把"代码里的真实数字"和"文档里写的数字"对一遍，检查四类含义明确的约束：
 
 | 检查 | 抓什么错 |
 |---|---|
 | 总览表 | 根 README §8、本文件 §一 里"接口/表/类/Mapper"的总数写错 |
 | 测试分类表 | 行数与声明的类数不符、各行用例数之和与总数不符、**同一个测试类出现两次** |
 | 图片引用 | 报告里 `![](实验报告截图/xxx.png)` 的路径不存在 |
+| 部署契约 | V1 来源、双 schema、V2 增量、生产配置、种子与离线管理命令不一致 |
 
 > 第二类是有来历的：一次核对时发现表格里 `DeleteGuardMapperTest` 出现了两次——
 > **数字加总正好对**（86），但行数是 8 而文档写"7 个测试类"。这种"数字对、结构错"最容易漏。

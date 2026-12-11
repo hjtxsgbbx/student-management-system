@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.sms.mapper.GradeAuditMapper">
+    <!-- Snapshots and insert authorization are obtained in the business transaction. -->
+    <insert id="insert">
+        INSERT INTO grade_audit_event (
+            event_id, request_id, action, course_id, course_code, course_name,
+            group_id, class_id, class_name, scoresheet_id, student_id, sno, student_name,
+            actor_id, actor_name, before_score, after_score, before_note, after_note,
+            from_version, to_version, recorded_at)
+        SELECT #{eventId}, #{requestId}, #{action}, c.course_id, c.code, c.name,
+               g.group_id, g.class_id, g.class_name_snapshot, sh.scoresheet_id,
+               st.student_id, st.sno, st.name, t.teacher_id, t.name,
+               #{beforeScore,jdbcType=DECIMAL}, #{afterScore,jdbcType=DECIMAL},
+               #{beforeNote,jdbcType=VARCHAR}, #{afterNote,jdbcType=VARCHAR},
+               #{fromVersion}, #{toVersion}, #{recordedAt}
+        FROM scoresheet sh
+        JOIN course c ON c.course_id = sh.course_id AND c.owner_teacher_id = #{actorId}
+        JOIN course_group g ON g.group_id = sh.group_id AND g.course_id = c.course_id
+        JOIN teacher t ON t.teacher_id = c.owner_teacher_id
+        LEFT JOIN student st ON st.student_id = #{studentId,jdbcType=VARCHAR}
+        WHERE sh.scoresheet_id = #{scoresheetId}
+          AND (#{studentId,jdbcType=VARCHAR} IS NULL OR st.student_id IS NOT NULL)
+    </insert>
+
+    <!-- Parent sheet lock also serializes the absent-feedback / first-insert case. -->
+    <select id="findFeedbackForUpdate" resultType="com.example.sms.audit.FeedbackSnapshot">
+        SELECT f.note, f.version
+        FROM grade_feedback f
+        JOIN scoresheet sh ON sh.scoresheet_id = f.scoresheet_id
+        JOIN course c ON c.course_id = sh.course_id AND c.owner_teacher_id = #{teacherId}
+        WHERE f.scoresheet_id = #{scoresheetId} AND f.student_id = #{studentId}
+        FOR UPDATE
+    </select>
+
+    <sql id="ownedFilter">
+        FROM grade_audit_event a
+        JOIN course c ON c.course_id = a.course_id AND c.owner_teacher_id = #{teacherId}
+        WHERE 1 = 1
+        <if test="courseId != null">AND a.course_id = #{courseId}</if>
+        <if test="action != null">AND a.action = #{action}</if>
+        <if test="q != null">
+            AND (a.course_code LIKE CONCAT('%', #{q}, '%') ESCAPE '!'
+                 OR a.course_name LIKE CONCAT('%', #{q}, '%') ESCAPE '!'
+                 OR a.class_name LIKE CONCAT('%', #{q}, '%') ESCAPE '!'
+                 OR a.sno LIKE CONCAT('%', #{q}, '%') ESCAPE '!'
+                 OR a.student_name LIKE CONCAT('%', #{q}, '%') ESCAPE '!'
+                 OR a.actor_name LIKE CONCAT('%', #{q}, '%') ESCAPE '!'
+                 OR a.event_id LIKE CONCAT('%', #{q}, '%') ESCAPE '!'
+                 OR a.request_id LIKE CONCAT('%', #{q}, '%') ESCAPE '!'
+                 OR a.before_note LIKE CONCAT('%', #{q}, '%') ESCAPE '!'
+                 OR a.after_note LIKE CONCAT('%', #{q}, '%') ESCAPE '!')
+        </if>
+    </sql>
+
+    <select id="countOwned" resultType="long">
+        SELECT COUNT(*) <include refid="ownedFilter"/>
+    </select>
+
+    <select id="findOwned" resultType="com.example.sms.audit.GradeAuditEvent">
+        SELECT a.event_id, a.request_id, a.action, a.course_id, a.course_code, a.course_name,
+               a.group_id, a.class_name, a.scoresheet_id, a.student_id, a.sno, a.student_name,
+               a.actor_id, a.actor_name, a.before_score, a.after_score,
+               a.before_note, a.after_note, a.from_version, a.to_version, a.recorded_at
+        <include refid="ownedFilter"/>
+        ORDER BY a.recorded_at DESC, a.event_id DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+</mapper>

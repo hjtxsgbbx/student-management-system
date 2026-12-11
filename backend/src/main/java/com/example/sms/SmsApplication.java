@@ -11,6 +11,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * {@code 系统页面设计详情/} 下的设计稿（22 个端点、BR01—BR15）。
  * 设计与代码的对应关系见 {@code backend/README.md}。
  */
+@org.springframework.scheduling.annotation.EnableScheduling
 @SpringBootApplication
 @MapperScan("com.example.sms.mapper")
 public class SmsApplication {

@@ -1,5 +1,7 @@
 package com.example.sms.directory;
 
+import com.example.sms.auth.Passwords;
+
 import com.example.sms.common.ApiException;
 import com.example.sms.common.Ids;
 import com.example.sms.common.Times;
@@ -33,10 +35,12 @@ public class StudentAccountService {
 
     private final StudentMapper studentMapper;
     private final SchoolClassMapper classMapper;
+    private final Passwords passwords;
 
-    public StudentAccountService(StudentMapper studentMapper, SchoolClassMapper classMapper) {
+    public StudentAccountService(StudentMapper studentMapper, SchoolClassMapper classMapper, Passwords passwords) {
         this.studentMapper = studentMapper;
         this.classMapper = classMapper;
+        this.passwords = passwords;
     }
 
     /**
@@ -94,13 +98,14 @@ public class StudentAccountService {
             return body;
         }
 
+        String initialPassword = passwords.initialPassword();
         Student row = new Student();
         row.setStudentId(newStudentId(sno));
         row.setSno(sno);
         row.setName(name);
         row.setClassId(classId);
         row.setLoginName(loginName);
-        row.setPassword(INITIAL_PASSWORD);
+        row.setPassword(passwords.encode(initialPassword));
         row.setCreatedAt(Times.now());
         try {
             studentMapper.insert(row);
@@ -120,7 +125,7 @@ public class StudentAccountService {
             throw ApiException.withDetails(HttpStatus.CONFLICT, "SNO_TAKEN", "该学号已存在", details);
         }
 
-        AccountInfo account = new AccountInfo(loginName, INITIAL_PASSWORD, true,
+        AccountInfo account = new AccountInfo(loginName, initialPassword, true,
                 baseNameTaken ? baseName : null, baseNameTaken ? Boolean.TRUE : null);
 
         Map<String, Object> body = new LinkedHashMap<>();

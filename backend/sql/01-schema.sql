@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS teacher (
   teacher_id   VARCHAR(32)  NOT NULL,
   login_name   VARCHAR(64)  NOT NULL,
   name         VARCHAR(64)  NOT NULL,
-  password     VARCHAR(128) NOT NULL,
+  password     VARCHAR(255) NOT NULL,
   department   VARCHAR(64)  NULL,
   created_at   DATETIME     NOT NULL,
   PRIMARY KEY (teacher_id),
@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS student (
   name         VARCHAR(64)  NOT NULL,
   class_id     VARCHAR(32)  NULL,
   login_name   VARCHAR(64)  NULL,   -- NULL = 档案已建但学生还没注册
-  password     VARCHAR(128) NULL,
+  password     VARCHAR(255) NULL,
   created_at   DATETIME     NOT NULL,
   PRIMARY KEY (student_id),
   CONSTRAINT uk_student_sno UNIQUE (sno),
@@ -114,3 +114,53 @@ CREATE TABLE IF NOT EXISTS id_seq (
   next_val INT         NOT NULL,
   PRIMARY KEY (seq_name)
 );
+
+-- Only a digest of the Bearer token is persisted. Times are epoch milliseconds.
+CREATE TABLE IF NOT EXISTS auth_session (
+  session_id          VARCHAR(32) NOT NULL,
+  token_hash          CHAR(64) NOT NULL,
+  user_id             VARCHAR(32) NOT NULL,
+  role                VARCHAR(16) NOT NULL,
+  created_at          BIGINT NOT NULL,
+  last_seen_at        BIGINT NOT NULL,
+  expires_at          BIGINT NOT NULL,
+  absolute_expires_at BIGINT NOT NULL,
+  PRIMARY KEY (session_id),
+  CONSTRAINT uk_auth_session_token UNIQUE (token_hash),
+  CONSTRAINT ck_auth_session_role CHECK (role IN ('TEACHER', 'STUDENT')),
+  INDEX idx_auth_session_user (user_id, role, created_at, session_id),
+  INDEX idx_auth_session_expiry (expires_at),
+  INDEX idx_auth_session_absolute_expiry (absolute_expires_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Canonical grade-audit DDL: keep the MySQL/H2 schemas and Flyway V2 in sync.
+-- No cascading foreign keys: snapshots remain after membership/directory removal.
+CREATE TABLE IF NOT EXISTS grade_audit_event (
+  event_id VARCHAR(32) NOT NULL PRIMARY KEY,
+  request_id VARCHAR(32) NOT NULL,
+  action VARCHAR(32) NOT NULL,
+  course_id VARCHAR(32) NOT NULL,
+  course_code VARCHAR(20) NOT NULL,
+  course_name VARCHAR(100) NOT NULL,
+  group_id VARCHAR(32) NOT NULL,
+  class_id VARCHAR(32) NOT NULL,
+  class_name VARCHAR(100) NOT NULL,
+  scoresheet_id VARCHAR(32) NOT NULL,
+  student_id VARCHAR(32) NULL,
+  sno VARCHAR(32) NULL,
+  student_name VARCHAR(64) NULL,
+  actor_id VARCHAR(32) NOT NULL,
+  actor_name VARCHAR(64) NOT NULL,
+  before_score DECIMAL(4,1) NULL,
+  after_score DECIMAL(4,1) NULL,
+  before_note VARCHAR(240) NULL,
+  after_note VARCHAR(240) NULL,
+  from_version INT NOT NULL,
+  to_version INT NOT NULL,
+  recorded_at DATETIME(6) NOT NULL,
+  CONSTRAINT ck_grade_audit_action CHECK (action IN ('SCORE_CHANGED', 'SHEET_PUBLISHED', 'FEEDBACK_CHANGED')),
+  CONSTRAINT ck_grade_audit_version CHECK (from_version >= 0 AND to_version = from_version + 1),
+  INDEX idx_grade_audit_course_time (course_id, recorded_at, event_id),
+  INDEX idx_grade_audit_course_action_time (course_id, action, recorded_at, event_id),
+  INDEX idx_grade_audit_request (request_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

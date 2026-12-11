@@ -1,103 +1,426 @@
-"""在独占、随机回环端口的 MySQL 容器上验证。先 mvn package，再运行本脚本。
+"""Verify a reviewed JAR on a disposable MySQL instance with a random loopback port.
 
-默认只清理本次 docker run 返回的容器 ID 与其匿名卷；--keep 保留它供排查。
+Does not build with Maven. Each scenario gets its own database; no shared service
+is reset. Only the container ID returned by this invocation is ever removed.
 """
 import argparse
+from contextlib import contextmanager
+import json
 import os
+from pathlib import Path
 import re
 import secrets
 import subprocess
 import sys
 import time
+from urllib import error, request
 from uuid import uuid4
+import zipfile
 
-from local_test_server import BACKEND, JAR, client_env, test_server
+from local_test_server import BACKEND, JAR, test_server
 
-DB = 'sms_verify'
+ROOT = BACKEND.parent
 IMAGE = 'mysql:8.4.11'
+MIGRATIONS = BACKEND / 'src/main/resources/db/migration'
+ADMIN = ROOT / 'deploy/database_admin.py'
+BUSINESS_TABLES = {'teacher', 'school_class', 'student', 'course', 'course_group',
+                   'scoresheet', 'course_member', 'score', 'grade_feedback', 'id_seq',
+                   'auth_session', 'grade_audit_event'}
 
 
-def run(cmd, *, env=None, stdin=None, timeout=900, check=True):
-    r = subprocess.run(cmd, cwd=BACKEND, env=env, stdin=stdin, capture_output=True,
-                       text=True, encoding='utf-8', errors='replace', timeout=timeout)
-    if check and r.returncode:
-        raise RuntimeError((r.stdout + r.stderr).strip()[-3000:])
-    return r
+def run(command, *, env=None, text=None, timeout=900, check=True, redactions=()):
+    result = subprocess.run(command, cwd=BACKEND, env=env, input=text, capture_output=True,
+                            text=True, encoding='utf-8', errors='replace', timeout=timeout)
+    if check and result.returncode:
+        output = (result.stdout + result.stderr)[-3000:]
+        for secret in redactions:
+            output = output.replace(secret, '[redacted]')
+        raise RuntimeError(output or 'subprocess failed')
+    return result
 
 
-def verify(keep):
-    if not JAR.is_file():
-        raise RuntimeError('没有打包后的 JAR，请先在 backend/ 下运行 mvn package')
-    root_pwd, pwd = secrets.token_hex(20), secrets.token_hex(20)
-    docker_env = dict(os.environ, MYSQL_ROOT_PASSWORD=root_pwd, MYSQL_PASSWORD=pwd,
-                      MYSQL_DATABASE=DB, MYSQL_USER='sms_test', MYSQL_PWD=root_pwd)
-    # No pre-delete and no lookup by shared name. If the run fails, nothing else is touched.
-    cid = run(['docker', 'run', '-d', '--name', 'sms-verify-' + uuid4().hex,
-               '-p', '127.0.0.1::3306', '-e', 'MYSQL_ROOT_PASSWORD', '-e', 'MYSQL_DATABASE',
-               '-e', 'MYSQL_USER', '-e', 'MYSQL_PASSWORD', IMAGE,
-               '--character-set-server=utf8mb4', '--collation-server=utf8mb4_0900_ai_ci'],
-              env=docker_env).stdout.strip()
-    if not re.fullmatch(r'[0-9a-f]{64}', cid):
-        raise RuntimeError('没有收到有效的自建容器 ID；不按名称执行清理')
-
-    def sql(*args, stdin=None, check=True):
-        return run(['docker', 'exec', '-i', '-e', 'MYSQL_PWD', cid, 'mysql', '--protocol=TCP',
-                    '-h127.0.0.1', '-uroot', '--default-character-set=utf8mb4', '-NB', *args],
-                   stdin=stdin, env=docker_env, check=check, timeout=30)
-
+def api(base, method, path, *, token=None, body=None):
+    headers = {'Content-Type': 'application/json'}
+    if token:
+        headers['Authorization'] = 'Bearer ' + token
+    data = None if body is None else json.dumps(body, ensure_ascii=False).encode('utf-8')
+    req = request.Request(base + path, data=data, headers=headers, method=method)
     try:
-        address = run(['docker', 'port', cid, '3306/tcp']).stdout.strip()
-        if not re.fullmatch(r'127\.0\.0\.1:\d+', address):
-            raise RuntimeError('MySQL 没有单独绑定回环地址')
+        response = request.urlopen(req, timeout=15)
+    except error.HTTPError as failure:
+        response = failure
+    with response:
+        raw = response.read()
+        try:
+            payload = json.loads(raw) if raw else None
+        except ValueError:
+            payload = None
+        return response.status, payload
+
+
+def require(condition, message):
+    if not condition:
+        raise RuntimeError(message)  # Never include credentials, tokens or complete response bodies.
+
+
+class Sandbox:
+    def __init__(self, image, keep):
+        self.image, self.keep, self.cid = image, keep, None
+        self.root_password, self.password = secrets.token_urlsafe(30), secrets.token_urlsafe(30)
+        self.docker_env = dict(os.environ, MYSQL_ROOT_PASSWORD=self.root_password,
+                               MYSQL_PASSWORD=self.password, MYSQL_DATABASE='sms_verify',
+                               MYSQL_USER='sms_test', MYSQL_PWD=self.root_password,
+                               PYTHONIOENCODING='utf-8')
+
+    def call(self, command, **kwargs):
+        return run(command, redactions=(self.root_password, self.password), **kwargs)
+
+    def sql(self, database, query, *, check=True):
+        require(bool(re.fullmatch(r'sms_verify(?:_[a-z0-9_]+)?', database)), 'Unexpected database name')
+        return self.call(['docker', 'exec', '-i', '-e', 'MYSQL_PWD', self.cid, 'mysql',
+                          '--protocol=TCP', '-h127.0.0.1', '-uroot',
+                          '--default-character-set=utf8mb4', '-NB', database],
+                         env=self.docker_env, text=query, timeout=45, check=check)
+
+    def wait(self):
         for _ in range(90):
-            if sql(DB, '-e', 'SELECT 1', check=False).returncode == 0:
-                break
+            if self.sql('sms_verify', 'SELECT 1;', check=False).returncode == 0:
+                return
             time.sleep(1)
-        else:
-            raise TimeoutError('MySQL 未能接受 TCP 连接')
-        version = sql(DB, '-e', 'SELECT VERSION()').stdout.strip()
-        print(f'MySQL {version} 就绪，{address}，临时容器 {cid[:12]}', flush=True)
-        app_env = dict(os.environ, SPRING_DATASOURCE_URL=f'jdbc:mysql://{address}/{DB}?characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true',
-                       SPRING_DATASOURCE_USERNAME='sms_test', SPRING_DATASOURCE_PASSWORD=pwd)
+        raise TimeoutError('MySQL did not become ready')
 
-        def seed():
-            sql('-e', f'DROP DATABASE {DB}; CREATE DATABASE {DB} CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci')
-            for file in ('01-schema.sql', '02-data.sql', '03-indexes-mysql.sql', '01-schema.sql'):
-                # The second DDL run verifies that upgrading/initializing existing tables is non-destructive.
-                with (BACKEND / 'sql' / file).open('rb') as fh:
-                    sql(DB, stdin=fh)
-            count = sql(DB, '-e', "SELECT (SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE()), (SELECT COUNT(*) FROM student), (SELECT COUNT(*) FROM grade_feedback), (SELECT name FROM teacher WHERE teacher_id='t_01')").stdout.strip()
-            if count.split('\t') != ['10', '33', '1', '李明']:
-                raise RuntimeError('种子或中文编码异常：' + count)
+    def address(self):
+        value = self.call(['docker', 'port', self.cid, '3306/tcp']).stdout.strip()
+        require(bool(re.fullmatch(r'127\.0\.0\.1:\d+', value)), 'MySQL is not isolated on loopback')
+        return value
 
-        probes = [(f'并发 {t}', ['tools/concurrency_probe.py', '--target', t, '-n', '8'], '✔ 通过')
-                  for t in ('save', 'confirm', 'bulk', 'create')]
-        groups = [probes, [('黑盒冒烟', ['tools/smoke_test.py'], r'通过 \d+ 项，失败 0 项')],
-                  [('原型 E2E', ['-m', 'pytest', '-q', 'tools/e2e_test.py'], r'\d+ passed')],
-                  [('成绩册 E2E', ['-m', 'pytest', '-q', 'tools/gradebook_e2e_test.py'], r'\d+ passed')],
-                  [('工作区 UX', ['-m', 'pytest', '-q', 'tools/workspace_ui_test.py'], r'\d+ passed')],
-                  [('课程深化 UX', ['-m', 'pytest', '-q', 'tools/learning_ui_test.py'], r'\d+ passed')]]
-        for stages in groups:
-            seed()
-            with test_server('--spring.profiles.active=mysql', env=app_env) as base:
-                for name, args, expected in stages:
-                    result = run([sys.executable, *args], env=client_env(base))
-                    m = re.search(expected, result.stdout)
-                    if not m or re.search(r'\d+ skipped', result.stdout):
-                        raise RuntimeError(name + ' 没有完整通过：' + result.stdout[-1000:])
-                    print(f'{name}: {m[0]}', flush=True)
+    def create_database(self, label):
+        name = 'sms_verify_' + label + '_' + uuid4().hex[:10]
+        self.sql('sms_verify', f"CREATE DATABASE `{name}` CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci; "
+                 f"GRANT ALL PRIVILEGES ON `{name}`.* TO 'sms_test'@'%';")
+        return name
+
+    def app_env(self, database, *, demo=False):
+        # Separate Flyway URLs, JSON/config imports and JVM -D options override a
+        # datasource; discard all host Spring/app settings before adding our own.
+        blocked = {'JAVA_TOOL_OPTIONS', '_JAVA_OPTIONS', 'JDK_JAVA_OPTIONS', 'MAVEN_OPTS', 'MAVEN_ARGS'}
+        inherited = {key: value for key, value in os.environ.items()
+                     if not key.upper().startswith(('SPRING_', 'APP_')) and key.upper() not in blocked}
+        return dict(inherited,
+                    SPRING_PROFILES_ACTIVE='mysql' if demo else 'prod',
+                    SPRING_DATASOURCE_URL=f'jdbc:mysql://{self.address()}/{database}?characterEncoding=utf8&serverTimezone=UTC&sslMode=DISABLED&allowPublicKeyRetrieval=true',
+                    SPRING_DATASOURCE_USERNAME='sms_test', SPRING_DATASOURCE_PASSWORD=self.password,
+                    SPRING_DATASOURCE_DRIVER_CLASS_NAME='com.mysql.cj.jdbc.Driver',
+                    SPRING_FLYWAY_ENABLED='false' if demo else 'true',
+                    SPRING_FLYWAY_BASELINE_ON_MIGRATE='false', SPRING_SQL_INIT_MODE='never',
+                    APP_AUTH_DEMO_MODE='true' if demo else 'false',
+                    APP_AUTH_SELF_REGISTRATION_ENABLED='true' if demo else 'false',
+                    PYTHONIOENCODING='utf-8')
+
+    def admin(self, jar, database, command, *options):
+        result = self.call([sys.executable, str(ADMIN), '--jar', str(jar), command, *options],
+                           env=self.app_env(database), timeout=180)
+        return result.stdout
+
+    @contextmanager
+    def open(self):
+        cid = self.call(['docker', 'run', '-d', '--name', 'sms-verify-' + uuid4().hex,
+                         '-p', '127.0.0.1::3306', '-e', 'MYSQL_ROOT_PASSWORD', '-e', 'MYSQL_DATABASE',
+                         '-e', 'MYSQL_USER', '-e', 'MYSQL_PASSWORD', self.image,
+                         '--character-set-server=utf8mb4', '--collation-server=utf8mb4_0900_ai_ci'],
+                        env=self.docker_env).stdout.strip()
+        require(bool(re.fullmatch(r'[0-9a-f]{64}', cid)), 'No valid newly created container ID; no cleanup by name')
+        self.cid = cid
+        try:
+            self.wait()
+            print(f'MySQL ready on {self.address()}; disposable container {cid[:12]}', flush=True)
+            yield self
+        finally:
+            if self.keep:
+                print(f'Retained only this run\'s container: {cid}; cleanup: docker rm -fv {cid}')
+            else:
+                self.call(['docker', 'rm', '-fv', cid], timeout=90)
+                print(f'Removed this run\'s container {cid[:12]} and its anonymous volumes')
+
+
+def check_jar(jar):
+    require(jar.is_file(), 'JAR missing; build separately, or pass --jar / SMS_TEST_JAR')
+    with zipfile.ZipFile(jar) as archive:
+        names = archive.namelist()
+        for migration in MIGRATIONS.glob('V*.sql'):
+            name = 'BOOT-INF/classes/db/migration/' + migration.name
+            require(name in names and archive.read(name).replace(b'\r\n', b'\n') == migration.read_bytes().replace(b'\r\n', b'\n'),
+                    'JAR migration differs from workspace; ask the build owner for a fresh JAR')
+        for marker in ('BOOT-INF/classes/com/example/sms/auth/Passwords.class',
+                       'BOOT-INF/classes/application-prod.yml'):
+            require(marker in names, 'JAR does not contain the enterprise runtime')
+        for dependency in ('flyway-core-', 'flyway-mysql-', 'mysql-connector-j-', 'spring-security-crypto-'):
+            require(any(name.startswith('BOOT-INF/lib/' + dependency) for name in names),
+                    'JAR is missing runtime dependency: ' + dependency)
+
+
+def check_schema(db, database):
+    tables = set(db.sql(database, 'SHOW TABLES;').stdout.split())
+    require(tables == BUSINESS_TABLES | {'flyway_schema_history'}, 'Unexpected final table set')
+    history = db.sql(database, 'SELECT version,type,success FROM flyway_schema_history ORDER BY installed_rank;').stdout.splitlines()
+    require(history in (['1\tSQL\t1', '2\tSQL\t1'], ['1\tBASELINE\t1', '2\tSQL\t1']),
+            'Expected V1+V2, or explicit baseline 1+V2')
+    widths = db.sql(database, "SELECT character_maximum_length FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name IN ('teacher','student') AND column_name='password' ORDER BY table_name;").stdout.split()
+    require(widths == ['255', '255'], 'Account hash columns were not widened')
+    indexes = set(db.sql(database, "SELECT DISTINCT index_name FROM information_schema.statistics WHERE table_schema=DATABASE();").stdout.split())
+    require({'idx_student_class', 'idx_member_group', 'idx_group_course', 'idx_sheet_course', 'idx_course_owner',
+             'idx_auth_session_user', 'idx_auth_session_expiry', 'idx_auth_session_absolute_expiry',
+             'idx_grade_audit_course_time', 'idx_grade_audit_course_action_time', 'idx_grade_audit_request'} <= indexes,
+            'A business/session/audit index is missing')
+    constraints = set(db.sql(database, "SELECT constraint_name FROM information_schema.table_constraints WHERE table_schema=DATABASE() AND constraint_type='CHECK';").stdout.split())
+    require({'ck_auth_session_role', 'ck_grade_audit_action', 'ck_grade_audit_version'} <= constraints,
+            'Audit/session CHECK constraints are missing')
+
+
+def verify_empty(db, jar):
+    database = db.create_database('empty')
+    with test_server('--spring.profiles.active=prod', env=db.app_env(database), jar=jar) as base:
+        check_schema(db, database)
+        require(db.sql(database, 'SELECT (SELECT COUNT(*) FROM teacher),(SELECT COUNT(*) FROM student),(SELECT COUNT(*) FROM course),(SELECT COUNT(*) FROM auth_session),(SELECT COUNT(*) FROM grade_audit_event),(SELECT COUNT(*) FROM id_seq WHERE next_val=0);').stdout.strip() == '0\t0\t0\t0\t0\t4',
+                'Production migration must have no teaching seeds and must initialize four counters')
+        health_contracts = {
+            '/actuator/health': {'status': 'UP', 'groups': ['liveness', 'readiness']},
+            '/actuator/health/liveness': {'status': 'UP'},
+            '/actuator/health/readiness': {'status': 'UP'},
+        }
+        for path, expected in health_contracts.items():
+            status, payload = api(base, 'GET', path)
+            require(status == 200 and payload == expected, 'Health check failed or leaked details: ' + path)
+        for path in ('/actuator/env', '/actuator', '/h2-console/'):
+            require(api(base, 'GET', path)[0] >= 400, 'A production diagnostic endpoint is exposed')
+        status, options = api(base, 'GET', '/api/auth/options')
+        require(status == 200 and options.get('demoMode') is False
+                and options.get('selfRegistrationEnabled') is False, 'Production auth flags are incorrect')
+    print('PASS: empty database -> V1+V2, no demo seeds, counters, indexes, production probes', flush=True)
+
+
+def verify_environment_isolation():
+    # Synthetic values only; address is stubbed and no process/network is started.
+    from unittest.mock import patch
+    inherited = {
+        'KEEP_TEST_MARKER': 'preserved',
+        'SPRING_DATASOURCE_URL': 'jdbc:mysql://external.invalid/forbidden',
+        'SPRING_DATASOURCE_USERNAME': 'external_user',
+        'SPRING_DATASOURCE_PASSWORD': 'synthetic-secret',
+        'SPRING_FLYWAY_URL': 'jdbc:mysql://external.invalid/forbidden',
+        'SPRING_FLYWAY_USER': 'external_migrator',
+        'SPRING_FLYWAY_PASSWORD': 'synthetic-secret',
+        'SPRING_APPLICATION_JSON': '{"spring":{"flyway":{"url":"jdbc:mysql://external.invalid/forbidden"}}}',
+        'SPRING_CONFIG_LOCATION': 'file:/synthetic/external.yml',
+        'SPRING_CONFIG_ADDITIONAL_LOCATION': 'file:/synthetic/additional.yml',
+        'SPRING_CONFIG_IMPORT': 'file:/synthetic/import.yml',
+        'SPRING_CONFIG_NAME': 'external',
+        'SPRING_PROFILES_ACTIVE': 'prod,external',
+        'spring_flyway_url': 'jdbc:mysql://external.invalid/lowercase',
+        'APP_AUTH_DEMO_MODE': 'unsafe',
+        'APP_AUTH_SELF_REGISTRATION_ENABLED': 'unsafe',
+        'APP_AUTH_SESSION_TIMEOUT_MINUTES': 'unsafe',
+        'app_auth_min_password_length': 'unsafe',
+        'APP_CORS_ALLOWED_ORIGIN_PATTERNS': 'unsafe',
+        'MAVEN_OPTS': '-Dspring.flyway.url=jdbc:mysql://external.invalid/maven',
+        'MAVEN_ARGS': '-Dspring.config.location=file:/synthetic/maven.yml',
+        'JAVA_TOOL_OPTIONS': '-Dspring.flyway.url=jdbc:mysql://external.invalid/tool',
+        '_JAVA_OPTIONS': '-Dspring.config.location=file:/synthetic/override.yml',
+        'JDK_JAVA_OPTIONS': '-Dspring.flyway.user=external_migrator',
+        'java_tool_options': '-Dspring.profiles.active=external',
+    }
+    spring_keys = {'SPRING_PROFILES_ACTIVE', 'SPRING_DATASOURCE_URL', 'SPRING_DATASOURCE_USERNAME',
+                   'SPRING_DATASOURCE_PASSWORD', 'SPRING_DATASOURCE_DRIVER_CLASS_NAME',
+                   'SPRING_FLYWAY_ENABLED', 'SPRING_FLYWAY_BASELINE_ON_MIGRATE', 'SPRING_SQL_INIT_MODE'}
+    auth_keys = {'APP_AUTH_DEMO_MODE', 'APP_AUTH_SELF_REGISTRATION_ENABLED'}
+    java_options = {'JAVA_TOOL_OPTIONS', '_JAVA_OPTIONS', 'JDK_JAVA_OPTIONS', 'MAVEN_OPTS', 'MAVEN_ARGS'}
+    with patch.dict(os.environ, inherited, clear=True), \
+            patch.object(Sandbox, 'address', return_value='127.0.0.1:43210'):
+        db = Sandbox('synthetic-not-started', False)
+        for demo in (False, True):
+            env = db.app_env('sms_verify_synthetic', demo=demo)
+            require({key for key in env if key.upper().startswith('SPRING_')} == spring_keys,
+                    'Inherited Spring configuration escaped the test environment boundary')
+            require({key for key in env if key.upper().startswith('APP_')} == auth_keys,
+                    'Inherited authentication configuration escaped the test environment boundary')
+            require(not any(key.upper() in java_options for key in env),
+                    'Inherited JVM options escaped the test environment boundary')
+            require(env['KEEP_TEST_MARKER'] == 'preserved'
+                    and env['SPRING_DATASOURCE_URL'].startswith('jdbc:mysql://127.0.0.1:43210/sms_verify_synthetic?')
+                    and env['SPRING_DATASOURCE_USERNAME'] == 'sms_test'
+                    and env['SPRING_DATASOURCE_PASSWORD'] == db.password
+                    and env['SPRING_PROFILES_ACTIVE'] == ('mysql' if demo else 'prod')
+                    and env['SPRING_FLYWAY_ENABLED'] == ('false' if demo else 'true')
+                    and env['APP_AUTH_DEMO_MODE'] == str(demo).lower()
+                    and env['APP_AUTH_SELF_REGISTRATION_ENABLED'] == str(demo).lower(),
+                    'Explicit isolated datasource/profile/auth settings were not applied')
+    print('PASS: synthetic environment isolation; external Spring/JVM/auth settings never inherited', flush=True)
+
+
+def verify_password_rollback(db, jar, database):
+    # The valid teacher sorts before this record, so execute must roll back a
+    # conversion and session deletion already performed earlier in the batch.
+    db.sql(database, """
+INSERT INTO teacher VALUES ('t_zz_invalid','invalid_phc','Invalid PHC',
+ '$argon2id$v=19$m=19456,t=2,p=1$A$A','verification',NOW());
+INSERT INTO auth_session VALUES
+ ('rollback_teacher',REPEAT('a',64),'t_verify','TEACHER',1,1,4102444800000,4102444800000),
+ ('rollback_student',REPEAT('b',64),'stu_v0','STUDENT',1,1,4102444800000,4102444800000);
+""")
+    snapshot_sql = """
+SELECT teacher_id,HEX(password) FROM teacher ORDER BY teacher_id;
+SELECT student_id,HEX(password) FROM student ORDER BY student_id;
+SELECT * FROM auth_session ORDER BY session_id;
+"""
+    before = db.sql(database, snapshot_sql).stdout
+    failures = []
+    try:
+        for label, options in (('dry-run', ['--dry-run']),
+                               ('execute', ['--execute', '--confirm-database', database])):
+            result = db.call([sys.executable, str(ADMIN), '--jar', str(jar), 'passwords', *options],
+                             env=db.app_env(database), timeout=180, check=False)
+            counters = re.search(r'invalid=1 committed=0 sessionsRevoked=0(?:\s|$)', result.stdout)
+            unchanged = db.sql(database, snapshot_sql).stdout == before
+            if result.returncode == 0 or not counters or not unchanged:
+                failures.append(f'{label}: exit={result.returncode}, invalid_report={bool(counters)}, unchanged={unchanged}')
+        require(not failures, 'Malformed PHC must fail preview/execute and preserve every credential/session: '
+                + '; '.join(failures))
     finally:
-        if keep:
-            print(f'本次容器已保留：{cid}（检查完可运行 docker rm -fv {cid}）')
-        else:
-            run(['docker', 'rm', '-fv', cid], timeout=90)
-            print(f'已清理本次容器 {cid[:12]} 及匿名卷')
+        db.sql(database, "DELETE FROM teacher WHERE teacher_id='t_zz_invalid';")
+    print('PASS: malformed PHC rejects preview/execute; all credentials and sessions unchanged', flush=True)
+
+
+def verify_legacy(db, jar):
+    database = db.create_database('legacy')
+    db.sql(database, (MIGRATIONS / 'V1__original_schema.sql').read_text(encoding='utf-8'))
+    # Install the historical optional indexes to prove V2 tolerates their presence.
+    db.sql(database, (BACKEND / 'sql/03-indexes-mysql.sql').read_text(encoding='utf-8'))
+    password = 'legacy-' + secrets.token_urlsafe(24)
+    fixture = f"""
+INSERT INTO teacher VALUES ('t_verify','verify_teacher','迁移教师','{password}','验证',NOW());
+INSERT INTO school_class VALUES ('cls_01','迁移验证班',NOW());
+INSERT INTO student VALUES ('stu_v0','V0','零分','cls_01','verify_student','{password}',NOW()),
+ ('stu_vn','VN','未录入','cls_01',NULL,NULL,NOW());
+INSERT INTO course VALUES ('crs_01','VERIFY','迁移课程','t_verify',NOW());
+INSERT INTO course_group VALUES ('grp_01a','crs_01','cls_01','迁移验证班',NOW());
+INSERT INTO scoresheet VALUES ('sh_01a','crs_01','grp_01a','DRAFT',7,NULL,NULL);
+INSERT INTO course_member VALUES ('crs_01','stu_v0','grp_01a','cls_01','迁移验证班',NOW()),
+ ('crs_01','stu_vn','grp_01a','cls_01','迁移验证班',NOW());
+INSERT INTO score VALUES ('sh_01a','stu_v0',0,NOW()),('sh_01a','stu_vn',NULL,NOW());
+INSERT INTO grade_feedback VALUES ('sh_01a','stu_v0','保留原评语',3);
+INSERT INTO id_seq VALUES ('course',900);
+"""
+    # SQL is passed on stdin, never in process arguments or logs.
+    db.sql(database, fixture)
+    refused = False
+    try:
+        with test_server('--spring.profiles.active=prod', env=db.app_env(database), jar=jar):
+            pass
+    except RuntimeError as failure:
+        refused = bool(re.search(r'non-empty|schema history', str(failure), re.I))
+    require(refused, 'Unbaselined legacy database must fail for the nonempty-schema reason')
+    db.admin(jar, database, 'baseline', '--confirm-database', database)
+    with test_server('--spring.profiles.active=prod', env=db.app_env(database), jar=jar) as base:
+        check_schema(db, database)
+        require(db.sql(database, "SELECT (SELECT version FROM scoresheet WHERE scoresheet_id='sh_01a'), (SELECT COUNT(*) FROM score WHERE score IS NULL), (SELECT COUNT(*) FROM score WHERE score=0), (SELECT note FROM grade_feedback), (SELECT next_val FROM id_seq WHERE seq_name='course'), (SELECT COUNT(*) FROM id_seq);").stdout.strip()
+                == '7\t1\t1\t保留原评语\t900\t4', 'Legacy grades, NULL/zero distinction, feedback or counter changed')
+        require(api(base, 'POST', '/api/auth/login', body={'loginName': 'verify_teacher', 'password': password})[0] == 401,
+                'Production accepted a plaintext credential')
+    verify_password_rollback(db, jar, database)
+    before = db.sql(database, 'SELECT COUNT(*) FROM teacher WHERE password NOT LIKE \'$argon2id$%\';').stdout.strip()
+    preview = db.admin(jar, database, 'passwords', '--dry-run')
+    require('convertible=2' in preview and 'committed=0' in preview, 'Password dry-run did not preview both accounts')
+    require(db.sql(database, 'SELECT COUNT(*) FROM teacher WHERE password NOT LIKE \'$argon2id$%\';').stdout.strip() == before,
+            'Dry-run changed stored credentials')
+    result = db.admin(jar, database, 'passwords', '--execute', '--confirm-database', database)
+    require('committed=2' in result, 'Password migration did not commit exactly both legacy accounts')
+    require('sessionsRevoked=2' in result and db.sql(database, 'SELECT COUNT(*) FROM auth_session;').stdout.strip() == '0',
+            'Successful conversion did not revoke both preserved fixture sessions')
+    require('convertible=0' in db.admin(jar, database, 'passwords'), 'Password migration is not idempotent')
+
+    def login(base, supplied=password):
+        status, payload = api(base, 'POST', '/api/auth/login', body={'loginName': 'verify_teacher', 'password': supplied})
+        require(status == 200 and isinstance(payload.get('token'), str), 'Migrated account cannot log in')
+        return payload['token']
+
+    with test_server('--spring.profiles.active=prod', env=db.app_env(database), jar=jar) as base:
+        token = login(base)
+        status, sessions = api(base, 'GET', '/api/auth/sessions', token=token)
+        require(status == 200 and any(item.get('current') for item in sessions['items']), 'Session metadata is missing')
+        stored = db.sql(database, "SELECT COUNT(*) FROM auth_session WHERE CHAR_LENGTH(token_hash)=64 AND token_hash REGEXP '^[0-9a-f]{64}$';").stdout.strip()
+        require(stored == '1', 'Bearer token was not stored as a digest')
+    # Restart only our container, with no running application and no shared service.
+    db.call(['docker', 'restart', db.cid], timeout=120)
+    db.wait()
+    with test_server('--spring.profiles.active=prod', env=db.app_env(database), jar=jar) as base:
+        require(api(base, 'GET', '/api/me', token=token)[0] == 200, 'Session did not survive DB and JVM restart')
+        require(api(base, 'POST', '/api/auth/logout', token=token)[0] == 200, 'Logout failed')
+    with test_server('--spring.profiles.active=prod', env=db.app_env(database), jar=jar) as base:
+        require(api(base, 'GET', '/api/me', token=token)[0] == 401, 'Revoked session survived restart')
+        for column in ('expires_at', 'absolute_expires_at'):
+            expired = login(base)
+            db.sql(database, f"UPDATE auth_session SET {column}=1 WHERE user_id='t_verify';")
+            require(api(base, 'GET', '/api/me', token=expired)[0] == 401, 'Expired session was accepted: ' + column)
+        first, second = login(base), login(base)
+        new_password = secrets.token_urlsafe(30)
+        require(api(base, 'PUT', '/api/auth/password', token=first,
+                    body={'currentPassword': password, 'newPassword': new_password})[0] == 200, 'Password change failed')
+        for old in (first, second):
+            require(api(base, 'GET', '/api/me', token=old)[0] == 401, 'Password change did not revoke all sessions')
+        login(base, new_password)
+    print('PASS: old schema refuses auto-baseline -> explicit baseline 1 -> V2; plaintext rejection, offline conversion, restart, revocation, expiry, password change', flush=True)
+
+
+def verify_demo(db, jar, skip_e2e):
+    groups = [[(f'concurrency {target}', ['tools/concurrency_probe.py', '--target', target, '-n', '8'], '✔ 通过')
+               for target in ('save', 'confirm', 'bulk', 'create')],
+              [('smoke', ['tools/smoke_test.py'], r'通过 \d+ 项，失败 0 项')]]
+    if not skip_e2e:
+        groups.extend([(name, ['-m', 'pytest', '-q', 'tools/' + file], r'\d+ passed')]
+                      for name, file in [('prototype', 'e2e_test.py'), ('gradebook', 'gradebook_e2e_test.py'),
+                                         ('workspace', 'workspace_ui_test.py'), ('learning', 'learning_ui_test.py'),
+                                         ('enterprise', 'enterprise_ui_test.py')])
+    for stages in groups:
+        database = db.create_database('demo')
+        for filename in ('01-schema.sql', '02-data.sql', '03-indexes-mysql.sql', '01-schema.sql'):
+            db.sql(database, (BACKEND / 'sql' / filename).read_text(encoding='utf-8'))
+        require(set(db.sql(database, 'SHOW TABLES;').stdout.split()) == BUSINESS_TABLES, 'Unexpected demo table set')
+        require(db.sql(database, "SELECT COUNT(*) FROM student; SELECT name FROM teacher WHERE teacher_id='t_01';").stdout.splitlines()
+                == ['33', '李明'], 'Demo seed or Unicode encoding is incorrect')
+        env = dict(db.app_env(database, demo=True), SMS_TEST_JAR=str(jar))
+        for name, arguments, expected in stages:
+            if name == 'enterprise':
+                # This suite creates its own JVM; pass datasource/profile/JAR through its child environment.
+                result = db.call([sys.executable, *arguments], env=env)
+            else:
+                with test_server('--spring.profiles.active=mysql', env=env, jar=jar) as base:
+                    result = db.call([sys.executable, *arguments], env={**env, 'SMS_BASE_URL': base})
+            match = re.search(expected, result.stdout)
+            require(bool(match) and not re.search(r'\d+ skipped', result.stdout), name + ' did not fully execute')
+            print(f'PASS: {name}: {match[0]}', flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--jar', type=Path, default=JAR, help='prebuilt reviewed JAR; no Maven is run')
+    parser.add_argument('--image', default=IMAGE, help='MySQL image reference (pin a reviewed digest for releases)')
+    parser.add_argument('--keep', action='store_true', help='retain only this run\'s container')
+    parser.add_argument('--skip-e2e', action='store_true', help='skip browser suites')
+    parser.add_argument('--migrations-only', action='store_true', help='only prod migration/session/password scenarios')
+    args = parser.parse_args()
+    verify_environment_isolation()
+    jar = args.jar.resolve()
+    check_jar(jar)
+    with Sandbox(args.image, args.keep).open() as db:
+        verify_empty(db, jar)
+        verify_legacy(db, jar)
+        if not args.migrations_only:
+            verify_demo(db, jar, args.skip_e2e)
+    return 0
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--keep', action='store_true', help='保留本次容器供检查')
     try:
-        verify(parser.parse_args().keep)
-    except (OSError, RuntimeError, subprocess.TimeoutExpired) as exc:
-        sys.exit(str(exc))
+        sys.exit(main())
+    except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired, zipfile.BadZipFile) as failure:
+        sys.exit(str(failure))

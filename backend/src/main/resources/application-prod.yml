@@ -1,0 +1,88 @@
+# 生产 profile：仅在显式启用 --spring.profiles.active=prod 时加载。
+# 生产不读取演示 seed，也不允许 Spring SQL init 改写数据库。
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+  sql:
+    init:
+      mode: never
+
+  datasource:
+    # 三个变量都必须由部署环境提供；本文件不保存数据库地址凭据。
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 10000
+      validation-timeout: 5000
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+    baseline-version: 1
+    out-of-order: false
+    validate-migration-naming: true
+    validate-on-migrate: true
+    clean-disabled: true
+    fail-on-missing-locations: true
+
+  h2:
+    console:
+      enabled: false
+
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
+server:
+  shutdown: graceful
+  error:
+    include-message: never
+    include-binding-errors: never
+    include-stacktrace: never
+
+# Actuator 与业务接口共用 8080；不设置 management.server.port，避免另一个管理面。
+# 对外只开放健康探针，不开放 info/env 或端点发现。
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+      discovery:
+        enabled: false
+    jmx:
+      exposure:
+        exclude: '*'
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+      show-components: never
+      group:
+        liveness:
+          include: livenessState
+        readiness:
+          include: readinessState,db
+
+mybatis:
+  configuration:
+    default-statement-timeout: 10
+
+app:
+  auth:
+    demo-mode: false
+    self-registration-enabled: false
+    # 采用认证实现的配置名：空闲 120 分钟；绝对 12 小时 = 720 分钟。
+    session-timeout-minutes: 120
+    absolute-session-timeout-hours: 12
+
+logging:
+  level:
+    com.example.sms: INFO
+    com.example.sms.mapper: INFO

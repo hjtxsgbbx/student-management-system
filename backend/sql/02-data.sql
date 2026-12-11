@@ -10,8 +10,8 @@
 
 -- ---------- 教师 ----------
 INSERT INTO teacher (teacher_id, login_name, name, password, department, created_at) VALUES
-('t_01', 'teacher01', '李明', '123456', '计算机系', '2026-08-15 09:00:00'),
-('t_02', 'teacher02', '王芳', '123456', '计算机系', '2026-08-15 09:05:00');
+('t_01', 'teacher01', '李明', '$argon2id$v=19$m=19456,t=2,p=1$FpADy5JT/5U3TgoLsAWtOA$rPIFxk9EyPjLP+Tx8zGV+JerzXo9jVPpmhQmGatULwM', '计算机系', '2026-08-15 09:00:00'),
+('t_02', 'teacher02', '王芳', '$argon2id$v=19$m=19456,t=2,p=1$Aq/h9ZpwmQybwwMMHUDt4Q$yzJ+L3j6oL+I8GkfbB/DJyKr04LhvdWMRnVQwoUQNM4', '计算机系', '2026-08-15 09:05:00');
 
 -- ---------- 班级（共享目录） ----------
 INSERT INTO school_class (class_id, name, created_at) VALUES
@@ -22,38 +22,38 @@ INSERT INTO school_class (class_id, name, created_at) VALUES
 
 -- ---------- 学生（33 人；student_id = stu_ + 学号第 5-6 位 + 第 9-10 位） ----------
 INSERT INTO student (student_id, sno, name, class_id, login_name, password, created_at) VALUES
-('stu_0101', '2026010101', '张伟', 'cls_01', 's2026010101', '123456', '2026-08-21 09:00:00'),
-('stu_0102', '2026010102', '李静', 'cls_01', 's2026010102', '123456', '2026-08-21 09:01:00'),
-('stu_0103', '2026010103', '王强', 'cls_01', 's2026010103', '123456', '2026-08-21 09:02:00'),
-('stu_0104', '2026010104', '赵敏', 'cls_01', 's2026010104', '123456', '2026-08-21 09:03:00'),
-('stu_0105', '2026010105', '陈晨', 'cls_01', 's2026010105', '123456', '2026-08-21 09:04:00'),
-('stu_0106', '2026010106', '刘洋', 'cls_01', 's2026010106', '123456', '2026-08-21 09:05:00'),
-('stu_0201', '2026010201', '孙悦', 'cls_02', 's2026010201', '123456', '2026-08-21 09:10:00'),
-('stu_0202', '2026010202', '周航', 'cls_02', 's2026010202', '123456', '2026-08-21 09:11:00'),
-('stu_0203', '2026010203', '吴迪', 'cls_02', 's2026010203', '123456', '2026-08-21 09:12:00'),
-('stu_0204', '2026010204', '郑爽', 'cls_02', 's2026010204', '123456', '2026-08-21 09:13:00'),
-('stu_0205', '2026010205', '何磊', 'cls_02', 's2026010205', '123456', '2026-08-21 09:14:00'),
-('stu_0206', '2026010206', '马晓', 'cls_02', 's2026010206', '123456', '2026-08-21 09:15:00'),
-('stu_0207', '2026010207', '徐蕾', 'cls_02', 's2026010207', '123456', '2026-08-21 09:16:00'),
-('stu_0208', '2026010208', '高翔', 'cls_02', 's2026010208', '123456', '2026-08-21 09:17:00'),
-('stu_0209', '2026010209', '林颖', 'cls_02', 's2026010209', '123456', '2026-08-21 09:18:00'),
-('stu_0210', '2026010210', '谢宇', 'cls_02', 's2026010210', '123456', '2026-08-21 09:19:00'),
-('stu_0301', '2026010301', '沈炎', 'cls_03', 's2026010301', '123456', '2026-08-21 09:20:00'),
-('stu_0302', '2026010302', '罗静', 'cls_03', 's2026010302', '123456', '2026-08-21 09:21:00'),
-('stu_0303', '2026010303', '蒋涛', 'cls_03', 's2026010303', '123456', '2026-08-21 09:22:00'),
-('stu_0304', '2026010304', '韩雪', 'cls_03', 's2026010304', '123456', '2026-08-21 09:23:00'),
-('stu_0305', '2026010305', '顾凡', 'cls_03', 's2026010305', '123456', '2026-08-21 09:24:00'),
-('stu_0306', '2026010306', '卢薇', 'cls_03', 's2026010306', '123456', '2026-08-21 09:25:00'),
-('stu_0307', '2026010307', '邓超', 'cls_03', 's2026010307', '123456', '2026-08-21 09:26:00'),
-('stu_0308', '2026010308', '冯雷', 'cls_03', 's2026010308', '123456', '2026-08-21 09:27:00'),
-('stu_0309', '2026010309', '曹蕾', 'cls_03', 's2026010309', '123456', '2026-08-21 09:28:00'),
-('stu_0401', '2026010401', '唐宁', 'cls_04', 's2026010401', '123456', '2026-08-21 09:30:00'),
-('stu_0402', '2026010402', '韦嘉', 'cls_04', 's2026010402', '123456', '2026-08-21 09:31:00'),
-('stu_0403', '2026010403', '邱阳', 'cls_04', 's2026010403', '123456', '2026-08-21 09:32:00'),
-('stu_0404', '2026010404', '侯月', 'cls_04', 's2026010404', '123456', '2026-08-21 09:33:00'),
-('stu_0405', '2026010405', '石磊', 'cls_04', 's2026010405', '123456', '2026-08-21 09:34:00'),
-('stu_0406', '2026010406', '崔颖', 'cls_04', 's2026010406', '123456', '2026-08-21 09:35:00'),
-('stu_0407', '2026010407', '岳鹏', 'cls_04', 's2026010407', '123456', '2026-08-21 09:36:00'),
+('stu_0101', '2026010101', '张伟', 'cls_01', 's2026010101', '$argon2id$v=19$m=19456,t=2,p=1$Zpvxall58FBI5M6BzRW5Yw$ZFwNh/EYENRVCxgkdh+9h7ukMHVArWitr0xFJrrgkeA', '2026-08-21 09:00:00'),
+('stu_0102', '2026010102', '李静', 'cls_01', 's2026010102', '$argon2id$v=19$m=19456,t=2,p=1$xXWXKrTplr/8+Py5d+K56Q$E5y5XAyHeaXEidLeteBpxjZaew/xh7azykBy7xxcI/k', '2026-08-21 09:01:00'),
+('stu_0103', '2026010103', '王强', 'cls_01', 's2026010103', '$argon2id$v=19$m=19456,t=2,p=1$lMGDOUrwaAUNVDS3X00JOA$d9TSuSTElgZR6kGDqt6KXOAleaq/PRh8//acu1jr6C8', '2026-08-21 09:02:00'),
+('stu_0104', '2026010104', '赵敏', 'cls_01', 's2026010104', '$argon2id$v=19$m=19456,t=2,p=1$miGh1iiYll44umH+vekzHg$c87Y2oQoZJLGp2rQiw+ORJHStqo0m8kP1HiGgBQEPVQ', '2026-08-21 09:03:00'),
+('stu_0105', '2026010105', '陈晨', 'cls_01', 's2026010105', '$argon2id$v=19$m=19456,t=2,p=1$v+GZS225zSnHiqQlV4p0JQ$/HMBruRLDCjXOCmRlVGjcjSth3wmA66DKJBi4UF1I7E', '2026-08-21 09:04:00'),
+('stu_0106', '2026010106', '刘洋', 'cls_01', 's2026010106', '$argon2id$v=19$m=19456,t=2,p=1$FSSRwSqw2I4FnKy0+alSLg$/R2ANmOE2yBeZgkm+RZ+RodLInZUK+B5Kx46/zPt9KM', '2026-08-21 09:05:00'),
+('stu_0201', '2026010201', '孙悦', 'cls_02', 's2026010201', '$argon2id$v=19$m=19456,t=2,p=1$zj22RHWPEZjvc2iHaGUURA$hRMDjz9MS8z3bsnnDLkjs1UJRkBtBGOinOil3ogYwjY', '2026-08-21 09:10:00'),
+('stu_0202', '2026010202', '周航', 'cls_02', 's2026010202', '$argon2id$v=19$m=19456,t=2,p=1$jmTVme5tDtSNOpbhaeLpCA$RpBlanHQ1KI35Nbm+vuiUfWxadcPkaCiulB3FKWo428', '2026-08-21 09:11:00'),
+('stu_0203', '2026010203', '吴迪', 'cls_02', 's2026010203', '$argon2id$v=19$m=19456,t=2,p=1$ACllfNepX+aEW/1PPhlPkw$4Fjv8o4i7v3n/82RTQbHTup1F58HPVa4HUy3BDxLqIw', '2026-08-21 09:12:00'),
+('stu_0204', '2026010204', '郑爽', 'cls_02', 's2026010204', '$argon2id$v=19$m=19456,t=2,p=1$rJmouqYi0Zq/3U//DiGPzw$I1o4a4soJeyMjD5xxTApwrCrXZY8srOzTV22qDkQrSU', '2026-08-21 09:13:00'),
+('stu_0205', '2026010205', '何磊', 'cls_02', 's2026010205', '$argon2id$v=19$m=19456,t=2,p=1$sEG99lZSiF5u3W5vLQQXxA$5eu00IhGK8PelNvzBksK+AfO7wMzu0oLplu2oLcomjw', '2026-08-21 09:14:00'),
+('stu_0206', '2026010206', '马晓', 'cls_02', 's2026010206', '$argon2id$v=19$m=19456,t=2,p=1$v9DTl+Vx7zemzpK7AGWR1g$djRayBI8u9q1BxbejtQDrT3vNTxXBONlr0sf33m7pak', '2026-08-21 09:15:00'),
+('stu_0207', '2026010207', '徐蕾', 'cls_02', 's2026010207', '$argon2id$v=19$m=19456,t=2,p=1$LBc8Baxplit9omp9JSUCOA$7JGkUedm/Yamik2ShgQxajefPUUHOLw79a0VQ9RbN3M', '2026-08-21 09:16:00'),
+('stu_0208', '2026010208', '高翔', 'cls_02', 's2026010208', '$argon2id$v=19$m=19456,t=2,p=1$4M54zUtcdlDYhZVtfHRQVw$hU4oRMDqCSWjSUGnFgREgjxBpjUvqSlzHUyLzoDPOHg', '2026-08-21 09:17:00'),
+('stu_0209', '2026010209', '林颖', 'cls_02', 's2026010209', '$argon2id$v=19$m=19456,t=2,p=1$lJyomk+++KH6kqW7oOtRjQ$Dvwoo8I0wkiz23sfokX3uYTlije25coFZUJSWPZzn4M', '2026-08-21 09:18:00'),
+('stu_0210', '2026010210', '谢宇', 'cls_02', 's2026010210', '$argon2id$v=19$m=19456,t=2,p=1$ov82Pzydbiy57Q2w/5A/7Q$k8ittSKLRuraRPPSIelOUAOMRd0kPEZdQLrlre1UWH4', '2026-08-21 09:19:00'),
+('stu_0301', '2026010301', '沈炎', 'cls_03', 's2026010301', '$argon2id$v=19$m=19456,t=2,p=1$pZQ6ljQlFfTB5FYQTiJLVg$sWX69P6yCx34NGakOVg96+2IuJkszUXOKUCIvhNPF/c', '2026-08-21 09:20:00'),
+('stu_0302', '2026010302', '罗静', 'cls_03', 's2026010302', '$argon2id$v=19$m=19456,t=2,p=1$5Oc4ZZO0Zoyzatz6VYg31A$y5O4NvX4ce2r0Jcd9QNHvWPQ8myh+s/ET5zlMJDw4eI', '2026-08-21 09:21:00'),
+('stu_0303', '2026010303', '蒋涛', 'cls_03', 's2026010303', '$argon2id$v=19$m=19456,t=2,p=1$+KjwdxEZBvZVZHJYimznKg$g8QMZOL6AXWvpcBVPYUjnEvOkezaFUxHPduQSuSwwkw', '2026-08-21 09:22:00'),
+('stu_0304', '2026010304', '韩雪', 'cls_03', 's2026010304', '$argon2id$v=19$m=19456,t=2,p=1$/J1FIqCXIKHK1dnOW0AnLg$P6qIx3PJhyyL1AMZxiYcOT+reAfSN8SiKlVXQ1EquLQ', '2026-08-21 09:23:00'),
+('stu_0305', '2026010305', '顾凡', 'cls_03', 's2026010305', '$argon2id$v=19$m=19456,t=2,p=1$S3b01wknlEl/F8f9yoB7rA$KxNDBtBdy8IP2GyBkoNppmLGE8cr6prFtZCT31cx51w', '2026-08-21 09:24:00'),
+('stu_0306', '2026010306', '卢薇', 'cls_03', 's2026010306', '$argon2id$v=19$m=19456,t=2,p=1$gjrBM526UurzYfkftLeJPg$L1ewskcpZ+B6d+gE0vXD9CIJqkhiz2TveYjvL7huW80', '2026-08-21 09:25:00'),
+('stu_0307', '2026010307', '邓超', 'cls_03', 's2026010307', '$argon2id$v=19$m=19456,t=2,p=1$jZyDemJvAV4Lj4XyVxl0Gw$jNtz4VUOq3ZAA7MFGaHlObGjdoaXMGVtIlX0O4IhUUI', '2026-08-21 09:26:00'),
+('stu_0308', '2026010308', '冯雷', 'cls_03', 's2026010308', '$argon2id$v=19$m=19456,t=2,p=1$2M0OOIepUYv7CpWlr/P+3w$AjoXW3YKSVqL5h15HHZWieIcEoaaNVq9bemDJqmdQ28', '2026-08-21 09:27:00'),
+('stu_0309', '2026010309', '曹蕾', 'cls_03', 's2026010309', '$argon2id$v=19$m=19456,t=2,p=1$07hTH2wq6jPlEmheL//zOg$9k9DBMEQEw1a3ee8ADufEcHjarGKT8bMUy2TQ/Lf6po', '2026-08-21 09:28:00'),
+('stu_0401', '2026010401', '唐宁', 'cls_04', 's2026010401', '$argon2id$v=19$m=19456,t=2,p=1$SG+1+U/8xDHgnL66qazYfQ$dgSMBjYUPXquHMv43LvwDvWtTyTdt8H/Hm52O0/VKs8', '2026-08-21 09:30:00'),
+('stu_0402', '2026010402', '韦嘉', 'cls_04', 's2026010402', '$argon2id$v=19$m=19456,t=2,p=1$r2CaEYs72cEeG4UaDPMkbQ$Oti+Zk/AkGxkXHx/1EjKBwlBIej9l+Eg4vglXKQIwSs', '2026-08-21 09:31:00'),
+('stu_0403', '2026010403', '邱阳', 'cls_04', 's2026010403', '$argon2id$v=19$m=19456,t=2,p=1$ZDHIUvlzl+nx29nvvxD/MA$isrJ2ws4ztGJAv86yB584FRVLM+OAFDQi4DvstniB3g', '2026-08-21 09:32:00'),
+('stu_0404', '2026010404', '侯月', 'cls_04', 's2026010404', '$argon2id$v=19$m=19456,t=2,p=1$jgyjNH80dwcgzOSJ2QGawQ$wE6BtpWC5QfPjz1MLPYHLLcjHAPTTIJiJdUpUpgaOyM', '2026-08-21 09:33:00'),
+('stu_0405', '2026010405', '石磊', 'cls_04', 's2026010405', '$argon2id$v=19$m=19456,t=2,p=1$5fStqU30lASGxMxMjCzGAA$9drat5hdKzxjgr9Ip2J2HhaqF347BfMqigEevNjZ8G8', '2026-08-21 09:34:00'),
+('stu_0406', '2026010406', '崔颖', 'cls_04', 's2026010406', '$argon2id$v=19$m=19456,t=2,p=1$kvPX/PEzQpvPjXdRM9ZAUg$Q2EIL7o5XhAr3/Nrh7vG6GvH4TlXMfLiWJPDiLP65o4', '2026-08-21 09:35:00'),
+('stu_0407', '2026010407', '岳鹏', 'cls_04', 's2026010407', '$argon2id$v=19$m=19456,t=2,p=1$qwk/TygBaN6OEqtXqgUmLA$AqM+rCee8kHUYw244w85C7p1DPhj/p3ac75JEVAYU9M', '2026-08-21 09:36:00'),
 ('stu_0408', '2026010408', '龚悦', 'cls_04', NULL, NULL, '2026-08-21 09:37:00');
 
 -- ---------- 课程 ----------

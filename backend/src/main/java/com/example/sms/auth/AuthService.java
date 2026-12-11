@@ -1,5 +1,6 @@
 package com.example.sms.auth;
 
+import com.example.sms.auth.dto.ChangePasswordRequest;
 import com.example.sms.auth.dto.LoginRequest;
 import com.example.sms.auth.dto.LoginResponse;
 import com.example.sms.auth.dto.MeResponse;
@@ -14,6 +15,8 @@ import com.example.sms.domain.Teacher;
 import com.example.sms.mapper.StudentMapper;
 import com.example.sms.mapper.TeacherMapper;
 import java.util.List;
+import java.util.Map;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,27 +33,33 @@ public class AuthService {
     private final TeacherMapper teacherMapper;
     private final StudentMapper studentMapper;
     private final TokenStore tokenStore;
+    private final Passwords passwords;
+    private final boolean selfRegistrationEnabled;
 
-    public AuthService(TeacherMapper teacherMapper, StudentMapper studentMapper, TokenStore tokenStore) {
+    public AuthService(TeacherMapper teacherMapper, StudentMapper studentMapper, TokenStore tokenStore,
+                       Passwords passwords,
+                       @Value("${app.auth.self-registration-enabled:false}") boolean selfRegistrationEnabled) {
         this.teacherMapper = teacherMapper;
         this.studentMapper = studentMapper;
         this.tokenStore = tokenStore;
+        this.passwords = passwords;
+        this.selfRegistrationEnabled = selfRegistrationEnabled;
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public LoginResponse login(LoginRequest request) {
         String loginName = request.loginName().trim();
         String password = request.password();
 
-        Teacher teacher = teacherMapper.findByLoginName(loginName);
-        if (teacher != null && password.equals(teacher.getPassword())) {
+        Teacher teacher = teacherMapper.findByLoginNameForUpdate(loginName);
+        if (teacher != null && passwords.matches(password, teacher.getPassword())) {
             CurrentUser user = new CurrentUser(teacher.getTeacherId(), teacher.getLoginName(),
                     teacher.getName(), Role.TEACHER, teacher.getDepartment());
             return new LoginResponse(tokenStore.issue(user), UserSummary.of(user), "/teacher/dashboard");
         }
 
-        Student student = studentMapper.findByLoginName(loginName);
-        if (student != null && password.equals(student.getPassword())) {
+        Student student = studentMapper.findByLoginNameForUpdate(loginName);
+        if (student != null && passwords.matches(password, student.getPassword())) {
             CurrentUser user = new CurrentUser(student.getStudentId(), student.getLoginName(),
                     student.getName(), Role.STUDENT, null);
             return new LoginResponse(tokenStore.issue(user), UserSummary.of(user), "/student/grades");
@@ -74,6 +83,13 @@ public class AuthService {
         String sno = trim(request.sno());
         String name = trim(request.name());
         String password = request.password();
+        if (!selfRegistrationEnabled) {
+            throw ApiException.of(HttpStatus.NOT_FOUND, "NOT_FOUND", "学生自助注册当前未开放");
+        }
+        int length = password == null ? 0 : password.codePointCount(0, password.length());
+        if (length < Passwords.MIN_LENGTH || length > Passwords.MAX_LENGTH) {
+            throw ValidationEx.field("password", null, "口令需为 15 至 128 个字符");
+        }
 
         if (sno.isEmpty()) {
             throw ValidationEx.field("sno", request.sno(), "学号不能为空");
@@ -81,10 +97,6 @@ public class AuthService {
         if (name.isEmpty()) {
             throw ValidationEx.field("name", request.name(), "姓名不能为空");
         }
-        if (password == null || password.length() < 6) {
-            throw ValidationEx.field("password", null, "口令至少 6 位");
-        }
-
         Student student = studentMapper.findBySno(sno);
         if (student == null) {
             throw ApiException.of(HttpStatus.NOT_FOUND, "NOT_IN_ROSTER",
@@ -100,7 +112,7 @@ public class AuthService {
 
         String loginName = allocateLoginName("s" + sno);
         // 条件更新：只有仍未注册（login_name IS NULL）才写得进去，避免并发重复注册
-        if (studentMapper.updateAccount(student.getStudentId(), loginName, password) == 0) {
+        if (studentMapper.updateAccount(student.getStudentId(), loginName, passwords.encode(password)) == 0) {
             throw ApiException.of(HttpStatus.CONFLICT, "ALREADY_REGISTERED",
                     "该学号已注册，请直接登录；忘记口令请联系任课教师");
         }
@@ -108,6 +120,60 @@ public class AuthService {
         CurrentUser user = new CurrentUser(student.getStudentId(), loginName,
                 student.getName(), Role.STUDENT, null);
         return new LoginResponse(tokenStore.issue(user), UserSummary.of(user), "/student/grades");
+    }
+
+
+    public Map<String, Object> options() {
+        return Map.of("demoMode", passwords.demoMode(), "selfRegistrationEnabled", selfRegistrationEnabled,
+                "minPasswordLength", Passwords.MIN_LENGTH, "maxPasswordLength", Passwords.MAX_LENGTH);
+    }
+
+    @Transactional(readOnly = true)
+    public Map<String, Object> sessions(CurrentUser user, String token) {
+        return tokenStore.sessions(user, token);
+    }
+
+    @Transactional
+    public Map<String, Object> revokeSession(CurrentUser user, String sessionId, String token) {
+        boolean current = tokenStore.revokeSession(user, sessionId, token);
+        return Map.of("revoked", true, "current", current);
+    }
+
+    @Transactional
+    public Map<String, Object> revokeOtherSessions(CurrentUser user, String token) {
+        return Map.of("revokedCount", tokenStore.revokeOthers(user, token));
+    }
+
+    @Transactional
+    public Map<String, Object> changePassword(CurrentUser user, ChangePasswordRequest request, String token) {
+        if (request == null || request.currentPassword() == null || request.newPassword() == null) {
+            throw ValidationEx.field("newPassword", null, "请填写当前口令和新口令");
+        }
+        passwords.validate(request.newPassword());
+        String stored;
+        if (user.isTeacher()) {
+            Teacher account = teacherMapper.findByIdForUpdate(user.userId());
+            if (account == null) throw badCurrentPassword();
+            stored = account.getPassword();
+        } else {
+            Student account = studentMapper.findByIdForUpdate(user.userId());
+            if (account == null || account.getLoginName() == null) throw badCurrentPassword();
+            stored = account.getPassword();
+        }
+        tokenStore.requireActiveForMutation(user, token);
+        if (!passwords.matches(request.currentPassword(), stored)) throw badCurrentPassword();
+        if (passwords.matches(request.newPassword(), stored)) {
+            throw ValidationEx.field("newPassword", null, "新口令不能与当前口令相同");
+        }
+        String encoded = passwords.encode(request.newPassword());
+        if (user.isTeacher()) teacherMapper.updatePassword(user.userId(), encoded);
+        else studentMapper.updatePassword(user.userId(), encoded);
+        tokenStore.revokeAll(user);
+        return Map.of("changed", true, "reauthenticate", true);
+    }
+
+    private static ApiException badCurrentPassword() {
+        return ApiException.of(HttpStatus.FORBIDDEN, "CURRENT_PASSWORD_INVALID", "当前口令不正确");
     }
 
     /** 学号撞了登录名时自动加后缀（与教师添加学生时同一套规则）。 */

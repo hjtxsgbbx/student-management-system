@@ -25,6 +25,22 @@ spring:
       settings:
         web-allow-others: false
 
+app:
+  auth:
+    demo-mode: true
+    self-registration-enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+
 logging:
   level:
     com.example.sms: INFO

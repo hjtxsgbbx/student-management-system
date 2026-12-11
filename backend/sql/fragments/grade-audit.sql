@@ -1,0 +1,31 @@
+-- Canonical grade-audit DDL: keep the MySQL/H2 schemas and Flyway V2 in sync.
+-- No cascading foreign keys: snapshots remain after membership/directory removal.
+CREATE TABLE IF NOT EXISTS grade_audit_event (
+  event_id VARCHAR(32) NOT NULL PRIMARY KEY,
+  request_id VARCHAR(32) NOT NULL,
+  action VARCHAR(32) NOT NULL,
+  course_id VARCHAR(32) NOT NULL,
+  course_code VARCHAR(20) NOT NULL,
+  course_name VARCHAR(100) NOT NULL,
+  group_id VARCHAR(32) NOT NULL,
+  class_id VARCHAR(32) NOT NULL,
+  class_name VARCHAR(100) NOT NULL,
+  scoresheet_id VARCHAR(32) NOT NULL,
+  student_id VARCHAR(32) NULL,
+  sno VARCHAR(32) NULL,
+  student_name VARCHAR(64) NULL,
+  actor_id VARCHAR(32) NOT NULL,
+  actor_name VARCHAR(64) NOT NULL,
+  before_score DECIMAL(4,1) NULL,
+  after_score DECIMAL(4,1) NULL,
+  before_note VARCHAR(240) NULL,
+  after_note VARCHAR(240) NULL,
+  from_version INT NOT NULL,
+  to_version INT NOT NULL,
+  recorded_at DATETIME(6) NOT NULL,
+  CONSTRAINT ck_grade_audit_action CHECK (action IN ('SCORE_CHANGED', 'SHEET_PUBLISHED', 'FEEDBACK_CHANGED')),
+  CONSTRAINT ck_grade_audit_version CHECK (from_version >= 0 AND to_version = from_version + 1),
+  INDEX idx_grade_audit_course_time (course_id, recorded_at, event_id),
+  INDEX idx_grade_audit_course_action_time (course_id, action, recorded_at, event_id),
+  INDEX idx_grade_audit_request (request_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

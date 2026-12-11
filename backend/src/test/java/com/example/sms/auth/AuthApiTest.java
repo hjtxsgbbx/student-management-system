@@ -134,7 +134,7 @@ class AuthApiTest extends ApiTestSupport {
     @DisplayName("E1-3 注册成功：给待注册学生补账号，返回 token 并落到学生页")
     void registerSuccess() throws Exception {
         JsonNode node = ok(postReq("/api/auth/register", null,
-                "{\"sno\":\"2026010408\",\"name\":\"龚悦\",\"password\":\"abc123456\"}"));
+                "{\"sno\":\"2026010408\",\"name\":\"龚悦\",\"password\":\"abc123456789XYZ\"}"));
 
         assertThat(node.get("token").asText()).isNotBlank();
         assertThat(node.get("user").get("role").asText()).isEqualTo("STUDENT");
@@ -143,7 +143,7 @@ class AuthApiTest extends ApiTestSupport {
 
         // 注册后能直接用自己设的口令登录
         JsonNode login = ok(postReq("/api/auth/login", null,
-                "{\"loginName\":\"s2026010408\",\"password\":\"abc123456\"}"));
+                "{\"loginName\":\"s2026010408\",\"password\":\"abc123456789XYZ\"}"));
         assertThat(login.get("user").get("name").asText()).isEqualTo("龚悦");
     }
 
@@ -151,9 +151,9 @@ class AuthApiTest extends ApiTestSupport {
     @DisplayName("E1-3 重复注册：409 ALREADY_REGISTERED")
     void registerTwiceIsRejected() throws Exception {
         ok(postReq("/api/auth/register", null,
-                "{\"sno\":\"2026010408\",\"name\":\"龚悦\",\"password\":\"abc123456\"}"));
+                "{\"sno\":\"2026010408\",\"name\":\"龚悦\",\"password\":\"abc123456789XYZ\"}"));
         JsonNode again = expect(409, postReq("/api/auth/register", null,
-                "{\"sno\":\"2026010408\",\"name\":\"龚悦\",\"password\":\"abc123456\"}"));
+                "{\"sno\":\"2026010408\",\"name\":\"龚悦\",\"password\":\"abc123456789XYZ\"}"));
         assertThat(again.get("error").asText()).isEqualTo("ALREADY_REGISTERED");
     }
 
@@ -161,7 +161,7 @@ class AuthApiTest extends ApiTestSupport {
     @DisplayName("E1-3 已有账号的学生不能重复注册：409")
     void registerExistingStudentIsRejected() throws Exception {
         JsonNode node = expect(409, postReq("/api/auth/register", null,
-                "{\"sno\":\"2026010101\",\"name\":\"张伟\",\"password\":\"abc123456\"}"));
+                "{\"sno\":\"2026010101\",\"name\":\"张伟\",\"password\":\"abc123456789XYZ\"}"));
         assertThat(node.get("error").asText()).isEqualTo("ALREADY_REGISTERED");
     }
 
@@ -169,7 +169,7 @@ class AuthApiTest extends ApiTestSupport {
     @DisplayName("E1-3 学号不在名单：404 NOT_IN_ROSTER（不能凭空造人）")
     void registerUnknownSnoIsRejected() throws Exception {
         JsonNode node = expect(404, postReq("/api/auth/register", null,
-                "{\"sno\":\"99999999\",\"name\":\"张三\",\"password\":\"abc123456\"}"));
+                "{\"sno\":\"99999999\",\"name\":\"张三\",\"password\":\"abc123456789XYZ\"}"));
         assertThat(node.get("error").asText()).isEqualTo("NOT_IN_ROSTER");
     }
 
@@ -177,7 +177,7 @@ class AuthApiTest extends ApiTestSupport {
     @DisplayName("E1-3 姓名与学号不匹配：400 且字段级点名 name")
     void registerNameMismatchIsRejected() throws Exception {
         JsonNode node = expect(400, postReq("/api/auth/register", null,
-                "{\"sno\":\"2026010407\",\"name\":\"张伟\",\"password\":\"abc123456\"}"));
+                "{\"sno\":\"2026010407\",\"name\":\"张伟\",\"password\":\"abc123456789XYZ\"}"));
         assertThat(node.get("error").asText()).isEqualTo("VALIDATION_FAILED");
         assertThat(node.get("fieldErrors").get(0).get("field").asText()).isEqualTo("name");
     }

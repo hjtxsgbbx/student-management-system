@@ -10,6 +10,7 @@
     2. 测试分类表：行数 = 声明的类数、各行用例数之和 = 声明的总数
        （这条上一轮手工抓出过一个重复行：数字对、行数错）
     3. 图片引用：每份报告里 `![](实验报告截图/xxx.png)` 必须真的存在
+    4. 部署契约：历史 V1、双 schema、审计 fixture、V2、种子与测试入口的静态一致性
 
 用法（在 backend/ 下）：
     python tools/check_docs.py
@@ -18,6 +19,9 @@
 退出码：全部一致 0，有问题 1。
 """
 import argparse
+import ast
+import hashlib
+from pathlib import Path
 import os
 import re
 import sys
@@ -88,6 +92,22 @@ def check_summary_table(path, facts, problems):
                 problems.append((rel, lineno, f"{label}", got, facts[key], line.strip()[:52]))
 
 
+# 根 README 的测试行是当前源码数量，不能把上次执行通过数当作当前定义数。
+def check_current_test_count(path, facts, problems):
+    rel = os.path.relpath(path, PROJECT)
+    with open(path, encoding="utf-8") as source:
+        for lineno, line in enumerate(source, 1):
+            if not re.match(r"\|\s*测试\s*\|", line):
+                continue
+            match = re.search(r"\*\*(\d+)\*\* 个 JUnit", line)
+            if not match:
+                problems.append((rel, lineno, "JUnit 数量", 0, facts["用例"], "缺少当前用例定义数"))
+            elif int(match[1]) != facts["用例"]:
+                problems.append((rel, lineno, "JUnit 数量", int(match[1]), facts["用例"], line.strip()))
+            return
+    problems.append((rel, 1, "测试总览", 0, 1, "缺少当前测试总览行"))
+
+
 # ---------------- 检查 2：测试分类表 ----------------
 def check_test_table(path, facts, problems):
     """`**86 个用例，0 失败**，分 7 个测试类` + 一张每行一个测试类的表，三者必须自洽。"""
@@ -153,9 +173,147 @@ def check_images(path, problems):
     print(f"  {rel}: 引用 {n} 张图片")
 
 
+
+# ---------------- 检查 4：迁移、schema 与部署契约 ----------------
+V1_SHA256 = "74b1d47f11acbf1a45bd80fb5bc39c8b13de7cfa184dc0fc5452bf106590eebc"
+
+
+def sql_normalized(text):
+    text = re.sub(r"--[^\n]*", "", text)
+    text = re.sub(r"\s+ENGINE=InnoDB\s+DEFAULT CHARSET=utf8mb4", "", text, flags=re.I)
+    return re.sub(r"\s+", " ", text).strip().lower()
+
+
+def table_definitions(text):
+    return {m[1]: sql_normalized(m[0]) for m in re.finditer(
+        r"CREATE TABLE IF NOT EXISTS (\w+)\s*\(.*?\)\s*(?:ENGINE=[^;]+)?;", text, re.S | re.I)}
+
+
+def column_definitions(text):
+    # Table columns are single lines; inline PRIMARY KEY belongs to the column contract.
+    columns = {}
+    for line in text.splitlines()[1:]:
+        match = re.match(r"\s*(\w+)\s+((?:VAR)?CHAR\(|DATETIME|BIGINT|INT\b|DECIMAL\()", line, re.I)
+        if match:
+            columns[match[1]] = sql_normalized(line.split('--')[0].rstrip().rstrip(','))
+    return columns
+
+
+def check_deployment_contracts(problems):
+    root = Path(PROJECT)
+
+    def read(path):
+        p = root / path
+        if not p.is_file():
+            problems.append((path, 1, '缺少文件', 0, 1, '部署契约依赖的文件不存在'))
+            return ''
+        return p.read_text(encoding='utf-8-sig')
+
+    def require(condition, path, message):
+        if not condition:
+            problems.append((path, 1, '部署契约', 0, 1, message))
+
+    mysql_path = 'backend/sql/01-schema.sql'
+    h2_path = 'backend/src/main/resources/db/h2/schema.sql'
+    v1_path = 'backend/src/main/resources/db/migration/V1__original_schema.sql'
+    v2_path = 'backend/src/main/resources/db/migration/V2__enterprise_auth_and_grade_audit.sql'
+    mysql, h2, v1, v2 = (read(path) for path in (mysql_path, h2_path, v1_path, v2_path))
+    mysql_tables, h2_tables, v1_tables, v2_tables = map(table_definitions, (mysql, h2, v1, v2))
+    require(mysql_tables == h2_tables and len(mysql_tables) == 12, h2_path,
+            'MySQL/H2 的 12 张表必须具有相同字段、约束及会话/审计索引')
+    require(hashlib.sha256(v1.encode('utf-8')).hexdigest() == V1_SHA256, v1_path,
+            'V1 必须与 git 16c5c41:backend/sql/01-schema.sql 一致（按 LF 校验）')
+    require(len(v1_tables) == 10 and set(v2_tables) == {'auth_session', 'grade_audit_event'}, v2_path,
+            'V1 为原始十表，V2 只新增会话与审计表')
+    for text, path in ((v1, v1_path), (v2, v2_path)):
+        statements = re.sub(r'--[^\n]*', '', text)
+        require(not re.search(r'\b(?:DROP|TRUNCATE|DELETE)\b', statements, re.I), path,
+                '迁移不可删除既有表或业务数据')
+        inserts = re.findall(r'INSERT\s+INTO\s+(\w+)', statements, re.I)
+        require(all(table.lower() == 'id_seq' for table in inserts), path,
+                '迁移不得包含教学种子，V2 仅允许初始化发号器元数据')
+    fragment = read('backend/sql/fragments/grade-audit.sql')
+    canonical = table_definitions(fragment).get('grade_audit_event')
+    for tables, path in ((mysql_tables, mysql_path), (h2_tables, h2_path), (v2_tables, v2_path)):
+        require(tables.get('grade_audit_event') == canonical and bool(canonical), path,
+                '完整审计 DDL 必须与 canonical fragment 一致')
+        require(tables.get('auth_session') == mysql_tables.get('auth_session'), path,
+                '会话 DDL 在 MySQL/H2/V2 中必须一致')
+    fixture_path = 'backend/src/test/resources/audit/grade-audit-schema.sql'
+    if (root / fixture_path).is_file():
+        fixture = (root / fixture_path).read_text(encoding='utf-8-sig')
+        require(column_definitions(fixture) == column_definitions(fragment.split('CREATE TABLE', 1)[-1]),
+                fixture_path, '历史审计 fixture 的字段必须与主 schema 一致；主 schema 负责完整约束/索引')
+        # The auxiliary fixture may be retained for history, but tests must use the real schema.
+        for test in (root / 'backend/src/test/java').rglob('*.java'):
+            require('classpath:audit/grade-audit-schema.sql' not in test.read_text(encoding='utf-8'),
+                    str(test.relative_to(root)), '审计测试不能靠辅助 fixture 掩盖主 schema 缺表')
+    for tables, path in ((mysql_tables, mysql_path), (h2_tables, h2_path)):
+        for table in ('teacher', 'student'):
+            require('password varchar(255)' in tables.get(table, ''), path, '账号 hash 列宽必须为 255')
+    require(bool(re.search(r'ALTER TABLE teacher MODIFY COLUMN password VARCHAR\(255\) NOT NULL', v2, re.I))
+            and bool(re.search(r'ALTER TABLE student MODIFY COLUMN password VARCHAR\(255\) NULL', v2, re.I)),
+            v2_path, '旧库跳过 V1 后仍须由 V2 显式扩大口令列')
+    for name, table, columns in re.findall(r'CREATE INDEX (\w+) ON (\w+) \(([^)]+)\)',
+                                         read('backend/sql/03-indexes-mysql.sql')):
+        require(f'CREATE INDEX {name} ON {table} ({columns})' in v2, v2_path,
+                'V2 必须保留业务索引 ' + name)
+    seeds = []
+    for seed_path in ('backend/sql/02-data.sql', 'backend/src/main/resources/db/h2/data.sql'):
+        seed = read(seed_path)
+        seeds.append(sql_normalized(seed))
+        for table in ('teacher', 'student'):
+            statements = re.findall(rf'INSERT INTO {table}\b.*?;', seed, re.S | re.I)
+            require(bool(statements) and all('$argon2id$v=19$m=19456,t=2,p=1$' in sql for sql in statements),
+                    seed_path, '演示账号也必须保存 Argon2id 摘要')
+    require(seeds[0] == seeds[1], 'backend/src/main/resources/db/h2/data.sql', 'MySQL/H2 种子必须一致')
+    prod_path = 'backend/src/main/resources/application-prod.yml'
+    prod = read(prod_path)
+    for name in ('URL', 'USERNAME', 'PASSWORD'):
+        require('${SPRING_DATASOURCE_' + name + '}' in prod, prod_path, '数据源秘密/地址不能有硬编码默认值')
+    for setting in ('baseline-on-migrate: false', 'clean-disabled: true', 'validate-on-migrate: true',
+                    'fail-on-missing-locations: true', 'demo-mode: false', 'self-registration-enabled: false',
+                    'mode: never', 'show-details: never'):
+        require(setting in prod, prod_path, '生产必须保留 ' + setting)
+    runner_path = 'backend/tools/run_all_tests.py'
+    runner = read(runner_path)
+    require('enterprise_ui_test.py' in runner and 'SMS_TEST_JAR' in runner, runner_path,
+            '总运行器必须使用本次新构件运行企业 UI 测试')
+    mysql_verify = read('backend/tools/verify_mysql.py')
+    require('127.0.0.1::3306' in mysql_verify and "['docker', 'rm', '-fv', cid]" in mysql_verify,
+            'backend/tools/verify_mysql.py', 'MySQL 验证必须随机绑定回环，仅按本次 ID 清理')
+    require('DROP DATABASE' not in mysql_verify and 'migrations-only' in mysql_verify,
+            'backend/tools/verify_mysql.py', 'MySQL 验证分场景创建独立库，不复位已有数据库')
+    for path in (runner_path, 'backend/tools/verify_mysql.py', 'deploy/database_admin.py'):
+        try:
+            ast.parse(read(path), filename=path)
+        except SyntaxError:
+            require(False, path, 'Python 语法不合法')
+    read('deploy/DatabaseAdmin.java')
+    manual_path = '02-交付报告/企业部署运行手册.md'
+    manual = read(manual_path)
+    for command in (' baseline --confirm-database', ' migrate --confirm-database',
+                    ' passwords --dry-run', ' passwords --execute --confirm-database', ' init-teacher'):
+        require(command in manual, manual_path, '手册缺少实际管理命令 ' + command.strip())
+    require('FOLIO_INITIAL_TEACHER_PASSWORD' in manual and '隐藏输入' in manual, manual_path,
+            '首位教师引导须说明安全口令输入方式')
+    require('12 张应用表' in manual and '12 张业务表' not in manual, manual_path,
+            '表数口径应为 12 张应用表，Flyway history 另计')
+    for obsolete in ('backend/tools/migrate_passwords.py', '父任务负责', '未在 Linux CI 直接调用'):
+        require(obsolete not in manual, manual_path, '手册仍引用过期占位 ' + obsolete)
+
+    dockerfile = read('backend/Dockerfile')
+    require('COPY src/main ./src/main' in dockerfile and 'USER 10001:10001' in dockerfile,
+            'backend/Dockerfile', 'Docker 必须打包迁移资源并以非 root 用户运行')
+    workflow = read('.github/workflows/verify.yml')
+    require('python tools/run_all_tests.py' in workflow and 'python tools/verify_mysql.py' in workflow,
+            '.github/workflows/verify.yml', 'CI 必须运行完整 H2/企业 UI 与独立 MySQL 验证')
+    print('  已检查 V1 来源、双 schema、V2、审计 fixture、种子、生产配置与部署入口')
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--extra", action="append", default=[], help="额外检查（图片引用）的文件")
+    ap.add_argument("--contracts-only", action="store_true", help="仅检查迁移/schema/部署静态契约")
     args = ap.parse_args()
 
     facts = truth()
@@ -166,19 +324,25 @@ def main():
     problems = []
 
     print("\n=== 1) 总览表 ===")
-    for doc in (ROOT_README, BK_README):
+    for doc in (() if args.contracts_only else (ROOT_README, BK_README)):
         check_summary_table(doc, facts, problems)
-    print("  已检查根 README 与后端 README")
+    if not args.contracts_only:
+        check_current_test_count(ROOT_README, facts, problems)
+    print("  已选择仅部署契约，略过文档计数" if args.contracts_only else "  已检查根 README 与后端 README")
 
     print("\n=== 2) 测试分类表（行数/求和/重复行）===")
-    check_test_table(BK_README, facts, problems)
-    print("  已检查" if not problems else "  发现问题，见下")
+    if not args.contracts_only:
+        check_test_table(BK_README, facts, problems)
+    print("  已选择仅部署契约，略过分类表" if args.contracts_only else ("  已检查" if not problems else "  发现问题，见下"))
 
     print("\n=== 3) 图片引用 ===")
-    for doc in (ROOT_README, REPORT1, REPORT2, FINAL_DEMO):
+    for doc in (() if args.contracts_only else (ROOT_README, REPORT1, REPORT2, FINAL_DEMO)):
         check_images(doc, problems)
     for extra in args.extra:
         check_images(os.path.abspath(extra), problems)
+
+    print("\n=== 4) 迁移与部署契约 ===")
+    check_deployment_contracts(problems)
 
     print("\n" + "=" * 60)
     if not problems:

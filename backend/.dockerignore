@@ -1,0 +1,29 @@
+# Build context and Maven outputs
+.git
+.gitignore
+.idea
+.vscode
+target
+**/target
+*.log
+
+# Tests and local-only tooling are not needed in the runtime image.
+src/test
+sql
+tools
+README*
+
+# Local secrets and deployment files must never enter the image.
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Offline operator tools and backups are not part of the application image.
+__pycache__
+.pytest_cache
+*.sql.gz
+*.dump
+*.bak

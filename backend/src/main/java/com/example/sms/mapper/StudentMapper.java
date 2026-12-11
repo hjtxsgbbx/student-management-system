@@ -8,6 +8,10 @@ import org.apache.ibatis.annotations.Param;
 /** 学生档案 + 学生账号。 */
 @Mapper
 public interface StudentMapper {
+    Student findByIdForUpdate(@Param("studentId") String studentId);
+    Student findByLoginNameForUpdate(@Param("loginName") String loginName);
+    int updatePassword(@Param("studentId") String studentId, @Param("password") String password);
+
 
     Student findById(@Param("studentId") String studentId);
 

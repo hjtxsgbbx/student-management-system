@@ -1,0 +1,45 @@
+# MySQL 8.4 部署样例
+
+面向集成后的 Java 17 / Spring Boot 3.5 企业化一期构件。完整迁移、备份、权限和回滚步骤见[企业部署运行手册](../../02-交付报告/企业部署运行手册.md)。空库只迁移结构，不创建演示账号，也不导入 `backend/sql/02-data.sql`。
+
+## 启动
+
+以下命令在仓库根目录的 Bash 中执行，要求 Docker Engine 与 Compose 插件可用：
+
+```bash
+umask 077
+cp deploy/examples/.env.example deploy/.env
+# 由密码管理器填入两个独立随机口令。模板中的空值不能启动。
+chmod 600 deploy/.env
+
+docker compose --env-file deploy/.env \
+  -f deploy/examples/docker-compose.mysql8.yml config --quiet
+
+docker compose --env-file deploy/.env \
+  -f deploy/examples/docker-compose.mysql8.yml up -d --build
+
+curl --fail --silent --show-error --max-time 5 \
+  http://127.0.0.1:8080/actuator/health/liveness
+curl --fail --silent --show-error --max-time 5 \
+  http://127.0.0.1:8080/actuator/health/readiness
+```
+
+`deploy/.env` 已被仓库现有 `.gitignore` 排除，仍须限制文件权限，不发送到日志或工单。Compose 中含 `$`、`#` 等字符的值按官方 `.env` 引号规则填写；不要运行会输出解析后秘密的普通 `docker compose config`，使用 `config --quiet`。
+
+## 网络与持久化
+
+- 应用只映射 `127.0.0.1:8080:8080`；已有服务占用 8080 时应先选择部署窗口或修改自己的映射，不停止其它服务。
+- MySQL 不发布任何宿主机端口。`expose: 3306` 只声明容器网络端口，不创建公网 3306 映射。
+- MySQL 命名卷保存数据库。重建应用或执行普通 `down` 不删除卷；禁止把 `down -v` 当作重启命令。
+- `mysqladmin ping` 仅检查数据库进程可达。应用 readiness 才检查连接池能访问数据库；Compose 不会自动因应用未就绪而阻断宿主机流量。
+- JDBC 使用 `sslMode=REQUIRED` 强制加密，但样例没有配置私有 CA 和主机名校验。跨主机部署需配置可信 CA、使用 `sslMode=VERIFY_IDENTITY`，并在 TLS 反向代理之后发布应用。
+
+## 权限与升级
+
+本样例由 MySQL 官方镜像为 `MYSQL_USER` 初始化数据库范围的权限，便于首次执行 Flyway；它不是严格的最小权限样例。运行时启用 Flyway，待执行的迁移需要相应 CREATE/ALTER/INDEX 等 DDL 权限。正式环境应由 DBA 选择受控迁移窗口或独立迁移凭据，核验后回收额外权限；不能在未设计迁移权限时直接把账号降为仅 SELECT。
+
+MySQL 初始化变量只在空数据卷上建立数据库/账号。修改 `.env` 不会替已有卷改密码；轮换必须先按 MySQL 流程改账号，再同步应用密钥，最后重建应用并验证 readiness。
+
+镜像构建使用 BuildKit 的 Maven artifact cache mount；空缓存仍需连接可信依赖源，缓存不包含 Maven settings，也不会进入运行镜像。
+
+Dockerfile 默认启用 `prod`，使用非 root Java 17 运行进程，并留出 30 秒停止宽限期。镜像不依赖运行时 curl/wget；在宿主机、入口代理或编排平台执行上面的 HTTP 探针。镜像标签 `mysql:8.4`、`maven:3.9-eclipse-temurin-17` 和 `eclipse-temurin:17-jre-jammy` 是维护标签，正式发布需记录实际镜像 digest。
