@@ -70,9 +70,11 @@ def test_dirty_navigation_and_cancelled_publication(page):
     field.fill('73.5')
     page.once('dialog', lambda d: d.dismiss())
     page.locator('.rail [data-nav="#/teacher/dashboard"]').click()
+    # The old DOM already satisfies the field assertions before hashchange runs.
+    # Wait for the dismissed guard to restore the URL before checking the draft.
+    expect(page).to_have_url(BASE + '/#/teacher/courses/crs_01?group=grp_01b')
     expect(page.locator('#draft-indicator')).to_contain_text('未暂存')
     expect(field).to_have_value('73.5')
-    assert page.url.endswith('crs_01?group=grp_01b')
     field.fill(before)
     requests = []
     page.on('request', lambda r: requests.append(r.url) if r.url.endswith('/confirm') else None)
