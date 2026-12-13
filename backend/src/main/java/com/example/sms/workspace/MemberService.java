@@ -29,7 +29,10 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
+import com.example.sms.schedule.EnrollmentGuard;
+import com.example.sms.results.ResultPublication;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -39,7 +42,7 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p>Q04（成绩单锁定后能否新增成员）在设计稿里<b>未决</b>，因此这里不擅自定为规则，
  * 而是由配置 {@code app.rules.q04-reject-new-member-when-locked} 显式开关，
- * 默认 false（不拒绝）。评审定稿后改这一处即可。
+ * 默认锁定名单，历史兼容模式可关闭。
  */
 @Service
 public class MemberService {
@@ -55,6 +58,8 @@ public class MemberService {
     private final TeacherMapper teacherMapper;
     private final IdGenerator idGenerator;
 
+    private final EnrollmentGuard enrollment;
+    private final ResultPublication publication;
     private final boolean q04RejectWhenLocked;
 
     public MemberService(CourseService courseService,
@@ -67,7 +72,8 @@ public class MemberService {
                          SchoolClassMapper classMapper,
                          TeacherMapper teacherMapper,
                          IdGenerator idGenerator,
-                         @Value("${app.rules.q04-reject-new-member-when-locked:false}")
+                         EnrollmentGuard enrollment, ResultPublication publication,
+                         @Value("${app.rules.q04-reject-new-member-when-locked:true}")
                          boolean q04RejectWhenLocked) {
         this.courseService = courseService;
         this.courseMapper = courseMapper;
@@ -79,6 +85,8 @@ public class MemberService {
         this.classMapper = classMapper;
         this.teacherMapper = teacherMapper;
         this.idGenerator = idGenerator;
+        this.enrollment = enrollment;
+        this.publication = publication;
         this.q04RejectWhenLocked = q04RejectWhenLocked;
     }
 
@@ -117,8 +125,9 @@ public class MemberService {
      * <p>注意 {@code autoSyncNewStudents:false}：之后该班新增的学生不会自动入课，
      * 这条要落在界面上，不能只写在文档里。
      */
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Map<String, Object> addBulk(String teacherId, String courseId, BulkMemberRequest request) {
+        enrollment.lock();
         courseService.requireOwnedCourse(teacherId, courseId);
 
         String classId = request.classId() == null ? "" : request.classId().trim();
@@ -145,6 +154,11 @@ public class MemberService {
             }
         }
 
+        if (!toAdd.isEmpty()) {
+            CourseGroup current = groupMapper.findByCourseAndClass(courseId, classId);
+            if (current != null) rejectWhenLockedIfConfigured(current);
+            enrollment.checkAdd(courseId, toAdd.stream().map(Student::getStudentId).toList());
+        }
         boolean dryRun = Boolean.TRUE.equals(request.dryRun());
         if (dryRun) {
             List<Map<String, Object>> sample = new ArrayList<>();
@@ -169,6 +183,9 @@ public class MemberService {
         // 而 MySQL 的 REPEATABLE READ 让"撞了再查"看不到别人刚提交的行（H2 上暴露不出来）。
         courseMapper.lockById(courseId);
         CourseGroup group = ensureGroup(courseId, clazz);
+        if (!toAdd.isEmpty()) {
+            rejectWhenLockedIfConfigured(group);
+        }
         int addedNow = 0;
         for (Student student : toAdd) {
             if (insertMemberIfAbsent(courseId, student, group)) {
@@ -187,8 +204,9 @@ public class MemberService {
     }
 
     /** E5-3：单人加入。已在本课程 → 409 ALREADY_MEMBER。 */
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Map<String, Object> addOne(String teacherId, String courseId, String studentId) {
+        enrollment.lock();
         courseService.requireOwnedCourse(teacherId, courseId);
 
         String id = studentId == null ? "" : studentId.trim();
@@ -227,6 +245,7 @@ public class MemberService {
         courseMapper.lockById(courseId);
         CourseGroup group = ensureGroup(courseId, clazz);
         rejectWhenLockedIfConfigured(group);
+        enrollment.checkAdd(courseId, List.of(id));
         if (!insertMemberIfAbsent(courseId, student, group)) {
             // 并发下另一个请求刚把他加进去：这是"已在课程中"，不是服务器错误
             throw ApiException.of(HttpStatus.CONFLICT, "ALREADY_MEMBER", "该学生已在本人课程中");
@@ -242,16 +261,20 @@ public class MemberService {
     }
 
     /** E5-4：移除成员。两道闸：有草稿成绩 → 先清空并暂存；成绩单已锁定 → 一律拒绝。 */
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Map<String, Object> removeMember(String teacherId, String courseId, String studentId) {
+        enrollment.lock();
         courseService.requireOwnedCourse(teacherId, courseId);
 
+        // Use the same order as membership creation. Once the sheet lock is held,
+        // READ_COMMITTED ensures the check sees a draft saved while we waited.
+        courseMapper.lockById(courseId);
         CourseMember member = memberMapper.find(courseId, studentId);
         if (member == null) {
             throw ApiException.of(HttpStatus.NOT_FOUND, "NOT_FOUND", "该成员不在本课程中");
         }
 
-        Scoresheet sheet = scoresheetMapper.findByGroupId(member.getGroupId());
+        Scoresheet sheet = scoresheetMapper.findByGroupIdForUpdate(member.getGroupId());
         if (sheet != null && "CONFIRMED".equals(sheet.getStatus())) {
             CourseGroup group = groupMapper.findById(member.getGroupId());
             Map<String, Object> details = new LinkedHashMap<>();
@@ -269,7 +292,11 @@ public class MemberService {
                     "该成员已有草稿成绩，请先清空并暂存", details);
         }
 
+        if (sheet != null) {
+            memberMapper.deleteBlankScore(sheet.getScoresheetId(), studentId);
+        }
         memberMapper.delete(courseId, studentId);
+        if (sheet != null) publication.removed(sheet.getScoresheetId(), studentId);
 
         // 移走最后一名成员后不残留空分组（P5-04）
         if (groupMapper.countMembers(member.getGroupId()) == 0) {
@@ -278,6 +305,7 @@ public class MemberService {
         }
 
         Map<String, Object> body = new LinkedHashMap<>();
+        enrollment.afterRemoval(courseId);
         body.put("removed", true);
         body.put("studentId", studentId);
         body.put("memberTotalAfter", memberMapper.countByCourse(courseId));
@@ -392,7 +420,7 @@ public class MemberService {
         if (!q04RejectWhenLocked) {
             return;
         }
-        Scoresheet sheet = scoresheetMapper.findByGroupId(group.getGroupId());
+        Scoresheet sheet = scoresheetMapper.findByGroupIdForUpdate(group.getGroupId());
         if (sheet != null && "CONFIRMED".equals(sheet.getStatus())) {
             throw ApiException.of(HttpStatus.CONFLICT, "SHEET_LOCKED",
                     "该班级成绩单已最终确认，不能再新增成员");

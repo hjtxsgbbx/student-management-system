@@ -44,7 +44,8 @@ public class GradebookService {
     }
 
     private Scoresheet publishedSheet(String teacher, String courseId, String groupId, boolean forWrite) {
-        courses.requireOwnedCourse(teacher, courseId);
+        if (forWrite) courses.requireOwnedCourseForWrite(teacher, courseId);
+        else courses.requireOwnedCourse(teacher, courseId);
         Scoresheet sheet = forWrite ? sheets.findByGroupIdForUpdate(groupId) : sheets.findByGroupId(groupId);
         if (sheet == null || !courseId.equals(sheet.getCourseId())) {
             throw ApiException.of(HttpStatus.NOT_FOUND, "NOT_FOUND", "该课程没有这张成绩单");

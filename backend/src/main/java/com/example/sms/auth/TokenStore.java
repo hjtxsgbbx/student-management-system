@@ -1,6 +1,7 @@
 package com.example.sms.auth;
 
 import com.example.sms.common.ApiException;
+import com.example.sms.campus.CampusAccounts;
 import com.example.sms.common.Role;
 import com.example.sms.domain.Student;
 import com.example.sms.domain.Teacher;
@@ -27,6 +28,7 @@ import org.springframework.transaction.annotation.Propagation;
 /** Shared JDBC sessions. Raw bearer tokens are returned once, never persisted. */
 @Component
 public class TokenStore {
+    private final CampusAccounts accounts;
     private final JdbcTemplate jdbc;
     private final TeacherMapper teachers;
     private final StudentMapper students;
@@ -34,13 +36,14 @@ public class TokenStore {
     private final long idleMillis;
     private final long absoluteMillis;
 
-    public TokenStore(JdbcTemplate jdbc, TeacherMapper teachers, StudentMapper students,
+    public TokenStore(CampusAccounts accounts, JdbcTemplate jdbc, TeacherMapper teachers, StudentMapper students,
                       @Value("${app.auth.session-timeout-minutes:120}") long idleMinutes,
                       @Value("${app.auth.absolute-session-timeout-hours:12}") long absoluteHours) {
         if (idleMinutes < 1 || idleMinutes > 1440 || absoluteHours < 1 || absoluteHours > 168) {
             throw new IllegalArgumentException("Invalid session lifetime");
         }
         this.jdbc = jdbc;
+        this.accounts = accounts;
         this.teachers = teachers;
         this.students = students;
         this.idleMillis = idleMinutes * 60_000;
@@ -72,9 +75,12 @@ public class TokenStore {
         List<Map<String, Object>> rows = jdbc.queryForList("SELECT user_id,role FROM auth_session WHERE token_hash=?", hash);
         if (rows.isEmpty()) return null;
         String id = (String) rows.get(0).get("user_id");
-        if (Role.TEACHER.name().equals(rows.get(0).get("role"))) {
+        if (Role.ADMIN.name().equals(rows.get(0).get("role"))) {
+            CurrentUser admin = accounts.resolve(id);
+            if (admin != null) return admin;
+        } else if (Role.TEACHER.name().equals(rows.get(0).get("role"))) {
             Teacher teacher = teachers.findById(id);
-            if (teacher != null) return new CurrentUser(id, teacher.getLoginName(), teacher.getName(), Role.TEACHER, teacher.getDepartment());
+            if (teacher != null && accounts.enabled(id)) return new CurrentUser(id, teacher.getLoginName(), teacher.getName(), Role.TEACHER, teacher.getDepartment());
         } else if (Role.STUDENT.name().equals(rows.get(0).get("role"))) {
             Student student = students.findById(id);
             if (student != null && student.getLoginName() != null) return new CurrentUser(id, student.getLoginName(), student.getName(), Role.STUDENT, null);
@@ -117,9 +123,14 @@ public class TokenStore {
     @Transactional(propagation = Propagation.MANDATORY)
     public void requireActiveForMutation(CurrentUser user, String token) {
         if (!validToken(token)) throw unauthorized();
-        boolean accountExists = user.isTeacher()
-                ? teachers.findByIdForUpdate(user.userId()) != null
-                : students.findByIdForUpdate(user.userId()) != null;
+        boolean accountExists = switch (user.role()) {
+            case ADMIN -> {
+                var admin = accounts.forLogin(user.loginName());
+                yield admin != null && admin.user().userId().equals(user.userId());
+            }
+            case TEACHER -> teachers.findByIdForUpdate(user.userId()) != null && accounts.enabled(user.userId());
+            case STUDENT -> students.findByIdForUpdate(user.userId()) != null;
+        };
         if (!accountExists) throw unauthorized();
         long now = System.currentTimeMillis();
         List<String> sessions = jdbc.query("SELECT session_id FROM auth_session WHERE token_hash=? AND user_id=? AND role=? AND expires_at>? AND absolute_expires_at>? FOR UPDATE",

@@ -1,6 +1,6 @@
 """抓 6 张项目界面图，供演示文稿内嵌（1440×900，与设计稿基准一致）。
 
-用法（服务需在 8080 运行，h2 profile）：
+用法（服务需在 8080 运行，使用 tools/demo.py 启动的独立教学实例）：
     python capture_deck_shots.py
 输出：C:/Users/xsgbbbx/Desktop/javaweb/学生管理系统/03-分析与审计/deck-assets/*.png
 """

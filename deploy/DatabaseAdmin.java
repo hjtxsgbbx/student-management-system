@@ -66,13 +66,13 @@ class DatabaseAdmin {
                 || url.substring("jdbc:mysql://".length()).split("/", 2)[0].contains("@")) {
             throw new IllegalArgumentException("Use a MySQL URL without embedded credentials");
         }
-        boolean writes = execute || Set.of("baseline", "migrate", "init-teacher").contains(command);
+        boolean writes = execute || Set.of("baseline", "migrate", "init-teacher", "init-admin").contains(command);
         try (Connection db = DriverManager.getConnection(url, user, password)) {
             if (writes && !Objects.equals(db.getCatalog(), confirmation)) {
                 throw new IllegalArgumentException("Database confirmation does not match");
             }
-            if ("init-teacher".equals(command)) {
-                initializeTeacher(db, fields);
+            if ("init-teacher".equals(command) || "init-admin".equals(command)) {
+                initializeAccount(db, fields, "init-admin".equals(command));
                 return;
             }
             if ("passwords".equals(command)) {
@@ -180,9 +180,9 @@ class DatabaseAdmin {
         }
     }
 
-    private static void initializeTeacher(Connection db, Map<String, String> fields) throws Exception {
+    private static void initializeAccount(Connection db, Map<String, String> fields, boolean admin) throws Exception {
         String login = fields.get("--login-name"), name = fields.get("--teacher-name"),
-                department = fields.getOrDefault("--department", ""), secret = required("FOLIO_INITIAL_TEACHER_PASSWORD");
+                department = fields.getOrDefault("--department", ""), secret = required(admin ? "FOLIO_INITIAL_ADMIN_PASSWORD" : "FOLIO_INITIAL_TEACHER_PASSWORD");
         if (login == null || !login.matches("[A-Za-z0-9_.-]{3,64}") || name == null || name.isBlank()
                 || name.length() > 64 || department.length() > 64) throw new IllegalArgumentException();
         Passwords passwords = new Passwords(false);
@@ -202,22 +202,31 @@ class DatabaseAdmin {
         boolean committed = false;
         try {
             try (Statement sql = db.createStatement()) {
-                try (ResultSet row = sql.executeQuery("SELECT COUNT(*) FROM flyway_schema_history WHERE version='2' AND success=1")) {
-                    if (!row.next() || row.getInt(1) != 1) throw new IllegalStateException("Migrate V2 first");
+                try (ResultSet row = sql.executeQuery("SELECT COUNT(*) FROM flyway_schema_history WHERE version='3' AND success=1")) {
+                    if (!row.next() || row.getInt(1) != 1) throw new IllegalStateException("Migrate V3 first");
                 }
-                try (ResultSet row = sql.executeQuery("SELECT COUNT(*) FROM teacher")) {
-                    if (!row.next() || row.getInt(1) != 0) throw new IllegalStateException("A teacher already exists");
+                try (ResultSet row = sql.executeQuery(admin ? "SELECT COUNT(*) FROM campus_admin" : "SELECT COUNT(*) FROM teacher")) {
+                    if (!row.next() || row.getInt(1) != 0) throw new IllegalStateException(admin ? "An administrator already exists" : "A teacher already exists");
                 }
             }
-            try (PreparedStatement insert = db.prepareStatement(
+            try (PreparedStatement taken = db.prepareStatement(
+                    "SELECT (SELECT COUNT(*) FROM student WHERE login_name=?) + " +
+                    "(SELECT COUNT(*) FROM teacher WHERE login_name=?) + (SELECT COUNT(*) FROM campus_admin WHERE login_name=?)")) {
+                for (int i=1; i<=3; i++) taken.setString(i, login);
+                try (ResultSet row=taken.executeQuery()) {
+                    if (!row.next() || row.getInt(1)!=0) throw new IllegalStateException("Login name in use");
+                }
+            }
+            try (PreparedStatement insert = db.prepareStatement(admin ?
+                    "INSERT INTO campus_admin (admin_id,login_name,name,password) VALUES (?,?,?,?)" :
                     "INSERT INTO teacher (teacher_id,login_name,name,password,department,created_at) VALUES (?,?,?,?,?,CURRENT_TIMESTAMP)")) {
                 insert.setString(1, UUID.randomUUID().toString().replace("-", ""));
                 insert.setString(2, login); insert.setString(3, name); insert.setString(4, passwords.encode(secret));
-                insert.setString(5, department);
+                if (!admin) insert.setString(5, department);
                 if (insert.executeUpdate() != 1) throw new SQLException();
             }
             db.commit(); committed = true;
-            System.out.println("First teacher created. created=1 credential=Argon2id");
+            System.out.println("First " + (admin ? "administrator" : "teacher") + " created. created=1 credential=Argon2id");
         } finally {
             if (!committed) db.rollback();
             try (PreparedStatement unlock = db.prepareStatement("SELECT RELEASE_LOCK(?)")) {

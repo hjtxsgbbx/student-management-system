@@ -1,0 +1,67 @@
+学序 · 2026-12-12 验收日志摘录
+
+最终运行包 student-management-system-1.0.0.jar
+SHA-256  6a32551606ea30c8d078dfc6e010b5918983b64bc9bbca6937ffc07c43b76752
+
+H2 运行器 · 通过
+[OK]  测试环境隔离：50 passed
+[OK]  JUnit：201 个用例 / 失败 0 / 错误 0
+[OK]  黑盒冒烟：通过 92 项，失败 0 项
+[OK]  原型 E2E：11 passed
+[OK]  成绩册 E2E：6 passed
+[OK]  工作区 UX：6 passed
+[OK]  录分与响应式布局：9 passed
+[OK]  课程深化 UX：18 passed
+[OK]  企业 UI：29 passed
+[OK]  目录交互：31 passed
+[OK]  目录完整流程：3 passed
+[OK]  动效 UI：22 passed
+[OK]  教学洞察：61 passed
+[OK]  导入列映射：5 passed
+[OK]  教务中心：4 passed
+[OK]  排课考勤选课：4 passed
+[OK]  教务成绩：3 passed
+[OK]  动效时钟：2 passed
+[OK]  交互与网络：15 passed
+[OK]  慢请求竞态：4 passed
+[OK]  文档一致性：全部一致
+
+MySQL 8.4.11 · 通过
+PASS: synthetic environment isolation; external Spring/JVM/auth settings never inherited
+PASS: empty database -> V1+V2+V3, no demo seeds, counters, indexes, production probes
+PASS: malformed PHC rejects preview/execute; all credentials and sessions unchanged
+PASS: old schema refuses auto-baseline -> explicit baseline 1 -> V2+V3; plaintext rejection, offline conversion, restart, revocation, expiry, password change
+PASS: MySQL double approval + 10 races of four students for one seat with FIFO promotion
+PASS: MySQL campus roles, terms, handoff, notices, roster locks, schedule and grade review
+PASS: concurrency save: ✔ 通过
+PASS: smoke: 通过 92 项，失败 0 项
+PASS: concurrency confirm: ✔ 通过
+PASS: concurrency bulk: ✔ 通过
+PASS: prototype: 11 passed
+PASS: concurrency create: ✔ 通过
+PASS: gradebook: 6 passed
+PASS: workspace: 6 passed
+PASS: score-editor: 9 passed
+PASS: import-mapping: 5 passed
+PASS: directory: 3 passed
+PASS: learning: 18 passed
+PASS: atmosphere: 22 passed
+PASS: enterprise: 29 passed
+PASS: motion-clock: 2 passed
+PASS: interaction-race: 4 passed
+PASS: board-studio: 61 passed
+PASS: interaction: 15 passed
+
+布局与键盘
+PASS: 49 views x 4 widths; no detected overflows, HTTP or page errors
+PASS: admin directory shortcut and 20 immediate Ctrl+K / Escape transitions
+PASS: teacher custom dropdown, Escape returns focus, no pause control on page
+PASS: admin custom dropdown, Escape returns focus, no pause control on page
+
+独立流程和并发补充 · 候选包
+SHA-256  718767ddcfcd71e9019b823d3e3e46e4e61e94c96aa4448ae2003bc24a6b39f4
+成绩   3 passed in 91.19s (0:01:31)
+教务   4 passed in 47.57s
+排课   4 passed in 46.90s
+PASS H2: 2 ordered cases, 40 races (save first 22, remove first 18)
+PASS MySQL: 2 ordered cases, 40 races (save first 18, remove first 22)

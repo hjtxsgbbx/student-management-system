@@ -1,0 +1,56 @@
+.sc-view {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+  min-width: 0;
+}
+.sc-view :is(.edu-card, .edu-grid, .edu-table-wrap, .edu-form, label) {min-width:0}
+.sc-view .edu-grid {align-items:start}
+.sc-view .sc-head, .sc-view .sc-select {
+  display:flex; align-items:center; justify-content:space-between;
+  flex-wrap:wrap; gap:12px; margin-bottom:18px;
+}
+.sc-view .sc-head h2 {margin:0;font:600 20px/1.45 var(--display);color:var(--info-fg)}
+.sc-view .sc-head h2::before {content:"";display:inline-block;width:6px;height:15px;border-radius:2px;background:var(--gold);transform:skew(-16deg);margin-right:11px}
+.sc-view p {color:var(--ink-3);line-height:1.7}
+.sc-view .sc-head select {width:auto; max-width:100%;flex:0 0 auto}
+.sc-view .sc-select select {flex:1 1 20rem;min-width:0}
+.sc-view select.input {overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.sc-view .sc-form {
+  display:grid; grid-template-columns:repeat(auto-fit, minmax(min(170px, 100%),1fr));
+  gap:12px; margin-block:18px; align-items:end;
+}
+.sc-view .sc-editor {
+  background:var(--panel); padding:16px; border-radius:10px; border:1px solid var(--line);
+}
+.sc-view .sc-editor .edu-toolbar {grid-column:1/-1}
+@media (min-width:920px) {
+  .sc-view .sc-editor label:first-child {grid-column:span 2}
+  .sc-view .sc-editor .edu-toolbar {grid-column:span 2}
+}
+.sc-view .sc-form :is(input,select),.sc-view textarea {width:100%;max-width:100%;min-width:0}
+.sc-view textarea.input {height:auto; min-height:7em; resize:vertical; font:13px/1.6 var(--mono)}
+.sc-view td small {display:block; margin-top:4px; font-size:12px; line-height:1.6; color:var(--ink-2)}
+.sc-view td.sc-nowrap {white-space:nowrap; font-variant-numeric:tabular-nums}
+.sc-view .edu-table-wrap div.sc-nowrap {min-width:140px; font-variant-numeric:tabular-nums}
+.sc-view .edu-table-wrap td {overflow-wrap:anywhere;max-width:320px}
+.sc-view .edu-table-wrap {overflow-x:auto}
+.sc-view .edu-table-wrap table {min-width:600px}
+.sc-view .sc-summary {margin-top:12px}
+.sc-view h3 {margin-top:20px}
+.sc-view summary {cursor:pointer; color:var(--pri); font-weight:600; line-height:1.8}
+.sc-view summary:focus-visible {outline:2px solid currentColor; outline-offset:2px}
+.sc-view td summary {white-space:nowrap}
+.sc-view td details[open] {min-width:145px}
+.sc-view td details .input {display:block;margin:5px 0 10px}
+.sc-view [data-preview]:not(:empty) {line-height:1.6;color:var(--pri)}
+.sc-view .sc-warn,.sc-view .sc-warn h3 {color:var(--bad-fg)}
+.sc-view [data-errors]:empty {display:none}
+.sc-view[aria-busy=true] button {opacity:.7; cursor:progress}
+.sc-view .edu-toolbar .btn {white-space:nowrap}
+@media (max-width:640px) {
+  .sc-view .edu-grid {grid-template-columns:minmax(0,1fr)}
+  .sc-view .sc-head .edu-toolbar {width:100%}
+  .sc-view .sc-head select {flex:1 1 12rem; min-width:0}
+}

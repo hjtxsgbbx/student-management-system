@@ -1,6 +1,7 @@
 package com.example.sms.auth;
 
 import com.example.sms.auth.dto.ChangePasswordRequest;
+import com.example.sms.campus.CampusAccounts;
 import com.example.sms.auth.dto.LoginRequest;
 import com.example.sms.auth.dto.LoginResponse;
 import com.example.sms.auth.dto.MeResponse;
@@ -33,16 +34,18 @@ public class AuthService {
     private final TeacherMapper teacherMapper;
     private final StudentMapper studentMapper;
     private final TokenStore tokenStore;
+    private final CampusAccounts accounts;
     private final Passwords passwords;
     private final boolean selfRegistrationEnabled;
 
     public AuthService(TeacherMapper teacherMapper, StudentMapper studentMapper, TokenStore tokenStore,
-                       Passwords passwords,
+                       Passwords passwords, CampusAccounts accounts,
                        @Value("${app.auth.self-registration-enabled:false}") boolean selfRegistrationEnabled) {
         this.teacherMapper = teacherMapper;
         this.studentMapper = studentMapper;
         this.tokenStore = tokenStore;
         this.passwords = passwords;
+        this.accounts = accounts;
         this.selfRegistrationEnabled = selfRegistrationEnabled;
     }
 
@@ -51,8 +54,13 @@ public class AuthService {
         String loginName = request.loginName().trim();
         String password = request.password();
 
+        CampusAccounts.Account admin = accounts.forLogin(loginName);
+        if (admin != null && passwords.matches(password, admin.hash())) {
+            CurrentUser user = admin.user();
+            return new LoginResponse(tokenStore.issue(user), UserSummary.of(user), "/campus/home");
+        }
         Teacher teacher = teacherMapper.findByLoginNameForUpdate(loginName);
-        if (teacher != null && passwords.matches(password, teacher.getPassword())) {
+        if (teacher != null && accounts.enabled(teacher.getTeacherId()) && passwords.matches(password, teacher.getPassword())) {
             CurrentUser user = new CurrentUser(teacher.getTeacherId(), teacher.getLoginName(),
                     teacher.getName(), Role.TEACHER, teacher.getDepartment());
             return new LoginResponse(tokenStore.issue(user), UserSummary.of(user), "/teacher/dashboard");
@@ -97,6 +105,7 @@ public class AuthService {
         if (name.isEmpty()) {
             throw ValidationEx.field("name", request.name(), "姓名不能为空");
         }
+        studentMapper.lockAccountNames();
         Student student = studentMapper.findBySno(sno);
         if (student == null) {
             throw ApiException.of(HttpStatus.NOT_FOUND, "NOT_IN_ROSTER",
@@ -151,7 +160,11 @@ public class AuthService {
         }
         passwords.validate(request.newPassword());
         String stored;
-        if (user.isTeacher()) {
+        if (user.role() == Role.ADMIN) {
+            var account = accounts.forLogin(user.loginName());
+            if (account == null) throw badCurrentPassword();
+            stored = account.hash();
+        } else if (user.isTeacher()) {
             Teacher account = teacherMapper.findByIdForUpdate(user.userId());
             if (account == null) throw badCurrentPassword();
             stored = account.getPassword();
@@ -166,7 +179,8 @@ public class AuthService {
             throw ValidationEx.field("newPassword", null, "新口令不能与当前口令相同");
         }
         String encoded = passwords.encode(request.newPassword());
-        if (user.isTeacher()) teacherMapper.updatePassword(user.userId(), encoded);
+        if (user.role() == Role.ADMIN) accounts.updatePassword(user.userId(), encoded);
+        else if (user.isTeacher()) teacherMapper.updatePassword(user.userId(), encoded);
         else studentMapper.updatePassword(user.userId(), encoded);
         tokenStore.revokeAll(user);
         return Map.of("changed", true, "reauthenticate", true);
@@ -199,7 +213,7 @@ public class AuthService {
 
     /** 顶栏用户条的副文字：教师显示部门，学生显示当前班级。 */
     private String subtitleOf(CurrentUser user) {
-        if (user.isTeacher()) {
+        if (!user.isStudent()) {
             return user.department();
         }
         Student student = studentMapper.findById(user.userId());
@@ -208,6 +222,10 @@ public class AuthService {
 
     /** 导航项由服务端下发：教师两项、学生一项（BR02）。 */
     private List<NavigationItem> navigationOf(CurrentUser user) {
+        if (user.role() == Role.ADMIN) {
+            return List.of(new NavigationItem("campus", "教务中心", "/campus/home", List.of()),
+                    new NavigationItem("directory", "班级目录", "/campus/roster", List.of()));
+        }
         if (user.isTeacher()) {
             return List.of(
                     new NavigationItem("courses", "我的课程", "/teacher/courses", COURSE_STORIES),

@@ -58,5 +58,8 @@ jobs:
       - name: Verify new/legacy production migrations and MySQL business/browser suites
         run: python tools/verify_mysql.py --jar target/verification/student-management-system-1.0.0.jar
 
+      - name: Check concurrent enrollment removal and draft saves on H2 and MySQL
+        run: python tools/verify_member_race.py --mysql --jar target/verification/student-management-system-1.0.0.jar
+
       - name: Check production image build
         run: docker build --tag folio-ci:${{ github.sha }} .

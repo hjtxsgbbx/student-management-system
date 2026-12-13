@@ -68,8 +68,8 @@ def test_dirty_navigation_and_cancelled_publication(page):
     field = page.locator('input.score-input').first
     before = field.input_value()
     field.fill('73.5')
-    page.once('dialog', lambda d: d.dismiss())
     page.locator('.rail [data-nav="#/teacher/dashboard"]').click()
+    page.click('.decision-dialog [value=cancel]')
     # The old DOM already satisfies the field assertions before hashchange runs.
     # Wait for the dismissed guard to restore the URL before checking the draft.
     expect(page).to_have_url(BASE + '/#/teacher/courses/crs_01?group=grp_01b')
@@ -77,7 +77,7 @@ def test_dirty_navigation_and_cancelled_publication(page):
     expect(field).to_have_value('73.5')
     field.fill(before)
     requests = []
-    page.on('request', lambda r: requests.append(r.url) if r.url.endswith('/confirm') else None)
+    page.on('request', lambda r: requests.append(r.url) if r.url.split('?', 1)[0].endswith('/confirm') else None)
     page.click('#ws-confirm')
     dialog = page.get_by_role('dialog', name='公布本班成绩？')
     expect(dialog).to_contain_text('2026计算机应用2班')

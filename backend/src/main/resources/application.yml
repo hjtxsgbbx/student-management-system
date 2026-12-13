@@ -31,6 +31,8 @@ mybatis:
   type-aliases-package: com.example.sms.domain
   configuration:
     map-underscore-to-camel-case: true
+    # Ownership can change through JDBC in the same transaction as mapper reads.
+    local-cache-scope: STATEMENT
     default-statement-timeout: 10
 
 # 应用自定义：会话有效期（分钟）

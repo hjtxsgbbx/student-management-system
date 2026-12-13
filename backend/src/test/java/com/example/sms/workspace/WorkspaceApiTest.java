@@ -187,6 +187,29 @@ class WorkspaceApiTest extends ApiTestSupport {
         assertThat(body.get("scores")).hasSize(4);
     }
 
+    @Test
+    void nullScoreRowNeverWritesOrCrashesEvenOnConflict() throws Exception {
+        String token = teacherToken();
+        for (int version : java.util.List.of(6, 5)) {
+            JsonNode error = expect(400, putReq(SHEET, token,
+                    "{\"version\":" + version + ",\"scores\":[{\"studentId\":\"stu_0101\",\"score\":82},null]}"));
+            assertThat(error.path("error").asText()).isEqualTo("INVALID_SCORE");
+        }
+        JsonNode sheet = ok(getReq(SHEET, token));
+        assertThat(sheet.path("version").asInt()).isEqualTo(6);
+        assertThat(scoreOf(sheet, "stu_0101").path("score").isNull()).isTrue();
+    }
+
+    @Test
+    void publishingChecksTheRevisionReviewedByTheTeacher() throws Exception {
+        String token = teacherToken();
+        ok(putReq(SHEET, token, "{\"version\":6,\"scores\":[{\"studentId\":\"stu_0101\",\"score\":82}]}"));
+        JsonNode error = expect(409, postReq(SHEET + "/confirm?version=6", token, "{}"));
+        assertThat(error.path("error").asText()).isEqualTo("STALE_VERSION");
+        assertThat(ok(getReq(SHEET, token)).path("locked").asBoolean()).isFalse();
+        assertThat(ok(postReq(SHEET + "/confirm?version=7", token, "{}")).path("locked").asBoolean()).isTrue();
+    }
+
     /* ---------------- 确认 ---------------- */
 
     @Test
@@ -332,6 +355,8 @@ class WorkspaceApiTest extends ApiTestSupport {
         JsonNode body = ok(deleteReq(BASE + "/members/stu_0101", teacherToken()));
         assertThat(body.get("removed").asBoolean()).isTrue();
         assertThat(body.get("memberTotalAfter").asInt()).isEqualTo(7);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM score WHERE scoresheet_id='sh_01a' AND student_id='stu_0101'",
+                Integer.class)).isZero();
     }
 
     /* ---------------- 越权 ---------------- */

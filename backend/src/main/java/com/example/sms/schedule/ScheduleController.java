@@ -1,0 +1,82 @@
+package com.example.sms.schedule;
+
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/schedule")
+public class ScheduleController {
+    private final ScheduleStore store;
+    private final TimetableService timetable;
+    private final AttendanceService attendance;
+    private final EnrollmentService enrollment;
+
+    ScheduleController(ScheduleStore store, TimetableService timetable,
+                       AttendanceService attendance, EnrollmentService enrollment) {
+        this.store = store;
+        this.timetable = timetable;
+        this.attendance = attendance;
+        this.enrollment = enrollment;
+    }
+
+    @GetMapping
+    ScheduleStore.Board board() {
+        return store.board(false);
+    }
+
+    @GetMapping("/enroll")
+    ScheduleStore.Board catalog() {
+        return store.board(true);
+    }
+
+    @PostMapping("/rooms")
+    ScheduleStore.Room addRoom(@RequestBody TimetableService.RoomInput room) {
+        return timetable.room(room);
+    }
+
+    @PostMapping("/sessions")
+    TimetableService.Outcome create(@RequestBody TimetableService.Batch batch) {
+        return timetable.create(batch);
+    }
+
+    @PutMapping("/sessions/{sessionId}")
+    TimetableService.Outcome move(@PathVariable String sessionId, @RequestBody TimetableService.Move move) {
+        return timetable.move(sessionId, move);
+    }
+
+    @GetMapping("/attendance/{sessionId}")
+    AttendanceService.Roster roster(@PathVariable String sessionId) {
+        return attendance.roster(sessionId);
+    }
+
+    @PostMapping("/attendance/{sessionId}")
+    AttendanceService.Roster attend(@PathVariable String sessionId, @RequestBody AttendanceService.Action action) {
+        return attendance.update(sessionId, action);
+    }
+
+    @PostMapping("/enroll/{courseId}")
+    EnrollmentService.Result enroll(@PathVariable String courseId) {
+        return enrollment.enroll(courseId);
+    }
+
+    @DeleteMapping("/enroll/{courseId}")
+    EnrollmentService.Result withdraw(@PathVariable String courseId) {
+        return enrollment.withdraw(courseId, false);
+    }
+
+    @DeleteMapping("/waitlist/{courseId}")
+    EnrollmentService.Result cancel(@PathVariable String courseId) {
+        return enrollment.withdraw(courseId, true);
+    }
+
+    @PostMapping("/waitlist/{courseId}")
+    EnrollmentService.Result promote(@PathVariable String courseId) {
+        return enrollment.retry(courseId);
+    }
+}

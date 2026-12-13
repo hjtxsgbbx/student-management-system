@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>学序 · 课程封面试印</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#362d23;background:#f7f1e4;font:15px/1.55 "Microsoft YaHei",system-ui,sans-serif}
+main{width:min(1100px,94%);margin:auto;padding:32px 0 70px}
+header,form,footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header{margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid #d7c8ae}
+header b{background:#9e381c;color:#fff5d5;border-radius:5px;font:600 21px/1.3 SimSun,serif;padding:7px}
+h1,h2,p{margin:0}
+h1{font:600 26px/1.3 "Songti SC",SimSun,serif}
+p{color:#685b4c;font-size:14px}
+header p{margin-left:auto}
+input,button{color:inherit;font:inherit;border-radius:7px;border:1px solid #cdbfa5}
+input{min-width:0;flex:1;background:#fffaf0;padding:10px 14px}
+button{cursor:pointer;background:#fffaf0;min-height:43px}
+button:focus-visible,input:focus-visible{outline:3px solid #b06a32;outline-offset:3px}
+form button{padding:10px 22px;background:#97381e;color:#fff6dc;border-color:#8e311a}
+section{margin:24px 0;min-height:246px;display:flex;align-items:center;border-radius:13px;overflow:hidden;color:#fff2ce;background:linear-gradient(105deg,#1a0b0733,transparent 80%),var(--cloth);box-shadow:0 10px 30px #41291416}
+section div{padding:36px 0 36px 5%;flex:1;min-width:0}
+section small{font-size:14px;color:#ffde9d;letter-spacing:.18em}
+section h2{margin:13px 0 8px;line-height:1.38;font-size:clamp(25px,3vw,42px);text-wrap:balance;overflow-wrap:anywhere}
+section svg{width:44%;height:246px}
+svg [data-part]{transform-box:fill-box;transform-origin:center}
+footer{justify-content:space-between;margin:28px 0 16px}
+footer h2{font-size:18px}
+nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,221px),1fr));gap:15px}
+nav button{padding:0;text-align:left;overflow:hidden;border:0;box-shadow:0 2px 8px #3018140a}
+nav button:is(:hover,[aria-pressed=true]){outline:2px solid var(--cloth);outline-offset:3px}
+nav span{display:block;padding:10px 14px;font-size:14px}
+nav svg{display:block;color:#fce0a9;width:100%;height:124px;background:var(--cloth)}
+@media(max-width:660px){
+ main{width:92%;padding-top:18px} header p{width:100%} form{gap:8px}label{width:100%}
+ form button{padding-inline:14px}section{min-height:146px}section svg{height:150px}
+ section h2{font-size:20px}section small{font-size:12px}section div{padding-block:16px}
+ nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}nav svg{height:102px}nav span{padding:9px 8px}
+}
+</style>
+<main>
+<header><b>学</b><h1>课程封面试印</h1><p>本地预览，不会创建课程或上传课名。</p></header>
+<form>
+<label for="topic">课程名称</label>
+<input id="topic" value="茶艺与音乐" maxlength="100" autocomplete="off">
+<button type="submit">重播动效</button>
+</form>
+<section aria-label="封面预览"><div><small></small><h2></h2></div></section>
+<footer><h2>学科图版</h2><p>选择下方的课程，或在上方输入自己的课名。离线试印使用关键词和课名纹样，登录后建课还可使用语义推荐和手动选图。</p></footer>
+<nav aria-label="示例课程"></nav>
+</main>
+<script src="../../backend/src/main/resources/static/course-art.js"></script>
+<script>
+  const courses = ["高等数学 · 微积分","山水写生与构图","音乐鉴赏","大学物理","数据结构与算法","古典文学","JavaWeb 应用开发","Web 前端基础","数据库应用","Python 程序设计","人工智能导论","计算机网络","概率统计","操作系统原理","C++ 程序设计","线性代数","解析几何","天文学","有机化学","分子生物学","临床医学","世界地理","海洋学","植物学","建筑设计","机械原理","摄影基础","大学英语","中国历史","民法","经济学","心理学导论","田径运动","茶艺与音乐","机器翻译","茶艺","陶瓷艺术","无人机飞行实训","意式拉花","舞蹈基础","烘焙","刺绣","京剧","花艺","跨学科研讨","综合实训","创新实践","研习社"];
+  const field = document.querySelector('input');
+  const result = document.querySelector('section');
+  const gallery = document.querySelector('nav');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const examples = courses.map(name=>{
+    const art=CourseArt.jacketArt({name,coverKey:CourseArt.automatic(name)});
+    const button=gallery.appendChild(document.createElement('button'));
+    button.style.setProperty('--cloth',art.color);
+    button.innerHTML=art.print;
+    button.appendChild(document.createElement('span')).textContent=name;
+    button.onclick=()=>{
+      field.value=name;
+      if(result.getBoundingClientRect().top<0)window.scrollTo(0,0);
+      draw();
+    };
+    return button;
+  });
+  let timer;
+  function draw(){
+    clearTimeout(timer);
+    const name=field.value.trim();
+    const art=CourseArt.jacketArt({name,coverKey:CourseArt.automatic(name)});
+    result.querySelector('svg')?.remove();
+    result.insertAdjacentHTML('beforeend',art.print);
+    result.style.setProperty('--cloth',art.color);
+    result.querySelector('h2').textContent=name||'输入课程名称';
+    result.querySelector('small').textContent='山河学卷　/　'+art.scene;
+    examples.forEach((button,i)=>button.setAttribute('aria-pressed',String(courses[i]===name)));
+    if(!reduce.matches && result.animate)CourseArt.animate(result.querySelector('svg'),(el,frames,start,end,easing)=>
+      el.animate(frames,{duration:(end-start)*940,delay:start*940,easing,fill:'backwards'}));
+  }
+  field.addEventListener('input',event=>{
+    clearTimeout(timer);
+    if(!event.isComposing)timer=setTimeout(draw,170);
+  });
+  field.addEventListener('compositionend',draw);
+  document.querySelector('form').onsubmit=e=>{e.preventDefault();draw()};
+  reduce.addEventListener('change',draw);
+  draw();
+</script>
+</html>

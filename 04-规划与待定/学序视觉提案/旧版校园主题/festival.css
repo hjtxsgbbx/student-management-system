@@ -1,0 +1,228 @@
+/* Campus at dusk. The flight canvases remain the single source of ambient
+   motion. Ink and paper colors only change on color screens. */
+@media screen and (forced-colors:none) {
+  :root {
+    --night:#0b2d3f; --tide:#125462; --jade:#096c6a; --lantern:#ffcf77;
+    --ink:#173843; --ink-2:#405c64; --ink-3:#566d73;
+    --pri:#116564; --pri-deep:#0e494e; --pri-tint:#daefea;
+    --line:#dce5e4; --card-line:#c7d9da; --side-line:#d4e1e0;
+    --content-bg:#f5f8f8; --folio-paper:#f5f8f8; --folio-surface:#fff;
+    --folio-accent:#e67c50; --folio-shadow:0 3px 7px #14354704,0 10px 28px #14354706;
+  }
+  ::selection { background:#ffdfaa; color:var(--night); }
+  .shell .body { background:var(--content-bg); }
+  .shell .side { background:#eaf2f2; border-color:var(--side-line); }
+  .side :is(.brand,.side-context,.userbar),.shell :is(.topbar,.footbar) { border-color:var(--side-line); }
+  .brand img { border-radius:8px; box-shadow:0 3px 8px #0d404421; }
+  .shell .side .brand b { color:var(--tide); }
+  .side .userbar .avatar { color:#723c20; background:#ffdfab; border-color:#f7c984; box-shadow:0 0 0 4px #ffffffa3; }
+  .shell :is(.topbar,.footbar) { background:#fff; }
+  .rail :is(.nav-item,.enterprise-nav-link,.report-nav):hover,.side-context .side-row:is(a,button):hover,.topbar .quick-jump { background:#e0eeed; color:var(--tide); }
+  .shell .side-row.active { box-shadow:inset 3px 0 0 var(--jade); background:#d4e8e5; }
+  .page-intro .eyebrow,.auth-inner .eyebrow { color:#276d73; }
+  .eyebrow i { background:#fa825a; }
+  .folio-page-mark .mark-spine { fill:#a3deda77; stroke:#3b918b; }
+  .folio-page-mark .mark-fold { fill:#fffaf1; stroke:#b77f4b; }
+  .folio-page-mark .mark-orbit { stroke:#e67c50; stroke-width:1.2; }
+  .folio-page-mark .mark-rule { stroke:#3b918b; }
+  .folio-page-mark circle { fill:#eb7646; }
+  .panel { background:#fff; border-color:var(--line); }
+  .panel .panel-head,.panel thead,.student-courses thead { background:#edf5f4; }
+  .panel th,.student-courses th { color:#44626b; }
+  .btn:not(.ghost):not(.text):not(.danger) { background:var(--tide); }
+  .btn:not(.ghost):not(.text):not(.danger):hover { background:var(--pri-deep); }
+  .btn.ghost { border-color:var(--card-line); color:var(--tide); background:#fff; }
+  .btn.ghost:enabled:hover { border-color:#78aaa8; background:#e7f4f0; }
+  :is(.login-wrap,.shell,dialog) .btn:not(.text):not(.danger):disabled { background:#edf2f2; border-color:#d5e1e0; color:#587076; box-shadow:none; }
+
+  /* A panoramic plate on the landing page. Keep the glider over the sky
+     and behind the header, with the same static vista when motion is off. */
+  .login-wrap .login-left { background:var(--night); color:#fff9e9; }
+  .login-left.folio-atmosphere-host { justify-content:flex-start; }
+  .login-left.folio-atmosphere-host>.campus-plate {
+    position:absolute; z-index:-1; inset:auto 0 0; width:100%; height:clamp(42%,31vw,59%);
+    max-height:none; margin:0; transform:none; object-fit:cover;
+    /* Tower axis at 975 / 1260. Pin it regardless of the portrait crop. */
+    object-position:max(100%,calc(77.38% - 10vw)) center;
+    opacity:1; filter:none; mask-image:linear-gradient(transparent,#000 12% 75%,#0006 87%,transparent);
+  }
+  .login-left.folio-atmosphere-host .folio-flight-scene::before {
+    inset:0; background:none; border:1px solid #7fd5ce38; border-radius:50%;
+    width:106%; height:28%; top:17%; left:17%; transform:rotate(-25deg);
+    box-shadow:0 0 0 18px #0b2d3f10,0 0 0 19px #7fd5ce1c;
+    mask-image:linear-gradient(105deg,transparent 20%,#000 72%);
+  }
+  .login-left.folio-atmosphere-host .brand b { color:#a7e7da; }
+  .login-left.folio-atmosphere-host .portal-heading { margin-top:clamp(40px,9vh,118px); }
+  .login-left.folio-atmosphere-host .portal-heading h1 { font-size:clamp(36px,4.2vw,72px); color:#fff8e9; letter-spacing:.06em; }
+  .login-left.folio-atmosphere-host .plate-code { color:var(--lantern); font-size:11px; letter-spacing:.18em; }
+  .login-left.folio-atmosphere-host .plate-caption { margin-top:auto; padding:0; border:0; color:#d6f8ee; font-size:11px; }
+  .login-left.folio-atmosphere-host .plate-caption i { background:var(--lantern); }
+  .login-left.folio-atmosphere-host .folio-flight-coordinate { bottom:60px; color:#fef6da; letter-spacing:1.8px; text-shadow:0 1px 4px #041726; }
+  .login-left .folio-flight-coordinate i { background:#fff1b969; }
+  .login-right { background:#fbfbf8; }
+  .login-right .auth-inner { max-width:390px; }
+  .login-right .auth-inner::before { color:#566d73; letter-spacing:.28em; }
+  .auth-inner .auth-sub,.auth-inner label { color:#435e69; }
+  .auth-inner .input { border-radius:9px; border-color:#c8d7da; background:#fff; }
+  .auth-inner .input:focus { border-color:var(--jade); box-shadow:0 0 0 3px #0c807e1b; }
+  .auth-inner .btn.submit { justify-content:space-between; padding-inline:20px; border-radius:9px; box-shadow:0 6px 14px #0b405214; }
+  .auth-inner .submit:hover:enabled { background:var(--pri-deep); }
+  .auth-inner .submit .glyph { color:var(--lantern); }
+  .auth-inner .demo-roles button { background:#fff; border-radius:9px; }
+  .auth-inner .demo-roles button:is(:hover,[aria-pressed=true]) { background:#e4f2ef; border-color:#74aba7; }
+
+  /* Leave a solid field under long headings. The scenery scales against
+     the banner's height and retains the tower on narrow windows. */
+  #grade-board { --board-ink:#174956; --board-paper:#fff; --board-line:#d6e2e2; --board-muted:#51686e; --board-wash:#e6f2f1; }
+  #grade-board .intro-line,.student-strip .page-intro { background:var(--night); }
+  #grade-board .board-welcome .eyebrow,.student-strip .page-intro .eyebrow { color:#ffdd9c; }
+  #grade-board .intro-line>.folio-flight-scene { background:transparent; }
+  #grade-board .intro-line .folio-flight-scene::before,.student-strip .page-intro .folio-flight-scene::before {
+    inset:0; width:100%; height:100%; aspect-ratio:auto; background:url("art/campus-festival.svg") right bottom / auto 100% no-repeat;
+    mask-image:linear-gradient(90deg,transparent 39%,#000 62%);
+  }
+  .student-strip .page-intro .folio-flight-scene::before { mask-image:linear-gradient(90deg,transparent 28%,#000 52%); }
+  #grade-board .board-welcome .board-next-label { color:#e0f5ef; text-shadow:0 1px 5px #0b2d3f; }
+  #grade-board #resume-sheet { color:#233b42; background:var(--lantern); }
+  #grade-board #resume-sheet:hover { background:#ffdfa2; }
+  #grade-board .folio-columns>section { border-top-color:#2c686e; }
+  #grade-board .section-index { color:#9e4d27; }
+  #grade-board .metric,.student-strip .metric { background:#fff; border-color:var(--line); box-shadow:var(--folio-shadow); }
+  #grade-board .metric.featured,.student-strip .metric.featured,.grade-ticket:not(.unpublished) { background:var(--tide); border-color:var(--tide); }
+  .folio-stats .metric.featured :is(small,dt) { color:#ddf6ef; }
+  .folio-stats .metric.featured .glyph { color:var(--lantern); }
+  #grade-board .metric.featured .meter span,.student-strip .meter span { background:var(--tide); color:#fff; }
+  #grade-board .meter { background:conic-gradient(from -90deg,#6de1c4 var(--folio-level),#ffffff33 0); }
+  .student-strip .meter { background:conic-gradient(from -90deg,#6de1c4 var(--progress),#ffffff33 0); }
+  .student-course-tools { background:#e6f1f0; border-color:var(--line); }
+  .student-courses { background:#fff; }
+  .student-courses tbody tr:nth-child(even) { background:#f9fbfb; }
+  .student-courses .badge,#grade-board .course-tile { background:var(--bg,#dbefec); border-color:color-mix(in srgb,currentColor 65%,white); color:var(--fg,#216569); }
+  .student-courses .row-hover:is(:hover,:focus-within) { background:#eff7f5; }
+}
+@media screen and (min-width:761px) and (forced-colors:none) {
+  .shell .rail :is(.nav-item.active,.report-nav[aria-current=page],.enterprise-nav-link[aria-current=page]) {
+    background:var(--tide); color:white; box-shadow:0 4px 10px #0b2d3f14;
+  }
+  .rail .nav-item.active::after { background:var(--lantern); }
+  .shell .rail :is(.nav-item.active,.report-nav[aria-current=page],.enterprise-nav-link[aria-current=page]) .glyph { color:var(--lantern); }
+  #grade-board .intro-line { min-height:174px; }
+  .student-strip .page-intro { min-height:135px; }
+  .folio-stats .metric:not(.featured) dt .glyph { color:var(--jade); }
+  .folio-stats .metric:last-child dt .glyph { color:#b45733; }
+  .folio-stats .metric { position:relative; isolation:isolate; overflow:clip; }
+  .folio-stats .metric::before,.folio-stats .metric::after {
+    content:""; position:absolute; z-index:-1; pointer-events:none; right:-34%; bottom:-71%;
+    height:95%; width:92%; transform:rotate(-28deg); border:1px solid #0b6c7029; border-radius:50%;
+  }
+  .folio-stats .metric::after { bottom:-79%; border-style:dashed; }
+  .folio-stats .metric.featured::before,.folio-stats .metric.featured::after { border-color:#7aebd35c; }
+  .folio-stats .metric:last-child::before,.folio-stats .metric:last-child::after { border-color:#ed975e5c; }
+}
+@media screen and (max-width:1070px) and (forced-colors:none) {
+  #grade-board .intro-line .folio-flight-scene::before {
+    background-size:auto 85%;
+    mask-image:linear-gradient(90deg,transparent 44%,#000 77%),linear-gradient(transparent 15%,#000 30%);
+    mask-composite:intersect;
+  }
+  #grade-board .board-welcome #board-resume { flex-direction:column; align-items:flex-start; }
+  #grade-board .board-welcome .board-next-label { max-width:68%; }
+}
+@media screen and (max-width:760px) and (forced-colors:none) {
+  .shell .rail { background:#f8fbfb; }
+  .shell .rail :is(.nav-item.active,.report-nav[aria-current=page],.enterprise-nav-link[aria-current=page]) { background:#d9eeec; color:var(--pri-deep); }
+  #grade-board .intro-line .folio-flight-scene::before {
+    background-size:auto min(71%,33vw);
+    mask-image:linear-gradient(90deg,transparent 36%,#000 78%),linear-gradient(transparent 34%,#000 74%);
+  }
+  .student-strip .page-intro .folio-flight-scene::before { mask-image:linear-gradient(90deg,transparent 50%,#000 76%); }
+}
+@media screen and (max-width:600px) and (forced-colors:none) {
+  .login-left.folio-atmosphere-host { padding:20px; min-height:190px; }
+  .login-left.folio-atmosphere-host>.campus-plate {
+    height:90%; object-position:max(100%,calc(77.38% - 11vw)) 100%;
+    mask-image:linear-gradient(90deg,transparent 38%,#000 68%),linear-gradient(transparent,#000 15%);
+    mask-composite:intersect;
+  }
+  .login-left.folio-atmosphere-host .portal-heading { margin-top:34px; }
+  .login-left.folio-atmosphere-host .portal-heading h1 { font-size:clamp(24px,7vw,34px); letter-spacing:0; margin-top:6px; text-shadow:0 2px 8px #06223c; }
+  .login-left.folio-atmosphere-host .plate-code { font-size:8px; letter-spacing:.06em; }
+  .login-left.folio-atmosphere-host .folio-flight-scene canvas { mask-image:linear-gradient(90deg,transparent 42%,#000 66%); }
+  .login-left.folio-atmosphere-host .folio-flight-scene::before { display:none; }
+  .login-right .demo-roles>div { gap:8px; }
+  .login-right .demo-roles button { padding-inline:4px; gap:5px; font-size:13px; }
+}
+@media screen and (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  html[data-motion=auto] .login-left.folio-atmosphere-host>.campus-plate { animation:festival-arrival 1.2s var(--folio-ease) both; }
+  html[data-motion=auto] .folio-flight-scene[data-state=running]::after {
+    inset:7% auto auto 71%; width:clamp(48px,10%,110px); height:2px; border-radius:100%;
+    background:linear-gradient(to left,#ffdb8400,#fff8ce); opacity:0; transform-origin:left;
+    animation:festival-meteor 1.8s .6s ease-in-out 2;
+  }
+  html[data-motion=auto] .auth-inner :is(.submit,.demo-roles button) .glyph,
+  html[data-motion=auto] .rail .glyph { transition:transform .42s var(--folio-ease); }
+  html[data-motion=auto] .auth-inner .submit:is(:hover,:focus-visible) .glyph { transform:translateX(5px); }
+  html[data-motion=auto] :is(.demo-roles button,.rail a,.rail button):is(:hover,:focus-visible) .glyph { transform:translateY(-2px) rotate(-8deg); }
+  html[data-motion=auto] .paste-summary { animation:folio-enter .28s var(--folio-ease); }
+}
+@keyframes festival-arrival { from { opacity:.3; transform:translateY(12px); } to { opacity:1; transform:none; } }
+@keyframes festival-meteor {
+  0% { transform:rotate(-17deg) translateX(60%) scaleX(.35); opacity:0; }
+  28% { opacity:.95; }
+  64%,100% { transform:rotate(-17deg) translateX(-175%) scaleX(1.5); opacity:0; }
+}
+@media print, (forced-colors:active) {
+  .login-left .campus-plate,.login-left .plate-caption,.folio-flight-scene { display:none; }
+  .login-left.folio-atmosphere-host .portal-heading h1,.login-left.folio-atmosphere-host .plate-code,
+  #grade-board .board-welcome,.student-strip .page-intro { color:CanvasText; text-shadow:none; }
+}
+
+/* The mapping form belongs to the same ledger as the scoresheet. */
+.modal-mask.paste-dialog { width:min(720px,calc(100% - 24px)); }
+.paste-dialog .paste-heading { margin-bottom:16px; }
+.paste-dialog .paste-heading :is(.dialog-icon,h3,.sub) { margin:0; }
+.paste-dialog .paste-heading .dialog-icon { flex:none; color:#135963; background:#e0f2ec; }
+.paste-dialog .paste-heading .sub { overflow-wrap:anywhere; }
+.paste-dialog .paste-steps { padding:10px 0; margin-bottom:14px; }
+.paste-dialog textarea.input { display:block; min-height:94px; tab-size:11; }
+#paste-columns { min-width:0; padding:10px 14px 14px; margin:15px 0 0; border:1px solid #cee0d6; border-radius:10px; background:#f0f7f3; }
+#paste-columns legend { padding:0 6px; color:#194f51; font-size:13px; font-weight:650; }
+#paste-columns .paste-header { display:flex; align-items:center; gap:6px; width:fit-content; font-weight:500; min-height:26px; cursor:pointer; }
+#paste-header { accent-color:#14625c; margin:0; width:16px; height:16px; }
+#paste-columns>div { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:6px; }
+#paste-columns>div>div { display:grid; min-width:0; gap:5px; }
+#paste-columns>div label { font-size:12px; }
+#paste-columns select { min-width:0; width:100%; height:40px; background-color:#fff; font-size:13px; text-overflow:ellipsis; }
+#paste-preview { overflow-wrap:anywhere; scroll-margin-bottom:76px; }
+#paste-preview .paste-issues { display:block; border-radius:8px; margin:0 0 14px; }
+#paste-preview .paste-issues>div { display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; }
+#paste-preview .paste-issues ul { display:grid; padding:0; max-height:186px; overflow:auto; }
+#paste-preview .paste-issues li { display:flex; align-items:baseline; gap:10px; border-top:1px solid #d1a29655; padding-block:2px; }
+#paste-preview [data-paste-line] { flex:none; color:var(--bad-fg); text-decoration:underline; text-underline-offset:3px; padding:7px 6px; }
+#paste-preview .paste-pages { font-size:12px; margin-top:8px; }
+#paste-preview .paste-pages button { padding-inline:8px; font-size:12px; scroll-margin-bottom:76px; }
+#paste-preview .paste-table-wrap { margin-block:4px 14px; }
+#paste-preview table { width:100%; table-layout:fixed; text-align:left; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+#paste-preview table :is(td,th) { border-bottom:1px solid var(--line); }
+#paste-preview thead th:first-child { width:17%; }
+#paste-preview thead th:nth-child(2) { width:45%; }
+#paste-preview :is(th,td):nth-child(n+3) { text-align:right; }
+.paste-dialog .modal .actions { position:sticky; bottom:0; padding:13px 0; margin:12px 0 -13px; background:#fffef9; z-index:2; }
+.paste-dialog .actions button { min-height:42px; }
+.paste-dialog :is(select,textarea,[data-paste-line],#paste-export-errors,.paste-table-wrap) { scroll-margin-bottom:76px; }
+.paste-dialog :is([data-paste-line],.paste-table-wrap):focus-visible { outline-offset:-2px; }
+@media (max-width:560px) {
+  .paste-dialog .modal { padding:16px 12px; }
+  .paste-dialog .modal .actions { gap:5px; }
+  .paste-dialog .modal .actions .btn { flex:1 0 auto; padding-inline:6px; font-size:12px; }
+  #paste-columns { padding:6px 10px 10px; }
+  #paste-columns>div { grid-template-columns:minmax(0,1fr); gap:6px; }
+  #paste-columns>div>div { grid-template-columns:86px minmax(0,1fr); align-items:center; }
+  #paste-columns select { height:42px; padding-left:8px; }
+  #paste-preview thead th:first-child { width:18%; }
+  #paste-preview thead th:nth-child(2) { width:38%; }
+  #paste-preview :is(td,th) { font-size:11px; padding:9px 5px; }
+  #paste-preview .paste-issues { padding:10px; }
+  #paste-preview [data-paste-line] { min-height:42px; }
+}

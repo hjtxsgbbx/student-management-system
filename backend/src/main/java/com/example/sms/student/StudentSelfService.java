@@ -60,24 +60,30 @@ public class StudentSelfService {
             boolean confirmed = "CONFIRMED".equals(row.getSheetStatus());
             boolean published = confirmed && row.getScore() != null;
 
+            if (confirmed && row.getScore() == null && row.getExamState() != null) {
+                String state = row.getExamState();
+                all.add(new StudentCourseItem(row.getCourseId(), row.getCode(), row.getName(), row.getCoverKey(),
+                        "PUBLISHED", null, null, "ABSENT".equals(state) ? "缺考" : "缓考", null, null, state));
+                continue;
+            }
             if (!published) {
-                all.add(new StudentCourseItem(row.getCourseId(), row.getCode(), row.getName(),
-                        "UNPUBLISHED", null, null, "未公布", Boolean.TRUE, null));
+                all.add(new StudentCourseItem(row.getCourseId(), row.getCode(), row.getName(), row.getCoverKey(),
+                        "UNPUBLISHED", null, null, "未公布", Boolean.TRUE, null, null));
                 continue;
             }
 
             boolean passed = row.getScore().compareTo(PASS_LINE) >= 0;
-            all.add(new StudentCourseItem(row.getCourseId(), row.getCode(), row.getName(),
+            all.add(new StudentCourseItem(row.getCourseId(), row.getCode(), row.getName(), row.getCoverKey(),
                     "PUBLISHED", row.getScore(), passed ? "PASSED" : "FAILED",
-                    passed ? "已通过" : "未通过", null, row.getFeedback()));
+                    passed ? "已通过" : "未通过", null, row.getFeedback(), null));
         }
 
         String filter = status == null || status.isBlank() ? null : status.trim().toUpperCase();
         List<StudentCourseItem> items = all;
         if (filter != null) {
-            items = all.stream().filter(item -> item.passStatus() != null
-                            ? item.passStatus().equals(filter)
-                            : "UNPUBLISHED".equals(filter))
+            items = all.stream().filter(item -> filter.equals(item.passStatus())
+                            || filter.equals(item.examState())
+                            || "UNPUBLISHED".equals(filter) && "UNPUBLISHED".equals(item.publishStatus()))
                     .toList();
         }
 

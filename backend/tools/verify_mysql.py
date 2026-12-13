@@ -4,6 +4,8 @@ Does not build with Maven. Each scenario gets its own database; no shared servic
 is reset. Only the container ID returned by this invocation is ever removed.
 """
 import argparse
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 from contextlib import contextmanager
 import json
 import os
@@ -17,15 +19,22 @@ from urllib import error, request
 from uuid import uuid4
 import zipfile
 
-from local_test_server import BACKEND, JAR, test_server
+from local_test_server import BACKEND, JAR, test_server, assert_runtime_fixture_free, DEMO_ASSETS
+from run_all_tests import clean_pytest_environment, run_pytest
 
 ROOT = BACKEND.parent
 IMAGE = 'mysql:8.4.11'
 MIGRATIONS = BACKEND / 'src/main/resources/db/migration'
+STATIC = BACKEND / 'src/main/resources/static'
 ADMIN = ROOT / 'deploy/database_admin.py'
 BUSINESS_TABLES = {'teacher', 'school_class', 'student', 'course', 'course_group',
                    'scoresheet', 'course_member', 'score', 'grade_feedback', 'id_seq',
-                   'auth_session', 'grade_audit_event'}
+                   'auth_session', 'grade_audit_event',
+                   'campus_mutex', 'campus_admin', 'campus_hold', 'campus_term', 'campus_offering',
+                   'campus_notice', 'campus_program', 'campus_transfer', 'campus_log', 'campus_room',
+                   'campus_session', 'campus_attendance', 'campus_attendance_change', 'campus_waitlist',
+                   'result_review', 'result_change', 'result_scheme', 'result_component', 'result_transcript',
+                   'result_required'}
 
 
 def run(command, *, env=None, text=None, timeout=900, check=True, redactions=()):
@@ -106,7 +115,7 @@ class Sandbox:
         blocked = {'JAVA_TOOL_OPTIONS', '_JAVA_OPTIONS', 'JDK_JAVA_OPTIONS', 'MAVEN_OPTS', 'MAVEN_ARGS'}
         inherited = {key: value for key, value in os.environ.items()
                      if not key.upper().startswith(('SPRING_', 'APP_')) and key.upper() not in blocked}
-        return dict(inherited,
+        return dict(clean_pytest_environment(inherited),
                     SPRING_PROFILES_ACTIVE='mysql' if demo else 'prod',
                     SPRING_DATASOURCE_URL=f'jdbc:mysql://{self.address()}/{database}?characterEncoding=utf8&serverTimezone=UTC&sslMode=DISABLED&allowPublicKeyRetrieval=true',
                     SPRING_DATASOURCE_USERNAME='sms_test', SPRING_DATASOURCE_PASSWORD=self.password,
@@ -143,9 +152,30 @@ class Sandbox:
                 print(f'Removed this run\'s container {cid[:12]} and its anonymous volumes')
 
 
+def check_static_resources(archive: zipfile.ZipFile) -> None:
+    """Bind workspace mock tests to every byte of the reviewed JAR's frontend."""
+    prefix = 'BOOT-INF/classes/static/'
+    expected = {path.relative_to(STATIC).as_posix(): path
+                for path in STATIC.rglob('*') if path.is_file()}
+    require(bool(expected), 'Workspace static resources are missing')
+    entries = [entry.filename[len(prefix):] for entry in archive.infolist()
+               if entry.filename.startswith(prefix) and not entry.is_dir()]
+    require(len(entries) == len(set(entries)), 'JAR has duplicate static resources')
+    missing, extra = set(expected) - set(entries), set(entries) - set(expected)
+    require(not missing and not extra,
+            'JAR static resource set differs from workspace; missing: '
+            + ', '.join(sorted(missing)) + '; extra: ' + ', '.join(sorted(extra)))
+    for name, source in sorted(expected.items()):
+        require(archive.read(prefix + name) == source.read_bytes(),
+                'JAR static resource differs from workspace: ' + name
+                + '; rebuild the reviewed JAR')
+
+
 def check_jar(jar):
     require(jar.is_file(), 'JAR missing; build separately, or pass --jar / SMS_TEST_JAR')
+    assert_runtime_fixture_free(jar)
     with zipfile.ZipFile(jar) as archive:
+        check_static_resources(archive)
         names = archive.namelist()
         for migration in MIGRATIONS.glob('V*.sql'):
             name = 'BOOT-INF/classes/db/migration/' + migration.name
@@ -163,8 +193,8 @@ def check_schema(db, database):
     tables = set(db.sql(database, 'SHOW TABLES;').stdout.split())
     require(tables == BUSINESS_TABLES | {'flyway_schema_history'}, 'Unexpected final table set')
     history = db.sql(database, 'SELECT version,type,success FROM flyway_schema_history ORDER BY installed_rank;').stdout.splitlines()
-    require(history in (['1\tSQL\t1', '2\tSQL\t1'], ['1\tBASELINE\t1', '2\tSQL\t1']),
-            'Expected V1+V2, or explicit baseline 1+V2')
+    require(history in (['1\tSQL\t1', '2\tSQL\t1', '3\tSQL\t1', '4\tSQL\t1'], ['1\tBASELINE\t1', '2\tSQL\t1', '3\tSQL\t1', '4\tSQL\t1']),
+            'Expected V1+V2+V3+V4, or explicit baseline 1+V2+V3+V4')
     widths = db.sql(database, "SELECT character_maximum_length FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name IN ('teacher','student') AND column_name='password' ORDER BY table_name;").stdout.split()
     require(widths == ['255', '255'], 'Account hash columns were not widened')
     indexes = set(db.sql(database, "SELECT DISTINCT index_name FROM information_schema.statistics WHERE table_schema=DATABASE();").stdout.split())
@@ -196,7 +226,16 @@ def verify_empty(db, jar):
         status, options = api(base, 'GET', '/api/auth/options')
         require(status == 200 and options.get('demoMode') is False
                 and options.get('selfRegistrationEnabled') is False, 'Production auth flags are incorrect')
-    print('PASS: empty database -> V1+V2, no demo seeds, counters, indexes, production probes', flush=True)
+        env = db.app_env(database)
+        env['FOLIO_INITIAL_ADMIN_PASSWORD'] = secret = uuid4().hex
+        init = [sys.executable, str(ADMIN), '--jar', str(jar), 'init-admin', '--confirm-database',
+                database, '--login-name', 'first_ops', '--display-name', 'Office']
+        db.call(init, env=env, timeout=180)
+        status, payload = api(base, 'POST', '/api/auth/login', body={'loginName': 'first_ops', 'password': secret})
+        require(status == 200 and api(base, 'GET', '/api/me', token=payload['token'])[1]['role'] == 'ADMIN',
+                'Initial office account unavailable')
+        require(db.call(init, env=env, timeout=180, check=False).returncode != 0, 'Repeated bootstrap must fail')
+    print('PASS: empty database -> V1+V2+V3+V4, no demo seeds, counters, indexes, production probes', flush=True)
 
 
 def verify_environment_isolation():
@@ -301,7 +340,7 @@ INSERT INTO teacher VALUES ('t_verify','verify_teacher','迁移教师','{passwor
 INSERT INTO school_class VALUES ('cls_01','迁移验证班',NOW());
 INSERT INTO student VALUES ('stu_v0','V0','零分','cls_01','verify_student','{password}',NOW()),
  ('stu_vn','VN','未录入','cls_01',NULL,NULL,NOW());
-INSERT INTO course VALUES ('crs_01','VERIFY','迁移课程','t_verify',NOW());
+INSERT INTO course (course_id,code,name,owner_teacher_id,created_at) VALUES ('crs_01','VERIFY','迁移课程','t_verify',NOW());
 INSERT INTO course_group VALUES ('grp_01a','crs_01','cls_01','迁移验证班',NOW());
 INSERT INTO scoresheet VALUES ('sh_01a','crs_01','grp_01a','DRAFT',7,NULL,NULL);
 INSERT INTO course_member VALUES ('crs_01','stu_v0','grp_01a','cls_01','迁移验证班',NOW()),
@@ -345,6 +384,13 @@ INSERT INTO id_seq VALUES ('course',900);
 
     with test_server('--spring.profiles.active=prod', env=db.app_env(database), jar=jar) as base:
         token = login(base)
+        status, courses = api(base, 'GET', '/api/teacher/courses', token=token)
+        require(status == 200 and courses['items'][0].get('coverKey') is None
+                and courses['items'][0]['coverRevision'] == 0, 'V4 failed to preserve original artwork')
+        change = {'coverKey': 'v1.tea.music', 'coverRevision': 0}
+        route = '/api/teacher/courses/crs_01/cover'
+        require(api(base, 'PUT', route, token=token, body=change)[0] == 200, 'Cover update failed')
+        require(api(base, 'PUT', route, token=token, body=change)[0] == 409, 'Stale cover update succeeded')
         status, sessions = api(base, 'GET', '/api/auth/sessions', token=token)
         require(status == 200 and any(item.get('current') for item in sessions['items']), 'Session metadata is missing')
         stored = db.sql(database, "SELECT COUNT(*) FROM auth_session WHERE CHAR_LENGTH(token_hash)=64 AND token_hash REGEXP '^[0-9a-f]{64}$';").stdout.strip()
@@ -354,6 +400,9 @@ INSERT INTO id_seq VALUES ('course',900);
     db.wait()
     with test_server('--spring.profiles.active=prod', env=db.app_env(database), jar=jar) as base:
         require(api(base, 'GET', '/api/me', token=token)[0] == 200, 'Session did not survive DB and JVM restart')
+        status, courses = api(base, 'GET', '/api/teacher/courses', token=token)
+        require(status == 200 and courses['items'][0]['coverKey'] == 'v1.tea.music'
+                and courses['items'][0]['coverRevision'] == 1, 'Saved artwork did not survive restart')
         require(api(base, 'POST', '/api/auth/logout', token=token)[0] == 200, 'Logout failed')
     with test_server('--spring.profiles.active=prod', env=db.app_env(database), jar=jar) as base:
         require(api(base, 'GET', '/api/me', token=token)[0] == 401, 'Revoked session survived restart')
@@ -368,36 +417,188 @@ INSERT INTO id_seq VALUES ('course',900);
         for old in (first, second):
             require(api(base, 'GET', '/api/me', token=old)[0] == 401, 'Password change did not revoke all sessions')
         login(base, new_password)
-    print('PASS: old schema refuses auto-baseline -> explicit baseline 1 -> V2; plaintext rejection, offline conversion, restart, revocation, expiry, password change', flush=True)
+    print('PASS: old schema refuses auto-baseline -> explicit baseline 1 -> V2+V3+V4; plaintext rejection, offline conversion, restart, revocation, expiry, password change', flush=True)
 
 
-def verify_demo(db, jar, skip_e2e):
+def stage_failure_message(name: str, output: str, db: Sandbox, reason: str) -> str:
+    """Redact before truncation so the tail cannot expose partial credentials."""
+    for secret in sorted((db.root_password, db.password), key=len, reverse=True):
+        if secret:
+            output = output.replace(secret, '[redacted]')
+    output = re.sub(r'(?i)(\bBearer\s+)[A-Za-z0-9._~+/-]+=*', r'\1[redacted]', output)
+    output = re.sub(
+        r'''(?i)(\b(?:sms\.token|(?:access|refresh|auth)[_-]?token|token)\b["']?\s*[:=]\s*["']?)([^"'\s,;}\]]+)''',
+        r'\1[redacted]', output)
+    # TokenStore issues 43-character base64url tokens; pytest may print them unlabelled.
+    output = re.sub(r'(?<![A-Za-z0-9_-])[A-Za-z0-9_-]{43}(?![A-Za-z0-9_-])',
+                    '[redacted]', output)
+    return f'{name} did not fully execute ({reason})\n' + output[-3000:]
+
+
+def verify_campus_races(db, database, base, admin, owner):
+    """Use real MySQL transactions on a private schema. No shared accounts or URLs."""
+    def login(user):
+        code, result = api(base, 'POST', '/api/auth/login', body={'loginName': user, 'password': '123456'})
+        require(code == 200, 'Campus race fixture login failed')
+        return result['token']
+
+    def race(tokens, route, body):
+        start = Barrier(len(tokens), timeout=10)
+
+        def submit(token):
+            start.wait()
+            return api(base, 'POST', route, token=token, body=body)
+
+        with ThreadPoolExecutor(max_workers=len(tokens)) as pool:
+            return list(pool.map(submit, tokens))
+
+    db.sql(database, """
+        INSERT INTO campus_admin(admin_id,login_name,name,password)
+        SELECT 'adm_race','campus_verifier','复核人二',password FROM campus_admin WHERE admin_id='adm_01';
+        INSERT INTO campus_term VALUES ('concurrent_term','并发选课','2020-01-01','2099-12-31');
+    """)
+    other = login('campus_verifier')
+    code, proposal = api(base, 'POST', '/api/results/changes', token=owner,
+                         body={'sheetId': 'sh_03a', 'studentId': 'stu_0101', 'version': 5,
+                               'kind': 'RETAKE', 'score': 66, 'reason': '重修通过'})
+    require(code == 200, 'Cannot propose a grade change')
+    decisions = race([admin, other], '/api/results/changes/' + proposal['id'] + '/decision',
+                     {'approve': True, 'decision': '复核通过'})
+    require(sorted(status for status, _ in decisions) == [200, 409], 'Competing reviewers both committed or failed')
+    proof = db.sql(database, """
+        SELECT version FROM scoresheet WHERE scoresheet_id='sh_03a';
+        SELECT COUNT(*) FROM grade_audit_event a JOIN result_change c ON a.request_id=c.change_id;
+        SELECT COUNT(*) FROM campus_notice n JOIN result_change c ON n.event_key=CONCAT('approved:',c.change_id);
+    """).stdout.splitlines()
+    require(proof == ['6', '1', '1'], 'Expected one increment, one audit event and one student notice')
+
+    students = [login(f's202601010{i}') for i in range(1, 5)]
+    for index in range(10):
+        key = f'race{index}'
+        db.sql(database, f"""
+            INSERT INTO course (course_id,code,name,owner_teacher_id,created_at) VALUES ('{key}','{key}','并发选课','t_01',CURRENT_TIMESTAMP);
+            INSERT INTO campus_offering VALUES ('{key}','concurrent_term','{key}',2,1);
+        """)
+        route = '/api/schedule/enroll/' + key
+        answers = race(students, route, {})
+        require(all(status == 200 for status, _ in answers), 'Enrollment request failed')
+        states = [item['status'] for _, item in answers]
+        require(sorted(states) == ['ENROLLED', 'WAITING', 'WAITING', 'WAITING'], 'Last place was oversubscribed')
+        queue = db.sql(database, f"SELECT student_id FROM campus_waitlist WHERE course_id='{key}' ORDER BY ticket;").stdout.splitlines()
+        require(len(queue) == 3, 'Missing waiting list entries')
+        status, _ = api(base, 'DELETE', route, token=students[states.index('ENROLLED')])
+        require(status == 200, 'Cannot release the last place')
+        members = db.sql(database, f"SELECT student_id FROM course_member WHERE course_id='{key}';").stdout.splitlines()
+        require(members == [queue[0]], 'Waiting list promotion was out of order')
+    print('PASS: MySQL double approval + 10 races of four students for one seat with FIFO promotion', flush=True)
+
+
+def verify_campus(db, jar):
+    database = db.create_database('campus')
+    for file in ('01-schema.sql', '02-data.sql', '03-indexes-mysql.sql', '01-schema.sql'):
+        db.sql(database, (BACKEND / 'sql' / file).read_text(encoding='utf-8'))
+    with test_server('--spring.profiles.active=mysql', env=db.app_env(database, demo=True), jar=jar) as base:
+        def call(token, path, body=None, expected=200):
+            status, result = api(base, 'GET' if body is None else 'POST', '/api/' + path, token=token, body=body)
+            require(status == expected, f'{path} returned {status}, expected {expected}')
+            return result
+
+        admin, owner, next_owner, learner = [
+            call(None, 'auth/login', {'loginName': user, 'password': '123456'})['token']
+            for user in ('admin01', 'teacher01', 'teacher02', 's2026010101')]
+        require(len(call(admin, 'campus/overview')['staff']) >= 2, 'Missing staff')
+        call(learner, 'campus/directory', expected=403)
+        call(admin, 'campus/directory?q=2026010101')
+        term = call(admin, 'campus/terms', {'title': '春季学期', 'start': '2027-02-01', 'end': '2027-06-30'})
+        opening = {'teacherId': 't_01', 'termId': term['termId'], 'code': 'DB-201',
+                   'name': '数据库应用', 'capacity': 45, 'credits': 3}
+        call(admin, 'campus/offerings', opening)
+        call(admin, 'campus/offerings', opening, 409)
+        call(admin, 'campus/courses/crs_01/handoff', {'from': 't_01', 'to': 't_02'})
+        call(owner, 'teacher/courses/crs_01/scoresheets/grp_01a', expected=403)
+        notice = call(next_owner, 'campus/overview')['notices'][0]
+        path = 'campus/notices/' + notice['notice_id'] + '/read'
+        call(owner, path, {}, 404)
+        call(next_owner, path, {})
+        for preview in (True, False):
+            call(owner, 'teacher/courses/crs_03/members:bulk', {'classId': 'cls_01', 'dryRun': preview}, 409)
+        call(learner, 'schedule')
+        call(learner, 'schedule/enroll')
+        question = {'sheetId': 'sh_03a', 'version': 5, 'question': '请核对实验成绩'}
+        review = call(learner, 'results/reviews', question)
+        call(learner, 'results/reviews', question, 409)
+        call(owner, 'results/reviews/' + review['id'] + '/reply', {'reply': '已核对原始记录'})
+        require('已核对原始记录' in str(call(learner, 'results/records')), 'Reply missing')
+        verify_campus_races(db, database, base, admin, owner)
+        call(admin, 'classes')
+        call(admin, 'student-accounts', {'name': '测试学生', 'sno': '0001888', 'classId': 'cls_01'}, 201)
+        other = call(None, 'auth/login', {'loginName': 'admin01', 'password': '123456'})['token']
+        call(admin, 'auth/sessions/revoke-others', {})
+        call(other, 'me', expected=401)
+        changed = secrets.token_urlsafe(30)
+        require(api(base, 'PUT', '/api/auth/password', token=admin,
+                    body={'currentPassword': '123456', 'newPassword': changed})[0] == 200,
+                'Office password change failed')
+        call(admin, 'me', expected=401)
+        call(None, 'auth/login', {'loginName': 'admin01', 'password': changed})
+    print('PASS: MySQL campus roles, terms, handoff, notices, roster locks, schedule and grade review', flush=True)
+
+
+def verify_demo(db, jar, skip_e2e, workers=1):
     groups = [[(f'concurrency {target}', ['tools/concurrency_probe.py', '--target', target, '-n', '8'], '✔ 通过')
                for target in ('save', 'confirm', 'bulk', 'create')],
               [('smoke', ['tools/smoke_test.py'], r'通过 \d+ 项，失败 0 项')]]
     if not skip_e2e:
         groups.extend([(name, ['-m', 'pytest', '-q', 'tools/' + file], r'\d+ passed')]
                       for name, file in [('prototype', 'e2e_test.py'), ('gradebook', 'gradebook_e2e_test.py'),
-                                         ('workspace', 'workspace_ui_test.py'), ('learning', 'learning_ui_test.py'),
-                                         ('enterprise', 'enterprise_ui_test.py')])
-    for stages in groups:
+                                         ('workspace', 'workspace_ui_test.py'), ('score-editor', 'score_editor_ui_test.py'), ('learning', 'learning_ui_test.py'), ('import-mapping', 'import_mapping_ui_test.py'),
+                                         ('enterprise', 'enterprise_ui_test.py'), ('directory', 'directory_flow_test.py'),
+                                         ('atmosphere', 'atmosphere_ui_test.py'),
+                                         ('board-studio', 'board_studio_ui_test.py'),
+                                         ('motion-clock', 'motion_scheduler_test.py')])
+        groups.extend([[('interaction', ['-m', 'pytest', '-q', 'tools/interaction_ui_test.py'], r'\d+ passed')],
+                       [('interaction-race', ['-m', 'pytest', '-q', 'tools/interaction_race_test.py'], r'\d+ passed')]])
+    def verify_group(stages):
         database = db.create_database('demo')
         for filename in ('01-schema.sql', '02-data.sql', '03-indexes-mysql.sql', '01-schema.sql'):
             db.sql(database, (BACKEND / 'sql' / filename).read_text(encoding='utf-8'))
         require(set(db.sql(database, 'SHOW TABLES;').stdout.split()) == BUSINESS_TABLES, 'Unexpected demo table set')
         require(db.sql(database, "SELECT COUNT(*) FROM student; SELECT name FROM teacher WHERE teacher_id='t_01';").stdout.splitlines()
                 == ['33', '李明'], 'Demo seed or Unicode encoding is incorrect')
-        env = dict(db.app_env(database, demo=True), SMS_TEST_JAR=str(jar))
+        env = dict(db.app_env(database, demo=True), SMS_TEST_JAR=str(jar),
+                   SPRING_WEB_RESOURCES_STATIC_LOCATIONS=DEMO_ASSETS)
         for name, arguments, expected in stages:
-            if name == 'enterprise':
-                # This suite creates its own JVM; pass datasource/profile/JAR through its child environment.
-                result = db.call([sys.executable, *arguments], env=env)
-            else:
-                with test_server('--spring.profiles.active=mysql', env=env, jar=jar) as base:
-                    result = db.call([sys.executable, *arguments], env={**env, 'SMS_BASE_URL': base})
-            match = re.search(expected, result.stdout)
-            require(bool(match) and not re.search(r'\d+ skipped', result.stdout), name + ' did not fully execute')
+            try:
+                if name == 'enterprise':
+                    # This suite creates its own JVM; pass datasource/profile/JAR through its child environment.
+                    result = run_pytest(*arguments[3:], env=env)
+                else:
+                    with test_server('--spring.profiles.active=mysql', env=env, jar=jar) as base:
+                        client_env = {**env, 'SMS_BASE_URL': base, 'SMS_ISOLATED_BASE_URL': base,
+                                      'SMS_DIRECTORY_LIVE_TESTS': '1'}
+                        if arguments[:2] == ['-m', 'pytest']:
+                            result = run_pytest(*arguments[3:], env=client_env)
+                        else:
+                            result = db.call([sys.executable, *arguments], env=client_env)
+            except subprocess.TimeoutExpired as failure:
+                parts = [part.decode('utf-8', 'replace') if isinstance(part, bytes) else part or ''
+                         for part in (failure.stdout, failure.stderr)]
+                raise RuntimeError(stage_failure_message(
+                    name, '\n'.join(parts), db, f'timeout after {failure.timeout}s')) from None
+            output = result.stdout + result.stderr
+            match = re.search(expected, output)
+            if result.returncode != 0 or not match or re.search(r'\d+ (?:skipped|deselected)', output):
+                raise RuntimeError(stage_failure_message(
+                    name, output, db, f'exit {result.returncode}'))
             print(f'PASS: {name}: {match[0]}', flush=True)
+
+    # Parallel groups have independent schemas. Each individual group is sequential.
+    if workers == 1:
+        for group in groups:
+            verify_group(group)
+    else:
+        with ThreadPoolExecutor(max_workers=workers) as executor:
+            list(executor.map(verify_group, groups))
 
 
 def main():
@@ -405,17 +606,25 @@ def main():
     parser.add_argument('--jar', type=Path, default=JAR, help='prebuilt reviewed JAR; no Maven is run')
     parser.add_argument('--image', default=IMAGE, help='MySQL image reference (pin a reviewed digest for releases)')
     parser.add_argument('--keep', action='store_true', help='retain only this run\'s container')
+    parser.add_argument('--workers', type=int, default=1, choices=range(1, 5),
+                        help='maximum parallel isolated demo databases (default 1)')
     parser.add_argument('--skip-e2e', action='store_true', help='skip browser suites')
-    parser.add_argument('--migrations-only', action='store_true', help='only prod migration/session/password scenarios')
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument('--campus-only', action='store_true', help='only three-role workflows and campus races')
+    scope.add_argument('--migrations-only', action='store_true', help='only prod migration/session/password scenarios')
     args = parser.parse_args()
     verify_environment_isolation()
     jar = args.jar.resolve()
     check_jar(jar)
     with Sandbox(args.image, args.keep).open() as db:
+        if args.campus_only:
+            verify_campus(db, jar)
+            return 0
         verify_empty(db, jar)
         verify_legacy(db, jar)
         if not args.migrations_only:
-            verify_demo(db, jar, args.skip_e2e)
+            verify_campus(db, jar)
+            verify_demo(db, jar, args.skip_e2e, args.workers)
     return 0
 
 

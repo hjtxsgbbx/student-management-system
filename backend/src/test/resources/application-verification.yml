@@ -1,0 +1,9 @@
+# Loaded only by tests or the explicit loopback demo launcher.
+spring:
+  sql:
+    init:
+      data-locations: classpath:verification/teaching-fixture.sql
+app:
+  auth:
+    demo-mode: true
+    self-registration-enabled: true

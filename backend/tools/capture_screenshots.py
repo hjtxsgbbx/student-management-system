@@ -1,7 +1,7 @@
 """自动抓取「增量一实验报告」第四节要的 7 张截图。
 
 前置：先起一个**干净**的服务（H2 内存库，每次重启复位）
-    java -jar target/student-management-system-1.0.0.jar --spring.profiles.active=h2
+    python -X utf8 tools/demo.py
 
 跑：
     python tools/capture_screenshots.py

@@ -1,6 +1,6 @@
-"""冒烟测试：逐个验证 22 个端点与关键业务规则（BR01—BR15）。
+"""冒烟测试：验证主要端点与关键业务规则（BR01—BR15）。
 
-用法：先启动应用（h2 profile），再 `python tools/smoke_test.py`
+用法：先启动应用（使用 tools/demo.py 启动的独立教学实例），再 `python tools/smoke_test.py`
 """
 import json
 import os

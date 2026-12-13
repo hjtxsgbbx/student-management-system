@@ -23,7 +23,7 @@ STUDENT = ("s2026010101", "123456")
 def base_url():
     if not Path(JAR).exists():
         pytest.skip(f"enterprise UI tests require an integrated jar: {JAR}")
-    with isolated_server() as base:
+    with isolated_server(verification_fixture=os.environ.get("SPRING_PROFILES_ACTIVE") != "mysql") as base:
         yield base
 
 
@@ -126,6 +126,46 @@ def test_teacher_audit_filters_wait_for_result_events_and_paginate(page, base_ur
         expect(page.locator("#audit-results")).to_have_attribute("data-state", "ready")
 
 
+def test_sessions_keep_current_visible_and_revoke_from_the_last_page(page):
+    login(page, STUDENT)
+    items = [
+        dict(sessionId=f"test-{i}", current=i == 6, lastSeenAt="2026-06-10T13:00:00Z")
+        for i in range(8)
+    ]
+    removed = []
+
+    def remove(route):
+        removed.append(route.request.url.rsplit("/", 1)[1])
+        items[:] = [s for s in items if s["sessionId"] not in removed]
+        route.fulfill(json={"revoked": True, "current": False})
+
+    page.route("**/api/auth/sessions", lambda route: route.fulfill(json={
+        "items": items, "idleTimeoutMinutes": 60, "absoluteTimeoutMinutes": 480}))
+    page.route("**/api/auth/sessions/*", remove)
+    page.get_by_role("link", name="账号与安全").click()
+    records = page.locator(".session-record")
+    expect(records).to_have_count(4)
+    expect(records.first).to_have_class("session-record is-current")
+    expect(records.first.locator(".session-times")).not_to_be_visible()
+    records.first.locator("summary").press("Enter")
+    expect(records.first.locator(".session-times")).to_contain_text("空闲到期")
+    page.set_viewport_size({"width": 320, "height": 760})
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    next_page = page.get_by_role("button", name="下一页")
+    next_page.click()
+    next_page.click()
+    expect(records).to_have_count(2)
+    expect(records.first).to_contain_text("当前会话")
+    expect(records.last).to_contain_text("其他会话 7")
+    records.last.locator("[data-revoke-session]").click()
+    page.click('.decision-dialog [value=accept]')
+    expect(page.locator("#session-count")).to_have_text("其他会话 6 个")
+    assert removed == ["test-7"]
+    expect(page.locator(".session-pages")).to_contain_text("第 2 / 2 页")
+    expect(records.first).to_contain_text("当前会话")
+    expect(next_page).to_be_disabled()
+
+
 def test_revoke_requires_confirmation_and_current_revocation_returns_to_login(page, base_url):
     login(page, STUDENT)
     with page.expect_response(lambda response: response.url.endswith("/api/auth/sessions")):
@@ -134,15 +174,15 @@ def test_revoke_requires_confirmation_and_current_revocation_returns_to_login(pa
     revoke = page.locator("[data-revoke-session]").first
     expect(revoke).to_be_visible()
 
-    page.once("dialog", lambda dialog: dialog.dismiss())
     revoke.click()
+    page.click('.decision-dialog [value=cancel]')
     expect(page.locator("#session-list")).to_have_attribute("data-state", "ready")
 
     current_revoke = page.locator("[data-revoke-session][data-current='true']")
     expect(current_revoke).to_have_count(1)
-    page.once("dialog", lambda dialog: dialog.accept())
     with page.expect_response(lambda response: "/api/auth/sessions/" in response.url):
         current_revoke.click()
+        page.click('.decision-dialog [value=accept]')
     expect(page).to_have_url(base_url + "/#/login")
     expect(page.get_by_role("alert")).to_contain_text("会话")
 

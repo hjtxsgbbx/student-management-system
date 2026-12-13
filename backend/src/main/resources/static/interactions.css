@@ -1,0 +1,52 @@
+/* Motion describes hierarchy and action; all effects have a reduced-motion path. */
+:root {--motion-fast:160ms;--motion-enter:320ms;--motion-ease:cubic-bezier(.2,.75,.25,1)}
+.student-row-actions {width:126px;text-align:right;white-space:nowrap}.student-row-actions .btn {padding:4px 7px}
+.quick-jump {display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:5px 9px;color:var(--ink-2);border:1px solid var(--line);border-radius:5px;white-space:nowrap;font-size:12px;flex-shrink:0}
+.quick-jump:hover {background:var(--pri-tint);border-color:var(--card-line);color:var(--pri)}
+.quick-jump .glyph {width:15px;height:15px}
+kbd {font:11px var(--mono);border:1px solid var(--line);border-radius:3px;padding:1px 4px;background:var(--panel);color:var(--ink-3)}
+.request-progress {position:fixed;inset:0 0 auto;z-index:30;height:3px;overflow:hidden;background:var(--pri-tint);pointer-events:none}
+.request-progress::after {content:'';display:block;width:30%;height:100%;background:var(--seal);animation:request-travel 1.2s ease-in-out infinite}
+.connection-banner {flex-shrink:0;padding:8px var(--gutter);background:var(--warn-bg);color:var(--warn-fg);font-size:12px;border-bottom:1px solid var(--card-line)}
+[hidden] {display:none!important}
+.command-panel {width:min(620px,calc(100vw - 28px));padding:0}
+.command-panel .modal {width:100%;max-width:none;padding:0;overflow:hidden}
+.command-heading {display:flex;align-items:center;justify-content:space-between;padding:17px 20px 8px}
+.command-heading h3 {margin:0;font:600 18px var(--display)}
+.command-search {display:flex;align-items:center;gap:10px;margin:6px 20px 12px;border:1px solid var(--card-line);border-radius:5px;padding:9px 12px;background:var(--content-bg)}
+.command-search .glyph {width:19px;height:19px;color:var(--pri)}
+.command-search input {border:0;background:transparent;outline:0;min-width:0;width:100%;font-size:16px}
+.command-search:focus-within {outline:2px solid var(--pri);outline-offset:2px}
+.command-results {max-height:min(380px,50dvh);overflow:auto;padding:0 10px 8px}
+.command-option {display:flex;gap:12px;align-items:center;padding:11px 12px;border-radius:5px;cursor:pointer;min-width:0}
+.command-option>div {flex:1;min-width:0}
+.command-option strong,.command-option span {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.command-option strong {font-weight:600}.command-option span {font-size:12px;color:var(--ink-3);margin-top:2px}
+.command-option>.glyph {width:19px;height:19px;flex:none;color:var(--pri)}
+.command-option>.glyph:last-child {width:14px;color:var(--ink-3)}
+.command-option[aria-selected=true],.command-option:hover {background:var(--pri-tint)}
+.command-empty {text-align:center;color:var(--ink-3);padding:26px 8px}
+.command-load {margin:0;padding:5px 20px 12px;color:var(--ink-3);font-size:11px}
+.command-help {display:flex;justify-content:space-between;gap:10px;padding:10px 20px;border-top:1px solid var(--line);font-size:11px;color:var(--ink-3);background:var(--panel)}
+@keyframes page-arrive {from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes panel-arrive {from{opacity:0;transform:translateY(9px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes bar-arrive {from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes toast-arrive {from{opacity:0;translate:0 7px}to{opacity:1;translate:0 0}}
+@keyframes request-travel {from{transform:translateX(-110%)}to{transform:translateX(440%)}}
+@media (prefers-reduced-motion:no-preference) {
+ .body-inner>.page-intro,.intro-line {animation:page-arrive var(--motion-enter) var(--motion-ease) both}
+ .folio-stats>.metric {animation:page-arrive 380ms var(--motion-ease) both}
+ .folio-stats>.metric:nth-child(2) {animation-delay:45ms}.folio-stats>.metric:nth-child(3) {animation-delay:90ms}
+ .course-card {animation:page-arrive 340ms var(--motion-ease) both;transition:box-shadow var(--motion-fast),border-color var(--motion-fast)}
+ .course-card:hover {box-shadow:0 4px 16px #31201210}
+ .bar-fill {transform-origin:left;animation:bar-arrive 650ms var(--motion-ease) both}
+ .modal-mask[open] .modal {animation:panel-arrive 200ms var(--motion-ease) both}
+ .modal-mask::backdrop {animation:page-arrive 140ms ease both}
+ .toast {animation:toast-arrive 180ms var(--motion-ease) both}
+ .nav-item,.enterprise-nav-link {transition:background-color var(--motion-fast),color var(--motion-fast)}
+ .score-input {transition:background-color var(--motion-fast),border-color var(--motion-fast)}
+}
+@media (max-width:1100px) {.quick-jump>span,.quick-jump>kbd {display:none}.quick-jump {width:34px;padding:5px}}
+@media (max-width:760px) {.topbar:has(#add-student) {flex-wrap:wrap;padding-block:8px}.topbar:has(#add-student) .top-actions {flex-basis:100%;justify-content:flex-end}.quick-jump {min-height:34px}.command-heading {padding:12px 14px 5px}.command-search {margin:6px 14px 10px}.command-help {padding-inline:14px}.connection-banner {font-size:11px}}
+@media (prefers-reduced-motion:reduce) {*,*::before,*::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}.request-progress::after {width:100%;background:var(--seal)}}
+@media print {.quick-jump,.request-progress,.connection-banner,.command-panel {display:none!important}*,*::before,*::after {animation:none!important;transition:none!important}}

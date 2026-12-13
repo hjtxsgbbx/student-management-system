@@ -1,0 +1,98 @@
+/* Paper / ink / flight. All layout changes are confined to decorated hosts;
+   original headings, controls and course links stay in the document. */
+.folio-atmosphere-host {position:relative;isolation:isolate;min-width:0}
+.folio-flight-scene {position:relative;isolation:isolate;width:100%;min-width:0;height:180px;background:var(--seal-deep);border:1px solid var(--pri);border-radius:7px;overflow:clip;color:var(--ivory);pointer-events:none;contain:layout paint}
+.folio-flight-scene canvas {display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.folio-flight-back {z-index:0}
+.folio-flight-front {z-index:3}
+.folio-flight-scene::before {content:"";position:absolute;inset:0;z-index:0;background:radial-gradient(ellipse at 74% 32%,#c69b6517,transparent 54%),linear-gradient(145deg,#31201200 60%,#31201240);pointer-events:none}
+.folio-flight-edition {position:absolute;left:20px;bottom:17px;z-index:4;color:var(--ivory);font:9px/1.4 var(--mono,monospace);letter-spacing:1.9px;pointer-events:none}
+.folio-flight-scene[data-state=running] .folio-flight-fallback {display:none}
+.folio-flight-fallback {display:none;position:absolute;inset:0;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 55% 55%,#c69b6550,transparent 65%)}
+.folio-flight-scene[data-state=fallback] .folio-flight-fallback {display:block}
+.folio-flight-fallback::before,.folio-flight-fallback::after {content:"";position:absolute;left:15%;top:27%;width:70%;height:48%;border:1px solid #c69b6566;border-radius:50%;transform:rotate(-16deg)}
+.folio-flight-fallback::after {width:82%;left:8%;height:38%;top:31%;border-color:#c69b6533;transform:rotate(17deg)}
+.folio-flight-fallback i {position:absolute;top:39%;left:73%;width:52px;height:32px;background:linear-gradient(160deg,var(--panel) 50%,var(--gold) 51%);clip-path:polygon(100% 0,0 25%,34% 62%,26% 100%);transform:rotate(-13deg)}
+.folio-flight-fallback i:nth-child(2) {top:65%;left:16%;width:32px;height:20px;transform:rotate(164deg);opacity:.65}
+.folio-flight-fallback i:nth-child(3) {top:20%;left:43%;width:23px;height:32px;clip-path:polygon(0 0,75% 0,100% 24%,100% 100%,0 100%);transform:rotate(17deg);opacity:.6}
+/* Login is a deep green exhibition: the existing campus plate is the middle
+   plane, with a paper glider passing behind and in front of the building. */
+.login-left.folio-atmosphere-host {background:var(--seal-deep);color:var(--ivory)}
+.login-left.folio-atmosphere-host>.folio-flight-scene {position:absolute;inset:0;isolation:auto;contain:none;height:100%;border:0;border-radius:0;background:transparent;overflow:clip;z-index:auto}
+.login-left.folio-atmosphere-host>.brand,.login-left.folio-atmosphere-host>.portal-heading,.login-left.folio-atmosphere-host>.plate-caption {z-index:4}
+.login-left.folio-atmosphere-host .brand {color:var(--ivory)}
+.login-left.folio-atmosphere-host .brand b {color:var(--ivory)}
+.login-left.folio-atmosphere-host .portal-heading h1 {color:var(--ivory);text-shadow:0 2px 18px #31201240}
+.login-left.folio-atmosphere-host .plate-code {color:var(--ivory);letter-spacing:.9px}
+.login-left.folio-atmosphere-host .plate-caption {color:var(--ivory)}
+.login-left.folio-atmosphere-host .plate-caption i {background:var(--gold)}
+.login-left.folio-atmosphere-host>.campus-plate {position:relative;z-index:2;mix-blend-mode:normal;opacity:.95;filter:saturate(.75);mask-image:radial-gradient(ellipse 64% 48% at 50% 51%,#000 30%,#000c 57%,transparent 92%);transform:translateY(4px)}
+.login-left.folio-atmosphere-host .folio-flight-edition {left:auto;right:25px;bottom:67px;writing-mode:vertical-rl;font-size:8px;letter-spacing:2px;color:#c69b658c}
+/* Hero panels are distinct rows so a flight never occludes a real title,
+   course selector, statistic, or the editable gradebook below it. */
+#grade-board .intro-line.folio-atmosphere-host {flex-wrap:wrap}
+#grade-board .intro-line.folio-atmosphere-host>.folio-flight-scene {flex:1 0 100%;order:5;margin-top:5px}
+.student-strip .page-intro.folio-atmosphere-host>.folio-flight-scene {margin-top:19px}
+.folio-flight-scene[data-kind=teacher],.folio-flight-scene[data-kind=student] {background:linear-gradient(116deg,var(--seal-deep),var(--seal-deep));box-shadow:inset 0 0 70px #3120121c}
+/* Individual rotate composes with the existing card's transform entry motion.
+   Decorative light cannot intercept the original links, buttons or focus. */
+.course-card.folio-atmosphere-card {rotate:var(--folio-card-rotate,none);transform-origin:50% 50%;transform-style:preserve-3d}
+.folio-card-light {position:absolute;inset:0;z-index:1;border-radius:inherit;background:radial-gradient(ellipse 260px 180px at var(--folio-light-x,50%) var(--folio-light-y,50%),color-mix(in srgb,var(--card) 70%,transparent),transparent 80%);opacity:0;pointer-events:none;mix-blend-mode:multiply;transition:opacity 180ms ease}
+.course-card.folio-atmosphere-card:focus-within {rotate:none}
+.course-card.folio-atmosphere-card:focus-within>.folio-card-light {opacity:0!important}
+@media (max-width:760px) {
+  .folio-flight-edition {left:14px;bottom:13px;font-size:8px;letter-spacing:1.2px}
+}
+@media (max-width:600px) {
+  .login-left.folio-atmosphere-host {min-height:235px;padding-bottom:40px}
+  .login-left.folio-atmosphere-host>.campus-plate {position:absolute;right:-26px;bottom:20px;width:66%;height:160px;mask-image:radial-gradient(ellipse 65% 65% at 55% 54%,#000 15%,#0009 59%,transparent 87%)}
+  .login-left.folio-atmosphere-host .portal-heading {margin-top:22px;max-width:69%}
+  .login-left.folio-atmosphere-host .plate-code {letter-spacing:0;font-size:8px}
+  .login-left.folio-atmosphere-host .folio-flight-edition {display:none}
+  #grade-board .intro-line.folio-atmosphere-host>.folio-flight-scene {margin-top:15px}
+  .student-strip .page-intro.folio-atmosphere-host>.folio-flight-scene {margin-top:14px}
+}
+@media (hover:none),(pointer:coarse) {
+  .course-card.folio-atmosphere-card {rotate:none!important}
+  .folio-card-light {display:none}
+}
+@media (prefers-reduced-motion:reduce) {
+  .folio-flight-scene,.folio-flight-scene *,.folio-card-light {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .course-card.folio-atmosphere-card {rotate:none!important}
+  .folio-card-light {opacity:0!important}
+}
+@media print {
+  .folio-flight-scene,.folio-card-light {display:none!important}
+  .login-left.folio-atmosphere-host {background:#fff;color:var(--ink)}
+  .course-card.folio-atmosphere-card {rotate:none!important}
+}
+
+/* The exhibition composition keeps a quiet title zone and a dimensional stage. */
+.folio-flight-scene {border-radius:12px;background:radial-gradient(ellipse at 70% 80%,#31201235,transparent 60%),linear-gradient(120deg,var(--seal-deep),var(--seal-deep))}
+.folio-flight-scene::before {background:radial-gradient(ellipse at 70% 38%,#c69b6530,transparent 57%),linear-gradient(145deg,transparent 58%,#31201245)}
+.folio-flight-scene::after {content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' opacity='.11' filter='url(%23n)' d='M0 0h180v180H0z'/%3E%3C/svg%3E");opacity:.12}
+.folio-flight-coordinate {display:none;position:absolute;z-index:4;pointer-events:none;color:var(--ivory);font:9px/1.5 var(--mono);letter-spacing:1.5px}
+.folio-flight-coordinate i {height:1px;background:#c69b6565;flex:1;min-width:24px}
+.login-left.folio-atmosphere-host {background:radial-gradient(ellipse at 50% 70%,#31201238,transparent 75%),var(--seal-deep)}
+.login-left.folio-atmosphere-host .portal-heading {margin-top:clamp(42px,8vh,96px)}
+.login-left.folio-atmosphere-host .portal-heading h1 {font-size:clamp(38px,3.8vw,59px);letter-spacing:2px;font-weight:500;margin-top:14px}
+.login-left.folio-atmosphere-host .plate-code {font-size:10px;color:var(--ivory);letter-spacing:1.8px}
+.login-left.folio-atmosphere-host>.campus-plate {width:97%;margin:auto 1.5%;max-height:48vh;object-fit:contain;opacity:.85;filter:saturate(.58) contrast(.95);mask-image:radial-gradient(ellipse 50% 48% at 50% 50%,#000 26%,#0009 58%,transparent 96%)}
+.login-left.folio-atmosphere-host .folio-flight-coordinate {display:flex;align-items:center;gap:12px;bottom:89px;left:8%;right:8%;font-size:8px}
+.login-left.folio-atmosphere-host .folio-flight-edition {display:none}
+.login-left.folio-atmosphere-host .plate-caption {border-color:#c69b654a;color:var(--ink-3);font-size:9px;padding-right:145px}
+.login-left.folio-atmosphere-host .plate-caption>span:last-child {display:none}
+.folio-flight-scene[data-kind=teacher] {height:200px;border:1px solid #c69b6560;background:radial-gradient(ellipse at 75% 80%,#31201236,transparent 68%),linear-gradient(110deg,var(--seal-deep),var(--seal-deep))}
+@media (max-width:760px) {
+}
+@media (max-width:600px) {
+ .login-left.folio-atmosphere-host {min-height:242px;padding-bottom:36px}
+ .login-left.folio-atmosphere-host .portal-heading {margin-top:28px;max-width:73%}
+ .login-left.folio-atmosphere-host .portal-heading h1 {font-size:30px;letter-spacing:.4px;margin-top:8px}
+ .login-left.folio-atmosphere-host .plate-code {font-size:7px;letter-spacing:.4px}
+ .login-left.folio-atmosphere-host>.campus-plate {position:absolute;width:64%;height:155px;max-height:none;right:-22px;bottom:27px;margin:0;opacity:.8}
+ .login-left.folio-atmosphere-host .folio-flight-coordinate {display:none}
+ .folio-flight-scene[data-kind=teacher] {height:190px}
+}
+@media print {.folio-flight-scene,.folio-flight-coordinate {display:none!important}}
+

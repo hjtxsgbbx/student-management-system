@@ -1,0 +1,33 @@
+PASS: synthetic environment isolation; external Spring/JVM/auth settings never inherited
+MySQL ready on 127.0.0.1:59808; disposable container b5f8ee912b54
+PASS: empty database -> V1+V2, no demo seeds, counters, indexes, production probes
+PASS: malformed PHC rejects preview/execute; all credentials and sessions unchanged
+PASS: old schema refuses auto-baseline -> explicit baseline 1 -> V2; plaintext rejection, offline conversion, restart, revocation, expiry, password change
+PASS: concurrency save: ✔ 通过
+PASS: concurrency confirm: ✔ 通过
+PASS: concurrency bulk: ✔ 通过
+PASS: concurrency create: ✔ 通过
+PASS: smoke: 通过 92 项，失败 0 项
+  $ C:\Users\xsgbbbx\anaconda3\python.exe C:\Users\xsgbbbx\Desktop\javaweb\学生管理系统\backend\tools\pytest_entry.py -q -o addopts= -p no:cacheprovider --junitxml=C:\Users\xsgbbbx\AppData\Local\Temp\sms-pytest-hkzm3reg\results.xml tools/e2e_test.py
+PASS: prototype: 11 passed
+  $ C:\Users\xsgbbbx\anaconda3\python.exe C:\Users\xsgbbbx\Desktop\javaweb\学生管理系统\backend\tools\pytest_entry.py -q -o addopts= -p no:cacheprovider --junitxml=C:\Users\xsgbbbx\AppData\Local\Temp\sms-pytest-zhpppj05\results.xml tools/gradebook_e2e_test.py
+PASS: gradebook: 6 passed
+  $ C:\Users\xsgbbbx\anaconda3\python.exe C:\Users\xsgbbbx\Desktop\javaweb\学生管理系统\backend\tools\pytest_entry.py -q -o addopts= -p no:cacheprovider --junitxml=C:\Users\xsgbbbx\AppData\Local\Temp\sms-pytest-t7_7ufud\results.xml tools/workspace_ui_test.py
+PASS: workspace: 6 passed
+  $ C:\Users\xsgbbbx\anaconda3\python.exe C:\Users\xsgbbbx\Desktop\javaweb\学生管理系统\backend\tools\pytest_entry.py -q -o addopts= -p no:cacheprovider --junitxml=C:\Users\xsgbbbx\AppData\Local\Temp\sms-pytest-5klyeoe8\results.xml tools/learning_ui_test.py
+PASS: learning: 18 passed
+  $ C:\Users\xsgbbbx\anaconda3\python.exe C:\Users\xsgbbbx\Desktop\javaweb\学生管理系统\backend\tools\pytest_entry.py -q -o addopts= -p no:cacheprovider --junitxml=C:\Users\xsgbbbx\AppData\Local\Temp\sms-pytest-9nc2tdjj\results.xml tools/enterprise_ui_test.py
+PASS: enterprise: 29 passed
+  $ C:\Users\xsgbbbx\anaconda3\python.exe C:\Users\xsgbbbx\Desktop\javaweb\学生管理系统\backend\tools\pytest_entry.py -q -o addopts= -p no:cacheprovider --junitxml=C:\Users\xsgbbbx\AppData\Local\Temp\sms-pytest-mgt7hvt3\results.xml tools/directory_flow_test.py
+PASS: directory: 3 passed
+  $ C:\Users\xsgbbbx\anaconda3\python.exe C:\Users\xsgbbbx\Desktop\javaweb\学生管理系统\backend\tools\pytest_entry.py -q -o addopts= -p no:cacheprovider --junitxml=C:\Users\xsgbbbx\AppData\Local\Temp\sms-pytest-3t1_tq0w\results.xml tools/atmosphere_ui_test.py
+PASS: atmosphere: 22 passed
+  $ C:\Users\xsgbbbx\anaconda3\python.exe C:\Users\xsgbbbx\Desktop\javaweb\学生管理系统\backend\tools\pytest_entry.py -q -o addopts= -p no:cacheprovider --junitxml=C:\Users\xsgbbbx\AppData\Local\Temp\sms-pytest-o_4_v435\results.xml tools/board_studio_ui_test.py
+PASS: board-studio: 58 passed
+  $ C:\Users\xsgbbbx\anaconda3\python.exe C:\Users\xsgbbbx\Desktop\javaweb\学生管理系统\backend\tools\pytest_entry.py -q -o addopts= -p no:cacheprovider --junitxml=C:\Users\xsgbbbx\AppData\Local\Temp\sms-pytest-juc5b4fj\results.xml tools/motion_scheduler_test.py
+PASS: motion-clock: 2 passed
+  $ C:\Users\xsgbbbx\anaconda3\python.exe C:\Users\xsgbbbx\Desktop\javaweb\学生管理系统\backend\tools\pytest_entry.py -q -o addopts= -p no:cacheprovider --junitxml=C:\Users\xsgbbbx\AppData\Local\Temp\sms-pytest-1jloonjx\results.xml tools/interaction_ui_test.py
+PASS: interaction: 14 passed
+  $ C:\Users\xsgbbbx\anaconda3\python.exe C:\Users\xsgbbbx\Desktop\javaweb\学生管理系统\backend\tools\pytest_entry.py -q -o addopts= -p no:cacheprovider --junitxml=C:\Users\xsgbbbx\AppData\Local\Temp\sms-pytest-4359sf1s\results.xml tools/interaction_race_test.py
+PASS: interaction-race: 4 passed
+Removed this run's container b5f8ee912b54 and its anonymous volumes

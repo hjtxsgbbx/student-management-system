@@ -1,0 +1,132 @@
+package com.example.sms.schedule;
+
+import com.example.sms.auth.AuthContext;
+import com.example.sms.auth.CurrentUser;
+import com.example.sms.common.ApiException;
+import com.example.sms.common.Role;
+import com.example.sms.common.ValidationEx;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.List;
+import java.util.UUID;
+import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
+
+/** One opening represents one teaching cohort. Historical courses have no timetable. */
+@Repository
+class ScheduleStore {
+    private final JdbcTemplate jdbc;
+
+    ScheduleStore(JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    record Room(String roomId, String name, int capacity) {}
+    record Opening(String courseId, String code, String name, String term, LocalDate startsOn,
+                   LocalDate endsOn, String teacher, BigDecimal credits, int capacity,
+                   int enrolled, int waiting, Integer roomLimit, boolean joined,
+                   Integer position, String blockedReason) {}
+    record Session(String sessionId, String courseId, String kind, LocalDate date, LocalTime start,
+                   LocalTime end, String roomId, int version, boolean rollTaken, int pending, boolean hasLeave) {}
+    record Board(LocalDate today, List<Opening> courses, List<Room> rooms, List<Session> sessions) {}
+
+    static boolean admin(CurrentUser user) {
+        return user.role() == Role.ADMIN;
+    }
+
+    static CurrentUser staff() {
+        CurrentUser user = AuthContext.require();
+        if (!user.isTeacher() && !admin(user)) throw AuthContext.forbidden();
+        return user;
+    }
+
+    static String id() {
+        return UUID.randomUUID().toString().replace("-", "");
+    }
+
+    static String text(String value, String field, int max) {
+        String clean = value == null ? "" : value.strip();
+        if (clean.isEmpty() || clean.length() > max) {
+            throw ValidationEx.field(field, null, "请填写 1 至 " + max + " 个字符");
+        }
+        return clean;
+    }
+
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    public Board board(boolean enrollment) {
+        CurrentUser user = AuthContext.require();
+        String student = user.isStudent() ? user.userId() : "";
+        // Students can compare meeting times before enrolling. Elsewhere, show only their own schedule.
+        String scope = admin(user) || user.isStudent() && enrollment ? "1=1"
+                : user.isStudent() ? "EXISTS (SELECT 1 FROM course_member m WHERE m.course_id=c.course_id AND m.student_id=?)"
+                : "c.owner_teacher_id=?";
+        Object[] args = scope.contains("?") ? new Object[]{user.userId()} : new Object[0];
+        List<Opening> courses = jdbc.query("""
+                SELECT c.course_id,o.subject_code,c.name,t.title,t.starts_on,t.ends_on,h.name,o.credits,o.capacity,
+                  (SELECT COUNT(*) FROM course_member m WHERE m.course_id=c.course_id),
+                  (SELECT COUNT(*) FROM campus_waitlist w WHERE w.course_id=c.course_id AND w.blocked_reason IS NULL),
+                  (SELECT MIN(r.capacity) FROM campus_session s JOIN campus_room r ON r.room_id=s.room_id
+                     WHERE s.course_id=c.course_id),
+                  (SELECT COUNT(*) FROM course_member m WHERE m.course_id=c.course_id AND m.student_id=?),
+                  CASE WHEN q.ticket IS NOT NULL AND q.blocked_reason IS NULL THEN
+                    (SELECT COUNT(*) FROM campus_waitlist w WHERE w.course_id=c.course_id
+                     AND w.ticket<=q.ticket AND w.blocked_reason IS NULL) END,
+                  q.blocked_reason
+                FROM course c JOIN campus_offering o ON o.course_id=c.course_id
+                JOIN campus_term t ON t.term_id=o.term_id JOIN teacher h ON h.teacher_id=c.owner_teacher_id
+                LEFT JOIN campus_waitlist q ON q.course_id=c.course_id AND q.student_id=?
+                WHERE
+                """ + scope + " ORDER BY t.starts_on DESC, o.subject_code, c.course_id",
+                ps -> {
+                    ps.setString(1, student);
+                    ps.setString(2, student);
+                    if (args.length > 0) ps.setString(3, user.userId());
+                }, (rs, n) -> new Opening(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4),
+                        rs.getObject(5, LocalDate.class), rs.getObject(6, LocalDate.class), rs.getString(7),
+                        rs.getBigDecimal(8), rs.getInt(9), rs.getInt(10), rs.getInt(11),
+                        rs.getObject(12, Integer.class), rs.getInt(13) > 0, rs.getObject(14, Integer.class), rs.getString(15)));
+        List<Session> sessions = jdbc.query("""
+                SELECT s.session_id,s.course_id,s.kind,s.session_date,s.starts_at,s.ends_at,s.room_id,s.version,s.roll_taken,
+                    (SELECT COUNT(*) FROM campus_attendance a WHERE a.session_id=s.session_id AND a.leave_status='PENDING'),
+                    EXISTS (SELECT 1 FROM campus_attendance a WHERE a.session_id=s.session_id AND a.leave_status IS NOT NULL)
+                FROM campus_session s JOIN course c ON c.course_id=s.course_id WHERE
+                """ + scope + " ORDER BY s.session_date,s.starts_at,s.session_id",
+                (rs, n) -> new Session(rs.getString(1), rs.getString(2), rs.getString(3),
+                        rs.getObject(4, LocalDate.class), rs.getObject(5, LocalTime.class),
+                        rs.getObject(6, LocalTime.class), rs.getString(7), rs.getInt(8), !user.isStudent() && rs.getBoolean(9),
+                        user.isStudent() ? 0 : rs.getInt(10), !user.isStudent() && rs.getBoolean(11)), args);
+        List<Room> rooms = jdbc.query("SELECT room_id,name,capacity FROM campus_room ORDER BY name",
+                (rs, n) -> new Room(rs.getString(1), rs.getString(2), rs.getInt(3)));
+        return new Board(LocalDate.now(), courses, rooms, sessions);
+    }
+
+    record Course(String id, String code, String teacherId, LocalDate starts, LocalDate ends, int members) {}
+
+    Course course(String courseId) {
+        return jdbc.query("""
+                SELECT c.course_id,c.code,c.owner_teacher_id,t.starts_on,t.ends_on,
+                (SELECT COUNT(*) FROM course_member m WHERE m.course_id=c.course_id)
+                FROM course c JOIN campus_offering o ON c.course_id=o.course_id
+                JOIN campus_term t ON t.term_id=o.term_id WHERE c.course_id=?
+                """, (rs, n) -> new Course(rs.getString(1), rs.getString(2), rs.getString(3),
+                rs.getObject(4, LocalDate.class), rs.getObject(5, LocalDate.class), rs.getInt(6)), courseId)
+                .stream().filter(c -> c.id.equals(courseId)).findFirst()
+                .orElseThrow(() -> ApiException.of(HttpStatus.NOT_FOUND, "NO_OFFERING", "未找到学期开课记录"));
+    }
+
+    Course managed(String courseId) {
+        CurrentUser user = staff();
+        Course c = course(courseId);
+        if (!admin(user) && !c.teacherId.equals(user.userId())) throw AuthContext.forbidden();
+        return c;
+    }
+
+    boolean member(String courseId, String studentId) {
+        return jdbc.queryForObject("SELECT COUNT(*) FROM course_member WHERE course_id=? AND student_id=?",
+                Integer.class, courseId, studentId) == 1;
+    }
+}

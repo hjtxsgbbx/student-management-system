@@ -1,0 +1,50 @@
+{
+  "started": "2026-12-11",
+  "completed": "2026-12-12",
+  "timezone": "Asia/Shanghai",
+  "baseline": "2664619",
+  "jarSha256": "d727c821585975c9edc1ac26942a6472c990a0787f9cc547b977a2d489eabb35",
+  "h2": {
+    "junit": 176,
+    "httpSmoke": 92,
+    "browser": 139,
+    "runnerIsolation": 24,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "deselected": 0
+  },
+  "mysql": {
+    "image": "mysql:8.4.11",
+    "httpSmoke": 92,
+    "browser": 108,
+    "concurrencyScenarios": [
+      "save",
+      "confirm",
+      "bulk",
+      "create"
+    ],
+    "migrationAndAuth": true,
+    "ownedContainerRemoved": true
+  },
+  "browserBreakdown": {
+    "prototype": 11,
+    "gradebook": 5,
+    "workspace": 6,
+    "learning": 18,
+    "enterprise": 29,
+    "directoryUi": 31,
+    "directoryLiveFlows": 3,
+    "atmosphere": 18,
+    "interaction": 14,
+    "slowRequestRace": 4
+  },
+  "productionJavaFiles": 94,
+  "javaTestDefinitions": 162,
+  "httpEndpoints": 34,
+  "applicationTables": 12,
+  "newExternalRuntimeDependencies": 0,
+  "preview": "http://127.0.0.1:18180/",
+  "screenshotsAreFromBuiltPackage": true,
+  "capturedPageErrors": []
+}

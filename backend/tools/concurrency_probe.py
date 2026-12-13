@@ -1,7 +1,7 @@
 """并发探针：把「看起来对、并发下会错」的地方逐个压一遍。
 
-前置：起服务（h2 profile）
-    java -jar target/student-management-system-1.0.0.jar --spring.profiles.active=h2
+前置：起服务（使用 tools/demo.py 启动的独立教学实例）
+    python -X utf8 tools/demo.py
 
 用法：
     python tools/concurrency_probe.py                 # 默认压 save（乐观锁闸门）

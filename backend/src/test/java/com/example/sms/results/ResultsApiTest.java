@@ -1,0 +1,157 @@
+package com.example.sms.results;
+
+import com.example.sms.ApiTestSupport;
+import com.fasterxml.jackson.databind.JsonNode;
+import java.math.BigDecimal;
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class ResultsApiTest extends ApiTestSupport {
+    private static final String API = "/api/results";
+    private static final String PROPOSAL = """
+            {"sheetId":"sh_03a","studentId":"stu_0101","version":5,"kind":"CORRECTION","score":82,"reason":"漏计实验成绩"}
+            """;
+    private static final String APPROVE = """
+            {"approve":true,"decision":"已核对原始记录"}
+            """;
+    private static final String DRAFT = """
+            {"version":2,"weights":{"practice":40,"routine":0,"exam":60},"rows":[
+            {"studentId":"stu_0101","examState":"REGULAR","practice":80,"exam":90},
+            {"studentId":"stu_0102","examState":"ABSENT"},
+            {"studentId":"stu_0103","examState":"DEFERRED"},
+            {"studentId":"stu_0104","examState":"REGULAR","practice":0,"exam":0}]}
+            """;
+    private static final String CONFIRM = "/api/teacher/courses/crs_02/scoresheets/grp_02a/confirm";
+
+    private BigDecimal score(String sheet, String student) {
+        return jdbc.queryForObject("SELECT score FROM score WHERE scoresheet_id=? AND student_id=?",
+                BigDecimal.class, sheet, student);
+    }
+
+    @Test void reviewRequiresOwnPublishedResultAndAssignedInstructorAndNeverChangesGrade() throws Exception {
+        String student = studentToken(), teacher = teacherToken(), other = teacher2Token();
+        String question = """
+                {"sheetId":"sh_03a","version":5,"question":"请核对实验成绩"}
+                """;
+        expect(403, postReq(API + "/reviews", teacher, question));
+        expect(403, postReq(API + "/reviews", student, question.replace("{", "{\"studentId\":\"stu_0105\",")));
+        expect(404, postReq(API + "/reviews", student, question.replace("sh_03a", "sh_02a")));
+        String id = ok(postReq(API + "/reviews", student, question)).path("id").asText();
+        expect(409, postReq(API + "/reviews", student, question));
+        String path = API + "/reviews/" + id + "/reply";
+        String reply = "{\"reply\":\"已核对，另行报教务审批\"}";
+        expect(403, postReq(path, other, reply));
+        assertThat(ok(getReq(API + "/records", other)).toString()).doesNotContain("请核对实验成绩");
+        ok(postReq(path, teacher, reply));
+        expect(409, postReq(path, teacher, reply));
+        assertThat(ok(getReq(API + "/records", student)).toString())
+                .contains("另行报教务审批").doesNotContain("stu_0105", "sh_02a");
+        assertThat(score("sh_03a", "stu_0101")).isEqualByComparingTo("42");
+        ok(postReq(API + "/reviews", student, question));
+    }
+
+    @Test void changeKeepsSubmittedAndRejectedValuesOutOfPublishedResultsAndPreservesHistory() throws Exception {
+        String student = studentToken(), teacher = teacherToken(), admin = login("admin01");
+        String path = API + "/changes";
+        expect(403, postReq(path, teacher2Token(), PROPOSAL));
+        expect(409, postReq(path, teacher, PROPOSAL.replace("CORRECTION", "SUPPLEMENT")));
+        String id = ok(postReq(path, teacher, PROPOSAL)).path("id").asText();
+        assertThat(score("sh_03a", "stu_0101")).isEqualByComparingTo("42");
+        assertThat(ok(getReq(API + "/records", student)).path("changes")).isEmpty();
+        expect(409, postReq(path, teacher, PROPOSAL));
+        expect(403, postReq(path + "/" + id + "/decision", teacher, APPROVE));
+        ok(postReq(path + "/" + id + "/decision", admin, APPROVE.replace("true", "false")));
+        assertThat(score("sh_03a", "stu_0101")).isEqualByComparingTo("42");
+        id = ok(postReq(path, teacher, PROPOSAL)).path("id").asText();
+        ok(postReq(path + "/" + id + "/decision", admin, APPROVE));
+        assertThat(score("sh_03a", "stu_0101")).isEqualByComparingTo("82");
+        assertThat(score("sh_03a", "stu_0105")).isEqualByComparingTo("90.5");
+        assertThat(jdbc.queryForObject("SELECT status FROM scoresheet WHERE scoresheet_id='sh_03a'", String.class))
+                .isEqualTo("CONFIRMED");
+        String transcript = API + "/transcript/term_autumn";
+        assertThat(ok(getReq(transcript + "/1", student)).path("courses").get(0).path("score").asInt()).isEqualTo(42);
+        assertThat(ok(getReq(transcript + "/2", student)).path("courses").get(0).path("score").asInt()).isEqualTo(82);
+        assertThat(ok(postReq(transcript, student, "{}")).path("revision").asInt()).isEqualTo(2);
+        expect(404, getReq(transcript + "/1", login("s2026010105")));
+        expect(403, getReq(API + "/transcript", admin));
+        assertThat(ok(getReq(API + "/transcript", student)).path("progress").path("earned").asDouble()).isEqualTo(3.0);
+        expect(409, postReq(path + "/" + id + "/decision", admin, APPROVE));
+    }
+
+    @Test void weightedSheetsRejectIncompleteMarksAndPreserveAbsenceDeferralAndZero() throws Exception {
+        String teacher = teacherToken(), student = studentToken();
+        String path = API + "/weights/sh_02a";
+        expect(403, putReq(path, student, DRAFT));
+        expect(403, putReq(path, teacher2Token(), DRAFT));
+        expect(400, putReq(path, teacher, DRAFT.replace(":40,", ":50,")));
+        expect(400, putReq(path, teacher, DRAFT.replace(":40,", ":40.7,")));
+        ok(putReq(path, teacher, DRAFT.replace("\"exam\":90", "\"exam\":null")));
+        assertThat(score("sh_02a", "stu_0101")).isNull();
+        expect(409, postReq(CONFIRM, teacher, "{}"));
+        expect(409, putReq(path, teacher, DRAFT));
+        ok(putReq(path, teacher, DRAFT.replace("\"version\":2", "\"version\":3")));
+        assertThat(score("sh_02a", "stu_0101")).isEqualByComparingTo("86");
+        assertThat(score("sh_02a", "stu_0102")).isNull();
+        assertThat(score("sh_02a", "stu_0103")).isNull();
+        assertThat(score("sh_02a", "stu_0104")).isEqualByComparingTo("0");
+        assertThat(ok(getReq(API + "/weights", student)).toString()).doesNotContain("sh_02a", "stu_0102");
+        ok(postReq(CONFIRM + "?version=4", teacher, "{}"));
+        expect(409, putReq(path, teacher, DRAFT));
+        assertThat(ok(getReq(API + "/weights", student)).toString()).contains("sh_02a", "practice", "86");
+        String absent = login("s2026010102");
+        assertThat(ok(getReq(API + "/transcript", absent)).toString()).contains("ABSENT");
+        JsonNode absentCourses = ok(getReq("/api/student/courses?status=ABSENT", absent)).path("items");
+        assertThat(absentCourses).hasSize(1);
+        assertThat(absentCourses.get(0).path("publishStatus").asText()).isEqualTo("PUBLISHED");
+        assertThat(absentCourses.get(0).path("passStatus").isNull()).isTrue();
+        assertThat(absentCourses.get(0).path("score").isNull()).isTrue();
+        assertThat(ok(getReq("/api/student/courses?status=UNPUBLISHED", absent)).toString()).doesNotContain("crs_02");
+        assertThat(ok(getReq("/api/student/courses?status=DEFERRED", login("s2026010103"))).toString())
+                .contains("缓考", "crs_02");
+        String makeup = """
+                {"sheetId":"sh_02a","studentId":"stu_0102","version":5,"kind":"MAKEUP","score":72,"reason":"参加补考"}
+                """;
+        expect(409, postReq(API + "/changes", teacher, makeup.replace("MAKEUP", "SUPPLEMENT")));
+        String id = ok(postReq(API + "/changes", teacher, makeup)).path("id").asText();
+        ok(postReq(API + "/changes/" + id + "/decision", login("admin01"), APPROVE));
+        JsonNode line = ok(getReq(API + "/transcript", absent)).path("terms").get(0).path("courses").get(0);
+        assertThat(line.path("attempts").asInt()).isEqualTo(2);
+        assertThat(line.path("state").asText()).isEqualTo("MAKEUP");
+        assertThat(line.path("score").asInt()).isEqualTo(72);
+        assertThat(ok(getReq("/api/student/courses?status=ABSENT", absent)).path("items")).isEmpty();
+        assertThat(ok(getReq("/api/student/courses?status=PASSED", absent)).toString()).contains("crs_02");
+    }
+
+    @Test void supplementInsertsPreviouslyMissingRowAndMaintainsDistinctCourseCredits() throws Exception {
+        String teacher = teacherToken(), admin = login("admin01");
+        jdbc.update("""
+                INSERT INTO course_member(course_id,student_id,group_id,joined_class_id,joined_class_name,joined_at)
+                VALUES('crs_03','stu_0102','grp_03a','cls_01','一班',CURRENT_TIMESTAMP)
+                """);
+        String supplement = PROPOSAL.replace("stu_0101", "stu_0102").replace("CORRECTION", "SUPPLEMENT");
+        String id = ok(postReq(API + "/changes", teacher, supplement)).path("id").asText();
+        ok(postReq(API + "/changes/" + id + "/decision", admin, APPROVE));
+        assertThat(score("sh_03a", "stu_0102")).isEqualByComparingTo("82");
+        jdbc.update("INSERT INTO campus_term VALUES('test_spring','春季测试','2027-02-01','2027-05-01')");
+        jdbc.update("UPDATE campus_offering SET subject_code='DB-201',term_id='test_spring' WHERE course_id='crs_02'");
+        jdbc.update("UPDATE scoresheet SET status='CONFIRMED' WHERE scoresheet_id='sh_02a'");
+        jdbc.update("UPDATE score SET score=90 WHERE scoresheet_id='sh_02a' AND student_id='stu_0102'");
+        JsonNode progress = ok(getReq(API + "/transcript", login("s2026010102"))).path("progress");
+        assertThat(progress.path("earned").asDouble()).isEqualTo(3);
+        assertThat(progress.path("gpa").asDouble()).isEqualTo(4);
+    }
+
+    @Test void requiredCoursesRemainVisibleToStudentsWhoHaveNotEnrolled() throws Exception {
+        String admin = login("admin01"), student = studentToken();
+        String path = API + "/curriculum";
+        String body = "{\"classId\":\"cls_01\",\"courseId\":\"crs_02\"}";
+        jdbc.update("DELETE FROM result_required WHERE class_id='cls_01' AND subject_code='WEB-101'");
+        expect(403, postReq(path, student, body));
+        ok(postReq(path, admin, body));
+        expect(409, postReq(path, admin, body));
+        JsonNode progress = ok(getReq(API + "/transcript", login("s2026010105"))).path("progress");
+        assertThat(progress.toString()).contains("WEB-101", "NOT_ENROLLED");
+        ok(postReq(path + "/remove", admin, "{\"classId\":\"cls_01\",\"code\":\"WEB-101\"}"));
+    }
+}

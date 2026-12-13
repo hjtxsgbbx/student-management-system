@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>山河学卷 · 卡片与按钮对照</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; color: #332a21; background: #f5eddd; font: 15px/1.6 "Microsoft YaHei", "PingFang SC", sans-serif }
+  header { padding: 18px 0 12px; border-bottom: 1px solid #dec9a9; background: #fffaef }
+  .wrap { width: min(1366px,94%); margin: auto }
+  .row,nav,.scrub { display: flex; align-items: center; flex-wrap: wrap; gap: 6px }
+  .row { justify-content: space-between; gap: 12px }
+  h1 { margin: 0; font: bold 24px/1.5 "Songti SC", SimSun, serif }
+  h1 span { color: #963a22 }
+  button { font: inherit; color: #594734; cursor: pointer; border: 1px solid transparent; background: transparent; padding: 6px 12px; border-radius: 6px }
+  button:hover { background: #f1e5ce }
+  button[aria-pressed=true] { background: #973820; color: #fffaec; box-shadow: inset 0 0 0 2px #973820, inset 0 0 0 3px #c48658 }
+  :focus-visible { outline: 3px solid #206053; outline-offset: 2px }
+  main .row { padding: 10px 0 }
+  p { margin: 0 }
+  .scrub { flex-wrap: nowrap; min-width: min(100%,330px) }
+  .scrub button { border-color: #c8ad84; background: #fffaef; white-space: nowrap }
+  .scrub button:hover { border-color: #963a22; color: #963a22 }
+  input { accent-color: #973820; min-width: 0; flex: 1; height: 32px; cursor: ew-resize }
+  figure { position: relative; margin: auto; overflow: hidden; border-radius: 10px; box-shadow: 0 0 0 1px #d7c1a3, 0 12px 36px #4f38151a; --split: 100% }
+  figure.phone { max-width: 390px }
+  img { display: block; width: 100% }
+  #after { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--split)) 0 0) }
+  figure.split::after { content: ""; position: absolute; inset: 0 auto 0 var(--split); width: 2px; background: #a13a20; box-shadow: 0 0 0 1px #fffaef,0 0 8px #35210d80 }
+  footer { padding: 18px 0 28px; color: #695542; font-size: 14px }
+  a { color: #823720; text-underline-offset: 4px }
+  @media (max-width: 760px) {
+    header { padding: 10px 0 }
+    h1 { font-size: 21px }
+    nav { display: grid; grid-template-columns: repeat(3,1fr); width: 100% }
+    button { padding: 8px 4px; font-size: 14px }
+    .scrub { width: 100% }
+    .scrub button { padding-inline: 12px }
+    p { font-size: 14px }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap row">
+    <h1><span>山河学卷</span> · 卡片与按钮</h1>
+    <nav aria-label="对照页面">
+      <button data-page="board">教师看板</button>
+      <button data-page="courses">课程首屏</button>
+      <button data-page="catalog">课程卡片</button>
+      <button data-page="shelf">学生书架</button>
+      <button data-page="admin">教务概览</button>
+      <button data-page="mobile">手机看板</button>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <div class="row">
+    <p id="note" aria-live="polite"></p>
+    <div class="scrub">
+      <button id="old">改前</button>
+      <input type="range" id="compare" min="0" max="100" value="100" aria-label="改后截图显示比例，拖动对照">
+      <button id="new">改后</button>
+    </div>
+  </div>
+  <figure aria-labelledby="note">
+    <img id="before" alt="">
+    <img id="after" alt="">
+  </figure>
+  <footer class="row">
+    <span>拖动滑块，左侧显示改后，右侧显示改前。截图使用教学样例数据。</span>
+    <span><a id="original">查看改前原图</a>　<a id="current">查看改后原图</a></span>
+  </footer>
+</main>
+<script>
+  const notes = {
+    board: '山水横幅下方集中显示录入进度、任教课程和已公布成绩单。',
+    courses: '压缩统计区和筛选栏，首屏就能看到第一排课程的录入进度和操作。',
+    catalog: '四种书封对应四门课，封面和进度条同色。点击书封可进入课程。',
+    shelf: '月夜下的学生书架，课程封面、成绩和操作连成一张卡片。',
+    admin: '教务统计与横幅对齐，常用入口用不同颜色的印章区分。',
+    mobile: '窄屏下保留三项概览，筛选和操作分两列排列。'
+  };
+  const buttons = document.querySelectorAll('nav button');
+  const figure = document.querySelector('figure');
+  const range = document.getElementById('compare');
+  function reveal(value) {
+    range.value = value;
+    range.setAttribute('aria-valuetext', '改后占 ' + value + '%');
+    figure.style.setProperty('--split', value + '%');
+    figure.classList.toggle('split', value > 0 && value < 100);
+  }
+  function show(button) {
+    const key = button.dataset.page;
+    for (const tab of buttons) tab.setAttribute('aria-pressed', tab === button);
+    figure.classList.toggle('phone', key === 'mobile');
+    for (const [id, link, label] of [['before','original','改前'], ['after','current','改后']]) {
+      const image = document.getElementById(id);
+      image.src = id + '-' + key + '.png';
+      image.alt = button.textContent + ' · ' + label;
+      document.getElementById(link).href = image.src;
+    }
+    document.getElementById('note').textContent = notes[key];
+  }
+  for (const tab of buttons) tab.addEventListener('click', () => show(tab));
+  range.addEventListener('input', () => reveal(range.valueAsNumber));
+  document.getElementById('old').addEventListener('click', () => reveal(0));
+  document.getElementById('new').addEventListener('click', () => reveal(100));
+  show(document.querySelector('[data-page=catalog]'));
+  reveal(100);
+</script>
+</body>
+</html>

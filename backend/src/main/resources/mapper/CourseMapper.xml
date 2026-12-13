@@ -12,7 +12,7 @@
       LEFT JOIN 仍会产出一行空行，不排除的话「未录入」会被算成 1。
     -->
     <sql id="statCols">
-        c.course_id, c.code, c.name, c.owner_teacher_id, t.name AS owner_name, c.created_at,
+        c.course_id, c.code, c.name, c.cover_key, c.cover_revision, c.owner_teacher_id, t.name AS owner_name, c.created_at,
         COUNT(m.student_id) AS total_students,
         COALESCE(SUM(CASE WHEN m.student_id IS NOT NULL AND s.score IS NULL THEN 1 ELSE 0 END), 0)
             AS not_recorded,
@@ -29,7 +29,7 @@
     </sql>
 
     <sql id="statGroup">
-        GROUP BY c.course_id, c.code, c.name, c.owner_teacher_id, t.name, c.created_at
+        GROUP BY c.course_id, c.code, c.name, c.cover_key, c.cover_revision, c.owner_teacher_id, t.name, c.created_at
     </sql>
 
     <select id="findByOwner" resultType="com.example.sms.domain.CourseListRow">
@@ -51,18 +51,18 @@
     </select>
 
     <select id="findById" resultType="com.example.sms.domain.Course">
-        SELECT course_id, code, name, owner_teacher_id, created_at
+        SELECT course_id, code, name, owner_teacher_id, created_at, cover_key
         FROM course WHERE course_id = #{courseId}
     </select>
 
     <select id="findByCode" resultType="com.example.sms.domain.Course">
-        SELECT course_id, code, name, owner_teacher_id, created_at
+        SELECT course_id, code, name, owner_teacher_id, created_at, cover_key
         FROM course WHERE code = #{code}
     </select>
 
     <insert id="insert">
-        INSERT INTO course (course_id, code, name, owner_teacher_id, created_at)
-        VALUES (#{courseId}, #{code}, #{name}, #{ownerTeacherId}, #{createdAt})
+        INSERT INTO course (course_id, code, name, owner_teacher_id, created_at, cover_key)
+        VALUES (#{courseId}, #{code}, #{name}, #{ownerTeacherId}, #{createdAt}, #{coverKey})
     </insert>
 
     <select id="lockById" resultType="java.lang.String">

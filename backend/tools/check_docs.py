@@ -6,7 +6,7 @@
     "JUnit 5" 还会被 `JUnit\\d+` 吃掉当成"5 个用例"。
     **一个天天误报的检查器等于没有**，所以这里改成三类定点检查：
 
-    1. 总览表：根 README §8、后端 README §一 里那些"就是总数"的行
+    1. 总览表：根 README 工程概览、后端 README §一 里那些"就是总数"的行
     2. 测试分类表：行数 = 声明的类数、各行用例数之和 = 声明的总数
        （这条上一轮手工抓出过一个重复行：数字对、行数错）
     3. 图片引用：每份报告里 `![](实验报告截图/xxx.png)` 必须真的存在
@@ -36,6 +36,9 @@ REPORTS_DIR = os.path.join(PROJECT, "02-交付报告")
 REPORT1 = os.path.join(REPORTS_DIR, "实验报告-增量1-成绩录入与确认.md")
 REPORT2 = os.path.join(REPORTS_DIR, "实验报告-增量2-学生成绩查询.md")
 FINAL_DEMO = os.path.join(REPORTS_DIR, "期末演示.md")
+LAYOUT_REVIEW = os.path.join(REPORTS_DIR, "鲁棒性复核", "README.md")
+DELIVERY_INDEX = os.path.join(REPORTS_DIR, "课程资料与交付索引.md")
+CAMPUS_REVIEW = os.path.join(REPORTS_DIR, "三端教务验收", "README.md")
 
 
 # ---------------- 代码侧真实数字 ----------------
@@ -63,7 +66,7 @@ def truth():
         "Mapper": len([f for f in os.listdir(os.path.join(BACKEND, "src", "main",
                                                           "resources", "mapper"))
                        if f.endswith(".xml")]),
-        "用例": sum(count_in(p, r"@Test\b") for p in walk_java(os.path.join(BACKEND, "src", "test"))
+        "用例": sum(count_in(p, r"@(?:Test|ParameterizedTest)\b") for p in walk_java(os.path.join(BACKEND, "src", "test"))
                    if not p.endswith("ApiTestSupport.java")),
     }
 
@@ -213,14 +216,39 @@ def check_deployment_contracts(problems):
         if not condition:
             problems.append((path, 1, '部署契约', 0, 1, message))
 
+    static = 'backend/src/main/resources/static'
+    entry = static + '/index.html'
+    for url in re.findall(r'''(?:src|href)\s*=\s*["']([^"']+)["']''', read(entry), re.I):
+        if url.startswith(('#', '//')) or re.match(r'^[a-zA-Z][\w+.-]*:', url):
+            continue
+        local = re.split('[?#]', url, maxsplit=1)[0].lstrip('/')
+        require((root / static / local).is_file(), entry, f'页面引用了缺失的静态文件 {local}')
+
     mysql_path = 'backend/sql/01-schema.sql'
     h2_path = 'backend/src/main/resources/db/h2/schema.sql'
     v1_path = 'backend/src/main/resources/db/migration/V1__original_schema.sql'
     v2_path = 'backend/src/main/resources/db/migration/V2__enterprise_auth_and_grade_audit.sql'
     mysql, h2, v1, v2 = (read(path) for path in (mysql_path, h2_path, v1_path, v2_path))
     mysql_tables, h2_tables, v1_tables, v2_tables = map(table_definitions, (mysql, h2, v1, v2))
-    require(mysql_tables == h2_tables and len(mysql_tables) == 12, h2_path,
-            'MySQL/H2 的 12 张表必须具有相同字段、约束及会话/审计索引')
+    v3_path = 'backend/src/main/resources/db/migration/V3__campus.sql'
+    v3 = read(v3_path)
+    added = {k: ddl for k, ddl in mysql_tables.items() if k not in v1_tables and k not in v2_tables}
+    require(len(added) == 20 and table_definitions(v3) == added, v3_path, 'V3 必须与完整 schema 的 20 张新增表一致')
+    v4_path = 'backend/src/main/resources/db/migration/V4__course_cover.sql'
+    cover_ddl = sql_normalized(read(v4_path))
+    fields = ('cover_key varchar(64) null', 'cover_revision int not null default 0')
+    require(cover_ddl == ' '.join(f'alter table course add column {field};' for field in fields)
+            and all(field in mysql_tables['course'] for field in fields), v4_path,
+            'V4 只新增封面和并发版本字段，两份完整 schema 应同步')
+    upgrade = sql_normalized(v3)
+    require(upgrade.startswith("alter table auth_session drop check ck_auth_session_role; "
+                               "alter table auth_session add constraint ck_auth_session_role "
+                               "check (role in ('teacher', 'student', 'admin'));"), v3_path, 'V3 必须支持教务员会话')
+    statements = [s.strip() for s in upgrade.split(';') if s.strip()]
+    require(len(statements) == 23 and all(s.startswith(('create table if not exists ', 'insert into campus_mutex '))
+                                         for s in statements[2:]), v3_path, 'V3 除角色升级外仅允许新表与互斥行')
+    require(mysql_tables == h2_tables and len(mysql_tables) == 32, h2_path,
+            'MySQL/H2 的 32 张表必须具有相同字段、约束及会话/审计索引')
     require(hashlib.sha256(v1.encode('utf-8')).hexdigest() == V1_SHA256, v1_path,
             'V1 必须与 git 16c5c41:backend/sql/01-schema.sql 一致（按 LF 校验）')
     require(len(v1_tables) == 10 and set(v2_tables) == {'auth_session', 'grade_audit_event'}, v2_path,
@@ -237,8 +265,10 @@ def check_deployment_contracts(problems):
     for tables, path in ((mysql_tables, mysql_path), (h2_tables, h2_path), (v2_tables, v2_path)):
         require(tables.get('grade_audit_event') == canonical and bool(canonical), path,
                 '完整审计 DDL 必须与 canonical fragment 一致')
-        require(tables.get('auth_session') == mysql_tables.get('auth_session'), path,
-                '会话 DDL 在 MySQL/H2/V2 中必须一致')
+        session = tables.get('auth_session', '')
+        if path == v2_path:
+            session = session.replace("role in ('teacher', 'student')", "role in ('teacher', 'student', 'admin')")
+        require(session == mysql_tables.get('auth_session'), path, 'V2 经 V3 升级后的会话 DDL 必须与完整 schema 一致')
     fixture_path = 'backend/src/test/resources/audit/grade-audit-schema.sql'
     if (root / fixture_path).is_file():
         fixture = (root / fixture_path).read_text(encoding='utf-8-sig')
@@ -249,7 +279,7 @@ def check_deployment_contracts(problems):
             require('classpath:audit/grade-audit-schema.sql' not in test.read_text(encoding='utf-8'),
                     str(test.relative_to(root)), '审计测试不能靠辅助 fixture 掩盖主 schema 缺表')
     for tables, path in ((mysql_tables, mysql_path), (h2_tables, h2_path)):
-        for table in ('teacher', 'student'):
+        for table in ('teacher', 'student', 'campus_admin'):
             require('password varchar(255)' in tables.get(table, ''), path, '账号 hash 列宽必须为 255')
     require(bool(re.search(r'ALTER TABLE teacher MODIFY COLUMN password VARCHAR\(255\) NOT NULL', v2, re.I))
             and bool(re.search(r'ALTER TABLE student MODIFY COLUMN password VARCHAR\(255\) NULL', v2, re.I)),
@@ -259,14 +289,14 @@ def check_deployment_contracts(problems):
         require(f'CREATE INDEX {name} ON {table} ({columns})' in v2, v2_path,
                 'V2 必须保留业务索引 ' + name)
     seeds = []
-    for seed_path in ('backend/sql/02-data.sql', 'backend/src/main/resources/db/h2/data.sql'):
+    for seed_path in ('backend/sql/02-data.sql', 'backend/src/test/resources/verification/teaching-fixture.sql'):
         seed = read(seed_path)
         seeds.append(sql_normalized(seed))
-        for table in ('teacher', 'student'):
+        for table in ('teacher', 'student', 'campus_admin'):
             statements = re.findall(rf'INSERT INTO {table}\b.*?;', seed, re.S | re.I)
             require(bool(statements) and all('$argon2id$v=19$m=19456,t=2,p=1$' in sql for sql in statements),
                     seed_path, '演示账号也必须保存 Argon2id 摘要')
-    require(seeds[0] == seeds[1], 'backend/src/main/resources/db/h2/data.sql', 'MySQL/H2 种子必须一致')
+    require(seeds[0] == seeds[1], 'backend/src/test/resources/verification/teaching-fixture.sql', 'MySQL/H2 种子必须一致')
     prod_path = 'backend/src/main/resources/application-prod.yml'
     prod = read(prod_path)
     for name in ('URL', 'USERNAME', 'PASSWORD'):
@@ -293,12 +323,12 @@ def check_deployment_contracts(problems):
     manual_path = '02-交付报告/企业部署运行手册.md'
     manual = read(manual_path)
     for command in (' baseline --confirm-database', ' migrate --confirm-database',
-                    ' passwords --dry-run', ' passwords --execute --confirm-database', ' init-teacher'):
+                    ' passwords --dry-run', ' passwords --execute --confirm-database', ' init-teacher', ' init-admin'):
         require(command in manual, manual_path, '手册缺少实际管理命令 ' + command.strip())
     require('FOLIO_INITIAL_TEACHER_PASSWORD' in manual and '隐藏输入' in manual, manual_path,
             '首位教师引导须说明安全口令输入方式')
-    require('12 张应用表' in manual and '12 张业务表' not in manual, manual_path,
-            '表数口径应为 12 张应用表，Flyway history 另计')
+    require('32 张应用表' in manual and '12 张业务表' not in manual, manual_path,
+            '表数口径应为 32 张应用表，Flyway history 另计')
     for obsolete in ('backend/tools/migrate_passwords.py', '父任务负责', '未在 Linux CI 直接调用'):
         require(obsolete not in manual, manual_path, '手册仍引用过期占位 ' + obsolete)
 
@@ -308,7 +338,7 @@ def check_deployment_contracts(problems):
     workflow = read('.github/workflows/verify.yml')
     require('python tools/run_all_tests.py' in workflow and 'python tools/verify_mysql.py' in workflow,
             '.github/workflows/verify.yml', 'CI 必须运行完整 H2/企业 UI 与独立 MySQL 验证')
-    print('  已检查 V1 来源、双 schema、V2、审计 fixture、种子、生产配置与部署入口')
+    print('  已检查首页静态文件、V1 来源、双 schema、V2/V3/V4、审计 fixture、种子、生产配置与部署入口')
 
 def main():
     ap = argparse.ArgumentParser()
@@ -336,7 +366,7 @@ def main():
     print("  已选择仅部署契约，略过分类表" if args.contracts_only else ("  已检查" if not problems else "  发现问题，见下"))
 
     print("\n=== 3) 图片引用 ===")
-    for doc in (() if args.contracts_only else (ROOT_README, REPORT1, REPORT2, FINAL_DEMO)):
+    for doc in (() if args.contracts_only else (ROOT_README, REPORT1, REPORT2, FINAL_DEMO, LAYOUT_REVIEW, DELIVERY_INDEX, CAMPUS_REVIEW)):
         check_images(doc, problems)
     for extra in args.extra:
         check_images(os.path.abspath(extra), problems)

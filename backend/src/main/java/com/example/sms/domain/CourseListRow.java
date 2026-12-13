@@ -5,6 +5,14 @@ import java.time.LocalDateTime;
 /** 「我的课程」列表行：课程 + 三项统计（BR13 口径在 SQL 里算）。 */
 public class CourseListRow {
 
+    private String coverKey;
+    public String getCoverKey() { return coverKey; }
+    public void setCoverKey(String value) { coverKey = value; }
+
+    private int coverRevision;
+    public int getCoverRevision() { return coverRevision; }
+    public void setCoverRevision(int value) { coverRevision = value; }
+
     private String courseId;
     private String code;
     private String name;

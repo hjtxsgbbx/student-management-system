@@ -5,5 +5,5 @@ import java.time.OffsetDateTime;
 /** 「我的课程」列表行。 */
 public record CourseItem(String courseId, String code, String name,
                          String ownerTeacherId, String ownerName,
-                         OffsetDateTime createdAt, CourseStats stats) {
+                         OffsetDateTime createdAt, CourseStats stats, String coverKey, int coverRevision) {
 }

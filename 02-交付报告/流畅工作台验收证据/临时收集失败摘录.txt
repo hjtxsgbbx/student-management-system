@@ -1,0 +1,13 @@
+Terminal excerpt from the first final-run attempt, 2026-12-12 03:33 Asia/Shanghai.
+The first output file was reused for the subsequent full run; this is the retained terminal excerpt, not a reconstructed full subprocess log.
+
+[FAIL] 测试环境隔离：test_pytest_rejects_partial_execution[skip-test_acceptance.py]
+Expected 'skipped' in result.stdout. The nested pytest returned an ERROR during collection instead.
+The captured assertion representation abbreviated the underlying error text, including a Windows path.
+Result: 1 failed, 41 passed in 9.57s.
+
+Follow-up evidence:
+runner-repro.log: 39 passed in 11.53s (runner_acceptance_test.py alone).
+runner-combined-repro.log: 42 passed in 10.37s (combined isolation and acceptance through run_pytest).
+The assertion now includes the complete stdout/stderr as its failure message, so a recurrence will preserve diagnostic context.
+No case was skipped or removed to obtain a passing run. Root cause has not been established from the abbreviated error.

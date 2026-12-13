@@ -1,0 +1,357 @@
+/* Shared Folio finish: every surface, state and role. Business tables stay still. */
+:root {--folio-ease:cubic-bezier(.22,1,.36,1)}
+body {background:var(--content-bg)}
+::selection {background:var(--card-line);color:var(--pri)}
+.shell .body {background:radial-gradient(ellipse at 100% 0,color-mix(in srgb,var(--card) 70%,transparent),transparent 42%),var(--content-bg)}
+.body-inner {max-width:1440px;margin-inline:auto;padding-top:32px;padding-bottom:36px}
+.side {background:linear-gradient(160deg,var(--panel),var(--panel-warm));border-color:var(--card-line)}
+.side .brand {padding-bottom:24px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.rail .nav-item,.report-nav {border-radius:9px;min-height:44px;gap:12px}
+.rail .nav-item.active,.report-nav[aria-current=page] {background:linear-gradient(125deg,var(--seal-deep),var(--seal-deep));box-shadow:0 4px 10px #31201214}
+.rail .nav-item.active::after {background:var(--card-line);width:5px;height:5px}
+.side-context {border-top-color:var(--card-line)}
+.side-context .side-row {border-radius:7px;margin-bottom:3px;min-height:41px}
+.side-row.active {box-shadow:inset 3px 0 0 var(--seal);background:var(--panel-warm)}
+.userbar {border-color:var(--card-line);gap:11px;min-height:76px}
+.avatar {box-shadow:0 0 0 4px var(--line);font-family:var(--display);background:var(--panel-warm)}
+.topbar {min-height:68px;background:var(--card);border-color:var(--line);gap:12px}
+.topbar .breadcrumb {line-height:1.45}.breadcrumb .title {font-weight:500}
+.topbar .meta {max-width:32%;overflow-wrap:anywhere}
+.display-preferences {display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid transparent;border-radius:7px;min-width:38px;min-height:38px;padding:8px;color:var(--ink-2);flex:none}
+.display-preferences:hover {background:var(--panel);border-color:var(--line);color:var(--pri)}
+.display-preferences .glyph {width:17px;height:17px}
+.topbar .display-preferences span {display:none}
+.quick-jump {border-radius:8px;background:var(--panel)}
+.footbar {border-top:1px solid var(--line);background:var(--card);min-height:58px}
+.page-intro {position:relative;isolation:isolate;padding:4px 185px 24px 0;border-bottom:1px solid var(--line);margin-bottom:26px;min-height:125px}
+.page-intro::before {content:'';position:absolute;bottom:-1px;left:0;width:50px;height:2px;background:var(--folio-accent)}
+.page-intro .eyebrow {font-size:12px;letter-spacing:1.3px;color:var(--ink-3);margin-bottom:11px}
+.page-intro h1 {font:600 clamp(25px,2.1vw,32px)/1.4 var(--display);letter-spacing:normal;margin:0}
+.page-intro p {max-width:640px;line-height:1.85;margin:12px 0 0;color:var(--ink-2);font-size:13px}
+.folio-page-mark {position:absolute;right:0;top:-8px;width:185px;height:128px;color:var(--ink-3);pointer-events:none;z-index:-1;overflow:visible}
+.folio-page-mark .mark-spine {fill:#c69b656b;stroke:var(--ink-3);stroke-width:.8}
+.folio-page-mark .mark-fold {fill:var(--ivory);stroke:var(--ink-3);stroke-width:.8}
+.folio-page-mark .mark-orbit {stroke:var(--pri);stroke-width:.8;stroke-dasharray:2 5}
+.folio-page-mark .mark-rule {stroke:var(--ink-3);stroke-width:.7}
+.folio-page-mark circle {fill:var(--pri)}
+#grade-board .page-intro {border:0;padding-right:0;min-height:0;margin-bottom:0}
+#grade-board .folio-page-mark,.student-strip .folio-page-mark {display:none}
+#grade-board .page-intro::before {display:none}
+.panel {border-color:var(--line);border-radius:12px;background:var(--folio-surface);box-shadow:var(--folio-shadow)}
+.panel-head {min-height:66px;border-color:var(--line);padding:16px 20px;background:linear-gradient(120deg,var(--panel),var(--card));border-radius:11px 11px 0 0;flex-wrap:wrap}
+.panel-head h3 {font-family:var(--display);font-size:19px;font-weight:650}
+.panel table {width:100%;border-collapse:collapse}
+thead {background:var(--panel)}
+th {font-size:13px;font-weight:500;letter-spacing:normal;color:var(--ink-3)}
+.panel :is(td,th) {border-bottom-color:var(--line)}
+.panel tbody tr:last-child td {border-bottom:0}
+.row-hover:hover {background:var(--panel)}
+.panel tr:focus-within {background:var(--panel)}
+.row-link {text-decoration:none;font-weight:650}
+.row-link:hover {text-decoration:underline}
+.btn {border-radius:7px;min-height:39px;line-height:1.4;font-weight:600;letter-spacing:.05px}
+.btn:not(.ghost):not(.text):not(.danger) {background:var(--seal);box-shadow:0 2px 3px #31201210}
+.btn:not(.ghost):not(.text):not(.danger):hover {background:var(--seal-deep)}
+.btn.ghost {border-color:var(--card-line);background:var(--card);color:var(--pri)}
+.btn.ghost:hover {background:var(--panel);border-color:var(--card-line)}
+.btn.text {box-shadow:none;min-height:34px}
+.icon-button {border-radius:7px}
+.input {background:var(--card);border-color:var(--card-line);border-radius:7px;min-height:40px;line-height:1.4}
+textarea.input {padding:11px 12px;line-height:1.8}
+.input:focus,.score-input:focus {outline:0;border-color:var(--pri);box-shadow:0 0 0 3px #c69b6522}
+.input.invalid,.input[aria-invalid=true],.score-input.invalid {border-color:var(--pri);background:var(--card);box-shadow:0 0 0 2px #31201214}
+.field label {font-size:12px;line-height:1.5;margin-bottom:8px;color:var(--ink-2)}
+.field .hint {display:block;margin-top:7px;line-height:1.6}
+:focus-visible {outline:3px solid var(--pri);outline-offset:3px}
+.chip {border-radius:5px;font-size:12px;font-weight:500;line-height:1.5;padding:4px 8px;max-width:100%}
+.notice {border-radius:9px;border:1px solid var(--line);padding:14px 16px;font-size:13px;line-height:1.75;background:var(--panel)}
+.notice.warn {border-color:var(--card-line);background:var(--panel)}
+.notice.bad {border-color:var(--card-line);background:var(--panel)}
+.notice.neutral {background:var(--panel);border-color:var(--line)}
+.empty {border-radius:11px;min-height:235px;background:radial-gradient(ellipse at 50% 24%,var(--card),transparent 58%);padding:44px 24px}
+.empty .glyph {width:35px;height:35px;stroke-width:1.2;color:var(--ink-3);margin-bottom:12px}
+.empty h3 {font-family:var(--display);font-size:21px;font-weight:650;letter-spacing:-.3px;margin-bottom:10px}
+.empty p {max-width:440px;margin-inline:auto;line-height:1.85;color:var(--ink-3);font-size:13px}
+.sk-row {min-height:62px;border-bottom:1px solid var(--line);gap:20px;padding:15px 6px}
+.sk {border-radius:5px;background:var(--panel-warm)}
+.modal-mask,.note-dialog {background:var(--card);border-color:var(--line);border-radius:16px;box-shadow:0 20px 90px #31201240;max-height:calc(100dvh - 40px);overscroll-behavior:contain;scrollbar-width:thin}
+.modal-mask::backdrop,.note-dialog::backdrop {background:#31201273;backdrop-filter:blur(4px)}
+.modal,.note-dialog {padding:30px}
+.modal h3,.note-dialog h2 {font:650 26px/1.35 var(--display);letter-spacing:-.6px;margin-bottom:12px;overflow-wrap:anywhere}
+.modal .sub,.note-hint {line-height:1.85;color:var(--ink-3);font-size:13px}
+.modal .actions {padding-top:18px;border-top:1px solid var(--line);gap:10px;margin-top:24px}
+.modal .dialog-icon {width:48px;height:48px;border-radius:12px;background:var(--panel);border:1px solid var(--card-line);margin-bottom:20px}
+.modal .field {margin-bottom:18px}
+.publish-facts {padding-block:18px;row-gap:12px}
+.note-dialog textarea {background:var(--card);border:1px solid var(--card-line);border-radius:8px;line-height:1.8;min-height:140px}
+.note-dialog .actions {border-top:1px solid var(--line);padding-top:18px}
+.toast {box-shadow:0 6px 24px #31201233;border:1px solid #c69b6524;border-radius:9px;line-height:1.5;max-width:min(520px,90vw);padding:12px 20px}
+.display-heading {display:flex;gap:12px;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+.display-heading h3 {margin-top:6px;font-size:25px}
+.display-heading .icon-button {flex:none;min-width:36px;min-height:36px}
+.display-dialog fieldset {border:0;margin:24px 0 0;padding:0;min-width:0}
+.display-dialog legend {font-size:12px;font-weight:650;color:var(--ink-2);margin-bottom:10px}
+.preference-choice {display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:var(--card);border-radius:9px;padding:13px;margin:8px 0;cursor:pointer}
+.preference-choice:has(input:checked) {border-color:var(--dash);background:var(--panel);box-shadow:inset 3px 0 var(--seal)}
+.preference-choice:focus-within {outline:2px solid var(--pri);outline-offset:2px}
+.preference-choice input {accent-color:var(--seal);width:16px;height:16px;flex:none}
+.preference-choice span {flex:1;min-width:0}.preference-choice b,.preference-choice small {display:block}
+.preference-choice b {font-size:13px}.preference-choice small,.preference-note {font-size:12px;line-height:1.7;color:var(--ink-3);margin-top:3px}
+.preference-choice .glyph {width:19px;color:var(--ink-3)}
+.auth-preferences {position:absolute;right:25px;top:22px;font-size:12px;color:var(--ink-3);z-index:5}
+.login-right {position:relative}
+.auth-inner {padding-block:24px}
+.auth-inner::before {margin-bottom:25px}
+.auth-inner .auth-foot {border-top:1px solid var(--line);padding-top:20px;margin-top:24px;line-height:1.8}
+.auth-inner .field {margin-bottom:20px}
+.auth-inner .input-wrap {border-radius:8px}
+.auth-inner .submit {margin-top:8px}
+.login-err {border-radius:8px;line-height:1.75}
+/* Student reading desk: course results, private feedback, and printable record. */
+.shell[data-view=grades] .student-strip {border-bottom:1px solid var(--line);margin-bottom:25px;padding-bottom:6px}
+.student-strip .page-intro {border:0;padding-bottom:12px}.student-strip .page-intro::before {display:none}
+.student-strip .folio-stats {gap:14px;margin-bottom:20px}
+.student-strip .metric {border-radius:12px;padding:22px;background:var(--card);box-shadow:var(--folio-shadow)}
+.student-strip .metric.featured {background:linear-gradient(120deg,var(--seal-deep),var(--seal-deep))}
+.student-course-tools {background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:15px;margin-bottom:20px;align-items:center;gap:15px}
+.student-course-tools .input-wrap {flex:1;min-width:150px}.student-course-tools .input {height:42px}
+.student-course-tools .select-label {font-size:11px;gap:5px}
+.student-courses {background:var(--card);table-layout:fixed}
+.student-courses th {height:44px}
+.student-courses td {height:82px;padding-block:17px}
+.student-courses tbody tr:nth-child(even) {background:var(--card)}
+.student-courses .badge {width:39px;height:45px;border-radius:5px 10px 10px 5px;border-left:3px solid var(--dash);background:var(--panel-warm);color:var(--pri);font-family:var(--display);box-shadow:2px 3px 0 #c69b6557}
+.student-courses .row-link {font-size:15px;display:inline-block;line-height:1.6}
+.student-courses .mono {margin-top:4px}
+.grade-legend {padding:15px 0;font-size:12px;color:var(--ink-3);flex-wrap:wrap;line-height:1.8}
+#student-course-detail .back-link {margin-bottom:24px;font-size:12px}
+.student-detail-grid {gap:25px;align-items:stretch}
+.grade-ticket {border-radius:14px;background:linear-gradient(150deg,var(--seal-deep),var(--seal-deep));border-color:var(--pri);box-shadow:0 12px 30px #31201212;padding:28px;position:relative;overflow:hidden}
+.grade-ticket::before {content:'';position:absolute;width:230px;height:230px;right:-135px;top:22px;border:1px solid #c69b6535;border-radius:50%;box-shadow:0 0 0 24px #c69b650d,0 0 0 48px #c69b6509;pointer-events:none}
+.ticket-score {margin-block:28px 20px}.ticket-score strong {letter-spacing:-.025em;font-family:var(--display);font-size:82px;line-height:1.1}
+.ticket-top {font-size:12px;letter-spacing:.7px;position:relative}
+.grade-ticket footer {margin-top:30px;padding-top:20px;position:relative}
+.grade-ticket.unpublished {background:linear-gradient(150deg,var(--panel),var(--card));border-color:var(--line);color:var(--pri)}
+.unpublished .unpublished-mark {width:58px;height:58px;border-radius:16px;background:var(--panel-warm);display:grid;place-items:center}
+.unpublished-mark .glyph {width:27px;height:27px}
+.feedback-sheet {border-radius:14px;background:var(--card);border-color:var(--line);box-shadow:var(--folio-shadow);padding:28px}
+.feedback-sheet .section-head {padding-bottom:17px;border-bottom:1px solid var(--line)}
+.feedback-sheet h2 {font:650 23px var(--display)}
+.feedback-copy {font-size:16px;line-height:2;min-height:180px}
+.feedback-copy p {position:relative}.quote-mark {color:var(--ivory);font:70px/1 var(--display)}
+.quiet-feedback {border:1px dashed var(--card-line);border-radius:10px;background:var(--panel);min-height:168px;padding:25px 20px;display:flex;flex-direction:column;justify-content:center}
+.quiet-feedback h3 {font-size:16px;line-height:1.6}.quiet-feedback p {font-size:13px;line-height:1.85;max-width:400px}
+.detail-facts {border-top:1px solid var(--line);padding-top:18px;row-gap:13px}
+.detail-facts dd {overflow-wrap:anywhere}.detail-next {border:1px solid var(--line);border-radius:11px;background:var(--panel);padding:18px 22px;margin-top:25px;gap:16px;flex-wrap:wrap}
+.detail-next>div {gap:10px;font-size:13px;line-height:1.7}
+.report-actions {max-width:1000px;margin-bottom:22px}
+.transcript {max-width:1000px;background:var(--card);border:1px solid var(--line);border-radius:3px;box-shadow:0 6px 25px #3120120a,5px 5px 0 -1px var(--line),5px 5px 0 0 var(--line);padding:36px 44px 30px}
+.transcript header {position:relative;border-top:4px double var(--pri);padding-top:27px;margin-bottom:22px}
+.transcript header::after {content:'';position:absolute;right:8px;top:24px;width:44px;height:44px;background:url("art/folio.svg") center/contain no-repeat;transform:rotate(-6deg)}
+.transcript h1 {font-size:34px;letter-spacing:1px}
+.transcript header p {padding-right:62px;font-size:13px;line-height:1.9}
+.transcript caption {font-size:12px;color:var(--ink-3);margin-block:12px}
+.transcript thead {background:var(--panel)}
+.transcript th,.transcript td {padding:17px 12px;border-bottom:1px solid var(--line);line-height:1.75}
+.transcript .score-num {color:var(--pri);font-size:20px}
+.transcript footer {margin-top:34px;font-size:11px;line-height:1.8}
+html[data-density=compact] .panel :is(td,th),html[data-density=compact] .student-courses td {padding-block:9px;height:auto}
+html[data-density=compact] .panel-head {min-height:52px;padding-block:11px}
+@media (prefers-reduced-motion:no-preference) {
+ html:not([data-motion=paused]) .page-intro {animation:folio-enter .55s var(--folio-ease) both}
+ html:not([data-motion=paused]) .folio-page-mark .mark-fold {transform-origin:125px 80px;animation:folio-page-float 9s ease-in-out infinite}
+ html:not([data-motion=paused]) .folio-page-mark .mark-orbit {animation:folio-orbit 32s linear infinite}
+ html:not([data-motion=paused]) dialog[open] {animation:folio-dialog .24s var(--folio-ease) both}
+ html:not([data-motion=paused]) dialog[open]::backdrop {animation:folio-backdrop .22s ease both}
+ html:not([data-motion=paused]) .body-inner>.panel,html:not([data-motion=paused]) .student-detail-grid>section {animation:folio-enter .48s var(--folio-ease) both}
+ html:not([data-motion=paused]) .btn {transition:background-color .18s,border-color .18s,box-shadow .18s,transform .18s}
+ html:not([data-motion=paused]) .btn:active:not(:disabled) {transform:translateY(1px)}
+ .rail .nav-item,.side-row,.report-nav {transition:background-color .2s,color .2s,box-shadow .2s}
+}
+@keyframes folio-enter {from{opacity:.35;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes folio-dialog {from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes folio-backdrop {from{opacity:0}to{opacity:1}}
+@keyframes folio-page-float {50%{transform:translateY(-5px) rotate(2deg)}}
+@keyframes folio-orbit {to{stroke-dashoffset:-120}}
+html[data-motion=paused] *,html[data-motion=paused] *::before,html[data-motion=paused] *::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+html[data-page-hidden=true] *,html[data-page-hidden=true] *::before,html[data-page-hidden=true] *::after {animation-play-state:paused!important}
+@media (max-width:1200px) {.topbar .meta {display:none}.page-intro {padding-right:150px}.folio-page-mark {width:150px}.topbar {gap:9px}.quick-jump kbd {display:none}}
+@media (max-width:960px) and (min-width:761px) {.quick-jump span {display:none}.quick-jump {padding-inline:9px}.breadcrumb {font-size:12px}}
+@media (max-width:760px) {
+ .body-inner {padding-top:23px;padding-bottom:28px}.topbar {min-height:60px;gap:8px}.topbar .display-preferences {min-width:34px;padding:6px}.quick-jump {margin-left:auto}
+ .side .brand,.side .userbar {display:none}.rail .nav-item.active,.rail .report-nav[aria-current=page] {box-shadow:none;background:var(--panel-warm);color:var(--pri)}.rail .nav-item.active::after {display:none}.rail .nav-item,.rail .report-nav {border-radius:8px}
+ .side-context .side-row {min-height:44px}.side-open .side-context {background:var(--panel)}.page-intro {padding:0 95px 21px 0;min-height:108px;margin-bottom:22px}.page-intro h1 {font-size:28px;line-height:1.38}.page-intro .eyebrow {font-size:11px;letter-spacing:.7px;margin-bottom:10px}.page-intro p {font-size:12px;line-height:1.8}
+ .folio-page-mark {top:-2px;width:105px;height:100px;right:-8px;opacity:.75}.panel-head {padding:14px}.footbar {min-height:46px}.panel-head h3 {font-size:18px}.btn {min-height:40px}
+ .student-detail-grid {gap:17px}.grade-ticket,.feedback-sheet {padding:24px}.ticket-score strong {font-size:72px}.detail-next {padding:17px}.student-course-tools {gap:10px;padding:12px}.student-courses td {height:80px}.student-courses .row-link {font-size:14px}.student-strip .metric {padding:16px}
+ .transcript {padding:24px 20px}.transcript h1 {font-size:28px}.transcript th,.transcript td {padding:13px 7px;font-size:12px}.transcript .score-num {font-size:17px}.transcript header::after {width:34px;height:34px;font-size:25px;right:6px}
+ .modal-mask,.note-dialog {max-height:calc(100dvh - 28px);border-radius:13px;width:min(485px,calc(100% - 24px))}.modal,.note-dialog {padding:23px}.modal h3,.note-dialog h2 {font-size:23px}.modal .actions {gap:9px}.modal .actions .btn {min-height:42px}.auth-preferences {right:18px;top:15px;font-size:11px}
+ .input,.select-label .input {font-size:16px}.preference-choice {min-height:62px}.panel :is(th,td) {line-height:1.65}
+ html[data-density=compact] .panel td {padding-block:10px}.student-course-tools .select-label {width:100%}.student-course-tools .select-label select {width:100%}
+}
+@media (max-width:540px) {
+ .page-intro {padding-right:70px}.page-intro h1 {font-size:26px;overflow-wrap:anywhere}.folio-page-mark {width:85px;right:-10px;top:1px}
+ .topbar .quick-jump {min-width:34px;width:34px;padding:7px}.topbar .quick-jump span,.topbar .quick-jump kbd {display:none}.topbar .bar-date {display:none}.breadcrumb {flex:1}.topbar .spacer {display:none}.top-actions {flex:none}.topbar .title {font-size:13px}
+ .student-course-tools .input-wrap {width:100%}.student-courses :is(th,td):first-child {display:none}.student-courses :is(th,td):nth-child(3) {width:58px!important}.student-courses :is(th,td):nth-child(4) {width:74px!important}.student-courses .chip {padding:4px 6px;font-size:11px}.student-courses td {padding:14px 8px}.student-strip .folio-stats {gap:9px}
+ .student-detail-grid .grade-ticket {padding:23px}.ticket-score strong {font-size:68px}.feedback-sheet {padding:20px}.detail-next>div {font-size:12px}.detail-next .btn {width:100%;justify-content:center}.detail-facts {font-size:12px}
+ .transcript {padding:19px 13px}.transcript th,.transcript td {padding:11px 5px;font-size:11px}.transcript th:first-child {width:31%}.transcript .score-num {font-size:15px}.transcript header p {padding-right:45px;font-size:11px}.transcript header::after {width:28px;height:28px;font-size:23px}.transcript small {font-size:9px;overflow-wrap:anywhere}.report-actions {gap:10px}.report-actions .btn {font-size:12px}
+ .auth-inner {padding-block:20px 0}.login-right {padding-top:45px}.auth-preferences {top:9px;right:14px;min-height:33px}.auth-inner::before {display:none}.auth-inner .field {margin-bottom:18px}
+ .modal,.note-dialog {padding:20px}.modal .actions {padding-top:16px}.modal h3 {font-size:22px}.empty {padding:32px 15px}.empty h3 {font-size:20px}.empty p {font-size:12px}
+}
+@media (forced-colors:active) {
+ .side,.topbar,.footbar,.panel,.modal-mask,.grade-ticket,.feedback-sheet,.transcript,.preference-choice,.btn,.input,.notice {background:Canvas;color:CanvasText;border:1px solid CanvasText;box-shadow:none}
+ .folio-page-mark {display:none}.rail .nav-item.active,.report-nav[aria-current=page],.preference-choice:has(input:checked) {outline:2px solid Highlight;color:Highlight}.page-intro::before {background:CanvasText}.input:focus,.score-input:focus {outline:2px solid Highlight}
+}
+@media (prefers-reduced-motion:reduce) {*,*::before,*::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media print {
+ .folio-page-mark,.display-preferences,.display-dialog,.quick-jump,.detail-next {display:none!important}
+ .body,.body-inner,.shell {background:white!important}.page-intro {padding-right:0;border:0}.page-intro::before {display:none}
+ .transcript {max-width:none;border:0;border-radius:0;box-shadow:none;background:white;padding:0}.transcript header::after {display:none}.transcript header p {padding-right:0}.transcript h1 {font-size:26pt}.transcript :is(th,td) {padding:10px 6px;background:white!important;color:black!important}.transcript .score-num {font-size:14pt;color:black}.transcript header {margin-bottom:16px}.transcript footer {font-size:9pt}
+}
+
+/* The title and the illustration share a single header so grades stay in view. */
+.shell[data-view="grades"] .student-strip {margin-bottom:16px;padding:0;border:0}
+.student-strip .page-intro {
+  display:flex;flex-direction:column;justify-content:center;min-height:112px;margin-bottom:16px;
+  padding:18px 90px 18px 24px;border-radius:12px;overflow:hidden;background:var(--seal-deep);color:var(--ivory)
+}
+.student-strip .page-intro .eyebrow {color:var(--ivory);margin-bottom:5px}
+.student-strip .page-intro h1 {color:inherit;font-size:28px}
+.student-strip .page-intro.folio-atmosphere-host>.folio-flight-scene {
+  position:absolute;inset:0;width:100%;height:100%;margin:0;border:0;border-radius:0;background:transparent
+}
+.student-strip .page-intro .folio-flight-scene canvas {mask-image:linear-gradient(90deg,transparent 26%,#000 65%)}
+.student-strip .folio-flight-edition {display:none}
+.student-strip .page-intro :is(.eyebrow,h1) {position:relative;z-index:2;pointer-events:none}
+.student-strip .metric {padding:16px 20px;min-height:104px}
+.student-strip .folio-stats {margin-bottom:0}
+.student-course-tools {display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;padding:12px;margin:0 0 14px}
+.student-course-tools .input-wrap {min-width:0;max-width:none}
+.student-course-tools select.input {min-width:0;width:100%;font-size:14px}
+.student-course-tools .input-wrap input {width:100%}
+.student-courses th:first-child {width:70px}
+.student-courses th:nth-child(3) {width:130px}
+.student-courses th:nth-child(4) {width:115px}
+.student-courses .row-link {overflow-wrap:anywhere}
+.shell .score-review #revert-page:disabled {color:var(--ink-3);opacity:.65}
+@media (max-width:540px) {
+  .student-courses th:nth-child(3) {width:58px}
+  .student-courses th:nth-child(4) {width:74px}
+}
+.topbar .title {overflow-wrap:anywhere}
+.topbar .display-preferences {border:1px solid var(--line);background:var(--folio-surface)}
+@media (max-width:960px) {
+  .student-course-tools {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .student-course-tools .input-wrap {grid-column:1/-1}
+  .student-strip .metric {padding:14px}
+}
+@media (max-width:760px) {
+  .shell .body-inner {padding-top:16px}
+  .shell .rail {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;padding-inline:5px}
+  .shell .rail :is(.nav-item,.enterprise-nav-link,.report-nav) {
+    align-items:center;justify-content:center;gap:4px;min-width:0;width:100%;min-height:52px;
+    padding:4px 0;line-height:1.25;font-size:11px;font-weight:550;text-align:center;white-space:nowrap;border-radius:7px
+  }
+  .shell .rail .enterprise-nav-link[aria-current=page] {background:var(--panel-warm);color:var(--pri)}
+  .shell .rail .glyph {width:19px;height:19px}
+  .shell .topbar {gap:6px;min-height:55px}
+  .shell .topbar .title {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.35;overflow:hidden}
+  .shell .topbar .breadcrumb {min-width:0}
+  .shell .topbar .top-actions .btn {min-height:37px}
+  .student-strip .page-intro {padding:14px 68px 14px 16px;min-height:86px;margin-bottom:12px}
+  .student-strip .page-intro h1 {font-size:22px}
+  .student-strip .page-intro .folio-flight-scene canvas {mask-image:linear-gradient(90deg,transparent 55%,#000 70%)}
+  .shell[data-view="grades"] .student-strip {margin-bottom:12px}
+  .student-course-tools {padding:9px;gap:8px}
+  .student-course-tools select.input {padding-inline:8px}
+  .student-strip .metric {min-height:0;padding:12px}
+  .student-strip .folio-stats {grid-template-columns:minmax(0,1.15fr) repeat(2,minmax(0,1fr));gap:6px}
+  .student-strip .metric.featured {grid-column:auto;display:block}
+  .student-strip .featured>div:first-child {display:block}
+  .student-strip .metric :is(.meter,small,.glyph) {display:none}
+  .student-strip .metric dt {font-size:12px}
+  .student-strip .metric dd {font-size:24px;margin:6px 0 0}
+  .student-courses td {height:auto;padding-block:12px}
+  .shell[data-page="student-grades"] .footbar {display:none}
+  .login-left.folio-atmosphere-host {min-height:185px}
+  .login-left.folio-atmosphere-host .portal-heading {margin-top:18px}
+  .login-right {padding-top:28px}
+}
+@media (max-width:420px) {
+  .shell .rail :is(.nav-item,.enterprise-nav-link,.report-nav) {font-size:10px}
+  .shell .rail .enterprise-nav-link[href="#/account/security"] span {display:none}
+  .shell .rail .enterprise-nav-link[href="#/account/security"]::after {content:"账号"}
+  .student-strip .metric {padding:11px 8px}
+  .student-strip .metric dt {font-size:11px}
+  .student-strip .metric dd {font-size:21px}
+}
+@media (max-width:355px) {
+  .shell .rail :is(.nav-item,.enterprise-nav-link,.report-nav) {font-size:10px;letter-spacing:-.2px}
+  .topbar .top-actions .btn {font-size:11px;padding-inline:7px}
+}
+
+/* The picker lives in the top layer, outside scrollable panels and dialogs.
+   Leave the native select and its keyboard, form and focus behavior intact. */
+@supports (appearance: base-select) and selector(::picker(select)) {
+  select.input:not([multiple]):not([size]),
+  select.input:not([multiple]):not([size])::picker(select) {
+    appearance:base-select;
+  }
+  select.input:not([multiple]):not([size]) {
+    display:flex; align-items:center; gap:8px;
+    line-height:1.4; white-space:nowrap; text-overflow:ellipsis;
+    background-image:none; padding-inline:12px; border-radius:8px;
+    transition:box-shadow .18s,border-color .18s,background-color .18s;
+  }
+  select.input::picker-icon {
+    content:""; display:block; flex:0 0 7px; width:7px; height:7px;
+    border:solid currentColor; border-width:0 1.6px 1.6px 0;
+    margin:-4px 3px 0 auto; transform:rotate(45deg);
+    color:var(--pri);
+  }
+  select.input:open::picker-icon {transform:translateY(4px) rotate(225deg)}
+  select.input:open, #grade-board .board-field select.input:open {
+    border-color:var(--pri); background-color:var(--card);
+    box-shadow:0 0 0 3px #3120121a;
+  }
+  select.input::picker(select) {
+    width:max-content; min-width:anchor-size(width); max-width:calc(100vw - 22px);
+    max-height:min(360px,50dvh); overflow:auto; overscroll-behavior:contain;
+    margin-block:6px; padding:5px; border:1px solid var(--card-line);
+    background:var(--card); color:var(--pri); border-radius:12px;
+    box-shadow:0 5px 10px #3120120a,0 16px 40px -8px #3120123d;
+    font:inherit; scrollbar-width:thin; scrollbar-color:var(--card-line) transparent;
+    position-try-fallbacks:flip-block,flip-inline,flip-block flip-inline;
+  }
+  select.input option {
+    display:flex; align-items:center; gap:10px; padding:10px 12px;
+    min-height:40px; white-space:normal; overflow-wrap:anywhere;
+    border-radius:7px; color:var(--pri); font:inherit; line-height:1.45;
+    cursor:pointer; transition:background-color .12s;
+  }
+  select.input option:hover {background:var(--panel)}
+  select.input option:checked {color:var(--pri); font-weight:650; background:var(--panel-warm)}
+  select.input option:focus-visible {outline:2px solid var(--dash);outline-offset:-2px}
+  select.input option:disabled {color:var(--ink-3);cursor:default}
+  select.input option::checkmark {
+    order:2; content:""; width:6px; height:11px; margin-inline: auto 3px;
+    border:solid var(--pri); border-width:0 2px 2px 0; transform:translateY(-1px) rotate(45deg);
+  }
+  #board-status option::before {
+    content:""; display:block; width:7px; height:7px; flex:none; border-radius:50%; background:var(--gold);
+  }
+  #board-status option[value=missing]::before {background:var(--gold)}
+  #board-status option[value=ready]::before {background:var(--seal)}
+  #board-status option[value=published]::before {background:var(--seal)}
+  #board-status option[value=empty]::before {background:transparent;border:1px solid var(--dash)}
+  @media (prefers-reduced-motion:no-preference) {
+    html:not([data-motion=paused]) select.input::picker-icon {transition:transform .2s ease}
+    html:not([data-motion=paused]) select.input:open::picker(select) {
+      animation:folio-picker-in .17s cubic-bezier(.18,.72,.21,1) both;
+    }
+  }
+  @media (pointer:coarse) { select.input option {min-height:46px} }
+  @media (forced-colors:active) {
+    select.input option:checked {outline:2px solid Highlight;outline-offset:-2px}
+  }
+}
+@keyframes folio-picker-in {from{opacity:.25;transform:translateY(-4px)}to{opacity:1;transform:none}}

@@ -1,6 +1,7 @@
 package com.example.sms.mapper;
 
 import com.example.sms.domain.Student;
+import com.example.sms.domain.SchoolClass;
 import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -19,6 +20,9 @@ public interface StudentMapper {
 
     Student findBySno(@Param("sno") String sno);
 
+    /** One-based duplicate input rows, using the actual sno column collation. */
+    List<Integer> findDuplicateSnoRows(@Param("snos") List<String> snos);
+
     /** 学生自助注册：给已有档案补登录名与口令（档案本身不新建）。 */
     int updateAccount(@Param("studentId") String studentId,
                       @Param("loginName") String loginName,
@@ -35,10 +39,23 @@ public interface StudentMapper {
     /** 该班全部学生（不分页）。批量加入要用全部，不能用「一个很大的 limit」冒充。 */
     List<Student> findByClass(@Param("classId") String classId);
 
+    /** Initialize and lock the student counter until the account transaction completes. */
+    int ensureStudentIdSequence();
+
     int insert(Student row);
+
+    /** Lock the target class so deletion cannot race an import or transfer. */
+    SchoolClass findClassByIdForUpdate(@Param("classId") String classId);
+
+    /** Change only the live class, with an optimistic source-class guard. */
+    int updateClass(@Param("studentId") String studentId, @Param("classId") String classId,
+                    @Param("expectedClassId") String expectedClassId);
 
     /** 条件删除：无课程成员且无已填成绩时才真的删（BR06 的并发安全版）。 */
     int deleteIfUnreferenced(@Param("studentId") String studentId);
+
+    /** Lock before the first account lookup so all roles see newly committed login names. */
+    int lockAccountNames();
 
     /** 账号基础名是否已被占用（E4-6：占用则自动后缀）。 */
     int countByLoginName(@Param("loginName") String loginName);

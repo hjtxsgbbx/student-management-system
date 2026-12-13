@@ -100,7 +100,12 @@ public class ClassService {
     /** 删除班级：仍有学生，或人数为 0 但被历史课程分组引用 → 拒绝（BR06）。 */
     @Transactional
     public void delete(String classId) {
-        requireClass(classId);
+        // Match import/transfer lock ordering. In MySQL REPEATABLE READ an unlocked empty-count
+        // snapshot followed by DELETE ... NOT EXISTS can deadlock an incoming student UPDATE.
+        // Acquire the class gate before the first consistent read, then count its references.
+        if (studentMapper.findClassByIdForUpdate(classId) == null) {
+            throw ApiException.of(HttpStatus.NOT_FOUND, "NOT_FOUND", "该班级已被删除");
+        }
 
         int studentCount = classMapper.countStudents(classId);
         int groupRefs = classMapper.countGroupRefs(classId);

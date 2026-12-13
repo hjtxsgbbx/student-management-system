@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>学序 · 山河学卷</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="scroll.css">
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a8 8 0 0 0 10 10Z"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 6 6"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+</svg>
+<main>
+ <section id="scene">
+  <div id="land" aria-hidden="true"></div>
+  <button id="orb" aria-label="切换昼夜，也可左右拖动日轮" data-do="light"><span>左右拖动　·　切换昼夜</span></button>
+  <header class="wide">
+   <a class="identity" href="index.html#compare" title="返回方案对照"><span>学</span>学序 <i>Folio</i></a>
+   <nav><a href="#library">我的课程</a><button data-do="schedule">我的课表</button><button data-do="scores">成绩单</button></nav>
+   <div class="user">
+    <button id="light" data-do="light" aria-label="切换到月夜"><svg><use href="#moon"/></svg><span>月夜</span></button>
+    <button data-do="profile"><b>张</b><span>张伟</span></button>
+   </div>
+  </header>
+  <div class="wide"><div class="opening">
+   <div class="term"><em></em> 二〇二六　秋季学期</div>
+   <h1>山河学卷<small>秋<br>记</small></h1>
+   <p>张伟，已有 <strong>2</strong> 门课程公布成绩。</p>
+   <button class="primary" data-do="read"><svg><use href="#book"/></svg>翻阅成绩</button>
+  </div></div>
+ </section>
+ <section class="wide" id="library">
+  <div class="heading"><h2>我的课程 <i>04</i></h2>
+   <div id="filters"><button data-do="all" aria-pressed="true">全部</button><button data-do="pub" aria-pressed="false">已公布</button><button data-do="wait" aria-pressed="false">未公布</button></div>
+   <label class="search"><svg><use href="#search"/></svg><input type="search" maxlength="48" placeholder="搜索课程或代码" aria-label="搜索课程或代码"></label>
+  </div>
+  <div id="shelf"></div>
+  <footer><a href="index.html#compare">全部设计方案</a><span class="experiments"><a href="motion.html#h">H　星象台</a><a href="motion.html#i">I　光影档案</a><a href="motion.html#j">J　莲池游记</a></span></footer>
+ </section>
+</main>
+<dialog id="reader" aria-label="翻阅课程成绩">
+ <div id="stage">
+  <div class="booktop"><span>学序　 /　 个人成绩册</span><button data-do="close" aria-label="合上成绩册"><svg><use href="#close"/></svg></button></div>
+  <div id="spread"></div>
+  <div class="turn"><button data-do="prev" aria-label="上一门">上一门</button><div id="counter" aria-live="polite"></div><button data-do="next" aria-label="下一门">下一门</button></div>
+  <div class="hint">左右拖动书页，或使用 ← → 键翻阅</div>
+ </div>
+</dialog>
+<dialog id="info" aria-labelledby="title"></dialog>
+<script src="demo.js"></script>
+<script src="landscape.js"></script>
+<script src="scroll.js"></script>
+</body>
+</html>

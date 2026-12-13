@@ -8,7 +8,7 @@ OUTPUT = BACKEND.parent / '02-交付报告' / '期末演示截图'
 
 def capture():
     OUTPUT.mkdir(exist_ok=True)
-    with test_server('--spring.profiles.active=h2') as base, sync_playwright() as pw:
+    with test_server(verification_fixture=True) as base, sync_playwright() as pw:
         browser = pw.chromium.launch(channel=os.environ.get('SMS_BROWSER_CHANNEL', 'msedge'))
         ctx = browser.new_context(viewport={'width': 1440, 'height': 900}, locale='zh-CN')
         page = ctx.new_page()

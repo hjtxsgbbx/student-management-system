@@ -139,3 +139,19 @@ INSERT INTO grade_feedback (scoresheet_id, student_id, note, version) VALUES
 -- ---------- 业务 ID 序号（next_val = 已用到的编号） ----------
 INSERT INTO id_seq (seq_name, next_val) VALUES
 ('course', 5), ('class', 4), ('group', 5), ('scoresheet', 5);
+
+-- Local teaching fixture only. The production migration creates no accounts.
+INSERT INTO campus_admin(admin_id,login_name,name,password) VALUES ('adm_01','admin01','林知夏','$argon2id$v=19$m=19456,t=2,p=1$FpADy5JT/5U3TgoLsAWtOA$rPIFxk9EyPjLP+Tx8zGV+JerzXo9jVPpmhQmGatULwM');
+INSERT INTO campus_term(term_id,title,starts_on,ends_on) VALUES ('term_autumn','2026 秋季学期','2026-09-01','2027-01-31');
+INSERT INTO campus_offering(course_id,term_id,subject_code,credits,capacity) VALUES
+('crs_01','term_autumn','JAVA2026A',4,80),
+('crs_02','term_autumn','WEB-101',3,80),
+('crs_03','term_autumn','DB-201',3,80);
+INSERT INTO campus_program(class_id,faculty,major,entry_year) VALUES ('cls_01','计算机系','计算机应用',2026),('cls_02','计算机系','计算机应用',2026);
+INSERT INTO campus_room(room_id,name,capacity) VALUES ('rm_a','明德楼 302',90),('rm_b','知行楼 201',80);
+INSERT INTO campus_session(session_id,course_id,room_id,kind,session_date,starts_at,ends_at) VALUES
+('class_01','crs_01','rm_a','CLASS','2026-12-14','09:00:00','10:30:00'),
+('class_02','crs_02','rm_b','CLASS','2026-12-15','14:00:00','15:30:00'),
+('exam_01','crs_01','rm_a','EXAM','2027-01-08','09:00:00','11:00:00');
+INSERT INTO result_required(class_id,subject_code,course_name,credits,created_by,created_at)
+VALUES ('cls_01','DB-201','数据库应用',3,'adm_01','2026-09-01 09:00:00');

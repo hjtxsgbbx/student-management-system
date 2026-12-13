@@ -1,6 +1,7 @@
 package com.example.sms.auth;
 
 import com.example.sms.common.ApiException;
+import com.example.sms.common.Role;
 import org.springframework.http.HttpStatus;
 
 /**
@@ -39,6 +40,12 @@ public final class AuthContext {
             throw forbidden();
         }
         return user;
+    }
+
+    /** 班级和学生建档由任课教师与本校教务共享。 */
+    public static void requireDirectoryStaff() {
+        CurrentUser user = require();
+        if (user.role() != Role.ADMIN && !user.isTeacher()) throw forbidden();
     }
 
     /** 需要学生身份。 */

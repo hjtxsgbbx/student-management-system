@@ -23,6 +23,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
+import com.example.sms.results.ResultPublication;
+import com.example.sms.campus.CampusInbox;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -55,10 +57,15 @@ public class ScoresheetService {
     private final ScoreMapper scoreMapper;
     private final CourseMapper courseMapper;
     private final GradeAuditRecorder audit;
+    private final ResultPublication publication;
+    private final CampusInbox inbox;
 
     public ScoresheetService(CourseService courseService, CourseGroupMapper groupMapper,
                              ScoresheetMapper scoresheetMapper, ScoreMapper scoreMapper,
-                             CourseMapper courseMapper, GradeAuditRecorder audit) {
+                             CourseMapper courseMapper, GradeAuditRecorder audit,
+                             ResultPublication publication, CampusInbox inbox) {
+        this.publication = publication;
+        this.inbox = inbox;
         this.courseService = courseService;
         this.groupMapper = groupMapper;
         this.scoresheetMapper = scoresheetMapper;
@@ -113,7 +120,7 @@ public class ScoresheetService {
         return body;
     }
 
-    /** E5-6：暂存（整张覆盖，带版本号）。 */
+    /** E5-6：暂存（仅更新提交的行，带版本号）。 */
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Map<String, Object> saveDraft(String teacherId, String courseId, String groupId,
                                          SaveScoresRequest request) {
@@ -126,6 +133,10 @@ public class ScoresheetService {
             latestById.put(row.getStudentId(), row);
         }
 
+        if (request.scores() != null && request.scores().stream().anyMatch(java.util.Objects::isNull)) {
+            throw ApiException.withDetails(HttpStatus.BAD_REQUEST, "INVALID_SCORE",
+                    "成绩列表中有空记录，请核对后重试", Map.of("partialSave", false));
+        }
         Integer yourVersion = request.version();
         if (yourVersion == null || !yourVersion.equals(sheet.getVersion())) {
             throw staleVersion(sheet, yourVersion, request.scores(), latestById);
@@ -186,15 +197,23 @@ public class ScoresheetService {
 
     /** E5-7：最终确认（整班永久只读；校验范围含全部成员）。 */
     @Transactional(isolation = Isolation.READ_COMMITTED)
-    public Map<String, Object> confirm(String teacherId, String courseId, String groupId) {
+    public Map<String, Object> confirm(String teacherId, String courseId, String groupId, Integer reviewedVersion) {
         Scoresheet sheet = requireSheet(teacherId, courseId, groupId, true);
         rejectLocked(sheet);
 
+        // Check the revision shown in the review dialog while holding the same lock as writers.
+        if (reviewedVersion != null && !reviewedVersion.equals(sheet.getVersion())) {
+            throw ApiException.withDetails(HttpStatus.CONFLICT, "STALE_VERSION",
+                    "核对期间成绩已更新，请重新检查后再公布",
+                    Map.of("yourVersion", reviewedVersion, "currentVersion", sheet.getVersion()));
+        }
         List<ScoreRow> all = scoreMapper.findAllByGroup(groupId);
+        var exempt = publication.validate(sheet, all);
         List<Map<String, Object>> notRecorded = new ArrayList<>();
         List<Map<String, Object>> invalid = new ArrayList<>();
         for (ScoreRow row : all) {
             if (row.getScore() == null) {
+                if (exempt.contains(row.getStudentId())) continue;
                 Map<String, Object> item = new LinkedHashMap<>();
                 item.put("studentId", row.getStudentId());
                 item.put("sno", row.getSno());
@@ -234,6 +253,11 @@ public class ScoresheetService {
         }
 
         audit.published(teacherId, sheet, now);
+        String title = courseService.requireOwnedCourse(teacherId, courseId).getName();
+        for (ScoreRow row : all) {
+            inbox.notify("STUDENT", row.getStudentId(), "《" + title + "》已完成成绩确认，请查看本人结果。",
+                    "transcript", "published-" + sheet.getScoresheetId());
+        }
 
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("status", "CONFIRMED");
@@ -303,6 +327,7 @@ public class ScoresheetService {
     }
 
     private Scoresheet requireSheet(String teacherId, String courseId, String groupId, boolean forWrite) {
+        if (forWrite) courseMapper.lockById(courseId);
         courseService.requireOwnedCourse(teacherId, courseId);
 
         CourseGroup group = groupMapper.findById(groupId);

@@ -1,0 +1,87 @@
+{
+  "date": "2026-12-12T04:12:33.209549+08:00",
+  "baseCommit": "2664619",
+  "jarSha256": "169e9026afb84577056965c214949160e967b03c29afd01d5ccf66281aa94b9d",
+  "staticAssets": 25,
+  "h2": {
+    "java": 176,
+    "api": 92,
+    "browserCases": {
+      "原型 E2E": 11,
+      "成绩册 E2E": 6,
+      "工作区 UX": 6,
+      "课程深化 UX": 18,
+      "企业 UI": 29,
+      "目录交互": 31,
+      "目录完整流程": 3,
+      "动效 UI": 22,
+      "教学洞察": 58,
+      "交互与网络": 14,
+      "慢请求竞态": 4
+    },
+    "motionClock": 2,
+    "runnerChecks": 42,
+    "exitCode": 0
+  },
+  "mysql": {
+    "api": 92,
+    "browserCases": {
+      "prototype": 11,
+      "gradebook": 6,
+      "workspace": 6,
+      "learning": 18,
+      "enterprise": 29,
+      "directory": 3,
+      "atmosphere": 22,
+      "board-studio": 58,
+      "interaction": 14,
+      "interaction-race": 4
+    },
+    "motionClock": 2,
+    "concurrencyScenarios": 4,
+    "requestsPerConcurrencyScenario": 8,
+    "exitCode": 0,
+    "ownedContainerRemoved": true
+  },
+  "performance": {
+    "browser": "158.0.4370.61",
+    "viewport": [
+      1440,
+      1000
+    ],
+    "source": "packaged-http",
+    "baselineDrawRateHz": 29.938127869078006,
+    "finalDrawRateHz": 59.97972984196276,
+    "cpu4DrawRateHz": 60.00265939758699
+  },
+  "screenshots": [
+    "01-登录-1440.png",
+    "02-教师比较-1440.png",
+    "07-教学任务-1440.png",
+    "03-课程-1440.png",
+    "05-教师比较-390.png",
+    "08-班级进度-390.png",
+    "05-教师比较-320.png",
+    "04-登录-390.png",
+    "06-学生概览-390.png"
+  ],
+  "limitations": [
+    "JS drawing callbacks are not GPU presentation FPS",
+    "60/120Hz clock tests are simulated",
+    "mobile dimensions/touch are emulated; real Safari/Firefox/phone matrix not covered"
+  ],
+  "uncommitted": true,
+  "deliveryChecks": {
+    "staticAssetCount": 25,
+    "previewHealth": "UP",
+    "sourceJarHttpMatch": true,
+    "ownedMysqlContainerRemoved": true,
+    "documentationCheck": "passed",
+    "newReportLocalLinks": 23,
+    "gitDiffCheck": "passed",
+    "planTasksComplete": true,
+    "screenshots": 9,
+    "videoSeconds": 13.88,
+    "gifFrames": 150
+  }
+}

@@ -6,20 +6,68 @@ import re
 import subprocess
 import tempfile
 import time
+from uuid import uuid4
+import zipfile
 
 BACKEND = Path(__file__).resolve().parents[1]
 JAR = Path(os.environ.get('SMS_TEST_JAR', BACKEND / 'target/student-management-system-1.0.0.jar'))
+TEST_JVM_OPTIONS = ('-Xms32m', '-Xmx512m', '-XX:+UseSerialGC')
+
+
+TEST_RESOURCES = BACKEND / 'src/test/resources'
+FIXTURE = TEST_RESOURCES / 'verification/teaching-fixture.sql'
+DEMO_ASSETS = 'classpath:/static/,' + (TEST_RESOURCES / 'demo').as_uri() + '/'
+
+
+def assert_runtime_fixture_free(jar):
+    """Catch stale Maven output, including a copied or renamed SQL seed."""
+    with zipfile.ZipFile(jar) as archive:
+        for entry in archive.namelist():
+            if not entry.startswith('BOOT-INF/classes/'):
+                continue
+            if entry.endswith(('db/h2/data.sql', 'application-verification.yml', 'teaching-fixture.sql', 'demo-accounts.json')):
+                raise ValueError(f'teaching fixture found in {entry}. Rebuild with mvn clean package')
+            if entry.endswith('.sql') and re.search(rb'(?i)insert\s+into\s+`?(teacher|student|course|campus_admin)\b', archive.read(entry)):
+                raise ValueError(f'teaching data found in {entry}. Rebuild with mvn clean package')
+
+
+def fixture_args():
+    config = TEST_RESOURCES / 'application-verification.yml'
+    return [
+        '--spring.profiles.active=h2,verification',
+        '--spring.web.resources.static-locations=' + DEMO_ASSETS,
+        '--spring.config.location=classpath:/,' + config.as_uri(),
+        '--spring.datasource.driver-class-name=org.h2.Driver',
+        '--spring.datasource.url=jdbc:h2:mem:sms_verification_' + uuid4().hex
+        + ';MODE=MySQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE;DB_CLOSE_DELAY=-1',
+        '--spring.sql.init.mode=always',
+        '--spring.sql.init.data-locations=' + FIXTURE.as_uri(),
+        '--spring.flyway.enabled=false',
+        '--spring.h2.console.enabled=false',
+    ]
+
+
+def server_env(source, verification_fixture):
+    blocked = {'JAVA_TOOL_OPTIONS', '_JAVA_OPTIONS', 'JDK_JAVA_OPTIONS', 'MAVEN_OPTS', 'MAVEN_ARGS'}
+    prefixes = ('SPRING_', 'APP_', 'SERVER_') if verification_fixture else ()
+    return {k: v for k, v in source.items() if k.upper() not in blocked and not k.upper().startswith(prefixes)}
 
 
 @contextmanager
-def test_server(*args, env=None, jar=JAR):
+def test_server(*args, env=None, jar=JAR, verification_fixture=False):
     # Let Tomcat bind port 0; probing a free port first leaves a race. Only use
     # the port reported by this JVM, never an existing service on 8080.
     # Use independent handles: inspecting startup must not move the JVM's write offset.
+    source_env = os.environ if env is None else env
+    env = server_env(source_env, verification_fixture)
+    if verification_fixture:
+        if args:
+            raise ValueError('Verification mode disallows custom server arguments')
+        args = fixture_args()
     with tempfile.NamedTemporaryFile(prefix='sms-test-', suffix='.log', dir=jar.parent,
                                      delete=False) as output:
         path = Path(output.name)
-        proc = subprocess.Popen(['java', '-jar', str(jar), *args, '--server.address=127.0.0.1', '--server.port=0'],
+        proc = subprocess.Popen(['java', *TEST_JVM_OPTIONS, '-jar', str(jar), *args, '--server.address=127.0.0.1', '--server.port=0'],
                                 cwd=BACKEND, env=env, stdout=output, stderr=subprocess.STDOUT)
     try:
         with path.open('rb') as log:

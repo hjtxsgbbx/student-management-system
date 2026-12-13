@@ -1,0 +1,367 @@
+/* Each render owns its listeners and requests. Replacing the mount discards all transient form state. */
+window.ScheduleUI = (() => {
+  const BASE = '/api/schedule';
+  const labels = {UNMARKED:'未点名', PRESENT:'出勤', ABSENT:'缺勤', LEAVE:'已准假'};
+  const dateText = date => date + ' 周' + '日一二三四五六'[new Date(date+'T12:00:00Z').getUTCDay()];
+  const span = s => s.start.slice(0,5) + '–' + s.end.slice(0,5);
+  const shifted = (date, days) => {
+    const d = new Date(date+'T12:00:00Z');
+    d.setUTCDate(d.getUTCDate()+days);
+    return d.toISOString().slice(0,10);
+  };
+  const table = (headers, rows) => `<div class="edu-table-wrap" role="region" aria-label="${headers[0]}列表" tabindex="0"><table><thead><tr>${headers.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  const empty = message => `<div class="edu-empty">${message}</div>`;
+  const tag = text => `<span class="edu-tag">${text}</span>`;
+
+  async function render(ctx) {
+    const {root, tab, role, api, esc, active, reload, toast} = ctx;
+    const student = role === 'STUDENT';
+    const exam = tab === 'exams';
+    const data = await api('GET', BASE + (tab === 'enroll' ? '/enroll' : ''));
+    if (!active()) return;
+    const {today, courses, sessions, rooms} = data;
+    const course = id => courses.find(c => c.courseId === id);
+    const room = id => rooms.find(r => r.roomId === id);
+    const title = c => esc(c.code + ' · ' + c.name);
+    const option = (value, label, selected) => `<option value="${esc(value)}" ${value===selected?'selected':''}>${esc(label)}</option>`;
+    const mount = document.createElement('div');
+    mount.className = 'sc-view';
+    root.replaceChildren(mount);
+    const live = () => active() && mount.isConnected;
+    const find = selector => mount.querySelector(selector);
+    const call = (method, path, body) => api(method, BASE + path, body);
+    let busy = false;
+    async function run(task) {
+      if (busy || !live()) return;
+      busy = true;
+      mount.setAttribute('aria-busy','true');
+      try {
+        await task();
+      } catch (error) {
+        if (live()) {
+          toast(error.message || '未完成操作，请刷新后重试', true);
+          if (error.body?.conflicts) displayConflicts(error.body.conflicts);
+        }
+      } finally {
+        busy = false;
+        mount.removeAttribute('aria-busy');
+      }
+    }
+    function done(message) {
+      if (!live()) return;
+      toast(message);
+      reload();
+    }
+    if (tab === 'enroll') {
+      mount.innerHTML = `<section class="edu-card">
+        <div class="sc-head"><h2>${student?'可选教学班':'开课与候补'}</h2>${tag(esc(courses.length)+' 门')}</div>
+        <p>名额取开课容量与上课、考试教室最少座位数中的较小值。满额后按申请顺序候补，退课自动递补。递补时如时间冲突、班级无效或成绩已确认，将通知本人并顺延。处理后可重新排队。</p>
+        ${courses.length ? table(['课程 / 学期','安排','已选 / 名额','候补','操作'], courses.map(enrollmentRow).join('')) : empty('暂无学期开课记录')}
+        </section>`;
+      mount.addEventListener('click', e => {
+        const btn = e.target.closest('[data-enroll]');
+        if (!btn || busy) return;
+        const action = btn.dataset.enroll;
+        if (action === 'back') {
+          btn.parentElement.replaceChildren(dropButton());
+          return;
+        }
+        if (action === 'drop') {
+          btn.parentElement.innerHTML = `<button type="button" class="btn danger" data-enroll="withdraw">确认退课</button>
+            <button type="button" class="btn ghost" data-enroll="back">保留</button>`;
+          return;
+        }
+        const id = encodeURIComponent(btn.closest('[data-course]').dataset.course);
+        const path = ['cancel','retry'].includes(action) ? '/waitlist/' : '/enroll/';
+        run(async () => {
+          const result = await call(['withdraw','cancel'].includes(action) ? 'DELETE' : 'POST', path+id);
+          done({CANCELLED:'已取消候补',WITHDRAWN:'已退课',ENROLLED:'已选入课程',WAITING:'已加入候补',
+            CHECKED:'已核对候补，递补 '+result.promoted+' 人'}[result.status]);
+        });
+      });
+      return;
+    }
+
+    function dropButton() {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn ghost';
+      btn.dataset.enroll = 'drop';
+      btn.textContent = '退课';
+      return btn;
+    }
+    function enrollmentRow(c) {
+      const limit = Math.min(c.capacity,c.roomLimit ?? c.capacity);
+      const ended = c.endsOn < today;
+      const remaining = Math.max(0, limit - c.enrolled);
+      const seats = ended ? '学期已结束' : remaining ? '余 ' + remaining + ' 席' : '已满额';
+      const action = (key, label) => `<button type="button" class="btn ${key==='join'?'primary':'ghost'}" data-enroll="${key}">${label}</button>`;
+      let control = '';
+      if (student) {
+        if (c.position) control = action('cancel','取消候补');
+        else if (!ended) control = c.joined ? action('drop','退课') : action('join',c.enrolled >= limit ? '申请候补' : '选课');
+      } else if (!ended && c.waiting > 0) control = action('retry','检查递补');
+      const times = sessions.filter(s => s.courseId === c.courseId);
+      const entries = times.map(s => `<div class="sc-nowrap">${s.kind==='EXAM'?'考 ':' '}${esc(s.date+' '+span(s)+' '+room(s.roomId).name)}</div>`);
+      const extra = times.length>1 ? `<details><summary>其余 ${times.length-1} 场</summary>${entries.slice(1).join('')}</details>` : '';
+      return `<tr data-course="${esc(c.courseId)}"><td><b>${title(c)}</b> ${c.joined ? tag('已选') : ''}
+        <small>${esc(c.term+' · '+c.teacher+' · '+c.credits+' 学分')}</small>
+        ${c.blockedReason&&!c.joined ? `<small class="sc-warn">递补未成功，${esc(c.blockedReason)}</small>`:''}</td>
+        <td>${entries[0]||'暂未安排'}${extra}</td><td>${esc(c.enrolled+' / '+limit)}${Ink.gauge(c.enrolled,limit)}<small>${esc(seats)}</small></td>
+        <td>${esc(c.waiting)} 人${c.position?`<small>我的位置 · 第 ${esc(c.position)} 位</small>`:''}</td>
+        <td><div class="edu-toolbar">${control||'—'}</div></td></tr>`;
+    }
+
+    const visible = sessions.filter(s => s.kind === (exam ? 'EXAM' : 'CLASS'));
+    if (tab === 'attendance') {
+      if (!visible.length) {
+        mount.innerHTML = `<section class="edu-card">${empty('暂无可点名的上课安排')}<button type="button" class="btn ghost">查看课表</button></section>`;
+        find('button').onclick = () => ctx.navigate('timetable');
+        return;
+      }
+      const next = visible.find(s=>s.pending>0) || visible.find(s=>s.date>=today) || visible.at(-1);
+      const lessonLabel = s => (s.pending ? '请假待审 '+s.pending+' · ' : '') +
+        dateText(s.date)+' '+span(s)+' · '+course(s.courseId).name+' · '+room(s.roomId).name;
+      mount.innerHTML = `<section class="edu-card">
+        <label class="sc-select"><b>选择课次</b><select class="input">${visible.map(s=>option(s.sessionId,lessonLabel(s),next.sessionId)).join('')}</select></label>
+        <div data-roster aria-live="polite"></div></section>`;
+      const select = find('select');
+      const area = find('[data-roster]');
+      let request = 0;
+      async function loadRoster() {
+        const current = ++request;
+        area.innerHTML = empty('正在读取考勤…');
+        try {
+          const result = await call('GET','/attendance/'+encodeURIComponent(select.value));
+          if (live() && current === request) drawRoster(result);
+        } catch(error) {
+          if (live() && current === request) area.innerHTML = empty(esc(error.message)) + '<button type="button" class="btn ghost" data-refresh>重新读取</button>';
+        }
+      }
+      function drawRoster({students,changes,rollTaken}) {
+        const totals = Object.keys(labels).map(mark=>tag(labels[mark]+' '+students.filter(s=>s.mark===mark).length)).join('');
+        const pending = students.filter(s=>s.leaveStatus==='PENDING').length;
+        if (!student) {
+          const selected = visible[select.selectedIndex];
+          selected.pending = pending;
+          select.selectedOptions[0].textContent = lessonLabel(selected);
+        }
+        area.innerHTML = `${student ? '' : `<div class="edu-toolbar sc-summary">${totals}${pending ? tag('请假待审 '+pending) : ''}</div>
+          <p>${rollTaken?'名单已按本课次留存，后续选退课不改变本次考勤。':'第一次点名时保存本课次名单。未点名的学生不会记为缺勤。'}</p>`}
+          ${students.length ? table(['学生','出勤状态','请假','操作'], students.map(attendanceRow).join('')) : empty('本课次没有考勤名单')}
+          ${changes.length ? `<h3>补签与更正</h3>${table(['学生','原状态','现状态','理由','记录时间'],
+            changes.map(m=>`<tr><td>${esc(students.find(s=>s.studentId===m.studentId)?.name)}</td>
+              <td>${esc(labels[m.oldMark])}</td><td>${esc(labels[m.newMark])}</td><td>${esc(m.reason)}</td>
+              <td>${esc(m.changedAt.slice(0,16).replace('T',' '))}</td></tr>`).join(''))}` : ''}`;
+      }
+      select.addEventListener('change',loadRoster);
+      area.addEventListener('click', e => {
+        if (e.target.closest('[data-refresh]')) loadRoster();
+      });
+      area.addEventListener('submit', e => {
+        e.preventDefault();
+        const form = e.target;
+        const value = e.submitter?.value || form.querySelector('[type=submit]')?.value;
+        const isMark = ['PRESENT','ABSENT'].includes(value);
+        const session = visible.find(s=>s.sessionId===select.value);
+        run(async()=>{
+          select.disabled = true;
+          try {
+            const result = await call('POST','/attendance/'+encodeURIComponent(session.sessionId),
+              {studentId:form.dataset.student, version:Number(form.dataset.version), sessionVersion:session.version,
+                action:isMark?'MARK':value, mark:isMark?value:null, reason:form.elements.reason?.value});
+            if (live()) {
+              drawRoster(result);
+              toast(value==='LEAVE'?'请假申请已提交':'考勤已更新');
+            }
+          } finally {select.disabled=false;}
+        });
+      });
+      await loadRoster();
+      return;
+    }
+
+    function attendanceRow(s) {
+      const button = (key, label, primary = false) => `<button type="submit" value="${key}" class="btn ${primary?'primary':'ghost'}">${label}</button>`;
+      const reason = (key,label) => `<details><summary>${label}</summary>
+          <label><span>理由</span><input class="input" name="reason" required maxlength="240"></label>${button(key,'提交',true)}</details>`;
+      const pending = s.leaveStatus==='PENDING';
+      let actions = '';
+      if (student) {
+        if (!s.leaveStatus && s.mark==='UNMARKED') actions = reason('LEAVE','申请请假');
+      } else if (pending) actions = button('APPROVE','批准',true)+button('REJECT','驳回');
+      else if (s.mark==='UNMARKED') actions = button('PRESENT','出勤',true)+button('ABSENT','缺勤');
+      else if (s.mark==='ABSENT') actions = reason('PRESENT','补签');
+      else if (s.mark==='PRESENT') actions = reason('ABSENT','更正为缺勤');
+      return `<tr><td><b>${esc(s.name)}</b><small>${esc(s.sno)}</small></td>
+        <td>${tag(esc(labels[s.mark]))}</td>
+        <td>${esc({PENDING:'待审批',APPROVED:'已批准',REJECTED:'已驳回'}[s.leaveStatus]||'—')}<small>${esc(s.leaveReason)}</small></td>
+        <td><form class="edu-toolbar" data-student="${esc(s.studentId)}" data-version="${esc(s.version)}">${actions||'—'}</form></td></tr>`;
+    }
+
+    const scheduleName = exam?'考试':'上课';
+    const weekStart = date => shifted(date,-((new Date(date+'T12:00:00Z').getUTCDay()+6)%7));
+    const weeks = [...new Set(visible.map(s=>weekStart(s.date)))];
+    mount.innerHTML = `<section class="edu-card">
+      <div class="sc-head"><h2>${exam?'考试安排':'课次一览'}</h2>
+        <div class="edu-toolbar">
+          <select aria-label="按周筛选" class="input" data-week><option value="">所有周次</option>${weeks.map(w=>option(w,w+' 至 '+shifted(w,6))).join('')}</select>
+          ${student?'':'<button type="button" class="btn primary" data-new>新增安排</button>'}
+        </div>
+      </div>
+      <div data-editor></div><div data-list></div>
+    </section>
+    ${student?'':`<div class="edu-grid">
+      <details class="edu-card"><summary>登记教室 · 现有 ${rooms.length} 间</summary>
+        <form class="edu-form sc-form" data-room>
+          <label><span>教室名称</span><input name="name" class="input" placeholder="如 实训楼 302" required maxlength="100"></label>
+          <label><span>座位数</span><input name="capacity" class="input" type="number" min="1" max="100000" required></label>
+          <button class="btn ghost" type="submit">登记教室</button>
+        </form>
+        <div class="edu-toolbar">${rooms.map(r=>tag(esc(r.name+' · '+r.capacity+' 座'))).join('')}</div>
+      </details>
+      <details class="edu-card"><summary>批量导入${scheduleName}安排</summary>
+        <p>每行按开课编号、日期、开始时间、结束时间、教室名称排列，使用制表符或逗号分隔。最多 100 行。</p>
+        <form data-batch class="edu-form">
+          <label><span>粘贴表格内容</span>
+            <textarea class="input" required rows="5" aria-label="批量安排" placeholder="${esc([courses[0]?.courseId||'开课编号',courses[0]?.startsOn||today,'09:00','10:30',rooms[0]?.name||'教室名称'].join(','))}" name="lines"></textarea>
+          </label>
+          <div class="edu-toolbar"><button type="submit" value="preview" class="btn ghost">检查冲突</button>
+            <button type="submit" value="save" class="btn primary" disabled>确认导入</button></div>
+          <div role="status" data-preview></div>
+        </form>
+        <details><summary>查看开课编号</summary>
+          ${table(['开课编号','课程','学期'],courses.map(c=>`<tr><td>${esc(c.courseId)}</td><td>${title(c)}</td><td>${esc(c.term)}</td></tr>`).join(''))}</details>
+      </details>
+    </div>`}
+    <div class="sc-warn" role="alert" data-errors></div>`;
+    function list() {
+      const week = find('[data-week]').value;
+      const rows = visible.filter(s=>!week || weekStart(s.date)===week);
+      find('[data-list]').innerHTML = rows.length ? table(['日期','时间','课程 / 学期','任课教师',exam?'考场':'教室',...(student ? [] : ['操作'])],rows.map(s=>{
+        const c=course(s.courseId);
+        return `<tr><td class="sc-nowrap"><b class="date-slip">${esc(dateText(s.date))}</b>${s.date===today?tag('今天'):''}</td>
+          <td class="sc-nowrap">${esc(span(s))}</td>
+          <td>${title(c)}<small>${esc(c.term)}</small></td>
+          <td>${esc(c.teacher)}</td>
+          <td>${esc(room(s.roomId).name)}${student?'':`<small>${esc(c.enrolled+' 人 / '+room(s.roomId).capacity+' 座')}</small>`}</td>
+          ${student?'':`<td>${s.rollTaken?tag('已点名'):s.hasLeave?tag('已有请假记录'):`<button type="button" class="btn ghost" data-move="${esc(s.sessionId)}">${exam?'调整':'调课'}</button>`}</td>`}</tr>`;
+      }).join('')) : empty(student?'本周次暂无'+scheduleName+'安排':'暂无'+scheduleName+'安排，可新增单次安排或批量导入');
+    }
+    list();
+    find('[data-week]').addEventListener('change', list);
+    if (student) return;
+    const editor = find('[data-editor]');
+    const errors = find('[data-errors]');
+    function displayConflicts(items) {
+      if (!items?.length) return;
+      errors.innerHTML = `<section class="edu-card"><h3>发现 ${items.length} 处冲突</h3>
+        ${table(['本次安排','冲突对象','原因'], items.map(c=>`<tr><td>${esc(c.proposed)}</td><td>${esc(c.other)}</td><td>${esc(c.reasons.join('、'))}</td></tr>`).join(''))}</section>`;
+      errors.scrollIntoView({block:'nearest'});
+    }
+    function showEditor(s) {
+      errors.replaceChildren();
+      if (!courses.length || !rooms.length) {
+        editor.innerHTML = empty(!courses.length?'请先由教务创建学期开课并指派主讲教师。':'请先在下方登记教室。');
+        if(!rooms.length) find('[data-room]').closest('details').open=true;
+        return;
+      }
+      editor.innerHTML = `<form class="edu-form sc-form sc-editor">
+        <label><span>教学班</span>
+          <select name="courseId" class="input" ${s?'disabled':''}>${courses.map(c=>option(c.courseId,c.term+' · '+c.code+' '+c.name,s?.courseId)).join('')}</select></label>
+        <label><span>教室</span>
+          <select name="roomId" class="input">${rooms.map(r=>option(r.roomId,r.name+' · '+r.capacity+' 座',s?.roomId)).join('')}</select></label>
+        <label><span>日期</span><input name="date" class="input" type="date" required></label>
+        <label><span>开始时间</span><input name="start" class="input" type="time" value="${esc(s?.start.slice(0,5)||'09:00')}" required></label>
+        <label><span>结束时间</span><input name="end" class="input" type="time" value="${esc(s?.end.slice(0,5)||'10:30')}" required></label>
+        ${s || exam ? '' : '<label><span>连续周数</span><input type="number" name="weeks" min="1" max="52" value="1" required class="input"></label>'}
+        <div class="edu-toolbar">
+          <button type="submit" class="btn primary">${s?'仅调整本次':'保存安排'}</button>
+          <button type="button" class="btn ghost" data-dismiss>取消</button></div>
+      </form>`;
+      const form=editor.querySelector('form');
+      const fields=form.elements;
+      const setDate = () => {
+        const c = course(fields.courseId.value);
+        fields.date.min=c.startsOn;
+        fields.date.max=c.endsOn;
+        fields.date.value = s?.date || (today<c.startsOn || today>c.endsOn ? c.startsOn : today);
+      };
+      setDate();
+      fields.courseId.addEventListener('change',setDate);
+      form.addEventListener('submit',e=>{
+        e.preventDefault();
+        run(async()=>{
+          errors.replaceChildren();
+          const slot = {courseId:fields.courseId.value,roomId:fields.roomId.value,date:fields.date.value,
+            start:fields.start.value,end:fields.end.value};
+          if (s) {
+            await call('PUT','/sessions/'+encodeURIComponent(s.sessionId), {slot,version:s.version});
+            done('本次安排已更新');
+          } else {
+            const rows=Array.from({length:Number(fields.weeks?.value||1)},(_,index)=>({...slot,date:shifted(slot.date,7*index)}));
+            await call('POST','/sessions',{kind:exam?'EXAM':'CLASS',rows});
+            done('已保存 '+rows.length+' 场安排');
+          }
+        });
+      });
+      editor.scrollIntoView({block:'nearest'});
+    }
+    mount.addEventListener('click', e=>{
+      if (busy) return;
+      const move = e.target.closest('[data-move]');
+      if (move) showEditor(visible.find(s=>s.sessionId===move.dataset.move));
+      else if(e.target.closest('[data-new]')) showEditor();
+      else if(e.target.closest('[data-dismiss]')) {editor.replaceChildren();errors.replaceChildren();}
+    });
+    find('[data-room]').addEventListener('submit',e=>{
+      e.preventDefault();
+      const fields=e.target.elements;
+      run(async()=>{
+        await call('POST','/rooms',{name:fields.namedItem('name').value,capacity:Number(fields.capacity.value)});
+        done('教室已登记');
+      });
+    });
+    const batch = find('[data-batch]');
+    const save = batch.querySelector('[value=save]');
+    const description = find('[data-preview]');
+    batch.elements.lines.addEventListener('input',()=>{
+      save.disabled=true;
+      description.replaceChildren();
+      errors.replaceChildren();
+    });
+    batch.addEventListener('submit',e=>{
+      e.preventDefault();
+      run(async()=>{
+        const preview=e.submitter?.value!=='save';
+        const raw=batch.elements.lines.value;
+        const rows=raw.trim().split(/\r?\n/).map((line,i)=>{
+          const fields=line.split(/[\t,，]/).map(s=>s.trim());
+          const [courseId,date,start,end,name]=fields;
+          const target=rooms.find(r=>r.name===name);
+          if(fields.length!==5 || !course(courseId) || !target || !/^\d{4}-\d{2}-\d{2}$/.test(date)
+             || !/^\d{2}:\d{2}$/.test(start) || !/^\d{2}:\d{2}$/.test(end)) {
+            throw new Error('请核对第 '+(i+1)+' 行的开课编号、日期、时间和教室名称');
+          }
+          return {courseId,roomId:target.roomId,date,start,end};
+        });
+        save.disabled=true;
+        errors.replaceChildren();
+        const result=await call('POST','/sessions',{kind:exam?'EXAM':'CLASS',rows,preview});
+        if (!live()) return;
+        if(!preview) return done('已导入 '+result.saved.length+' 场安排');
+        if(raw!==batch.elements.lines.value) return;
+        if(result.conflicts.length) {
+          description.textContent='请修正后重新检查。';
+          displayConflicts(result.conflicts);
+        } else {
+          description.textContent='已核对 '+rows.length+' 场，未发现冲突。';
+          save.disabled=false;
+        }
+      });
+    });
+  }
+
+  return {render};
+})();
+

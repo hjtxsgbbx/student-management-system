@@ -35,7 +35,7 @@ public class ClassController {
     /** E4-1：共享班级列表（全体教师共同维护，不是「我的班级」）。 */
     @GetMapping
     public Map<String, Object> list() {
-        AuthContext.requireTeacher();
+        AuthContext.requireDirectoryStaff();
         List<ClassItem> items = classService.list();
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("items", items);
@@ -46,7 +46,7 @@ public class ClassController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> create(@Valid @RequestBody ClassRequest request) {
-        AuthContext.requireTeacher();
+        AuthContext.requireDirectoryStaff();
         SchoolClass created = classService.create(request.name());
         return toBody(created, 0);
     }
@@ -55,7 +55,7 @@ public class ClassController {
     @PatchMapping("/{classId}")
     public Map<String, Object> rename(@PathVariable String classId,
                                       @Valid @RequestBody ClassRequest request) {
-        AuthContext.requireTeacher();
+        AuthContext.requireDirectoryStaff();
         SchoolClass updated = classService.rename(classId, request.name());
         int studentCount = updated.getStudentCount() == null ? 0 : updated.getStudentCount();
         return toBody(updated, studentCount);
@@ -64,7 +64,7 @@ public class ClassController {
     /** E4-4：删除班级（无学生且未被历史课程分组引用）。 */
     @DeleteMapping("/{classId}")
     public Map<String, Object> delete(@PathVariable String classId) {
-        AuthContext.requireTeacher();
+        AuthContext.requireDirectoryStaff();
         classService.delete(classId);
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("deleted", true);
@@ -78,7 +78,7 @@ public class ClassController {
                                         @RequestParam(required = false) String q,
                                         @RequestParam(required = false) Integer page,
                                         @RequestParam(required = false) Integer pageSize) {
-        AuthContext.requireTeacher();
+        AuthContext.requireDirectoryStaff();
         return classService.listStudents(classId, q, page, pageSize);
     }
 

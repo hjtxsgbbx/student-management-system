@@ -1,0 +1,224 @@
+"""Run real role-to-role grade flows on a fresh loopback instance (H2 or disposable MySQL).
+
+From backend after packaging, run python -X utf8 tools/results_ui_test.py.
+Set SMS_TEST_JAR to test a specific packaged build. Existing application URLs
+are deliberately ignored. Each test owns its disposable JVM.
+"""
+import csv
+import os
+from contextlib import contextmanager
+
+import pytest
+from playwright.sync_api import expect, sync_playwright
+
+from local_test_server import JAR, assert_runtime_fixture_free
+from campus_test_server import campus_engine, campus_server  # noqa: F401
+
+
+@pytest.fixture()
+def base_url(campus_engine):
+    assert_runtime_fixture_free(JAR)
+    with campus_server(campus_engine) as base:
+        yield base
+
+
+@pytest.fixture(scope="module")
+def browser():
+    with sync_playwright() as playwright:
+        instance = playwright.chromium.launch(channel=os.environ.get("SMS_BROWSER_CHANNEL", "msedge"))
+        try:
+            yield instance
+        finally:
+            instance.close()
+
+
+@contextmanager
+def signed_in(browser, base_url, login):
+    context = browser.new_context(viewport={"width": 1440, "height": 960})
+    try:
+        page = context.new_page()
+        page.set_default_timeout(10_000)
+        page.goto(base_url + "/#/login")
+        page.fill("#loginName", login)
+        page.fill("#password", "123456")
+        page.click("#login-btn")
+        expect(page.locator(".rail")).to_be_visible()
+        yield page
+    finally:
+        context.close()
+
+
+def visit(page, base, tab):
+    page.goto(base + "/#/campus/" + tab)
+    expect(page.locator(f'[data-area="{tab}"] .rs-panel').first).to_be_visible()
+
+
+def assert_responsive(page):
+    original = page.viewport_size
+    try:
+        for width in (390, 320):
+            page.set_viewport_size({"width": width, "height": 812})
+            assert page.locator("#campus-view, .rs-panel").evaluate_all(
+                "nodes => nodes.every(e => e.scrollWidth <= e.clientWidth + 1)"
+            ), f"Result panel overflow at {width}px in {page.url}"
+    finally:
+        page.set_viewport_size(original)
+
+
+def record(page, code, sno=None):
+    match = page.locator(".rs-record").filter(has_text=code)
+    if sno:
+        match = match.filter(has_text=sno)
+    expect(match).to_have_count(1)
+    match.locator("summary").click()
+    return match
+
+
+def test_review_reply_correction_and_versioned_transcript(browser, base_url):
+    with signed_in(browser, base_url, "s2026010101") as student, \
+            signed_in(browser, base_url, "teacher01") as teacher, \
+            signed_in(browser, base_url, "admin01") as admin:
+        visit(student, base_url, "reviews")
+        first = record(student, "DB-201")
+        expect(first.locator(".rs-value")).to_have_text("42.0")
+        first.locator("[name=question]").fill("请复核实训成绩")
+        first.get_by_role("button", name="提交复核").click()
+        expect(first.locator("summary")).to_contain_text("待答复")
+        expect(first.locator("[name=question]")).to_have_count(0)
+
+        visit(teacher, base_url, "reviews")
+        case = record(teacher, "DB-201", "2026010101")
+        expect(case).to_contain_text("请复核实训成绩")
+        case.locator("[name=reply]").fill("已核对实训，申请更正")
+        case.get_by_role("button", name="答复学生").click()
+        expect(case.locator("summary")).to_contain_text("已答复")
+        case.locator("summary").click()
+        expect(case.locator(".rs-value")).to_have_text("42.0")
+        case.locator("[name=score]").fill("82.5")
+        case.locator("[name=reason]").fill("补入实训记录")
+        case.get_by_role("button", name="提交教务审批").click()
+        expect(case.locator("summary")).to_contain_text("待审批")
+
+        student.reload()
+        answered = record(student, "DB-201")
+        expect(answered).to_contain_text("已核对实训，申请更正")
+        expect(answered.locator(".rs-value")).to_have_text("42.0")
+        expect(answered).not_to_contain_text("82.5")
+        visit(admin, base_url, "reviews")
+        pending = record(admin, "DB-201", "2026010101")
+        expect(pending).to_contain_text("42.0 → 82.5")
+        pending.locator("[name=decision]").fill("依据完整")
+        pending.get_by_role("button", name="批准并生效").click()
+        expect(pending.locator(".rs-value")).to_have_text("82.5")
+
+        visit(student, base_url, "transcript")
+        student.locator("[data-term]").select_option("term_autumn")
+        report = student.locator(".rs-print")
+        expect(report.locator(".score-num").first).to_have_text("82.5")
+        expect(report).not_to_contain_text("JAVA2026A")
+        student.locator("[data-version]").select_option("1")
+        expect(report.locator(".score-num").first).to_have_text("42.0")
+        with student.expect_download() as event:
+            student.locator("[data-export]").click()
+        with event.value.path().open(encoding="utf-8-sig", newline="") as file:
+            data = list(csv.DictReader(file))
+        assert len(data) == 1
+        assert data[0]["学号"] == "2026010101" and data[0]["代码"] == "DB-201"
+        assert float(data[0]["分数"]) == 42 and data[0]["版本"] == "存档 V1"
+        student.locator("[data-version]").select_option("2")
+        expect(report.locator(".score-num").first).to_have_text("82.5")
+        student.emulate_media(media="print")
+        expect(report).to_be_visible()
+        expect(student.locator(".rs-metrics")).to_be_hidden()
+        expect(student.locator("[data-export]")).to_be_hidden()
+
+
+def test_components_distinguish_absence_deferral_and_zero(browser, base_url):
+    with signed_in(browser, base_url, "teacher01") as teacher:
+        visit(teacher, base_url, "weights")
+        assert_responsive(teacher)
+        teacher.get_by_label("选择成绩单").select_option("sh_02a")
+        form = teacher.locator(".rs-draft")
+        total = form.locator(".edu-toolbar output")
+        for value in ("", "-1", "0.5"):
+            form.locator(".edu-toolbar [name=practice]").fill(value)
+            expect(total).to_contain_text("整数")
+            assert not total.evaluate("e => e.classList.contains('is-balanced')")
+            assert total.evaluate("e => e.style.getPropertyValue('--amount')") == "0%"
+        form.locator(".edu-toolbar [name=practice]").fill("40")
+        form.locator(".edu-toolbar [name=exam]").fill("60")
+        expect(total).to_have_text("合计 100%")
+        assert total.evaluate("e => e.classList.contains('is-balanced')")
+        rows = form.locator("tbody tr")
+        rows.nth(0).locator("[name=practice]").fill("80")
+        rows.nth(0).locator("[name=exam]").fill("90")
+        for index, state in [(1, "ABSENT"), (2, "DEFERRED")]:
+            rows.nth(index).locator("[name=exam]").fill("")
+            rows.nth(index).locator("[name=examState]").select_option(state)
+        rows.nth(3).locator("[name=practice]").fill("0")
+        rows.nth(3).locator("[name=exam]").fill("0")
+        expect(rows.locator("output")).to_have_text(["86.0", "缺考", "缓考", "0.0"])
+        expect(form.locator("[data-publish]")).to_be_disabled()
+        form.get_by_role("button", name="暂存全班分项").click()
+        expect(form.locator("[data-publish]")).to_be_enabled()
+        form.locator("[data-publish]").click()
+        teacher.click('.decision-dialog [value=accept]')
+        expect(teacher.locator(".rs-sheet")).to_contain_text("公布时分项方案")
+        expect(teacher.locator(".rs-sheet")).to_contain_text("86.0")
+
+    with signed_in(browser, base_url, "s2026010102") as student:
+        student.locator("#student-status").select_option("ABSENT")
+        expect(student.locator(".student-courses tbody tr")).to_have_count(1)
+        expect(student.locator(".student-courses .chip")).to_have_text("缺考")
+        expect(student.locator(".student-courses .dash-score")).to_have_text("—")
+        student.locator(".student-courses .row-link").click()
+        expect(student.locator(".grade-ticket")).to_contain_text("缺考")
+        student.goto(base_url + "/#/student/report")
+        expect(student.locator("#transcript .score-num")).to_have_text("—")
+        visit(student, base_url, "weights")
+        assert_responsive(student)
+        visit(student, base_url, "transcript")
+        expect(student.locator(".rs-print")).to_contain_text("缺考")
+        assert_responsive(student)
+
+        with signed_in(browser, base_url, "teacher01") as teacher, \
+                signed_in(browser, base_url, "admin01") as admin:
+            visit(teacher, base_url, "attempts")
+            case = record(teacher, "WEB-101", "2026010102")
+            case.locator("[name=kind]").select_option("MAKEUP")
+            case.locator("[name=score]").fill("77")
+            case.locator("[name=reason]").fill("完成补考")
+            case.get_by_role("button", name="提交教务审批").click()
+            expect(case.locator("summary")).to_contain_text("待审批")
+            visit(admin, base_url, "attempts")
+            decision = record(admin, "WEB-101", "2026010102")
+            decision.locator("[name=decision]").fill("已核对补考成绩")
+            decision.get_by_role("button", name="批准并生效").click()
+            expect(decision.locator(".rs-value")).to_have_text("77.0")
+        student.reload()
+        expect(student.locator(".rs-print")).to_contain_text("补考 · 第 2 次")
+        expect(student.locator(".rs-print .score-num")).to_have_text("77.0")
+        student.locator("[data-version]").select_option("1")
+        expect(student.locator(".rs-print")).to_contain_text("缺考")
+
+
+def test_required_course_is_visible_before_enrollment(browser, base_url):
+    with signed_in(browser, base_url, "admin01") as admin:
+        visit(admin, base_url, "transcript")
+        assert_responsive(admin)
+        admin.locator("[name=classId]").select_option("cls_01")
+        admin.locator("[name=courseId]").select_option("crs_02")
+        expect(admin.locator(".rs-requirements")).not_to_contain_text("WEB-101")
+        admin.get_by_role("button", name="列为必修").click()
+        expect(admin.locator(".rs-requirements")).to_contain_text("WEB-101")
+    with signed_in(browser, base_url, "s2026010105") as student:
+        visit(student, base_url, "transcript")
+        student.locator(".rs-panel details summary").click()
+        requirement = student.locator(".rs-panel details tbody tr").filter(has_text="WEB-101")
+        expect(requirement).to_contain_text("待选修")
+        expect(requirement).to_contain_text("班级必修")
+        expect(student.locator(".rs-print")).not_to_contain_text("WEB-101")
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main(["-q", "-p", "no:cacheprovider", __file__]))

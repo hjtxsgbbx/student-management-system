@@ -1,0 +1,70 @@
+学序 Folio  2026-12-12  本地验收摘要
+仅提取通过记录、测试计数和构建包指纹，略去临时路径与容器标识。
+
+全套回归用包、预览包、重建包的指纹与逐文件比较
+final SHA-256 7fd60290d7a97afad3d4b9c5072a6b7d4c682c0bc4b98d8efd73d805952a295f
+final vs release, files with changed contents: ['BOOT-INF/classes/static/app.js']
+release SHA-256 ceb38ba099db3277990e718ef68a79c48400649315648ea5921947c8b73a8006
+release-check SHA-256 a8d9bb2156b531a5b5e7b1cc44ac1f5dc58e21f4ce056b2f01fcf943584f606a
+release-check vs release, files with changed contents: []
+
+全套 H2 回归 · final
+[OK]  测试环境隔离：49 passed
+[OK]  JUnit：179 个用例 / 失败 0 / 错误 0
+[OK]  黑盒冒烟：通过 92 项，失败 0 项
+[OK]  原型 E2E：11 passed
+[OK]  成绩册 E2E：6 passed
+[OK]  工作区 UX：6 passed
+[OK]  录分与响应式布局：8 passed
+[OK]  课程深化 UX：18 passed
+[OK]  企业 UI：29 passed
+[OK]  目录交互：31 passed
+[OK]  目录完整流程：3 passed
+[OK]  动效 UI：22 passed
+[OK]  教学洞察：58 passed
+[OK]  动效时钟：2 passed
+[OK]  交互与网络：14 passed
+[OK]  慢请求竞态：4 passed
+[OK]  文档一致性：全部一致
+
+全套 MySQL 回归 · final
+PASS: synthetic environment isolation; external Spring/JVM/auth settings never inherited
+PASS: empty database -> V1+V2, no demo seeds, counters, indexes, production probes
+PASS: malformed PHC rejects preview/execute; all credentials and sessions unchanged
+PASS: old schema refuses auto-baseline -> explicit baseline 1 -> V2; plaintext rejection, offline conversion, restart, revocation, expiry, password change
+PASS: concurrency save: ✔ 通过
+PASS: concurrency confirm: ✔ 通过
+PASS: concurrency bulk: ✔ 通过
+PASS: concurrency create: ✔ 通过
+PASS: smoke: 通过 92 项，失败 0 项
+PASS: prototype: 11 passed
+PASS: gradebook: 6 passed
+PASS: workspace: 6 passed
+PASS: score-editor: 8 passed
+PASS: learning: 18 passed
+PASS: enterprise: 29 passed
+PASS: directory: 3 passed
+PASS: atmosphere: 22 passed
+PASS: board-studio: 58 passed
+PASS: motion-clock: 2 passed
+PASS: interaction: 14 passed
+PASS: interaction-race: 4 passed
+
+移除与暂存并发 · final
+PASS H2: 2 ordered cases, 20 races (save first 6, remove first 14)
+PASS MySQL: 2 ordered cases, 20 races (save first 11, remove first 9)
+
+重建复验 · release-check
+[OK]  测试环境隔离：50 passed
+[OK]  JUnit：179 个用例 / 失败 0 / 错误 0
+[OK]  黑盒冒烟：通过 92 项，失败 0 项
+[OK]  文档一致性：全部一致
+
+缺分提示调整后 · release
+H2 score-editor / workspace / prototype: 9 passed, 6 passed, 11 passed
+PASS H2 standard: sample login 401, accounts and console 404, demo and registration disabled
+PASS MySQL score-editor: 9 passed
+PASS: missing student recovery and merged 78 + 86 in two tabs
+PASS: 13 views x 4 widths; no detected overflows, HTTP or page errors
+Preview / JAR static resources identical: 29
+H2 score-editor after collection root fix: 9 passed

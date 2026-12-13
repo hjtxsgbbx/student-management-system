@@ -20,6 +20,7 @@ import java.util.regex.Pattern;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
 /** P3「我的课程」：只列本人创建的课程（BR02），统计口径在 SQL 里按 BR13 算。 */
@@ -29,15 +30,22 @@ public class CourseService {
     private static final Pattern CODE_PATTERN = Pattern.compile("^[A-Z0-9-]{2,20}$");
     private static final int NAME_MAX = 100;
 
+    private final JdbcTemplate db;
     private final CourseMapper courseMapper;
     private final TeacherMapper teacherMapper;
     private final IdGenerator idGenerator;
 
-    public CourseService(CourseMapper courseMapper, TeacherMapper teacherMapper,
+    public CourseService(JdbcTemplate db, CourseMapper courseMapper, TeacherMapper teacherMapper,
                          IdGenerator idGenerator) {
+        this.db = db;
         this.courseMapper = courseMapper;
         this.teacherMapper = teacherMapper;
         this.idGenerator = idGenerator;
+    }
+
+    public Course requireOwnedCourseForWrite(String teacherId, String courseId) {
+        courseMapper.lockById(courseId);
+        return requireOwnedCourse(teacherId, courseId);
     }
 
     @Transactional(readOnly = true)
@@ -49,6 +57,9 @@ public class CourseService {
 
     @Transactional
     public CourseItem create(String teacherId, CreateCourseRequest request) {
+        db.queryForObject("SELECT teacher_id FROM teacher WHERE teacher_id=? FOR UPDATE", String.class, teacherId);
+        if (db.queryForObject("SELECT COUNT(*) FROM campus_hold WHERE teacher_id=?",Integer.class,teacherId) > 0)
+            throw com.example.sms.auth.AuthContext.forbidden();
         String code = request.code() == null ? "" : request.code().trim();
         String name = request.name() == null ? "" : request.name().trim();
 
@@ -68,6 +79,7 @@ public class CourseService {
         Course row = new Course();
         row.setCode(code);
         row.setName(name);
+        if (request.coverKey() != null) row.setCoverKey(CoverCatalog.validate(request.coverKey()));
         row.setOwnerTeacherId(teacherId);
         row.setCreatedAt(Times.now());
 
@@ -90,13 +102,35 @@ public class CourseService {
 
         return new CourseItem(row.getCourseId(), row.getCode(), row.getName(), teacherId,
                 teacherMapper.findNameById(teacherId), Times.of(row.getCreatedAt()),
-                new CourseStats(0, 0, 0));
+                new CourseStats(0, 0, 0), row.getCoverKey(), 0);
+    }
+
+    @Transactional
+    public Map<String, Object> updateCover(String teacherId, String courseId, String key, int revision) {
+        CoverCatalog.validate(key);
+        requireOwnedCourseForWrite(teacherId, courseId);
+        int changed = db.update("""
+                UPDATE course SET cover_key=?, cover_revision=cover_revision+1
+                WHERE course_id=? AND owner_teacher_id=? AND cover_revision=?
+                """, key, courseId, teacherId, revision);
+        if (changed != 1) {
+            throw ApiException.of(HttpStatus.CONFLICT, "COVER_CHANGED", "封面已被修改，请重新加载后再选择");
+        }
+        return Map.of("coverKey", key, "coverRevision", revision + 1);
     }
 
     /** 删除课程：成员数不为 0 一律拒绝（BR06），「还没录成绩」不构成删除理由。 */
     @Transactional
     public void delete(String teacherId, String courseId) {
-        Course course = requireOwnedCourse(teacherId, courseId);
+        db.queryForObject("SELECT id FROM campus_mutex WHERE id=1 FOR UPDATE", Integer.class);
+        Course course = requireOwnedCourseForWrite(teacherId, courseId);
+        if (db.queryForObject("""
+                SELECT (SELECT COUNT(*) FROM campus_session WHERE course_id=?) +
+                       (SELECT COUNT(*) FROM campus_waitlist WHERE course_id=?) +
+                       (SELECT COUNT(*) FROM campus_offering WHERE course_id=?)
+                """, Integer.class, courseId,courseId,courseId) > 0 && courseMapper.countMembers(courseId) == 0) {
+            throw ApiException.of(HttpStatus.CONFLICT,"SCHEDULE_EXISTS","已关联开课、课表或候补记录，请保留课程历史");
+        }
 
         int members = courseMapper.countMembers(courseId);
         if (members > 0) {
@@ -148,7 +182,7 @@ public class CourseService {
         return new CourseItem(row.getCourseId(), row.getCode(), row.getName(),
                 row.getOwnerTeacherId(), row.getOwnerName(), Times.of(row.getCreatedAt()),
                 new CourseStats(intOf(row.getTotalStudents()), intOf(row.getNotRecorded()),
-                        intOf(row.getFailed())));
+                        intOf(row.getFailed())), row.getCoverKey(), row.getCoverRevision());
     }
 
     private static int intOf(Integer value) {

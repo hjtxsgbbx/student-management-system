@@ -76,7 +76,7 @@ public class WorkspaceController {
         return scoresheetService.getSheet(user.userId(), courseId, groupId, q, page, pageSize);
     }
 
-    /** E5-6：暂存（整张覆盖，带版本号）。 */
+    /** E5-6：暂存（仅更新提交的行，带版本号）。 */
     @PutMapping("/scoresheets/{groupId}")
     public Map<String, Object> saveDraft(@PathVariable String courseId,
                                          @PathVariable String groupId,
@@ -88,8 +88,9 @@ public class WorkspaceController {
     /** E5-7：最终确认（整班永久只读）。 */
     @PostMapping("/scoresheets/{groupId}/confirm")
     public Map<String, Object> confirm(@PathVariable String courseId,
-                                       @PathVariable String groupId) {
+                                       @PathVariable String groupId,
+                                       @RequestParam(required = false) Integer version) {
         CurrentUser user = AuthContext.requireTeacher();
-        return scoresheetService.confirm(user.userId(), courseId, groupId);
+        return scoresheetService.confirm(user.userId(), courseId, groupId, version);
     }
 }

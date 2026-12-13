@@ -3,6 +3,7 @@ package com.example.sms.directory;
 import com.example.sms.auth.Passwords;
 
 import com.example.sms.common.ApiException;
+import com.example.sms.common.IdGenerator;
 import com.example.sms.common.Ids;
 import com.example.sms.common.Times;
 import com.example.sms.common.ValidationEx;
@@ -36,11 +37,14 @@ public class StudentAccountService {
     private final StudentMapper studentMapper;
     private final SchoolClassMapper classMapper;
     private final Passwords passwords;
+    private final IdGenerator ids;
 
-    public StudentAccountService(StudentMapper studentMapper, SchoolClassMapper classMapper, Passwords passwords) {
+    public StudentAccountService(StudentMapper studentMapper, SchoolClassMapper classMapper,
+                                 Passwords passwords, IdGenerator ids) {
         this.studentMapper = studentMapper;
         this.classMapper = classMapper;
         this.passwords = passwords;
+        this.ids = ids;
     }
 
     /**
@@ -48,9 +52,9 @@ public class StudentAccountService {
      */
     @Transactional
     public Map<String, Object> create(CreateStudentRequest request) {
-        String name = trim(request.name());
-        String sno = trim(request.sno());
-        String classId = trim(request.classId());
+        String name = DirectoryFields.normalize(request.name());
+        String sno = DirectoryFields.normalize(request.sno());
+        String classId = DirectoryFields.normalize(request.classId());
 
         if (name.isEmpty()) {
             throw ValidationEx.field("name", request.name(), "姓名不能为空");
@@ -62,6 +66,7 @@ public class StudentAccountService {
             throw ValidationEx.field("classId", request.classId(), "必须选择班级");
         }
 
+        if (!Boolean.TRUE.equals(request.dryRun())) studentMapper.lockAccountNames();
         SchoolClass clazz = classMapper.findById(classId);
         if (clazz == null) {
             throw ApiException.of(HttpStatus.NOT_FOUND, "NOT_FOUND", "该班级已被删除");
@@ -103,7 +108,7 @@ public class StudentAccountService {
         row.setStudentId(newStudentId(sno));
         row.setSno(sno);
         row.setName(name);
-        row.setClassId(classId);
+        row.setClassId(clazz.getClassId());
         row.setLoginName(loginName);
         row.setPassword(passwords.encode(initialPassword));
         row.setCreatedAt(Times.now());
@@ -197,14 +202,18 @@ public class StudentAccountService {
     }
 
     private String newStudentId(String sno) {
+        // The existing four counters do not include student. Upsert also holds this row's
+        // exclusive lock through insert/commit, serializing derived-ID decisions as well.
+        studentMapper.ensureStudentIdSequence();
         String derived = Ids.studentIdOf(sno);
-        if (derived != null && studentMapper.findById(derived) == null) {
+        if (derived != null && studentMapper.findByIdForUpdate(derived) == null) {
             return derived;
         }
-        return Ids.next("stu_", studentMapper.findMaxStudentId(), 4);
-    }
-
-    private static String trim(String value) {
-        return value == null ? "" : value.trim();
+        String candidate;
+        do {
+            candidate = ids.next("student", "stu_", 4);
+            // Current reads see the previous creator after waiting under MySQL REPEATABLE READ.
+        } while (studentMapper.findByIdForUpdate(candidate) != null);
+        return candidate;
     }
 }

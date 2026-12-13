@@ -7,10 +7,16 @@ const Enterprise = (() => {
   const policy = Object.freeze({minPasswordLength:15, maxPasswordLength:128});
   const actions = Object.freeze({SCORE_CHANGED:'成绩修改', SHEET_PUBLISHED:'成绩公布', FEEDBACK_CHANGED:'评语修改'});
 
+  function notifyRequests() {
+    document.dispatchEvent(new CustomEvent('folio:requests', {detail:{pending:pending.size}}));
+  }
+
   function startRoute() {
     routeEpoch += 1;
+    document.dispatchEvent(new Event('folio:route-start'));
     pending.forEach(controller => controller.abort());
     pending.clear();
+    notifyRequests();
     document.querySelector('#security-password-form')?.reset();
     return routeEpoch;
   }
@@ -26,15 +32,20 @@ const Enterprise = (() => {
   }
   // Every API consumer uses this boundary, including legacy views. Check the
   // captured login/route/mount before delivering data or expiring a session.
-  async function request(view, method, path, body, asBlob = false) {
+  async function request(view, method, path, body, asBlob = false, timeoutMs = 15000) {
     if (!view.current()) throw obsolete;
     const headers = {'Content-Type':'application/json'};
     if (view.token) headers.Authorization = 'Bearer ' + view.token;
+    if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) throw new RangeError('请求超时须为正数');
+    const encoded = body === undefined ? undefined : JSON.stringify(body);
     const controller = new AbortController();
+    const uncertain = !['GET','HEAD','OPTIONS'].includes(method.toUpperCase());
+    let timedOut = false;
+    const timer = setTimeout(() => { timedOut = true; controller.abort(); }, timeoutMs);
     pending.add(controller);
+    notifyRequests();
     try {
-      const response = await fetch(path, {method, headers, signal:controller.signal,
-        body:body === undefined ? undefined : JSON.stringify(body)});
+      const response = await fetch(path, {method, headers, signal:controller.signal, body:encoded});
       if (response.ok && asBlob) {
         const blob = await response.blob();
         if (!view.current()) throw obsolete;
@@ -45,7 +56,9 @@ const Enterprise = (() => {
       let data = null;
       try { data = text ? JSON.parse(text) : null; }
       catch (_) {
-        if (response.ok) throw new Error('服务返回了无法读取的数据，请重试。');
+        if (response.ok) throw new ApiError(response.status, {error:'INVALID_RESPONSE',
+          message:uncertain ? '服务已接受操作，但返回的数据无法读取。请刷新核对结果，勿重复提交。' : '服务返回了无法读取的数据，请重试。',
+          uncertain, accepted:uncertain});
         data = {message:'服务请求失败，请重试。'};
       }
       if (!response.ok) {
@@ -53,7 +66,20 @@ const Enterprise = (() => {
         throw new ApiError(response.status, data);
       }
       return data;
-    } finally { pending.delete(controller); }
+    } catch (error) {
+      if (!view.current()) throw obsolete;
+      if (timedOut || error instanceof TypeError) {
+        const code = timedOut ? 'REQUEST_TIMEOUT' : 'NETWORK_ERROR';
+        const reason = timedOut ? '请求超时。' : '网络连接中断，请检查网络。';
+        const advice = uncertain ? '操作可能已在服务器完成，请刷新核对结果后再操作。' : '请恢复连接后重试。';
+        throw new ApiError(0, {error:code, message:reason + advice, uncertain});
+      }
+      throw error;
+    } finally {
+      clearTimeout(timer);
+      pending.delete(controller);
+      notifyRequests();
+    }
   }
   // A mount starts closed. Malformed/unavailable public options cannot enable
   // demo credentials or self registration, nor reset an authenticated session.
@@ -80,7 +106,7 @@ const Enterprise = (() => {
   function navigation(activeKey, teacher) {
     return `<div class="enterprise-nav" role="group" aria-label="账号与教学记录">
       ${teacher ? `<a class="enterprise-nav-link" href="#/teacher/audit" ${activeKey === 'audit' ? 'aria-current="page"' : ''}>${glyph('clipboard-list')}<span>教学历史</span></a>` : ''}
-      <a class="enterprise-nav-link" href="#/account/security" ${activeKey === 'security' ? 'aria-current="page"' : ''}>${glyph('lock-keyhole')}<span>账号与安全</span></a>
+      <a class="enterprise-nav-link" aria-label="账号与安全" href="#/account/security" ${activeKey === 'security' ? 'aria-current="page"' : ''}>${glyph('lock-keyhole')}<span>账号与安全</span></a>
     </div>`;
   }
   function dateLabel(value) {
@@ -105,14 +131,14 @@ const Enterprise = (() => {
     app.innerHTML = shell({activeKey:'security', topTitle:'账号与安全',
       body:`<div class="enterprise-page security-page">
         ${pageIntro('账号管理', '账号与安全', '管理登录中的会话，为你的教学与学业记录设置新的口令。')}
-        <div class="enterprise-account"><span class="enterprise-account-icon">${glyph('lock-keyhole')}</span><div><strong>${esc(Store.me.name)}</strong><span>${Store.me.role === 'TEACHER' ? '教师账号' : '学生账号'} · 仅显示本人的会话</span></div><span class="enterprise-account-mark">个人安全中心</span></div>
+        <div class="enterprise-account"><span class="enterprise-account-icon">${glyph('lock-keyhole')}</span><div><strong>${esc(Store.me.name)}</strong><span>${Store.me.role === 'ADMIN' ? '教务账号' : Store.me.role === 'TEACHER' ? '教师账号' : '学生账号'} · 仅显示本人的会话</span></div><span class="enterprise-account-mark">个人安全中心</span></div>
         <div class="security-columns">
           <section class="enterprise-panel sessions-panel" aria-labelledby="sessions-title">
             <header class="enterprise-panel-head"><div><span class="enterprise-kicker">登录管理</span><h2 id="sessions-title">登录会话</h2></div><button type="button" class="btn ghost" id="refresh-sessions">${glyph('refresh-cw')}刷新</button></header>
             <p class="enterprise-panel-copy" id="session-policy">正在读取会话时限…</p>
             <div id="session-message" role="status" aria-live="polite" aria-atomic="true"></div>
             <div id="session-list" aria-busy="true" data-state="loading">${loading('正在读取登录会话…')}</div>
-            <footer class="sessions-footer"><p>不再使用的会话可随时结束。</p><button type="button" class="btn ghost" id="revoke-others" disabled>撤销其他会话</button></footer>
+            <footer class="sessions-footer"><p id="session-count"></p><button type="button" class="btn ghost" id="revoke-others" disabled>撤销其他会话</button></footer>
           </section>
           <section class="enterprise-panel password-panel" aria-labelledby="password-title">
             <header class="enterprise-panel-head"><div><span class="enterprise-kicker">凭据更新</span><h2 id="password-title">修改口令</h2></div>${glyph('key-round')}</header>
@@ -123,7 +149,7 @@ const Enterprise = (() => {
               <div class="field"><label for="security-confirm-password">确认新口令</label><input class="input" id="security-confirm-password" type="password" autocomplete="new-password" required></div>
               <p id="security-password-error" class="enterprise-message is-error" role="alert"></p>
               <div class="password-consequence">${glyph('log-out')}<p>更新成功后，所有登录会话都会结束。请使用新口令重新登录。</p></div>
-              <button type="submit" class="btn" id="security-password-submit">更新口令 ${glyph('arrow-right')}</button>
+              <button type="submit" class="btn" id="security-password-submit">更新口令 </button>
             </form>
           </section>
         </div>
@@ -136,7 +162,55 @@ const Enterprise = (() => {
     const fields = {current:form.querySelector('#security-current-password'), new:form.querySelector('#security-new-password'), confirm:form.querySelector('#security-confirm-password')};
     const passwordStatus = form.querySelector('#security-password-error');
     let sessions = [], sessionTicket = 0, reading = true, mutating = false;
+    let sessionPage = 0;
+    const pageSize = 3;
+    const count = root.querySelector('#session-count');
+
+    function sessionRecord(item, index) {
+      const current = item.current === true;
+      const title = current ? '当前会话' : '其他会话 ' + (index + 1 - Number(sessions[0].current === true));
+      return `<li class="session-record ${current ? 'is-current' : ''}">
+        <details>
+          <summary>
+            <span class="session-device">${glyph(current ? 'user-round' : 'clock-3')}</span>
+            <span class="session-label"><strong>${title}</strong><span>最近活动 ${time(item.lastSeenAt)}</span></span>
+            ${glyph('chevron-right')}
+          </summary>
+          <dl class="session-times">
+            <div><dt>登录时间</dt><dd>${time(item.createdAt)}</dd></div>
+            <div><dt>最近活动</dt><dd>${time(item.lastSeenAt)}</dd></div>
+            <div><dt>空闲到期</dt><dd>${time(item.expiresAt)}</dd></div>
+            <div><dt>绝对到期</dt><dd>${time(item.absoluteExpiresAt)}</dd></div>
+          </dl>
+        </details>
+        <button type="button" class="btn text danger" data-revoke-session="${index}" data-current="${current}" aria-label="${current ? '结束当前会话' : '撤销' + title}">${current ? '结束当前' : '撤销'}</button>
+      </li>`;
+    }
+
+    function renderSessions() {
+      const pinned = Number(sessions[0]?.current === true);
+      const total = sessions.length - pinned;
+      const pages = Math.ceil(total / pageSize);
+      sessionPage = Math.max(0, Math.min(sessionPage, pages - 1));
+      const start = pinned + sessionPage * pageSize;
+      count.textContent = total ? `其他会话 ${total} 个` : (pinned ? '仅当前会话' : '');
+      if (!sessions.length) {
+        list.innerHTML = '<div class="enterprise-state"><h3>没有可显示的会话</h3><p>刷新列表，确认当前登录的状态。</p></div>';
+        return;
+      }
+      const visible = sessions.slice(start, start + pageSize);
+      list.innerHTML = `<ul class="session-records">
+        ${pinned ? sessionRecord(sessions[0],0) : ''}
+        ${visible.map((item,i) => sessionRecord(item,start+i)).join('')}
+        </ul>${pages > 1 ? `<nav class="session-pages" aria-label="其他会话分页">
+          <button type="button" class="btn ghost" data-session-page="-1" ${sessionPage === 0 ? 'disabled' : ''}>上一页</button>
+          <span role="status">第 ${sessionPage+1} / ${pages} 页</span>
+          <button type="button" class="btn ghost" data-session-page="1" ${sessionPage+1 >= pages ? 'disabled' : ''}>下一页</button>
+        </nav>` : ''}`;
+    }
+
     function busy() {
+      list.inert = reading || mutating;
       refresh.disabled = reading || mutating;
       revokeOthers.disabled = reading || mutating || !sessions.some(item => !item.current);
       list.querySelectorAll('[data-revoke-session]').forEach(button => { button.disabled = reading || mutating; });
@@ -145,19 +219,17 @@ const Enterprise = (() => {
     async function loadSessions(focus = false) {
       const ticket = ++sessionTicket;
       reading = true; busy(); list.dataset.state = 'loading'; list.setAttribute('aria-busy','true');
+      count.textContent = '';
       list.innerHTML = loading('正在读取登录会话…');
       try {
         const data = await request(view, 'GET', '/api/auth/sessions');
         if (!view.current() || ticket !== sessionTicket) return;
         if (!Array.isArray(data?.items)) throw new Error('会话列表格式不正确，请重试。');
-        sessions = data.items;
+        // Preserve server order among other sessions, even if this login is older.
+        sessions = [...data.items].sort((a,b) => Number(b.current === true) - Number(a.current === true));
         const minutes = value => Number.isFinite(Number(value)) && Number(value) > 0 ? `${Number(value)} 分钟` : '以服务端设置为准';
         root.querySelector('#session-policy').textContent = `空闲时限 ${minutes(data.idleTimeoutMinutes)} · 最长登录 ${minutes(data.absoluteTimeoutMinutes)}。时限由服务端校验。`;
-        list.innerHTML = sessions.length ? `<ul class="session-records">${sessions.map((item, index) => `<li class="session-record ${item.current ? 'is-current' : ''}">
-          <div class="session-record-title"><span class="session-device">${glyph(item.current ? 'user-round' : 'clock-3')}</span><div><h3>${item.current ? '当前会话' : '其他会话'}</h3><p>${item.current ? '你正在使用的登录' : '此账号的另一处登录'}</p></div>${item.current ? '<span class="session-current">正在使用</span>' : ''}</div>
-          <dl class="session-times"><div><dt>登录时间</dt><dd>${time(item.createdAt)}</dd></div><div><dt>最近活动</dt><dd>${time(item.lastSeenAt)}</dd></div><div><dt>空闲到期</dt><dd>${time(item.expiresAt)}</dd></div><div><dt>绝对到期</dt><dd>${time(item.absoluteExpiresAt)}</dd></div></dl>
-          <button type="button" class="btn text danger" data-revoke-session="${index}" data-current="${item.current === true}" aria-label="${item.current ? '结束当前会话' : '撤销其他会话 ' + (index + 1)}">${item.current ? '结束当前会话' : '撤销此会话'}${glyph('log-out')}</button>
-        </li>`).join('')}</ul>` : '<div class="enterprise-state"><h3>没有可显示的会话</h3><p>刷新列表，确认当前登录的状态。</p></div>';
+        renderSessions();
         list.dataset.state = 'ready';
       } catch (error) {
         if (!view.current() || ticket !== sessionTicket) return;
@@ -173,7 +245,7 @@ const Enterprise = (() => {
     async function revoke(session) {
       if (reading || mutating || !view.current()) return;
       const prompt = session ? (session.current ? '结束当前会话？你需要重新登录。' : '撤销此会话？该处登录将立即失效。') : '撤销其他所有会话？你当前的登录会保留。';
-      if (!confirm(prompt) || !view.current()) return;
+      if (!await confirmAction(prompt) || !view.current()) return;
       mutating = true; busy(); message(status, '正在更新会话…');
       try {
         const result = session
@@ -190,6 +262,15 @@ const Enterprise = (() => {
       } finally { if (view.current()) { mutating = false; busy(); } }
     }
     list.onclick = event => {
+      if (reading || mutating) return;
+      const page = event.target.closest('[data-session-page]');
+      if (page) {
+        sessionPage += Number(page.dataset.sessionPage);
+        renderSessions();
+        const next = list.querySelector(`[data-session-page="${page.dataset.sessionPage}"]:enabled`);
+        (next || list.querySelector('[data-session-page]:enabled'))?.focus({preventScroll:true});
+        return;
+      }
       const button = event.target.closest('[data-revoke-session]');
       if (button) revoke(sessions[Number(button.dataset.revokeSession)]);
     };
@@ -223,11 +304,11 @@ const Enterprise = (() => {
         const field = error.body?.fieldErrors?.[0]?.field;
         showPasswordError({field:field === 'newPassword' ? 'new' : 'current', message:error.message || '口令更新失败，请重试。'});
       } finally {
-        if (view.current()) { mutating = false; form.removeAttribute('aria-busy'); submit.innerHTML = `更新口令 ${glyph('arrow-right')}`; busy(); }
+        if (view.current()) { mutating = false; form.removeAttribute('aria-busy'); submit.innerHTML = `更新口令 `; busy(); }
       }
     };
     root.querySelector('.page-intro h1').setAttribute('tabindex','-1'); root.querySelector('.page-intro h1').focus({preventScroll:true});
-    loadSessions();
+    return loadSessions();
   }
 
   const score = value => value === null || value === undefined ? '<span class="audit-unset">未录入</span>' : `<strong class="audit-score">${esc(value)}</strong>`;
@@ -338,7 +419,7 @@ const Enterprise = (() => {
     previous.onclick = () => { if (!reading && state.page > 1) { state.page -= 1; load(true); } };
     next.onclick = () => { if (!reading && state.page * 20 < total) { state.page += 1; load(true); } };
     root.querySelector('.page-intro h1').setAttribute('tabindex','-1'); root.querySelector('.page-intro h1').focus({preventScroll:true});
-    loadCourses(); load();
+    loadCourses(); return load();
   }
   return {startRoute, scope, request, authOptions, navigation, passwordLength, security, audit};
 })();

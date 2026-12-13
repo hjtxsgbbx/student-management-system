@@ -1,0 +1,90 @@
+/* Scoped Folio directory sheets: paper panels, shared ink colors and no global
+   selector changes. Native dialog and mountModal own focus and the backdrop. */
+.directory-tools-dialog {
+  width:min(760px,calc(100% - 28px));
+  max-width:calc(100vw - 28px);
+  max-height:calc(100dvh - 32px);
+  background:var(--panel-warm,var(--card));
+  overflow:auto;
+  overscroll-behavior:contain;
+}
+.directory-tools-dialog .directory-tools-panel {width:100%;min-width:0;padding:26px}
+.directory-transfer-dialog {width:min(510px,calc(100% - 28px))}
+.directory-tools-dialog .dt-heading {display:flex;align-items:center;gap:13px;margin-bottom:14px}
+.directory-tools-dialog .dt-heading .dialog-icon {margin:0;flex:0 0 42px;width:42px;height:46px;border:1px solid var(--line)}
+.directory-tools-dialog .dt-heading h3 {font-family:var(--display);font-size:23px;margin:3px 0 0;line-height:1.35}
+.directory-tools-dialog .dt-eyebrow {font:10px/1.4 var(--mono);letter-spacing:1.8px;color:var(--pri)}
+.directory-tools-dialog .sub {color:var(--ink-2);line-height:1.8;overflow-wrap:anywhere;margin:0 0 17px}
+.directory-tools-dialog .sub strong {font-weight:600;color:var(--pri-deep)}
+.directory-tools-dialog .dt-steps {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));list-style:none;gap:5px;padding:0;margin:0 0 21px;border-bottom:1px solid var(--line)}
+.directory-tools-dialog .dt-steps li {font-size:12px;line-height:1.5;color:var(--ink-3);padding:8px 0 10px;border-bottom:2px solid transparent;margin-bottom:-1px}
+.directory-tools-dialog .dt-steps [aria-current=step] {font-weight:650;color:var(--pri-deep);border-color:var(--pri)}
+.directory-tools-dialog .dt-upload {border:1px dashed var(--dash,var(--card-line));background:var(--card);padding:15px;border-radius:5px}
+.directory-tools-dialog .dt-upload-head {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:11px;flex-wrap:wrap}
+.directory-tools-dialog .dt-upload-head label {margin:0}
+.directory-tools-dialog .dt-upload-head .btn {min-height:36px;font-size:12px;padding:6px 11px}
+.directory-tools-dialog input[type=file] {display:block;height:auto;min-height:43px;max-width:100%;padding:7px 9px;background:var(--panel-warm,var(--card));color:var(--ink-2);font-size:12px;overflow:hidden}
+.directory-tools-dialog input[type=file]::file-selector-button {border:1px solid var(--line);border-radius:3px;background:var(--card);color:var(--pri-deep);padding:6px 9px;margin-right:9px;cursor:pointer;font:inherit}
+.directory-tools-dialog .input {width:100%;min-width:0;box-sizing:border-box}
+.directory-tools-dialog .dt-source {display:block;min-height:135px;max-height:260px;height:auto;resize:vertical;font:13px/1.8 var(--mono);padding:10px 12px;background:var(--card);white-space:pre;overflow:auto}
+.directory-tools-dialog .dt-source[aria-invalid=true] {border-color:var(--bad-fg)}
+.directory-tools-dialog .dt-hint {font-size:12px;line-height:1.75;color:var(--ink-3);margin:8px 0 0;overflow-wrap:anywhere}
+.directory-tools-dialog .dt-message {display:flex;align-items:flex-start;gap:9px;padding:12px 13px;font-size:13px;line-height:1.75;background:var(--pri-tint);color:var(--pri-deep);border:1px solid var(--line);border-radius:5px;overflow-wrap:anywhere}
+.directory-tools-dialog .dt-message:empty {display:none}
+.directory-tools-dialog .dt-message>.glyph {flex:0 0 18px;width:18px;height:18px;margin-top:2px}
+.directory-tools-dialog .dt-message>span:last-child {min-width:0}
+.directory-tools-dialog .dt-message[data-state=error] {background:var(--bad-bg);color:var(--bad-fg);border-color:var(--card-line)}
+.directory-tools-dialog .dt-message[data-state=success] {background:var(--ok-bg,var(--pri-tint));color:var(--ok-fg,var(--pri-deep))}
+.directory-tools-dialog .dt-message[data-state=loading] {background:var(--panel);color:var(--ink-2)}
+.directory-tools-dialog .dt-spinner {flex:0 0 16px;width:16px;height:16px;margin-top:4px;border:2px solid var(--card-line);border-top-color:var(--pri);border-radius:50%;animation:dt-spin .8s linear infinite}
+.directory-tools-dialog .dt-results:not(:empty) {border-top:1px solid var(--line);margin-top:20px;padding-top:16px}
+.directory-tools-dialog .dt-result-head {display:flex;align-items:baseline;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;margin-bottom:11px;overflow-wrap:anywhere}
+.directory-tools-dialog .dt-result-head h4 {font-size:16px;font-weight:650;color:var(--pri-deep);margin:0}
+.directory-tools-dialog .dt-result-head>span {font-size:12px;color:var(--ink-2)}
+.directory-tools-dialog .dt-table-wrap {max-height:264px;max-width:100%;overflow:auto;border:1px solid var(--line);border-radius:4px;background:var(--card);overscroll-behavior:contain;scrollbar-gutter:stable;margin-top:10px}
+.directory-tools-dialog .dt-table-wrap:focus-visible {outline:2px solid var(--pri);outline-offset:2px}
+.directory-tools-dialog .dt-table {width:100%;min-width:335px;border-collapse:separate;border-spacing:0;table-layout:auto;font-size:12px;line-height:1.65;text-align:left}
+.directory-tools-dialog .dt-table caption {text-align:left;padding:10px 12px;font-size:11px;background:var(--panel-warm,var(--card));color:var(--ink-3);border-bottom:1px solid var(--line)}
+.directory-tools-dialog .dt-table th {position:sticky;top:0;background:var(--panel);color:var(--ink-2);font-size:11px;font-weight:600;z-index:1}
+.directory-tools-dialog .dt-table th,.directory-tools-dialog .dt-table td {padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;max-width:240px;overflow-wrap:anywhere;white-space:pre-wrap}
+.directory-tools-dialog .dt-table tbody tr:last-child td {border-bottom:0}
+.directory-tools-dialog .dt-table tbody tr:nth-child(even) {background:var(--card)}
+.directory-tools-dialog .dt-table .mono {font-family:var(--mono);font-variant-numeric:tabular-nums}
+.directory-tools-dialog .dt-credentials {min-width:650px}
+.directory-tools-dialog .dt-credentials .dt-secret {color:var(--pri-deep);user-select:all}
+.directory-tools-dialog .dt-secrets-note,.directory-tools-dialog .dt-history {display:flex;align-items:flex-start;gap:9px;color:var(--ink-2);font-size:13px;line-height:1.8;margin:0 0 14px;overflow-wrap:anywhere}
+.directory-tools-dialog .dt-secrets-note>.glyph,.directory-tools-dialog .dt-history>.glyph {flex:0 0 18px;width:18px;height:18px;margin-top:3px;color:var(--pri)}
+.directory-tools-dialog .dt-download {margin-bottom:4px}
+.directory-tools-dialog .dt-actions {padding-top:16px;border-top:1px solid var(--line);gap:9px;margin-top:20px}
+.directory-tools-dialog .dt-actions .btn {min-height:42px;white-space:normal;line-height:1.4}
+.directory-tools-dialog .btn:disabled {cursor:default;opacity:.58}
+.directory-tools-dialog .btn:focus-visible,.directory-tools-dialog input:focus-visible,.directory-tools-dialog select:focus-visible {outline:2px solid var(--pri);outline-offset:3px}
+.directory-tools-dialog .dt-facts {border-block:1px solid var(--line);padding:13px 0;margin:0 0 16px;display:grid;gap:9px;font-size:13px}
+.directory-tools-dialog .dt-facts>div {display:grid;grid-template-columns:70px minmax(0,1fr);gap:12px}
+.directory-tools-dialog .dt-facts dt {color:var(--ink-3)}
+.directory-tools-dialog .dt-facts dd {margin:0;color:var(--pri-deep);font-weight:600;overflow-wrap:anywhere}
+.directory-tools-dialog [hidden] {display:none!important}
+@keyframes dt-spin {to {transform:rotate(360deg)}}
+@media (max-width:540px) {
+  .directory-tools-dialog {width:calc(100% - 20px);max-width:calc(100vw - 20px);max-height:calc(100dvh - 20px)}
+  .directory-tools-dialog .directory-tools-panel {padding:19px 16px}
+  .directory-tools-dialog .dt-heading {gap:10px}
+  .directory-tools-dialog .dt-heading h3 {font-size:21px}
+  .directory-tools-dialog .dt-upload {padding:12px}
+  .directory-tools-dialog .dt-upload-head {gap:9px}
+  .directory-tools-dialog .dt-actions .btn {flex:1 1 100px;min-height:44px;padding-inline:10px}
+  .directory-tools-dialog .dt-steps li {font-size:11px}
+  .directory-tools-dialog .dt-source {font-size:12px}
+}
+@media (max-width:350px) {
+  .directory-tools-dialog .directory-tools-panel {padding:16px 13px}
+  .directory-tools-dialog .dt-heading .dialog-icon {display:none}
+  .directory-tools-dialog .dt-steps {gap:3px}
+  .directory-tools-dialog .dt-steps li {font-size:10px}
+  .directory-tools-dialog .dt-upload-head .btn {width:100%;justify-content:center}
+  .directory-tools-dialog .dt-actions {gap:7px}
+  .directory-tools-dialog .dt-actions .btn {font-size:12px}
+}
+@media (prefers-reduced-motion:reduce) {
+  .directory-tools-dialog,.directory-tools-dialog * {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}

@@ -11,8 +11,16 @@ def test_catalog_search_filter_sort_and_view_preserve_focus(page):
     page.goto(BASE + '/#/teacher/courses')
     field = page.get_by_role('searchbox', name='搜索课程')
     expect(field).to_be_visible()
+    jacket = page.locator('.course-card', has_text='Web 前端基础')
+    expect(jacket.locator('header .etch')).to_be_visible()
+    before = jacket.evaluate("e => e.style.getPropertyValue('--cloth')")
+    assert before
     calls = []
     page.on('request', lambda r: calls.append(r.url) if '/api/teacher/courses' in r.url else None)
+    field.fill('前端基础')
+    page.select_option('#catalog-sort', 'name')
+    expect(page.locator('.course-card')).to_have_count(1)
+    assert jacket.evaluate("e => e.style.getPropertyValue('--cloth')") == before
     field.fill('JavaWeb')
     expect(field).to_be_focused()
     expect(page.locator('.course-card')).to_have_count(1)
@@ -26,6 +34,194 @@ def test_catalog_search_filter_sort_and_view_preserve_focus(page):
     page.select_option('#catalog-status', 'pending')
     expect(page.locator('.course-card')).to_have_count(2)
     assert not calls
+    # The entire jacket is a link. The separate delete button must stay outside it.
+    jacket.locator('header').click(position={'x': 12, 'y': 12})
+    expect(page.locator('#course-overview')).to_be_visible()
+
+
+def hold_opening(page):
+    """Inspect the actual animated DOM without depending on the browser's frame rate."""
+    page.evaluate("""() => {
+        window.openings = 0;
+        new MutationObserver(records => {
+            for (const record of records) for (const node of record.addedNodes) {
+                if (!node.matches?.('.opening-cover')) continue;
+                window.openings++;
+                const host = node.closest('.course-flight,.book-reader');
+                host?.getAnimations({subtree:true}).forEach(a => a.pause());
+            }
+        }).observe(document.body, {childList:true, subtree:true});
+    }""")
+
+
+def test_shan_catalog_card_opening_preserves_native_navigation(page):
+    page.emulate_media(reduced_motion='no-preference')
+    login(page, TEACHER)
+    page.goto(BASE + '/#/teacher/courses')
+    page.fill('#catalog-search', 'Web 前端基础')
+    card = page.locator('.course-card')
+    hold_opening(page)
+    card.locator('[data-catalog-delete]').click()
+    expect(page.get_by_role('dialog')).to_be_visible()
+    page.keyboard.press('Escape')
+    assert page.evaluate('window.openings') == 0
+    # Body of the card and the named link should both follow the same URL.
+    url = card.locator('h3 a').get_attribute('href')
+    color = card.evaluate("e => e.style.getPropertyValue('--cloth')")
+    card.click()
+    expect(page).to_have_url(BASE + '/' + url)
+    expect(page.locator('#course-overview')).to_be_visible()
+    layer = page.locator('.course-flight')
+    expect(layer).to_have_attribute('aria-hidden', 'true')
+    expect(layer.locator('.opening-title strong')).to_have_text('Web 前端基础')
+    assert layer.locator('.opening-cover').evaluate("e => e.style.getPropertyValue('--cloth')") == color
+    # The jacket should expand into the actual header without a full-screen
+    # overlay, a second zoom or a gap between the two title positions.
+    assert layer.locator('.course-veil').count() == 0
+    phases = layer.evaluate("""host => {
+        const all = host.getAnimations({subtree:true});
+        const end = Math.max(...host.getAnimations().map(a => a.effect.getComputedTiming().endTime));
+        const target = document.querySelector('#course-overview .bound-heading').getBoundingClientRect();
+        const heading = document.querySelector('#course-overview h1').getBoundingClientRect();
+        return [0, .45, .81, 1].map(stage => {
+            for (const a of all) a.currentTime = end * stage;
+            const r = host.getBoundingClientRect();
+            const text = host.querySelector('.opening-title strong').getBoundingClientRect();
+            return [r.width, Math.abs(r.left-target.left)+Math.abs(r.top-target.top),
+                    Math.abs(text.left-heading.left)+Math.abs(text.top-heading.top),
+                    Number(getComputedStyle(host).opacity), target.width];
+        });
+    }""")
+    assert phases[0][0] < phases[1][0] < phases[2][0]
+    assert phases[2][0] == pytest.approx(phases[2][4], abs=1)
+    assert phases[2][1] < 1 and phases[2][2] < 1
+    assert phases[2][3] == 1 and phases[3][3] == 0
+    page.go_back()
+    expect(layer).to_have_count(0)
+    expect(page.locator('#catalog-search')).to_have_value('Web 前端基础')
+    page.emulate_media(reduced_motion='reduce')
+    expect(page.locator('html')).to_have_attribute('data-motion', 'paused')
+    card.locator('.course-open').press('Enter')
+    expect(page).to_have_url(BASE + '/' + url)
+    expect(page.locator('#course-overview')).to_be_visible()
+    assert page.evaluate('window.openings') == 1
+
+
+def test_shan_return_to_scrolled_sorted_jacket(page):
+    page.emulate_media(reduced_motion='no-preference')
+    page.set_viewport_size({'width': 390, 'height': 790})
+    login(page, TEACHER)
+    page.goto(BASE + '/#/teacher/courses')
+    page.select_option('#catalog-sort', 'name')
+    card = page.locator('.course-card').last
+    card.scroll_into_view_if_needed()
+    top = page.locator('.body').evaluate('node => node.scrollTop')
+    assert top > 0
+    name = card.locator('h3').inner_text()
+    card.click()
+    expect(page.locator('.bound-heading h1')).to_have_text(name)
+    expect(page.locator('.course-flight')).to_have_count(0)
+    hold_opening(page)
+    page.go_back()
+    expect(page.locator('#catalog-sort')).to_have_value('name')
+    expect(page.locator('.course-flight.returning strong')).to_have_text(name)
+    assert page.locator('.body').evaluate('node => node.scrollTop') == pytest.approx(top, abs=2)
+    page.keyboard.press('Escape')
+    expect(page.locator('.course-flight')).to_have_count(0)
+    expect(card).to_be_in_viewport()
+
+
+def test_shan_board_turn_finishes_on_its_own(page):
+    page.emulate_media(reduced_motion='no-preference')
+    login(page, TEACHER)
+    entry = page.locator('.board-queue a[href*="group=grp_01b"]')
+    expect(entry).to_be_visible()
+    page.evaluate("""() => {
+        document.addEventListener('folio:route-start', () => {
+            window.openingTitle = document.querySelector('.opening-title strong')?.textContent;
+        }, {once:true});
+    }""")
+    entry.press('Enter')
+    expect(page.locator('#group-select')).to_have_value('grp_01b')
+    assert page.evaluate('window.openingTitle') == 'JavaWeb 应用开发'
+    expect(page.locator('.course-flight')).to_have_count(0)
+
+
+def test_shan_mobile_reader_can_be_interrupted(page):
+    page.emulate_media(reduced_motion='no-preference')
+    page.set_viewport_size({'width': 390, 'height': 844})
+    login(page, STUDENT)
+    page.fill('#student-course-search', 'DB-201')
+    hold_opening(page)
+    page.locator('.volume-cover:visible').click()
+    expect(page.locator('.book-reader .opening-cover')).to_contain_text('数据库应用')
+    page.keyboard.press('Escape')
+    expect(page.locator('.book-reader')).to_have_count(0)
+    expect(page.locator('.volume-cover:visible')).to_be_focused()
+    page.locator('.student-courses .row-link:visible').click()
+    expect(page.locator('#detail-score')).to_have_text('42.0')
+    expect(page.locator('.course-flight .opening-title')).to_contain_text('DB-201')
+    page.keyboard.press('Escape')
+    expect(page.locator('.course-flight')).to_have_count(0)
+    assert page.evaluate('window.openings') == 2
+
+
+@pytest.mark.parametrize('role,width', [(TEACHER, 1366), (STUDENT, 390)])
+def test_shan_each_binding_keeps_its_artwork_and_can_be_interrupted(page, role, width):
+    page.emulate_media(reduced_motion='no-preference')
+    page.set_viewport_size({'width': width, 'height': 844})
+    login(page, role)
+    if role == TEACHER:
+        page.goto(BASE + '/#/teacher/courses')
+    card = '.course-card' if role == TEACHER else '.volume-cover'
+    layer = page.locator('.course-flight' if role == TEACHER else '.book-reader[open]')
+    hold_opening(page)
+    for motif, gesture, binding in [
+        ('java', 'stack', 'fold'), ('web', 'assemble', 'scroll'),
+        ('database', 'query', 'leaf'), ('python', 'coil', 'wave'),
+    ]:
+        origin = page.locator(card, has=page.locator(f'.etch[data-motif="{motif}"]')).first
+        cover = origin.locator('.etch').evaluate('el => el.outerHTML')
+        origin.click()
+        if role == TEACHER:
+            expect(layer.locator('.opening-cover')).to_have_attribute('data-motif', motif)
+            expect(page.locator('.bound-heading')).to_have_attribute('data-motif', motif)
+            assert page.locator('.bound-heading .etch').evaluate('el => el.outerHTML') == cover
+            expect(layer.locator('.binding-fold')).to_have_count(1)
+        else:
+            viewport = layer.locator('.opening-viewport')
+            expect(viewport).to_have_attribute('data-motif', motif)
+            expect(viewport).to_have_attribute('data-binding', binding)
+            if binding == 'wave':
+                expect(viewport.locator('.surf')).to_have_count(3)
+            if binding == 'fold':
+                expect(viewport.locator('.opening-paper i')).to_have_count(10)
+        detail = layer.locator('.opening-cover .etch [data-part]').first
+        assert detail.evaluate("""(e, gesture) =>
+            e.getAnimations().some(a=>a.id==='illustration-'+gesture && a.effect.getKeyframes().length>=2)
+        """, gesture)
+        if role == TEACHER:
+            expect(page.locator('#course-overview')).to_be_visible()
+            page.go_back()
+        else:
+            page.keyboard.press('Escape')
+            expect(origin).to_be_focused()
+        expect(layer).to_have_count(0)
+    assert page.evaluate('window.openings') == 4
+
+
+def test_shan_grade_ink_distinguishes_empty_zero_and_invalid_scores(page):
+    login(page, TEACHER)
+    page.goto(BASE + '/#/teacher/courses/crs_01?group=grp_01a')
+    field = page.locator('.score-input').first
+    for value, percent, invalid in [
+        ('88.5', '88.5%', 'false'), ('101', '0%', 'true'),
+        ('0', '0%', 'false'), ('', '0%', 'false'),
+    ]:
+        field.fill(value)
+        expect(field).to_have_attribute('aria-invalid', invalid)
+        assert field.evaluate("e => e.style.getPropertyValue('--amount')") == percent
+        assert field.evaluate("e => e.classList.contains('hasvalue')") == bool(value)
 
 
 def test_course_overview_scopes_statistics_and_links(page):
@@ -80,7 +276,7 @@ def test_paste_preview_invalidates_when_text_changes(page):
 
 def test_student_course_detail_unpublished_and_zero(page):
     login(page, STUDENT)
-    page.get_by_role('link', name='JavaWeb 应用开发', exact=True).click()
+    page.get_by_role('link', name='查看JavaWeb 应用开发的课程详情', exact=True).click()
     expect(page.locator('#student-course-detail')).to_contain_text('成绩尚未公布')
     expect(page.locator('#detail-score')).to_have_count(0)
     page.goto(BASE + '/#/student/courses/crs_05')
@@ -126,25 +322,22 @@ def test_overview_dirty_guard_prompts_once_and_members_tab_still_works(page):
     login(page, TEACHER)
     page.goto(BASE + '/#/teacher/courses/crs_01?group=grp_01a')
     page.get_by_label('张伟的成绩').fill('83')
-    prompts=[]
-    def dismiss(dialog):
-        prompts.append(dialog.message)
-        dialog.dismiss()
-    page.on('dialog', dismiss)
-    # The click changes the hash; wait for its guard before checking the old form.
-    with page.expect_event('dialog'):
-        page.locator('[data-tab="overview"]').click()
+    page.evaluate('''() => {
+        window.decisions = [];
+        new MutationObserver(records => records.forEach(r => r.addedNodes.forEach(n => {
+            if (n.matches?.('.decision-dialog')) window.decisions.push(n.textContent);
+        }))).observe(document.body, {childList:true});
+    }''')
+    page.locator('[data-tab="overview"]').click()
+    expect(page.locator('.decision-dialog')).to_contain_text('未暂存')
+    page.click('.decision-dialog [value=cancel]')
     expect(page).to_have_url(BASE + '/#/teacher/courses/crs_01?group=grp_01a')
     expect(page.get_by_label('张伟的成绩')).to_have_value('83')
-    assert len(prompts)==1
-    page.remove_listener('dialog', dismiss)
-    def accept(dialog):
-        prompts.append(dialog.message)
-        dialog.accept()
-    page.on('dialog', accept)
+    assert len(page.evaluate('window.decisions')) == 1
     page.locator('[data-tab="overview"]').click()
+    page.click('.decision-dialog [value=accept]')
     expect(page.locator('#course-recorded')).to_be_visible()
-    assert len(prompts)==2
+    assert len(page.evaluate('window.decisions')) == 2
     page.locator('[data-tab="members"]').click()
     expect(page.locator('.member-table').first).to_be_visible()
     page.locator('[data-tab="scores"]').click()
@@ -259,6 +452,10 @@ def test_paste_saves_across_all_pages_without_touching_other_members(page):
     assert calls
     page.click('#paste-save')
     expect(page.get_by_role('dialog')).to_have_count(0)
+    # Closing the dialog starts an asynchronous re-render. Verify the committed value
+    # in the new grid before making requests bound to that grid's lifetime.
+    first = fixture['students'][0]['studentId']
+    expect(page.locator(f'input.score-input[data-student="{first}"]')).to_have_value('0')
     result=page.evaluate("""async ({url})=>{
         const a=await api('GET',url+'?pageSize=100');
         const b=await api('GET',url+'?page=2&pageSize=100');
@@ -347,3 +544,334 @@ def test_paste_rejects_membership_change_during_paginated_read(page):
     expect(page.locator('#paste-preview')).to_contain_text('班级成员在读取期间发生了变化')
     expect(page.locator('#paste-save')).to_be_disabled()
     assert field.input_value().endswith('78')
+
+
+def test_shan_daylight_scrub_and_preferences_persist(page):
+    page.goto(BASE + '/#/login')
+    sky = page.locator('.login-left .folio-flight-scene')
+    expect(sky.locator('.peak')).to_have_count(4)
+    rect = sky.bounding_box()
+    x, y = rect['x'] + rect['width']*.73, rect['y'] + rect['height']*.55
+    page.mouse.move(x, y)
+    page.mouse.down()
+    page.mouse.move(x-210, y, steps=8)
+    assert float(sky.evaluate("e=>e.style.getPropertyValue('--sky-mix')")) > .5
+    page.mouse.up()
+    expect(page.locator('html')).to_have_attribute('data-light','night')
+    page.reload()
+    expect(page.locator('.shan-switch')).to_have_accessible_name('切换到日景')
+    page.click('.display-preferences')
+    expect(page.locator('[data-light-mode=night]')).to_have_attribute('aria-pressed','true')
+    page.click('[data-light-mode=day]')
+    page.click('#display-done')
+    expect(page.locator('html')).to_have_attribute('data-light','day')
+    expect(page.locator('.shan-switch')).to_have_accessible_name('切换到月夜')
+
+
+@pytest.mark.parametrize('width,motion',[(1440,'no-preference'),(390,'no-preference'),(320,'reduce')])
+def test_shan_reader_turn_drag_filter_and_close(page, width, motion):
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    page.emulate_media(reduced_motion=motion)
+    page.set_viewport_size({'width':width,'height':820})
+    login(page, STUDENT)
+    page.select_option('#student-course-sort', 'score')
+    page.get_by_role('button', name='翻阅成绩', exact=True).click()
+    reader = page.locator('.book-reader[open]')
+    expect(reader.locator('.points')).to_contain_text('42.0')
+    page.wait_for_function("() => document.querySelector('.leaf.right').getAnimations().length===0")
+    spread = reader.locator('.spread')
+    box = spread.bounding_box()
+    y = box['y'] + box['height']*.4
+    page.mouse.move(box['x'] + box['width']*.8, y)
+    page.mouse.down()
+    page.mouse.move(box['x'] + box['width']*.22, y, steps=10)
+    if motion != 'reduce':
+        expect(spread.locator('.flip,.swipe')).to_have_count(1)
+    page.mouse.up()
+    expect(reader.locator('.turn span')).to_have_text('2 / 4')
+    expect(reader.locator('.points')).to_contain_text('0.0')
+    page.keyboard.press('ArrowRight')
+    expect(reader.locator('.turn span')).to_have_text('3 / 4')
+    expect(reader.locator('.points')).to_have_count(0)
+    expect(reader.locator('.pending')).to_have_text('未公布')
+    page.keyboard.press('Escape')
+    expect(reader).to_have_count(0)
+    expect(page.locator('#open-volume')).to_be_focused()
+    page.fill('#student-course-search','DB-201')
+    page.locator('.volume-cover:visible').click()
+    expect(reader.locator('.turn')).to_be_hidden()
+    reader.get_by_role('link', name='课程详情').click()
+    expect(page.locator('#detail-score')).to_have_text('42.0')
+    expect(reader).to_have_count(0)
+    assert not errors
+
+
+def test_shan_page_turns_respect_input_and_motion_preferences(page):
+    page.emulate_media(reduced_motion='no-preference')
+    login(page, TEACHER)
+    expect(page.locator('#resume-sheet')).to_be_visible()
+    page.evaluate("""() => {
+        const animate = Element.prototype.animate;
+        window.arrivals = [];
+        Element.prototype.animate = function(frames, options) {
+            const a = animate.call(this, frames, options);
+            if (options?.id?.startsWith('shan-')) {
+                arrivals.push([options.id, this.className, frames[0]]);
+                a.pause();
+            }
+            return a;
+        };
+    }""")
+    page.click('[data-nav="#/teacher/courses"]')
+    page.wait_for_function("arrivals.some(([k,c]) => k==='shan-courses' && c.includes('course-card'))")
+    page.keyboard.press('Escape')
+    assert page.evaluate("!document.getAnimations().some(a=>a.id.startsWith('shan-'))")
+    page.goto(BASE + '/#/campus/timetable')
+    page.wait_for_function("arrivals.some(([k,c])=>k==='shan-timetable' && c==='date-slip')")
+    frames = page.evaluate("arrivals.filter(([,c])=>c.includes('course-card')||c==='date-slip')")
+    assert frames[0][2] != frames[-1][2]
+    page.emulate_media(reduced_motion='reduce')
+    page.wait_for_function("!document.getAnimations().some(a=>a.id.startsWith('shan-'))")
+    page.goto(BASE + '/#/teacher/classes')
+    expect(page.locator('#stu-search')).to_be_visible()
+    assert not page.evaluate("arrivals.some(([k]) => k==='shan-classes')")
+    assert not page.locator('.turning-page, .leaving-sheet').count()
+
+
+def test_shan_new_course_keeps_its_cover_between_teacher_and_student(page, browser):
+    def binding(locator):
+        return locator.evaluate("""el => [
+            el.style.getPropertyValue('--cloth'),
+            el.querySelector('.etch').dataset.motif
+        ]""")
+
+    login(page, TEACHER)
+    page.goto(BASE + '/#/teacher/courses')
+    previous = page.locator('.course-card', has_text='Web 前端基础')
+    original = binding(previous)
+    code = 'ART-' + uuid4().hex[:8].upper()
+    name = '山水写生 ' + code
+    page.click('#new-course')
+    page.fill('#c-code', code)
+    page.fill('#c-name', '微积分')
+    preview = page.locator('.course-preview .etch')
+    expect(preview).to_have_attribute('data-motif', 'calculus')
+    page.fill('#c-name', name)
+    expect(preview).to_have_attribute('data-motif', 'art')
+    proof = preview.evaluate('el => el.outerHTML')
+    page.click('#c-submit')
+    card = page.locator('.course-card', has_text=name)
+    expect(card).to_be_visible()
+    course_id = card.locator('[data-catalog-delete]').get_attribute('data-catalog-delete')
+    page.evaluate("""id => api('POST', '/api/teacher/courses/'+id+'/members',
+        {studentId:'stu_0101'})""", course_id)
+    page.reload()
+    page.select_option('#catalog-sort', 'name')
+    assert binding(previous) == original
+    art = binding(card)
+    assert art[0] and art[1] == 'art'
+    assert card.locator('.etch').evaluate('el => el.outerHTML') == proof
+    page.fill('#catalog-search', code)
+    card.locator('h3 a').click()
+    expect(page.locator('.bound-heading')).to_contain_text(name)
+    assert binding(page.locator('.bound-heading')) == art
+
+    student = browser.new_page()
+    try:
+        login(student, STUDENT)
+        student.select_option('#student-course-sort', 'score')
+        row = student.locator('.student-courses tbody tr', has_text=name)
+        student.fill('#student-course-search', code)
+        assert binding(row.locator('.cover')) == art
+        label = row.locator('.spine').inner_text().split('/')[0].strip()
+        row.locator('.volume-cover').click()
+        reader = student.locator('.book-reader[open]')
+        expect(reader.locator('.leaf.left .spine')).to_contain_text(label)
+        expect(reader.locator('.leaf.right .folio span')).to_have_text(label)
+        expect(reader.locator('.turn')).to_be_hidden()
+        student.keyboard.press('Escape')
+        row.locator('.row-link').click()
+        expect(student.locator('.bound-heading')).to_contain_text(name)
+        assert binding(student.locator('.bound-heading')) == art
+    finally:
+        student.close()
+
+
+def test_cover_picker_combines_persists_and_rejects_stale_edits(page, browser):
+    login(page, TEACHER)
+    page.goto(BASE + '/#/teacher/courses')
+    page.click('#new-course')
+    code = 'PAIR-' + uuid4().hex[:8].upper()
+    page.fill('#c-code', code)
+    page.fill('#c-name', '人工智能与法律')
+    preview = page.locator('.course-preview .etch')
+    expect(preview).to_have_attribute('data-motif', 'ai')
+    expect(preview.locator('[data-secondary]')).to_have_attribute('data-secondary', 'law')
+    page.click('[data-choose]')
+    dialog = page.locator('.cover-dialog')
+    expect(dialog.locator('[data-design]')).to_have_count(46)
+    dialog.locator('[data-design=tea]').click()
+    dialog.locator('[data-combine]').click()
+    dialog.locator('[data-design=music]').click()
+    dialog.locator('[data-save]').click()
+    expect(preview).to_have_attribute('data-motif', 'tea')
+    expect(preview.locator('[data-secondary]')).to_have_attribute('data-secondary', 'music')
+    page.click('#c-submit')
+    card = page.locator('.course-card', has_text=code)
+    expect(card.locator('.etch')).to_have_attribute('data-motif', 'tea')
+    course_id = card.locator('[data-edit-cover]').get_attribute('data-edit-cover')
+    page.reload()
+    page.fill('#catalog-search', code)
+    expect(card.locator('[data-secondary=music]')).to_have_count(1)
+    page.evaluate("""id => api('POST','/api/teacher/courses/'+id+'/members',{studentId:'stu_0101'})""", course_id)
+    student = browser.new_page()
+    try:
+        login(student, STUDENT)
+        student.fill('#student-course-search', code)
+        book = student.locator('.volume-cover', has_text=code)
+        expect(book.locator('[data-secondary=music]')).to_have_count(1)
+        book.click()
+        expect(student.locator('.book-reader .leaf.left [data-secondary=music]')).to_be_visible()
+    finally:
+        student.close()
+
+    card.locator('.edit-cover').click()
+    dialog.locator('[data-design=air]').click()
+    page.evaluate("""id => api('PUT','/api/teacher/courses/'+id+'/cover',
+        {coverKey:'v1.clay',coverRevision:0})""", course_id)
+    dialog.locator('[data-save]').click()
+    expect(dialog.locator('[role=alert]')).to_contain_text('已被修改')
+    dialog.locator('[data-save]').click()
+    expect(card.locator('.etch')).to_have_attribute('data-motif', 'clay')
+    card.locator('.edit-cover').click()
+    dialog.locator('[data-design=air]').click()
+    dialog.locator('[data-save]').click()
+    expect(card.locator('.etch')).to_have_attribute('data-motif', 'air')
+    shortcut = page.locator(f'[data-course-shortcut][href*="/{course_id}?"] .cover-mini')
+    expect(shortcut).to_have_attribute('data-motif', 'air')
+    page.reload()
+    expect(card.locator('.etch')).to_have_attribute('data-motif', 'air')
+    page.click('[data-catalog-view=list]')
+    row = page.locator('[data-list-index]', has_text=code)
+    expect(row.locator('.cover-mini')).to_have_attribute('data-motif', 'air')
+    row.locator('a').click()
+    expect(page.locator('.bound-heading')).to_have_attribute('data-motif', 'air')
+    page.go_back()
+    expect(row.locator('.cover-mini')).to_have_attribute('data-motif', 'air')
+
+
+def test_cover_offline_late_lookup_and_small_screen(page):
+    page.set_viewport_size({'width': 320, 'height': 700})
+    page.emulate_media(reduced_motion='reduce')
+    login(page, TEACHER)
+    page.goto(BASE + '/#/teacher/courses')
+    page.click('#new-course')
+    page.evaluate("""() => {
+        const original = window.fetch;
+        window.fetch=(url,...args)=> String(url).endsWith('/api/course-covers/suggest')
+            ? new Promise(resolve=>{ window.returnLate=()=>resolve(new Response(JSON.stringify({
+                    available:true,matches:[{motif:'tea',score:.91},{motif:'bean',score:.32}]
+                }))) }) : original(url,...args);
+    }""")
+    page.fill('#c-name', '拉坯与施釉')
+    page.wait_for_function('!!window.returnLate')
+    page.fill('#c-name', '意式拉花')
+    preview = page.locator('.course-preview .etch')
+    expect(preview).to_have_attribute('data-motif', 'bean')
+    page.evaluate('window.returnLate()')
+    page.click('[data-choose]')
+    dialog = page.locator('.cover-dialog')
+    expect(dialog.locator('.course-preview .etch')).to_have_attribute('data-motif', 'bean')
+    assert dialog.evaluate("e=>e.scrollWidth<=e.clientWidth+1 && !e.getAnimations({subtree:true}).some(a=>a.id.startsWith('illustration-'))")
+    page.keyboard.press('Escape')
+    expect(dialog).to_have_count(0)
+    page.evaluate("""() => {
+        window.fetch = () => {
+            window.offlineAttempted = true;
+            return Promise.reject(new TypeError('offline'));
+        };
+    }""")
+    page.fill('#c-name', '专题研讨 2026')
+    page.wait_for_function('!!window.offlineAttempted')
+    expect(page.locator('.cover-tools')).to_contain_text('专属纹样')
+    assert preview.get_attribute('data-motif') in {'cosmos', 'atlas', 'lattice', 'brocade'}
+    expect(page.locator('#c-submit')).to_be_enabled()
+
+
+def test_every_cover_choice_draws_and_animates(page):
+    page.goto(BASE + '/#/login')
+    invalid = page.evaluate("""() => CourseArt.choices.flatMap(({id})=>{
+        const art=CourseArt.jacketArt({name:'课程名称',coverKey:'v1.'+id});
+        const host=document.createElement('div');
+        host.innerHTML=art.print;
+        document.body.append(host);
+        const svg=host.firstElementChild;
+        const players=[];
+        CourseArt.animate(svg,(el,frames)=>{
+            const a=el.animate(frames,300);
+            players.push(a);
+            return a;
+        });
+        const ok=art.motif===id && svg.getBBox().width>45 && !/NaN|undefined|Infinity/.test(art.print)
+            && players.some(a=>a.id==='illustration-'+art.gesture);
+        players.forEach(a=>a.cancel());
+        host.remove();
+        return ok?[]:[id];
+    })""")
+    assert not invalid
+    assert page.evaluate("""() => {
+        const art=CourseArt;
+        const names=Array.from({length:32},(_,i)=>'专题研讨 '+i);
+        return new Set(names.map(n=>art.automatic(n))).size===4 &&
+          art.automatic('艺术体操')==='v1.sport' &&
+          art.automatic('茶艺与音乐')==='v1.tea.music' &&
+          art.automatic('无人机飞行实训')==='v1.air' &&
+          art.automatic('意式拉花')==='v1.bean' &&
+          art.automatic(' ＪａｖａＳｃｒｉｐｔ ')===art.automatic('javascript');
+    }""")
+
+
+def test_course_art_uses_the_title_and_never_inserts_it_into_svg(page):
+    page.goto(BASE + '/#/login')
+    cases = {
+        '数据库原理与 SQL': 'database', '计算机网络': 'network', '机器学习': 'ai',
+        '数据结构与算法': 'tree', '概率统计': 'stats', 'Ｐｙｔｈｏｎ 程序设计': 'python',
+        'JavaWeb 应用开发': 'java', 'JavaScript': 'web', '操作系统': 'chip',
+        'C++ 程序设计': 'code', '线性代数': 'matrix', '解析几何': 'geometry',
+        '高等数学': 'calculus', '天文学': 'space', '大学物理': 'physics',
+        '有机化学': 'chemistry', '分子生物学': 'biology', '临床医学': 'health',
+        '世界地理': 'geography', '海洋学': 'sea', '植物学': 'nature',
+        '建筑设计': 'architecture', '机器人实训': 'machine', '音乐鉴赏': 'music',
+        '摄影构图': 'photo', '山水写生': 'art', '大学英语': 'language', '中国历史': 'history',
+        '古典文学': 'literature', '刑法': 'law', '经济学': 'finance',
+        '教育心理学': 'mind', '篮球训练': 'sport', '专题研讨 2026': 'atlas'
+    }
+    results = page.evaluate("""names => names.map(name => {
+        const a = CourseArt.jacketArt({name,courseId:'same'});
+        const b = CourseArt.jacketArt({name,courseId:'other'});
+        const host = document.createElement('div');
+        host.innerHTML = a.print;
+        document.body.append(host);
+        const svg = host.firstElementChild;
+        const players = [];
+        CourseArt.animate(svg, (el,frames)=>{
+            const animation = el.animate(frames, 500);
+            players.push(animation);
+            return animation;
+        });
+        const result = [a.motif, a.print===b.print && a.color===b.color,
+            !/NaN|undefined|Infinity/.test(a.print) && svg.getBBox().width>40,
+            players.some(p=>p.id==='illustration-'+a.gesture)];
+        players.forEach(a=>a.cancel());
+        host.remove();
+        return result;
+    })""", list(cases))
+    for (name, motif), record in zip(cases.items(), results):
+        assert record == [motif, True, True, True], name
+    assert page.evaluate("""() => {
+        const art = name => CourseArt.jacketArt({name}).print;
+        return art('Python 编程') !== art('Python 编程提高') &&
+            art('专题研讨甲') !== art('专题研讨乙') &&
+            !art('<svg onload="invalid">').includes('onload');
+    }""")

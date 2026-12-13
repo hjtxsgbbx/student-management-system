@@ -22,23 +22,23 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--jar", type=Path, default=Path(os.environ.get("SMS_TEST_JAR", DEFAULT_JAR)),
                         help="reviewed Spring Boot JAR (default: backend/target/...jar)")
-    parser.add_argument("command", choices=("info", "baseline", "migrate", "passwords", "init-teacher"))
+    parser.add_argument("command", choices=("info", "baseline", "migrate", "passwords", "init-teacher", "init-admin"))
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--dry-run", action="store_true", help="passwords: read-only preview (default)")
     mode.add_argument("--execute", action="store_true", help="passwords: convert legacy plaintext in one transaction")
     parser.add_argument("--confirm-database", help="required for writes; must exactly match the JDBC database name")
     parser.add_argument("--login-name", help="init-teacher: nonsecret account login name")
-    parser.add_argument("--teacher-name", help="init-teacher: display name")
+    parser.add_argument("--teacher-name", "--display-name", dest="teacher_name", help="initial account display name")
     parser.add_argument("--department", default="", help="init-teacher: optional department")
     args = parser.parse_args()
-    if args.command == "init-teacher":
+    if args.command in ("init-teacher", "init-admin"):
         if not args.login_name or not args.teacher_name:
-            parser.error("init-teacher requires --login-name and --teacher-name")
+            parser.error("Account creation requires --login-name and --teacher-name")
     elif args.login_name or args.teacher_name or args.department:
-        parser.error("teacher fields apply only to init-teacher")
+        parser.error("Account fields apply only to init-teacher or init-admin")
     if args.command != "passwords" and (args.execute or args.dry_run):
         parser.error("--execute/--dry-run apply only to passwords")
-    if (args.command in ("baseline", "migrate", "init-teacher") or args.execute) and not args.confirm_database:
+    if (args.command in ("baseline", "migrate", "init-teacher", "init-admin") or args.execute) and not args.confirm_database:
         parser.error("writes require --confirm-database")
     for name in ("SPRING_DATASOURCE_URL", "SPRING_DATASOURCE_USERNAME", "SPRING_DATASOURCE_PASSWORD"):
         if not os.environ.get(name):
@@ -46,14 +46,15 @@ def main():
     if not args.jar.is_file():
         parser.error("application JAR not found; build it separately before running this tool")
     child_env = dict(os.environ)
-    if args.command == "init-teacher" and not child_env.get("FOLIO_INITIAL_TEACHER_PASSWORD"):
+    secret_key = "FOLIO_INITIAL_ADMIN_PASSWORD" if args.command == "init-admin" else "FOLIO_INITIAL_TEACHER_PASSWORD"
+    if args.command in ("init-teacher", "init-admin") and not child_env.get(secret_key):
         # Refuse getpass's visible-input fallback on terminals that cannot hide input.
         with warnings.catch_warnings():
             warnings.simplefilter("error", getpass.GetPassWarning)
-            secret = getpass.getpass("Initial teacher password (15-128 characters): ")
+            secret = getpass.getpass("Initial account password (15-128 characters): ")
             if secret != getpass.getpass("Repeat password: "):
                 parser.error("password confirmation does not match")
-        child_env["FOLIO_INITIAL_TEACHER_PASSWORD"] = secret
+        child_env[secret_key] = secret
     # Extract only runtime libraries/classes into a private OS temporary directory.
     # Reject path traversal instead of ZipFile.extractall, including on Windows.
     with tempfile.TemporaryDirectory(prefix="folio-db-admin-") as temporary:
@@ -75,14 +76,14 @@ def main():
             command.append("--execute")
         if args.confirm_database:
             command.extend(("--confirm-database", args.confirm_database))
-        if args.command == "init-teacher":
+        if args.command in ("init-teacher", "init-admin"):
             command.extend(("--login-name", args.login_name, "--teacher-name", args.teacher_name))
             if args.department:
                 command.extend(("--department", args.department))
         try:
             return subprocess.run(command, env=child_env, check=False).returncode
         finally:
-            child_env.pop("FOLIO_INITIAL_TEACHER_PASSWORD", None)
+            child_env.pop(secret_key, None)
 
 
 if __name__ == "__main__":

@@ -8,14 +8,14 @@
                SUM(CASE WHEN s.score &lt; 60 THEN 1 ELSE 0 END) AS below60,
                SUM(CASE WHEN s.score &gt;= 60 AND s.score &lt; 70 THEN 1 ELSE 0 END) AS from60,
                SUM(CASE WHEN s.score &gt;= 70 AND s.score &lt; 85 THEN 1 ELSE 0 END) AS from70,
-               SUM(CASE WHEN s.score &gt;= 85 THEN 1 ELSE 0 END) AS from85
+               SUM(CASE WHEN s.score &gt;= 85 THEN 1 ELSE 0 END) AS from85, c.cover_key
         FROM course c
         LEFT JOIN course_group g ON g.course_id = c.course_id
         LEFT JOIN scoresheet sh ON sh.group_id = g.group_id AND sh.course_id = c.course_id
         LEFT JOIN course_member m ON m.group_id = g.group_id AND m.course_id = c.course_id
         LEFT JOIN score s ON s.scoresheet_id = sh.scoresheet_id AND s.student_id = m.student_id
         WHERE c.owner_teacher_id = #{teacherId}
-        GROUP BY c.course_id, c.code, c.name, g.group_id, g.class_name_snapshot, sh.status
+        GROUP BY c.course_id, c.code, c.name, g.group_id, g.class_name_snapshot, sh.status, c.cover_key
         ORDER BY c.course_id, g.group_id
     </select>
     <select id="countPublishedMember" resultType="int">

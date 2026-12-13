@@ -5,6 +5,10 @@ import java.time.LocalDateTime;
 /** 课程。code 与 name 创建后不可修改（BR07）。 */
 public class Course {
 
+    private String coverKey;
+    public String getCoverKey() { return coverKey; }
+    public void setCoverKey(String value) { coverKey = value; }
+
     private String courseId;
     private String code;
     private String name;

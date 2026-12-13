@@ -108,3 +108,33 @@ def test_publish_feedback_refresh_and_print_same_student(page, browser):
         assert pupil.pdf(prefer_css_page_size=True).startswith(b'%PDF-')
     finally:
         student.close()
+
+
+def test_live_board_studio_filters_exports_and_restores_url(page):
+    """Exercise new controls through packaged HTTP resources and the real aggregate API."""
+    login(page, TEACHER)
+    expect(page.locator('#board-data')).not_to_have_attribute('aria-busy', 'true')
+    page.select_option('#board-course', 'crs_01')
+    page.fill('#board-search', 'JavaWeb')
+    page.select_option('#board-sort', 'progress')
+    page.locator('[data-board-view="compare"]').click()
+    expect(page.locator('#queue a')).to_have_count(2)
+    expect(page.locator('#queue')).to_have_attribute('data-view', 'compare')
+    expect(page.locator('#queue [role="progressbar"]')).to_have_count(2)
+    assert 'view=compare' in page.url and 'q=JavaWeb' in page.url
+    with page.expect_download() as download:
+        page.click('#board-export')
+    rows = list(csv.reader(io.StringIO(download.value.path().read_text(encoding='utf-8-sig'))))
+    assert len(rows) == 3 and all('JavaWeb' in row[0] for row in rows[1:])
+    before = page.url
+    page.reload()
+    expect(page.locator('#board-search')).to_have_value('JavaWeb')
+    expect(page.locator('#board-course')).to_have_value('crs_01')
+    expect(page.locator('#queue')).to_have_attribute('data-view', 'compare')
+    with page.expect_response(lambda response: response.url.endswith('/api/teacher/gradebook') and response.request.method == 'GET') as refreshed:
+        page.click('#board-refresh')
+    assert refreshed.value.status == 200
+    expect(page.locator('#board-data')).not_to_have_attribute('aria-busy', 'true')
+    expect(page.locator('#board-notice')).to_be_empty()
+    expect(page.locator('#queue a')).to_have_count(2)
+    assert page.url == before

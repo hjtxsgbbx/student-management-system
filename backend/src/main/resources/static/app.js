@@ -37,9 +37,9 @@ async function completeAuthentication(result, view) {
   try {
     const me = await api('GET', '/api/me');
     if (!identity.current()) return;
-    if (!me || !['TEACHER','STUDENT'].includes(me.role) || !Array.isArray(me.navigation)) throw new Error('服务未返回有效账号，请重新登录。');
+    if (!me || !['TEACHER','STUDENT','ADMIN'].includes(me.role) || !Array.isArray(me.navigation)) throw new Error('服务未返回有效账号，请重新登录。');
     Store.me = me;
-    go(me.role === 'TEACHER' ? '#/teacher/dashboard' : '#/student/grades');
+    go(me.role === 'ADMIN' ? '#/campus/home' : me.role === 'TEACHER' ? '#/teacher/dashboard' : '#/student/grades');
   } catch (error) {
     if (!identity.current()) return;
     resetClientSession();
@@ -60,37 +60,41 @@ compactShell.addEventListener('change', event => {
 function shell(opts) {
   const me = Store.me || {};
   const teacher = me.role === 'TEACHER';
+  const admin = me.role === 'ADMIN';
   const entries = [...(teacher ? [{key:'dashboard', label:'我的看板', to:'/teacher/dashboard'}] : []), ...(me.navigation || [])];
   const short = {dashboard:'教学概览', courses:'我的课程', directory:'班级目录', grades:'课程与成绩'};
-  const zone = teacher ? '教学工作区' : '学生工作区';
+  const zone = admin ? '教务工作区' : teacher ? '教学工作区' : '学生工作区';
   const section = short[opts.activeKey] || zone;
   const activeNav = location.hash === '#/student/report' ? 'report' : opts.activeKey;
   const nav = entries.map(n => `<button type="button" class="nav-item ${activeNav === n.key ? 'active' : ''}" aria-label="${esc(n.label)}" title="${esc(n.label)}" ${activeNav === n.key ? 'aria-current="page"' : ''} data-nav="#${esc(n.to)}">${ICON[n.key] || ICON.book}<span>${esc(short[n.key] || n.label)}</span></button>`).join('');
-  const report = !teacher ? `<a class="report-nav" href="#/student/report" ${location.hash === '#/student/report' ? 'aria-current="page"' : ''}>${glyph('file-text')}<span>成绩单</span></a>` : '';
+  const report = me.role === 'STUDENT' ? `<a class="report-nav" href="#/student/report" ${location.hash === '#/student/report' ? 'aria-current="page"' : ''}>${glyph('file-text')}<span>成绩单</span></a>` : '';
   const hasContext = Boolean(opts.sideHtml);
   const actions = opts.topRight || '';
   document.title = `${opts.topTitle || section} · 学序 Folio`;
-  return `<div class="shell" data-view="${esc(opts.activeKey)}" data-route="${esc(location.hash)}">
+  return `<div class="shell" data-view="${esc(opts.activeKey)}" data-page="${esc(location.hash.split('?')[0].split('/').slice(1).join('-'))}" data-route="${esc(location.hash)}">
     <a class="skip-link" href="#main-content">跳至主要内容</a>
     <aside class="side" id="app-aside" aria-label="工作区导航">${brand()}
-      <nav class="rail" aria-label="主导航"><span class="nav-label">工作空间</span>${nav}${report}${Enterprise.navigation(opts.activeKey, teacher)}
+      <nav class="rail" aria-label="主导航"><span class="nav-label">工作空间</span>${nav}${report}${admin ? '' : CampusUI.link(opts.activeKey)}${Enterprise.navigation(opts.activeKey, teacher)}
         <button type="button" class="nav-item logout" data-logout title="退出登录" aria-label="退出登录">${ICON.logout}<span>退出</span></button>
       </nav>
       <div class="side-context" id="app-sidebar"><header><h2>${esc(opts.sideTitle || '页面导航')}</h2><button type="button" class="close-side icon-button" title="收起侧栏" aria-label="收起侧栏">${glyph('x')}</button></header>${opts.sideHtml || ''}</div>
-      <div class="userbar"><span class="avatar">${esc(initialOf(me.name))}</span><div class="who"><b>${esc(me.name)}</b><span>${teacher ? '教师' : '学生'}${me.department ? ' · '+esc(me.department) : ''}</span></div></div>
+      <div class="userbar"><span class="avatar">${esc(initialOf(me.name))}</span><div class="who"><b>${esc(me.name)}</b><span>${admin ? '教务员' : teacher ? '教师' : '学生'}${me.department ? ' · '+esc(me.department) : ''}</span></div></div>
     </aside>
     <button type="button" class="side-shade" tabindex="-1" aria-label="关闭页面导航"></button>
     <main class="content" id="main-content" tabindex="-1"><header class="topbar">
       ${hasContext ? `<button type="button" class="side-toggle icon-button" aria-controls="app-sidebar" aria-expanded="false" aria-label="展开侧栏" title="展开侧栏">${glyph('panel-left-open')}</button>` : ''}
       <div class="breadcrumb"><span>${zone}</span>${glyph('chevron-right')}<div class="title">${esc(opts.topTitle || section)}</div></div>
       ${opts.topMeta ? `<span class="meta">${esc(opts.topMeta)}</span>` : ''}<div class="spacer"></div>
+      ${Interactions.controls()}
       ${actions ? `<div class="top-actions">${actions}</div>` : `<time class="bar-date" datetime="${nowText().slice(0,10)}">${glyph('calendar-days')}${esc(new Intl.DateTimeFormat('zh-CN',{month:'long',day:'numeric',weekday:'long'}).format(new Date()))}</time>`}
-    </header><div class="body"><div class="body-inner">${opts.body || ''}</div></div>
+    </header>${Interactions.feedback()}<div class="body"><div class="body-inner">${opts.body || ''}</div></div>
     ${opts.footLeft || opts.footRight ? `<footer class="footbar"><div class="foot-info">${opts.footLeft || ''}</div><div class="foot-actions">${opts.footRight || ''}</div></footer>` : ''}</main></div>`;
 }
 
 function bindShell() {
+  Volumes.arrive();
   const shell = app.querySelector('.shell');
+  Interactions.bind();
   const toggle = shell.querySelector('.side-toggle');
   const context = shell.querySelector('.side-context');
   const setOpen = open => {
@@ -118,7 +122,7 @@ function bindShell() {
   shell.querySelector('.skip-link').onclick = e => { e.preventDefault(); shell.querySelector('main').focus(); };
   shell.querySelectorAll('[data-nav]').forEach(btn => { btn.onclick = () => go(btn.dataset.nav); });
   shell.querySelector('[data-logout]').onclick = async () => {
-    if (app.querySelector('.score-table') && isDirty() && !confirm('还有未暂存的成绩。放弃修改并退出？')) return;
+    if (app.querySelector('.score-table') && isDirty() && !await confirmAction('还有未暂存的成绩。放弃修改并退出？')) return;
     const token = Store.token;
     try { await api('POST', '/api/auth/logout'); } catch (e) { /* 本地退出仍有效 */ }
     // Logout belongs to the captured login, even after its page is replaced.
@@ -187,7 +191,7 @@ async function renderRegister() {
       <div class="field"><label for="reg-name">姓名</label><input class="input" id="reg-name" autocomplete="name" placeholder="与班级名册一致"></div>
       <div class="field"><label for="reg-pwd">口令</label><input class="input" id="reg-pwd" type="password" autocomplete="new-password" placeholder="15–128 个字符" aria-describedby="reg-password-policy"><span class="enterprise-hint" id="reg-password-policy">15–128 个字符，支持空格与 Unicode。前后空格会原样保留。</span></div>
       <div class="field"><label for="reg-pwd2">确认口令</label><input class="input" id="reg-pwd2" type="password" autocomplete="new-password" placeholder="再次输入口令"></div>
-      <button class="btn submit" type="submit" id="reg-btn"><span>注册并登录</span>${glyph('arrow-right')}</button>
+      <button class="btn submit" type="submit" id="reg-btn"><span>注册并登录</span></button>
     </form><p class="auth-foot"><a href="#/login">${glyph('chevron-left')}返回登录</a></p>`, true);
 
   const root = app.firstElementChild, view = Enterprise.scope(root);
@@ -224,7 +228,35 @@ async function renderRegister() {
     }
   };
   root.querySelector('#register-form').oninput = event => {
+    root.querySelectorAll('.demo-roles button').forEach(button => button.setAttribute('aria-pressed','false'));
     event.target.removeAttribute('aria-invalid'); event.target.classList.remove('invalid'); errBox.textContent = '';
+  };
+}
+
+// Teaching credentials live beside the local fixture, never inside the deployed frontend.
+async function demoChoices(root, view) {
+  let accounts;
+  try {
+    const response = await fetch('/demo-accounts.json', {cache:'no-store'});
+    if (!response.ok) return;
+    accounts = await response.json();
+  } catch { return; }
+  if (!view.current() || !['teacher','student','password'].every(key => typeof accounts?.[key] === 'string')) return;
+  const section = document.createElement('section');
+  section.className = 'demo-roles';
+  section.innerHTML = '<h3>演示账号 · 选择身份填写</h3><div><button type="button" id="fill-teacher" aria-pressed="false">' + ICON.book + '教师</button><button type="button" id="fill-student" aria-pressed="false">' + glyph('graduation-cap') + '学生</button></div>';
+  if (typeof accounts.admin === 'string') {
+    section.querySelector('div').insertAdjacentHTML('beforeend','<button type="button" id="fill-admin" aria-pressed="false">' + glyph('layout-dashboard') + '教务</button>');
+  }
+  root.querySelector('#auth-options').prepend(section);
+  const buttons = section.querySelectorAll('button');
+  for (const button of buttons) button.onclick = () => {
+    const name = root.querySelector('#loginName'), password = root.querySelector('#password');
+    name.value = accounts[button.id.slice(5)];
+    password.value = accounts.password;
+    for (const field of [name, password]) field.dispatchEvent(new Event('input', {bubbles:true}));
+    for (const option of buttons) option.setAttribute('aria-pressed', String(option === button));
+    root.querySelector('#login-btn').focus();
   };
 }
 
@@ -232,16 +264,15 @@ function renderLogin() {
   const state = Store.routeState || {};
   if (Store.token) resetClientSession();
   Store.routeState = null;
-  app.innerHTML = authLayout(`<h2>登录工作区</h2><p class="auth-sub">使用你的教师或学生账号登录。</p>
+  app.innerHTML = authLayout(`<h2>登录工作区</h2><p class="auth-sub">使用教务、教师或学生账号登录。</p>
     <form id="login-form" novalidate><div id="login-err" role="alert"></div>
       <div class="field"><label for="loginName">登录名</label><div class="input-wrap">${glyph('user-round')}<input class="input" id="loginName" autocomplete="username" placeholder="输入登录名"></div></div>
       <div class="field"><label for="password">口令</label><div class="input-wrap">${glyph('key-round')}<input class="input" id="password" type="password" autocomplete="current-password" placeholder="输入口令"><button type="button" class="icon-button" id="eye" aria-label="显示口令" title="显示口令">${glyph('eye')}</button></div></div>
-      <button class="btn submit" type="submit" id="login-btn"><span>登录</span>${glyph('arrow-right')}</button>
+      <button class="btn submit" type="submit" id="login-btn"><span>登录</span></button>
     </form><div id="auth-options"></div>`);
   const root = app.firstElementChild, view = Enterprise.scope(root);
   const nameEl = root.querySelector('#loginName'), passEl = root.querySelector('#password');
   const btn = root.querySelector('#login-btn'), errBox = root.querySelector('#login-err');
-  let roleButtons = [];
   function fieldErr(msg) { return `<div class="login-err">${ICON.alert}<div>${esc(msg)}</div></div>`; }
   if (state.securityNotice || state.expired) errBox.innerHTML = fieldErr(state.securityNotice || '登录已过期，请重新登录');
   root.querySelector('#login-form').onsubmit = async event => {
@@ -262,7 +293,7 @@ function renderLogin() {
       await completeAuthentication(result, view);
     } catch (error) {
       if (!view.current()) return;
-      btn.disabled = false; btn.innerHTML = `<span>登录</span>${glyph('arrow-right')}`;
+      btn.disabled = false; btn.innerHTML = `<span>登录</span>`;
       if (error.error === 'BAD_CREDENTIALS') {
         passEl.value = ''; passEl.classList.add('invalid'); passEl.setAttribute('aria-invalid','true');
         errBox.innerHTML = fieldErr('登录名或口令不正确'); passEl.focus();
@@ -276,20 +307,11 @@ function renderLogin() {
   };
   Enterprise.authOptions(view).then(options => {
     if (!view.current()) return;
-    root.querySelector('#auth-options').innerHTML =
-      (options.demoMode ? `<div class="demo-roles"><h3>演示账号</h3><div><button type="button" id="fill-teacher" aria-pressed="false" aria-label="填入教师演示账号">${glyph('notebook-pen')}教师</button><button type="button" id="fill-student" aria-pressed="false" aria-label="填入学生演示账号">${glyph('graduation-cap')}学生</button></div></div>` : '') +
-      (options.selfRegistrationEnabled ? `<p class="auth-foot">首次使用？ <a href="#/register">凭学号注册 ${glyph('arrow-up-right')}</a></p>` : '');
-    roleButtons = [...root.querySelectorAll('.demo-roles button')];
-    roleButtons.forEach(button => { button.onclick = () => {
-      if (!view.current()) return;
-      nameEl.value = button.id === 'fill-teacher' ? 'teacher01' : 's2026010101'; passEl.value = '123456';
-      roleButtons.forEach(other => other.setAttribute('aria-pressed', String(other === button)));
-      [nameEl,passEl].forEach(el => { el.classList.remove('invalid'); el.removeAttribute('aria-invalid'); });
-      errBox.textContent = ''; btn.focus();
-    }; });
+    if (options.demoMode) demoChoices(root, view);
+    root.querySelector('#auth-options').innerHTML = options.selfRegistrationEnabled ? `<p class="auth-foot">首次使用？ <a href="#/register">凭学号注册 </a></p>` : '<p class="auth-foot">账号由学校或任课教师提供。</p>';
   });
   root.querySelector('#login-form').oninput = event => {
-    roleButtons.forEach(other => other.setAttribute('aria-pressed','false'));
+    root.querySelectorAll('.demo-roles button').forEach(button => button.setAttribute('aria-pressed','false'));
     event.target.removeAttribute('aria-invalid'); event.target.classList.remove('invalid'); errBox.textContent = '';
   };
 }
@@ -342,6 +364,7 @@ function openCreateCourse() {
     <div class="modal">
       <h3>新建课程</h3>
       <div class="sub">课程代码与名称创建后不可修改</div>
+      <div class="course-preview" aria-hidden="true"></div>
       <div class="field">
         <label for="c-code">课程代码</label>
         <input class="input" id="c-code" placeholder="2—20 位大写字母、数字或短横线，如 NET-401">
@@ -349,7 +372,7 @@ function openCreateCourse() {
       </div>
       <div class="field">
         <label for="c-name">课程名称</label>
-        <input class="input" id="c-name" placeholder="如 计算机网络基础">
+        <input class="input" id="c-name" maxlength="100" placeholder="如 计算机网络基础">
         <div class="err" id="c-name-err" style="display:none"></div>
       </div>
       <div class="actions">
@@ -366,6 +389,7 @@ function openCreateCourse() {
 
   const codeEl = mask.querySelector('#c-code');
   const nameEl = mask.querySelector('#c-name');
+  const artwork = CoverPicker.attach(mask.querySelector('.course-preview'),nameEl,codeEl);
   const codeErr = mask.querySelector('#c-code-err');
   const nameErr = mask.querySelector('#c-name-err');
   const submit = mask.querySelector('#c-submit');
@@ -391,7 +415,7 @@ function openCreateCourse() {
     submit.disabled = true;
     try {
       await api('POST', '/api/teacher/courses', {
-        code: codeEl.value.trim(), name: nameEl.value
+        code: codeEl.value.trim(), name: nameEl.value, coverKey: artwork.key()
       });
       if (!view.current()) return;
       close();
@@ -429,7 +453,7 @@ function confirmDeleteCourse(courseId, name, code) {
       <div id="del-err"></div>
       <div class="actions">
         <button class="btn ghost" id="d-cancel">取消</button>
-        <button class="btn" id="d-ok" style="background:var(--bad-fg)">确认删除</button>
+        <button class="btn" id="d-ok">确认删除</button>
       </div>
     </div>`;
   mountModal(mask);
@@ -468,6 +492,7 @@ const ws = { courseId: null, data: null, groupId: null, page: 1, sheet: null, dr
 let sheetRequest = 0;
 
 async function renderWorkspace(courseId) {
+  ws.sheet = null; ws.draft = {};
   ws.courseId = courseId;
   ws.tab = ws.tab || 'scores';
 
@@ -508,6 +533,7 @@ async function renderWorkspace(courseId) {
 }
 
 function renderWorkspaceEmpty() {
+  ws.sheet = null; ws.draft = {};
   const d = ws.data;
   app.innerHTML = shell({
     activeKey: 'courses', sideTitle: '课程工作台', sideHtml: '',
@@ -529,7 +555,7 @@ async function loadSheet() {
   const current = () => view.current() && ticket === sheetRequest && course === ws.courseId && group === ws.groupId && page === ws.page;
   try {
     const data = await api('GET',
-      `/api/teacher/courses/${encodeURIComponent(ws.courseId)}/scoresheets/${encodeURIComponent(group)}?page=${page}`);
+      `/api/teacher/courses/${encodeURIComponent(ws.courseId)}/scoresheets/${encodeURIComponent(group)}?page=${page}&pageSize=50`);
     if (!current()) return;
     ws.sheet = data; ws.page = data.page;
   } catch (e) {
@@ -568,27 +594,28 @@ function sideGroupsHtml(groups) {
 
 function bindSideGroups() {
   document.querySelectorAll('[data-group]').forEach(el => {
-    el.addEventListener('click', () => {
+    el.addEventListener('click', async () => {
       const id = el.getAttribute('data-group');
       if (id === ws.groupId) return;
       if (isDirty()) {
-        if (!confirm('当前成绩单有未暂存的修改，切换分组会丢失。确定切换吗？')) return;
+        if (!await confirmAction('当前成绩单有未暂存的修改，切换分组会丢失。确定切换吗？')) return;
       }
       ws.groupId = id; ws.page = 1;
       ws.tab = 'scores';
-      renderWorkspace(ws.courseId);
+      return PageMotion.local(ws.tab, () => renderWorkspace(ws.courseId));
     });
   });
 }
 
 function isDirty() {
-  if (!ws.sheet || ws.locked) return false;
-  return (ws.sheet.scores || []).some(r => {
-    const now = ws.draft[r.studentId] === undefined ? '' : String(ws.draft[r.studentId]).trim();
-    const orig = r.score === null ? '' : String(r.score);
-    return now !== orig;
-  });
+  return Boolean(ws.tab === 'scores' && ws.sheet && !ws.locked && ws.sheet.scores.some(ScoreEditor.changed));
 }
+
+window.addEventListener('beforeunload', event => {
+  if (!app.querySelector('.score-table') || !isDirty()) return;
+  event.preventDefault();
+  event.returnValue = '';
+});
 
 function renderScoresTab() {
   const d = ws.data;
@@ -598,7 +625,7 @@ function renderScoresTab() {
   const rows = scores.map(r => {
     const val = ws.draft[r.studentId];
     const empty = val === '' || val === undefined;
-    const invalid = !empty && !validScore(val);
+    const invalid = !empty && !ScoreEditor.valid(val);
     const hasValue = r.score !== null;
 
     const cell = ws.locked
@@ -606,10 +633,10 @@ function renderScoresTab() {
           ? `<div class="score-box">${esc(fmtScore(r.score))}</div>`
           : `<div class="score-box empty">未录入</div>`)
       : `<input class="score-input${empty ? '' : ' hasvalue'}${invalid ? ' invalid' : ''}" data-student="${esc(r.studentId)}"
-             value="${esc(empty ? '' : val)}" aria-label="${esc(r.name)}的成绩" placeholder="未录入" inputmode="decimal">`;
+             value="${esc(empty ? '' : val)}" aria-describedby="score-hint" aria-label="${esc(r.name)}的成绩" placeholder="未录入" inputmode="decimal">`;
 
     return `
-      <tr class="row-hover">
+      <tr class="row-hover" data-row>
         <td class="mono">${esc(r.sno)}</td>
         <td>${esc(r.name)}</td>
         <td>${cell}</td>
@@ -619,22 +646,13 @@ function renderScoresTab() {
   }).join('');
 
   const notRecorded = scores.filter(r => r.score === null).length;
-  const failed = scores.filter(r => r.score !== null && Number(r.score) < 60).length;
-
   const lockedNotice = ws.locked
     ? `<div class="notice neutral">${ICON.lock}<div><b>整班永久只读</b> —— 本班成绩单已于 ${esc(
         sheet.confirmedAt ? sheet.confirmedAt.replace('T', ' ').slice(0, 16) : '')} 最终确认，不能再修改。
         <span class="muted">分数已锁定；仍可为已公布的成绩写评语。</span></div></div>`
     : '';
 
-  const pendingNotices = ws.locked ? '' : `
-    ${notRecorded > 0 ? `<div class="notice warn">${ICON.alert}<div><b>${notRecorded} 名成员尚未录入</b> ——
-      本页留空的成绩不计作 0 分。</div></div>` : ''}
-    ${failed > 0 ? `<div class="notice neutral">${ICON.grades}<div>本页已录入的成绩中，<b>${failed} 项低于 60 分</b>。</div></div>` : ''}`;
-
   const tabBar = workspaceTabs('scores');
-
-  const group = (d.groups || []).find(g => g.groupId === ws.groupId) || {};
 
   app.innerHTML = shell({
     activeKey: 'courses',
@@ -657,20 +675,19 @@ function renderScoresTab() {
         <div class="grow"></div>
         <span class="muted">版本 v${sheet.version}</span>
       </div>
-      <div class="panel sheet-panel"><div class="panel-head"><h3>班级成绩册</h3><span class="hint">${sheet.total} 名成员</span><div class="spacer"></div>
+      <div class="panel sheet-panel"><div class="panel-head"><h3>班级成绩册</h3><span id="score-summary"></span><div class="spacer"></div>
         ${ws.locked ? '' : `<button class="btn ghost" id="paste-scores">${glyph('clipboard-list')}粘贴录分</button><button class="btn ghost" id="next-unfilled" ${notRecorded ? '' : 'disabled'}>${glyph('list-end')}下一项空分</button>`}</div>
+        ${ScoreEditor.toolbar()}
         <table class="score-table${ws.locked ? ' is-locked' : ''}">
           <thead><tr><th>学号</th><th>姓名</th><th>成绩</th><th>状态</th>${ws.locked ? '<th>教师反馈</th>' : ''}</tr></thead>
           <tbody>${rows || `<tr><td colspan="${ws.locked ? 5 : 4}">${emptyState({ icon: ICON.users, title: '该分组没有成员', desc: '成员被全部移除后不会残留空分组。' })}</td></tr>`}</tbody>
         </table>
+        <div id="score-no-match" hidden>本页没有匹配的学生 <button type="button" class="btn text" id="score-reset">清除筛选</button></div>
       </div>
       ${sheet.total > sheet.pageSize ? `<nav class="sheet-pages" aria-label="成绩单分页"><button class="btn ghost" data-sheet-page="${sheet.page-1}" ${sheet.page<=1?'disabled':''}>上一页</button><span>第 ${sheet.page} / ${Math.ceil(sheet.total/sheet.pageSize)} 页</span><button class="btn ghost" data-sheet-page="${sheet.page+1}" ${sheet.page*sheet.pageSize>=sheet.total?'disabled':''}>下一页</button></nav>` : ''}
       <div id="ws-msg" role="status" style="margin-top:14px"></div>
-      ${pendingNotices}`,
-    footLeft: `<span>${scores.length} 名成员</span>
-      <span style="color:var(--warn-fg)">未录入 ${notRecorded} 名</span>
-      <span style="color:var(--bad-fg)">不及格 ${failed} 名</span>
-      <span class="muted">本班共 ${sheet.total} 名成员（含其他分页）</span>`,
+      ${ws.locked ? '' : '<p class="score-hint" id="score-hint">填写 0–100 分，最多一位小数。留空表示未录入。<span>Enter 下一行 · Shift + Enter 上一行 · Ctrl / ⌘ + S 暂存</span></p>'}`,
+    footLeft: `<span>全班 ${sheet.total} 人</span><span>${ws.locked ? '成绩已公布' : '暂存后学生仍不可见'}</span>`,
     footRight: ws.locked
       ? '<span class="chip neutral">整班永久只读</span>'
       : `<span id="draft-indicator" role="status">已暂存</span><button class="btn ghost" id="ws-save">${glyph('notebook-pen')}暂存草稿</button>
@@ -687,15 +704,6 @@ function statusChip(hasValue) {
     : '<span class="chip warn">未录入</span>';
 }
 
-function validScore(v) {
-  const n = Number(v);
-  if (Number.isNaN(n)) return false;
-  if (n < 0 || n > 100) return false;
-  const s = String(v).trim();
-  const dot = s.indexOf('.');
-  return dot < 0 || (s.length - dot - 1) <= 1;
-}
-
 function bindWorkspaceActions() {
   const exportBtn = document.getElementById('export-sheet');
   if (exportBtn) exportBtn.onclick = () => Gradebook.exportSheet(exportBtn, ws.courseId, ws.groupId);
@@ -703,8 +711,8 @@ function bindWorkspaceActions() {
     const row = ws.sheet.scores.find(r => r.studentId === b.dataset.note);
     Gradebook.noteEditor(row, ws.courseId, ws.groupId, loadSheet);
   });
-  document.querySelectorAll('[data-sheet-page]').forEach(b => b.onclick = () => {
-    if (isDirty() && !confirm('当前页有未暂存的修改。要放弃修改并翻页吗？')) return;
+  document.querySelectorAll('[data-sheet-page]').forEach(b => b.onclick = async () => {
+    if (isDirty() && !await confirmAction('当前页有未暂存的修改。要放弃修改并翻页吗？')) return;
     ws.page = Number(b.dataset.sheetPage); loadSheet();
   });
   const bulkTop = document.getElementById('bulk-top');
@@ -713,66 +721,25 @@ function bindWorkspaceActions() {
   if (bulkSide) bulkSide.addEventListener('click', () => openBulk());
 
   const sel = document.getElementById('group-select');
-  if (sel) sel.addEventListener('change', () => {
-    if (isDirty() && !confirm('当前成绩单有未暂存的修改。要放弃修改并切换分组吗？')) { sel.value=ws.groupId; return; }
+  if (sel) sel.addEventListener('change', async () => {
+    if (isDirty() && !await confirmAction('当前成绩单有未暂存的修改。要放弃修改并切换分组吗？')) { sel.value=ws.groupId; return; }
     ws.groupId = sel.value; ws.page = 1;
-    renderWorkspace(ws.courseId);
+    return PageMotion.local(ws.tab, () => renderWorkspace(ws.courseId));
   });
 
-  document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', async () => {
     if (b.dataset.tab === ws.tab) return;
     // Overview changes the route; the shared route guard asks once about unsaved scores.
     if (b.dataset.tab === 'overview') { go('#/teacher/courses/' + encodeURIComponent(ws.courseId) + '?view=overview'); return; }
-    if (ws.tab === 'scores' && isDirty() && !confirm('当前页有未暂存的修改。要放弃修改并切换吗？')) return;
+    if (ws.tab === 'scores' && isDirty() && !await confirmAction('当前页有未暂存的修改。要放弃修改并切换吗？')) return;
     ws.tab = b.getAttribute('data-tab');
-    if (ws.tab === 'members') renderMembersTab(); else loadSheet();
+    return PageMotion.local(ws.tab, () => ws.tab === 'members' ? renderMembersTab() : loadSheet());
   }));
 
-  if (ws.tab !== 'scores' || ws.locked) return;
+  if (ws.tab !== 'scores') return;
   const paste = document.getElementById('paste-scores');
   if (paste) paste.onclick = Learning.openPaste;
-
-  const fields = [...document.querySelectorAll('input[data-student]')];
-  const originals = new Map(ws.sheet.scores.map(r => [r.studentId, r.score]));
-  const dirtyFields = new Set();
-  const nextEmpty = document.getElementById('next-unfilled');
-  const indicator = document.getElementById('draft-indicator');
-  let lastField = -1;
-  nextEmpty.onclick = () => {
-    for (let step = 1; step <= fields.length; step++) {
-      const field = fields[(lastField + step) % fields.length];
-      if (!field.value.trim()) { field.focus(); break; }
-    }
-  };
-  fields.forEach((inp, index) => {
-    inp.onfocus = () => { lastField = index; };
-    inp.onkeydown = e => {
-      if (e.key !== 'Enter' || e.isComposing) return;
-      e.preventDefault(); const next=fields[index+(e.shiftKey ? -1 : 1)];
-      if (next) { next.focus(); next.select(); }
-    };
-    inp.addEventListener('input', () => {
-      const id = inp.getAttribute('data-student');
-      ws.draft[id] = inp.value;
-      const v = inp.value.trim();
-      inp.classList.toggle('invalid', v !== '' && !validScore(v));
-      inp.classList.toggle('hasvalue', v !== '');
-      const invalid = v !== '' && !validScore(v), orig = originals.get(id);
-      inp.setAttribute('aria-invalid', String(invalid));
-      const changed = v !== (orig == null ? '' : String(orig));
-      if (changed) dirtyFields.add(id); else dirtyFields.delete(id);
-      const row=inp.closest('tr'); row.classList.toggle('edited',changed);
-      row.querySelector('.record-state').innerHTML=invalid ? '<span class="chip bad">格式有误</span>' : changed ? '<span class="chip info">未暂存</span>' : statusChip(orig != null);
-      indicator.textContent=dirtyFields.size ? `${dirtyFields.size} 项未暂存` : '已暂存';
-      indicator.classList.toggle('pending',Boolean(dirtyFields.size));
-      nextEmpty.disabled=!fields.some(el=>!el.value.trim());
-    });
-  });
-
-  const save = document.getElementById('ws-save');
-  if (save) save.addEventListener('click', () => saveDraft());
-  const confirmBtn = document.getElementById('ws-confirm');
-  if (confirmBtn) confirmBtn.addEventListener('click', reviewPublication);
+  ScoreEditor.bind();
 }
 
 function reviewPublication() {
@@ -780,26 +747,18 @@ function reviewPublication() {
   if (isDirty()) { msg.innerHTML='<div class="notice warn">请先暂存当前页的修改，再最终确认。</div>'; msg.scrollIntoView({block:'nearest'}); return; }
   const group = ws.data.groups.find(g => g.groupId === ws.groupId);
   const d = document.createElement('dialog'); d.className = 'modal-mask publish-dialog';
-  d.innerHTML = `<div class="modal"><div class="dialog-icon">${glyph('file-check-2')}</div><h3>公布本班成绩？</h3><p class="sub">公布后学生即可查看，整班分数将锁定，不能撤回。</p><dl class="publish-facts"><dt>课程</dt><dd>${esc(ws.data.name)}</dd><dt>班级</dt><dd>${esc(group.className)}</dd><dt>本班成员</dt><dd>${ws.sheet.total} 名</dd></dl><div class="actions"><button class="btn ghost" id="publish-cancel" autofocus>返回检查</button><button class="btn" id="publish-now">${glyph('file-check-2')}确认公布</button></div></div>`;
+  d.innerHTML = `<div class="modal"><div class="dialog-icon">${glyph('file-check-2')}</div><h3>公布本班成绩？</h3><p class="sub">公布后学生即可查看，整班分数将锁定，不能撤回。</p><dl class="publish-facts"><dt>课程</dt><dd>${esc(ws.data.name)}</dd><dt>班级</dt><dd>${esc(group.className)}</dd><dt>本班成员</dt><dd>${ws.sheet.total} 名</dd><dt>核对版本</dt><dd>v${ws.sheet.version}</dd></dl><div class="actions"><button class="btn ghost" id="publish-cancel" autofocus>返回检查</button><button class="btn" id="publish-now">${glyph('file-check-2')}确认公布</button></div></div>`;
   mountModal(d);
   d.querySelector('#publish-cancel').onclick = () => d.close();
   d.querySelector('#publish-now').onclick = () => { d.close(); confirmSheet(); };
 }
 
-function currentScores() {
-  return (ws.sheet.scores || []).map(r => {
-    const raw = ws.draft[r.studentId];
-    const v = raw === undefined ? '' : String(raw).trim();
-    return { studentId: r.studentId, score: v === '' ? null : Number(v) };
-  });
-}
-
-async function saveDraft() {
+async function saveDraft(version = ws.sheet.version) {
   const msg = document.getElementById('ws-msg'), view = Enterprise.scope(app.firstElementChild);
   msg.innerHTML = '';
   const bad = (ws.sheet.scores || []).filter(r => {
     const v = String(ws.draft[r.studentId] === undefined ? '' : ws.draft[r.studentId]).trim();
-    return v !== '' && !validScore(v);
+    return v !== '' && !ScoreEditor.valid(v);
   });
   if (bad.length > 0) {
     msg.innerHTML = `<div class="notice bad">${ICON.alert}<div>存在非法分数，本次没有保存任何一行：
@@ -809,40 +768,29 @@ async function saveDraft() {
     return;
   }
 
+  const submitted = ScoreEditor.edits();
+  if (!submitted.length) return;
+  const restore = ScoreEditor.busy();
   const saveBtn = document.getElementById('ws-save');
-  if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = '暂存中…'; }
+  const label = saveBtn.innerHTML;
+  saveBtn.textContent = '暂存中…';
   try {
     const res = await api('PUT',
       `/api/teacher/courses/${encodeURIComponent(ws.courseId)}/scoresheets/${encodeURIComponent(ws.groupId)}`,
-      { version: ws.sheet.version, scores: currentScores() });
+      { version, scores: submitted });
     if (!view.current() || !msg.isConnected) return;
+    if (!Number.isInteger(res?.version) || res.version !== version + 1) {
+      throw new Error('未能核实保存结果，请重新核对成绩。');
+    }
     ws.sheet.version = res.version;
     toast('已暂存草稿（v' + res.version + '）');
     await loadSheet();
   } catch (e) {
     if (!view.current() || !msg.isConnected) return;
-    if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '暂存草稿'; }
-    if (e.error === 'STALE_VERSION') {
-      // 并发冲突：保留已填输入，并列两个动作，不自动覆盖
-      msg.innerHTML = `
-        <div class="notice bad">${ICON.alert}<div>
-          <b>${esc(e.message)}</b> —— 你的版本 v${esc(e.body.yourVersion)}，服务器当前 v${esc(e.body.currentVersion)}。
-          你填的值仍保留在输入框里，请自己决定怎么处理。
-          <div style="margin-top:10px;display:flex;gap:10px">
-            <button class="btn ghost" id="keep-mine">保留我填的（按最新版本重新暂存）</button>
-            <button class="btn ghost" id="see-latest">查看最新值</button>
-          </div>
-        </div></div>`;
-      const keep = document.getElementById('keep-mine');
-      keep.addEventListener('click', async () => {
-        ws.sheet.version = e.body.currentVersion;
-        await saveDraft();
-      });
-      document.getElementById('see-latest').addEventListener('click', () => {
-        const rows = (e.body.latestValues || []).map(v =>
-          `<li>${esc(v.name)}：${v.score === null ? '未录入' : esc(v.score)}</li>`).join('');
-        msg.innerHTML = `<div class="notice">${ICON.clock}<div><b>服务器上的最新值</b><ul style="margin:6px 0 0 18px">${rows}</ul></div></div>`;
-      });
+    restore();
+    saveBtn.innerHTML = label;
+    if (e.error === 'STALE_VERSION' && Array.isArray(e.body.latestValues)) {
+      ScoreEditor.conflict(msg, e.body, submitted);
       return;
     }
     if (e.error === 'SHEET_LOCKED') {
@@ -850,7 +798,8 @@ async function saveDraft() {
       return;
     }
     msg.innerHTML = `<div class="notice bad">${ICON.alert}<div>暂存失败：${esc(e.message)}<br>
-      <span class="muted">你刚填的内容仍保留在页面上，没有丢失。</span></div></div>`;
+      <span class="muted">输入仍保留在页面上。</span></div></div>`;
+    msg.scrollIntoView({block:'nearest'});
   }
 }
 
@@ -858,27 +807,47 @@ async function confirmSheet() {
   const msg = document.getElementById('ws-msg'), view = Enterprise.scope(app.firstElementChild);
   if (isDirty()) { msg.innerHTML = '<div class="notice warn">请先暂存当前页的修改，再最终确认。</div>'; return; }
   msg.innerHTML = '';
-  const btn = document.getElementById('ws-confirm');
-  if (btn) { btn.disabled = true; btn.textContent = '确认中…'; }
+  const restore = ScoreEditor.busy();
+  const btn = document.getElementById('ws-confirm'), label = btn.innerHTML;
+  btn.textContent = '确认中…';
   try {
-    await api('POST',
-      `/api/teacher/courses/${encodeURIComponent(ws.courseId)}/scoresheets/${encodeURIComponent(ws.groupId)}/confirm`);
+    const result = await api('POST',
+      `/api/teacher/courses/${encodeURIComponent(ws.courseId)}/scoresheets/${encodeURIComponent(ws.groupId)}/confirm?version=${ws.sheet.version}`);
+    if (result?.status !== 'CONFIRMED' || result.locked !== true) throw new Error('公布结果未能核实，请刷新后核对。');
     if (!view.current() || !msg.isConnected) return;
     toast('已最终确认，整班转为只读');
     await loadSheet();
   } catch (e) {
     if (!view.current() || !msg.isConnected) return;
-    if (btn) { btn.disabled = false; btn.textContent = '最终确认'; }
+    restore();
+    btn.innerHTML = label;
+    if (e.error === 'STALE_VERSION' || e.error === 'SHEET_LOCKED') {
+      msg.innerHTML = `<div class="notice warn">${esc(e.message)} <button class="btn ghost" id="reload-review">重新核对</button></div>`;
+      document.getElementById('reload-review').onclick = async () => {
+        if (!isDirty() || await confirmAction('放弃本页修改并重新核对？')) loadSheet();
+      };
+      msg.scrollIntoView({block:'nearest'});
+      return;
+    }
     if (e.error === 'INCOMPLETE_SHEET') {
-      const nr = (e.body.notRecorded || []).map(s => esc(s.name)).join('、') || '无';
-      const iv = (e.body.invalid || []).map(s => `${esc(s.name)}（${esc(s.value)}）`).join('、') || '无';
+      // The server reports internal scan batches, which differ from the visible pages.
+      const missing = e.body.notRecorded || [], invalid = e.body.invalid || [];
+      const student = row => `${esc(row.name)}（${esc(row.sno)}）`;
+      const next = document.getElementById('next-unfilled');
+      const canJump = !next.disabled && missing.some(row => ws.sheet.scores.some(r => r.studentId === row.studentId));
       msg.innerHTML = `<div class="notice bad">${ICON.alert}<div>
-        <b>${esc(e.message)}</b><br>未录入：${nr}<br>非法：${iv}<br>
-        <span class="muted">校验范围含其他分页（第 ${(e.body.scannedPages || []).join('、')} 页）；只要有一项没填好，整班都不公布。</span>
+        <b>${esc(e.message)}</b>
+        ${missing.length ? `<p>待补录 ${missing.length} 人 · ${missing.map(student).join('、')}</p>` : ''}
+        ${invalid.length ? `<p>请核对分数 · ${invalid.map(r => student(r) + ' ' + esc(r.value)).join('、')}</p>` : ''}
+        ${canJump ? '<button type="button" class="btn ghost" id="fix-missing">定位本页空分</button>' :
+          '<span class="muted">已检查全班成绩，请按学号核对其他页面或刷新名单。</span>'}
       </div></div>`;
+      if (canJump) msg.querySelector('#fix-missing').onclick = () => next.click();
+      msg.scrollIntoView({block:'nearest'});
       return;
     }
     msg.innerHTML = `<div class="notice bad">${ICON.alert}<div>${esc(e.message)}</div></div>`;
+    msg.scrollIntoView({block:'nearest'});
   }
 }
 
@@ -963,12 +932,13 @@ function renderMembersTab() {
 }
 
 async function openBulk() {
+  if (isDirty()) { toast('请先暂存当前页的修改，再批量加入成员。', true); return; }
   const pageView = Enterprise.scope(app.firstElementChild);
   // 先取共享目录的班级列表
   let classes;
   try {
     classes = (await api('GET', '/api/classes')).items || [];
-    if (!pageView.current()) return;
+    if (!pageView.current() || isDirty() || app.querySelector('dialog[open]')) return;
   } catch (e) {
     if (!pageView.current()) return;
     toast(e.message, true);
@@ -996,7 +966,8 @@ async function openBulk() {
     </div>`;
   mountModal(mask);
   const view = Enterprise.scope(mask);
-  const close = () => mask.close();
+  let saving = false, previewId = 0, reviewedClass = null;
+  const close = () => { if (!saving) mask.close(); };
   mask.querySelector('#b-cancel').addEventListener('click', close);
   mask.addEventListener('click', e => { if (e.target === mask) close(); });
 
@@ -1004,11 +975,24 @@ async function openBulk() {
   const previewBox = mask.querySelector('#b-preview');
   const runBtn = mask.querySelector('#b-run');
 
-  mask.querySelector('#b-preview-btn').addEventListener('click', async () => {
+  const previewBtn = mask.querySelector('#b-preview-btn');
+  classSel.onchange = () => {
+    previewId++;
+    reviewedClass = null;
+    runBtn.disabled = true;
+    previewBtn.disabled = false;
+    previewBox.textContent = '已更换班级，请重新预览。';
+  };
+  previewBtn.addEventListener('click', async () => {
+    const id = ++previewId, classId = classSel.value;
+    reviewedClass = null;
+    previewBtn.disabled = runBtn.disabled = true;
+    previewBox.textContent = '正在核对成员…';
     try {
       const p = await api('POST', `/api/teacher/courses/${encodeURIComponent(ws.courseId)}/members:bulk`,
-        { dryRun: true, classId: classSel.value });
-      if (!view.current()) return;
+        { dryRun: true, classId });
+      if (!view.current() || id !== previewId || classSel.value !== classId) return;
+      reviewedClass = classId;
       const sample = (p.sample || []).map(s =>
         `<li><span class="mono">${esc(s.sno)}</span> ${esc(s.name)} — ${s.action === 'ADD' ? '将加入' : '已在课程中'}</li>`).join('');
       previewBox.innerHTML = `
@@ -1017,24 +1001,33 @@ async function openBulk() {
           已在课程 ${p.alreadyMember} 人，本次将加入 <b>${p.toAdd}</b> 人。
           <ul style="margin:8px 0 0 18px">${sample}</ul></div>
         </div>`;
-      runBtn.disabled = p.toAdd === 0;
+      runBtn.disabled = !(p.toAdd > 0);
     } catch (e) {
-      if (!view.current()) return;
+      if (!view.current() || id !== previewId) return;
       previewBox.innerHTML = `<div class="notice bad" style="margin-bottom:0">${esc(e.message)}</div>`;
+    } finally {
+      if (view.current() && id === previewId) previewBtn.disabled = false;
     }
   });
 
   runBtn.addEventListener('click', async () => {
+    if (saving || !reviewedClass || reviewedClass !== classSel.value) return;
+    saving = true;
+    classSel.disabled = previewBtn.disabled = runBtn.disabled = mask.querySelector('#b-cancel').disabled = true;
     try {
       const r = await api('POST', `/api/teacher/courses/${encodeURIComponent(ws.courseId)}/members:bulk`,
-        { dryRun: false, classId: classSel.value });
+        { dryRun: false, classId: reviewedClass });
       if (!view.current()) return;
+      saving = false;
       close();
       toast(`已加入 ${r.added} 人，跳过 ${r.skipped} 人`);
       ws.groupId = null;
       await renderWorkspace(ws.courseId);
     } catch (e) {
       if (!view.current()) return;
+      saving = false;
+      reviewedClass = null;
+      classSel.disabled = previewBtn.disabled = mask.querySelector('#b-cancel').disabled = false;
       previewBox.innerHTML = `<div class="notice bad" style="margin-bottom:0">${esc(e.message)}</div>`;
     }
   });
@@ -1043,12 +1036,14 @@ async function openBulk() {
 /* ---------------- 学生：我的课程与成绩（P6） ---------------- */
 
 async function renderStudentGrades(filter) {
-  const active = filter || 'ALL';
+  const active = ['PASSED','FAILED','UNPUBLISHED','ABSENT','DEFERRED'].includes(filter) ? filter : 'ALL';
+  let fetchedAt;
 
   let me, data;
 
-  if (stuCache && stuCache.token === Store.token) {
+  if (stuCache && stuCache.token === Store.token && app.querySelector('[data-page="student-grades"]')) {
     // 已经加载过：直接复用，切筛选不再打接口（也就不会闪骨架）
+    fetchedAt = stuCache.fetchedAt;
     me = stuCache.me;
     data = stuCache.data;
   } else {
@@ -1063,7 +1058,8 @@ async function renderStudentGrades(filter) {
     try {
       [me,data] = await Promise.all([api('GET','/api/student/me'), api('GET','/api/student/courses')]);
       if (!view.current()) return;
-      stuCache = { me, data, token };
+      fetchedAt = nowText();
+      stuCache = { me, data, token, fetchedAt };
     } catch (e) {
     if (!view.current()) return;
     app.innerHTML = shell({
@@ -1083,7 +1079,7 @@ async function renderStudentGrades(filter) {
     ? allItems
     : allItems.filter(c => active === 'UNPUBLISHED'
         ? c.publishStatus === 'UNPUBLISHED'
-        : c.passStatus === active);
+        : c.passStatus === active || c.examState === active);
   const counts = {
     ALL: allItems.length,
     PASSED: allItems.filter(c => c.passStatus === 'PASSED').length,
@@ -1091,21 +1087,25 @@ async function renderStudentGrades(filter) {
     UNPUBLISHED: allItems.filter(c => c.publishStatus === 'UNPUBLISHED').length
   };
 
+  for (const state of ['ABSENT', 'DEFERRED']) {
+    const count = allItems.filter(c => c.examState === state).length;
+    if (count || active === state) counts[state] = count;
+  }
   const classLabel = me.classId ? me.className : (me.classLabel || '未分班');
 
   const rows = items.map((c, index) => {
-    const published = c.publishStatus === 'PUBLISHED';
+    const published = c.publishStatus === 'PUBLISHED' && c.score != null;
     const scoreCell = published
       ? `<span class="mono" style="font-size:19px;font-weight:700;${c.passStatus === 'PASSED' ? 'color:var(--ok-fg)' : ''}">${fmtScore(c.score, true)}</span>`
       : '<span class="dash-score" style="font-size:17px">—</span>';
-    const chip = c.publishStatus === 'UNPUBLISHED'
-      ? '<span class="chip warn">未公布</span>'
+    const chip = !published
+      ? `<span class="chip warn">${esc(c.statusLabel || '未公布')}</span>`
       : (c.passStatus === 'PASSED' ? '<span class="chip ok">已通过</span>' : '<span class="chip bad">未通过</span>');
     return `
       <tr class="row-hover" data-order="${index}" data-name="${esc(c.name)}" data-search="${esc((c.name+' '+c.code).toLocaleLowerCase())}" data-score="${published&&c.score!=null?Number(c.score):-1}">
-        <td style="width:52px"><div class="badge ${badgeClass(c.courseId)}">${esc((c.name || '').slice(0, 1))}</div></td>
+        <td class="book-cell">${Volumes.cover(c,allItems.indexOf(c))}</td>
         <td>
-          <a class="row-link" href="#/student/courses/${encodeURIComponent(c.courseId)}">${esc(c.name)}</a>
+          <a class="row-link" aria-label="查看${esc(c.name)}的课程详情" href="#/student/courses/${encodeURIComponent(c.courseId)}">课程详情</a>
           <div class="muted mono">${esc(c.code)}</div>
         </td>
         <td style="width:120px;text-align:right">${scoreCell}</td>
@@ -1117,7 +1117,8 @@ async function renderStudentGrades(filter) {
     ['ALL', '全部课程', counts.ALL],
     ['PASSED', '已通过', counts.PASSED],
     ['FAILED', '未通过', counts.FAILED],
-    ['UNPUBLISHED', '未公布', counts.UNPUBLISHED]
+    ['UNPUBLISHED', '未公布', counts.UNPUBLISHED],
+    ...['ABSENT','DEFERRED'].filter(key => key in counts).map(key => [key, labelOf(key), counts[key]])
   ].map(([k, label, n]) => `
     <button class="side-row ${active === k ? 'active' : ''}" data-filter="${k}">
       <span class="grow">${label}</span><span class="meta">${n} 门</span>
@@ -1126,12 +1127,12 @@ async function renderStudentGrades(filter) {
   const emptyBlock = active === 'ALL'
     ? emptyState({
         icon: ICON.book, title: '还没有加入任何课程',
-        desc: '课程由任课教师加入你之后才会出现在这里；「没有课程」与「成绩未公布」是两种不同的空。'
+        desc: '任课教师将你加入课程后，这里会显示课程和成绩。'
       })
     : emptyState({
         icon: ICON.search, tone: 'search',
         title: '当前筛选没有课程',
-        desc: `筛选「${labelOf(active)}」下没有课程。共 ${counts.ALL} 门课程，都是别的状态。`,
+        desc: `没有「${labelOf(active)}」的课程，可返回查看全部 ${counts.ALL} 门课程。`,
         action: '清除筛选', actionId: 'clear-filter'
       });
 
@@ -1145,12 +1146,12 @@ async function renderStudentGrades(filter) {
     topIcon: ICON.grades,
     topTitle: '我的课程与成绩',
     topMeta: `${me.name} · ${classLabel}`,
-    topRight: `<button class="btn ghost icon-button" id="refresh-grades" title="刷新成绩" aria-label="刷新成绩">${glyph('refresh-cw')}</button><a class="btn btn-link" href="#/student/report">${glyph('file-text')}个人成绩单</a>`,
+    topRight: `<button class="btn ghost icon-button" id="refresh-grades" title="刷新成绩" aria-label="刷新成绩">${glyph('refresh-cw')}</button><a class="btn ghost btn-link" href="#/student/report">${glyph('file-text')}个人成绩单</a>`,
     body: `
       ${Gradebook.studentStrip(allItems)}
-      <div class="student-course-tools"><div class="input-wrap">${ICON.search}<input class="input" type="search" id="student-course-search" aria-label="搜索我的课程" placeholder="查找课程名称或代码"></div><label class="select-label">排序<select class="input" id="student-course-sort"><option value="original">课程顺序</option><option value="name">课程名称</option><option value="score">已公布分数从高到低</option></select></label></div>
-      <div class="list-heading"><h2>${active === 'ALL' ? '我的课程' : labelOf(active)+'课程'}</h2><span class="hint" id="student-match-count" role="status">${items.length} 门</span></div>
-      <div class="panel">
+      <div class="student-course-tools"><div class="input-wrap">${ICON.search}<input class="input" type="search" id="student-course-search" aria-label="搜索我的课程" placeholder="查找课程名称或代码"></div><select class="input" id="student-status" aria-label="按公布或通过状态筛选">${Object.keys(counts).map(key => `<option value="${key}" ${active === key ? 'selected' : ''}>${key === 'ALL' ? '全部课程' : labelOf(key)}（${counts[key]}）</option>`).join('')}</select><select class="input" id="student-course-sort" aria-label="课程排序"><option value="original">课程顺序</option><option value="name">课程名称</option><option value="score">分数从高到低</option></select></div>
+      <div class="list-heading"><h2>${active === 'ALL' ? '我的课程' : labelOf(active)+'课程'}</h2><span class="hint" id="student-match-count" role="status">${items.length} 门</span>${items.length ? `<button type="button" class="btn" id="open-volume">${glyph('book-open')}翻阅成绩</button>` : ''}</div>
+      <div class="panel volume-case">
         ${items.length === 0 ? emptyBlock : `
           <table class="student-courses">
             <thead><tr><th></th><th>课程</th><th style="text-align:right">分数</th><th style="text-align:right">状态</th></tr></thead>
@@ -1158,12 +1159,7 @@ async function renderStudentGrades(filter) {
           </table>`}
       </div>
       <div id="student-search-empty" hidden>${emptyState({icon:ICON.search,title:'没有匹配的课程',desc:'试试其他名称或课程代码。',action:'清除搜索',actionId:'student-clear-search'})}</div>
-      <p class="grade-legend">${ICON.clock} 未公布的课程不计入均分；已公布的 0 分计入。</p>`,
-    footLeft: `<span>共 ${counts.ALL} 门课程</span>
-      <span style="color:var(--ok-fg)">${counts.PASSED} 门已通过</span>
-      <span style="color:var(--bad-fg)">${counts.FAILED} 门未通过</span>
-      <span style="color:var(--warn-fg)">${counts.UNPUBLISHED} 门未公布</span>`,
-    footRight: '通过线 60 分 · 数据更新于 ' + nowText()
+      <p class="grade-legend">${ICON.clock} 未公布的课程不计入均分，已公布的 0 分计入。${counts.ABSENT || counts.DEFERRED ? '缺考和缓考暂不计入均分。' : ''}通过线 60 分 · 更新于 ${esc(fetchedAt)}</p>`
   });
   bindShell();
 
@@ -1173,14 +1169,19 @@ async function renderStudentGrades(filter) {
       go(k === 'ALL' ? '#/student/grades' : '#/student/grades?status=' + k);
     });
   });
+  document.getElementById('student-status').onchange = event => {
+    const key = event.target.value;
+    go(key === 'ALL' ? '#/student/grades' : '#/student/grades?status=' + key);
+  };
   document.getElementById('refresh-grades').onclick = () => { stuCache=null; renderStudentGrades(active); };
   Learning.bindStudentTools();
+  Volumes.bind(items,me);
   const cf = document.getElementById('clear-filter');
   if (cf) cf.addEventListener('click', () => go('#/student/grades'));
 }
 
 function labelOf(k) {
-  return { PASSED: '已通过', FAILED: '未通过', UNPUBLISHED: '未公布' }[k] || k;
+  return { PASSED: '已通过', FAILED: '未通过', UNPUBLISHED: '未公布', ABSENT: '缺考', DEFERRED: '缓考' }[k] || k;
 }
 
 /* ---------------- 班级与学生目录（P4） ---------------- */
@@ -1350,6 +1351,7 @@ function paintDirectory() {
     topTitle: current.name,
     topMeta: `${current.studentCount} 名学生 · 共享目录`,
     topRight: `<button class="btn ghost" id="rename-class">${glyph('square-pen')}重命名</button>
+               <button class="btn secondary" id="import-students">${glyph('upload')}批量导入</button>
                <button class="btn" id="add-student">${ICON.plus}添加学生</button>`,
     body: pageIntro('班级目录', current.name) + bodyHtml,
     footLeft: `<span>${dir.classes.length} 个班级</span>
@@ -1362,6 +1364,14 @@ function paintDirectory() {
 
   const rs = document.getElementById('retry-students');
   if (rs) rs.addEventListener('click', () => loadStudents());
+
+  document.getElementById('import-students')?.addEventListener('click', () => DirectoryTools.openImport(current));
+  app.querySelectorAll('[data-transfer-student]').forEach(button => {
+    button.onclick = () => {
+      const student = (dir.data?.items || []).find(item => item.studentId === button.dataset.transferStudent);
+      if (student) DirectoryTools.openTransfer(student, current);
+    };
+  });
 
   const addBtn = document.getElementById('add-student');
   if (addBtn) addBtn.addEventListener('click', () => openStudentModal(current.classId, current.name));
@@ -1470,7 +1480,8 @@ function studentsBodyHtml(d, current) {
         <td>${esc(s.name)}${s.registered === false
           ? ' <span class="chip warn" title="教师已建档，学生还没用学号注册">未注册</span>' : ''}</td>
         <td class="muted" style="width:210px">${esc(s.className || '—')}</td>
-        <td style="width:90px;text-align:right">
+        <td class="student-row-actions">
+          <button type="button" class="btn text" data-transfer-student="${esc(s.studentId)}" aria-label="为${esc(s.name)}转班">转班</button>
           <button class="btn text danger" data-del-student="${esc(s.studentId)}"
                   data-name="${esc(s.name)}" data-sno="${esc(s.sno)}">删除</button>
         </td>
@@ -1560,7 +1571,7 @@ function openClassModal(mode, current) {
   const mask = document.createElement('dialog');
   mask.className = 'modal-mask';
   mask.innerHTML = `
-    <div class="modal" style="width:520px">
+    <div class="modal">
       <h3>${isCreate ? '新建班级' : '重命名班级'}</h3>
       <div class="sub">${isCreate ? '班级是全体教师共享的目录，名称必须全局唯一。' : '只改名称，不改班级标识；学生归属与课程分组都不动。'}</div>
       <div class="field">
@@ -1645,7 +1656,7 @@ function openStudentModal(classId, className) {
   const mask = document.createElement('dialog');
   mask.className = 'modal-mask';
   mask.innerHTML = `
-    <div class="modal" style="width:560px">
+    <div class="modal">
       <h3>添加学生</h3>
       <div class="sub">目标班级：<b>${esc(className)}</b>　学号由学校给定，账号名由系统生成。</div>
       <div class="field">
@@ -1771,13 +1782,13 @@ function openDeleteClass(current) {
   const mask = document.createElement('dialog');
   mask.className = 'modal-mask';
   mask.innerHTML = `
-    <div class="modal" style="width:560px">
+    <div class="modal">
       <h3>删除班级</h3>
       <div class="sub">将删除 <b>${esc(current.name)}</b>（${current.studentCount} 名学生）。此操作不可恢复。</div>
       <div id="dc-err"></div>
       <div class="actions">
         <button class="btn ghost" id="dc-cancel">取消</button>
-        <button class="btn" id="dc-ok" style="background:var(--bad-fg)">确认删除</button>
+        <button class="btn" id="dc-ok">确认删除</button>
       </div>
     </div>`;
   mountModal(mask);
@@ -1820,13 +1831,13 @@ function openDeleteStudent(studentId, name, sno) {
   const mask = document.createElement('dialog');
   mask.className = 'modal-mask';
   mask.innerHTML = `
-    <div class="modal" style="width:560px">
+    <div class="modal">
       <h3>删除学生</h3>
       <div class="sub">将删除 <b>${esc(name)}</b>（<span class="mono">${esc(sno)}</span>）及其账号。此操作不可恢复。</div>
       <div id="ds-err"></div>
       <div class="actions">
         <button class="btn ghost" id="ds-cancel">取消</button>
-        <button class="btn" id="ds-ok" style="background:var(--bad-fg)">确认删除</button>
+        <button class="btn" id="ds-ok">确认删除</button>
       </div>
     </div>`;
   mountModal(mask);
@@ -1863,19 +1874,45 @@ function openDeleteStudent(studentId, name, sno) {
 
 /* ---------------- 路由 ---------------- */
 
+function courseIdFromRoute(raw, fallback) {
+  try { return decodeURIComponent(raw); }
+  catch (_) {
+    toast('课程链接格式有误，已返回课程目录。', true);
+    go(fallback);
+    return null;
+  }
+}
+
 async function render() {
   const hash = location.hash || '#/login';
   const previous = app.querySelector('.shell')?.dataset.route;
-  if (Store.token && previous && previous !== hash && app.querySelector('.score-table') && isDirty() && !confirm('还有未暂存的成绩。放弃修改并离开？')) {
-    history.replaceState(history.state, '', previous); return;
+  if (Store.token && previous && app.querySelector('.score-table') && isDirty()) {
+    const leave = await confirmAction('还有未暂存的成绩。放弃修改并离开？');
+    if (location.hash !== hash) return;
+    if (!leave) {
+      history.replaceState(history.state, '', previous); return;
+    }
   }
 
   Enterprise.startRoute();
   clearTimeout(directoryTimer);
   app.querySelectorAll('dialog').forEach(dialog => { if (dialog.open) dialog.close(); dialog.remove(); });
   const routeView = Enterprise.scope();
-  if (hash.startsWith('#/register')) { renderRegister(); return; }
-  if (hash.startsWith('#/login')) { renderLogin(); return; }
+  const departure = Volumes.depart();
+  if (departure) {
+    await departure;
+    if (!routeView.current()) return;
+  }
+  const paint = () => renderPage(hash, routeView);
+  if (departure) return paint();
+  // The router dispatches immediately. Only the transition needs the data-ready
+  // promise, so a remount can supersede a pending request on the same URL.
+  PageMotion.run(hash, paint, routeView);
+}
+
+async function renderPage(hash, routeView) {
+  if (hash.startsWith('#/register')) return renderRegister();
+  if (hash.startsWith('#/login')) { return renderLogin(); }
 
   // 需要登录的路由
   if (!Store.token) { go('#/login', { expired: false }); return; }
@@ -1883,7 +1920,7 @@ async function render() {
     try {
       const me = await api('GET', '/api/me');
       if (!routeView.current()) return;
-      if (!me || !['TEACHER','STUDENT'].includes(me.role) || !Array.isArray(me.navigation)) throw new Error('服务未返回有效账号，请重新登录。');
+      if (!me || !['TEACHER','STUDENT','ADMIN'].includes(me.role) || !Array.isArray(me.navigation)) throw new Error('服务未返回有效账号，请重新登录。');
       Store.me = me;
     } catch (error) {
       if (!routeView.current()) return;
@@ -1895,48 +1932,53 @@ async function render() {
 
   if (!routeView.current()) return;
   const me = Store.me;
-  if (hash === '#/account/security') { Enterprise.security(); return; }
+  if (hash === '#/account/security') { return Enterprise.security(); }
+  if (hash === '#/campus/roster' && me.role === 'ADMIN') { await renderDirectory(); return; }
+  if (hash.startsWith('#/campus/')) { await CampusUI.render(hash.split('?')[0].slice(9)); return; }
+  if (me.role === 'ADMIN') { go('#/campus/home'); return; }
   if (hash.split('?')[0] === '#/teacher/audit') {
     if (me.role !== 'TEACHER') { go('#/student/grades'); return; }
-    Enterprise.audit(); return;
+    return Enterprise.audit();
   }
 
   if (hash.startsWith('#/teacher/dashboard')) {
     if (me.role !== 'TEACHER') { go('#/student/grades'); return; }
-    Gradebook.board(); return;
+    return Gradebook.board();
   }
   if (hash.startsWith('#/teacher/courses/')) {
     if (me.role !== 'TEACHER') { go('#/student/grades'); return; }
-    const id = decodeURIComponent(hash.replace('#/teacher/courses/', '').split('?')[0]);
+    const id = courseIdFromRoute(hash.replace('#/teacher/courses/', '').split('?')[0], '#/teacher/courses');
+    if (id === null) return;
     const view = new URLSearchParams(hash.split('?')[1] || '').get('view');
-    if (view === 'overview') { Learning.overview(id); return; }
+    if (view === 'overview') { return Learning.overview(id); }
     ws.groupId = new URLSearchParams(hash.split('?')[1] || '').get('group'); ws.page = 1; ws.tab = view === 'members' ? 'members' : 'scores';
-    renderWorkspace(id); return;
+    return renderWorkspace(id);
   }
   if (hash.startsWith('#/teacher/courses')) {
     if (me.role !== 'TEACHER') { go('#/student/grades'); return; }
-    renderCourses(); return;
+    return renderCourses();
   }
   if (hash.startsWith('#/teacher/classes')) {
     if (me.role !== 'TEACHER') { go('#/student/grades'); return; }
-    renderDirectory();
-    return;
+    return renderDirectory();
   }
   if (hash.startsWith('#/student/courses/')) {
     if (me.role !== 'STUDENT') { go('#/teacher/dashboard'); return; }
-    Learning.studentDetail(decodeURIComponent(hash.split('/')[3].split('?')[0])); return;
+    const id = courseIdFromRoute(hash.split('/')[3].split('?')[0], '#/student/grades');
+    if (id !== null) return Learning.studentDetail(id);
+    return;
   }
   if (hash === '#/student/report') {
     if (me.role !== 'STUDENT') { go('#/teacher/dashboard'); return; }
-    stuCache = null; Gradebook.transcript(); return;
+    stuCache = null; return Gradebook.transcript();
   }
   if (hash.startsWith('#/student/grades')) {
     if (me.role !== 'STUDENT') { go('#/teacher/dashboard'); return; }
-    const m = hash.match(/status=([A-Z]+)/);
-    renderStudentGrades(m ? m[1] : 'ALL'); return;
+    const status = new URLSearchParams(hash.split('?')[1] || '').get('status');
+    return renderStudentGrades(status);
   }
 
-  go(me.role === 'TEACHER' ? '#/teacher/dashboard' : '#/student/grades');
+  go(me.role === 'ADMIN' ? '#/campus/home' : me.role === 'TEACHER' ? '#/teacher/dashboard' : '#/student/grades');
 }
 
 window.addEventListener('storage', event => {

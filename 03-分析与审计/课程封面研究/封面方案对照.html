@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>学序 · 课名与封面实验</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f1e6;color:#352d24;font:15px/1.6 "Microsoft YaHei",system-ui,sans-serif}
+main{width:min(1080px,92%);margin:4vh auto 56px}
+header,form,.choices,.pick{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header{border-bottom:1px solid #d7cbb5;padding-bottom:18px;margin-bottom:22px}
+header b{background:#9d341c;color:#fff3d3;border-radius:4px;padding:4px 9px;font-size:21px}
+h1,h2,h3,p{margin:0}
+h1{font:600 26px/1.5 "Songti SC",SimSun,serif}h2{font-size:16px}header p{margin-left:auto}
+p,small{color:#665c4c;font-size:14px}
+input,button{font:inherit;color:inherit;min-height:40px;padding:6px 14px;border-radius:7px;border:1px solid #ccbda2;background:#fffbf2}
+input{flex:1;min-width:120px;min-height:45px}
+button{cursor:pointer}button:hover{border-color:#96381f}button[aria-pressed=true],form button{background:#92381e;border-color:#92381e;color:#fff}
+:focus-visible{outline:3px solid #1a607c;outline-offset:3px}
+.choices{margin:12px 0 26px;gap:8px}
+.choices button,.pick button{font-size:14px;min-height:36px;padding:4px 12px}
+section{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+article{min-width:0}article>p{margin:9px 0 19px}
+.cover{position:relative;isolation:isolate;border-radius:4px 13px 13px 4px;overflow:hidden;background:linear-gradient(90deg,#0002,#fff0 7%,#fff1 94%),var(--cloth);color:#ffefd0;margin-top:8px;display:grid;align-items:center;grid-template-columns:46% 54%;padding:28px 0 28px 30px;min-height:225px;box-shadow:0 8px 18px #6d462413,inset 4px 0 2px #0002}
+.cover:after{content:"";position:absolute;inset:10px;border:1px solid #ffe8aa73;pointer-events:none}
+.cover h3{font-size:clamp(18px,2vw,28px);overflow-wrap:anywhere;line-height:1.4;margin:9px 0}
+.cover b{font-size:12px;color:#ffdd98;letter-spacing:.12em}.cover svg{width:100%;display:block}
+.cover svg [data-part]{transform-origin:center;transform-box:fill-box}
+.pick{border-top:1px solid #d7cbb5;padding-top:18px;margin-bottom:14px}
+aside{padding:15px 20px;background:#fffaf0;border-left:3px solid #9c452a}
+aside p{margin:5px 0}footer{margin-top:18px}
+@media(max-width:770px){section{grid-template-columns:1fr;gap:0}.cover{min-height:175px;padding-block:12px}.cover svg{max-height:175px}header p{width:100%}h1{font-size:22px}form label{width:100%}}
+</style>
+<main>
+<header><b>学</b><h1>课名与封面实验</h1><p>山河学卷　/　独立试验，不会创建课程</p></header>
+<form><label for="title">课程名称</label><input id="title" value="茶叶审评" maxlength="100" autocomplete="off"><button>重播图案</button></form>
+<div class="choices" aria-label="试验课名"></div>
+<section>
+<article><h2>现有系统</h2><div class="cover" id="current"></div><p id="baseline"></p></article>
+<article><h2>建议方案</h2><div class="cover" id="proposal"></div><p id="reason" aria-live="polite"></p></article>
+</section>
+<div class="pick"><strong>换个封面</strong></div>
+<aside><h2>中文语义检索实测</h2><p id="model"></p><p>仅 23 个测试课名有预先计算的 BGE 结果。相似度只用于比较候选，不能当作正确率。右侧用本地规则演示四种新增插图、人工改选和未知课名的抽象图案。</p></aside>
+<footer><small>试试「意式拉花」和「专题研讨」。正式项目尚未接入这些候选。预览只在本机运行，刷新后重置选择。</small></footer>
+</main>
+<script src="../../backend/src/main/resources/static/course-art.js"></script>
+<script>
+'use strict';
+const results = new Map([["茶叶审评",["音乐鉴赏",0.4382],["植物学",0.3842],["茶艺与品鉴",0.6393],["音乐鉴赏",0.4382]],["品茗与茶席",["绘画与美术",0.4139],["音乐鉴赏",0.4014],["茶艺与品鉴",0.749],["咖啡烘焙",0.4158]],["陶轮成型",["机械工程",0.3301],["海洋科学",0.2966],["陶瓷烧制工艺",0.5264],["机械工程",0.3301]],["拉坯与施釉",["绘画与美术",0.4964],["建筑设计",0.4461],["陶瓷烧制工艺",0.6341],["茶艺与品鉴",0.551]],["无人飞行器操控",["人工智能",0.4936],["机械工程",0.3862],["无人机飞行实训",0.7349],["人工智能",0.4936]],["低空航拍",["摄影技术",0.4415],["平面几何",0.3273],["无人机飞行实训",0.514],["摄影技术",0.4415]],["咖啡萃取",["植物学",0.376],["生物学",0.3654],["咖啡烘焙",0.7068],["茶艺与品鉴",0.4445]],["意式拉花",["植物学",0.3908],["平面几何",0.3335],["植物学",0.3908],["咖啡烘焙",0.3495]],["茶席设计",["建筑设计",0.5427],["Python程序设计",0.5007],["茶艺与品鉴",0.6221],["建筑设计",0.5427]],["云计算",["计算机网络",0.6286],["计算机程序设计",0.587],["计算机网络",0.6286],["计算机程序设计",0.587]],["插花",["植物学",0.4575],["绘画与美术",0.3484],["植物学",0.4575],["陶瓷烧制工艺",0.3597]],["机器翻译",["机械工程",0.5003],["外语学习",0.4775],["机械工程",0.5003],["外语学习",0.4775]],["人工智能与法律",["人工智能",0.7713],["法学概论",0.5663],["人工智能",0.7713],["法学概论",0.5663]],["艺术体操",["体育运动",0.602],["绘画与美术",0.5008],["体育运动",0.602],["绘画与美术",0.5008]],["数字人文",["人工智能",0.5462],["高等数学",0.494],["人工智能",0.5462],["高等数学",0.494]],["专题研讨",["法学概论",0.4826],["历史学",0.4585],["法学概论",0.4826],["茶艺与品鉴",0.4619]],["创新创业",["网页设计与开发",0.4248],["人工智能",0.4045],["网页设计与开发",0.4248],["人工智能",0.4045]],["生物化学",["生物学",0.8678],["大学化学",0.7045],["生物学",0.8678],["大学化学",0.7045]],["水墨临摹",["绘画与美术",0.5768],["音乐鉴赏",0.472],["绘画与美术",0.5768],["音乐鉴赏",0.472]],["概率论与数理统计",["概率与统计",0.9092],["法学概论",0.6121],["概率与统计",0.9092],["法学概论",0.6121]],["餐饮礼仪",["音乐鉴赏",0.3585],["建筑设计",0.341],["茶艺与品鉴",0.4578],["咖啡烘焙",0.3973]],["京剧鉴赏",["音乐鉴赏",0.6526],["历史学",0.4445],["音乐鉴赏",0.6526],["茶艺与品鉴",0.5254]],["足球战术",["体育运动",0.4732],["摄影技术",0.4319],["体育运动",0.4732],["摄影技术",0.4319]]].map(([name,...row])=>[name,row]));
+const byId=id=>document.getElementById(id);
+const title=byId('title');
+const styles={
+ tea:['茶席','#21564b','branch','叶片舒展，茶气上升',/茶艺|品茗|茶叶|茶席|茶道|茶文化|制茶/],
+ clay:['陶轮','#8e452b','rise','坯体立起，釉线绕瓶',/陶瓷|陶轮|陶艺|拉坯|施釉|制陶/],
+ air:['飞行','#244f6b','orbit','桨叶依次转入，航线显现',/无人机|无人飞行器|低空航拍/],
+ bean:['烘焙','#704532','loop','咖啡豆翻转，杯中浮出拉花',/咖啡|意式拉花|手冲壶/]
+};
+const path=d=>'<path data-trace="" pathLength="1" stroke-width="2" d="'+d+'"/>';
+const part=shapes=>'<g data-part="">'+shapes+'</g>';
+const circle=(x,y,r)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'"/>';
+const move=(angle,shapes)=>'<g transform="rotate('+angle+')">'+shapes+'</g>';
+const repeat=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('');
+const figures={
+ tea:()=>path('M-44 2Q-40 36 -8 39H6Q34 34 38 2ZM-51 42Q0 56 49 42M38 6C64 -6 59 23 34 20')+
+  part(path('M-5 -7 Q-38 -7 -44 -40 Q-7 -40 -5 -7L-32 -31'))+
+  part(path('M1 -7Q-2 -46 35 -57Q40 -22 1 -7L26 -46'))+path('M50 -5C70 -29 37 -25 53 -48'),
+ clay:()=>part(path('M-22 -50H22L17 -40C8 -14 63 -25 34 28L23 45H-23L-34 28C-63 -25 -8 -14 -17 -40Z'))+
+  path('M-20 -38Q0 -33 20 -38M-39 -4Q0 7 39 -4M-38 17Q0 30 38 17M-50 52Q0 62 50 52M-64 45H-28 M28 45H64')+
+  repeat(5,i=>part(path('M'+(-35+i*14)+' 8 q7 -12 14 0 q-7 12 -14 0'))),
+ air:()=>path('M-80 44Q-25 61 8 43T78 44M-42 -30L42 30M-42 30L42 -30')+part('<rect x="-15" y="-13" width="30" height="26" rx="7" fill="var(--cloth)"/>'+circle(0,0,6))+
+  [[-42,-30],[42,-30],[-42,30],[42,30]].map(([x,y])=>'<g transform="translate('+x+' '+y+')">'+part(circle(0,0,19)+path('M-10 11L10 -11M-11 -10L11 10')+circle(0,0,3))+'</g>').join(''),
+ bean:()=>circle(0,0,43)+circle(0,0,37)+path('M42 -8C72 -24 72 24 42 8 M0 27V-6')+
+  repeat(3,i=>part(path('M0 '+(18-i*11)+'q-25 -2 -23 -18q17 -1 23 18q6 -19 23 -18q2 16 -23 18')))+
+  part(path('M-47 -26C-73 -20 -75 -53 -55 -54C-39 -55 -34 -32 -47 -26 M-64 -51Q-49 -43 -56 -29'))
+};
+function abstract(seed){
+ const n=5+seed%6;
+ return repeat(n,i=>move(i*360/n,part(path('M0 -4 Q'+(10+seed%25)+' -23 0 -57 Q-'+(10+seed%25)+' -23 0 -4'))))+circle(0,0,12+seed%9);
+}
+function custom(name,key,base){
+ const {seed}=base;
+ const [scene,color,gesture,caption]=styles[key]||['锦纹',['#294763','#693a50','#34513b','#5d466c'][seed%4],['orbit','branch','loop'][seed%3],'题名生成的几何纹样'];
+ const fig=key==='neutral'?abstract(seed):figures[key]();
+ const stars=repeat(14,i=>move((seed%360+i*137)%360,circle(60+(seed>>(i%16)&15),0,i%4===0?1.6:.75)));
+ const print='<svg class="etch" viewBox="0 0 240 154" aria-hidden="true" stroke="#ffe4a5" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none" data-gesture="'+gesture+'"><g transform="translate(118 77)"><g opacity=".28">'+circle(0,0,65)+circle(0,0,69)+'</g>'+stars+fig+'</g></svg>';
+ return {scene,color,gesture,caption,print};
+}
+function display(id,name,art){
+ const el=byId(id);
+ const text=document.createElement('div');
+ text.append(document.createElement('b'),document.createElement('h3'));
+ text.firstChild.textContent='山河学卷　/　'+art.scene;
+ text.lastChild.textContent=name||'未命名课程';
+ el.style.setProperty('--cloth',art.color);
+ el.replaceChildren(text);
+ el.insertAdjacentHTML('beforeend',art.print);
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&el.animate)
+   CourseArt.animate(el.querySelector('svg'),(node,frames,start,end,easing)=>node.animate(frames,{duration:1150*(end-start),delay:1150*start,easing,fill:'backwards'}));
+}
+let choice='auto';
+function draw(){
+ const name=title.value.trim(),base=CourseArt.jacketArt({name});
+ const matches=Object.keys(styles).filter(k=>styles[k][4].test(name));
+ const key=choice!=='auto'?choice:matches.length===1?matches[0]:matches.length||base.motif==='atlas'?'neutral':'existing';
+ const art=key==='existing'?base:custom(name,key,base);
+ display('current',name,base);display('proposal',name,art);
+ byId('baseline').textContent=base.motif==='atlas'?'未命中 33 类，使用山川折页。':'按现有规则匹配「'+base.scene+'」。';
+ byId('reason').textContent=(choice!=='auto'?'手动改选。':key==='neutral'?'题意待确认。':key==='existing'?'沿用当前主题。':'示例词匹配。')+(art.caption||'沿用已有插图和动效')+'。';
+ const row=results.get(name);
+ byId('model').textContent=row?'33 个参考名的首选为「'+row[0][0]+'」 '+row[0][1].toFixed(3)+'。加入四个参考名后，前两名为「'+row[2][0]+'」 '+row[2][1].toFixed(3)+' 和「'+row[3][0]+'」 '+row[3][1].toFixed(3)+'。':'该名称未做模型实测，上方仅演示浏览器规则。';
+ document.querySelectorAll('.choices button').forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===name)));
+ document.querySelectorAll('.pick button').forEach(b=>b.setAttribute('aria-pressed',String(b.value===choice)));
+}
+function option(parent,label,key,click){
+ const button=document.createElement('button');
+ button.textContent=label;button.value=key;button.onclick=click;
+ document.querySelector(parent).appendChild(button);
+}
+for(const n of ['茶叶审评','拉坯与施釉','低空航拍','意式拉花','艺术体操','专题研讨','人工智能与法律']){
+ option('.choices',n,n,()=>{title.value=n;choice='auto';draw()});
+}
+for(const [k,label] of Object.entries({auto:'自动',tea:'茶席',clay:'陶轮',air:'飞行',bean:'烘焙',neutral:'锦纹'})){
+ option('.pick',label,k,()=>{choice=k;draw()});
+}
+let timer;
+title.oninput=e=>{choice='auto';clearTimeout(timer);if(!e.isComposing)timer=setTimeout(draw,180)};
+title.oncompositionend=draw;
+document.querySelector('form').onsubmit=e=>{e.preventDefault();clearTimeout(timer);draw()};
+draw();
+</script>
+</html>

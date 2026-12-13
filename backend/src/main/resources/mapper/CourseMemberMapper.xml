@@ -36,6 +36,11 @@
                 #{joinedClassId}, #{joinedClassName}, #{joinedAt})
     </insert>
 
+    <delete id="deleteBlankScore">
+        DELETE FROM score
+        WHERE scoresheet_id = #{scoresheetId} AND student_id = #{studentId} AND score IS NULL
+    </delete>
+
     <delete id="delete">
         DELETE FROM course_member
         WHERE course_id = #{courseId} AND student_id = #{studentId}

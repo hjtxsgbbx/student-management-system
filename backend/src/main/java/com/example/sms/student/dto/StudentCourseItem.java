@@ -10,12 +10,14 @@ import java.math.BigDecimal;
  * 页面拿不到数字，自然也不可能反推成「未通过」。
  *
  * @param publishStatus           PUBLISHED / UNPUBLISHED
+ * @param examState               已公布、暂无有效分数的缺考或缓考，补考生效后不再返回
  * @param serverDraftScoreHidden  仅未公布时出现：说明草稿值已被服务端隐藏
  */
-public record StudentCourseItem(String courseId, String code, String name,
+public record StudentCourseItem(String courseId, String code, String name, String coverKey,
                                 String publishStatus, BigDecimal score,
                                 String passStatus, String statusLabel,
                                 @JsonInclude(JsonInclude.Include.NON_NULL)
                                 Boolean serverDraftScoreHidden,
-                                @JsonInclude(JsonInclude.Include.NON_NULL) String feedback) {
+                                @JsonInclude(JsonInclude.Include.NON_NULL) String feedback,
+                                @JsonInclude(JsonInclude.Include.NON_NULL) String examState) {
 }

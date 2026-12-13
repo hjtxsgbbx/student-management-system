@@ -1,0 +1,307 @@
+/* 山河学卷 · Bindings, ink and paper */
+.opening-viewport[data-binding=scroll] .opening-paper::after {
+  content:"";position:absolute;right:-2.3%;width:5%;height:108%;top:-4%;border-radius:14% / 1%;
+  background:
+    linear-gradient(0deg,#26170780,#ffe29d55 2%,#402911 2.4%,transparent 2.8% 97.2%,#402911 97.6%,#ffe29d55 98%,#26170780),
+    repeating-linear-gradient(0deg,transparent 0 12%,#18271991 12.1%,#fbd77b99 12.4%,transparent 12.6% 12.9%),
+    linear-gradient(90deg,#16322c,#376757 18%,#8fa780 38%,#395f49 68%,#1d3830 95%,#9d7941);
+  border-block:5px solid #ca9b52;box-shadow:inset 1px 0 #fdd58b,3px 0 9px #2c210a55;
+}
+.opening-viewport[data-binding=scroll] .opening-paper::before {
+  content:"";position:absolute;inset:0 0 0 84%;background:linear-gradient(90deg,transparent,#44331d47)
+}
+.opening-viewport[data-binding=wave] .opening-paper {overflow:hidden;transform-style:flat}
+.opening-paper > .surf {
+  position:absolute;inset:0 -30% auto;width:160%;height:140%;box-shadow:none;
+  background:linear-gradient(160deg,#386270,#152e45);--cloth:#264861;color:#e7c98f;
+  mask-image:radial-gradient(ellipse 51% 99% at 50% 100%,black 99%,transparent),
+    linear-gradient(black,black);mask-position:0 0,0 bottom;mask-size:26% 9%,100% 92%;mask-repeat:repeat-x,no-repeat;
+}
+.opening-paper > .surf:nth-child(2) {background:#3f6c7c}
+.opening-paper > .surf:last-child {background:#24415c}
+.opening-paper .surf .etch {position:absolute;inset:0 0 auto;width:100%;height:auto;mask-image:none}
+.opening-paper .surf .etch circle {display:none}
+.opening-paper .surf::before,.opening-paper .surf::after {display:none}
+.tide-ring {position:absolute;top:50%;left:68%;width:42%;aspect-ratio:1;translate:-50% -50%;border:2px solid #ffedbe;box-shadow:0 0 16px 1px #ffe8a552,inset 0 0 10px #ffefba66;border-radius:100%}
+@media(max-width:680px){.tide-ring {left:50%;width:86%}}
+.opening-viewport[data-binding=fold] .opening-paper i:nth-child(1)::before {
+  background-image:linear-gradient(90deg,#ecd0a0a6,#f5debaa1,#b18e5d73),url("art/shan-2-day.webp");
+}
+/* Woven page markers. Smaller workspaces already switch off the landscape. */
+@media screen {
+  .shell {--jade:#276956;--saffron:#b48342;--brush-time:cubic-bezier(.2,.74,.24,1)}
+  [data-light=night] .shell {--jade:#82cab1;--saffron:#e3b566}
+  .shan-mini {--ribbon:#9b3925;overflow:hidden}
+  :is(.edu:is([data-area=directory],[data-area=terms],[data-area=enroll],[data-area=attendance]),.security-page,.shell[data-view=directory]) .shan-mini {--ribbon:#255a4f}
+  :is(.edu:is([data-area=timetable],[data-area=exams],[data-area=weights],[data-area=staff],[data-area=transcript]),.enterprise-page:not(.security-page)) .shan-mini {--ribbon:#27485e}
+  .silk-mark {
+    display:grid;place-items:center;position:absolute;top:0;right:9px;
+    writing-mode:vertical-rl;letter-spacing:.14em;padding:9px 0 13px;width:27px;
+    background:var(--grain),linear-gradient(90deg,#351a1438,transparent 20% 84%,#140c121c),var(--ribbon);
+    color:var(--ivory);font:600 12px/1.4 var(--serif);box-shadow:inset 0 0 0 2px var(--ribbon),inset 0 0 0 3px #fed08a69;
+    clip-path:polygon(0 0,100% 0,100% 100%,50% 88%,0 100%);transform-origin:50% 0;
+  }
+  .page-intro .shan-mini:has(.silk-mark) {mask-image:linear-gradient(90deg,transparent,#000 42%)}
+  .shell:has(.workspace-tabs) .page-intro .silk-mark {font-size:10px;padding-block:5px 9px;width:21px;right:4px}
+  .shell .ink-tap,dialog .ink-tap {position:relative}
+  .shell .ink-tap::after,dialog .ink-tap::after {
+    content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:0;
+    background:radial-gradient(circle at var(--ink-x) var(--ink-y),#eac16f99,#d492353d 60%,transparent);
+  }
+
+  /* Recorded values retain their exact text. A second line shows magnitude. */
+  .shell .score-table :is(.score-input.hasvalue:not(.invalid),.score-box:not(.empty)),.rs-draft .edu-toolbar output {
+    background-image:linear-gradient(90deg,var(--ink-fill,var(--jade)),var(--ink-fill,var(--jade)));
+    background-size:var(--amount,0%) 3px;background-position:left bottom;background-repeat:no-repeat;
+  }
+  .shell .score-table .low-score {--ink-fill:var(--bad-fg)}
+  .shell .score-table tr:focus-within td:first-child {color:var(--pri-deep)}
+  #score-summary {padding-bottom:5px;background:linear-gradient(90deg,var(--gold),var(--jade)) left bottom/var(--amount,0%) 2px no-repeat}
+  .rs-draft .edu-toolbar output {--ink-fill:var(--bad-fg)}
+  .rs-draft .edu-toolbar output.is-balanced {--ink-fill:var(--jade);background-color:var(--ok-bg);color:var(--ok-fg)}
+  .ink-gauge {display:block;background:var(--panel-warm);margin-top:6px;width:min(90%,120px);height:5px;border-radius:3px;overflow:hidden}
+  .ink-gauge::before {content:"";display:block;width:var(--amount);height:100%;background:linear-gradient(90deg,var(--jade),var(--saffron));border-radius:inherit;transform-origin:left}
+  .rs-metrics .ink-gauge {width:100%}
+  .edu :is(.edu-form,.sc-form) label:focus-within>span:first-child {color:var(--pri-deep)}
+  :is(.directory-table,.member-table,.edu-table-wrap,.band-table,.transcript,.course-list,.dt-table-wrap) tbody tr:is(:hover,:focus-within) > :first-child {
+    box-shadow:inset 3px 0 var(--gold);color:var(--pri-deep)
+  }
+  .band-table tbody tr:hover {background:var(--panel)}
+  .band-table tbody tr:hover .bar-track {scale:1 1.38}
+  .band-table tbody tr:hover .bar-value>span:last-child {color:var(--pri-deep);font-weight:650}
+  .band-table tbody tr:hover .num {font-weight:650}
+  .band-table .bar-track {transform-origin:center}
+  .session-record.is-current .session-device {position:relative}
+  .session-record.is-current .session-device::after {content:"";position:absolute;right:-2px;bottom:-2px;width:9px;height:9px;border-radius:100%;border:2px solid var(--card);background:var(--jade)}
+  #security-password-form .field:focus-within label {color:var(--pri)}
+  .edu .date-slip {display:inline-block;position:relative;line-height:1.6;padding:5px 8px 3px;background:var(--panel);
+    border-top:3px solid var(--pri);border-radius:4px;box-shadow:0 1px var(--line),0 3px var(--panel-warm);transform-origin:50% 0}
+  .edu[data-area=timetable] .date-slip {border-color:var(--jade)}
+  .date-slip::before,.date-slip::after {content:"";width:3px;height:7px;border-radius:2px;background:var(--gold);position:absolute;top:-5px}
+  .date-slip::before {left:12%}
+  .date-slip::after {right:12%}
+  .edu-notice .letter {
+    display:inline-block;position:relative;flex:none;width:29px;height:20px;
+    background:linear-gradient(35deg,#ba894c 50%,transparent 51%) left / 52% 100% no-repeat,
+      linear-gradient(-35deg,#d5a86f 50%,transparent 51%) right / 52% 100% no-repeat,#f2d5a6;
+    border-radius:3px;box-shadow:0 2px 3px #38210c24;
+  }
+  .letter::before {content:"";position:absolute;inset:0;background:linear-gradient(#ffdfaa,#dcac6e);
+    clip-path:polygon(0 0,100% 0,50% 66%);transform-origin:50% 0}
+  .letter::after {content:"";position:absolute;left:11px;top:8px;width:7px;height:7px;background:var(--seal);box-shadow:0 0 0 1px #ffeca9;border-radius:50%}
+  .letter.opened {filter:saturate(.32)}
+  .letter.opened::after {display:none}
+  .edu-notice:is(:hover,:focus-visible) .letter::before,.letter.opened::before {transform:rotateX(153deg)}
+  .edu-notice:hover .letter::after {scale:.35}
+  .quiet-water {display:block;position:relative;margin:5px auto 12px;width:52px;height:24px;color:var(--ink-3);
+    background:radial-gradient(ellipse at center,transparent 55%,var(--gold) 57%,transparent 65%) bottom / 100% 8px no-repeat}
+  .quiet-water::before {content:"";position:absolute;bottom:4px;left:9px;width:33px;height:21px;background:currentColor;
+    clip-path:polygon(0 76%,43% 76%,43% 0,48% 0,74% 65%,48% 65%,48% 76%,100% 76%,82% 96%,16% 96%)}
+  .edu-jump {isolation:isolate;overflow:hidden}
+  .edu-jump::before {content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+    background:url("art/shan-1-day.webp") right bottom / auto 100% no-repeat;mask-image:linear-gradient(90deg,transparent 23%,black);opacity:0}
+  [data-light=night] .edu-jump::before {background-image:url("art/shan-1-night.webp")}
+  .edu-jump:is(:hover,:focus-visible)::before {opacity:.23}
+  .edu-jump:is(:hover,:focus-visible)>.glyph {color:var(--pri)}
+  .edu-picks .edu-jump:is(:hover,:focus-visible)>.glyph {color:var(--ivory)}
+}
+@media screen and (max-width:540px){
+  .edu-notice {gap:8px}
+  .edu-notice .letter {scale:.86}
+}
+
+/* Short, one-shot gestures. Nothing loops while a user is reading. */
+@media screen and (prefers-reduced-motion:no-preference) {
+  :root.changing-light::view-transition-image-pair(root) {isolation:isolate}
+  :root.changing-light::view-transition-old(root),:root.changing-light::view-transition-new(root) {animation:none;mix-blend-mode:normal}
+  :root.changing-light::view-transition-new(root) {animation:light-orbit .65s cubic-bezier(.42,0,.17,1) both}
+  html[data-motion=auto] {
+    /* Chromium can paint the source's touch rectangle above a newly opened book. */
+    :is(.volume-cover,.course-card h3 a,.course-open,.board-queue a,.student-courses .row-link) {
+      -webkit-tap-highlight-color:transparent;
+    }
+    .ink-tap::after {animation:ink-drop .4s ease-out}
+    .page-intro .silk-mark {animation:hang .72s var(--brush-time) both}
+    .page-intro:hover .silk-mark {animation:sway .8s ease-out}
+    .page-intro:has(.shan-mini)::before,.edu .edu-card>h2::before {transform-origin:left;animation:write-rule .52s var(--brush-time)}
+    .shell .side :is(.nav-item,.side-row,.report-nav,.campus-nav,.enterprise-nav-link,.edu-side-link):is(:hover,:focus-visible) .glyph {
+      animation:ink-sketch .56s ease-out;
+    }
+    .shell .rail [aria-current=page] .glyph,.shell .edu-side-link[aria-current=page] .glyph {animation:seal-press .41s var(--brush-time)}
+    .shell .topbar :is(.quick-jump,.display-preferences,.side-toggle):is(:hover,:focus-visible) .glyph,
+    .command-option[aria-selected=true] .glyph,.shell .input-wrap:focus-within .glyph {animation:look-closer .42s ease-out}
+    :is(.workspace-tabs,.mode-switch,.view-switch,.light-options) [aria-pressed=true],
+    .dt-steps [aria-current=step] {animation:select-wash .36s ease-out}
+    .side-context :is(.side-row,.edu-side-link) :is(.badge,.meta) {transition:translate .24s}
+    .side-context :is(.side-row,.edu-side-link):is(:hover,:focus-visible) :is(.badge,.meta) {translate:3px 0}
+    .shell select.input:focus-visible,.shell input.input:focus-visible,dialog .input:focus-visible {animation:focus-halo .44s ease-out}
+    :is(.shell,dialog) input[aria-invalid=true] {animation:ink-warn .3s ease-out}
+    .shell :is(.sheet-tools,.foot-actions,.top-actions,.topbar,.board-toolbar) :is(button,a):is(:hover,:focus-visible) .glyph {
+      animation:ink-sketch .58s var(--brush-time);
+    }
+    .shell :is(#board-refresh,#refresh-detail):is(:hover,:focus-visible) .glyph {animation:rewind .54s var(--brush-time)}
+    .shell :is(#board-export,#export-sheet,#print-report):is(:hover,:focus-visible) .glyph {animation:fall-in .42s ease-out}
+    :is(.command-heading,.dialog-icon,.dt-heading) .glyph {animation:seal-press .44s ease-out}
+    .modal-mask[open] .modal>h3::after {content:"";display:block;width:32px;height:2px;margin-top:9px;
+      background:var(--gold);transform-origin:left;animation:write-rule .46s ease-out}
+    .toast:not(.bad)::before {content:"";display:inline-block;width:12px;height:6px;border-left:2px solid;border-bottom:2px solid;
+      rotate:-45deg;vertical-align:4px;margin-right:9px;animation:write-rule .25s ease-out}
+    .shell :is(.empty,.board-empty,.quiet-feedback):hover .glyph {animation:sway .6s ease-out}
+    .quiet-water::before {animation:quiet-boat 1.35s ease-out}
+
+    :is(.course-card:has(a:hover,a:focus-visible),.volume-cover:is(:hover,:focus-visible)) .etch [data-trace] {
+      stroke-dasharray:1 1;animation:course-trace .72s var(--brush-time)
+    }
+    .course-progress i,.board-bar i,.score-scale i,.ink-gauge::before {transform-origin:left}
+    .shell :is(.course-card,.class-progress-row,.board-queue li):is(:hover,:focus-within) :is(.course-progress,.board-bar) i,
+    .edu-table-wrap tr:is(:hover,:focus-within) .ink-gauge::before,.rs-metrics .ink-gauge::before {
+      animation:ink-light .62s var(--brush-time)
+    }
+    .board-queue a .course-tile {transform-origin:left;transition:transform .38s var(--brush-time),box-shadow .38s}
+    .board-queue a:is(:hover,:focus-visible) .course-tile {transform:perspective(160px) rotateY(-29deg);box-shadow:3px 1px #d7bc8a,5px 2px var(--cloth)}
+    .band-table .bar-track,.edu-notice .letter::before,.edu-notice .letter::after {transition:scale .3s,transform .43s var(--brush-time)}
+    .band-table tbody tr:hover .bar-fill {animation:ink-light .55s ease-out}
+    .shell .shan-overview .metric:hover .meter {animation:ink-light .66s ease-out}
+    .shell :is(.stat-card,.metric,.overview-stats>div,.edu-metrics a,.rs-metrics>div):hover :is(.value,dd,strong) {
+      animation:stat-lift .45s var(--brush-time)
+    }
+    .shell :is(.stat-card,.metric,.edu-metrics a):is(:hover,:focus-visible) .glyph {animation:seal-press .48s var(--brush-time)}
+    .sheet-panel :is(.score-table .score-box,.score-table .score-input),#score-summary,.rs-draft .edu-toolbar output {
+      transition:background-size .38s ease-out,background-color .23s,color .23s,border-color .2s;
+    }
+    .score-table .edited .record-state .chip,#draft-indicator.pending,.rs-draft .edu-toolbar output.is-balanced,
+    .sc-summary .edu-tag,.edu [data-roster] tr:focus-within .edu-tag,.session-record.is-current .session-device {animation:seal-press .36s ease-out}
+    .score-table tr:focus-within td:first-child,.edu [data-roster] tr:focus-within td:first-child {animation:line-focus .38s var(--brush-time)}
+    .shell :is(.member-table,.directory-table,.edu-table-wrap,.transcript,.course-list) tbody tr:is(:hover,:focus-within)>:first-child {
+      animation:line-focus .3s var(--brush-time)
+    }
+    .session-record.is-current .session-device::after {animation:focus-halo .8s ease-out 2}
+    .audit-event:hover .audit-action .glyph,.security-columns .enterprise-panel:hover .session-device .glyph {animation:ink-sketch .6s ease-out}
+    .session-record:hover .session-times>div,.audit-event:hover .audit-change,.rs-record[open] .rs-detail,
+    .sc-editor,.edu #transfer-box:not(:empty),details[open]>:is(form,dl,.edu-table-wrap,.rs-entry),
+    .edu-card:has(.edu-form) .edu-form label:focus-within>span:first-child {animation:ink-settle .36s var(--brush-time)}
+    .transcript header::after {animation:seal-press .47s .27s var(--brush-time) backwards}
+    .grade-ticket .score-scale i {animation:write-rule .63s var(--brush-time)}
+    .grade-ticket .chip,.grade-ticket:hover .ticket-top .glyph {animation:seal-press .42s .23s ease-out backwards}
+    .feedback-sheet:hover .quote-mark,.grade-ticket:hover .unpublished-mark .glyph {animation:sway .68s ease-out}
+
+    .edu .edu-jump::before {transition:opacity .4s,clip-path .52s var(--brush-time);clip-path:inset(0 0 0 100%)}
+    .edu .edu-jump:is(:hover,:focus-visible)::before {clip-path:inset(0)}
+    .edu .edu-picks .edu-jump:is(:hover,:focus-visible) .glyph {animation:seal-press .45s var(--brush-time)}
+    .edu .edu-all .edu-jump:is(:hover,:focus-visible) .glyph {animation:ink-sketch .6s ease-out}
+    .edu .edu-event:is(:hover,:focus-visible) time,.sc-view [data-list] tbody tr:nth-child(-n+6) .date-slip {
+      animation:calendar-flip .51s ease-out backwards
+    }
+    .sc-view [data-list] tbody tr:nth-child(2) .date-slip {animation-delay:.055s}
+    .sc-view [data-list] tbody tr:nth-child(3) .date-slip {animation-delay:.11s}
+    .sc-view [data-list] tbody tr:nth-child(n+4) .date-slip {animation-delay:.16s}
+    .edu details>summary::before {transition:transform .26s}
+    .edu .edu-notice:disabled .letter {animation:post-letter .44s ease-in-out}
+    .edu[data-area=attempts] .edu-tag,.sc-view [data-preview] .edu-tag {animation:seal-press .32s var(--brush-time)}
+  }
+}
+@keyframes light-orbit {from{clip-path:circle(0 at var(--dawn-x) var(--dawn-y))}to{clip-path:circle(145% at var(--dawn-x) var(--dawn-y))}}
+@keyframes ink-drop {0%{clip-path:circle(2px at var(--ink-x) var(--ink-y));opacity:.9}to{clip-path:circle(120% at var(--ink-x) var(--ink-y));opacity:0}}
+@keyframes hang {from{transform:translateY(-102%)}62%{transform:translateY(0) rotate(-4deg)}83%{transform:rotate(2deg)}}
+@keyframes sway {25%{rotate:-8deg}55%{rotate:6deg}80%{rotate:-2deg}}
+@keyframes write-rule {from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes ink-sketch {from{stroke-dasharray:0 360}to{stroke-dasharray:360 360}}
+@keyframes seal-press {from{scale:1.28;rotate:-7deg;opacity:.54}64%{scale:.93;rotate:2deg}to{scale:1;rotate:0;opacity:1}}
+@keyframes select-wash {from{box-shadow:inset 0 0 0 22px #bf903f2e}to{box-shadow:inset 0 0 0 0 #bf903f00}}
+@keyframes focus-halo {from{box-shadow:0 0 0 0 #b7894a9c}to{box-shadow:0 0 0 7px #b7894a00}}
+@keyframes ink-warn {25%{translate:-2px 0}65%{translate:2px 0}}
+@keyframes look-closer {44%{scale:1.14;rotate:-12deg}}
+@keyframes rewind {to{rotate:360deg}}
+@keyframes fall-in {45%{translate:0 3px}70%{translate:0 -1px}}
+@keyframes quiet-boat {from{translate:-16px 0;rotate:6deg}56%{rotate:-7deg}77%{translate:2px 0;rotate:3deg}}
+@keyframes ink-light {42%{filter:brightness(1.42) saturate(1.12)}}
+@keyframes stat-lift {42%{translate:0 -3px}}
+@keyframes line-focus {from{box-shadow:inset 0 0 transparent}to{box-shadow:inset 3px 0 var(--gold)}}
+@keyframes ink-settle {from{translate:0 -5px;opacity:.72}}
+@keyframes calendar-flip {from{transform:perspective(280px) rotateX(-64deg);opacity:.45}65%{transform:perspective(280px) rotateX(9deg)}}
+@keyframes post-letter {to{translate:15px -10px;rotate:-16deg;opacity:0}}
+@media print {.letter,.quiet-water,.silk-mark,.ink-gauge {display:none!important}}
+
+/* Shared binding between a catalog jacket and the course heading. */
+.bound-heading,.course-flight {
+  --binding-light:#fff2d4;
+  isolation:isolate;overflow:hidden;border-radius:12px;
+  color:var(--binding-light);background:var(--grain),linear-gradient(108deg,#0c06052e,transparent 76%,#fff6dc10),var(--cloth);
+}
+.bound-heading {
+  position:relative;min-height:140px;display:flex;flex-direction:column;justify-content:center;
+  padding:23px 34% 23px clamp(22px,2.4vw,36px);margin:0 0 20px;
+  box-shadow:inset 0 0 0 1px #28120024,0 5px 16px #3413000b;
+}
+.binding-art {position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.binding-art::before {
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,#18070024,transparent 3px,#f1cf971c 5px,transparent 10px);
+}
+.binding-art .etch {
+  position:absolute;right:0;bottom:0;height:100%;width:auto;max-width:55%;
+  mask-image:linear-gradient(90deg,transparent,#000 64%);color:#ffe1a0;opacity:.42;
+}
+.binding-hills {
+  position:absolute;inset:0 0 0 auto;width:min(68%,390px);background-image:url("art/shan-2-day.webp"),url("art/shan-1-day.webp");
+  background-position:85% bottom;background-size:cover;background-repeat:no-repeat;
+  mask-image:linear-gradient(90deg,transparent 0%,#000 65%);opacity:1;
+}
+[data-light=night] .binding-hills {background-image:url("art/shan-2-night.webp"),url("art/shan-1-night.webp")}
+.bound-heading h1 {
+  color:inherit;font:600 clamp(24px,2.25vw,34px)/1.4 var(--display);
+  margin:6px 0 4px;letter-spacing:normal;overflow-wrap:anywhere;text-wrap:balance
+}
+.bound-heading p {margin:0;color:#ffebc5;font:400 13px/1.6 var(--font);overflow-wrap:anywhere}
+.binding-code,.course-flight .opening-title small {
+  display:flex;gap:8px;align-items:center;color:#ffebc5;font:500 12px/1.5 var(--font);
+  letter-spacing:.08em;overflow-wrap:anywhere
+}
+:is(.binding-code,.course-flight small) .glyph {width:16px;height:16px;flex:none}
+.binding-seal {
+  position:absolute;right:20px;top:15px;padding:6px 4px;writing-mode:vertical-rl;
+  color:#ffe6ab;background:#903521;border:3px double currentColor;
+  font:600 14px/1 var(--serif);letter-spacing:.16em;border-radius:4px
+}
+.course-flight {
+  position:fixed;z-index:24;contain:layout paint;pointer-events:none;
+  box-shadow:0 7px 24px #24100421;transform-origin:0 0
+}
+.course-flight .opening-title {position:absolute;transform-origin:0 0;color:inherit}
+.course-flight .opening-title small {position:absolute;bottom:calc(100% + 6px);left:0;white-space:nowrap}
+.course-flight .opening-title strong {
+  display:block;font:600 1em/1.4 var(--display);overflow-wrap:anywhere;text-wrap:balance
+}
+.course-flight:not(.returning) .binding-hills {opacity:0}
+.course-flight:not(.returning) .etch {opacity:.76}
+.binding-fold {
+  position:absolute;inset:0;
+  background:linear-gradient(100deg,transparent 0,#ffe09b45 3%,transparent 9%)
+}
+.binding-art[data-binding=scroll] .binding-fold {
+  background:linear-gradient(90deg,transparent 3%,#231d1338 4%,#e5c281 4.1%,#295043 4.35%,#a19965 4.7%,#18372f 5.15%,#5b4b214d 5.25%,transparent 8%);
+}
+.binding-art[data-binding=fold] .binding-fold {
+  background:repeating-linear-gradient(90deg,#fee6b341,transparent 2.6%,#31180426 5%);
+  mask-image:linear-gradient(90deg,transparent,#000 10%,transparent 33%);
+}
+.binding-art[data-binding=wave] .binding-fold {
+  background:repeating-radial-gradient(circle at left center,transparent 0 16px,#fbe3ab66 17px,transparent 18px);
+  mask-image:linear-gradient(90deg,transparent,#000 10%,transparent 35%);
+}
+@media(max-width:760px){
+  .bound-heading {padding:16px 22% 16px 19px;min-height:118px;margin-bottom:15px}
+  .bound-heading h1 {font-size:22px}
+  .binding-seal {display:none}
+  .binding-hills {width:53%;background-position:82% bottom;mask-image:linear-gradient(90deg,transparent 15%,#000 100%)}
+  .binding-art .etch {max-width:45%}
+}
+@media print {
+  .bound-heading {background:none;color:black;padding:0;min-height:0}
+  .bound-heading p,.binding-code {color:inherit}
+  .binding-art,.binding-seal,.course-flight {display:none}
+}
+
+body:has(> .course-flight) .body-inner>.sk-row {visibility:hidden}
+
+@keyframes course-trace {from{stroke-dashoffset:1} to{stroke-dashoffset:0}}

@@ -24,57 +24,304 @@ const Gradebook = (() => {
     }).join('')}</tbody></table><p class="chart-total">${glyph('rows-3')}有效分数 <b>${denom}</b> 项</p>`;
   }
 
+  const boardChoices = Object.freeze({
+    status: ['all', 'missing', 'ready', 'published', 'empty'],
+    sort: ['priority', 'progress', 'course'],
+    view: ['list', 'compare'],
+    mode: ['all', 'published']
+  });
+  const boardStatus = row => !row.groupId ? 'empty' : row.status === 'CONFIRMED' ? 'published'
+    : !row.members ? 'empty' : row.recorded < row.members ? 'missing' : 'ready';
+  const boardLabel = row => ({missing:'待补录', ready:'待确认', published:'已公布',
+    empty:row.groupId ? '暂无成员' : '待建分组'})[boardStatus(row)];
+  const boardText = value => String(value ?? '').replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 120);
+  const noDispose = () => {};
+  let disposeBoard = noDispose;
+
+  function boardQuery() {
+    const params = new URLSearchParams(location.hash.split('?')[1] || '');
+    const state = {course:boardText(params.get('course')), q:boardText(params.get('q'))};
+    for (const [key, allowed] of Object.entries(boardChoices)) {
+      state[key] = allowed.includes(params.get(key)) ? params.get(key) : allowed[0];
+    }
+    return state;
+  }
+
+  function boardRows(data) {
+    if (!data || !Array.isArray(data.groups)) throw new Error('教学概览数据格式有误，请刷新重试。');
+    const count = value => Number.isFinite(Number(value)) ? Math.max(0, Math.floor(Number(value))) : 0;
+    return data.groups.filter(row => row && typeof row.courseId === 'string' && row.courseId).map(row => {
+      const groupId = typeof row.groupId === 'string' && row.groupId ? row.groupId : null;
+      const members = groupId ? count(row.members) : 0;
+      const recorded = Math.min(members, count(row.recorded));
+      return {courseId:row.courseId, courseName:String(row.courseName || '未命名课程'),
+        code:String(row.code || ''), groupId, className:String(row.className || '未命名分组'),
+        status:row.status === 'CONFIRMED' ? 'CONFIRMED' : 'DRAFT', members, recorded,
+        points:Number.isFinite(Number(row.points)) ? Number(row.points) : 0,
+        ...Object.fromEntries(bands.map(([key]) => [key, Math.min(recorded, count(row[key]))]))};
+    });
+  }
+
+  function boardOrder(sort) {
+    const names = (a, b) => a.courseName.localeCompare(b.courseName, 'zh-CN')
+      || a.courseId.localeCompare(b.courseId)
+      || String(a.groupId || '').localeCompare(String(b.groupId || ''), 'zh-CN', {numeric:true})
+      || a.className.localeCompare(b.className, 'zh-CN');
+    const priority = row => ({missing:0, ready:1, published:2, empty:3})[boardStatus(row)];
+    return (a, b) => (sort === 'course' ? 0 : sort === 'progress'
+      ? (a.members ? a.recorded / a.members : 2) - (b.members ? b.recorded / b.members : 2)
+      : priority(a) - priority(b) || (b.members - b.recorded) - (a.members - a.recorded)) || names(a, b);
+  }
+
+  // Quote every cell and neutralize formula markers after whitespace/control
+  // prefixes. Export only the allowlisted aggregate columns, never raw API rows.
+  function boardCsv(rows) {
+    const cell = value => {
+      let text = String(value ?? '');
+      if (/^[\s\u0000-\u001f]*[=+\-@]/.test(text) || /^[\t\r\n]/.test(text)) text = "'" + text;
+      return '"' + text.replace(/"/g, '""') + '"';
+    };
+    const fields = [['课程', '课程代码', '班级 / 分组', '已录入', '选课人次', '待补录', '录入进度', '状态'],
+      ...rows.map(row => [row.courseName, row.code, row.groupId ? row.className : '尚无分组',
+        row.recorded, row.members, row.members - row.recorded, ratio(row.recorded, row.members), boardLabel(row)])];
+    return '\ufeff' + fields.map(row => row.map(cell).join(',')).join('\r\n') + '\r\n';
+  }
+
   async function board() {
-    const me = Store.me, token = Store.token, hash = location.hash;
-    app.innerHTML = shell({activeKey:'dashboard', sideTitle:'本页目录', sideHtml:`<button class="side-row" data-jump="board-stats">${glyph('layout-dashboard')}数据概览</button><button class="side-row" data-jump="queue-section">${glyph('clipboard-list')}班级进度</button><button class="side-row" data-jump="chart-section">${glyph('chart-no-axes-column-increasing')}成绩分布</button>`, topTitle:'我的看板', topMeta:me.department,
-      body:`<div id="grade-board" class="folio"><div class="intro-line">${pageIntro('教学概览','欢迎回来，'+me.name)}<div id="board-scope"></div></div><div id="board-data" aria-busy="true">${skeletonRows(3)}</div></div>`});
+    disposeBoard();
+    const me = Store.me, token = Store.token;
+    if (!me || me.role !== 'TEACHER' || !token) return;
+    const state = boardQuery();
+    let ownedHash = location.hash, alive = true, requestId = 0, rows = [], selected = [], loaded = false;
+    const lifecycle = new AbortController();
+    const dispose = () => {
+      alive = false; requestId += 1; lifecycle.abort();
+      if (disposeBoard === dispose) disposeBoard = noDispose;
+    };
+    disposeBoard = dispose;
+    document.addEventListener('folio:route-start', dispose, {once:true, signal:lifecycle.signal});
+    app.innerHTML = shell({activeKey:'dashboard', sideTitle:'本页目录',
+      sideHtml:`<button class="side-row" data-jump="board-stats">${glyph('layout-dashboard')}数据概览</button><button class="side-row" data-jump="queue-section">${glyph('clipboard-list')}班级进度</button><button class="side-row" data-jump="chart-section">${glyph('chart-no-axes-column-increasing')}成绩分布</button>`,
+      topTitle:'我的看板', topMeta:me.department,
+      body:`<div id="grade-board" class="folio board-studio">
+        <div id="board-data" aria-busy="true">
+          <div class="shan-overview">
+            <div class="intro-line">
+              <div class="board-welcome">${pageIntro('教学概览','欢迎回来，'+me.name)}<div id="board-resume"></div></div>
+            </div>
+            <dl class="folio-stats" id="board-stats" tabindex="-1">${skeletonRows(1)}</dl>
+          </div>
+          <div class="board-toolbar" role="region" aria-label="教学分组筛选">
+            <div class="board-field" id="board-scope"><label for="board-course">课程范围</label><select class="input" id="board-course"><option value="">全部课程</option>${state.course ? `<option value="${esc(state.course)}">选定课程（正在读取）</option>` : ''}</select></div>
+            <div class="board-field"><label for="board-status">工作状态</label><select class="input" id="board-status"><option value="all">全部状态</option><option value="missing">待补录</option><option value="ready">待确认</option><option value="published">已公布</option><option value="empty">空课程 / 分组</option></select></div>
+            <div class="board-field board-search-field"><label for="board-search">查找课程与班级</label><input class="input" id="board-search" type="search" maxlength="120" placeholder="课程、代码或班级" autocomplete="off"></div>
+            <div class="board-field"><label for="board-sort">排列顺序</label><select class="input" id="board-sort"><option value="priority">优先待办</option><option value="progress">录入进度 · 从低到高</option><option value="course">课程名称</option></select></div>
+            <div class="board-tools"><button class="btn ghost" type="button" id="board-refresh">${glyph('refresh-cw')}刷新</button><button class="btn ghost" type="button" id="board-export" disabled>${glyph('download')}导出 CSV</button></div>
+            <div class="board-range"><span id="board-count">正在读取本人任教分组…</span><button type="button" id="board-reset">清除筛选</button><small id="board-updated"></small></div>
+          </div>
+          <div id="board-notice" class="board-notice" role="status" aria-live="polite"></div>
+          <p class="board-workflow sr-only" id="board-workflow"></p>
+          <div class="folio-columns">
+            <section id="queue-section" tabindex="-1" aria-labelledby="board-queue-title">
+              <div class="section-head"><div class="section-title"><span class="section-index" aria-hidden="true">01</span><h2 id="board-queue-title">班级进度</h2></div>
+                <div class="mode-switch" role="group" aria-label="教学分组视图"><button type="button" data-board-view="list" aria-pressed="true">任务列表</button><button type="button" data-board-view="compare" aria-pressed="false">进度比较</button></div>
+              </div>
+              <p class="board-caption">选择班级进入成绩册</p>
+              <div id="queue" data-view="list">${skeletonRows(3)}</div>
+            </section>
+            <section id="chart-section" tabindex="-1" aria-labelledby="board-chart-title">
+              <div class="section-head"><div class="section-title"><span class="section-index" aria-hidden="true">02</span><h2 id="board-chart-title">成绩分布</h2></div>
+                <div class="mode-switch" role="group" aria-label="成绩统计口径"><button type="button" aria-pressed="true" data-mode="all">含草稿</button><button type="button" aria-pressed="false" data-mode="published">仅已公布</button></div>
+              </div>
+              <p class="board-caption">仅统计筛选内分组的有效分数，含 0 分。</p>
+              <div id="distribution"></div>
+            </section>
+          </div>
+        </div><span id="board-result" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></span>
+      </div>`});
     bindShell();
-    const root = document.getElementById('board-data');
-    const current = () => root.isConnected && location.hash === hash && Store.token === token;
+    const boardRoot = document.getElementById('grade-board');
+    const root = boardRoot.querySelector('#board-data');
+    const find = selector => boardRoot.querySelector(selector);
+    const current = () => alive && root.isConnected && location.hash === ownedHash
+      && Store.token === token && Store.me === me && Store.me.role === 'TEACHER';
     const jumpers = app.querySelectorAll('[data-jump]');
-    jumpers.forEach(b => { b.disabled=true; });
-    let rows;
-    try { rows = (await api('GET','/api/teacher/gradebook')).groups; }
-    catch (err) { if (current()) {root.removeAttribute('aria-busy'); root.innerHTML=errorState(err,'retry-board'); root.querySelector('button').onclick=board;} return; }
-    if (!current()) return;
-    root.removeAttribute('aria-busy');
-    if (!rows.length) {
-      root.innerHTML=emptyState({title:'还没有任教课程',desc:'创建第一门课程后，这里会出现班级录入进度。',action:'进入我的课程',actionId:'board-start'});
-      root.querySelector('button').onclick=() => go('#/teacher/courses'); return;
+    jumpers.forEach(button => { button.disabled = true; });
+    find('#board-course').value = state.course;
+    find('#board-status').value = state.status;
+    find('#board-search').value = state.q;
+    find('#board-sort').value = state.sort;
+
+    function syncUrl() {
+      if (!current()) return;
+      const query = new URLSearchParams();
+      for (const key of ['course', 'status', 'q', 'sort', 'view', 'mode']) {
+        if (state[key] && state[key] !== (boardChoices[key]?.[0] || '')) query.set(key, state[key]);
+      }
+      const hash = '#/teacher/dashboard' + (query.size ? '?' + query.toString() : '');
+      // Filter edits must not dispatch hashchange: the router would unmount this
+      // board, lose input focus, refetch and abort an in-flight explicit refresh.
+      try { history.replaceState(history.state, '', hash); ownedHash = location.hash; }
+      catch (_) { /* Restricted history still permits local filtering. */ }
+      app.querySelector('.shell').dataset.route = location.hash;
     }
-    const courses=uniqueCourses(rows), scope=document.getElementById('board-scope');
-    scope.innerHTML=`<label class="scope-label" for="board-course">课程范围</label><select class="input" id="board-course"><option value="">全部课程（${courses.length}）</option>${courses.map(([id,name])=>`<option value="${esc(id)}">${esc(name)}</option>`).join('')}</select>`;
-    root.innerHTML=`<dl class="folio-stats" id="board-stats" tabindex="-1"></dl><div class="folio-columns">
-      <section id="queue-section" tabindex="-1"><div class="section-head">${sectionTitle('01','班级进度')}<div id="board-resume"></div></div><div id="queue"></div></section>
-      <section id="chart-section" tabindex="-1"><div class="section-head">${sectionTitle('02','成绩分布')}</div><div class="mode-switch" role="group" aria-label="成绩统计口径"><button aria-pressed="true" data-mode="all">含草稿</button><button aria-pressed="false" data-mode="published">仅已公布</button></div><div id="distribution"></div></section></div><span id="board-result" class="sr-only" role="status"></span>`;
-    let mode='all';
+
+    // The inputs are DOM percentages produced by completion() and distribution().
+    function animateChange(element, from, to) {
+      if (!element || from === to || document.documentElement.dataset.motion === 'paused') return;
+      element.style.setProperty('--prior', from || '0%');
+      element.dataset.change = '';
+    }
+
     function paint() {
-      const id=scope.querySelector('select').value, selected=rows.filter(r=>!id || r.courseId===id), groups=selected.filter(r=>r.groupId);
-      const count=total(selected,'members'), recorded=total(selected,'recorded'), published=groups.filter(r=>r.status==='CONFIRMED');
-      root.querySelector('#board-stats').innerHTML=completion('成绩录入进度',`${recorded} / ${count}`,`已录入 / 选课人次`,recorded,count,'metric-recorded')+stat('book-open','任教课程',uniqueCourses(selected).length,`${groups.length} 个班级分组`)+stat('file-check-2','已公布成绩单',`${published.length} / ${groups.length}`,`另有 ${groups.length-published.length} 份草稿`);
-      const ordered=[...selected].sort((a,b)=>rank(a)-rank(b) || (b.members-b.recorded)-(a.members-a.recorded) || a.courseId.localeCompare(b.courseId));
-      const next=ordered.find(r=>rank(r)<2);
-      root.querySelector('#board-resume').innerHTML=next ? `<a class="action-link" id="resume-sheet" href="${esc(groupLink(next))}">${rank(next)===0?'继续录分':'去确认'}${glyph('arrow-right')}</a>` : '';
-      root.querySelector('#queue').innerHTML=`<ul class="folio-queue">${ordered.map(r=>{
-        const k=rank(r), labels=['待补录','待确认','已公布','待建分组'];
-        return `<li><a href="${esc(groupLink(r))}"><span class="course-tile ${badgeClass(r.courseId)}">${glyph('book-open')}</span><span class="queue-name"><strong>${esc(r.courseName)}</strong><small>${esc(r.groupId ? r.className : '尚无成员')}</small></span>${r.groupId ? `<span class="queue-count">${r.recorded}/${r.members}<i style="--progress:${r.members ? r.recorded/r.members*100 : 0}%"></i></span>` : ''}<span class="state-tag state-${k}">${labels[k]}</span>${glyph('chevron-right')}</a></li>`;
-      }).join('')}</ul>`;
-      paintChart(mode==='published'?published:groups);
-      root.querySelector('#board-result').textContent=`${uniqueCourses(selected).length} 门课程，已录 ${recorded} 项，${groups.length} 个分组。`;
+      if (!current()) return;
+      const words = state.q.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+      selected = rows.filter(row => (!state.course || row.courseId === state.course)
+        && (state.status === 'all' || boardStatus(row) === state.status)
+        && words.every(word => `${row.courseName} ${row.code} ${row.groupId ? row.className : ''}`.toLocaleLowerCase().includes(word)))
+        .sort(boardOrder(state.sort));
+      const groups = selected.filter(row => row.groupId);
+      const published = groups.filter(row => row.status === 'CONFIRMED');
+      const missing = selected.filter(row => boardStatus(row) === 'missing');
+      const ready = selected.filter(row => boardStatus(row) === 'ready');
+      const empty = selected.filter(row => row.members === 0);
+      const members = total(groups, 'members'), recorded = total(groups, 'recorded');
+      const priorMeter = find('#board-stats .meter')?.style.getPropertyValue('--progress');
+      const priorBands = [...boardRoot.querySelectorAll('#distribution .bar-fill')].map(bar => bar.style.width);
+      find('#board-stats').innerHTML = completion('成绩录入进度', `${recorded} / ${members}`, '已录入 / 选课人次', recorded, members, 'metric-recorded')
+        + stat('book-open', '任教课程', uniqueCourses(selected).length, `${groups.length} 个班级分组 · ${selected.filter(row => !row.groupId).length} 门待建分组`)
+        + stat('file-check-2', '已公布成绩单', `${published.length} / ${groups.length}`, `${missing.length} 个待补录 · ${ready.length} 个待确认`);
+      find('#board-count').textContent = `显示 ${selected.length} / ${rows.length} 项 · ${groups.length} 个班级分组 · ${uniqueCourses(selected).length} 门课程`;
+      find('#board-workflow').textContent = `当前范围：${missing.length} 个分组待补录 ${total(missing, 'members') - total(missing, 'recorded')} 项 · ${ready.length} 个分组待确认 · ${empty.length} 项暂无成员。空分组不计为待确认。`;
+      const next = [...selected].sort(boardOrder('priority')).find(row => ['missing', 'ready'].includes(boardStatus(row)));
+      find('#board-resume').innerHTML = next
+        ? `<span class="board-next-label">${esc(next.courseName)} · ${esc(next.className)} · ${boardStatus(next) === 'missing' ? `还差 ${next.members-next.recorded} 人` : '待确认'}</span><a class="action-link" id="resume-sheet" href="${esc(groupLink(next))}" aria-label="${esc((boardStatus(next) === 'missing' ? '继续录分' : '去确认')+'：'+next.courseName+' · '+next.className)}">${glyph(boardStatus(next) === 'missing' ? 'notebook-pen' : 'file-check-2')}${boardStatus(next) === 'missing' ? '继续录分' : '去确认'}</a>`
+        : `<span class="board-next-label">${selected.length ? '当前范围暂无待办' : '调整范围，查看待办'}</span>`;
+      find('#queue').dataset.view = state.view;
+      find('#queue').innerHTML = selected.length ? `<ul class="folio-queue board-queue">${selected.map((row,index) => {
+        const status = boardStatus(row), percent = row.members ? Math.round(row.recorded * 100 / row.members) : 0;
+        const bar = row.members ? `<span class="board-progress"><span class="board-progress-copy"><b>${row.recorded} / ${row.members}</b><small>${percent}%</small></span><span class="board-bar" role="progressbar" aria-label="${esc(row.courseName+' · '+row.className+'成绩录入进度')}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}" aria-valuetext="${row.recorded} / ${row.members}，${percent}%"><i style="width:${percent}%"></i></span></span>`
+          : '<span class="board-no-members">暂无成员</span>';
+        return `<li data-board-status="${status}"><a data-entry="${index}" href="${esc(groupLink(row))}">${CourseArt.thumbnail({name:row.courseName,courseId:row.courseId,coverKey:row.coverKey},'course-tile')}<span class="queue-name"><strong>${esc(row.courseName)}</strong><small>${esc(row.groupId ? row.className : '尚无成员 · 待建分组')}</small></span>${bar}<span class="state-tag board-state-${status}">${boardLabel(row)}</span></a></li>`;
+      }).join('')}</ul>` : `<div class="board-empty">${glyph('book-open')}<h3>${rows.length ? '没有匹配的教学分组' : '还没有任教课程'}</h3><p>${rows.length ? '试试调整课程、状态或搜索词，也可清除筛选查看全部。' : '创建第一门课程后，这里会出现班级录入进度。'}</p>${rows.length ? '<button class="btn ghost" type="button" id="board-clear-empty">清除筛选，查看全部</button>' : '<button class="btn ghost" type="button" id="board-start">进入我的课程</button>'}</div>`;
+      find('#queue').onclick=event=>{
+        const entry=event.target.closest('.board-queue a');
+        if(!entry) return;
+        const row=selected[entry.dataset.entry];
+        Volumes.follow(event,entry,{name:row.courseName, code:row.code,courseId:row.courseId,coverKey:row.coverKey});
+      };
+      find('#board-clear-empty')?.addEventListener('click', reset);
+      find('#board-start')?.addEventListener('click', () => { if (current()) go('#/teacher/courses'); });
+      find('#distribution').innerHTML = distribution(state.mode === 'published' ? published : groups, state.mode);
+      const meter = find('#board-stats .meter');
+      animateChange(meter, priorMeter, meter.style.getPropertyValue('--progress'));
+      boardRoot.querySelectorAll('#distribution .bar-fill').forEach((bar, i) => animateChange(bar, priorBands[i], bar.style.width));
+      boardRoot.querySelectorAll('[data-mode]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === state.mode)));
+      boardRoot.querySelectorAll('[data-board-view]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.boardView === state.view)));
+      find('#board-export').disabled = !loaded || !selected.length;
+      find('#board-reset').disabled = !state.course && state.status === 'all' && !state.q;
+      find('#board-result').textContent = `${find('#board-count').textContent}。已录入 ${recorded} 项，待补录 ${members - recorded} 项。`;
+      syncUrl();
     }
-    function paintChart(sample) {
-      root.querySelector('#distribution').innerHTML=distribution(sample,mode);
-      root.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+
+    function reset() {
+      if (!current()) return;
+      Object.assign(state, {course:'', status:'all', q:''});
+      find('#board-course').value = '';
+      find('#board-status').value = 'all';
+      find('#board-search').value = '';
+      if (loaded) paint();
+      else syncUrl();
+      find('#board-search').focus({preventScroll:true});
     }
-    scope.querySelector('select').onchange=paint;
-    root.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode; const id=scope.querySelector('select').value; paintChart(rows.filter(r=>r.groupId && (!id||r.courseId===id) && (mode==='all'||r.status==='CONFIRMED')));});
-    jumpers.forEach(b=>{b.disabled=false;b.onclick=()=>{if(app.querySelector('.side-open')) app.querySelector('.close-side').click();const target=document.getElementById(b.dataset.jump); target.focus({preventScroll:true});target.scrollIntoView({block:'nearest'});};});
-    paint();
+
+    async function refresh() {
+      if (!current()) return;
+      const id = ++requestId;
+      // Same-mount query edits are allowed. Older responses, errors and 401s
+      // must fail this check before Enterprise can expire a newer session.
+      const view = {token, current:() => current() && id === requestId};
+      root.setAttribute('aria-busy', 'true');
+      find('#board-refresh').classList.add('is-refreshing');
+      find('#board-notice').textContent = loaded ? '正在刷新，当前仍显示上次读取的数据。' : '正在读取教学数据…';
+      find('#board-notice').removeAttribute('data-error');
+      try {
+        const response = typeof Enterprise !== 'undefined'
+          ? await Enterprise.request(view, 'GET', '/api/teacher/gradebook') : await api('GET', '/api/teacher/gradebook');
+        if (!view.current()) return;
+        const nextRows = boardRows(response);
+        rows = nextRows;
+        loaded = true;
+        const courses = uniqueCourses(rows);
+        if (!courses.some(([course]) => course === state.course)) state.course = '';
+        find('#board-course').innerHTML = `<option value="">全部课程（${courses.length}）</option>${courses.map(([course, name]) => `<option value="${esc(course)}">${esc(name)}</option>`).join('')}`;
+        find('#board-course').value = state.course;
+        find('#board-updated').textContent = `更新于 ${new Intl.DateTimeFormat('zh-CN', {hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false}).format(new Date())}`;
+        find('#board-notice').textContent = '';
+        paint();
+        jumpers.forEach(button => { button.disabled = false; });
+      } catch (error) {
+        if (!view.current()) return;
+        find('#board-notice').textContent = (error.message || '暂时无法读取教学数据。') + (loaded ? ' 当前保留上次读取结果，可点击刷新重试。' : ' 点击刷新重试。');
+        find('#board-notice').dataset.error = 'true';
+        if (!loaded) {
+          find('#board-stats').innerHTML = '';
+          find('#queue').innerHTML = '<div class="board-empty"><p>尚未读取教学数据，请刷新重试。</p></div>';
+        }
+      } finally {
+        if (view.current()) {
+          root.removeAttribute('aria-busy');
+          find('#board-refresh').classList.remove('is-refreshing');
+        }
+      }
+    }
+
+    for (const [id, key, event] of [['board-course','course','change'], ['board-status','status','change'], ['board-search','q','input'], ['board-sort','sort','change']]) {
+      find('#'+id).addEventListener(event, event => {
+        if (!current()) return;
+        state[key] = key === 'q' ? boardText(event.target.value) : event.target.value;
+        if (loaded) paint();
+      });
+    }
+    boardRoot.querySelectorAll('[data-mode], [data-board-view]').forEach(button => button.addEventListener('click', () => {
+      if (!current()) return;
+      if (button.dataset.mode) state.mode = button.dataset.mode;
+      else state.view = button.dataset.boardView;
+      if (loaded) paint();
+    }));
+    find('#board-reset').addEventListener('click', reset);
+    find('#board-refresh').addEventListener('click', refresh);
+    find('#board-export').addEventListener('click', () => {
+      if (!current() || !loaded || !selected.length) return;
+      const url = URL.createObjectURL(new Blob([boardCsv(selected)], {type:'text/csv;charset=utf-8'}));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'folio-teaching-groups.csv';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+    jumpers.forEach(button => { button.onclick = () => {
+      if (!current()) return;
+      if (app.querySelector('.side-open')) app.querySelector('.close-side')?.click();
+      const target = find('#'+button.dataset.jump);
+      target.focus({preventScroll:true});
+      target.scrollIntoView({block:'nearest'});
+    }; });
+    await refresh();
   }
 
   function studentStrip(items) {
-    const pub=items.filter(c=>c.publishStatus==='PUBLISHED' && c.score!=null);
-    return `<section class="student-strip">${pageIntro('学业概览','我的课程与成绩')}<dl class="folio-stats">${completion('已公布课程',`${pub.length} / ${items.length}`,`待公布 ${items.length-pub.length} 门`,pub.length,items.length)}${stat('book-open','在读课程',items.length,'已加入的课程')}${stat('chart-no-axes-column-increasing','已公布均分',pub.length?fmt(total(pub,'score')/pub.length):'—','按课程等权计算')}</dl></section>`;
+    const pub=items.filter(c=>c.publishStatus==='PUBLISHED');
+    const graded=pub.filter(c=>c.score!=null);
+    return `<section class="student-strip shan-overview library-head">
+      ${pageIntro('山河学卷','我的课程与成绩')}
+      <dl class="folio-stats">
+        <div class="metric"><dt>在读课程</dt><dd>${items.length}</dd></div>
+        <div class="metric"><dt>已公布</dt><dd>${pub.length}</dd></div>
+        <div class="metric" title="已公布成绩按课程等权计算"><dt>已公布均分</dt><dd>${graded.length ? fmt(total(graded,'score')/graded.length) : '—'}</dd></div>
+      </dl></section>`;
   }
 
   async function transcript() {
@@ -87,9 +334,9 @@ const Gradebook = (() => {
     try {
       const [me, data] = await Promise.all([api('GET','/api/student/me'), api('GET','/api/student/courses')]);
       if (!current()) return;
-      const pub = data.items.filter(c => c.publishStatus === 'PUBLISHED' && c.score != null);
+      const pub = data.items.filter(c => c.publishStatus === 'PUBLISHED');
       host.removeAttribute('aria-busy');
-      host.innerHTML = `<div class="report-actions"><a href="#/student/grades">‹ 返回我的课程</a>${pub.length ? '<button class="btn" id="print-report">打印成绩单</button>' : ''}</div><article id="transcript" class="transcript"><header><span class="folio-kicker">学生学业记录</span><h1>个人成绩单</h1><p>${esc(me.name)} <span>／</span> ${esc(me.sno)} <span>／</span> ${esc(me.className || '未分班')}</p></header>${pub.length ? `<table><caption>已公布课程 · ${pub.length} 门</caption><thead><tr><th scope="col">课程 / 代码</th><th scope="col">分数</th><th scope="col">结果</th><th scope="col">教师评语</th></tr></thead><tbody>${pub.map(c => `<tr><th scope="row">${esc(c.name)}<small>${esc(c.code)}</small></th><td class="score-num">${fmt(c.score)}</td><td>${esc(c.statusLabel)}</td><td>${esc(c.feedback || '暂无评语')}</td></tr>`).join('')}</tbody></table>` : '<p class="folio-blank">尚无已公布成绩</p>'}<footer><span>仅列入本人已公布成绩</span><span>生成于 ${esc(nowText())}</span></footer></article>`;
+      host.innerHTML = `<div class="report-actions"><a href="#/student/grades">‹ 返回我的课程</a>${pub.length ? '<button class="btn" id="print-report">打印成绩单</button>' : ''}</div><article id="transcript" class="transcript"><header><span class="folio-kicker">学生学业记录</span><h1>个人成绩单</h1><p>${esc(me.name)} <span>／</span> ${esc(me.sno)} <span>／</span> ${esc(me.className || '未分班')}</p></header>${pub.length ? `<table><caption>已公布课程 · ${pub.length} 门</caption><thead><tr><th scope="col">课程 / 代码</th><th scope="col">分数</th><th scope="col">结果</th><th scope="col">教师评语</th></tr></thead><tbody>${pub.map(c => `<tr><th scope="row">${esc(c.name)}<small>${esc(c.code)}</small></th><td class="score-num">${c.score == null ? '—' : fmt(c.score)}</td><td>${esc(c.statusLabel)}</td><td>${esc(c.feedback || '暂无评语')}</td></tr>`).join('')}</tbody></table>` : '<p class="folio-blank">尚无已公布成绩</p>'}<footer><span>仅列入本人已公布成绩</span><span>生成于 ${esc(nowText())}</span></footer></article>`;
       const print = host.querySelector('#print-report'); if (print) print.onclick = () => window.print();
     } catch (e) { if (current()) { host.removeAttribute('aria-busy'); host.innerHTML = errorState(e,'retry-report'); host.querySelector('button').onclick = transcript; } }
   }

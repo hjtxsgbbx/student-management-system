@@ -5,12 +5,20 @@ import java.math.BigDecimal;
 /** 学生侧「本人已加入的课程」行。status 为成绩单状态，决定能否下发分数（BR15）。 */
 public class StudentCourseRow {
 
+    private String coverKey;
+    public String getCoverKey() { return coverKey; }
+    public void setCoverKey(String value) { coverKey = value; }
+
     private String courseId;
     private String code;
     private String name;
     private String sheetStatus;
     private BigDecimal score;
     private String feedback;
+    private String examState;
+
+    public String getExamState() { return examState; }
+    public void setExamState(String examState) { this.examState = examState; }
 
     public String getFeedback() { return feedback; }
     public void setFeedback(String feedback) { this.feedback = feedback; }

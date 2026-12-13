@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工作区字体对照 · 山河学卷</title>
+<style>
+  * {box-sizing:border-box}
+  body {margin:auto;padding:0 16px 24px;max-width:1474px;background:#f5efe4;color:#39291e;font:15px/1.6 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
+  header,footer,fieldset {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+  header {position:sticky;top:0;background:#f5efe4;padding:12px 0;gap:10px 18px}
+  h1 {font-size:19px;margin:0 auto 0 0}
+  fieldset {border:0;margin:0;padding:0;gap:3px}
+  label {cursor:pointer;padding:7px 11px;border-radius:6px;display:flex;gap:6px;align-items:center}
+  label:has(:checked) {background:#922f18;color:#fff}
+  label:has(:focus-visible) {outline:3px solid #195c5b;outline-offset:2px}
+  input {margin:0;accent-color:#7e230e}
+  main {overflow:auto;border:1px solid #d4c7b0;border-radius:8px;background:#fffaf3}
+  img {width:100%;height:auto;display:block}
+  body:has(#original:checked) img {width:1440px}
+  body:has(#board:checked) .sheet,body:has(#sheet:checked) .board,
+  body:has(#old:checked) .after,body:has(#new:checked) .before {display:none}
+  footer {margin-top:14px;gap:8px 20px;font-size:14px}
+  a {color:#882a12;text-underline-offset:4px}
+  @media(max-width:620px) {
+    body {padding-inline:10px} h1 {font-size:16px;width:100%}
+    header {gap:4px 10px;padding:8px 0} label {font-size:13px;padding:6px}
+  }
+</style>
+<header>
+  <h1>工作区字体对照</h1>
+  <fieldset aria-label="选择页面">
+    <label><input id="board" type="radio" name="page" checked>教师看板</label>
+    <label><input id="sheet" type="radio" name="page">成绩录入</label>
+  </fieldset>
+  <fieldset aria-label="对照版本">
+    <label><input id="old" type="radio" name="version">改前</label>
+    <label><input id="new" type="radio" name="version" checked>改后</label>
+  </fieldset>
+  <label><input id="original" type="checkbox">原始大小</label>
+</header>
+<main aria-label="页面截图" tabindex="0">
+  <img class="board after" src="after.png" width="1440" height="940" alt="改后的教师看板，欢迎语使用宋体，导航、筛选和统计数字统一使用黑体">
+  <img class="board before" src="before.png" width="1440" height="940" alt="改前的教师看板，欢迎语使用楷体，筛选和进度文字较小">
+  <img class="sheet after" src="sheet-after.png" width="1440" height="940" alt="改后的成绩录入，中英文课名、学号与姓名使用同一套字体">
+  <img class="sheet before" src="sheet-before.png" width="1440" height="940" alt="改前的成绩录入，课名混用 Georgia 和宋体">
+</main>
+<footer>
+  <span>本机 Edge 演示数据截图 · 1440 × 940</span>
+  <a href="classes-day-768.png">平板班级目录</a>
+  <a href="reader-night-320.png">手机成绩册</a>
+</footer>
+</html>

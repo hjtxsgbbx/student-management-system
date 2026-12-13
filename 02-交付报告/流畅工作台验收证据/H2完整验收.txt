@@ -1,0 +1,57 @@
+  $ C:\Users\xsgbbbx\anaconda3\python.exe C:\Users\xsgbbbx\Desktop\javaweb\学生管理系统\backend\tools\pytest_entry.py -q -o addopts= -p no:cacheprovider --junitxml=C:\Users\xsgbbbx\AppData\Local\Temp\sms-pytest-_me4uifv\results.xml tools/runner_isolation_test.py tools/runner_acceptance_test.py
+
+===== 1/4 集成测试（JUnit + MockMvc）+ 打包 =====
+  $ C:\Program Files\JetBrains\IntelliJ IDEA Community Edition 2025.2\plugins\maven\lib\maven3\bin\mvn.cmd -B -Dsms.build.directory=C:\Users\xsgbbbx\Desktop\javaweb\学生管理系统\backend\target\ux-verification -DargLine=-Xms32m -Xmx512m -XX:+UseSerialGC package
+  176 个用例，失败 0，错误 0
+  $ C:\Users\xsgbbbx\anaconda3\python.exe tools/smoke_test.py
+黑盒冒烟 通过 92 项，失败 0 项
+  $ C:\Users\xsgbbbx\anaconda3\python.exe C:\Users\xsgbbbx\Desktop\javaweb\学生管理系统\backend\tools\pytest_entry.py -q -o addopts= -p no:cacheprovider --junitxml=C:\Users\xsgbbbx\AppData\Local\Temp\sms-pytest-z8hi1d30\results.xml tools/e2e_test.py
+原型 E2E 11 passed
+  $ C:\Users\xsgbbbx\anaconda3\python.exe C:\Users\xsgbbbx\Desktop\javaweb\学生管理系统\backend\tools\pytest_entry.py -q -o addopts= -p no:cacheprovider --junitxml=C:\Users\xsgbbbx\AppData\Local\Temp\sms-pytest-1r2jmzux\results.xml tools/gradebook_e2e_test.py
+成绩册 E2E 6 passed
+  $ C:\Users\xsgbbbx\anaconda3\python.exe C:\Users\xsgbbbx\Desktop\javaweb\学生管理系统\backend\tools\pytest_entry.py -q -o addopts= -p no:cacheprovider --junitxml=C:\Users\xsgbbbx\AppData\Local\Temp\sms-pytest-wp2mk405\results.xml tools/workspace_ui_test.py
+工作区 UX 6 passed
+  $ C:\Users\xsgbbbx\anaconda3\python.exe C:\Users\xsgbbbx\Desktop\javaweb\学生管理系统\backend\tools\pytest_entry.py -q -o addopts= -p no:cacheprovider --junitxml=C:\Users\xsgbbbx\AppData\Local\Temp\sms-pytest-zahtnwis\results.xml tools/learning_ui_test.py
+课程深化 UX 18 passed
+  $ C:\Users\xsgbbbx\anaconda3\python.exe C:\Users\xsgbbbx\Desktop\javaweb\学生管理系统\backend\tools\pytest_entry.py -q -o addopts= -p no:cacheprovider --junitxml=C:\Users\xsgbbbx\AppData\Local\Temp\sms-pytest-76zkchpz\results.xml tools/enterprise_ui_test.py
+企业 UI 29 passed
+  $ C:\Users\xsgbbbx\anaconda3\python.exe C:\Users\xsgbbbx\Desktop\javaweb\学生管理系统\backend\tools\pytest_entry.py -q -o addopts= -p no:cacheprovider --junitxml=C:\Users\xsgbbbx\AppData\Local\Temp\sms-pytest-6ehzmet1\results.xml tools/directory_ui_test.py
+目录交互 31 passed
+  $ C:\Users\xsgbbbx\anaconda3\python.exe C:\Users\xsgbbbx\Desktop\javaweb\学生管理系统\backend\tools\pytest_entry.py -q -o addopts= -p no:cacheprovider --junitxml=C:\Users\xsgbbbx\AppData\Local\Temp\sms-pytest-fl4fqnxf\results.xml tools/directory_flow_test.py
+目录完整流程 3 passed
+  $ C:\Users\xsgbbbx\anaconda3\python.exe C:\Users\xsgbbbx\Desktop\javaweb\学生管理系统\backend\tools\pytest_entry.py -q -o addopts= -p no:cacheprovider --junitxml=C:\Users\xsgbbbx\AppData\Local\Temp\sms-pytest-d23voi0b\results.xml tools/atmosphere_ui_test.py
+动效 UI 22 passed
+  $ C:\Users\xsgbbbx\anaconda3\python.exe C:\Users\xsgbbbx\Desktop\javaweb\学生管理系统\backend\tools\pytest_entry.py -q -o addopts= -p no:cacheprovider --junitxml=C:\Users\xsgbbbx\AppData\Local\Temp\sms-pytest-33t3exq5\results.xml tools/board_studio_ui_test.py
+教学洞察 58 passed
+  $ C:\Users\xsgbbbx\anaconda3\python.exe C:\Users\xsgbbbx\Desktop\javaweb\学生管理系统\backend\tools\pytest_entry.py -q -o addopts= -p no:cacheprovider --junitxml=C:\Users\xsgbbbx\AppData\Local\Temp\sms-pytest-i_m0ruwx\results.xml tools/motion_scheduler_test.py
+动效时钟 2 passed
+  $ C:\Users\xsgbbbx\anaconda3\python.exe C:\Users\xsgbbbx\Desktop\javaweb\学生管理系统\backend\tools\pytest_entry.py -q -o addopts= -p no:cacheprovider --junitxml=C:\Users\xsgbbbx\AppData\Local\Temp\sms-pytest-hvngigia\results.xml tools/interaction_ui_test.py
+交互与网络 14 passed
+  $ C:\Users\xsgbbbx\anaconda3\python.exe C:\Users\xsgbbbx\Desktop\javaweb\学生管理系统\backend\tools\pytest_entry.py -q -o addopts= -p no:cacheprovider --junitxml=C:\Users\xsgbbbx\AppData\Local\Temp\sms-pytest-5pgwrfd4\results.xml tools/interaction_race_test.py
+慢请求竞态 4 passed
+
+===== 4/4 文档一致性（数字是否与代码对得上）=====
+  $ C:\Users\xsgbbbx\anaconda3\python.exe tools\check_docs.py
+  全部一致
+
+====================================================
+  测试汇总
+====================================================
+  [OK]  测试环境隔离：42 passed
+  [OK]  JUnit：176 个用例 / 失败 0 / 错误 0
+  [OK]  黑盒冒烟：通过 92 项，失败 0 项
+  [OK]  原型 E2E：11 passed
+  [OK]  成绩册 E2E：6 passed
+  [OK]  工作区 UX：6 passed
+  [OK]  课程深化 UX：18 passed
+  [OK]  企业 UI：29 passed
+  [OK]  目录交互：31 passed
+  [OK]  目录完整流程：3 passed
+  [OK]  动效 UI：22 passed
+  [OK]  教学洞察：58 passed
+  [OK]  动效时钟：2 passed
+  [OK]  交互与网络：14 passed
+  [OK]  慢请求竞态：4 passed
+  [OK]  文档一致性：全部一致
+====================================================
+  全部通过

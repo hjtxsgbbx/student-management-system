@@ -24,13 +24,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /**
  * 接口测试基类。
  *
- * <p>两级隔离：H2 内存库（{@code @ActiveProfiles("h2")}）保证不碰 MySQL；
+ * <p>两级隔离：H2 内存库（{@code @ActiveProfiles({"h2", "verification"})}）保证不碰 MySQL；
  * {@code @Transactional} 让每个测试结束时回滚，所以每个用例都从同一份种子数据开始，
  * 用"改完了"的假设写断言也不会互相污染。
  */
 @SpringBootTest
 @AutoConfigureMockMvc
-@ActiveProfiles("h2")
+@ActiveProfiles({"h2", "verification"})
 @Transactional
 public abstract class ApiTestSupport {
 

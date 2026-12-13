@@ -6,7 +6,7 @@
      新建班级弹窗、重命名弹窗、「该班还没有学生」空态。
 
 前置：先起服务（数据每次重启复位）
-    java -jar target/student-management-system-1.0.0.jar --spring.profiles.active=h2
+    python -X utf8 tools/demo.py
 
 跑：
     python -m pytest tools/e2e_test.py -v
@@ -194,7 +194,10 @@ def test_directory_name_conflict_inline(page):
     login(page, TEACHER)
     goto(page, "#/teacher/classes")
 
-    before = page.locator("[data-class]").count()
+    # The hash changes before the class list request finishes.
+    classes = page.locator("[data-class]")
+    expect(classes.first).to_be_visible()
+    before = classes.count()
 
     page.click("#new-class-side")
     page.fill("#cls-name", "2026计算机应用1班")
@@ -206,7 +209,7 @@ def test_directory_name_conflict_inline(page):
     # 弹窗还开着，班级数没变
     expect(page.locator("#cls-name")).to_be_visible()
     page.click("#cls-cancel")
-    assert page.locator("[data-class]").count() == before
+    expect(classes).to_have_count(before)
 
 
 def test_directory_search_no_match(page):
