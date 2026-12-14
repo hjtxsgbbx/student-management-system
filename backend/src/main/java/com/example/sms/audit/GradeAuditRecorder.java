@@ -7,7 +7,6 @@ import com.example.sms.mapper.GradeAuditMapper;
 import com.example.sms.workspace.dto.ScoreInput;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -28,15 +27,12 @@ public class GradeAuditRecorder {
 
     public void scoreChanges(String teacherId, Scoresheet sheet, Map<String, ScoreRow> before,
                              List<ScoreInput> inputs, LocalDateTime now) {
-        // Preserve the existing last-input-wins contract, with one net event per student.
-        Map<String, BigDecimal> after = new LinkedHashMap<>();
-        for (ScoreInput input : inputs) after.put(input.studentId(), input.score());
         String requestId = requestId();
-        for (var entry : after.entrySet()) {
-            BigDecimal previous = before.get(entry.getKey()).getScore();
-            BigDecimal next = entry.getValue();
+        for (ScoreInput input : inputs) {
+            BigDecimal previous = before.get(input.studentId()).getScore();
+            BigDecimal next = input.score();
             if (previous == null ? next == null : next != null && previous.compareTo(next) == 0) continue;
-            write(GradeAuditAction.SCORE_CHANGED, teacherId, sheet, entry.getKey(), previous, next,
+            write(GradeAuditAction.SCORE_CHANGED, teacherId, sheet, input.studentId(), previous, next,
                     null, null, sheet.getVersion(), sheet.getVersion() + 1, now, requestId);
         }
     }

@@ -6,6 +6,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
 /**
  * E5-1 ~ E5-7：课程工作台。
@@ -82,6 +83,43 @@ class WorkspaceApiTest extends ApiTestSupport {
     }
 
     /* ---------------- 暂存 ---------------- */
+
+    @Test
+    void onlyExplicitNullCanClearAnExistingScore() throws Exception {
+        String token = teacherToken();
+        ok(putReq(SHEET, token, """
+                {"version":6,"scores":[{"studentId":"stu_0102","score":87.5}]}
+                """));
+        JsonNode before = ok(getReq(SHEET, token));
+        for (String field : new String[]{"", ",\"score\":\"\"", ",\"score\":\"  \"", ",\"score\":\"null\""}) {
+            JsonNode error = expect(400, putReq(SHEET, token, """
+                    {"version":7,"scores":[{"studentId":"stu_0101","score":71},{"studentId":"stu_0102"%s}]}
+                    """.formatted(field)));
+            assertThat(error.get("error").asText()).isEqualTo("INVALID_REQUEST");
+            assertThat(ok(getReq(SHEET, token))).isEqualTo(before);
+        }
+        ok(putReq(SHEET, token, """
+                {"version":7,"scores":[{"studentId":"stu_0102","score":null},{"studentId":"stu_0101","score":0}]}
+                """));
+        JsonNode after = ok(getReq(SHEET, token));
+        assertThat(after.get("version").asInt()).isEqualTo(8);
+        assertThat(scoreOf(after, "stu_0102").get("score").isNull()).isTrue();
+        assertThat(scoreOf(after, "stu_0101").get("score").decimalValue()).isZero();
+    }
+
+    @Test
+    void unsupportedWritesReturnProtocolErrorsAndPreserveTheSheet() throws Exception {
+        String token = teacherToken();
+        JsonNode before = ok(getReq(SHEET, token));
+        var patch = patchReq(SHEET, token, "{}");
+        assertThat(expect(405, patch).get("error").asText()).isEqualTo("METHOD_NOT_ALLOWED");
+        assertThat(patch.andReturn().getResponse().getHeader("Allow")).contains("PUT");
+        var plain = mvc.perform(put(SHEET).header("Authorization", "Bearer " + token)
+                .contentType("text/plain").content("{}"));
+        assertThat(expect(415, plain).get("error").asText()).isEqualTo("UNSUPPORTED_MEDIA_TYPE");
+        assertThat(plain.andReturn().getResponse().getHeader("Accept")).contains("application/json");
+        assertThat(ok(getReq(SHEET, token))).isEqualTo(before);
+    }
 
     @Test
     @DisplayName("E5-6 非法分数：400 INVALID_SCORE，点名到人，且不做部分保存")

@@ -296,9 +296,20 @@ const Volumes=(()=>{
      cover.remove();
    }
    document.addEventListener('folio:route-start',finish,{signal});
-   for(const event of ['keydown','pointerdown','wheel','resize','pagehide','visibilitychange','folio:motion']){
+   for(const event of ['keydown','wheel','resize','pagehide','visibilitychange','folio:motion']){
      window.addEventListener(event,finish,{signal,capture:true,passive:true});
    }
+   // Finishing on press would move the native link before release and touch click.
+   window.addEventListener('pointerdown',event=>{
+     if(!event.target.closest?.('.book-reader .folio a'))return finish();
+     for(const player of players)player.pause();
+     // A drag off the link produces no click. Let the opening continue in that case.
+     window.addEventListener('pointerup',()=>requestAnimationFrame(()=>{
+       if(!signal.aborted)for(const player of players)player.play();
+     }),{signal,capture:true,once:true});
+     window.addEventListener('pointercancel',finish,{signal,capture:true,once:true});
+     window.addEventListener('blur',finish,{signal,once:true});
+   },{signal,capture:true,passive:true});
    matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change',finish,{signal});
    reader?.addEventListener('close',finish,{signal});
 
@@ -341,7 +352,10 @@ const Volumes=(()=>{
      const books=visible.map(r=>items[Number(r.dataset.order)]);
      const source=visible.map(r=>r.querySelector('.volume-cover'));
      const start=button?source.indexOf(button):Math.max(0,books.findIndex(c=>c.publishStatus==='PUBLISHED'));
-     if(start>=0)open(books,source,me,start);
+     if(start<0)return;
+     // WebKit does not focus a clicked button. Give showModal a return target.
+     (button||trigger).focus({preventScroll:true});
+     open(books,source,me,start);
    };
    trigger.onclick=()=>read();
    document.querySelectorAll('.volume-cover').forEach(button=>{

@@ -95,20 +95,34 @@ class GradeAuditApiTest extends ApiTestSupport {
         assertThat(historic).isEqualTo(first);
     }
 
-    @Test void unchangedScoresAndEmptySavesKeepVersionSemanticsWithoutChangeEvents() throws Exception {
+    @Test void emptyBatchesCannotAdvanceVersionOrInvalidateAnotherEditor() throws Exception {
         String token = teacherToken();
+        for (String batch : new String[]{"{\"version\":6}", "{\"version\":6,\"scores\":null}",
+                "{\"version\":6,\"scores\":[]}"}) {
+            JsonNode error = expect(400, putReq(DRAFT, token, batch));
+            assertThat(error.get("error").asText()).isEqualTo("INVALID_SCORE");
+            assertThat(error.get("partialSave").asBoolean()).isFalse();
+        }
+        assertThat(ok(getReq(DRAFT, token)).get("version").asInt()).isEqualTo(6);
+        // A real batch with unchanged values still succeeds on the original version.
         JsonNode saved = ok(putReq(DRAFT, token, "{\"version\":6,\"scores\":[{\"studentId\":\"stu_0102\",\"score\":0.0},{\"studentId\":\"stu_0101\",\"score\":null}]}"));
         assertThat(saved.get("version").asInt()).isEqualTo(7);
-        ok(putReq(DRAFT, token, "{\"version\":7,\"scores\":[]}"));
         assertThat(ok(getReq(AUDIT, token)).get("total").asLong()).isZero();
     }
 
-    @Test void duplicateStudentsProduceOneNetChangePerStudent() throws Exception {
+    @Test void duplicateStudentsRejectTheWholeBatchWithoutAuditOrVersionChange() throws Exception {
         String token = teacherToken();
-        ok(putReq(DRAFT, token, "{\"version\":6,\"scores\":[{\"studentId\":\"stu_0101\",\"score\":1},{\"studentId\":\"stu_0101\",\"score\":2}]}"));
-        JsonNode result = ok(getReq(AUDIT, token));
-        assertThat(result.get("total").asLong()).isEqualTo(1);
-        assertThat(result.get("items").get(0).get("afterScore").decimalValue()).isEqualByComparingTo("2");
+        JsonNode before = ok(getReq(DRAFT, token));
+        JsonNode error = expect(400, putReq(DRAFT, token, """
+                {"version":6,"scores":[{"studentId":"stu_0101","score":1},
+                 {"studentId":"stu_0102","score":84},{"studentId":"stu_0101","score":null}]}
+                """));
+        assertThat(error.get("error").asText()).isEqualTo("INVALID_SCORE");
+        assertThat(error.get("partialSave").asBoolean()).isFalse();
+        assertThat(error.at("/fieldErrors/0/studentId").asText()).isEqualTo("stu_0101");
+        assertThat(error.at("/fieldErrors/0/reason").asText()).contains("重复");
+        assertThat(ok(getReq(DRAFT, token))).isEqualTo(before);
+        assertThat(ok(getReq(AUDIT, token)).get("total").asLong()).isZero();
     }
 
     @Test void staleInvalidAndUnauthorizedSavesDoNotAddAuditEvents() throws Exception {

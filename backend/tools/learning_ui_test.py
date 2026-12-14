@@ -147,6 +147,35 @@ def test_shan_board_turn_finishes_on_its_own(page):
     expect(page.locator('.course-flight')).to_have_count(0)
 
 
+@pytest.mark.parametrize('width,touch', [(390, True), (1366, False)])
+def test_shan_detail_link_stays_under_pointer_during_opening(browser, width, touch):
+    page = browser.new_page(viewport={'width': width, 'height': 820},
+                            has_touch=touch, reduced_motion='no-preference')
+    try:
+        login(page, STUDENT)
+        page.fill('#student-course-search', 'DB-201')
+        hold_opening(page)
+        page.locator('.volume-cover:visible').click()
+        link = page.locator('.book-reader[open] .folio a')
+        # Pin the early frame where finishing the transform would move the link.
+        point = link.evaluate("""a => {
+            const animations = a.closest('dialog').getAnimations({subtree:true});
+            for (const player of animations) player.currentTime = 90;
+            const rect = a.getBoundingClientRect();
+            const x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
+            return {x, y, hit: document.elementFromPoint(x, y) === a};
+        }""")
+        assert point['hit']
+        if touch:
+            page.touchscreen.tap(point['x'], point['y'])
+        else:
+            page.mouse.click(point['x'], point['y'])
+        expect(page.locator('#detail-score')).to_have_text('42.0')
+        expect(page.locator('.book-reader')).to_have_count(0)
+    finally:
+        page.close()
+
+
 def test_shan_mobile_reader_can_be_interrupted(page):
     page.emulate_media(reduced_motion='no-preference')
     page.set_viewport_size({'width': 390, 'height': 844})

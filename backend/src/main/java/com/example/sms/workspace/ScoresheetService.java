@@ -19,6 +19,7 @@ import com.example.sms.workspace.dto.ScoreInput;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -127,25 +128,30 @@ public class ScoresheetService {
         Scoresheet sheet = requireSheet(teacherId, courseId, groupId, true);
         rejectLocked(sheet);
 
+        List<ScoreInput> inputs = request.scores();
+        if (inputs == null || inputs.isEmpty()) {
+            throw ApiException.withDetails(HttpStatus.BAD_REQUEST, "INVALID_SCORE",
+                    "请至少提交一条成绩记录", Map.of("partialSave", false));
+        }
+        if (inputs.stream().anyMatch(java.util.Objects::isNull)) {
+            throw ApiException.withDetails(HttpStatus.BAD_REQUEST, "INVALID_SCORE",
+                    "成绩列表中有空记录，请核对后重试", Map.of("partialSave", false));
+        }
+
         List<ScoreRow> latest = scoreMapper.findAllByGroup(groupId);
         Map<String, ScoreRow> latestById = new LinkedHashMap<>();
         for (ScoreRow row : latest) {
             latestById.put(row.getStudentId(), row);
         }
 
-        if (request.scores() != null && request.scores().stream().anyMatch(java.util.Objects::isNull)) {
-            throw ApiException.withDetails(HttpStatus.BAD_REQUEST, "INVALID_SCORE",
-                    "成绩列表中有空记录，请核对后重试", Map.of("partialSave", false));
-        }
         Integer yourVersion = request.version();
         if (yourVersion == null || !yourVersion.equals(sheet.getVersion())) {
-            throw staleVersion(sheet, yourVersion, request.scores(), latestById);
+            throw staleVersion(sheet, yourVersion, inputs, latestById);
         }
-
-        List<ScoreInput> inputs = request.scores() == null ? List.of() : request.scores();
 
         // 先整体校验：只要有一行非法，整次暂存都不生效（不做部分保存）
         List<Map<String, Object>> fieldErrors = new ArrayList<>();
+        var seen = new HashSet<String>();
         for (ScoreInput input : inputs) {
             ScoreRow known = latestById.get(input.studentId());
             if (known == null) {
@@ -153,7 +159,7 @@ public class ScoresheetService {
                         input.score(), "该学生不在本成绩单中"));
                 continue;
             }
-            String reason = scoreError(input.score());
+            String reason = seen.add(input.studentId()) ? scoreError(input.score()) : "同一学生的成绩重复提交";
             if (reason != null) {
                 fieldErrors.add(FieldErrors.scoreRow(input.studentId(), known.getSno(),
                         known.getName(), input.score(), reason));
