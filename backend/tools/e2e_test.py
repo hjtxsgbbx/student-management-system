@@ -44,12 +44,22 @@ def page(browser):
     ctx.close()
 
 
+def submit_login(pg, submit):
+    """分开核验登录请求和身份读取，后续页面断言只计渲染时间。"""
+    with pg.expect_response("**/api/me") as identity:
+        with pg.expect_response("**/api/auth/login") as signin:
+            submit()
+        assert signin.value.request.method == "POST" and signin.value.status == 200
+    assert identity.value.status == 200
+    return identity.value.json()["role"]
+
+
 def login(pg, account):
     user, pwd = account
     pg.goto(BASE + "/#/login")
     pg.fill("#loginName", user)
     pg.fill("#password", pwd)
-    pg.click("#login-btn")
+    submit_login(pg, lambda: pg.click("#login-btn"))
     # 登录成功后按角色落到不同页面
     expect(pg.locator(".rail")).to_be_visible()
 
