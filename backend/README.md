@@ -157,7 +157,7 @@ python tools/verify_routes.py --jar target/verification/student-management-syste
 
 `GET /api/results/changes/{id}/impact` 只允许教务员预览待审申请。返回申请 ID、班级成绩单版本以及同代码课程的 `before` 和 `after`，含有效学期、状态、分数、已获学分和单科绩点。预览不生成存档。这里的版本与学生学期成绩单的存档序号分别计数。
 
-网页批准时把整份预览作为 `preview` 发给 `POST /api/results/changes/{id}/decision`。服务端在事务中用实际申请重新计算，跨学期学分依据或版本变化返回 409，需重新核对。为兼容原有调用者，无预览的审批沿用原权限、原分、待审批和事务校验。驳回不增加成绩单版本。进度按同代码最近一次通过计学分，没有通过记录时展示最近已公布的分数或考试状态。原始考次见 `terms[].courses[].state`，学分认定见 `progress.subjects[].status`。
+网页批准时把整份预览作为 `preview` 发给 `POST /api/results/changes/{id}/decision`。服务端在事务中用实际申请重新计算，跨学期学分依据或版本变化返回 409，需重新核对。为兼容原有调用者，无预览的审批沿用原权限、原分、待审批和事务校验。驳回不增加成绩单版本。进度按同代码最近一次通过计学分，没有通过记录时展示最近已公布的分数或考试状态。该学期考次见 `terms[].courses[].state`，学分认定见 `progress.subjects[].status`。每门课的 `earned` 与 `credits` 分别对应已获和计划学分，供审批预览和进度汇总共用。
 
 成绩单响应的 `componentMode` 标识总分是否由分项计算。启用后用 `PUT /api/results/weights/{sheetId}` 暂存，普通总分写入返回 409。录入完整度与有效成绩人数分开计算，`examState` 的 `ABSENT`、`DEFERRED` 分别对应缺考、缓考。补考生效后按数值统计。班级 CSV 在原有五列后追加「状态」列。公布校验返回的未录入行带从 1 开始的 `position`，与按学号排序的成绩册一致。
 

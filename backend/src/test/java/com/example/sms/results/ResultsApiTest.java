@@ -137,6 +137,7 @@ class ResultsApiTest extends ApiTestSupport {
         assertThat(webProgress(deferred).toString()).doesNotContain("DEFERRED");
         ok(postReq(CONFIRM + "?version=3", teacher, "{}"));
         assertThat(webProgress(absent).path("status").asText()).isEqualTo("ABSENT");
+        assertThat(webProgress(absent).path("earned").asInt(-1)).isZero();
         assertThat(webProgress(deferred).path("status").asText()).isEqualTo("DEFERRED");
         assertThat(webProgress(deferred).path("score").isNull()).isTrue();
         assertThat(webProgress(login("s2026010104")).path("status").asText()).isEqualTo("FAILED");
@@ -147,6 +148,7 @@ class ResultsApiTest extends ApiTestSupport {
         assertThat(webProgress(absent).path("status").asText()).isEqualTo("ABSENT");
         ok(postReq(API + "/changes/" + id + "/decision", login("admin01"), APPROVE));
         assertThat(webProgress(absent).path("status").asText()).isEqualTo("PASSED");
+        assertThat(webProgress(absent).path("earned").asInt(-1)).isEqualTo(3);
         assertThat(webProgress(absent).path("score").asInt()).isEqualTo(77);
         assertThat(webProgress(deferred).path("status").asText()).isEqualTo("DEFERRED");
     }

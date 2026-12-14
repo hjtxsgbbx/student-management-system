@@ -2,6 +2,7 @@ package com.example.sms.results;
 
 import com.example.sms.common.Times;
 import com.example.sms.results.ResultStore.Grade;
+import com.fasterxml.jackson.annotation.JsonGetter;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
@@ -35,7 +36,12 @@ class TranscriptService {
     record Term(String termId, String title, Student student, List<Line> courses) {}
     record Version(String termId, int revision, OffsetDateTime createdAt) {}
     record Requirement(String code, String courseName, BigDecimal credits, String termTitle, BigDecimal score,
-                       BigDecimal points, String status) {}
+                       BigDecimal points, String status) {
+        @JsonGetter("earned")
+        public BigDecimal earned() {
+            return "PASSED".equals(status) ? credits : BigDecimal.ZERO;
+        }
+    }
     record Progress(BigDecimal earned, BigDecimal planned, BigDecimal gpa, List<Requirement> subjects,
                     List<String> requiredCodes) {}
     record Portfolio(Student student, List<Term> terms, List<Version> versions, Progress progress) {}
@@ -120,8 +126,7 @@ class TranscriptService {
 
         static CreditEffect of(Requirement r) {
             if (r == null) return new CreditEffect("PENDING", null, null, BigDecimal.ZERO, null);
-            return new CreditEffect(r.status, r.termTitle, r.score,
-                    "PASSED".equals(r.status) ? r.credits : BigDecimal.ZERO, r.points);
+            return new CreditEffect(r.status, r.termTitle, r.score, r.earned(), r.points);
         }
     }
 
@@ -167,10 +172,9 @@ class TranscriptService {
         BigDecimal weighted = BigDecimal.ZERO;
         for (Requirement item : subjects.values()) {
             planned = planned.add(item.credits);
-            if ("PASSED".equals(item.status)) {
-                earned = earned.add(item.credits);
-                weighted = weighted.add(item.credits.multiply(item.points));
-            }
+            BigDecimal received = item.earned();
+            earned = earned.add(received);
+            if (received.signum() > 0) weighted = weighted.add(received.multiply(item.points));
         }
         return new Progress(earned, planned, earned.signum() == 0 ? null : weighted.divide(earned, 2, RoundingMode.HALF_UP),
                 List.copyOf(subjects.values()), required.stream().map(r -> r.code.toUpperCase(Locale.ROOT)).toList());

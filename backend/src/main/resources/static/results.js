@@ -59,7 +59,7 @@
       <strong>${num(item.earned)} 学分</strong>
       <span>课程绩点 ${item.points == null?'—':Number(item.points).toFixed(2)}</span>
       <small>${esc(item.termTitle || '暂无计分记录')}${item.score == null?'':' · '+num(item.score)+' 分'}</small></div>`;
-    const heading = `<div class="rs-impact-title"><b>本门课程的学分变化</b><span>成绩单 V${version} 至 V${version+1}</span></div>`;
+    const heading = `<div class="rs-impact-title"><b>本门课程的学分变化</b><span>班级成绩册 V${version} 至 V${version+1}</span></div>`;
     if (before.status === 'HISTORY') return heading+'<p>这门历史课程未设置学分，变更不影响学习进度。</p>';
     const delta = after.earned-before.earned;
     const message = delta===0?'已获学分不变':`已获学分${delta>0?'增加':'减少'} ${num(Math.abs(delta))}`;
@@ -166,7 +166,7 @@
           ${notice ? `<span class="edu-tag">${notice}</span>` : ''}
           <strong class="rs-value">${state(g)}</strong></summary>
           <div class="rs-detail">
-            <p>当前有效成绩　<strong>${state(g)}</strong>　成绩单版本 ${g.version}</p>
+            <p>当前有效成绩　<strong>${state(g)}</strong>　班级成绩册 V${g.version}</p>
             ${student && missed && g.score==null ? '<p class="rs-guide">如需核对考试状态，请将课程代码和学期告知任课教师。分数公布后可在线申请成绩复核。</p>' : ''}
             ${attempts ? `<ol class="rs-trail"><li>首次记录 <b>${original == null ? (missed ? label[g.parts.examState] : '缺分') : num(original)}</b></li>
                 ${recorded.filter(belongs).map((r, n) => `<li>第 ${n+2} 次 · ${label[r.kind]} <b>${num(r.proposed)}</b></li>`).join('')}</ol>` : ''}
@@ -186,7 +186,7 @@
                     <section class="rs-impact" aria-live="polite" aria-label="审批影响"></section>
                     ${editor('decision','审批意见')}<div class="edu-toolbar">
                     <button class="btn primary" type="submit" value="approve" disabled>批准并生效</button>
-                    <button class="btn" type="submit" value="reject">驳回</button></div></form>` : ''}
+                    <button class="btn ghost" type="submit" value="reject">驳回</button></div></form>` : ''}
               </div>`).join('')}
             ${pending && !belongs(pending) ? '<p>这条成绩已有其他变更待审批。</p>' : ''}
             ${action}
@@ -429,9 +429,9 @@
       <details><summary>查看课程依据与计算规则</summary>
         <p>计划包括本班必修课和本人已选的学期开课。相同代码取最近一次通过的开课，仅计一次学分。没有通过记录时展示最近一次已公布分数或考试状态。尚未选修则采用必修清单学分。历史课程暂不计入。</p>
         <p>60 分及以上通过。示例绩点按分数除以 10 后减 5 计算，上限 4，未通过记 0。加权平均只使用通过课程，以其学分为权重。</p>
-        ${p.subjects.length ? table(['课程','依据','学期','学分','成绩','状态'], p.subjects.map(c =>
+        ${p.subjects.length ? table(['课程','依据','学期','已获 / 计划学分','成绩','状态'], p.subjects.map(c =>
         `<tr><td>${e(c.courseName)}<small>${e(c.code)}</small></td><td>${p.requiredCodes.includes(c.code.toUpperCase()) ? '班级必修' : '已选课程'}</td>
-          <td>${e(c.termTitle || '—')}</td><td>${num(c.credits)}</td><td>${num(c.score)}</td><td>${c.status === 'PENDING' ? '待取得成绩' : label[c.status]}</td></tr>`))
+          <td>${e(c.termTitle || '—')}</td><td>${num(c.earned)} / ${num(c.credits)}</td><td>${num(c.score)}</td><td>${c.status === 'PENDING' ? '待取得成绩' : label[c.status]}</td></tr>`))
           : empty('暂无有学分的开课或必修要求。')}
       </details></section>
       ${!current ? empty('暂无已公布的学期成绩。') : `<section class="edu-card rs-panel">
