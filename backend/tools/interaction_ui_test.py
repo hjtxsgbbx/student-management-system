@@ -187,10 +187,17 @@ def test_command_palette_course_lookup_and_existing_dialog_guard(page):
 
 def test_request_progress_does_not_claim_completion(page):
     login(page, TEACHER)
-    page.evaluate("document.dispatchEvent(new CustomEvent('folio:requests',{detail:{pending:1}}))")
-    expect(page.locator('.request-progress')).to_be_visible()
-    page.evaluate("document.dispatchEvent(new CustomEvent('folio:requests',{detail:{pending:0}}))")
-    expect(page.locator('.request-progress')).to_be_hidden()
+    # Hold real requests so a late dashboard response cannot reset a synthetic count.
+    progress = page.locator(".request-progress")
+    listing = _hold_course_request(page, page.locator('.rail [data-nav="#/teacher/courses"]').click)
+    expect(progress).to_be_visible()
+    panel = _hold_course_request(page, page.get_by_role("button", name="快捷跳转").click)
+    listing.fallback()
+    expect(page.locator("#new-course")).to_be_visible()
+    expect(progress).to_be_visible()
+    panel.fallback()
+    expect(page.locator("#command-load")).to_contain_text("页面与课程")
+    expect(progress).to_be_hidden()
 
 
 def _hold_course_request(page, action):

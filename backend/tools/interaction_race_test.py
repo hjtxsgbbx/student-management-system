@@ -1,4 +1,4 @@
-"""Run the two request-order regressions offline with real application assets."""
+"""Run request-order regressions offline with real application assets."""
 import mimetypes
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -15,9 +15,10 @@ ORIGIN = "http://interaction-regression.invalid"
 
 @pytest.mark.parametrize("delay_ms", [0, 500])
 @pytest.mark.parametrize("scenario", [
+    interactions.test_request_progress_does_not_claim_completion,
     interactions.test_course_response_preserves_keyboard_selection,
     interactions.test_page_completion_does_not_destroy_open_command_panel,
-], ids=["keyboard-selection", "page-and-panel"])
+], ids=["pending-progress", "keyboard-selection", "page-and-panel"])
 def test_course_request_handshakes_survive_delayed_fetch(browser, monkeypatch, scenario, delay_ms):
     monkeypatch.setattr(e2e_test, "BASE", ORIGIN)
     monkeypatch.setattr(interactions, "BASE", ORIGIN)
