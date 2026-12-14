@@ -39,6 +39,7 @@ FINAL_DEMO = os.path.join(REPORTS_DIR, "期末演示.md")
 LAYOUT_REVIEW = os.path.join(REPORTS_DIR, "鲁棒性复核", "README.md")
 DELIVERY_INDEX = os.path.join(REPORTS_DIR, "课程资料与交付索引.md")
 CAMPUS_REVIEW = os.path.join(REPORTS_DIR, "三端教务验收", "README.md")
+RUBRIC_REVIEW = os.path.join(REPORTS_DIR, "五维验收", "README.md")
 
 
 # ---------------- 代码侧真实数字 ----------------
@@ -56,6 +57,8 @@ def count_in(path, pattern):
 
 def truth():
     main = os.path.join(BACKEND, "src", "main", "java")
+    static = os.path.join(BACKEND, "src", "main", "resources", "static")
+    assets = [name for _, _, files in os.walk(static) for name in files]
     endpoints = sum(count_in(p, r"@(Get|Post|Put|Patch|Delete)Mapping")
                     for p in walk_java(main) if p.endswith("Controller.java"))
     return {
@@ -63,6 +66,8 @@ def truth():
         "数据表": count_in(os.path.join(BACKEND, "src", "main", "resources", "db", "h2",
                                         "schema.sql"), r"CREATE TABLE"),
         "Java 类": sum(1 for _ in walk_java(main)),
+        "CSS": sum(name.endswith(".css") for name in assets),
+        "JS": sum(name.endswith(".js") for name in assets),
         "Mapper": len([f for f in os.listdir(os.path.join(BACKEND, "src", "main",
                                                           "resources", "mapper"))
                        if f.endswith(".xml")]),
@@ -84,6 +89,13 @@ def check_summary_table(path, facts, problems):
             if not m:
                 continue
             label, rest = m.group(1), m.group(2)
+            if label == "前端代码":
+                for kind in ("CSS", "JS"):
+                    match = re.search(rf"(\d+)\s*个\s*{kind}\b", rest)
+                    count = int(match[1]) if match else 0
+                    if not match or count != facts[kind]:
+                        problems.append((rel, lineno, kind, count, facts[kind], line.strip()))
+                continue
             key = labels.get(label)
             if not key:
                 continue
@@ -336,8 +348,9 @@ def check_deployment_contracts(problems):
     require('COPY src/main ./src/main' in dockerfile and 'USER 10001:10001' in dockerfile,
             'backend/Dockerfile', 'Docker 必须打包迁移资源并以非 root 用户运行')
     workflow = read('.github/workflows/verify.yml')
-    require('python tools/run_all_tests.py' in workflow and 'python tools/verify_mysql.py' in workflow,
-            '.github/workflows/verify.yml', 'CI 必须运行完整 H2/企业 UI 与独立 MySQL 验证')
+    for script in ('run_all_tests', 'verify_routes', 'verify_mysql', 'verify_member_race'):
+        require(f'python tools/{script}.py' in workflow,
+                '.github/workflows/verify.yml', f'CI 缺少 {script}.py 验证')
     print('  已检查首页静态文件、V1 来源、双 schema、V2/V3/V4、审计 fixture、种子、生产配置与部署入口')
 
 def main():
@@ -366,7 +379,8 @@ def main():
     print("  已选择仅部署契约，略过分类表" if args.contracts_only else ("  已检查" if not problems else "  发现问题，见下"))
 
     print("\n=== 3) 图片引用 ===")
-    for doc in (() if args.contracts_only else (ROOT_README, REPORT1, REPORT2, FINAL_DEMO, LAYOUT_REVIEW, DELIVERY_INDEX, CAMPUS_REVIEW)):
+    for doc in (() if args.contracts_only else (ROOT_README, REPORT1, REPORT2, FINAL_DEMO, LAYOUT_REVIEW,
+                                               DELIVERY_INDEX, CAMPUS_REVIEW, RUBRIC_REVIEW)):
         check_images(doc, problems)
     for extra in args.extra:
         check_images(os.path.abspath(extra), problems)

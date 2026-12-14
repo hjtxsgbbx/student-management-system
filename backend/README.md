@@ -12,10 +12,10 @@
 |---|---|
 | 技术栈 | Java 17 · Spring Boot 3.5.16 · MyBatis Starter 3.0.5 · MySQL 8（另带 H2 免安装模式） |
 | 覆盖页面 | 教务中心、校园服务、登录、学生注册、教师看板、课程目录与总览、班级与学生目录、课程工作台、学生课程与单课成绩详情、个人成绩单、账号安全、教学历史 |
-| 接口 | **70** 个独立映射，含会话管理、改密与成绩审计（§四） |
+| 接口 | **71** 个映射方法，按 HTTP 方法与路径去重共 72 项（§四） |
 | 数据表 | 32 张应用表，含 20 张教务新增表、9 张教学业务表、`id_seq`、`auth_session`、`grade_audit_event`；生产另有 Flyway history |
 | 前端 | 原生 JS/CSS，免构建；校园图随应用打包，无 CDN 依赖 |
-| 自测 | **192 个 JUnit 用例定义**（参数化展开 206 项）、**92 项黑盒冒烟**；浏览器套件见 §九及[本轮验收](../02-交付报告/三端教务验收/README.md) |
+| 自测 | **195 个 JUnit 用例定义**（参数化展开 209 项）、**92 项黑盒冒烟**；浏览器套件见 §九及[三端验收](../02-交付报告/三端教务验收/README.md) |
 
 **前端已包含**，浏览器打开 <http://127.0.0.1:8080/> 即为可交互原型：登录 →（教务）教务概览／班级目录／学期与开课／成绩审批，（教师）看板／我的课程／课程工作台（课程总览 + 成绩录入 + 成员管理）；（学生）我的课程与成绩。
 设计稿里的 `优化页面/*.html` 是视觉稿，本工程按 `页面设计规范.md` 的骨架/组件规则重新实现，没有直接复用；
@@ -139,7 +139,17 @@ backend/
 
 ---
 
-## 四 接口清单（70 个独立映射）
+## 四 接口清单（71 个映射方法，72 项方法与路径组合）
+
+见[逐条实测记录](../02-交付报告/五维验收/Java接口实测.md)。批量加入成员的两种 URL 共用一个方法。每次验收在独立的回环地址启动被测包，读取该进程的 Spring MVC 应用映射，并校验正常业务请求和写入后的回查。下面的命令在 `backend` 下、全量构建完成后运行。
+
+```powershell
+python tools/verify_routes.py --jar target/verification/student-management-system-1.0.0.jar --output target/verification/routes.md
+```
+
+`POST /api/schedule/suggestions` 接收 `slot`（`courseId`、`roomId`、`date`、`start`、`end`）和 `weeks`（1 至 52 周，末次须在同一学期内）。调课还需原 `sessionId`、`version`，只能查一周。建议保持时长和星期，按离目标时间的距离排序，同距离优先推后，同一时间优先原教室。采用只回填表单，创建或调课会在事务内重新检查。
+
+成绩单响应的 `componentMode` 标识总分是否由分项计算。启用后用 `PUT /api/results/weights/{sheetId}` 暂存，普通总分写入返回 409。录入完整度与有效成绩人数分开计算，`examState` 的 `ABSENT`、`DEFERRED` 分别对应缺考、缓考。补考生效后按数值统计。班级 CSV 在原有五列后追加「状态」列。公布校验返回的未录入行带从 1 开始的 `position`，与按学号排序的成绩册一致。
 
 ### 课程封面
 
@@ -153,7 +163,7 @@ backend/
 | 前缀 | 职责 | 接口定义 |
 |---|---|---|
 | `/api/campus` | 学期、教师、学籍、交接、通知和异常 | [CampusController](src/main/java/com/example/sms/campus/CampusController.java) |
-| `/api/schedule` | 教室、课表、考勤、排考、选退课和候补 | [ScheduleController](src/main/java/com/example/sms/schedule/ScheduleController.java) |
+| `/api/schedule` | 教室、课表、跨周空档建议、考勤、排考、选退课和候补 | [ScheduleController](src/main/java/com/example/sms/schedule/ScheduleController.java) |
 | `/api/results` | 成绩复核、更正、分项权重、重修、学分和成绩单 | [成绩模块各控制器](src/main/java/com/example/sms/results/) |
 
 演示和验证见[三端教务验收](../02-交付报告/三端教务验收/README.md)。以下为原有的 34 个映射。
@@ -228,8 +238,8 @@ backend/
 | **BR05** | 加入时班级分组是快照，转班不变 | `course_group.class_name_snapshot`、`course_member.joined_class_name` |
 | **BR06** | 三类删除的拒绝条件 | `CourseService.delete`、`ClassService.delete`、`StudentAccountService.delete` |
 | **BR07** | 课程代码与名称创建后不可修改 | 没有提供任何编辑端点（Q01 未决） |
-| **BR08** | `null`（未录入）≠ `0` 分 | `score` 列可空；统计用 `CASE WHEN score IS NULL` |
-| **BR10** | 确认后整班永久只读；**重复确认也只成功一次**（`WHERE status='DRAFT' AND version=?`） | `ScoresheetService.confirm` + `ScoresheetMapper.confirmIfDraft` |
+| **BR08** | 分数为 0 时计入分数统计。分数为空时，缺考和缓考计入录入进度，其他情况仍待补录 | `ScoreMapper.effectiveExamState`、`ScoreEditor` |
+| **BR10** | 公布锁定原成绩单，重复确认只生效一次。补录、更正、补考与重修另行申请，经教务审批后生效 | `ScoresheetService.confirm`、`ScoresheetMapper.confirmIfDraft`、`ReviewController.decide` |
 | **BR11/BR15** | 未公布不下发草稿；未公布 ≠ 未通过 | `StudentSelfService.courses`（未公布时 `score`/`passStatus` 置 null） |
 | **BR12** | 并发冲突并列双方的值，不自动重试/覆盖；**版本递增本身就是闸门**（`UPDATE … WHERE version = ?`，抢不到就放弃） | `ScoresheetService.saveDraft` + `ScoresheetMapper.increaseVersionIfMatch`，用 `tools/concurrency_probe.py` 验证 |
 | **BR13** | 三项统计口径（含草稿，未录入不计不及格） | `CourseMapper.xml` |
@@ -316,12 +326,12 @@ python -X utf8 tools/demo.py
 mvn test
 ```
 
-**192 个用例定义**，分 20 个测试类。DirectoryOperationsTest 的 3 组参数化展开后共运行 206 项。
+**195 个用例定义**，分 20 个测试类。DirectoryOperationsTest 的 3 组参数化展开后共运行 209 项。
 
 | 测试类 | 用例 | 覆盖 |
 |---|---|---|
 | `CampusApiTest` | 8 | 角色隔离、停用、交接、开课、锁定及转班 |
-| `ScheduleApiTest` | 7 | 课表、教室、排考、请假、考勤和选课 |
+| `ScheduleApiTest` | 10 | 跨周时段搜索、调课冲突复核、课表、教室、排考、请假、考勤和选课 |
 | `ScheduleConcurrencyTest` | 1 | 竞争最后一席及候补顺序 |
 | `ResultsApiTest` | 5 | 复核、更正、分项、考核状态和成绩单 |
 | `ResultsRaceTest` | 1 | 双人审批的一次生效约束 |
@@ -468,7 +478,7 @@ python -X utf8 tools/verify_mysql.py --jar target/verification/student-managemen
 | 编号 | 问题 | 本工程的处理 |
 |---|---|---|
 | **Q01** | 能否修改课程基础信息 | 不提供任何编辑入口与端点（S23 不排开发） |
-| **Q04** | 成绩单锁定后能否新增成员 | **做成配置开关**，不写死规则：`app.rules.q04-reject-new-member-when-locked`（默认 `false`＝不拒绝）。评审定稿后改这一处即可，见 `MemberService.rejectWhenLockedIfConfigured` |
+| **Q04** | 成绩单锁定后能否新增成员 | 教师加入成员由 `app.rules.q04-reject-new-member-when-locked` 控制，默认 `true`，拒绝新增。兼容模式可关闭。学生自行选课仍受已确认班级限制。 |
 
 ### 2）一处样例数据与 seed 的冲突
 
