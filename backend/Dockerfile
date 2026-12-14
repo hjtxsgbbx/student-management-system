@@ -10,6 +10,7 @@ WORKDIR /workspace
 COPY pom.xml ./pom.xml
 COPY src/main ./src/main
 RUN --mount=type=cache,id=folio-maven-repository,from=maven-seed,target=/root/.m2/repository,sharing=locked \
+    --mount=type=secret,id=maven-settings,target=/root/.m2/settings.xml \
     mvn -B -ntp -Dmaven.test.skip=true -Dsms.build.directory=/workspace/target package
 
 FROM eclipse-temurin:17-jre-jammy

@@ -46,7 +46,8 @@ jobs:
 
       - name: Check production image build
         # Warm the production dependency graph before the longer browser suites.
-        # The container can still fetch anything its Maven version resolves differently.
+        # The builder may need extra plugin descriptors. Its optional settings add
+        # a second Central endpoint without changing local Maven configuration.
         run: |
           mvn -B -ntp -Dmaven.test.skip=true -Dsms.build.directory="$RUNNER_TEMP/production" package
 
@@ -60,6 +61,7 @@ jobs:
           PY
           docker build \
             --build-context maven-seed="$RUNNER_TEMP/maven-seed" \
+            --secret id=maven-settings,src=../.github/maven-ci.xml \
             --tag folio-ci:${{ github.sha }} .
 
       - name: Install browser test dependencies
