@@ -13,14 +13,15 @@ ORIGIN = 'http://folio-atmosphere.test'
 HTML = '''<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="app.css"><link rel="stylesheet" href="screens.css"><link rel="stylesheet" href="gradebook.css">
 <link rel="stylesheet" href="learning.css"><link rel="stylesheet" href="interactions.css"><link rel="stylesheet" href="atmosphere.css">
-</head><body><div id="app"></div><script src="workspace.js"></script><script src="display-preferences.js"></script><script src="atmosphere-fixture.js"></script><script src="atmosphere.js"></script></body></html>'''
+<link rel="stylesheet" href="chapters.css">
+</head><body><div id="app"></div><script src="chapters.js"></script><script src="workspace.js"></script><script src="display-preferences.js"></script><script src="atmosphere-fixture.js"></script><script src="atmosphere.js"></script></body></html>'''
 FIXTURE = '''
 const app = document.getElementById('app');
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 window.showSurface = kind => {
   if (kind === 'login') app.innerHTML = authLayout('<h2>教师登录</h2><label for="login-name">登录名</label><input id="login-name" class="input"><button id="login-submit">登录</button>');
   if (kind === 'teacher') app.innerHTML = '<main id="grade-board"><div class="intro-line">' + pageIntro('教学概览','欢迎回来，教师') + '<div id="board-scope"><select aria-label="筛选课程"><option>全部课程</option></select></div></div><section id="business-content"><label>成绩<input id="score" value="60"></label><button id="save-score">保存成绩</button></section></main>';
-  if (kind === 'student') app.innerHTML = '<main><section class="student-strip">' + pageIntro('学业概览','我的课程与成绩') + '<dl class="folio-stats"><dt>已公布课程</dt><dd>4</dd></dl></section><button id="open-course">打开课程</button></main>';
+  if (kind === 'student') app.innerHTML = '<main><section class="student-strip">' + pageIntro('山河学卷','我的课程与成绩') + '<dl class="folio-stats"><dt>已公布课程</dt><dd>4</dd></dl></section><button id="open-course">打开课程</button></main>';
   if (kind === 'cards') app.innerHTML = '<main class="course-grid">' + [1,2].map(i=>'<article class="course-card"><header>COURSE '+i+'</header><h3><a href="#/course/'+i+'">课程标题</a></h3><footer><button id="card-button-'+i+'">打开课程</button></footer></article>').join('') + '</main>';
   app.querySelectorAll('button').forEach(b => b.addEventListener('click', () => window.businessClicks = (window.businessClicks || 0) + 1));
 };

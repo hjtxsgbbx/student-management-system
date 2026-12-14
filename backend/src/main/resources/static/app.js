@@ -82,8 +82,10 @@ function shell(opts) {
     </aside>
     <button type="button" class="side-shade" tabindex="-1" aria-label="关闭页面导航"></button>
     <main class="content" id="main-content" tabindex="-1"><header class="topbar">
+      <button type="button" class="fold-rail icon-button" aria-controls="app-aside" aria-expanded="true" aria-label="折叠导航栏">${glyph('panel-left-open')}</button>
       ${hasContext ? `<button type="button" class="side-toggle icon-button" aria-controls="app-sidebar" aria-expanded="false" aria-label="展开侧栏" title="展开侧栏">${glyph('panel-left-open')}</button>` : ''}
       <div class="breadcrumb"><span>${zone}</span>${glyph('chevron-right')}<div class="title">${esc(opts.topTitle || section)}</div></div>
+      ${opts.mobileNav || ''}
       ${opts.topMeta ? `<span class="meta">${esc(opts.topMeta)}</span>` : ''}<div class="spacer"></div>
       ${Interactions.controls()}
       ${actions ? `<div class="top-actions">${actions}</div>` : `<time class="bar-date" datetime="${nowText().slice(0,10)}">${glyph('calendar-days')}${esc(new Intl.DateTimeFormat('zh-CN',{month:'long',day:'numeric',weekday:'long'}).format(new Date()))}</time>`}
@@ -95,6 +97,7 @@ function bindShell() {
   Volumes.arrive();
   const shell = app.querySelector('.shell');
   Interactions.bind();
+  Chapters.bind(shell);
   const toggle = shell.querySelector('.side-toggle');
   const context = shell.querySelector('.side-context');
   const setOpen = open => {
@@ -675,14 +678,18 @@ function renderScoresTab() {
         <div class="grow"></div>
         <span class="muted">版本 v${sheet.version}</span>
       </div>
-      <div class="panel sheet-panel"><div class="panel-head"><h3>班级成绩册</h3><span id="score-summary"></span><div class="spacer"></div>
+      <div class="sheet-grid">
+      <div class="panel sheet-panel"><div class="panel-head"><h3>班级成绩册</h3><div class="spacer"></div>
         ${ws.locked ? '' : `<button class="btn ghost" id="paste-scores">${glyph('clipboard-list')}粘贴录分</button><button class="btn ghost" id="next-unfilled" ${notRecorded ? '' : 'disabled'}>${glyph('list-end')}下一项空分</button>`}</div>
+        ${ScoreEditor.progress()}
         ${ScoreEditor.toolbar()}
         <table class="score-table${ws.locked ? ' is-locked' : ''}">
           <thead><tr><th>学号</th><th>姓名</th><th>成绩</th><th>状态</th>${ws.locked ? '<th>教师反馈</th>' : ''}</tr></thead>
           <tbody>${rows || `<tr><td colspan="${ws.locked ? 5 : 4}">${emptyState({ icon: ICON.users, title: '该分组没有成员', desc: '成员被全部移除后不会残留空分组。' })}</td></tr>`}</tbody>
         </table>
         <div id="score-no-match" hidden>本页没有匹配的学生 <button type="button" class="btn text" id="score-reset">清除筛选</button></div>
+      </div>
+      ${ScoreEditor.analysis()}
       </div>
       ${sheet.total > sheet.pageSize ? `<nav class="sheet-pages" aria-label="成绩单分页"><button class="btn ghost" data-sheet-page="${sheet.page-1}" ${sheet.page<=1?'disabled':''}>上一页</button><span>第 ${sheet.page} / ${Math.ceil(sheet.total/sheet.pageSize)} 页</span><button class="btn ghost" data-sheet-page="${sheet.page+1}" ${sheet.page*sheet.pageSize>=sheet.total?'disabled':''}>下一页</button></nav>` : ''}
       <div id="ws-msg" role="status" style="margin-top:14px"></div>
@@ -896,8 +903,13 @@ function renderMembersTab() {
     topIcon: ICON.users,
     topTitle: d.name,
     topMeta: `${d.code} · ${d.memberTotal} 名成员 · ${d.groupCount} 个班级分组`,
-    topRight: '<button class="btn" id="bulk-top">＋ 批量加入</button>',
+    topRight: `<button class="btn" id="bulk-top">${ICON.plus}批量加入</button>`,
     body: `${pageIntro('课程工作台',d.name,`${d.code} · ${d.memberTotal} 名成员`)}${tabBar}
+      ${members.length ? `<div class="collection-tools">
+        <label class="input-wrap">${ICON.search}<input class="input" type="search" id="member-search" maxlength="100"
+          aria-label="查找课程成员" placeholder="姓名、学号或班级"></label>
+        <span id="member-count" role="status"></span>
+      </div>` : ''}
       <div id="ws-msg"></div>
       ${groupBlocks || emptyState({ icon: ICON.users, title: '还没有成员', desc: '按班批量加入后才有分组。' })}`,
     footLeft: `<span>${d.memberTotal} 名成员</span><span>${d.groupCount} 个分组</span>`,
@@ -907,6 +919,30 @@ function renderMembersTab() {
   bindSideGroups();
   bindWorkspaceActions();
 
+  const search = app.querySelector('#member-search');
+  if (search) {
+    const groups = [...app.querySelectorAll('.member-table')].map(table => ({
+      panel:table.closest('.panel'),
+      entries:[...table.querySelectorAll('tbody .row-hover')].map(row => ({
+        row, text:[...row.cells].slice(0,3).map(cell=>cell.textContent).join(' ').toLowerCase()
+      }))
+    }));
+    const count = app.querySelector('#member-count');
+    search.oninput = () => {
+      const term = search.value.trim().toLowerCase();
+      let found = 0;
+      for (const {panel,entries} of groups) {
+        const before = found;
+        for (const {row,text} of entries) {
+          row.hidden = !text.includes(term);
+          if (!row.hidden) found++;
+        }
+        panel.hidden = Boolean(term) && before === found;
+      }
+      count.textContent = found ? `显示 ${found} / ${members.length} 人` : '没有匹配的成员';
+    };
+    search.oninput();
+  }
   const view = Enterprise.scope(app.firstElementChild);
   document.querySelectorAll('[data-remove]').forEach(btn => {
     btn.addEventListener('click', async () => {
@@ -1036,7 +1072,7 @@ async function openBulk() {
 /* ---------------- 学生：我的课程与成绩（P6） ---------------- */
 
 async function renderStudentGrades(filter) {
-  const active = ['PASSED','FAILED','UNPUBLISHED','ABSENT','DEFERRED'].includes(filter) ? filter : 'ALL';
+  const active = ['PASSED','FAILED','PUBLISHED','UNPUBLISHED','ABSENT','DEFERRED'].includes(filter) ? filter : 'ALL';
   let fetchedAt;
 
   let me, data;
@@ -1077,13 +1113,14 @@ async function renderStudentGrades(filter) {
   // 与服务端 ?status= 同口径：已通过/未通过看 passStatus，未公布看 publishStatus
   const items = active === 'ALL'
     ? allItems
-    : allItems.filter(c => active === 'UNPUBLISHED'
-        ? c.publishStatus === 'UNPUBLISHED'
+    : allItems.filter(c => active === 'UNPUBLISHED' || active === 'PUBLISHED'
+        ? c.publishStatus === active
         : c.passStatus === active || c.examState === active);
   const counts = {
     ALL: allItems.length,
     PASSED: allItems.filter(c => c.passStatus === 'PASSED').length,
     FAILED: allItems.filter(c => c.passStatus === 'FAILED').length,
+    PUBLISHED: allItems.filter(c => c.publishStatus === 'PUBLISHED').length,
     UNPUBLISHED: allItems.filter(c => c.publishStatus === 'UNPUBLISHED').length
   };
 
@@ -1115,6 +1152,7 @@ async function renderStudentGrades(filter) {
 
   const filtersHtml = [
     ['ALL', '全部课程', counts.ALL],
+    ['PUBLISHED', '已公布', counts.PUBLISHED],
     ['PASSED', '已通过', counts.PASSED],
     ['FAILED', '未通过', counts.FAILED],
     ['UNPUBLISHED', '未公布', counts.UNPUBLISHED],
@@ -1148,7 +1186,7 @@ async function renderStudentGrades(filter) {
     topMeta: `${me.name} · ${classLabel}`,
     topRight: `<button class="btn ghost icon-button" id="refresh-grades" title="刷新成绩" aria-label="刷新成绩">${glyph('refresh-cw')}</button><a class="btn ghost btn-link" href="#/student/report">${glyph('file-text')}个人成绩单</a>`,
     body: `
-      ${Gradebook.studentStrip(allItems)}
+      ${Gradebook.studentStrip(allItems,active)}
       <div class="student-course-tools"><div class="input-wrap">${ICON.search}<input class="input" type="search" id="student-course-search" aria-label="搜索我的课程" placeholder="查找课程名称或代码"></div><select class="input" id="student-status" aria-label="按公布或通过状态筛选">${Object.keys(counts).map(key => `<option value="${key}" ${active === key ? 'selected' : ''}>${key === 'ALL' ? '全部课程' : labelOf(key)}（${counts[key]}）</option>`).join('')}</select><select class="input" id="student-course-sort" aria-label="课程排序"><option value="original">课程顺序</option><option value="name">课程名称</option><option value="score">分数从高到低</option></select></div>
       <div class="list-heading"><h2>${active === 'ALL' ? '我的课程' : labelOf(active)+'课程'}</h2><span class="hint" id="student-match-count" role="status">${items.length} 门</span>${items.length ? `<button type="button" class="btn" id="open-volume">${glyph('book-open')}翻阅成绩</button>` : ''}</div>
       <div class="panel volume-case">
@@ -1181,7 +1219,7 @@ async function renderStudentGrades(filter) {
 }
 
 function labelOf(k) {
-  return { PASSED: '已通过', FAILED: '未通过', UNPUBLISHED: '未公布', ABSENT: '缺考', DEFERRED: '缓考' }[k] || k;
+  return { PASSED: '已通过', FAILED: '未通过', PUBLISHED: '已公布', UNPUBLISHED: '未公布', ABSENT: '缺考', DEFERRED: '缓考' }[k] || k;
 }
 
 /* ---------------- 班级与学生目录（P4） ---------------- */

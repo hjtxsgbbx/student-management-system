@@ -181,6 +181,7 @@
     }
     root.innerHTML = `<section class="edu-card rs-panel">
       <div class="edu-toolbar"><h2>分项计分</h2><select class="input" aria-label="选择成绩单">
+        <button type="button"><selectedcontent></selectedcontent></button>
         ${[...groups.values()].map(([g]) => option(e(g.sheetId),
         e(g.courseName + ' · ' + g.termTitle + ' · ' + g.className + (g.status === 'DRAFT' ? ' · 草稿' : ' · 已公布')),
         g.sheetId === chosen)).join('')}</select></div>
@@ -238,6 +239,7 @@
         total.textContent = validWeights ? '合计 ' + sum + '%' : '各项须填 0 至 100 的整数';
         total.classList.toggle('is-balanced', sum === 100);
         total.style.setProperty('--amount', Math.max(0, Math.min(sum, 100)) + '%');
+        inputs.forEach(input => input.style.setProperty('--weight', (input.validity.valid ? input.value : 0) + '%'));
         let complete = sum === 100;
         draft.rows.forEach((row,i) => {
           const missing = parts.some(([key]) => draft.weights[key] > 0 && row[key] == null);

@@ -13,16 +13,48 @@ const ScoreEditor = (() => {
     return {studentId:row.studentId, score:value ? Number(value) : null};
   });
 
+  function progress() {
+    return `<div class="score-progress" role="group" aria-label="按本页录入情况筛选">
+      <span class="sr-only" id="score-summary"></span>
+      <button type="button" data-tally="all">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16"/>
+          <circle class="tally-ring" cx="20" cy="20" r="16" pathLength="100"/></svg>
+        <span>本页已录<strong></strong></span>
+      </button>
+      ${ws.locked ? '' : '<button type="button" data-tally="missing"><span>未录入<strong></strong></span></button>'}
+      <button type="button" data-tally="failed"><span>低于 60 分<strong></strong></span></button>
+    </div>`;
+  }
+
+  const ranges = [
+    ['failed','低于 60','<60',0], ['from60','60 至 69.9','60–69.9',60],
+    ['from70','70 至 84.9','70–84.9',70], ['from85','85 至 100','85–100',85]
+  ];
+
+  function analysis() {
+    return `<aside class="score-analysis panel">
+      <h3>${glyph('chart-no-axes-column-increasing')}本页分析<small>随录入更新</small></h3>
+      <dl><div><dt>平均分</dt><dd id="sheet-average">—</dd></div>
+        <div><dt>及格率</dt><dd id="sheet-rate">—</dd></div></dl>
+      <div class="score-bins" role="group" aria-label="按本页分数段筛选">
+        ${ranges.map(([key,label,short])=>`<button type="button" data-range="${key}" title="${label} 分">
+          <b></b><i></i><span>${esc(short)}</span></button>`).join('')}
+      </div>
+      <p id="sheet-sample"></p>
+    </aside>`;
+  }
+
   function toolbar() {
     return `<div class="score-review">
       <div class="input-wrap">${ICON.search}<input class="input" id="score-search" type="search" placeholder="本页姓名或学号" aria-label="本页姓名或学号"></div>
       <select class="input" id="score-filter" aria-label="本页成绩筛选">
         <option value="all">全部成绩</option>
         ${ws.locked ? '' : '<option value="missing">未录入</option><option value="edited">有修改</option><option value="invalid">格式有误</option>'}
-        <option value="failed">低于 60 分</option>
+        ${ranges.map(([key,label])=>`<option value="${key}">${label} 分</option>`).join('')}
       </select>
       <span id="score-result" role="status"></span>
-      ${ws.locked ? '' : '<button type="button" class="btn text" id="revert-page" disabled>撤销本页修改</button>'}
+      ${ws.locked ? '' : `<button type="button" class="btn text" id="revert-page" disabled>撤销本页修改</button>
+        <button type="button" class="btn" id="focus-entry" title="逐个录分（Alt + E）" aria-keyshortcuts="Alt+E">${ICON.grades}逐个录分</button>`}
     </div>`;
   }
 
@@ -35,25 +67,39 @@ const ScoreEditor = (() => {
     const next = find('#next-unfilled'), indicator = find('#draft-indicator');
     const undo = find('#revert-page'), save = find('#ws-save'), message = find('#ws-msg');
     const records = ws.sheet.scores;
+    const tallies = [...root.querySelectorAll('[data-tally]')];
+    const bins = [...root.querySelectorAll('[data-range]')];
+    const entry = find('#focus-entry');
+    [...tallies,...bins].forEach(button => {
+      button.onclick = () => {
+        const key = button.dataset.tally || button.dataset.range;
+        filter.value = key === filter.value ? 'all' : key;
+        filter.dispatchEvent(new Event('change', {bubbles:true}));
+        if (button.dataset.range) search.scrollIntoView({block:'nearest'});
+      };
+    });
     let lastField = -1;
 
     function paint(keepFocus = false) {
       const query = search.value.trim().toLowerCase();
-      let visible = 0, missing = 0, invalid = 0, failed = 0, dirty = 0;
+      let visible = 0, missing = 0, invalid = 0, dirty = 0, sum = 0;
+      const histogram = ranges.map(() => 0);
       records.forEach((record, index) => {
         const row = rows[index], field = fields[index];
         const value = text(field ? field.value : record.score);
         const empty = !value, bad = !empty && !valid(value);
-        const low = !empty && !bad && Number(value) < 60;
+        const bin = empty || bad ? -1 : ranges.findLastIndex(range => Number(value) >= range[3]);
+        if (bin >= 0) { histogram[bin]++; sum += Number(value); }
+        const low = bin === 0;
         const edited = Boolean(field) && changed(record);
-        const state = {all:true, missing:empty, edited, failed:low, invalid:bad};
+        const state = {all:true, missing:empty, edited, invalid:bad};
+        if (bin >= 0) state[ranges[bin][0]] = true;
         const matches = state[filter.value] && (record.sno + ' ' + record.name).toLowerCase().includes(query);
         // Keep the active cell in place while the teacher finishes typing.
         row.hidden = !matches && !(keepFocus && field && document.activeElement === field);
         if (!row.hidden) visible++;
         if (empty) missing++;
         if (bad) invalid++;
-        if (low) failed++;
         if (edited) dirty++;
         row.classList.toggle('edited', edited);
         row.classList.toggle('low-score', low);
@@ -74,10 +120,27 @@ const ScoreEditor = (() => {
       find('#score-result').textContent = `显示 ${visible} / ${records.length} 人`;
       find('#score-no-match').hidden = visible > 0 || !records.length;
       const done = records.length - missing - invalid;
-      find('#score-summary').style.setProperty('--amount', (records.length ? 100 * done / records.length : 0) + '%');
+      const failed = histogram[0];
+      find('#sheet-average').textContent = done ? (sum/done).toFixed(1) : '—';
+      find('#sheet-rate').textContent = done ? ((done-failed)*100/done).toFixed(1)+'%' : '—';
+      find('#sheet-sample').textContent = `有效成绩 ${done} 人 · 点击柱形筛选`;
+      const peak = Math.max(1,...histogram);
+      bins.forEach((button, i) => {
+        button.setAttribute('aria-pressed', String(filter.value === button.dataset.range));
+        button.setAttribute('aria-label', `${ranges[i][1]} 分，${histogram[i]} 人`);
+        button.querySelector('b').textContent = histogram[i];
+        button.querySelector('i').style.height = (histogram[i]/peak * 65) + '%';
+      });
+      const counts = {all:`${done} / ${records.length}`, missing, failed};
+      find('.tally-ring').style.strokeDashoffset = records.length ? 100 - 100 * done / records.length : 100;
+      tallies.forEach(button => {
+        button.setAttribute('aria-pressed', String(button.dataset.tally === filter.value));
+        button.querySelector('strong').textContent = counts[button.dataset.tally];
+      });
       find('#score-summary').textContent = `本页已录 ${done} / ${records.length} · 未录入 ${missing} · 低于 60 分 ${failed}`
         + (invalid ? ` · 格式有误 ${invalid}` : '');
       if (!save) return;
+      entry.disabled = !visible;
       indicator.textContent = dirty ? `${dirty} 项未暂存` : '已暂存';
       indicator.classList.toggle('pending', !!dirty);
       next.disabled = !missing;
@@ -95,6 +158,17 @@ const ScoreEditor = (() => {
     filter.onchange = () => paint();
     paint();
     if (!save) return;
+    entry.onclick = () => {
+      const selection = records.flatMap((record,i) => rows[i].hidden ? [] : [{record,field:fields[i]}]);
+      if (!selection.length || root.hasAttribute('aria-busy')) return;
+      rapidEntry(selection, fields[lastField], changes => {
+        if (!root.isConnected || root.hasAttribute('aria-busy')) return;
+        changes.forEach(({field,record,value}) => { ws.draft[record.studentId] = field.value = value; });
+        message.replaceChildren();
+        paint();
+        toast(`已应用 ${changes.length} 项修改，请暂存草稿`);
+      });
+    };
     undo.onclick = async () => {
       if (!isDirty() || !await confirmAction('撤销本页所有未暂存的修改？')) return;
       records.forEach((row, i) => { ws.draft[row.studentId] = fields[i].value = text(row.score); });
@@ -141,11 +215,99 @@ const ScoreEditor = (() => {
     find('#ws-confirm').onclick = reviewPublication;
   }
 
+  // Freeze the filtered selection and stage locally. Only Apply changes the page draft.
+  function rapidEntry(selection, activeField, apply) {
+    const items = selection.map(row => ({...row, value:text(row.field.value)}));
+    const changes = () => items.filter(item => item.value !== text(item.field.value));
+    const mask = document.createElement('dialog');
+    mask.className = 'modal-mask rapid-panel';
+    mask.innerHTML = `<div class="modal">
+      <header><h3>${ICON.grades}逐个录分</h3><span id="rapid-position"></span></header>
+      <div class="rapid-track"><i></i></div>
+      <div class="rapid-current">
+        <div aria-live="polite"><strong></strong><span></span></div>
+        <input id="rapid-value" type="text" inputmode="none" autocomplete="off" spellcheck="false"
+          placeholder="—" aria-describedby="rapid-status" autofocus>
+      </div>
+      <div id="rapid-status" role="status"></div>
+      <div class="rapid-keys">
+        ${['7','8','9','4','5','6','1','2','3','.','0','退格'].map(key=>
+          `<button type="button" data-digit="${key}">${key}</button>`).join('')}
+      </div>
+      <div class="rapid-nav">
+        <button id="rapid-prev" type="button">上一位</button>
+        <button id="rapid-clear" type="button">清空</button>
+        <button id="rapid-next" type="button">下一位</button>
+      </div>
+      <p>仅修改当前筛选结果，应用后请暂存草稿。<span>Enter 下一位 · Shift + Enter 上一位</span></p>
+      <footer><button id="rapid-cancel" class="btn ghost">取消</button>
+        <button id="rapid-apply" class="btn"></button></footer>
+    </div>`;
+    const find = selector => mask.querySelector(selector);
+    const input = find('#rapid-value'), commit = find('#rapid-apply');
+    const prev = find('#rapid-prev'), next = find('#rapid-next');
+    let index = items.findIndex(item=>item.field===activeField);
+    if (index < 0) index = Math.max(0,items.findIndex(item=>!item.value));
+
+    function update() {
+      const value = text(input.value);
+      items[index].value = value;
+      const bad = !!value && !valid(value);
+      input.setAttribute('aria-invalid',String(bad));
+      find('#rapid-status').textContent = bad ? '请输入 0 至 100，最多一位小数'
+        : !value ? '未录入' : Number(value)<60 ? '低于 60 分' : '已达及格线';
+      const count = changes().length;
+      commit.disabled = bad || !count;
+      commit.textContent = count ? `应用 ${count} 项修改` : '应用到本页';
+      prev.disabled = bad || index === 0;
+      next.disabled = bad || index === items.length-1;
+    }
+    function show(i) {
+      index = i;
+      const {record,value} = items[i];
+      find('#rapid-position').textContent = `第 ${i+1} / ${items.length} 人`;
+      find('.rapid-track i').style.width = (i+1)*100/items.length + '%';
+      find('.rapid-current div').innerHTML = `<strong>${esc(record.name)}</strong><span>${esc(record.sno)}</span>`;
+      input.setAttribute('aria-label',`${record.name}的成绩`);
+      input.value = value;
+      update();
+      input.focus({preventScroll:true});
+      input.select();
+    }
+    input.oninput = update;
+    input.onkeydown = e => {
+      if (e.isComposing || !['Enter','ArrowUp','ArrowDown'].includes(e.key)) return;
+      e.preventDefault();
+      if (e.key==='ArrowUp' || (e.key==='Enter' && e.shiftKey)) prev.click();
+      else if (index===items.length-1 && !commit.disabled) commit.focus();
+      else next.click();
+    };
+    mask.onkeydown = e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase()==='s') e.preventDefault();
+    };
+    find('.rapid-keys').onclick = e => {
+      const key = e.target.dataset.digit;
+      if (!key) return;
+      const start = input.selectionStart, end = input.selectionEnd;
+      if (key==='退格') input.setRangeText('', start===end ? Math.max(0,start-1) : start, end, 'end');
+      else input.setRangeText(key,start,end,'end');
+      input.focus({preventScroll:true});
+      update();
+    };
+    find('#rapid-clear').onclick = () => { input.value=''; input.focus(); update(); };
+    prev.onclick = () => show(index-1);
+    next.onclick = () => show(index+1);
+    find('#rapid-cancel').onclick = () => mask.close();
+    commit.onclick = () => { mask.close(); apply(changes()); };
+    mountModal(mask);
+    show(index);
+  }
+
   // A response must never replace edits made after the submitted snapshot.
   function busy() {
     const root = app.firstElementChild;
     root.setAttribute('aria-busy', 'true');
-    const controls = [...root.querySelectorAll('.score-input, .sheet-pages button, .score-review button, .score-review select, .score-review input, #ws-save, #ws-confirm, #paste-scores, #bulk-top, #bulk-btn, #group-select, [data-tab], [data-group], #next-unfilled')].filter(el => !el.disabled);
+    const controls = [...root.querySelectorAll('.score-input, [data-tally], [data-range], .sheet-pages button, .score-review button, .score-review select, .score-review input, #ws-save, #ws-confirm, #paste-scores, #bulk-top, #bulk-btn, #group-select, [data-tab], [data-group], #next-unfilled')].filter(el => !el.disabled);
     controls.forEach(el => { el.disabled = true; });
     return () => {
       root.removeAttribute('aria-busy');
@@ -174,5 +336,5 @@ const ScoreEditor = (() => {
     };
     message.scrollIntoView({block:'nearest'});
   }
-  return {toolbar, bind, busy, valid, changed, edits, conflict};
+  return {progress, toolbar, analysis, bind, busy, valid, changed, edits, conflict};
 })();

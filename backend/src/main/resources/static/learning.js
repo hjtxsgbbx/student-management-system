@@ -15,7 +15,11 @@ const Learning = (() => {
     if (catalogState.token !== Store.token) catalogState = {token:Store.token, q:'', status:'all', sort:'priority', view:'cards'};
     const st = catalogState;
     const total = items.reduce((n, c) => ({members:n.members+c.stats.totalStudents, missing:n.missing+c.stats.notRecorded, failed:n.failed+c.stats.failed}), {members:0, missing:0, failed:0});
-    const counts = key => items.filter(c => courseState(c) === key).length;
+    const matches = (c,key) => key === 'all' || (key === 'low' ? c.stats.failed > 0 : courseState(c) === key);
+    const counts = key => items.filter(c => matches(c,key)).length;
+    const summary = (key,label,count,tone) => `<div class="stat-card ${tone}">
+      <dt>${items.length ? `<button type="button" class="metric-link" data-catalog-filter="${key}" aria-label="${label} ${count}，${key==='all'?'显示全部课程':'筛选相关课程'}">${label}</button>` : label}</dt>
+      <dd class="value">${count}</dd></div>`;
     const empty = emptyState({icon:ICON.book, title:'还没有课程', desc:'先创建课程，再按班加入成员。课程目录会显示每门课的录入进度。', action:'新建课程', actionId:'new-course-empty'});
     app.innerHTML = shell({activeKey:'courses', sideTitle:'我的课程',
       sideHtml:items.map((c,i) => `<a class="side-row" data-course-shortcut="${i}" href="${overviewUrl(c.courseId)}">${CourseArt.thumbnail(c)}<span class="grow" title="${esc(c.name)}">${esc(c.name)}</span></a>`).join(''),
@@ -24,12 +28,12 @@ const Learning = (() => {
       body:`<div class="library-head">
         ${pageIntro('教学资料库','我的课程')}
         <dl class="catalog-summary">
-          <div class="stat-card info"><dt>选课人次</dt><dd class="value">${total.members}</dd></div>
-          <div class="stat-card warn"><dt>待补录</dt><dd class="value">${total.missing}</dd></div>
-          <div class="stat-card bad"><dt>低于 60 分</dt><dd class="value">${total.failed}</dd></div>
+          ${summary('all','选课人次',total.members,'info')}
+          ${summary('pending','待补录',total.missing,'warn')}
+          ${summary('low','低于 60 分',total.failed,'bad')}
         </dl>
       </div>
-        ${items.length ? `<section aria-label="课程目录"><div class="catalog-toolbar"><div class="input-wrap catalog-search">${ICON.search}<input class="input" type="search" id="catalog-search" aria-label="搜索课程" placeholder="搜索课程名称或代码" value="${esc(st.q)}"></div><label class="select-label"><select aria-label="课程状态" class="input" id="catalog-status"><option value="all">全部课程（${items.length}）</option><option value="pending">待补录（${counts('pending')}）</option><option value="complete">录分完整（${counts('complete')}）</option><option value="empty">暂无成员（${counts('empty')}）</option></select></label><label class="select-label"><select aria-label="排序" class="input" id="catalog-sort"><option value="priority">优先处理待办</option><option value="name">课程名称</option><option value="members">成员最多</option></select></label><div class="view-switch" role="group" aria-label="课程显示方式"><button class="icon-button" data-catalog-view="cards" aria-label="卡片视图" title="卡片视图">${glyph('layout-dashboard')}</button><button class="icon-button" data-catalog-view="list" aria-label="列表视图" title="列表视图">${glyph('rows-3')}</button></div></div><span id="catalog-count" role="status"></span><div id="catalog-results"></div></section>` : empty}
+        ${items.length ? `<section aria-label="课程目录"><div class="catalog-toolbar"><div class="input-wrap catalog-search">${ICON.search}<input class="input" type="search" id="catalog-search" aria-label="搜索课程" placeholder="搜索课程名称或代码" value="${esc(st.q)}"></div><label class="select-label"><select aria-label="课程状态" class="input" id="catalog-status"><option value="all">全部课程（${items.length}）</option><option value="pending">待补录（${counts('pending')}）</option><option value="low">有低分（${counts('low')}）</option><option value="complete">录分完整（${counts('complete')}）</option><option value="empty">暂无成员（${counts('empty')}）</option></select></label><label class="select-label"><select aria-label="排序" class="input" id="catalog-sort"><option value="priority">优先处理待办</option><option value="name">课程名称</option><option value="members">成员最多</option></select></label><div class="view-switch" role="group" aria-label="课程显示方式"><button class="icon-button" data-catalog-view="cards" aria-label="卡片视图" title="卡片视图">${glyph('layout-dashboard')}</button><button class="icon-button" data-catalog-view="list" aria-label="列表视图" title="列表视图">${glyph('rows-3')}</button></div></div><span id="catalog-count" role="status"></span><div id="catalog-results"></div></section>` : empty}
         <p class="library-note">统计包含草稿 · 更新于 ${nowText()}</p>`});
     bindShell();
     ['new-course','new-course-empty'].forEach(id => {const b=document.getElementById(id); if(b) b.onclick=openCreateCourse;});
@@ -39,12 +43,21 @@ const Learning = (() => {
     const query = document.getElementById('catalog-search'), status=document.getElementById('catalog-status'), sort=document.getElementById('catalog-sort');
     status.value=st.status; sort.value=st.sort;
     const host=document.getElementById('catalog-results');
+    const filters=app.querySelectorAll('[data-catalog-filter]');
+    filters.forEach(button => {
+      button.onclick=()=>{
+        const key=button.dataset.catalogFilter;
+        status.value=key===st.status?'all':key;
+        status.dispatchEvent(new Event('change',{bubbles:true}));
+      };
+    });
     // Keep a reference to each item while filtering and sorting the visible cards.
     const positions = new Map(items.map((c,i) => [c.courseId, i]));
     const editCover=c=>`<button type="button" class="icon-button edit-cover" data-edit-cover="${esc(c.courseId)}" title="换封面" aria-label="更换${esc(c.name)}的封面">${glyph('layers')}</button>`;
     function paint() {
       const q=st.q.trim().toLocaleLowerCase();
-      const selected=items.filter(c => (!q || `${c.name} ${c.code}`.toLocaleLowerCase().includes(q)) && (st.status==='all' || courseState(c)===st.status));
+      filters.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.catalogFilter===st.status)));
+      const selected=items.filter(c => (!q || `${c.name} ${c.code}`.toLocaleLowerCase().includes(q)) && matches(c,st.status));
       selected.sort((a,b) => st.sort==='name' ? a.name.localeCompare(b.name,'zh-CN') : st.sort==='members' ? b.stats.totalStudents-a.stats.totalStudents : b.stats.notRecorded-a.stats.notRecorded || b.stats.totalStudents-a.stats.totalStudents);
       document.getElementById('catalog-count').textContent=q || st.status!=='all' ? `显示 ${selected.length} / ${items.length} 门` : '';
       document.querySelectorAll('[data-catalog-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.catalogView===st.view)));

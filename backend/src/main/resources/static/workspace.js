@@ -22,7 +22,15 @@ function authLayout(form, register = false) {
 }
 
 function pageIntro(index, title, detail = '') {
-  return `<header class="page-intro"><div class="eyebrow"><i></i>${esc(index)}</div><h1>${esc(title)}</h1>${detail ? `<p>${esc(detail)}</p>` : ''}${pageMark()}</header>`;
+  const overview = index === '教学概览' || index === '山河学卷';
+  const [path,query] = location.hash.split('?');
+  const key = path.startsWith('#/teacher/courses/')
+    ? new URLSearchParams(query).get('view') || 'scores'
+    : path.split('/').pop();
+  return `<header class="page-intro${overview ? '' : ' chapter'}">
+    <div class="eyebrow"><i></i>${path.startsWith('#/campus/') ? `<a href="#/campus/home" aria-label="返回概览">${esc(index)}</a>` : esc(index)}</div>
+    <h1>${esc(title)}</h1>${detail ? `<p>${esc(detail)}</p>` : ''}
+    ${overview ? pageMark() : Chapters.scene(key)}</header>`;
 }
 
 const captions = {

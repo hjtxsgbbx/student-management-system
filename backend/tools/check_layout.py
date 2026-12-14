@@ -34,12 +34,18 @@ ADMIN = (('admin-roster', 'campus/roster', '#import-students'),
          ('admin-security', 'account/security', '#session-list[data-state=ready]'))
 # Check containers as well as the document. A clipped toolbar can hide a
 # control even when the outer page has no scrollbar.
-OVERFLOW = """() => Array.from(document.querySelectorAll(
+OVERFLOW = """() => {
+ const issues = Array.from(document.querySelectorAll(
     'body,#app,.body,.body-inner,.panel,.topbar,.footbar,.rail,.board-toolbar,' +
     '.sheet-tools,.score-review,.student-course-tools,button,.login-wrap,.edu,#campus-view,.edu-card'
 )).filter(el => el.clientWidth && el.scrollWidth > el.clientWidth + 2 &&
     !['auto', 'scroll'].includes(getComputedStyle(el).overflowX)
-).map(el => [el.id || el.className, el.clientWidth, el.scrollWidth])"""
+).map(el => [el.id || el.className, el.clientWidth, el.scrollWidth]);
+ const root = document.scrollingElement;
+ if (document.querySelector('.shell') && root.scrollHeight > root.clientHeight + 2)
+   issues.push(['document scrolls outside workspace', root.clientHeight, root.scrollHeight]);
+ return issues;
+}"""
 
 
 def capture(page, name, output, failures):

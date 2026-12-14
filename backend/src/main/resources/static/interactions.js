@@ -4,6 +4,43 @@ const Interactions = (() => {
   let offline = !navigator.onLine;
   let activePanel = null;
   let pendingShortcut = null;
+  let foldedFor = null;
+  const mac = /Mac|iPhone|iPad/.test(navigator.platform);
+  const shortcuts = [
+    ['#focus-entry','逐个录分','notebook-pen','Alt + E'],
+    ['#next-unfilled','下一项空分','list-end','Alt + N'],
+    ['#paste-scores','粘贴录分','clipboard-list'],
+    ['#open-volume','翻阅成绩','book-open'],
+    ['#resume-sheet','继续录分','notebook-pen'],
+    ['#board-refresh','刷新教学数据','refresh-cw'],
+    ['#new-course','新建课程','plus'],
+    ['#add-student','添加学生','user-round'],
+    ['#import-students','批量导入学生','upload'],
+    ['[data-new]','新增安排','calendar-days'],
+    ['#only-unread','切换未读通知筛选','file-text'],
+    ['.course-compare summary','展开或收起单科对比','chart-no-axes-column-increasing']
+  ];
+  function searchField() {
+    return [...document.querySelectorAll('.shell .body input[type=search]')].find(el=>el.getClientRects().length && !el.disabled);
+  }
+  function actions() {
+    const items = shortcuts.filter(([selector])=>app.querySelector(selector+':not(:disabled)'))
+      .map(([selector,label,icon,key])=>({selector,label,icon,key,hint:'本页操作'}));
+    const links = app.querySelectorAll('.section-index-links button, .workspace-tabs button:not([aria-pressed=true]), .edu-picks a');
+    for (const button of links) {
+      const label = (button.querySelector('b') || button).textContent.trim();
+      items.push({label,button,icon:'rows-3',hint:button.matches('a')?'常用操作':'页内导航'});
+    }
+    if (searchField()) items.unshift({selector:'search',label:'搜索当前列表',key:'/',icon:'search',hint:'本页操作'});
+    return items;
+  }
+  function perform(selector) {
+    if (selector === 'search') {
+      const field = searchField();
+      field?.focus();
+      field?.select();
+    } else app.querySelector(selector+':not(:disabled)')?.click();
+  }
 
   function updateStatus() {
     const banner = document.getElementById('connection-banner');
@@ -19,12 +56,24 @@ const Interactions = (() => {
   window.addEventListener('online', () => { offline = false; updateStatus(); });
 
   function controls() {
-    return `<button type="button" class="quick-jump" aria-label="快捷跳转" title="快捷跳转（Ctrl / ⌘ + K）">${glyph('search')}<span>快捷跳转</span><kbd>⌘ K</kbd></button>${daylight()}${DisplayPreferences.control()}`;
+    return `<button type="button" class="quick-jump" aria-label="快捷跳转" title="快捷跳转（Ctrl / ⌘ + K）">${glyph('search')}<span>搜索与操作</span><kbd>${mac?'⌘ K':'Ctrl K'}</kbd></button>${daylight()}${DisplayPreferences.control()}`;
   }
   function feedback() {
     return '<div class="request-progress" role="progressbar" aria-label="正在与服务器同步" hidden></div><div id="connection-banner" class="connection-banner" role="status" hidden></div>';
   }
   function bind() {
+    const shell = app.querySelector('.shell');
+    const toggle = shell.querySelector('.fold-rail');
+    const fold = closed => {
+      foldedFor = closed ? Store.me : null;
+      shell.classList.toggle('folded', closed);
+      toggle.setAttribute('aria-expanded',String(!closed));
+      toggle.title = closed ? '展开导航栏' : '折叠导航栏';
+      toggle.setAttribute('aria-label',toggle.title);
+    };
+    shell.querySelectorAll('.rail a').forEach(a=>a.title=a.getAttribute('aria-label')||a.textContent.trim());
+    toggle.onclick = () => fold(!shell.classList.contains('folded'));
+    fold(foldedFor===Store.me);
     document.querySelector('.quick-jump')?.addEventListener('click', open);
     updateStatus();
     // A keypress can land after location.hash changes but before the next shell mounts.
@@ -63,7 +112,8 @@ const Interactions = (() => {
     const mask = document.createElement('dialog');
     mask.className = 'modal-mask command-panel';
     mask.innerHTML = `<div class="modal"><header class="command-heading"><h3>快捷跳转</h3><button type="button" class="icon-button" id="command-cancel" aria-label="关闭快捷跳转">${glyph('x')}</button></header>
-      <label class="command-search">${glyph('search')}<input id="command-query" autocomplete="off" placeholder="搜索页面或课程…" aria-label="搜索页面或课程" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="command-results"></label>
+      <label class="command-search">${glyph('search')}<input id="command-query" autocomplete="off" placeholder="搜索操作、页面或课程…" aria-label="搜索页面或课程" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="command-results"></label>
+      <div class="command-scopes"><button type="button" aria-pressed="true">全部</button><button type="button" aria-pressed="false">本页操作</button></div>
       <div id="command-results" class="command-results" role="listbox" aria-label="可跳转页面"></div>
       <p id="command-load" class="command-load" role="status">正在读取课程…</p>
       <footer class="command-help"><span><kbd>↑</kbd><kbd>↓</kbd> 选择 <kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span></footer></div>`;
@@ -71,7 +121,14 @@ const Interactions = (() => {
     mountModal(mask, document.body);
     activePanel = mask;
     const view = Enterprise.scope(mask), input = mask.querySelector('input'), results = mask.querySelector('#command-results');
-    let all = [...pages(), ...CampusUI.commands(Store.me.role)], filtered = [], selected = 0;
+    const destinations = [...pages(), ...CampusUI.commands(Store.me.role)];
+    let courses = [], filtered = [], selected = 0, local = false;
+    const scopes = mask.querySelectorAll('.command-scopes button');
+    scopes.forEach((b,i)=>b.onclick=()=>{
+      local = Boolean(i);
+      scopes.forEach(btn=>btn.setAttribute('aria-pressed',String(btn===b)));
+      paint(); input.focus();
+    });
     function select(index) {
       if (!filtered.length) { input.removeAttribute('aria-activedescendant'); return; }
       selected = (index + filtered.length) % filtered.length;
@@ -83,14 +140,24 @@ const Interactions = (() => {
     function choose(index) {
       const item = filtered[index];
       if (!item || !view.current()) return;
-      mask.close(); go(item.to);
+      if (item.selector || item.button) {
+        mask.addEventListener('close', () => {
+          if (view.token !== Store.token || view.route !== location.hash) return;
+          if (item.button) {
+            if (item.button.isConnected) item.button.click();
+          } else perform(item.selector);
+        },{once:true});
+        mask.close();
+      } else { mask.close(); go(item.to); }
     }
     function paint(preserveSelection = false) {
-      const chosen = preserveSelection ? filtered[selected]?.to : null;
+      const id = item => item?.to || item?.selector || item?.button;
+      const chosen = preserveSelection ? id(filtered[selected]) : null;
       const query = input.value.trim().toLocaleLowerCase();
-      filtered = all.filter(item => `${item.label} ${item.hint}`.toLocaleLowerCase().includes(query)).slice(0,30);
-      results.innerHTML = filtered.length ? filtered.map((item,i) => `<div id="command-option-${i}" class="command-option" role="option" aria-selected="${i === 0}" data-index="${i}">${glyph(item.icon)}<div><strong>${esc(item.label)}</strong><span>${esc(item.hint)}</span></div></div>`).join('') : '<p class="command-empty">没有匹配的页面或课程，试试课程代码。</p>';
-      select(chosen ? Math.max(0, filtered.findIndex(item => item.to === chosen)) : 0);
+      const available = local ? actions() : [...destinations, ...actions(), ...courses];
+      filtered = available.filter(item => `${item.label} ${item.hint}`.toLocaleLowerCase().includes(query)).slice(0,30);
+      results.innerHTML = filtered.length ? filtered.map((item,i) => `<div id="command-option-${i}" class="command-option" role="option" aria-selected="${i === 0}" data-index="${i}">${glyph(item.icon)}<div><strong>${esc(item.label)}</strong><span>${esc(item.hint)}</span></div>${item.key?`<kbd>${item.key}</kbd>`:''}</div>`).join('') : `<p class="command-empty">${local?'没有匹配的本页操作':'没有匹配的页面或课程，试试课程代码。'}</p>`;
+      select(chosen ? Math.max(0, filtered.findIndex(item => id(item) === chosen)) : 0);
     }
     mask.querySelector('#command-cancel').onclick = () => mask.close();
     mask.addEventListener('close', () => {
@@ -115,7 +182,7 @@ const Interactions = (() => {
     const teacher = Store.me.role === 'TEACHER';
     Enterprise.request(view, 'GET', teacher ? '/api/teacher/courses' : '/api/student/courses').then(data => {
       if (!view.current()) return;
-      all = [...all, ...(data.items || []).map(course => ({label:course.name || course.courseName, hint:`${course.code || course.courseCode || ''} · 课程`, to:teacher ? `#/teacher/courses/${encodeURIComponent(course.courseId)}?view=overview` : `#/student/courses/${encodeURIComponent(course.courseId)}`, icon:'book-open'}))];
+      courses = (data.items || []).map(course => ({label:course.name || course.courseName, hint:`${course.code || course.courseCode || ''} · 课程`, to:teacher ? `#/teacher/courses/${encodeURIComponent(course.courseId)}?view=overview` : `#/student/courses/${encodeURIComponent(course.courseId)}`, icon:'book-open'}));
       mask.querySelector('#command-load').textContent = '页面与课程 · 仅当前账号可访问的内容';
       paint(true);
     }).catch(error => {
@@ -123,6 +190,17 @@ const Interactions = (() => {
     });
   }
   window.addEventListener('keydown', event => {
+    if (event.defaultPrevented || event.isComposing) return;
+    if (Store.token && !event.ctrlKey && !event.metaKey && !event.shiftKey && !document.querySelector('dialog[open]')) {
+      const key = event.key.toLowerCase();
+      if (!event.altKey && key==='/' && !event.target.closest?.('input,textarea,select,[contenteditable]') && searchField()) {
+        event.preventDefault(); perform('search'); return;
+      }
+      if (event.altKey && ['e','n'].includes(key)) {
+        const selector = key==='e' ? '#focus-entry' : '#next-unfilled';
+        if (app.querySelector(selector+':enabled')) { event.preventDefault(); perform(selector); return; }
+      }
+    }
     if (!(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== 'k') return;
     if (!Store.token || !Store.me) return;
     event.preventDefault();

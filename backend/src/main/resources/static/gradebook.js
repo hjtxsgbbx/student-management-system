@@ -212,7 +212,9 @@ const Gradebook = (() => {
       };
       find('#board-clear-empty')?.addEventListener('click', reset);
       find('#board-start')?.addEventListener('click', () => { if (current()) go('#/teacher/courses'); });
-      find('#distribution').innerHTML = distribution(state.mode === 'published' ? published : groups, state.mode);
+      const sample = state.mode === 'published' ? published : groups;
+      find('#distribution').innerHTML = distribution(sample, state.mode);
+      Insights.breakdown(find('#distribution'), sample, bands, groupLink);
       const meter = find('#board-stats .meter');
       animateChange(meter, priorMeter, meter.style.getPropertyValue('--progress'));
       boardRoot.querySelectorAll('#distribution .bar-fill').forEach((bar, i) => animateChange(bar, priorBands[i], bar.style.width));
@@ -312,16 +314,17 @@ const Gradebook = (() => {
     await refresh();
   }
 
-  function studentStrip(items) {
+  function studentStrip(items, active) {
     const pub=items.filter(c=>c.publishStatus==='PUBLISHED');
     const graded=pub.filter(c=>c.score!=null);
     return `<section class="student-strip shan-overview library-head">
       ${pageIntro('山河学卷','我的课程与成绩')}
       <dl class="folio-stats">
-        <div class="metric"><dt>在读课程</dt><dd>${items.length}</dd></div>
-        <div class="metric"><dt>已公布</dt><dd>${pub.length}</dd></div>
-        <div class="metric" title="已公布成绩按课程等权计算"><dt>已公布均分</dt><dd>${graded.length ? fmt(total(graded,'score')/graded.length) : '—'}</dd></div>
-      </dl></section>`;
+        <div class="metric"><dt><a class="metric-link" href="#/student/grades" aria-label="查看全部在读课程，共 ${items.length} 门">在读课程</a></dt><dd>${items.length}</dd></div>
+        <div class="metric"><dt><a class="metric-link" href="${active==='PUBLISHED'?'#/student/grades':'#/student/grades?status=PUBLISHED'}"
+          ${active==='PUBLISHED'?'aria-current="true"':''} aria-label="${active==='PUBLISHED'?'清除已公布筛选':'查看已公布课程'}，共 ${pub.length} 门">已公布</a></dt><dd>${pub.length}</dd></div>
+        <div class="metric" title="已公布成绩按课程等权计算"><dt><a class="metric-link" href="#/student/report" aria-label="已公布均分，查看各科分数与评语">已公布均分</a></dt><dd>${graded.length ? fmt(total(graded,'score')/graded.length) : '—'}</dd></div>
+      </dl>${Insights.student(items)}</section>`;
   }
 
   async function transcript() {

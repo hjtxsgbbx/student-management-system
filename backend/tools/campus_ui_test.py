@@ -51,6 +51,20 @@ def submit(page, task, endpoint, **values):
 
 def test_campus_menu_preserves_scroll_and_reveals_direct_links(office):
     page = office
+    page.locator('.allocation header button').last.click()
+    expect(page.locator('.capacity-rows strong').first).to_contain_text('人')
+    page.locator('.allocation header button').first.click()
+    expect(page.locator('.capacity-rows strong').first).to_contain_text('%')
+    page.locator('.capacity-rows summary').first.click()
+    expect(page.locator('.capacity-rows details[open] p')).to_contain_text('剩余')
+    days = page.locator('.agenda-days button')
+    expect(days).to_have_count(7)
+    initial = page.locator('.agenda-list').inner_text()
+    days.last.click()
+    expect(days.last).to_have_attribute('aria-pressed', 'true')
+    expect(page.locator('.agenda-reset')).to_have_attribute('aria-pressed', 'false')
+    page.click('.agenda-reset')
+    expect(page.locator('.agenda-list')).to_have_text(initial, use_inner_text=True)
     page.set_viewport_size({'width': 1366, 'height': 670})
     side = page.locator('#app-sidebar')
     offset = side.evaluate('el => { el.scrollTop = el.scrollHeight; return el.scrollTop }')
@@ -92,6 +106,8 @@ def test_staff_credential_receipt_and_suspend(office):
 
 def test_repeat_course_across_terms(office):
     visit(office, 'terms')
+    office.get_by_role('button', name='定位到新建学期').click()
+    expect(office.get_by_role('heading', name='新建学期')).to_be_focused()
     term = submit(office, 'term', 'terms', title='浏览器春季学期', start='2027-02-01', end='2027-06-30')
     expect(office.locator('tr').filter(has_text='浏览器春季学期')).to_have_count(1)
     form = office.locator('[data-office="offering"]')
@@ -116,6 +132,10 @@ def test_program_search_and_transfer(office):
     expect(office.locator('#import-students')).to_be_visible()
     office.locator('[data-nav="#/campus/home"]').click()
     visit(office, 'directory')
+    office.keyboard.press('Control+k')
+    office.locator('.command-scopes button').last.click()
+    office.locator('.command-option', has_text='转班记录').click()
+    expect(office.locator('h2:focus')).to_contain_text('转班记录')
     submit(office, 'program', 'programs/cls_02', classId='cls_02', faculty='人工智能学院',
            major='智能科学', year='2026')
     expect(office.locator('tr').filter(has_text='智能科学')).to_have_count(1)
@@ -138,6 +158,12 @@ def test_handoff_and_notice(office, browser, campus_base):
         visit(page, 'notices')
         notice = page.locator('.edu-notice').first
         expect(notice).to_contain_text('未读')
+        page.click('#only-unread')
+        expect(notice).to_be_visible()
+        page.get_by_label('搜索通知').fill('不存在的通知')
+        expect(page.locator('#notice-empty')).to_be_visible()
+        page.get_by_label('搜索通知').fill('')
+        expect(notice).to_be_visible()
         with page.expect_response('**/api/campus/notices/*/read') as response:
             notice.click()
         assert response.value.ok

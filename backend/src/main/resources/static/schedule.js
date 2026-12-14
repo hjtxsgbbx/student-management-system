@@ -123,13 +123,19 @@ window.ScheduleUI = (() => {
       const lessonLabel = s => (s.pending ? '请假待审 '+s.pending+' · ' : '') +
         dateText(s.date)+' '+span(s)+' · '+course(s.courseId).name+' · '+room(s.roomId).name;
       mount.innerHTML = `<section class="edu-card">
-        <label class="sc-select"><b>选择课次</b><select class="input">${visible.map(s=>option(s.sessionId,lessonLabel(s),next.sessionId)).join('')}</select></label>
+        <label class="sc-select"><b>选择课次</b><select class="input">
+          <button type="button"><selectedcontent></selectedcontent></button>
+          ${visible.map(s=>option(s.sessionId,lessonLabel(s),next.sessionId)).join('')}</select></label>
+        <div class="sc-lesson"></div>
         <div data-roster aria-live="polite"></div></section>`;
       const select = find('select');
       const area = find('[data-roster]');
       let request = 0;
       async function loadRoster() {
         const current = ++request;
+        const lesson = visible[select.selectedIndex];
+        find('.sc-lesson').innerHTML = `${glyph('book-open')}<div><b>${esc(course(lesson.courseId).name)}</b>
+          <span>${esc(room(lesson.roomId).name)} · ${esc(dateText(lesson.date))} · ${esc(span(lesson))}</span></div>`;
         area.innerHTML = empty('正在读取考勤…');
         try {
           const result = await call('GET','/attendance/'+encodeURIComponent(select.value));
@@ -209,7 +215,9 @@ window.ScheduleUI = (() => {
           ${student?'':'<button type="button" class="btn primary" data-new>新增安排</button>'}
         </div>
       </div>
-      <div data-editor></div><div data-list></div>
+      <div data-editor></div>
+      <div class="sc-dates" role="group" aria-label="按日期筛选"></div>
+      <div data-list></div>
     </section>
     ${student?'':`<div class="edu-grid">
       <details class="edu-card"><summary>登记教室 · 现有 ${rooms.length} 间</summary>
@@ -235,9 +243,23 @@ window.ScheduleUI = (() => {
       </details>
     </div>`}
     <div class="sc-warn" role="alert" data-errors></div>`;
-    function list() {
+    const dates = find('.sc-dates');
+    let weekRows;
+    function showWeek() {
       const week = find('[data-week]').value;
-      const rows = visible.filter(s=>!week || weekStart(s.date)===week);
+      weekRows = visible.filter(s=>!week || weekStart(s.date)===week);
+      const counts = new Map();
+      weekRows.forEach(({date}) => counts.set(date, (counts.get(date) || 0) + 1));
+      dates.hidden = counts.size < 2;
+      dates.innerHTML = dates.hidden ? '' : `<button type="button" data-date="">全部日期<b>${weekRows.length} 场</b></button>` +
+        [...counts].map(([date, count]) => `<button type="button" data-date="${esc(date)}" aria-label="${esc(dateText(date))}，${count} 场">
+          ${date === today ? '今天' : esc(dateText(date).slice(11))} · ${count} 场<b>${esc(date.slice(5).replace('-',' / '))}</b></button>`).join('');
+      dates.scrollLeft = 0;
+      list('');
+    }
+    function list(date) {
+      dates.querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.date === date)));
+      const rows = date ? weekRows.filter(s=>s.date===date) : weekRows;
       find('[data-list]').innerHTML = rows.length ? table(['日期','时间','课程 / 学期','任课教师',exam?'考场':'教室',...(student ? [] : ['操作'])],rows.map(s=>{
         const c=course(s.courseId);
         return `<tr><td class="sc-nowrap"><b class="date-slip">${esc(dateText(s.date))}</b>${s.date===today?tag('今天'):''}</td>
@@ -248,8 +270,14 @@ window.ScheduleUI = (() => {
           ${student?'':`<td>${s.rollTaken?tag('已点名'):s.hasLeave?tag('已有请假记录'):`<button type="button" class="btn ghost" data-move="${esc(s.sessionId)}">${exam?'调整':'调课'}</button>`}</td>`}</tr>`;
       }).join('')) : empty(student?'本周次暂无'+scheduleName+'安排':'暂无'+scheduleName+'安排，可新增单次安排或批量导入');
     }
-    list();
-    find('[data-week]').addEventListener('change', list);
+    dates.onclick = event => {
+      const button = event.target.closest('[data-date]');
+      if (!button) return;
+      list(button.dataset.date);
+      button.scrollIntoView({block:'nearest', inline:'nearest'});
+    };
+    showWeek();
+    find('[data-week]').addEventListener('change', showWeek);
     if (student) return;
     const editor = find('[data-editor]');
     const errors = find('[data-errors]');

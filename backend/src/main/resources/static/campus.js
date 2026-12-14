@@ -73,8 +73,8 @@ const CampusUI = (() => {
     const chooser = `<label class="edu-chooser">${glyph('layout-dashboard')}<select aria-label="切换校园功能" class="input">${tabs.map(k=>`<option value="${k}" ${k===tab?'selected':''}>${title(k,role)}</option>`).join('')}</select></label>`;
     app.innerHTML = shell({activeKey:'campus',topTitle:title(tab,role),sideTitle:admin?'教务中心':'校园服务',
       sideHtml:`<nav class="edu-side" aria-label="校园功能">${nav}</nav>`,
-      body:`<div class="edu" data-area="${tab}"><div class="edu-path">${chooser}
-        ${tab!=='home'?`<a href="#/campus/home">${glyph('layout-dashboard')}返回概览</a>`:''}</div>
+      mobileNav:`<div class="edu-path">${chooser}</div>`,
+      body:`<div class="edu" data-area="${tab}">
         ${tab==='home'?'':pageIntro(admin?'教务中心':'校园服务',title(tab,role))}
         <div id="campus-view"><div class="edu-empty" role="status">正在读取${title(tab,role)}…</div></div></div>`});
     bindShell();
@@ -115,11 +115,48 @@ const CampusUI = (() => {
       <i class="letter${n.seen_at?' opened':''}" aria-hidden="true"></i>${badge(n.seen_at?'已读':'未读',!n.seen_at)}<span>${esc(n.summary)}<small>${stamp(n.sent_at)}</small></span></button>`).join('') || blank('没有新通知。课程安排和处理结果会出现在这里。');
   }
 
+  function bindAgenda(root, sessions) {
+    const today = nowText().slice(0,10);
+    const upcoming = sessions.filter(s=>day(s.session_date)>=today);
+    const strip = root.querySelector('.agenda-days');
+    const body = root.querySelector('.agenda-list');
+    const reset = root.querySelector('.agenda-reset');
+    const days = Array.from({length:7}, (_,i) => {
+      const date = new Date(today+'T12:00:00Z');
+      date.setUTCDate(date.getUTCDate()+i);
+      const key = date.toISOString().slice(0,10);
+      const rows = upcoming.filter(s=>day(s.session_date)===key);
+      return {key,rows,label:i ? '周'+'日一二三四五六'[date.getUTCDay()] : '今天'};
+    });
+    const peak = Math.max(1,...days.map(d=>d.rows.length));
+    strip.innerHTML = days.map(({key,rows,label})=>`<button type="button" aria-label="${key}，${rows.length} 场">
+      <span>${label}</span><b>${key.slice(-2)}</b>
+      <i aria-hidden="true"><i style="width:${100*rows.length/peak}%"></i></i>
+    </button>`).join('');
+    let selected = -1;
+    const buttons = [...strip.children];
+    function show(index) {
+      selected = index;
+      const date = days[index];
+      const rows = date ? date.rows : upcoming.slice(0,4);
+      reset.setAttribute('aria-pressed',String(!date));
+      buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+      const summary = date ? `${date.key.slice(5)} · ${rows.length} 场安排` : `近期 ${rows.length} 场`;
+      body.innerHTML = `<span class="sr-only">${summary}</span>` + (rows.map(s=>`<a href="#/campus/${s.kind==='EXAM'?'exams':'timetable'}" class="edu-event">
+        <time>${esc(day(s.session_date).slice(5))}<small>${esc(time(s.starts_at))}</small></time>
+        <span>${esc(s.course_name)}<small>${esc(s.room)} · ${esc(time(s.starts_at))}–${esc(time(s.ends_at))}</small></span>
+        ${badge(s.kind==='EXAM'?'考试':'上课',s.kind==='EXAM')}</a>`).join('') ||
+        `<p>${date ? date.key.slice(5)+' 当天没有课程或考试' : '暂无日程，可从课程表查看其他日期。'}</p>`);
+    }
+    buttons.forEach((button,i)=>button.onclick=()=>show(selected===i?-1:i));
+    reset.onclick = () => show(-1);
+    show(-1);
+  }
+
   function overview({role,user},d) {
     const admin=role==='ADMIN', teacher=role==='TEACHER';
     const unread=d.notices.filter(n=>!n.seen_at).length;
     const today=nowText().slice(0,10);
-    const next=d.sessions.filter(s=>day(s.session_date)>=today).slice(0,4);
     const term=d.terms.find(t=>day(t.starts_on)<=today && day(t.ends_on)>=today);
     const exceptions=(d.exceptions||[]).length+(admin?issues(d).length:0);
     const metrics = admin ? [['教师','staff',d.staff.length],['在册学生','directory',d.students],['开课记录','terms',d.courses.length],['待处理异常','alerts',exceptions]] :
@@ -132,8 +169,11 @@ const CampusUI = (() => {
       <div class="edu-metrics">${metrics.map(([name,k,n])=>`<a href="#/campus/${k}">${glyph(icons[k])}<span>${name}</span><strong>${n}</strong></a>`).join('')}</div>
       </div>
       <div class="edu-grid">${card('常用操作','<div class="edu-picks">'+picks.map(p=>jump(...p)).join('')+'</div>')}
-      ${card('近期日程',next.map(s=>`<a href="#/campus/${s.kind==='EXAM'?'exams':'timetable'}" class="edu-event"><time>${day(s.session_date).slice(5)}<small>${time(s.starts_at)}</small></time>
-        <span>${esc(s.course_name)}<small>${esc(s.room)} · ${time(s.starts_at)}–${time(s.ends_at)}</small></span>${badge(s.kind==='EXAM'?'考试':'上课',s.kind==='EXAM')}</a>`).join('') || blank('暂无日程，可从课程表查看其他日期。'))}</div>
+      <section class="edu-card agenda">
+        <header><h2>近期日程</h2><button type="button" class="agenda-reset">最近四场</button></header>
+        <div class="agenda-days" role="group" aria-label="未来七天，按日期查看安排"></div>
+        <div class="agenda-list" aria-live="polite"></div>
+      </section></div>
       ${card('全部服务',`<div class="edu-all">${roles[role].slice(1).map(k=>jump(k,title(k,role))).join('')}</div>`)}
       ${d.notices.length?card('最近通知',noticeList(d,role,4)):''}`;
   }
@@ -141,7 +181,13 @@ const CampusUI = (() => {
   function officePage(ctx,d) {
     const {tab,role}=ctx;
     if (tab==='home') return overview(ctx,d);
-    if (tab==='notices') return card('站内通知 · '+d.notices.filter(n=>!n.seen_at).length+' 条未读',noticeList(d,role));
+    if (tab==='notices') {
+      const tools = d.notices.length ? `<div class="collection-tools">
+        <label class="input-wrap">${glyph('search')}<input class="input" type="search" placeholder="搜索通知" aria-label="搜索通知"></label>
+        <button type="button" class="btn ghost" id="only-unread" aria-pressed="false">只看未读</button>
+      </div><p role="status" id="notice-empty" hidden>没有符合条件的通知</p>` : '';
+      return card('站内通知 · '+d.notices.filter(n=>!n.seen_at).length+' 条未读',tools+noticeList(d,role));
+    }
     if (tab==='directory') return directoryPage(d);
     if (tab==='alerts') {
       const isAdmin=role==='ADMIN';
@@ -200,6 +246,49 @@ const CampusUI = (() => {
 
   function bindOffice(ctx,d) {
     const {root,active,api,reload}=ctx;
+    if (ctx.tab==='home') {
+      bindAgenda(root,d.sessions);
+      if (ctx.role==='ADMIN') Insights.capacity(root,d.courses);
+    }
+    if (ctx.tab!=='home') {
+      const headings = [...root.querySelectorAll(':scope > .edu-card > h2')];
+      if (headings.length > 1) {
+        const index = document.createElement('nav');
+        index.className = 'section-index-links';
+        index.setAttribute('aria-label','页内导航');
+        headings.forEach(heading => {
+          heading.tabIndex = -1;
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = heading.textContent.split(' · ')[0];
+          button.setAttribute('aria-label', '定位到' + button.textContent);
+          button.onclick = () => {
+            heading.focus({preventScroll:true});
+            heading.closest('.edu-card').scrollIntoView({block:'start'});
+          };
+          index.append(button);
+        });
+        root.prepend(index);
+      }
+    }
+    const unread = root.querySelector('#only-unread');
+    if (unread) {
+      const search = root.querySelector('.collection-tools input');
+      const notices = [...root.querySelectorAll('.edu-notice')];
+      const filter = () => {
+        const query = search.value.trim().toLowerCase();
+        const onlyUnread = unread.getAttribute('aria-pressed')==='true';
+        notices.forEach((button,i) => {
+          button.hidden = Boolean(onlyUnread && d.notices[i].seen_at) || !button.textContent.toLowerCase().includes(query);
+        });
+        root.querySelector('#notice-empty').hidden = notices.some(button=>!button.hidden);
+      };
+      search.oninput = filter;
+      unread.onclick = () => {
+        unread.setAttribute('aria-pressed',String(unread.getAttribute('aria-pressed')!=='true'));
+        filter();
+      };
+    }
     const base='/api/campus';
     const offering=root.querySelector('[data-office="offering"]');
     if (offering) {

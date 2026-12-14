@@ -33,6 +33,13 @@ def test_catalog_search_filter_sort_and_view_preserve_focus(page):
     expect(page.locator('.course-card')).to_have_count(4)
     page.select_option('#catalog-status', 'pending')
     expect(page.locator('.course-card')).to_have_count(2)
+    expect(page.locator('[data-catalog-filter=pending]')).to_have_attribute('aria-pressed', 'true')
+    page.click('[data-catalog-filter=low]')
+    expect(page.locator('#catalog-status')).to_have_value('low')
+    page.click('[data-catalog-filter=low]')
+    expect(page.locator('.course-card')).to_have_count(4)
+    page.click('[data-catalog-filter=pending]')
+    expect(page.locator('.course-card')).to_have_count(2)
     assert not calls
     # The entire jacket is a link. The separate delete button must stay outside it.
     jacket.locator('header').click(position={'x': 12, 'y': 12})
@@ -369,6 +376,13 @@ def test_overview_dirty_guard_prompts_once_and_members_tab_still_works(page):
     assert len(page.evaluate('window.decisions')) == 2
     page.locator('[data-tab="members"]').click()
     expect(page.locator('.member-table').first).to_be_visible()
+    page.fill('#member-search', '2026010101')
+    expect(page.locator('.member-table tbody tr:visible')).to_have_count(1)
+    expect(page.locator('.member-table tbody tr:visible')).to_contain_text('张伟')
+    page.fill('#member-search', '不存在的成员')
+    expect(page.locator('#member-count')).to_contain_text('没有匹配')
+    page.fill('#member-search', '')
+    expect(page.locator('.member-table tbody tr:visible')).to_have_count(8)
     page.locator('[data-tab="scores"]').click()
     expect(page.locator('.score-input').first).to_be_visible()
 
