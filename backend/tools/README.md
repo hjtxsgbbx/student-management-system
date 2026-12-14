@@ -18,6 +18,10 @@ python -X utf8 tools/verify_peak_recovery.py --jar $jar --output target/verifica
 
 要单独复验真实浏览器的 MySQL 流程，在新终端把 `SMS_TEST_JAR` 指向上述 JAR 的绝对路径，设置 `SMS_CAMPUS_DOCKER=1`，分别运行 `python -m pytest -q tools/schedule_ui_test.py` 和 `python -m pytest -q tools/results_ui_test.py`。各套件独立建库。
 
+### 双流程试用
+
+`python -X utf8 tools/prepare_observation.py --jar target/verification/student-management-system-1.0.0.jar` 自动生成并核验两份 121 人漏分样本和两组跨周排课样本。加 `--serve` 可保留本次回环服务，直到在该终端按回车。详见[主持人说明](../../02-交付报告/五维进阶/试用说明.md)和[离线观察表](../../02-交付报告/五维进阶/任务观察.html)。
+
 ## 启动演示
 
 ```powershell
