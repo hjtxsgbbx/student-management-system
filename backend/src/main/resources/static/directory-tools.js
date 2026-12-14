@@ -126,7 +126,7 @@ const DirectoryTools = (() => {
     const host = mask.parentElement;
     const owner = Enterprise.scope();
     const disposers = new Set();
-    let disposed = false, closing = false, afterClose = null;
+    let disposed = false;
     const current = () => !disposed && mask.open && view.current() && owner.current();
     function dispose() {
       if (disposed) return;
@@ -141,8 +141,7 @@ const DirectoryTools = (() => {
       mask.remove();
     }
     function abandon() {
-      if (disposed || current() || (closing && owner.current())) return;
-      afterClose = null;
+      if (disposed || current()) return;
       if (mask.open) mask.close();
       dispose();
     }
@@ -151,21 +150,16 @@ const DirectoryTools = (() => {
     window.addEventListener('hashchange', abandon);
     window.addEventListener('storage', abandon);
     document.addEventListener('folio:route-start', abandon);
-    mask.addEventListener('close', () => {
-      const callback = afterClose;
-      afterClose = null;
-      dispose();
-      // Only the captured route/login may refresh the directory after close.
-      if (callback && owner.current()) callback();
-    }, {once:true});
+    mask.addEventListener('close', dispose, {once:true});
     return {
       mask, view, current, abandon,
       onDispose(callback) { disposers.add(callback); return () => disposers.delete(callback); },
       close(callback = null) {
         if (!current()) { abandon(); return; }
-        afterClose = callback;
-        closing = true;
         mask.close();
+        // The native close event runs later. Retire the old list before it can accept new input.
+        dispose();
+        if (callback && owner.current()) callback();
       }
     };
   }

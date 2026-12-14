@@ -1,4 +1,4 @@
-"""学序工作区交互验收。在独立、干净的 H2 实例上运行。"""
+"""学序工作区交互验收。在独立的 H2 或 MySQL 实例上运行。"""
 from playwright.sync_api import expect
 
 from e2e_test import BASE, STUDENT, TEACHER, browser, login, page  # noqa: F401
@@ -15,8 +15,14 @@ def test_login_demo_and_password_controls(page):
     expect(page.locator('#password')).to_have_attribute('type', 'text')
     page.get_by_role('button', name='隐藏口令').click()
     expect(page.locator('#password')).to_have_attribute('type', 'password')
-    page.locator('#password').press('Enter')
+    # 分开核验回车提交、身份读取和页面渲染，便于区分冷启动与页面故障。
+    with page.expect_response('**/api/me') as identity:
+        with page.expect_response('**/api/auth/login') as signin:
+            page.locator('#password').press('Enter')
+        assert signin.value.request.method == 'POST' and signin.value.status == 200
+    assert identity.value.status == 200 and identity.value.json()['role'] == 'STUDENT'
     expect(page.locator('.topbar .title')).to_have_text('我的课程与成绩')
+    expect(page).to_have_url(BASE + '/#/student/grades')
 
 
 def test_board_resume_scoped_and_keyboard_capture(page):

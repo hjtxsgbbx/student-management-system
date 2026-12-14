@@ -1303,6 +1303,7 @@ async function renderDirectory() {
 }
 
 async function loadStudents() {
+  clearTimeout(directoryTimer);
   const ticket = ++directoryRequest, view = Enterprise.scope(app.firstElementChild), classId = dir.classId;
   const current = () => ticket === directoryRequest && view.current() && classId === dir.classId;
   const qs = new URLSearchParams();
@@ -1442,6 +1443,8 @@ function paintDirectory() {
   if (searchEl) {
     const searchView = Enterprise.scope(searchEl);
     searchEl.addEventListener('input', () => {
+      // 旧响应可能在下一次搜索发出前到达，立即作废，避免重绘吞掉新输入。
+      directoryRequest += 1;
       clearTimeout(directoryTimer);
       const v = searchEl.value;
       directoryTimer = setTimeout(() => {
@@ -1454,7 +1457,6 @@ function paintDirectory() {
     // 回车立即搜，不等防抖
     searchEl.addEventListener('keydown', e => {
       if (e.key === 'Enter') {
-        clearTimeout(directoryTimer);
         dir.q = searchEl.value.trim();
         dir.page = 1;
         loadStudents();

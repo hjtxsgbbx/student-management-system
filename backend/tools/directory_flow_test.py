@@ -56,13 +56,23 @@ def test_import_preview_create_credentials_and_transfer(page):
         dialog.locator("#directory-import-download").click()
     exported = download.value.path().read_text(encoding="utf-8-sig")
     assert sno in exported and "初始口令" in exported
+    # The native close event can run a frame after the dialog disappears.
+    # A fast typist must not reach a stale input which the refresh will discard.
+    dialog.locator("#directory-import-cancel").evaluate("""button => {
+        const previous = document.querySelector('#stu-search');
+        button.addEventListener('click', () => {
+            window.staleSearchAvailable = previous.isConnected && !previous.disabled && !previous.closest('[inert]');
+        }, {once:true});
+    }""")
     dialog.locator("#directory-import-cancel").click()
     expect(dialog).to_have_count(0)
+    assert page.evaluate("window.staleSearchAvailable") is False
     search = page.locator("#stu-search")
     search.fill(sno)
     search.press("Enter")
     row = page.locator(".directory-table tbody tr").filter(has_text=sno)
     expect(row).to_be_visible()
+    expect(search).to_have_value(sno)
     row.get_by_role("button", name="为批量同学转班").click()
     transfer = page.get_by_role("dialog", name="转班", exact=True)
     expect(transfer).to_contain_text("不会改变已公布成绩")
@@ -72,6 +82,26 @@ def test_import_preview_create_credentials_and_transfer(page):
     page.locator('[data-class="' + target["classId"] + '"]').click()
     expect(page.locator(".directory-table")).to_contain_text(sno)
     expect(page.locator(".directory-table")).to_contain_text("批量同学")
+
+
+def test_student_search_keeps_new_input_while_previous_query_finishes(page):
+    login(page, TEACHER)
+    page.goto(BASE + "/#/teacher/classes")
+    search = page.locator("#stu-search")
+    pending = []
+    page.route("**/students?q=2026010101&*", lambda route: pending.append(route))
+    search.fill("2026010101")
+    with page.expect_request("**/students?q=2026010101&*"):
+        search.press("Enter")
+    # Return the previous real response just as a second query enters its debounce window.
+    earlier = pending[0].fetch()
+    with page.expect_response("**/students?q=2026010102&*") as latest:
+        search.fill("2026010102")
+        pending[0].fulfill(response=earlier)
+    assert latest.value.status == 200
+    expect(page.locator(".directory-table tbody tr")).to_have_count(1)
+    expect(page.locator(".directory-table")).to_contain_text("2026010102")
+    expect(search).to_have_value("2026010102")
 
 
 def test_invalid_import_never_posts_commit_and_preserves_source(page):
