@@ -135,8 +135,12 @@ def test_review_reply_correction_and_versioned_transcript(browser, base_url):
 
 def test_components_distinguish_absence_deferral_and_zero(browser, base_url):
     with signed_in(browser, base_url, "teacher01") as teacher:
+        # Inspect the first frame of the full-width total before its animation can settle.
+        hold = teacher.add_style_tag(content=".rs-draft .edu-toolbar output.is-balanced {animation-play-state: paused !important}")
         visit(teacher, base_url, "weights")
+        expect(teacher.locator(".rs-draft .edu-toolbar output.is-balanced")).to_be_visible()
         assert_responsive(teacher)
+        hold.evaluate("style => style.remove()")
         teacher.get_by_label("选择成绩单").select_option("sh_02a")
         form = teacher.locator(".rs-draft")
         total = form.locator(".edu-toolbar output")

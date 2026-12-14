@@ -169,7 +169,7 @@
     .sheet-panel :is(.score-table .score-box,.score-table .score-input),#score-summary,.rs-draft .edu-toolbar output {
       transition:background-size .38s ease-out,background-color .23s,color .23s,border-color .2s;
     }
-    .score-table .edited .record-state .chip,#draft-indicator.pending,.rs-draft .edu-toolbar output.is-balanced,
+    .score-table .edited .record-state .chip,#draft-indicator.pending,
     .sc-summary .edu-tag,.edu [data-roster] tr:focus-within .edu-tag,.session-record.is-current .session-device {animation:seal-press .36s ease-out}
     .score-table tr:focus-within td:first-child,.edu [data-roster] tr:focus-within td:first-child {animation:line-focus .38s var(--brush-time)}
     .shell :is(.member-table,.directory-table,.edu-table-wrap,.transcript,.course-list) tbody tr:is(:hover,:focus-within)>:first-child {
@@ -177,6 +177,7 @@
     }
     .session-record.is-current .session-device::after {animation:focus-halo .8s ease-out 2}
     .audit-event:hover .audit-action .glyph,.security-columns .enterprise-panel:hover .session-device .glyph {animation:ink-sketch .6s ease-out}
+    .rs-draft .edu-toolbar output.is-balanced,
     .session-record:hover .session-times>div,.audit-event:hover .audit-change,.rs-record[open] .rs-detail,
     .sc-editor,.edu #transfer-box:not(:empty),details[open]>:is(form,dl,.edu-table-wrap,.rs-entry),
     .edu-card:has(.edu-form) .edu-form label:focus-within>span:first-child {animation:ink-settle .36s var(--brush-time)}
