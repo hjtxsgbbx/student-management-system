@@ -1,0 +1,357 @@
+"""Exercise the packaged Spring routes over loopback on a disposable teaching database."""
+import argparse
+from datetime import datetime, timezone
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+from urllib.error import HTTPError
+from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
+
+from local_test_server import BACKEND, assert_runtime_fixture_free, fixture_args, server_env, test_server
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        return None
+
+
+def discover(mappings):
+    routes = {}
+    for context in mappings["contexts"].values():
+        for servlet in context["mappings"]["dispatcherServlets"].values():
+            for item in servlet:
+                details = item.get("details", {})
+                handler = details.get("handlerMethod", {})
+                name = handler.get("className", "")
+                if not name.startswith("com.example.sms."):
+                    continue
+                mapping = details["requestMappingConditions"]
+                if not mapping["methods"] or not mapping["patterns"]:
+                    raise ValueError(f"Unbounded controller mapping in {name}")
+                for pattern in mapping["patterns"]:
+                    for method in mapping["methods"]:
+                        routes[method, pattern] = name.rsplit(".", 1)[1] + "#" + handler["name"]
+    if not routes:
+        raise ValueError("No application routes found")
+    return routes
+
+
+class Audit:
+    def __init__(self, base):
+        self.base = base
+        self.http = build_opener(ProxyHandler({}), NoRedirect())
+        with self.http.open(base + "/actuator/mappings", timeout=30) as response:
+            self.routes = discover(json.load(response))
+        self.passed = {}
+        self.pending = {}
+        self.scenario = ""
+
+    def run(self, name, scenario):
+        self.scenario = name
+        self.pending = {}
+        scenario(self)
+        # Only credit calls after all business assertions, including read-backs, succeed.
+        self.passed.update(self.pending)
+        print(f"{name} 通过，累计 {len(self.passed)}/{len(self.routes)}")
+
+    def call(self, method, path, token=None, body=None, expected=200):
+        path = "/api" + path
+        url = path.split("?")[0]
+        matches = [(m, p) for m, p in self.routes if m == method and re.fullmatch(
+            "[^/]+".join(map(re.escape, re.split(r"\{[^}]+\}", p))), url)]
+        if len(matches) != 1:
+            raise ValueError(f"Ambiguous or missing mapping in {self.scenario}: {matches}")
+        key = matches[0]
+        headers = {"Content-Type": "application/json"}
+        if token:
+            headers["Authorization"] = "Bearer " + token
+        data = None if body is None else json.dumps(body).encode()
+        req = Request(self.base + path, data=data, headers=headers, method=method)
+        try:
+            response = self.http.open(req, timeout=40)
+        except HTTPError as error:
+            response = error
+        with response:
+            if response.status != expected:
+                raise AssertionError(f"{self.scenario} {method} {key[1]} HTTP {response.status}, expected {expected}")
+            if expected >= 400:
+                return None
+            if response.headers.get_content_type() == "text/csv":
+                result = response.read().decode("utf-8-sig")
+            else:
+                result = json.load(response)
+            if not result or isinstance(result, dict) and result.get("error"):
+                raise AssertionError(f"Invalid result on {method} {key[1]}")
+            self.pending[key] = (response.status, self.scenario)
+            return result
+
+    def login(self, name, password="123456"):
+        return self.call("POST", "/auth/login", body={"loginName": name, "password": password})["token"]
+
+
+def identity(a):
+    call = a.call
+    assert call("GET", "/auth/options")["selfRegistrationEnabled"]
+    password, replacement = "abc123456789XYZ", "new-student-test-27"
+    account = call("POST", "/auth/register", body={"name": "龚悦", "sno": "2026010408", "password": password})
+    assert account["user"]["role"] == "STUDENT"
+    token = account["token"]
+    name = account["user"]["loginName"]
+    other = a.login(name, password)
+    sessions = call("GET", "/auth/sessions", token)["items"]
+    old = next(row["sessionId"] for row in sessions if not row["current"])
+    assert call("DELETE", "/auth/sessions/" + old, token)["revoked"]
+    call("GET", "/me", other, expected=401)
+    a.login(name, password)
+    assert call("POST", "/auth/sessions/revoke-others", token)["revokedCount"] == 1
+    assert call("PUT", "/auth/password", token, {"currentPassword": password, "newPassword": replacement})["changed"]
+    call("GET", "/me", token, expected=401)
+    active = a.login(name, replacement)
+    assert call("GET", "/me", active)["role"] == "STUDENT"
+    assert call("POST", "/auth/logout", active)["loggedOut"]
+    call("GET", "/me", active, expected=401)
+
+
+def directory(a):
+    call, teacher, admin = a.call, a.teacher, a.admin
+    staff = call("POST", "/campus/teachers", admin, {"login": "demoOffice", "name": "验收教师", "department": "教研室"})
+    assert not call("PUT", "/campus/teachers/" + staff["teacherId"] + "/state", admin, {"enabled": False})["enabled"]
+    assert any(t["teacher_id"] == staff["teacherId"] and t["disabled_at"]
+               for t in call("GET", "/campus/overview", admin)["staff"])
+    group = call("POST", "/classes", teacher, {"name": "验收班"}, 201)["classId"]
+    path = "/classes/" + group
+    call("PATCH", path, teacher, {"name": "应用验收班"})
+    assert any(c["classId"] == group and c["name"] == "应用验收班" for c in call("GET", "/classes", teacher)["items"])
+    assert call("PUT", "/campus/programs/" + group, admin,
+                {"faculty": "信息学院", "major": "应用开发", "year": 2026})["saved"]
+    sid = call("POST", "/student-accounts", teacher,
+               {"name": "单人验收", "sno": "2026999901", "classId": group}, 201)["studentId"]
+    batch = call("POST", "/student-accounts/import", teacher, {
+        "classId": "cls_01", "students": [{"sno": "2026999902", "name": "批量验收"}], "dryRun": False}, 201)
+    assert batch["accounts"][0]["sno"] == "2026999902"
+    assert call("GET", path + "/students", teacher)["total"] == 1
+    call("PATCH", "/students/" + sid + "/class", teacher, {"expectedClassId": group, "classId": "cls_01"})
+    assert call("GET", path + "/students", teacher)["total"] == 0
+    call("POST", "/campus/students/" + sid + "/transfer", admin,
+         {"classId": "cls_02", "expectedClassId": "cls_01", "reason": "核对转班记录"})
+    assert any(s["student_id"] == sid and s["class_id"] == "cls_02"
+               for s in call("GET", "/campus/directory", admin)["students"])
+    assert call("DELETE", path, teacher)["deleted"]
+    assert all(c["classId"] != group for c in call("GET", "/classes", teacher)["items"])
+    assert call("DELETE", "/students/" + batch["accounts"][0]["studentId"], teacher)["deleted"]
+
+
+def courses(a):
+    call, teacher = a.call, a.teacher
+    matches = call("POST", "/course-covers/suggest", teacher, {"name": "拉坯与施釉"})["matches"]
+    assert matches[0]["motif"] == "clay"
+    path = "/teacher/courses"
+    course = call("POST", path, teacher, {"code": "TEST-101", "name": "陶艺"}, 201)
+    url = path + "/" + course["courseId"]
+    cover = call("PUT", url + "/cover", teacher, {"coverKey": "v1.tea.music", "coverRevision": 0})
+    assert cover["coverRevision"] == 1
+    assert any(c["courseId"] == course["courseId"] and c["coverKey"] == "v1.tea.music"
+               for c in call("GET", path, teacher)["items"])
+    assert call("DELETE", url, teacher)["deleted"]
+    assert all(c["courseId"] != course["courseId"] for c in call("GET", path, teacher)["items"])
+    members = path + "/crs_04/members"
+    sid = "stu_0101"
+    assert call("POST", members, teacher, {"studentId": sid})["studentId"] == sid
+    assert call("DELETE", members + "/" + sid, teacher)["removed"]
+    preview = call("POST", members + ":bulk", teacher, {"classId": "cls_02", "dryRun": True})
+    assert preview["toAdd"] > 0 and call("GET", members, teacher)["memberTotal"] == 0
+    added = call("POST", members + "/bulk", teacher, {"classId": "cls_02", "dryRun": False})
+    assert added["added"] == preview["toAdd"] == call("GET", members, teacher)["memberTotal"]
+
+
+def results(a):
+    call, teacher, student, admin = a.call, a.teacher, a.student, a.admin
+    assert call("GET", "/student/me", student)["sno"] == "2026010101"
+    path = "/results/transcript/term_autumn"
+    assert call("POST", path, student, {})["revision"] == 1
+    proposal = {"sheetId": "sh_03a", "version": 5}
+    review = call("POST", "/results/reviews", student, dict(proposal, question="请核对实验成绩"))["id"]
+    assert call("POST", "/results/reviews/" + review + "/reply", teacher,
+                {"reply": "已核对实验成绩"})["status"] == "REPLIED"
+    assert any(r["id"] == review and r["reply"] == "已核对实验成绩"
+               for r in call("GET", "/results/records", student)["reviews"])
+    change = call("POST", "/results/changes", teacher, dict(
+        proposal, studentId="stu_0101", kind="CORRECTION", score=82, reason="实验分漏计"))["id"]
+    assert call("POST", "/results/changes/" + change + "/decision", admin,
+                {"approve": True, "decision": "已复查原始记录"})["status"] == "APPROVED"
+    assert call("GET", path + "/1", student)["courses"][0]["score"] == 42
+    assert call("GET", path + "/2", student)["courses"][0]["score"] == 82
+    assert call("GET", "/results/transcript", student)["progress"]["earned"] == 3
+    notes = call("GET", "/campus/overview", student)["notices"]
+    nid = notes[0]["notice_id"]
+    assert call("POST", "/campus/notices/" + nid + "/read", student)["read"]
+    assert any(n["notice_id"] == nid and n["seen_at"] for n in call("GET", "/campus/overview", student)["notices"])
+
+
+def grades(a):
+    call, teacher, student = a.call, a.teacher, a.student
+    sheet = "/teacher/courses/crs_01/scoresheets/grp_01a"
+    row = {"studentId": "stu_0101", "score": 85}
+    version = call("GET", sheet, teacher)["version"]
+    saved = call("PUT", sheet, teacher, {"version": version, "scores": [row]})
+    assert saved["version"] == version + 1
+    items = call("GET", "/student/courses", student)["items"]
+    assert next(c for c in items if c["courseId"] == "crs_01")["score"] is None
+    assert call("POST", sheet + "/confirm?version=" + str(saved["version"]), teacher)["locked"]
+    call("PUT", sheet + "/feedback/stu_0101", teacher, {"version": 0, "note": "实验记录完整"})
+    items = call("GET", "/student/courses", student)["items"]
+    entry = next(c for c in items if c["courseId"] == "crs_01")
+    assert entry["score"] == 85 and entry["feedback"] == "实验记录完整"
+    assert call("GET", "/teacher/audit?action=FEEDBACK_CHANGED", teacher)["total"] >= 1
+    weights = {"version": 2, "weights": {"practice": 40, "routine": 0, "exam": 60}, "rows": [
+        {"studentId": "stu_0101", "examState": "REGULAR", "practice": 80, "exam": 90},
+        {"studentId": "stu_0102", "examState": "ABSENT"},
+        {"studentId": "stu_0103", "examState": "DEFERRED"},
+        {"studentId": "stu_0104", "examState": "REGULAR", "practice": 0, "exam": 0}]}
+    assert call("PUT", "/results/weights/sh_02a", teacher, weights)["version"] == 3
+    sheet = "/teacher/courses/crs_02/scoresheets/grp_02a"
+    assert call("POST", sheet + "/confirm?version=3", teacher)["locked"]
+    rows = call("GET", sheet, teacher)["scores"]
+    assert [r["score"] for r in rows] == [86, None, None, 0]
+    assert [r.get("examState") for r in rows] == [None, "ABSENT", "DEFERRED", None]
+    assert any(g["sheetId"] == "sh_02a" and g["score"] == 86 for g in call("GET", "/results/weights", student))
+    group = next(g for g in call("GET", "/teacher/gradebook", teacher)["groups"] if g["groupId"] == "grp_02a")
+    assert group["recorded"] == 4 and group["below60"] == 1 and group["points"] == 86
+    csv = call("GET", sheet + "/export", teacher)
+    assert len(csv.splitlines()) == 5 and ",,缺考" in csv and ",,缓考" in csv
+
+
+def enrollment(a):
+    call, teacher, student, admin = a.call, a.teacher, a.student, a.admin
+    term = call("POST", "/campus/terms", admin,
+                {"title": "验收学期", "start": "2020-01-01", "end": "2099-12-31"})
+    course = call("POST", "/campus/offerings", admin, dict(
+        term, code="EV-001", name="课程验收", teacherId="t_01", credits=2, capacity=1))["courseId"]
+    path = "/results/curriculum"
+    assert call("POST", path, admin, {"classId": "cls_01", "courseId": course})["assigned"]
+    assert any(r["code"] == "EV-001" for r in call("GET", path, admin)["required"])
+    assert call("POST", path + "/remove", admin, {"classId": "cls_01", "code": "EV-001"})["removed"]
+    assert all(r["code"] != "EV-001" for r in call("GET", path, admin)["required"])
+    other = a.login("s2026010102")
+    enroll, wait = "/schedule/enroll/" + course, "/schedule/waitlist/" + course
+    assert call("POST", enroll, student)["status"] == "ENROLLED"
+    assert call("POST", enroll, other)["status"] == "WAITING"
+    assert call("POST", wait, teacher)["status"] == "CHECKED"
+    assert call("DELETE", wait, other)["status"] == "CANCELLED"
+    assert call("POST", enroll, other)["status"] == "WAITING"
+    assert call("DELETE", enroll, student)["status"] == "WITHDRAWN"
+    promoted = next(c for c in call("GET", "/schedule/enroll", other)["courses"] if c["courseId"] == course)
+    assert promoted["joined"] and promoted["enrolled"] == 1 and promoted["waiting"] == 0
+    assert call("POST", "/campus/courses/" + course + "/handoff", admin, {"from": "t_01", "to": "t_02"})["changed"]
+    assert any(c["courseId"] == course for c in call("GET", "/teacher/courses", a.login("teacher02"))["items"])
+
+
+def timetable(a):
+    call, teacher, student = a.call, a.teacher, a.student
+    room = call("POST", "/schedule/rooms", teacher, {"name": "验收教室", "capacity": 48})
+    slot = {"courseId": "crs_01", "roomId": room["roomId"], "date": "2026-12-07", "start": "09:00", "end": "10:30"}
+    path = "/schedule/sessions"
+    call("POST", path, teacher, {"kind": "CLASS", "rows": [slot, dict(slot, date="2026-12-14")]}, 409)
+    # Compare the search with independent, write-free validations using the original batch endpoint.
+    # Here all conflicts involve the teacher, so switching rooms cannot make an earlier time legal.
+    def clock(minutes):
+        return f"{minutes // 60:02d}:{minutes % 60:02d}"
+
+    alternatives = []
+    offsets = sorted(range(-180, 181, 15), key=lambda n: (abs(n), -n))
+    for shift in offsets:
+        candidate = dict(slot, start=clock(540 + shift), end=clock(630 + shift))
+        preview = call("POST", path, teacher, {"kind": "CLASS", "preview": True,
+                       "rows": [candidate, dict(candidate, date="2026-12-14")]})
+        assert not preview["saved"]
+        if not preview["conflicts"]:
+            alternatives.append(shift)
+    assert alternatives[:3] == [90, -90, 105]
+    choices = call("POST", "/schedule/suggestions", teacher, {"slot": slot, "weeks": 2})["choices"]
+    assert [c["shiftMinutes"] for c in choices] == alternatives[:3]
+    a.previews = offsets.index(alternatives[2]) + 1
+    chosen = dict(slot, **{key: choices[0][key] for key in ("roomId", "start", "end")})
+    assert chosen["roomId"] == room["roomId"]
+    ids = call("POST", path, teacher, {"kind": "CLASS", "rows": [chosen, dict(chosen, date="2026-12-14")]})["saved"]
+    assert len(ids) == 2
+    call("PUT", path + "/" + ids[0], teacher, {"version": 1, "slot": dict(chosen, date="2026-12-08")})
+    rows = call("GET", "/schedule", student)["sessions"]
+    assert {r["date"] for r in rows if r["sessionId"] in ids} == {"2026-12-08", "2026-12-14"}
+    roster = "/schedule/attendance/" + ids[1]
+    call("POST", roster, teacher, {"studentId": "stu_0101", "version": 1, "sessionVersion": 1,
+                                   "action": "MARK", "mark": "PRESENT"})
+    mine = call("GET", roster, student)["students"]
+    assert len(mine) == 1 and mine[0]["mark"] == "PRESENT"
+
+
+def report(audit, jar_hash):
+    missing = audit.routes.keys() - audit.passed.keys()
+    if missing:
+        raise AssertionError(f"No successful scenario for {sorted(missing)}")
+    source = subprocess.run(["git", "rev-parse", "HEAD"], cwd=BACKEND, capture_output=True, text=True)
+    version = source.stdout.strip() if source.returncode == 0 else "无 Git 版本"
+    if source.returncode == 0:
+        status = subprocess.run(["git", "status", "--porcelain", "--", "src", "pom.xml", "tools"],
+                                cwd=BACKEND, capture_output=True, check=True)
+        if status.stdout:
+            version += "（含未提交改动）"
+    lines = [
+        "# Java 接口实测",
+        "",
+        f"- 验证时工作区 {version}",
+        f"- 被测 JAR SHA-256 为 {jar_hash}",
+        f"- 验证时间 {datetime.now(timezone.utc).isoformat(timespec='seconds')}",
+        f"- 通过 **{len(audit.passed)} / {len(audit.routes)}** 项。每行对应上述同一构建。",
+        f"- 连续两周样例逐一预检了 25 个候选。按相同顺序，第 {audit.previews} 次预检找到第三个可用时间，"
+        "一次建议请求返回相同的前三项。只比较该样例的请求次数。",
+        "",
+        "在独立 JVM 和临时 H2 教学库上，按 Spring 运行时的应用控制器映射枚举 HTTP 方法和路径。"
+        "别名分别验证，同一接口重复调用只计一次。每行列出最后一次成功调用所在的流程。"
+        "必须同时通过响应校验和本流程的业务断言。拒绝请求用来验证保护条件，不计为成功。"
+        "该比例仅代表接口覆盖，无法替代网页操作、并发、性能或生产验收。",
+        "",
+        "| 方法 | 路径 | Java 处理方法 | HTTP | 通过的流程 |",
+        "|---|---|---|---|---|",
+    ]
+    for (method, path), handler in sorted(audit.routes.items(), key=lambda pair: pair[0][::-1]):
+        status, scenario = audit.passed[method, path]
+        lines.append(f"| {method} | {path} | {handler} | {status} | {scenario} |")
+    return "\n".join(lines) + "\n"
+
+
+def main():
+    if not __debug__:
+        raise RuntimeError("Verification requires Python assertions enabled")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--jar", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    jar = args.jar.resolve(strict=True)
+    assert_runtime_fixture_free(jar)
+    digest = hashlib.sha256(jar.read_bytes()).hexdigest()
+    env = server_env(os.environ, True)
+    with test_server(*fixture_args(), "--management.endpoints.web.exposure.include=health,mappings",
+                     jar=jar, env=env) as base:
+        audit = Audit(base)
+        audit.teacher = audit.login("teacher01")
+        audit.admin = audit.login("admin01")
+        audit.student = audit.login("s2026010101")
+        audit.run("注册、会话撤销与改密", identity)
+        audit.run("教师停用、建班与转班", directory)
+        audit.run("课程封面与成员增删", courses)
+        audit.run("复核、更正与历史成绩单", results)
+        audit.run("草稿、公布、分项与导出", grades)
+        audit.run("开课、培养要求、递补与交接", enrollment)
+        audit.run("跨周排课、调课与点名", timetable)
+    if hashlib.sha256(jar.read_bytes()).hexdigest() != digest:
+        raise RuntimeError("Build changed during verification")
+    summary = report(audit, digest)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(summary, encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
