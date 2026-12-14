@@ -1,3 +1,7 @@
+# CI supplies the repository populated by the verified Maven build.
+# A plain local docker build starts with an empty cache and can download dependencies.
+FROM scratch AS maven-seed
+
 FROM maven:3.9-eclipse-temurin-17 AS build
 WORKDIR /workspace
 
@@ -5,7 +9,7 @@ WORKDIR /workspace
 # maven.test.skip skips test compilation too because src/test is outside this context.
 COPY pom.xml ./pom.xml
 COPY src/main ./src/main
-RUN --mount=type=cache,id=folio-maven-repository,target=/root/.m2/repository,sharing=locked \
+RUN --mount=type=cache,id=folio-maven-repository,from=maven-seed,target=/root/.m2/repository,sharing=locked \
     mvn -B -ntp -Dmaven.test.skip=true -Dsms.build.directory=/workspace/target package
 
 FROM eclipse-temurin:17-jre-jammy

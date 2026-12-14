@@ -62,4 +62,9 @@ jobs:
         run: python tools/verify_member_race.py --mysql --jar target/verification/student-management-system-1.0.0.jar
 
       - name: Check production image build
-        run: docker build --tag folio-ci:${{ github.sha }} .
+        # Rebuild from source without downloading the same dependencies twice.
+        # Only the artifact repository is mounted, never Maven settings or credentials.
+        run: |
+          docker build --network=none \
+            --build-context maven-seed="$HOME/.m2/repository" \
+            --tag folio-ci:${{ github.sha }} .
