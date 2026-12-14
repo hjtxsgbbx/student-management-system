@@ -639,6 +639,11 @@ def test_shan_page_turns_respect_input_and_motion_preferences(page):
     assert not page.locator('.turning-page, .leaving-sheet').count()
 
 
+def new_course_preview(page):
+    # The picker has a separate preview until its asynchronous close event removes it.
+    return page.get_by_role('dialog', name='新建课程', exact=True).locator('.course-preview .etch')
+
+
 def test_shan_new_course_keeps_its_cover_between_teacher_and_student(page, browser):
     def binding(locator):
         return locator.evaluate("""el => [
@@ -655,7 +660,7 @@ def test_shan_new_course_keeps_its_cover_between_teacher_and_student(page, brows
     page.click('#new-course')
     page.fill('#c-code', code)
     page.fill('#c-name', '微积分')
-    preview = page.locator('.course-preview .etch')
+    preview = new_course_preview(page)
     expect(preview).to_have_attribute('data-motif', 'calculus')
     page.fill('#c-name', name)
     expect(preview).to_have_attribute('data-motif', 'art')
@@ -705,7 +710,7 @@ def test_cover_picker_combines_persists_and_rejects_stale_edits(page, browser):
     code = 'PAIR-' + uuid4().hex[:8].upper()
     page.fill('#c-code', code)
     page.fill('#c-name', '人工智能与法律')
-    preview = page.locator('.course-preview .etch')
+    preview = new_course_preview(page)
     expect(preview).to_have_attribute('data-motif', 'ai')
     expect(preview.locator('[data-secondary]')).to_have_attribute('data-secondary', 'law')
     page.click('[data-choose]')
@@ -715,6 +720,7 @@ def test_cover_picker_combines_persists_and_rejects_stale_edits(page, browser):
     dialog.locator('[data-combine]').click()
     dialog.locator('[data-design=music]').click()
     dialog.locator('[data-save]').click()
+    expect(dialog).to_have_count(0)
     expect(preview).to_have_attribute('data-motif', 'tea')
     expect(preview.locator('[data-secondary]')).to_have_attribute('data-secondary', 'music')
     page.click('#c-submit')
@@ -743,10 +749,12 @@ def test_cover_picker_combines_persists_and_rejects_stale_edits(page, browser):
     dialog.locator('[data-save]').click()
     expect(dialog.locator('[role=alert]')).to_contain_text('已被修改')
     dialog.locator('[data-save]').click()
+    expect(dialog).to_have_count(0)
     expect(card.locator('.etch')).to_have_attribute('data-motif', 'clay')
     card.locator('.edit-cover').click()
     dialog.locator('[data-design=air]').click()
     dialog.locator('[data-save]').click()
+    expect(dialog).to_have_count(0)
     expect(card.locator('.etch')).to_have_attribute('data-motif', 'air')
     shortcut = page.locator(f'[data-course-shortcut][href*="/{course_id}?"] .cover-mini')
     expect(shortcut).to_have_attribute('data-motif', 'air')
@@ -777,7 +785,7 @@ def test_cover_offline_late_lookup_and_small_screen(page):
     page.fill('#c-name', '拉坯与施釉')
     page.wait_for_function('!!window.returnLate')
     page.fill('#c-name', '意式拉花')
-    preview = page.locator('.course-preview .etch')
+    preview = new_course_preview(page)
     expect(preview).to_have_attribute('data-motif', 'bean')
     page.evaluate('window.returnLate()')
     page.click('[data-choose]')
