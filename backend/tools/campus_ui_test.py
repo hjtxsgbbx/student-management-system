@@ -3,6 +3,7 @@ import pytest
 from playwright.sync_api import expect
 
 from e2e_test import browser  # noqa: F401
+from e2e_test import submit_login
 from enterprise_ui_test import login
 from campus_test_server import campus_engine, campus_server  # noqa: F401
 
@@ -22,7 +23,8 @@ def office(browser, campus_base):
         page.set_default_timeout(8000)
         page.goto(campus_base + '/#/login')
         page.click('#fill-admin')
-        page.click('#login-btn')
+        role = submit_login(page, lambda: page.click('#login-btn'))
+        assert role == 'ADMIN'
         expect(page.locator('.edu-hero')).to_contain_text('教务概览')
         yield page
         assert not errors, errors

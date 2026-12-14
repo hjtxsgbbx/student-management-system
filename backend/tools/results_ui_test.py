@@ -11,6 +11,7 @@ from contextlib import contextmanager
 import pytest
 from playwright.sync_api import expect, sync_playwright
 
+from e2e_test import submit_login
 from local_test_server import JAR, assert_runtime_fixture_free
 from campus_test_server import campus_engine, campus_server  # noqa: F401
 
@@ -41,7 +42,7 @@ def signed_in(browser, base_url, login):
         page.goto(base_url + "/#/login")
         page.fill("#loginName", login)
         page.fill("#password", "123456")
-        page.click("#login-btn")
+        submit_login(page, lambda: page.click("#login-btn"))
         expect(page.locator(".rail")).to_be_visible()
         yield page
     finally:
