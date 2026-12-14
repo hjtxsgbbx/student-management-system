@@ -629,12 +629,12 @@ function renderScoresTab() {
     const val = ws.draft[r.studentId];
     const empty = val === '' || val === undefined;
     const invalid = !empty && !ScoreEditor.valid(val);
-    const hasValue = r.score !== null;
+    const hasValue = r.score != null;
 
-    const cell = ws.locked
+    const cell = ScoreEditor.readOnly()
       ? (hasValue
           ? `<div class="score-box">${esc(fmtScore(r.score))}</div>`
-          : `<div class="score-box empty">未录入</div>`)
+          : `<div class="score-box score-blank">${r.examState ? '—' : '未录入'}</div>`)
       : `<input class="score-input${empty ? '' : ' hasvalue'}${invalid ? ' invalid' : ''}" data-student="${esc(r.studentId)}"
              value="${esc(empty ? '' : val)}" aria-describedby="score-hint" aria-label="${esc(r.name)}的成绩" placeholder="未录入" inputmode="decimal">`;
 
@@ -643,17 +643,18 @@ function renderScoresTab() {
         <td class="mono">${esc(r.sno)}</td>
         <td>${esc(r.name)}</td>
         <td>${cell}</td>
-        <td class="record-state">${statusChip(hasValue)}</td>
+        <td class="record-state">${ScoreEditor.statusChip(r.score, r.examState)}</td>
         ${ws.locked ? `<td>${hasValue ? `<button type="button" class="btn text" data-note="${esc(r.studentId)}">${r.feedback ? '查看评语' : '写评语'}</button>` : '—'}</td>` : ''}
       </tr>`;
   }).join('');
 
-  const notRecorded = scores.filter(r => r.score === null).length;
+  const notRecorded = scores.filter(r => r.score == null && !r.examState).length;
+  const weightsLink = `#/campus/weights?sheet=${encodeURIComponent(sheet.scoresheetId)}`;
   const lockedNotice = ws.locked
-    ? `<div class="notice neutral">${ICON.lock}<div><b>整班永久只读</b> —— 本班成绩单已于 ${esc(
-        sheet.confirmedAt ? sheet.confirmedAt.replace('T', ' ').slice(0, 16) : '')} 最终确认，不能再修改。
-        <span class="muted">分数已锁定；仍可为已公布的成绩写评语。</span></div></div>`
-    : '';
+    ? `<div class="notice neutral">${ICON.lock}<div><b>成绩已公布</b> · ${esc(
+        sheet.confirmedAt ? sheet.confirmedAt.replace('T', ' ').slice(0, 16) : '')}
+        <div>原成绩单已锁定，可继续写评语。<a href="#/campus/reviews">更正或补录</a>、<a href="#/campus/attempts">补考或重修</a>须经教务审批。</div></div></div>`
+    : sheet.componentMode ? `<div class="notice neutral">${ICON.lock}<div><b>分项计分草稿</b> · 总分由各项成绩计算。请在分项计分中修改成绩、登记考试状态或公布。</div></div>` : '';
 
   const tabBar = workspaceTabs('scores');
 
@@ -674,13 +675,14 @@ function renderScoresTab() {
         <select class="input" id="group-select" aria-label="班级分组" style="width:240px">
           ${(d.groups || []).map(g => `<option value="${esc(g.groupId)}" ${g.groupId === ws.groupId ? 'selected' : ''}>${esc(g.className)}</option>`).join('')}
         </select>
-        ${ws.locked ? '<span class="chip ok">已确认 · 整班永久只读</span>' : '<span class="chip warn">草稿 · 未确认</span>'}
+        ${ws.locked ? '<span class="chip ok">已确认 · 已公布</span>' : '<span class="chip warn">草稿 · 未确认</span>'}
         <div class="grow"></div>
         <span class="muted">版本 v${sheet.version}</span>
       </div>
       <div class="sheet-grid">
       <div class="panel sheet-panel"><div class="panel-head"><h3>班级成绩册</h3><div class="spacer"></div>
-        ${ws.locked ? '' : `<button class="btn ghost" id="paste-scores">${glyph('clipboard-list')}粘贴录分</button><button class="btn ghost" id="next-unfilled" ${notRecorded ? '' : 'disabled'}>${glyph('list-end')}下一项空分</button>`}</div>
+        ${sheet.componentMode ? `<a class="btn ghost" href="${weightsLink}">${ws.locked ? '查看分项' : '编辑分项'}</a>`
+          : ws.locked ? '' : `<button class="btn ghost" id="paste-scores">${glyph('clipboard-list')}粘贴录分</button><button class="btn ghost" id="next-unfilled" ${notRecorded ? '' : 'disabled'}>${glyph('list-end')}下一项空分</button>`}</div>
         ${ScoreEditor.progress()}
         ${ScoreEditor.toolbar()}
         <table class="score-table${ws.locked ? ' is-locked' : ''}">
@@ -693,22 +695,17 @@ function renderScoresTab() {
       </div>
       ${sheet.total > sheet.pageSize ? `<nav class="sheet-pages" aria-label="成绩单分页"><button class="btn ghost" data-sheet-page="${sheet.page-1}" ${sheet.page<=1?'disabled':''}>上一页</button><span>第 ${sheet.page} / ${Math.ceil(sheet.total/sheet.pageSize)} 页</span><button class="btn ghost" data-sheet-page="${sheet.page+1}" ${sheet.page*sheet.pageSize>=sheet.total?'disabled':''}>下一页</button></nav>` : ''}
       <div id="ws-msg" role="status" style="margin-top:14px"></div>
-      ${ws.locked ? '' : '<p class="score-hint" id="score-hint">填写 0–100 分，最多一位小数。留空表示未录入。<span>Enter 下一行 · Shift + Enter 上一行 · Ctrl / ⌘ + S 暂存</span></p>'}`,
+      ${ScoreEditor.readOnly() ? '' : '<p class="score-hint" id="score-hint">填写 0–100 分，最多一位小数。留空表示未录入。<span>Enter 下一行 · Shift + Enter 上一行 · Ctrl / ⌘ + S 暂存</span></p>'}`,
     footLeft: `<span>全班 ${sheet.total} 人</span><span>${ws.locked ? '成绩已公布' : '暂存后学生仍不可见'}</span>`,
     footRight: ws.locked
-      ? '<span class="chip neutral">整班永久只读</span>'
+      ? '<span class="chip neutral">原成绩单已锁定</span>'
+      : sheet.componentMode ? `<a class="btn primary" href="${weightsLink}">前往分项计分</a>`
       : `<span id="draft-indicator" role="status">已暂存</span><button class="btn ghost" id="ws-save">${glyph('notebook-pen')}暂存草稿</button>
          <button class="btn" id="ws-confirm">${glyph('file-check-2')}最终确认</button>`
   });
   bindShell();
   bindSideGroups();
   bindWorkspaceActions();
-}
-
-function statusChip(hasValue) {
-  return hasValue
-    ? '<span class="chip ok">已录入</span>'
-    : '<span class="chip warn">未录入</span>';
 }
 
 function bindWorkspaceActions() {
@@ -837,19 +834,33 @@ async function confirmSheet() {
       return;
     }
     if (e.error === 'INCOMPLETE_SHEET') {
-      // The server reports internal scan batches, which differ from the visible pages.
       const missing = e.body.notRecorded || [], invalid = e.body.invalid || [];
       const student = row => `${esc(row.name)}（${esc(row.sno)}）`;
       const next = document.getElementById('next-unfilled');
       const canJump = !next.disabled && missing.some(row => ws.sheet.scores.some(r => r.studentId === row.studentId));
+      const first = missing[0];
+      const target = Math.ceil(first?.position / ws.sheet.pageSize);
+      const acrossPages = !canJump && Number.isInteger(target) && target > 0 && target !== ws.page;
+      const jumpLabel = canJump ? '定位本页空分' : `定位第 ${target} 页空分`;
       msg.innerHTML = `<div class="notice bad">${ICON.alert}<div>
         <b>${esc(e.message)}</b>
-        ${missing.length ? `<p>待补录 ${missing.length} 人 · ${missing.map(student).join('、')}</p>` : ''}
+        ${missing.length ? `<p>待补录 ${missing.length} 人 · ${missing.slice(0,3).map(student).join('、')}</p>` : ''}
+        ${missing.length > 3 ? `<details><summary>其余 ${missing.length - 3} 人</summary>${missing.slice(3).map(student).join('、')}</details>` : ''}
         ${invalid.length ? `<p>请核对分数 · ${invalid.map(r => student(r) + ' ' + esc(r.value)).join('、')}</p>` : ''}
-        ${canJump ? '<button type="button" class="btn ghost" id="fix-missing">定位本页空分</button>' :
+        ${canJump || acrossPages ? `<button type="button" class="btn ghost" id="fix-missing">${jumpLabel}</button>` :
           '<span class="muted">已检查全班成绩，请按学号核对其他页面或刷新名单。</span>'}
       </div></div>`;
       if (canJump) msg.querySelector('#fix-missing').onclick = () => next.click();
+      if (acrossPages) msg.querySelector('#fix-missing').onclick = async () => {
+        if (isDirty()) { toast('请先暂存当前页的修改。', true); return; }
+        const sheetId = ws.sheet.scoresheetId;
+        ws.page = target;
+        await loadSheet();
+        if (ws.sheet?.scoresheetId !== sheetId || ws.page !== target || ws.tab !== 'scores') return;
+        const field = [...app.querySelectorAll('.score-input')].find(el => el.dataset.student === first.studentId);
+        if (field && !field.value.trim()) field.focus();
+        else toast('名单或成绩有更新，请重新核对空分。', true);
+      };
       msg.scrollIntoView({block:'nearest'});
       return;
     }
@@ -871,7 +882,9 @@ function renderMembersTab() {
         <td class="mono" style="width:130px">${esc(m.sno)}</td>
         <td>${esc(m.name)}</td>
         <td style="width:200px"><span class="muted">加入时班级：${esc(m.joinedClassName)}</span></td>
-        <td style="width:120px">${m.hasDraftScore ? '<span class="chip warn">有草稿成绩</span>' : '<span class="chip">无成绩</span>'}</td>
+        <td style="width:120px">${m.examState ? `<span class="chip info">${ScoreEditor.examLabel(m.examState)}</span>`
+          : m.hasDraftScore ? (g.confirmed ? '<span class="chip ok">已公布</span>' : '<span class="chip warn">有草稿成绩</span>')
+          : m.hasComponents ? '<span class="chip warn">分项待补齐</span>' : '<span class="chip">无成绩</span>'}</td>
         <td style="width:80px;text-align:right">
           <button class="btn text danger" data-remove="${esc(m.studentId)}" data-mname="${esc(m.name)}">移除</button>
         </td>

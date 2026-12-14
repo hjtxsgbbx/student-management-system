@@ -5,7 +5,8 @@ import java.math.BigDecimal;
 /**
  * 成绩单里的一行。
  *
- * @param score {@code null} 表示<b>未录入</b>，与 0 分是两种不同的事实（BR08）
+ * @param score 数值成绩，含 0 分。无分数时结合 examState 判断录入状态。
  */
-public record ScoreCell(String studentId, String sno, String name, BigDecimal score, String feedback, int feedbackVersion) {
+public record ScoreCell(String studentId, String sno, String name, BigDecimal score, String feedback,
+                        int feedbackVersion, String examState) {
 }

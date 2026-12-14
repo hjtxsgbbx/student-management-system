@@ -45,6 +45,11 @@ public class ScheduleController {
         return timetable.create(batch);
     }
 
+    @PostMapping("/suggestions")
+    SlotFinder.Plan suggest(@RequestBody TimetableService.Search search) {
+        return timetable.suggest(search);
+    }
+
     @PutMapping("/sessions/{sessionId}")
     TimetableService.Outcome move(@PathVariable String sessionId, @RequestBody TimetableService.Move move) {
         return timetable.move(sessionId, move);

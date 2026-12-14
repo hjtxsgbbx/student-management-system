@@ -1,6 +1,15 @@
 /* One sheet mount owns its fields, filters and pending operations. No student
    records are kept in localStorage or the address bar. */
 const ScoreEditor = (() => {
+  const readOnly = () => ws.locked || ws.sheet.componentMode;
+  const examLabel = state => state === 'ABSENT' ? '缺考' : state === 'DEFERRED' ? '缓考' : '';
+  function statusChip(score, state) {
+    if (score == null || score === '') {
+      const label = examLabel(state);
+      return label ? `<span class="chip info">${label}</span>` : '<span class="chip warn">未录入</span>';
+    }
+    return Number(score) < 60 ? '<span class="chip bad">不及格</span>' : '<span class="chip ok">已录入</span>';
+  }
   const text = value => value == null ? '' : String(value).trim();
   const valid = value => /^(?:\d+(?:\.\d)?|\.\d)$/.test(text(value)) && Number(value) <= 100;
   const changed = row => {
@@ -49,11 +58,13 @@ const ScoreEditor = (() => {
       <div class="input-wrap">${ICON.search}<input class="input" id="score-search" type="search" placeholder="本页姓名或学号" aria-label="本页姓名或学号"></div>
       <select class="input" id="score-filter" aria-label="本页成绩筛选">
         <option value="all">全部成绩</option>
-        ${ws.locked ? '' : '<option value="missing">未录入</option><option value="edited">有修改</option><option value="invalid">格式有误</option>'}
+        <option value="missing">未录入</option>
+        ${readOnly() ? '<option value="ABSENT">缺考</option><option value="DEFERRED">缓考</option>'
+          : '<option value="edited">有修改</option><option value="invalid">格式有误</option>'}
         ${ranges.map(([key,label])=>`<option value="${key}">${label} 分</option>`).join('')}
       </select>
       <span id="score-result" role="status"></span>
-      ${ws.locked ? '' : `<button type="button" class="btn text" id="revert-page" disabled>撤销本页修改</button>
+      ${readOnly() ? '' : `<button type="button" class="btn text" id="revert-page" disabled>撤销本页修改</button>
         <button type="button" class="btn" id="focus-entry" title="逐个录分（Alt + E）" aria-keyshortcuts="Alt+E">${ICON.grades}逐个录分</button>`}
     </div>`;
   }
@@ -92,13 +103,15 @@ const ScoreEditor = (() => {
         if (bin >= 0) { histogram[bin]++; sum += Number(value); }
         const low = bin === 0;
         const edited = Boolean(field) && changed(record);
-        const state = {all:true, missing:empty, edited, invalid:bad};
+        const marked = empty && examLabel(record.examState);
+        const state = {all:true, missing:empty && !marked, edited, invalid:bad};
+        if (marked) state[record.examState] = true;
         if (bin >= 0) state[ranges[bin][0]] = true;
         const matches = state[filter.value] && (record.sno + ' ' + record.name).toLowerCase().includes(query);
         // Keep the active cell in place while the teacher finishes typing.
         row.hidden = !matches && !(keepFocus && field && document.activeElement === field);
         if (!row.hidden) visible++;
-        if (empty) missing++;
+        if (state.missing) missing++;
         if (bad) invalid++;
         if (edited) dirty++;
         row.classList.toggle('edited', edited);
@@ -111,19 +124,19 @@ const ScoreEditor = (() => {
         field.classList.toggle('hasvalue', !empty);
         field.setAttribute('aria-invalid', String(bad));
         const status = row.querySelector('.record-state');
-        const label = bad ? '格式有误' : edited ? '未暂存' : empty ? '未录入' : '已录入';
-        if (status.textContent !== label) {
-          status.innerHTML = bad ? '<span class="chip bad">格式有误</span>'
-            : edited ? '<span class="chip info">未暂存</span>' : statusChip(!empty);
-        }
+        const chip = bad ? '<span class="chip bad">格式有误</span>'
+          : edited ? '<span class="chip info">未暂存</span>' : statusChip(value, record.examState);
+        if (status.innerHTML !== chip) status.innerHTML = chip;
       });
       find('#score-result').textContent = `显示 ${visible} / ${records.length} 人`;
       find('#score-no-match').hidden = visible > 0 || !records.length;
       const done = records.length - missing - invalid;
       const failed = histogram[0];
-      find('#sheet-average').textContent = done ? (sum/done).toFixed(1) : '—';
-      find('#sheet-rate').textContent = done ? ((done-failed)*100/done).toFixed(1)+'%' : '—';
-      find('#sheet-sample').textContent = `有效成绩 ${done} 人 · 点击柱形筛选`;
+      const graded = histogram.reduce((a,b) => a+b, 0);
+      find('#sheet-average').textContent = graded ? (sum/graded).toFixed(1) : '—';
+      find('#sheet-rate').textContent = graded ? ((graded-failed)*100/graded).toFixed(1)+'%' : '—';
+      find('#sheet-sample').textContent = `有效成绩 ${graded} 人`
+        + (done > graded ? ` · 缺考或缓考 ${done-graded} 人不计入分数统计` : ' · 点击柱形筛选');
       const peak = Math.max(1,...histogram);
       bins.forEach((button, i) => {
         button.setAttribute('aria-pressed', String(filter.value === button.dataset.range));
@@ -336,5 +349,5 @@ const ScoreEditor = (() => {
     };
     message.scrollIntoView({block:'nearest'});
   }
-  return {progress, toolbar, analysis, bind, busy, valid, changed, edits, conflict};
+  return {progress, toolbar, analysis, bind, busy, valid, changed, edits, conflict, readOnly, examLabel, statusChip};
 })();

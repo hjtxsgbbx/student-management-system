@@ -478,7 +478,7 @@ def test_new_surfaces_fit_narrow_screens_and_paste_controls_reachable(page,width
 
 def test_paste_saves_across_all_pages_without_touching_other_members(page):
     login(page, TEACHER)
-    fixture=create_course(page,103)
+    fixture=create_course(page,121)
     # Keep one unrelated saved value to prove that import is a partial update.
     page.evaluate("""async ({url, students})=>{
         const sheet=await api('GET',url);
@@ -490,7 +490,7 @@ def test_paste_saves_across_all_pages_without_touching_other_members(page):
     calls=[]
     page.on('request',lambda r:calls.append(r.url) if 'page=2&pageSize=100' in r.url else None)
     page.click('#paste-review')
-    expect(page.locator('#paste-preview')).to_contain_text('本班共 103 人')
+    expect(page.locator('#paste-preview')).to_contain_text('本班共 121 人')
     expect(page.locator('#paste-save')).to_be_enabled()
     assert calls
     page.click('#paste-save')
@@ -509,7 +509,34 @@ def test_paste_saves_across_all_pages_without_touching_other_members(page):
     assert scores[fixture['students'][0]['studentId']]==0
     assert scores[fixture['students'][-1]['studentId']]==88.5
     assert scores[fixture['students'][50]['studentId']]==56.2
-    assert sum(v is None for v in scores.values())==100
+    assert sum(v is None for v in scores.values())==118
+
+    # Leave one gap on the third visible page and locate it from the publish dialog.
+    target = fixture['students'][119]
+    field = open_paste(page, fixture['group'], fixture['course'])
+    field.fill('\n'.join(s['sno'] + '\t80' for s in fixture['students']
+                         if scores[s['studentId']] is None and s != target))
+    page.click('#paste-review')
+    page.click('#paste-save')
+    expect(page.locator('[data-tally="all"] strong')).to_have_text('50 / 50')
+    page.click('#ws-confirm')
+    page.click('#publish-now')
+    expect(page.locator('#fix-missing')).to_have_text('定位第 3 页空分')
+    page.click('#fix-missing')
+    last = page.locator(f'input.score-input[data-student="{target["studentId"]}"]')
+    expect(last).to_be_focused()
+    expect(page.locator('.score-input')).to_have_count(21)
+    last.fill('68.5')
+    page.click('#ws-save')
+    expect(page.locator('[data-tally="all"] strong')).to_have_text('21 / 21')
+    expect(page.locator('#ws-save')).to_be_disabled()
+    page.click('#ws-confirm')
+    page.click('#publish-now')
+    expect(page.locator('.notice.neutral')).to_contain_text('原成绩单已锁定')
+    page.reload()
+    expect(page.locator('.score-table.is-locked')).to_be_visible()
+    page.locator('[data-tab="overview"]').click()
+    expect(page.locator('#course-recorded')).to_have_text('121 / 121')
 
 
 def test_paste_stale_version_preserves_text_and_never_overwrites(page):

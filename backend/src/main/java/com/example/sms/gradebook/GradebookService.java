@@ -82,12 +82,16 @@ public class GradebookService {
     @Transactional(readOnly = true)
     public byte[] export(String teacher, String courseId, String groupId) {
         publishedSheet(teacher, courseId, groupId);
-        StringBuilder csv = new StringBuilder("\uFEFF课程编号,分组编号,学号,姓名,已公布分数\r\n");
+        StringBuilder csv = new StringBuilder("\uFEFF课程编号,分组编号,学号,姓名,已公布分数,状态\r\n");
         for (ScoreRow row : scores.findAllByGroup(groupId)) {
-            if (row.getScore() == null) continue; // A member added after confirmation may not have a published grade.
+            if (row.getScore() == null && row.getExamState() == null) continue;
+            String state = row.getScore() != null
+                    ? (row.getScore().intValue() < 60 ? "不及格" : "及格")
+                    : ("ABSENT".equals(row.getExamState()) ? "缺考" : "缓考");
             csv.append(field(courseId)).append(',').append(field(groupId)).append(',')
                     .append(field(row.getSno())).append(',').append(field(row.getName())).append(',')
-                    .append(row.getScore().toPlainString()).append("\r\n");
+                    .append(row.getScore() == null ? "" : row.getScore().toPlainString())
+                    .append(',').append(state).append("\r\n");
         }
         return csv.toString().getBytes(StandardCharsets.UTF_8);
     }

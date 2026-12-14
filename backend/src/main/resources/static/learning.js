@@ -432,7 +432,7 @@ const Learning = (() => {
   }
 
   function openPaste() {
-    if(ws.locked)return;
+    if(ScoreEditor.readOnly())return;
     if(isDirty()){toast('请先暂存当前页的修改，再粘贴录分。',true);return;}
     const course=ws.courseId,group=ws.groupId,token=Store.token,route=location.hash;
     const url=`/api/teacher/courses/${encodeURIComponent(course)}/scoresheets/${encodeURIComponent(group)}`;

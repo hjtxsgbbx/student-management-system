@@ -94,7 +94,7 @@ public class ComponentController {
         if (!expected.isEmpty()) throw rosterChanged();
 
         // Saving the derived totals through the existing path preserves optimistic locking and the audit trail.
-        var saved = sheets.saveDraft(teacher, sheet.course, sheet.group, new SaveScoresRequest(body.version, totals));
+        var saved = sheets.saveComponentTotals(teacher, sheet.course, sheet.group, new SaveScoresRequest(body.version, totals));
         jdbc.update("DELETE FROM result_component WHERE scoresheet_id=?", sheet.id);
         jdbc.update("DELETE FROM result_scheme WHERE scoresheet_id=?", sheet.id);
         jdbc.update("""

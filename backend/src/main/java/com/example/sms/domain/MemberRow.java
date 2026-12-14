@@ -11,6 +11,13 @@ public class MemberRow {
     private String groupId;
     private String joinedClassName;
     private BigDecimal score;
+    private String examState;
+    private boolean componentData;
+
+    public boolean hasComponents() { return componentData; }
+    public void setComponentData(boolean componentData) { this.componentData = componentData; }
+    public String getExamState() { return examState; }
+    public void setExamState(String examState) { this.examState = examState; }
 
     public String getStudentId() {
         return studentId;

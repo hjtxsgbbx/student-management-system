@@ -87,7 +87,11 @@ const CampusUI = (() => {
     const ctx={root,tab,role,user,active,reload,navigate,api:(...args)=>Enterprise.request(view,...args),esc,toast};
     try {
       if (schedule.includes(tab)) { await ScheduleUI.render(ctx); return; }
-      if (results.includes(tab)) { await ResultsUI.render(ctx); return; }
+      if (results.includes(tab)) {
+        const sheet = new URLSearchParams(location.hash.split('?')[1] || '').get('sheet');
+        await ResultsUI.render(ctx, sheet);
+        return;
+      }
       const data = await ctx.api('GET',tab==='directory'?'/api/campus/directory':'/api/campus/overview');
       if (!active()) return;
       root.innerHTML=officePage(ctx,data);

@@ -136,7 +136,7 @@
   .shell .sheet-panel .score-table .low-score :is(.score-input.hasvalue:not(.invalid),.score-box) {background-color:color-mix(in srgb,var(--bad-bg) 48%,var(--card));color:var(--bad-fg)}
   .shell .score-table .score-input.invalid {outline-color:var(--bad-fg)}
   .shell .score-table tr:focus-within td:first-child {box-shadow:inset 3px 0 var(--jade)}
-  .shell .sheet-panel .score-table .score-box.empty {font-size:12px}
+  .shell .sheet-panel .score-table .score-box.score-blank {font-size:13px;font-weight:500;color:var(--ink-3)}
 }
 @media screen and (min-width:761px) {
   .shell .side {

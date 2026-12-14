@@ -17,6 +17,8 @@ public interface CourseMemberMapper {
 
     List<MemberRow> findByCourse(@Param("courseId") String courseId);
 
+    MemberRow findRecord(@Param("courseId") String courseId, @Param("studentId") String studentId);
+
     int deleteBlankScore(@Param("scoresheetId") String scoresheetId, @Param("studentId") String studentId);
 
     int delete(@Param("courseId") String courseId, @Param("studentId") String studentId);

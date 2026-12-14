@@ -52,6 +52,61 @@ class ScheduleApiTest extends ApiTestSupport {
     }
 
     @Test
+    void suggestionsCoverEveryWeekAndSaveRechecksNewBookings() throws Exception {
+        String path = BASE + "/suggestions";
+        String request = "{\"slot\":" + slot(1, 2, 1) + ",\"weeks\":2}";
+        // A different teacher's exam overlaps only the second week for a shared student.
+        ok(postReq(SESSIONS, teacher2Token(), batch("EXAM", false, slot(5, 2, 8))));
+        expect(403, postReq(path, student, request));
+        expect(403, postReq(path, teacher2Token(), request));
+        expect(400, postReq(path, teacher, request.replace("\"weeks\":2", "\"weeks\":53")));
+        JsonNode result = ok(postReq(path, teacher, request));
+        assertThat(result.at("/choices/0/roomId").asText()).isEqualTo("rm1");
+        assertThat(result.at("/choices/0/start").asText()).startsWith("11:00");
+        assertThat(result.at("/choices/0/end").asText()).startsWith("13:00");
+        assertThat(result.at("/choices/0/shiftMinutes").asInt()).isEqualTo(120);
+        assertThat(result.at("/choices/1/start").asText()).startsWith("07:00");
+        String first = slot(1,1,1).replace("11:00","13:00").replace("09:00","11:00");
+        String second = first.replace("03-01","03-08");
+        assertThat(ok(postReq(SESSIONS, teacher, batch("CLASS",true,first,second)))
+                .get("conflicts").size()).isZero();
+        ok(postReq(SESSIONS, teacher, batch("CLASS", false, second)));
+        expect(409, postReq(SESSIONS, teacher, batch("CLASS",false,first,second)));
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM campus_session WHERE course_id='sc1'",
+                Integer.class)).isEqualTo(1);
+    }
+
+    @Test
+    void roomOnlyConflictCanKeepTimeButFullDayBlockReturnsNoChoice() throws Exception {
+        String path = BASE + "/suggestions";
+        String request = "{\"slot\":" + slot(3,1,1) + ",\"weeks\":2}";
+        ok(postReq(SESSIONS, teacher2Token(), batch("EXAM", false, slot(5,1,8))));
+        JsonNode first = ok(postReq(path, teacher, request)).at("/choices/0");
+        assertThat(first.path("roomId").asText()).isEqualTo("rm2");
+        assertThat(first.path("shiftMinutes").asInt(-1)).isZero();
+        String wholeDay = slot(2,2,1).replace("09:00","00:00").replace("11:00","23:59");
+        ok(postReq(SESSIONS, teacher, batch("CLASS", false, wholeDay)));
+        assertThat(ok(postReq(path, teacher, request)).get("choices").size()).isZero();
+        assertThat(ok(postReq(path, teacher, request.replace("2030-03-01","2099-12-20")
+                .replace("09:00","00:00").replace("11:00","00:45"))).get("choices").size()).isEqualTo(3);
+        expect(400, postReq(path, teacher, request.replace("2030-03-01","2099-12-31")));
+    }
+
+    @Test
+    void suggestionsRespectFrozenSessionsVersionsAndBoundaries() throws Exception {
+        String path = BASE + "/suggestions";
+        String id = create(1,1);
+        String request = "{\"slot\":" + slot(1,1,1) + ",\"sessionId\":\"" + id + "\",\"version\":1,\"weeks\":1}";
+        assertThat(ok(postReq(path, teacher, request)).at("/choices/0/shiftMinutes").asInt(-1)).isZero();
+        expect(409, postReq(path, teacher, request.replace("\"version\":1", "\"version\":2")));
+        expect(400, postReq(path, teacher, request.replace("2030-03-01","2100-01-01")));
+        expect(400, postReq(path, teacher, request.replace("09:00","11:00")));
+        expect(400, postReq(path, teacher, request.replace("\"weeks\":1", "\"weeks\":2")));
+        ok(postReq(BASE + "/attendance/" + id, student, action("LEAVE","stu_0101","","请假测试",1)));
+        expect(409, postReq(path, teacher, request));
+    }
+
+    @Test
     void attendanceKeepsUnmarkedAndLeaveDistinctAndRemembersMakeup() throws Exception {
         String id = create(1,1);
         String path = BASE + "/attendance/" + id;
@@ -175,6 +230,10 @@ class ScheduleApiTest extends ApiTestSupport {
                 SELECT scoresheet_id,'stu_0101','REGULAR',0 FROM scoresheet WHERE course_id='sc1'
                 """);
         assertThat(expect(409,deleteReq(ENROLL+"sc1",student)).get("error").asText()).isEqualTo("HAS_COMPONENTS");
+        assertThat(expect(409, deleteReq("/api/teacher/courses/sc1/members/stu_0101", teacher))
+                .get("error").asText()).isEqualTo("HAS_COMPONENTS");
+        assertThat(ok(getReq("/api/teacher/courses/sc1/members", teacher))
+                .at("/members/0/hasComponents").asBoolean()).isTrue();
         assertThat(jdbc.queryForObject("""
                 SELECT COUNT(*) FROM result_component g JOIN scoresheet s ON s.scoresheet_id=g.scoresheet_id
                 WHERE s.course_id='sc1' AND g.practice_score=0

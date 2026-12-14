@@ -25,6 +25,11 @@ public class ResultPublication {
         this.jdbc = jdbc;
     }
 
+    public boolean usesComponents(String sheetId) {
+        return jdbc.queryForObject("SELECT COUNT(*) FROM result_scheme WHERE scoresheet_id=?",
+                Integer.class, sheetId) > 0;
+    }
+
     record Weights(Integer practice, Integer routine, Integer exam) {
         void validate() {
             if (!percent(practice) || !percent(routine) || !percent(exam) || practice + routine + exam != 100) {

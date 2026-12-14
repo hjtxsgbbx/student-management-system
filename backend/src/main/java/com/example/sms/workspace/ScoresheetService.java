@@ -28,6 +28,7 @@ import com.example.sms.results.ResultPublication;
 import com.example.sms.campus.CampusInbox;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -93,7 +94,7 @@ public class ScoresheetService {
 
         List<ScoreCell> scores = scoreMapper.findByGroup(groupId, query, size, offset).stream()
                 .map(row -> new ScoreCell(row.getStudentId(), row.getSno(), row.getName(), row.getScore(),
-                        row.getFeedback(), row.getFeedbackVersion()))
+                        row.getFeedback(), row.getFeedbackVersion(), row.getExamState()))
                 .toList();
 
         Map<String, Object> body = new LinkedHashMap<>();
@@ -103,6 +104,7 @@ public class ScoresheetService {
         body.put("className", group == null ? null : group.getClassNameSnapshot());
         body.put("status", sheet.getStatus());
         body.put("locked", "CONFIRMED".equals(sheet.getStatus()));
+        body.put("componentMode", publication.usesComponents(sheet.getScoresheetId()));
         body.put("version", sheet.getVersion());
         if (sheet.getConfirmedAt() != null) {
             body.put("confirmedAt", Times.of(sheet.getConfirmedAt()));
@@ -125,6 +127,18 @@ public class ScoresheetService {
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Map<String, Object> saveDraft(String teacherId, String courseId, String groupId,
                                          SaveScoresRequest request) {
+        return save(teacherId, courseId, groupId, request, false);
+    }
+
+    /** Called only inside the transaction that replaces both the scheme and its components. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Map<String, Object> saveComponentTotals(String teacherId, String courseId, String groupId,
+                                                   SaveScoresRequest request) {
+        return save(teacherId, courseId, groupId, request, true);
+    }
+
+    private Map<String, Object> save(String teacherId, String courseId, String groupId,
+                                      SaveScoresRequest request, boolean fromComponents) {
         Scoresheet sheet = requireSheet(teacherId, courseId, groupId, true);
         rejectLocked(sheet);
 
@@ -147,6 +161,10 @@ public class ScoresheetService {
         Integer yourVersion = request.version();
         if (yourVersion == null || !yourVersion.equals(sheet.getVersion())) {
             throw staleVersion(sheet, yourVersion, inputs, latestById);
+        }
+        if (!fromComponents && publication.usesComponents(sheet.getScoresheetId())) {
+            throw ApiException.of(HttpStatus.CONFLICT, "COMPONENTS_REQUIRED",
+                    "本班按分项计分，请在分项计分中更新成绩或考试状态");
         }
 
         // 先整体校验：只要有一行非法，整次暂存都不生效（不做部分保存）
@@ -217,10 +235,13 @@ public class ScoresheetService {
         var exempt = publication.validate(sheet, all);
         List<Map<String, Object>> notRecorded = new ArrayList<>();
         List<Map<String, Object>> invalid = new ArrayList<>();
-        for (ScoreRow row : all) {
+        for (int index = 0; index < all.size(); index++) {
+            ScoreRow row = all.get(index);
             if (row.getScore() == null) {
                 if (exempt.contains(row.getStudentId())) continue;
                 Map<String, Object> item = new LinkedHashMap<>();
+                // Both full validation and paged reads use ORDER BY st.sno.
+                item.put("position", index + 1);
                 item.put("studentId", row.getStudentId());
                 item.put("sno", row.getSno());
                 item.put("name", row.getName());

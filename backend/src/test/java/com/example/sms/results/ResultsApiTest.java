@@ -88,6 +88,13 @@ class ResultsApiTest extends ApiTestSupport {
         expect(400, putReq(path, teacher, DRAFT.replace(":40,", ":40.7,")));
         ok(putReq(path, teacher, DRAFT.replace("\"exam\":90", "\"exam\":null")));
         assertThat(score("sh_02a", "stu_0101")).isNull();
+        String sheet = "/api/teacher/courses/crs_02/scoresheets/grp_02a";
+        assertThat(ok(getReq(sheet, teacher)).get("componentMode").asBoolean()).isTrue();
+        expect(409, putReq(sheet, teacher, """
+                {"version":3,"scores":[{"studentId":"stu_0102","score":55}]}
+                """));
+        expect(409, deleteReq("/api/teacher/courses/crs_02/members/stu_0102", teacher));
+        assertThat(ok(getReq("/api/student/courses?status=ABSENT", login("s2026010102"))).path("items")).isEmpty();
         expect(409, postReq(CONFIRM, teacher, "{}"));
         expect(409, putReq(path, teacher, DRAFT));
         ok(putReq(path, teacher, DRAFT.replace("\"version\":2", "\"version\":3")));
@@ -97,6 +104,23 @@ class ResultsApiTest extends ApiTestSupport {
         assertThat(score("sh_02a", "stu_0104")).isEqualByComparingTo("0");
         assertThat(ok(getReq(API + "/weights", student)).toString()).doesNotContain("sh_02a", "stu_0102");
         ok(postReq(CONFIRM + "?version=4", teacher, "{}"));
+        JsonNode published = ok(getReq(sheet, teacher)).get("scores");
+        assertThat(published.at("/1/examState").asText()).isEqualTo("ABSENT");
+        assertThat(published.at("/2/examState").asText()).isEqualTo("DEFERRED");
+        assertThat(published.at("/3/score").decimalValue()).isEqualByComparingTo("0");
+        JsonNode course = ok(getReq("/api/teacher/courses?q=WEB-101", teacher)).at("/items/0/stats");
+        assertThat(course.get("notRecorded").asInt()).isZero();
+        assertThat(course.get("failed").asInt()).isEqualTo(1);
+        JsonNode groups = ok(getReq("/api/teacher/gradebook", teacher)).get("groups");
+        JsonNode group = java.util.stream.StreamSupport.stream(groups.spliterator(), false)
+                .filter(g -> "grp_02a".equals(g.path("groupId").asText())).findFirst().orElseThrow();
+        assertThat(group.get("recorded").asInt()).isEqualTo(4);
+        assertThat(group.get("below60").asInt()).isOne();
+        assertThat(group.get("points").decimalValue()).isEqualByComparingTo("86");
+        var csv = getReq(sheet + "/export", teacher).andReturn().getResponse()
+                .getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        assertThat(csv.lines().count()).isEqualTo(5);
+        assertThat(csv).contains(",,缺考", ",,缓考", ",0.0,不及格", ",86.0,及格");
         expect(409, putReq(path, teacher, DRAFT));
         assertThat(ok(getReq(API + "/weights", student)).toString()).contains("sh_02a", "practice", "86");
         String absent = login("s2026010102");
@@ -119,6 +143,9 @@ class ResultsApiTest extends ApiTestSupport {
         assertThat(line.path("attempts").asInt()).isEqualTo(2);
         assertThat(line.path("state").asText()).isEqualTo("MAKEUP");
         assertThat(line.path("score").asInt()).isEqualTo(72);
+        JsonNode updated = ok(getReq(sheet, teacher)).at("/scores/1");
+        assertThat(updated.path("examState").isTextual()).isFalse();
+        assertThat(updated.get("score").asInt()).isEqualTo(72);
         assertThat(ok(getReq("/api/student/courses?status=ABSENT", absent)).path("items")).isEmpty();
         assertThat(ok(getReq("/api/student/courses?status=PASSED", absent)).toString()).contains("crs_02");
     }

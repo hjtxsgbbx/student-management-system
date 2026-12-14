@@ -39,6 +39,8 @@ class TimetableService {
     record Slot(String courseId, String roomId, LocalDate date, LocalTime start, LocalTime end) {}
     record Batch(String kind, List<Slot> rows, boolean preview) {}
     record Move(Slot slot, int version) {}
+    record Search(Slot slot, Integer weeks, String sessionId, int version) {}
+    private record Existing(String courseId, String kind, int version, boolean frozen) {}
     record Clash(int row, String proposed, String other, List<String> reasons) {}
     record Outcome(List<Clash> conflicts, List<String> saved) {}
     private record Candidate(Slot slot, Course course, String label) {}
@@ -96,11 +98,23 @@ class TimetableService {
         return new Outcome(List.of(), saved);
     }
 
-    @Transactional(isolation = Isolation.READ_COMMITTED)
-    public Outcome move(String sessionId, Move request) {
-        CurrentUser user = ScheduleStore.staff();
-        guard.lock();
-        record Existing(String courseId, String kind, int version, boolean frozen) {}
+    // Suggestions are a snapshot. Only create/move take the write lock and commit.
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    public SlotFinder.Plan suggest(Search search) {
+        ScheduleStore.staff();
+        if (search.weeks == null || search.weeks < 1 || search.weeks > 52
+                || (search.sessionId != null && search.weeks != 1)) {
+            throw ValidationEx.field("weeks", search.weeks, "请选择 1 至 52 周，调课只能调整本次");
+        }
+        if (search.sessionId != null) checkMove(search.sessionId, new Move(search.slot, search.version));
+        Course course = validateSlot(search.slot, 1);
+        if (course.ends().toEpochDay() - search.slot.date.toEpochDay() < (search.weeks - 1) * 7L) {
+            throw ValidationEx.field("weeks", search.weeks, "最后一次安排超出开课学期");
+        }
+        return SlotFinder.find(jdbc, course, search);
+    }
+
+    private Existing checkMove(String sessionId, Move request) {
         var session = jdbc.query("""
                 SELECT course_id,kind,version,roll_taken,
                     (SELECT COUNT(*) FROM campus_attendance a WHERE a.session_id=s.session_id)
@@ -115,6 +129,15 @@ class TimetableService {
         }
         if (session.version() != request.version) throw conflict("STALE_SESSION", "安排已更新，请刷新后再调整");
         if (session.frozen()) throw conflict("ATTENDANCE_EXISTS", "本课次已有考勤或请假记录，不能调整");
+        return session;
+    }
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public Outcome move(String sessionId, Move request) {
+        CurrentUser user = ScheduleStore.staff();
+        guard.lock();
+        Existing session = checkMove(sessionId, request);
+        Slot slot = request.slot;
         List<Clash> conflicts = new ArrayList<>();
         inspect(slot, 1, sessionId, user, conflicts);
         rejectConflicts(conflicts);
@@ -133,7 +156,7 @@ class TimetableService {
         return new Outcome(List.of(), List.of(sessionId));
     }
 
-    private Candidate inspect(Slot slot, int row, String exclude, CurrentUser user, List<Clash> conflicts) {
+    private Course validateSlot(Slot slot, int row) {
         if (slot == null || slot.date == null || slot.start == null || slot.end == null
                 || !slot.start.isBefore(slot.end) || slot.start.getSecond() != 0 || slot.end.getSecond() != 0
                 || slot.start.getNano() != 0 || slot.end.getNano() != 0) {
@@ -143,6 +166,11 @@ class TimetableService {
         if (slot.date.isBefore(course.starts()) || slot.date.isAfter(course.ends())) {
             throw ValidationEx.field("date", slot.date, "第 " + row + " 行超出开课学期 " + course.starts() + " 至 " + course.ends());
         }
+        return course;
+    }
+
+    private Candidate inspect(Slot slot, int row, String exclude, CurrentUser user, List<Clash> conflicts) {
+        Course course = validateSlot(slot, row);
         Room room = jdbc.query("SELECT room_id,name,capacity FROM campus_room WHERE room_id=?",
                 (rs, i) -> new Room(rs.getString(1), rs.getString(2), rs.getInt(3)), slot.roomId)
                 .stream().filter(r -> r.roomId().equals(slot.roomId)).findFirst()

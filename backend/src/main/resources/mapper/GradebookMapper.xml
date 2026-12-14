@@ -3,7 +3,7 @@
 <mapper namespace="com.example.sms.mapper.GradebookMapper">
     <select id="findGroups" resultType="com.example.sms.gradebook.GroupSummary">
         SELECT c.course_id, c.code, c.name AS course_name, g.group_id, g.class_name_snapshot AS class_name,
-               sh.status, COUNT(m.student_id) AS members, COUNT(s.score) AS recorded,
+               sh.status, COUNT(m.student_id) AS members, COUNT(s.score) + COUNT(rc.exam_state) AS recorded,
                COALESCE(SUM(s.score), 0) AS points,
                SUM(CASE WHEN s.score &lt; 60 THEN 1 ELSE 0 END) AS below60,
                SUM(CASE WHEN s.score &gt;= 60 AND s.score &lt; 70 THEN 1 ELSE 0 END) AS from60,
@@ -14,6 +14,7 @@
         LEFT JOIN scoresheet sh ON sh.group_id = g.group_id AND sh.course_id = c.course_id
         LEFT JOIN course_member m ON m.group_id = g.group_id AND m.course_id = c.course_id
         LEFT JOIN score s ON s.scoresheet_id = sh.scoresheet_id AND s.student_id = m.student_id
+        <include refid="com.example.sms.mapper.ScoreMapper.effectiveExamState"/>
         WHERE c.owner_teacher_id = #{teacherId}
         GROUP BY c.course_id, c.code, c.name, g.group_id, g.class_name_snapshot, sh.status, c.cover_key
         ORDER BY c.course_id, g.group_id

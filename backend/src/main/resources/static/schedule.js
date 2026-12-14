@@ -281,11 +281,11 @@ window.ScheduleUI = (() => {
     if (student) return;
     const editor = find('[data-editor]');
     const errors = find('[data-errors]');
-    function displayConflicts(items) {
+    function displayConflicts(items, scroll = true) {
       if (!items?.length) return;
       errors.innerHTML = `<section class="edu-card"><h3>发现 ${items.length} 处冲突</h3>
         ${table(['本次安排','冲突对象','原因'], items.map(c=>`<tr><td>${esc(c.proposed)}</td><td>${esc(c.other)}</td><td>${esc(c.reasons.join('、'))}</td></tr>`).join(''))}</section>`;
-      errors.scrollIntoView({block:'nearest'});
+      if (scroll) errors.scrollIntoView({block:'nearest'});
     }
     function showEditor(s) {
       errors.replaceChildren();
@@ -303,6 +303,11 @@ window.ScheduleUI = (() => {
         <label><span>开始时间</span><input name="start" class="input" type="time" value="${esc(s?.start.slice(0,5)||'09:00')}" required></label>
         <label><span>结束时间</span><input name="end" class="input" type="time" value="${esc(s?.end.slice(0,5)||'10:30')}" required></label>
         ${s || exam ? '' : '<label><span>连续周数</span><input type="number" name="weeks" min="1" max="52" value="1" required class="input"></label>'}
+        <section class="slot-finder">
+          <header><button type="button" class="btn ghost" data-find-slots>${glyph('calendar-days')}查找可用时段</button>
+            <span>同日提前或推后 3 小时内，每 15 分钟比较一次，保持时长${s||exam?'':'和连续周次'}。</span></header>
+          <div data-slots aria-live="polite"></div>
+        </section>
         <div class="edu-toolbar">
           <button type="submit" class="btn primary">${s?'仅调整本次':'保存安排'}</button>
           <button type="button" class="btn ghost" data-dismiss>取消</button></div>
@@ -317,19 +322,86 @@ window.ScheduleUI = (() => {
       };
       setDate();
       fields.courseId.addEventListener('change',setDate);
+      const choices = form.querySelector('[data-slots]');
+      const finder = form.querySelector('[data-find-slots]');
+      const readSlot = () => ({courseId:fields.courseId.value,roomId:fields.roomId.value,date:fields.date.value,
+        start:fields.start.value,end:fields.end.value});
+      let revision = 0;
+      function invalidate() {
+        revision++;
+        choices.replaceChildren();
+        errors.replaceChildren();
+      }
+      form.addEventListener('input',invalidate);
+      form.addEventListener('change',invalidate);
+      async function suggest(reason = '') {
+        const snapshot = ++revision;
+        const slot = readSlot();
+        const weeks = Number(fields.weeks?.value || 1);
+        errors.replaceChildren();
+        const warning = reason ? `<p class="slot-conflict">${esc(reason)}</p>` : '';
+        choices.innerHTML = warning + '<p>正在核对课表、考场和学生名单…</p>';
+        let plan;
+        try {
+          plan = await call('POST','/suggestions',{slot,weeks,sessionId:s?.sessionId,version:s?.version});
+        } catch (error) {
+          if (live() && snapshot===revision) choices.innerHTML = warning + `<p class="slot-conflict">${esc(error.message || '查询失败，请重试')}</p>`;
+          return;
+        }
+        if (!live() || snapshot!==revision || !form.isConnected) return;
+        const scope = weeks===1 ? slot.date : `${slot.date} 至 ${plan.lastDate} · 连续 ${weeks} 周`;
+        const status = plan.choices.length ? '已核对教师、学生和教室 · 采用后仍需保存'
+          : plan.suitableRooms ? '没有共同空档，请更改日期、时间或周数后重试。' : '没有足够座位，请先登记更大的教室。';
+        choices.innerHTML = warning + `<p>${esc(scope)} · ${plan.enrolled} 人<br>${status}</p>
+          <div class="slot-options">${plan.choices.map((item,i)=>{
+            const diff = item.shiftMinutes;
+            const change = diff ? `${diff>0?'推后':'提前'} ${Math.abs(diff)} 分钟` : '时间不变';
+            return `<button type="button" data-slot="${i}">
+              <span>${change} · ${item.roomId===slot.roomId?'原教室':'换教室'}</span>
+              <strong>${esc(span(item))}</strong>
+              <span>${esc(item.roomName)} · ${item.capacity} 座</span><b>采用</b></button>`;
+          }).join('')}</div>`;
+        choices.querySelectorAll('[data-slot]').forEach((button,i)=>button.onclick=()=>{
+          const item = plan.choices[i];
+          if (busy || snapshot!==revision || !live()) return;
+          fields.roomId.value=item.roomId;
+          fields.start.value=item.start.slice(0,5);
+          fields.end.value=item.end.slice(0,5);
+          invalidate();
+          choices.textContent=`已回填 ${span(item)} · ${item.roomName}，请核对后保存。`;
+          form.querySelector('[type=submit]').focus();
+        });
+        choices.scrollIntoView({block:'nearest'});
+      }
+      finder.onclick=()=>{if (form.reportValidity()) run(()=>suggest());};
       form.addEventListener('submit',e=>{
         e.preventDefault();
         run(async()=>{
-          errors.replaceChildren();
-          const slot = {courseId:fields.courseId.value,roomId:fields.roomId.value,date:fields.date.value,
-            start:fields.start.value,end:fields.end.value};
-          if (s) {
-            await call('PUT','/sessions/'+encodeURIComponent(s.sessionId), {slot,version:s.version});
-            done('本次安排已更新');
-          } else {
-            const rows=Array.from({length:Number(fields.weeks?.value||1)},(_,index)=>({...slot,date:shifted(slot.date,7*index)}));
-            await call('POST','/sessions',{kind:exam?'EXAM':'CLASS',rows});
-            done('已保存 '+rows.length+' 场安排');
+          invalidate();
+          const slot = readSlot();
+          const weeks = Number(fields.weeks?.value||1);
+          const inputs = [...form.elements].filter(el=>!el.disabled);
+          inputs.forEach(el=>el.disabled=true);
+          try {
+            if (s) {
+              await call('PUT','/sessions/'+encodeURIComponent(s.sessionId), {slot,version:s.version});
+              done('本次安排已更新');
+            } else {
+              const rows=Array.from({length:weeks},(_,index)=>({...slot,date:shifted(slot.date,7*index)}));
+              await call('POST','/sessions',{kind:exam?'EXAM':'CLASS',rows});
+              done('已保存 '+rows.length+' 场安排');
+            }
+          } catch (error) {
+            if (!live() || !error.body?.conflicts?.length) throw error;
+            const conflicts = error.body.conflicts;
+            const first = conflicts[0];
+            const date = shifted(slot.date, (first.row - 1) * 7);
+            const when = weeks > 1 ? `第 ${first.row} 周（${date}）` : date + ' ';
+            const more = conflicts.length > 1 ? `，另有 ${conflicts.length - 1} 处冲突` : '';
+            await suggest(when + first.reasons.join('、') + more + '。本次未保存。');
+            displayConflicts(conflicts, false);
+          } finally {
+            inputs.forEach(el=>el.disabled=false);
           }
         });
       });

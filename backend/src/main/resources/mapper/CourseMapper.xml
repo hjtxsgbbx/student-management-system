@@ -6,7 +6,7 @@
     <!--
       三项统计口径（BR13 / S22）：
         totalStudents = 课程实际成员数
-        notRecorded   = score 为 NULL 的成员数（未录入）
+        notRecorded   = 尚无分数、缺考或缓考记录的成员数
         failed        = 已填且 < 60 的成员数（含草稿）
       m.student_id IS NOT NULL 这个条件是必需的：课程一个成员都没有时，
       LEFT JOIN 仍会产出一行空行，不排除的话「未录入」会被算成 1。
@@ -14,7 +14,7 @@
     <sql id="statCols">
         c.course_id, c.code, c.name, c.cover_key, c.cover_revision, c.owner_teacher_id, t.name AS owner_name, c.created_at,
         COUNT(m.student_id) AS total_students,
-        COALESCE(SUM(CASE WHEN m.student_id IS NOT NULL AND s.score IS NULL THEN 1 ELSE 0 END), 0)
+        COALESCE(SUM(CASE WHEN m.student_id IS NOT NULL AND s.score IS NULL AND rc.exam_state IS NULL THEN 1 ELSE 0 END), 0)
             AS not_recorded,
         COALESCE(SUM(CASE WHEN s.score IS NOT NULL AND s.score &lt; 60 THEN 1 ELSE 0 END), 0)
             AS failed
@@ -26,6 +26,7 @@
         LEFT JOIN course_member m ON m.course_id = c.course_id
         LEFT JOIN scoresheet sh ON sh.group_id = m.group_id
         LEFT JOIN score s ON s.scoresheet_id = sh.scoresheet_id AND s.student_id = m.student_id
+        <include refid="com.example.sms.mapper.ScoreMapper.effectiveExamState"/>
     </sql>
 
     <sql id="statGroup">

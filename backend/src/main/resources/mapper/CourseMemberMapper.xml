@@ -6,7 +6,10 @@
     <!-- joined_class_name 是加入时的快照，不随学生转班变化（BR05） -->
     <sql id="memberCols">
         m.student_id, st.sno, st.name, m.group_id,
-        m.joined_class_name, s.score
+        m.joined_class_name, s.score,
+        CASE WHEN s.score IS NULL AND rc.exam_state IN ('ABSENT','DEFERRED') THEN rc.exam_state END AS exam_state,
+        CASE WHEN rc.practice_score IS NOT NULL OR rc.routine_score IS NOT NULL OR rc.exam_score IS NOT NULL
+                  OR rc.exam_state IN ('ABSENT','DEFERRED') THEN 1 ELSE 0 END AS component_data
     </sql>
 
     <sql id="memberFrom">
@@ -14,7 +17,14 @@
         JOIN student st ON st.student_id = m.student_id
         LEFT JOIN scoresheet sh ON sh.group_id = m.group_id
         LEFT JOIN score s ON s.scoresheet_id = sh.scoresheet_id AND s.student_id = m.student_id
+        LEFT JOIN result_component rc ON rc.scoresheet_id = sh.scoresheet_id AND rc.student_id = m.student_id
     </sql>
+
+    <select id="findRecord" resultType="com.example.sms.domain.MemberRow">
+        SELECT <include refid="memberCols"/>
+        <include refid="memberFrom"/>
+        WHERE m.course_id = #{courseId} AND m.student_id = #{studentId}
+    </select>
 
     <select id="findByCourse" resultType="com.example.sms.domain.MemberRow">
         SELECT <include refid="memberCols"/>

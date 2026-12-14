@@ -127,7 +127,7 @@ def test_demo_chain_save_confirm_then_student_sees_score(page):
     goto(page, "#/teacher/courses/crs_01")
 
     # 若已被上一次运行确认过，就跳过，避免误报失败
-    if page.locator("text=整班永久只读").count() > 0:
+    if page.locator(".notice.neutral", has_text="原成绩单已锁定").count() > 0:
         pytest.skip("crs_01 的 1 班已确认（不可逆），重启服务后再跑")
 
     # 1) 录入 4 个人（张伟原本未录入，顺手把 null 填上）
@@ -141,8 +141,8 @@ def test_demo_chain_save_confirm_then_student_sees_score(page):
     # 2) 最终确认 → 整班只读
     page.click("#ws-confirm")
     page.get_by_role('button', name='确认公布').click()
-    # 只读提示条是中性色那条（「整班永久只读」还会出现在状态标签与页脚，所以精确定位）
-    expect(page.locator(".notice.neutral")).to_contain_text("整班永久只读")
+    expect(page.locator(".notice.neutral")).to_contain_text("原成绩单已锁定")
+    expect(page.locator(".notice.neutral")).to_contain_text("须经教务审批")
     # 只读态不再有暂存/确认按钮，也没有批量加入
     assert page.locator("#ws-save").count() == 0
     assert page.locator("#ws-confirm").count() == 0

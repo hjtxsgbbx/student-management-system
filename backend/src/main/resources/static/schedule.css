@@ -25,6 +25,31 @@
   background:var(--panel); padding:16px; border-radius:10px; border:1px solid var(--line);
 }
 .sc-view .sc-editor .edu-toolbar {grid-column:1/-1}
+.sc-editor .slot-finder {
+  grid-column:1/-1;min-width:0;border-block:1px solid var(--line);padding-block:13px;
+  font-size:13px;color:var(--ink-3);line-height:1.65;overflow-wrap:anywhere
+}
+.slot-finder header {display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap}
+.slot-finder header .btn {flex:none}
+.slot-finder header span {flex:1 1 230px}
+.sc-view .slot-finder p {margin:9px 0 0}
+.sc-view .slot-finder .slot-conflict {color:var(--bad-fg);font-weight:600}
+.slot-options {display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr))}
+.slot-options:not(:empty) {margin-top:12px}
+.slot-options button {
+  display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:left;align-items:center;
+  min-width:0;padding:12px 14px;border:1px solid var(--card-line);border-radius:12px;
+  background:var(--card);color:var(--ink-2);font:13px/1.5 var(--font)
+}
+.slot-options button>* {grid-column:1;overflow-wrap:anywhere}
+.slot-options button strong {font-size:19px;color:var(--ink);font-variant-numeric:tabular-nums}
+.slot-options button b {grid-column:2;grid-row:1/4;background:var(--pri-tint);color:var(--pri);font-size:13px;padding:6px 8px;border-radius:8px}
+.slot-options button:first-child,.slot-options button:is(:hover,:focus-visible) {border-color:var(--jade)}
+.slot-options button:is(:hover,:focus-visible) b {background:var(--seal);color:white}
+@media screen and (prefers-reduced-motion:no-preference) {
+  html[data-motion=auto] .slot-options button {animation:ink-settle .26s var(--brush-time);transition:border-color .2s,box-shadow .2s}
+  html[data-motion=auto] .slot-options button:hover {box-shadow:0 5px 13px #152c4b14}
+}
 @media (min-width:920px) {
   .sc-view .sc-editor label:first-child {grid-column:span 2}
   .sc-view .sc-editor .edu-toolbar {grid-column:span 2}

@@ -171,3 +171,51 @@ def test_students_wait_for_one_place_and_receive_it_on_withdrawal(signed_in, sch
         assert second.evaluate("document.documentElement.scrollWidth <= innerWidth")
         assert second.locator(".sc-view").evaluate("el => el.scrollWidth <= el.clientWidth + 1")
 
+
+def test_conflict_in_second_week_to_student_timetable(signed_in):
+    teacher = signed_in("teacher01")
+    teacher.locator(".campus-nav:visible").first.click()
+    teacher.locator('.edu-side-link[href="#/campus/timetable"]').click()
+    button(teacher, "新增安排").click()
+    editor = teacher.locator(".sc-editor")
+    editor.locator("[name=courseId]").select_option("crs_01")
+    editor.locator("[name=roomId]").select_option("rm_a")
+    editor.locator("[name=date]").fill("2026-12-07")
+    editor.locator("[name=weeks]").fill("2")
+    with teacher.expect_response("**/api/schedule/sessions") as response:
+        button(editor, "保存安排").click()
+    assert response.value.status == 409
+    choices = editor.locator("[data-slot]")
+    expect(choices).to_have_count(3)
+    expect(teacher.locator("[data-errors]")).to_contain_text("同一教室")
+    expect(editor.locator(".slot-conflict")).to_contain_text("第 2 周（2026-12-14）")
+    expect(editor.locator(".slot-conflict")).to_contain_text("本次未保存")
+    expect(choices.first).to_contain_text("10:30–12:00")
+    expect(editor.locator("[data-slots]")).to_contain_text("连续 2 周")
+    for width in (390, 320):
+        teacher.set_viewport_size({"width": width, "height": 800})
+        assert teacher.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert editor.locator(".slot-finder").evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+    editor.locator("[name=weeks]").fill("1")
+    expect(choices).to_have_count(0)
+    button(editor, "查找可用时段").click()
+    expect(choices.first).to_contain_text("时间不变")
+    editor.locator("[name=weeks]").fill("2")
+    button(editor, "查找可用时段").click()
+    expect(choices.first).to_contain_text("10:30–12:00")
+    choices.first.click()
+    expect(editor.locator("[name=start]")).to_have_value("10:30")
+    expect(teacher.locator("[data-list]")).not_to_contain_text("2026-12-07")
+    button(editor, "保存安排").click()
+    expect(teacher.locator("[data-list]")).to_contain_text("2026-12-07")
+    teacher.reload()
+    pupil = signed_in("s2026010101")
+    pupil.locator(".campus-nav:visible").first.click()
+    pupil.locator('.edu-side-link[href="#/campus/timetable"]').click()
+    for page in (teacher, pupil):
+        saved = page.locator("[data-list] tr").filter(has_text="10:30–12:00")
+        expect(saved).to_have_count(2)
+        for day in ("2026-12-07", "2026-12-14"):
+            expect(saved.filter(has_text=day)).to_contain_text("明德楼 302")
+    expect(pupil.locator("[data-new], [data-move]")).to_have_count(0)
+

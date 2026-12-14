@@ -70,20 +70,13 @@ class EnrollmentService {
             return new Result("CANCELLED", 0);
         }
         if (expired(c)) throw conflict("TERM_CLOSED", "学期已结束，不能再退课");
-        // Partially entered component marks may still have an empty overall score.
-        if (jdbc.queryForObject("""
-                SELECT COUNT(*) FROM result_component g
-                JOIN scoresheet s ON s.scoresheet_id=g.scoresheet_id
-                WHERE s.course_id=? AND g.student_id=? AND
-                  (g.practice_score IS NOT NULL OR g.routine_score IS NOT NULL OR g.exam_score IS NOT NULL
-                   OR g.exam_state<>'REGULAR')
-                """, Integer.class, courseId, student) > 0) {
-            throw conflict("HAS_COMPONENTS", "已有分项成绩或考核状态，请联系任课教师");
-        }
         try {
             members.removeMember(c.teacherId(), courseId, student);
         } catch (ApiException ex) {
             // The teacher workflow can return an unpublished score in its error details.
+            if ("HAS_COMPONENTS".equals(ex.getError())) {
+                throw conflict("HAS_COMPONENTS", "已有分项成绩或考核状态，请联系任课教师");
+            }
             if ("HAS_DRAFT_SCORE".equals(ex.getError()) || "SHEET_LOCKED".equals(ex.getError())) {
                 throw conflict(ex.getError(), "课程已录分或已确认，不能自行退课，请联系任课教师");
             }

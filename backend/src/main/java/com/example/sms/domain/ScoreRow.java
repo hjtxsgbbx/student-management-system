@@ -2,13 +2,16 @@ package com.example.sms.domain;
 
 import java.math.BigDecimal;
 
-/** 成绩单里的一行学生的：学号、姓名、分数（null=未录入）。 */
+/** 无分数时，examState 区分缺考、缓考和未录入。 */
 public class ScoreRow {
 
     private String studentId;
     private String sno;
     private String name;
     private BigDecimal score;
+    private String examState;
+    public String getExamState() { return examState; }
+    public void setExamState(String examState) { this.examState = examState; }
     private String feedback;
     private int feedbackVersion;
 

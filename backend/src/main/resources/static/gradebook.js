@@ -15,7 +15,8 @@ const Gradebook = (() => {
   const rank = r => !r.groupId ? 3 : r.status === 'CONFIRMED' ? 2 : r.recorded < r.members ? 0 : 1;
 
   function distribution(sample, mode) {
-    const denom = total(sample,'recorded');
+    // Progress includes absence and deferral. Only numeric scores are in the four bands.
+    const denom = bands.reduce((n,[key]) => n + total(sample,key), 0);
     if (!denom) return `<div class="folio-blank">${glyph('chart-no-axes-column-increasing')}<p>${mode === 'published' ? '暂无已公布分数' : '暂无已录入分数'}</p></div>`;
     return `<div class="chart-numbers"><div><span>平均分</span><strong>${fmt(total(sample,'points') / denom)}</strong></div><div><span>及格率</span><strong>${ratio(denom-total(sample,'below60'),denom)}</strong></div></div>
       <table class="band-table"><caption class="sr-only">${denom} 项有效分数，各分数段的人次和占比</caption><thead><tr><th scope="col">分数段</th><th scope="col">占比</th><th scope="col" class="num">人次</th></tr></thead><tbody>${bands.map(([key,label],i) => {
@@ -133,7 +134,7 @@ const Gradebook = (() => {
               <div class="section-head"><div class="section-title"><span class="section-index" aria-hidden="true">02</span><h2 id="board-chart-title">成绩分布</h2></div>
                 <div class="mode-switch" role="group" aria-label="成绩统计口径"><button type="button" aria-pressed="true" data-mode="all">含草稿</button><button type="button" aria-pressed="false" data-mode="published">仅已公布</button></div>
               </div>
-              <p class="board-caption">仅统计筛选内分组的有效分数，含 0 分。</p>
+              <p class="board-caption">0 分计入统计。缺考和缓考计入录入进度，不计入分数统计。</p>
               <div id="distribution"></div>
             </section>
           </div>

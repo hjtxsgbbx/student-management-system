@@ -103,7 +103,8 @@ public class MemberService {
 
         List<MemberItem> members = memberMapper.findByCourse(courseId).stream()
                 .map(row -> new MemberItem(row.getStudentId(), row.getSno(), row.getName(),
-                        row.getGroupId(), row.getJoinedClassName(), row.getScore() != null))
+                        row.getGroupId(), row.getJoinedClassName(), row.getScore() != null,
+                        row.getExamState(), row.hasComponents()))
                 .toList();
 
         Map<String, Object> body = new LinkedHashMap<>();
@@ -226,7 +227,9 @@ public class MemberService {
             existingInfo.put("name", student.getName());
             existingInfo.put("joinedClassName", existing.getJoinedClassName());
             existingInfo.put("currentClassName", student.getClassName());
-            existingInfo.put("score", findScoreOf(courseId, id));
+            MemberRow record = memberMapper.findRecord(courseId, id);
+            existingInfo.put("score", record == null ? null : record.getScore());
+            existingInfo.put("examState", record == null ? null : record.getExamState());
 
             throw ApiException.withDetails(HttpStatus.CONFLICT, "ALREADY_MEMBER",
                     "该学生已在本人课程中", Map.of("existing", existingInfo));
@@ -284,7 +287,12 @@ public class MemberService {
                     "该成员所在的成绩单已最终确认，不能移除", details);
         }
 
-        Object score = findScoreOf(courseId, studentId);
+        MemberRow record = memberMapper.findRecord(courseId, studentId);
+        if (record != null && record.hasComponents()) {
+            throw ApiException.of(HttpStatus.CONFLICT, "HAS_COMPONENTS",
+                    "该成员已有分项成绩或考试状态，请先到分项计分核对并清空记录");
+        }
+        Object score = record == null ? null : record.getScore();
         if (score != null) {
             Map<String, Object> details = new LinkedHashMap<>();
             details.put("existingScore", score);
@@ -313,17 +321,6 @@ public class MemberService {
     }
 
     /** 取某成员在本课程里的分数（未录入返回 null）。 */
-    private Object findScoreOf(String courseId, String studentId) {
-        // 注意：不能写成 .map(MemberRow::getScore).findFirst()——
-        // 当 score 为 null 时 findFirst() 会抛 NPE（Optional.of(null)）。
-        // 先在"行"上 findFirst()，再在 Optional 上 map，null 会安全地变成 empty。
-        return memberMapper.findByCourse(courseId).stream()
-                .filter(row -> row.getStudentId().equals(studentId))
-                .findFirst()
-                .map(MemberRow::getScore)
-                .orElse(null);
-    }
-
     /**
      * 分组不存在则新建（连同它的成绩单）。
      *
