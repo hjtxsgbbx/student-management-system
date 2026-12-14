@@ -22,7 +22,9 @@ final class SlotFinder {
 
     record Choice(String roomId, String roomName, int capacity, LocalTime start, LocalTime end,
                   int shiftMinutes) {}
-    record Plan(int weeks, LocalDate lastDate, int enrolled, int suitableRooms, List<Choice> choices) {}
+    record Plan(int weeks, LocalDate lastDate, int enrolled, int suitableRooms, boolean roomTooSmall,
+                List<Integer> conflictWeeks, int availableStarts, List<Choice> choices,
+                List<Choice> sameRoom, List<Choice> spread) {}
 
     private SlotFinder() {}
 
@@ -30,9 +32,8 @@ final class SlotFinder {
         var slot = search.slot();
         var rooms = jdbc.query("SELECT room_id,name,capacity FROM campus_room",
                 (rs, i) -> new Room(rs.getString(1), rs.getString(2), rs.getInt(3)));
-        if (rooms.stream().noneMatch(r -> r.roomId().equals(slot.roomId()))) {
-            throw ValidationEx.field("roomId", slot.roomId(), "教室不存在");
-        }
+        Room original = rooms.stream().filter(r -> r.roomId().equals(slot.roomId())).findFirst()
+                .orElseThrow(() -> ValidationEx.field("roomId", slot.roomId(), "教室不存在"));
         rooms.removeIf(r -> r.capacity() < course.members());
         rooms.sort(Comparator.comparing((Room r) -> !r.roomId().equals(slot.roomId()))
                 .thenComparingInt(Room::capacity).thenComparing(Room::name).thenComparing(Room::roomId));
@@ -41,6 +42,7 @@ final class SlotFinder {
         int duration = minute(slot.end()) - requested;
         LocalDate last = slot.date().plusWeeks(search.weeks() - 1L);
         BitSet shared = new BitSet();
+        BitSet conflicts = new BitSet();
         Map<String, BitSet> occupied = new HashMap<>();
         // The intersection of free slots across weeks is the complement of their union of conflicts.
         jdbc.query("""
@@ -53,20 +55,25 @@ final class SlotFinder {
                 WHERE s.session_date BETWEEN ? AND ? AND s.session_id<>?
                   AND s.starts_at<? AND s.ends_at>?
                 """, rs -> {
-            if ((rs.getObject(1, LocalDate.class).toEpochDay() - slot.date().toEpochDay()) % 7 != 0) return;
-            BitSet blocked = rs.getBoolean(5) ? shared
-                    : occupied.computeIfAbsent(rs.getString(4), key -> new BitSet());
+            int days = (int) (rs.getObject(1, LocalDate.class).toEpochDay() - slot.date().toEpochDay());
+            if (days % 7 != 0) return;
+            String roomId = rs.getString(4);
+            boolean allRooms = rs.getBoolean(5);
+            BitSet blocked = allRooms ? shared : occupied.computeIfAbsent(roomId, key -> new BitSet());
             // [start, start+duration) overlaps [a,b) iff start is in [a-duration+1,b) at minute precision.
             int a = minute(rs.getObject(2, LocalTime.class));
             int b = minute(rs.getObject(3, LocalTime.class));
             blocked.set(Math.max(0, a - duration + 1), b);
+            if ((allRooms || roomId.equals(slot.roomId())) && requested < b && requested + duration > a) {
+                conflicts.set(days / 7 + 1);
+            }
         }, course.id(), course.teacherId(), course.id(), slot.date(), last,
                 search.sessionId() == null ? "" : search.sessionId(),
                 time(Math.min(LAST_MINUTE, requested + duration + RADIUS)), time(Math.max(0, requested - RADIUS)));
 
         List<Choice> choices = new ArrayList<>();
         // One best room per time. Prefer the requested time, then later before earlier for ties.
-        for (int i = 0; i <= 2 * RADIUS / STEP && choices.size() < 3; i++) {
+        for (int i = 0; i <= 2 * RADIUS / STEP; i++) {
             int offset = (i + 1) / 2 * STEP * (i % 2 == 0 ? -1 : 1);
             int start = requested + offset;
             if (start < 0 || start + duration > LAST_MINUTE || shared.get(start)) continue;
@@ -78,7 +85,40 @@ final class SlotFinder {
                 break;
             }
         }
-        return new Plan(search.weeks(), last, course.members(), rooms.size(), List.copyOf(choices));
+        // The requested room sorts first at every time, so filtering cannot hide a feasible placement.
+        List<Choice> sameRoom = choices.stream().filter(c -> c.roomId().equals(slot.roomId())).limit(3).toList();
+        return new Plan(search.weeks(), last, course.members(), rooms.size(), original.capacity() < course.members(),
+                conflicts.stream().boxed().toList(), choices.size(), choices.stream().limit(3).toList(),
+                sameRoom, spread(choices, duration));
+    }
+
+    /** Anchor the nearest feasible time. Maximize the union of three equal-length intervals,
+     * then minimize total displacement. The input order breaks exact ties deterministically. */
+    static List<Choice> spread(List<Choice> ordered, int duration) {
+        if (ordered.size() <= 3) return List.copyOf(ordered);
+        int first = ordered.get(0).shiftMinutes();
+        int bestCoverage = -1;
+        int bestShift = Integer.MAX_VALUE;
+        int second = 1, third = 2;
+        // At most C(24,2) = 276 pairs. Each additional interval adds at most one duration.
+        for (int i = 1; i < ordered.size() - 1; i++) {
+            int a = ordered.get(i).shiftMinutes();
+            for (int k = i + 1; k < ordered.size(); k++) {
+                int b = ordered.get(k).shiftMinutes();
+                int lo = Math.min(first, Math.min(a, b));
+                int hi = Math.max(first, Math.max(a, b));
+                int mid = first + a + b - lo - hi;
+                int coverage = duration + Math.min(duration, mid - lo) + Math.min(duration, hi - mid);
+                int shift = Math.abs(a) + Math.abs(b);
+                if (coverage > bestCoverage || (coverage == bestCoverage && shift < bestShift)) {
+                    bestCoverage = coverage;
+                    bestShift = shift;
+                    second = i;
+                    third = k;
+                }
+            }
+        }
+        return List.of(ordered.get(0), ordered.get(second), ordered.get(third));
     }
 
     private static int minute(LocalTime t) {

@@ -52,6 +52,23 @@ class ScheduleApiTest extends ApiTestSupport {
     }
 
     @Test
+    void alternativesKeepNearestAndSpreadAcrossTheWholeWindow() throws Exception {
+        String original = slot(1,1,1).replace("11:00","10:30");
+        String second = original.replace("03-01","03-08");
+        ok(postReq(SESSIONS, teacher, batch("CLASS", false, second)));
+        JsonNode plan = ok(postReq(BASE + "/suggestions", teacher,
+                "{\"slot\":" + original + ",\"weeks\":2}"));
+        assertThat(plan.path("availableStarts").asInt()).isEqualTo(14);
+        assertThat(plan.at("/conflictWeeks/0").asInt()).isEqualTo(2);
+        assertThat(plan.at("/choices/2/shiftMinutes").asInt()).isEqualTo(105);
+        assertThat(plan.at("/spread/0")).isEqualTo(plan.at("/choices/0"));
+        assertThat(plan.at("/spread/1/shiftMinutes").asInt()).isEqualTo(-90);
+        assertThat(plan.at("/spread/2/shiftMinutes").asInt()).isEqualTo(180);
+        assertThat(plan.path("sameRoom")).isEqualTo(plan.path("choices"));
+        assertThat(plan.path("roomTooSmall").asBoolean()).isFalse();
+    }
+
+    @Test
     void suggestionsCoverEveryWeekAndSaveRechecksNewBookings() throws Exception {
         String path = BASE + "/suggestions";
         String request = "{\"slot\":" + slot(1, 2, 1) + ",\"weeks\":2}";
@@ -61,6 +78,8 @@ class ScheduleApiTest extends ApiTestSupport {
         expect(403, postReq(path, teacher2Token(), request));
         expect(400, postReq(path, teacher, request.replace("\"weeks\":2", "\"weeks\":53")));
         JsonNode result = ok(postReq(path, teacher, request));
+        assertThat(result.get("sameRoom")).isEmpty();
+        assertThat(result.path("roomTooSmall").asBoolean()).isTrue();
         assertThat(result.at("/choices/0/roomId").asText()).isEqualTo("rm1");
         assertThat(result.at("/choices/0/start").asText()).startsWith("11:00");
         assertThat(result.at("/choices/0/end").asText()).startsWith("13:00");
@@ -81,12 +100,17 @@ class ScheduleApiTest extends ApiTestSupport {
         String path = BASE + "/suggestions";
         String request = "{\"slot\":" + slot(3,1,1) + ",\"weeks\":2}";
         ok(postReq(SESSIONS, teacher2Token(), batch("EXAM", false, slot(5,1,8))));
-        JsonNode first = ok(postReq(path, teacher, request)).at("/choices/0");
+        JsonNode plan = ok(postReq(path, teacher, request));
+        JsonNode first = plan.at("/choices/0");
+        assertThat(plan.at("/sameRoom/0/roomId").asText()).isEqualTo("rm1");
+        assertThat(plan.at("/sameRoom/0/shiftMinutes").asInt()).isEqualTo(120);
+        assertThat(plan.path("conflictWeeks").size()).isOne();
         assertThat(first.path("roomId").asText()).isEqualTo("rm2");
         assertThat(first.path("shiftMinutes").asInt(-1)).isZero();
         String wholeDay = slot(2,2,1).replace("09:00","00:00").replace("11:00","23:59");
         ok(postReq(SESSIONS, teacher, batch("CLASS", false, wholeDay)));
-        assertThat(ok(postReq(path, teacher, request)).get("choices").size()).isZero();
+        JsonNode blocked = ok(postReq(path, teacher, request));
+        for (String mode : List.of("choices", "sameRoom", "spread")) assertThat(blocked.get(mode)).isEmpty();
         assertThat(ok(postReq(path, teacher, request.replace("2030-03-01","2099-12-20")
                 .replace("09:00","00:00").replace("11:00","00:45"))).get("choices").size()).isEqualTo(3);
         expect(400, postReq(path, teacher, request.replace("2030-03-01","2099-12-31")));

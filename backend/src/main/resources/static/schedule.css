@@ -34,6 +34,29 @@
 .slot-finder header span {flex:1 1 230px}
 .sc-view .slot-finder p {margin:9px 0 0}
 .sc-view .slot-finder .slot-conflict {color:var(--bad-fg);font-weight:600}
+.slot-summary,.slot-tip {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 14px;margin:10px 0}
+.slot-summary b,.slot-coverage {color:var(--pri)}
+.slot-switch {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:4px;
+  background:var(--panel-warm);border-radius:12px;max-width:430px;margin-top:14px
+}
+.slot-switch button {
+  padding:6px 2px;border:1px solid transparent;background:none;color:var(--ink-2);border-radius:9px;
+  font:600 13px/1.6 var(--font);min-height:38px;cursor:pointer
+}
+.slot-switch button[aria-pressed=true] {color:var(--pri-deep);background:var(--card);box-shadow:var(--paper-shadow);border-color:var(--card-line)}
+.slot-switch button:focus-visible,.slot-options button:focus-visible {outline:2px solid var(--jade);outline-offset:2px}
+.slot-plot {background:var(--card);padding:10px 14px;border:1px solid var(--line);border-radius:12px}
+.slot-track {
+  display:grid;grid-template-columns:44px minmax(0,1fr) 84px;align-items:center;gap:10px;
+  font:12px/2.1 var(--font);font-variant-numeric:tabular-nums
+}
+.slot-track>span:last-child {text-align:right;white-space:nowrap}
+.slot-track>div {position:relative;border-radius:3px;height:10px;background:repeating-linear-gradient(to right,var(--line) 0 1px,transparent 1px 8.3333%),var(--panel)}
+.slot-track i {display:block;position:absolute;top:1px;height:8px;border-radius:4px;background:color-mix(in srgb,var(--jade) 45%,var(--panel))}
+.slot-track:first-child i {border:1px dashed var(--ink-3);background:var(--panel-warm)}
+.slot-track.is-active {color:var(--pri-deep);font-weight:700}
+.slot-track.is-active i {background:var(--jade);transform:scaleY(1.35)}
 .slot-options {display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr))}
 .slot-options:not(:empty) {margin-top:12px}
 .slot-options button {
@@ -44,11 +67,20 @@
 .slot-options button>* {grid-column:1;overflow-wrap:anywhere}
 .slot-options button strong {font-size:19px;color:var(--ink);font-variant-numeric:tabular-nums}
 .slot-options button b {grid-column:2;grid-row:1/4;background:var(--pri-tint);color:var(--pri);font-size:13px;padding:6px 8px;border-radius:8px}
-.slot-options button:first-child,.slot-options button:is(:hover,:focus-visible) {border-color:var(--jade)}
+.slot-options button {cursor:pointer}
+.slot-options button.is-active,.slot-options button:is(:hover,:focus-visible) {border-color:var(--jade);background:linear-gradient(105deg,var(--card) 44%,var(--pri-tint))}
 .slot-options button:is(:hover,:focus-visible) b {background:var(--seal);color:white}
+@media (max-width:560px) {
+  .slot-plot {padding:8px}
+  .slot-track {grid-template-columns:38px minmax(0,1fr) 76px;gap:5px}
+  .slot-switch button {font-size:12px}
+  .slot-options button {padding:8px 12px;gap:0 6px}
+}
 @media screen and (prefers-reduced-motion:no-preference) {
+  html[data-motion=auto] .slot-track i {animation:slot-mark .32s var(--brush-time);transform-origin:left;transition:transform .18s,background .18s}
   html[data-motion=auto] .slot-options button {animation:ink-settle .26s var(--brush-time);transition:border-color .2s,box-shadow .2s}
   html[data-motion=auto] .slot-options button:hover {box-shadow:0 5px 13px #152c4b14}
+  @keyframes slot-mark {from {transform:scaleX(.12);opacity:.4}}
 }
 @media (min-width:920px) {
   .sc-view .sc-editor label:first-child {grid-column:span 2}

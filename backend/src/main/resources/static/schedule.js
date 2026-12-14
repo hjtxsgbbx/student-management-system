@@ -13,6 +13,73 @@ window.ScheduleUI = (() => {
   const empty = message => `<div class="edu-empty">${message}</div>`;
   const tag = text => `<span class="edu-tag">${text}</span>`;
 
+  const minutes = text => Number(text.slice(0,2))*60 + Number(text.slice(3,5));
+  const shiftText = diff => diff ? `${diff>0?'推后':'提前'} ${Math.abs(diff)} 分钟` : '时间不变';
+
+  function comparison(slot, items, esc) {
+    const all = [slot, ...items];
+    const low = Math.min(...all.map(s=>minutes(s.start)));
+    const high = Math.max(...all.map(s=>minutes(s.end)));
+    const percent = amount => (amount * 100 / (high-low)).toFixed(3) + '%';
+    const width = percent(minutes(slot.end)-minutes(slot.start));
+    return all.map((item,i)=>`<div class="slot-track">
+        <span>${i ? '方案 ' + i : '原安排'}</span>
+        <div><i style="left:${percent(minutes(item.start)-low)};width:${width}"></i></div>
+        <span>${esc(span(item))}</span>
+      </div>`).join('');
+  }
+
+  function coverage(items) {
+    if (items.length < 2) return '仅此一个可行时段';
+    const duration = minutes(items[0].end) - minutes(items[0].start);
+    const times = items.map(s=>s.shiftMinutes).sort((a,b)=>a-b);
+    const overlap = times.slice(1).reduce((sum,t,i)=>sum+Math.max(0,duration-(t-times[i])),0);
+    return overlap ? `重复覆盖 ${overlap} 分钟` : '时段互不重叠';
+  }
+
+  function slotPicker(host, plan, slot, esc, apply) {
+    const modes = {spread:'错开时段', choices:'少调时间', sameRoom:'原教室'};
+    const explanations = {
+      spread:'保留最近空档，再尽量错开其余方案。',
+      choices:'优先调整最少的时间，同距离先看推后。',
+      sameRoom:'只列原教室可用的最近空档。'
+    };
+    host.innerHTML = `<div class="slot-switch" role="group" aria-label="时段排序">
+        ${Object.entries(modes).map(([id,name])=>`<button type="button" data-mode="${id}">${name}</button>`).join('')}
+      </div><div class="slot-comparison"></div>`;
+    const chart = host.querySelector('.slot-comparison');
+    const tabs = host.querySelectorAll('[data-mode]');
+    function show(mode) {
+      tabs.forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.mode===mode)));
+      const items = plan[mode];
+      if (!items.length) {
+        chart.innerHTML = `<p>${plan.roomTooSmall?'原教室座位不足。':'原教室没有连续可用的空档。'}请切换其他策略查看可替代的教室。</p>`;
+        return;
+      }
+      chart.innerHTML = `<div class="slot-tip"><span>${explanations[mode]}</span>
+        <strong class="slot-coverage">${coverage(items)}</strong></div>
+        <div class="slot-plot" aria-hidden="true">${comparison(slot, items, esc)}</div>
+        <div class="slot-options">${items.map((item,i)=>`<button type="button" data-slot="${i}">
+          <span>方案 ${i+1} · ${shiftText(item.shiftMinutes)}</span>
+          <strong>${esc(span(item))}</strong>
+          <span>${item.roomId===slot.roomId?'原教室':'换教室'} · ${esc(item.roomName)} · ${item.capacity} 座</span>
+          <b>采用</b></button>`).join('')}</div>`;
+      const tracks = chart.querySelectorAll('.slot-track');
+      const options = chart.querySelectorAll('[data-slot]');
+      function highlight(i) {
+        tracks.forEach((t,k)=>t.classList.toggle('is-active', k===i+1));
+        options.forEach((b,k)=>b.classList.toggle('is-active', k===i));
+      }
+      options.forEach((b,i)=>{
+        b.onpointerenter = b.onfocus = ()=>highlight(i);
+        b.onclick = ()=>apply(items[i]);
+      });
+      highlight(0);
+    }
+    tabs.forEach(b=>b.onclick=()=>show(b.dataset.mode));
+    show('spread');
+  }
+
   async function render(ctx) {
     const {root, tab, role, api, esc, active, reload, toast} = ctx;
     const student = role === 'STUDENT';
@@ -106,7 +173,7 @@ window.ScheduleUI = (() => {
       const extra = times.length>1 ? `<details><summary>其余 ${times.length-1} 场</summary>${entries.slice(1).join('')}</details>` : '';
       return `<tr data-course="${esc(c.courseId)}"><td><b>${title(c)}</b> ${c.joined ? tag('已选') : ''}
         <small>${esc(c.term+' · '+c.teacher+' · '+c.credits+' 学分')}</small>
-        ${c.blockedReason&&!c.joined ? `<small class="sc-warn">递补未成功，${esc(c.blockedReason)}</small>`:''}</td>
+        ${c.blockedReason&&!c.joined ? `<small class="sc-warn">递补未成功，${esc(c.blockedReason)}。请核对后重新申请，满员时会重新排到队尾。</small>`:''}</td>
         <td>${entries[0]||'暂未安排'}${extra}</td><td>${esc(c.enrolled+' / '+limit)}${Ink.gauge(c.enrolled,limit)}<small>${esc(seats)}</small></td>
         <td>${esc(c.waiting)} 人${c.position?`<small>我的位置 · 第 ${esc(c.position)} 位</small>`:''}</td>
         <td><div class="edu-toolbar">${control||'—'}</div></td></tr>`;
@@ -350,25 +417,27 @@ window.ScheduleUI = (() => {
         }
         if (!live() || snapshot!==revision || !form.isConnected) return;
         const scope = weeks===1 ? slot.date : `${slot.date} 至 ${plan.lastDate} · 连续 ${weeks} 周`;
-        const status = plan.choices.length ? '已核对教师、学生和教室 · 采用后仍需保存'
+        const conflict = plan.conflictWeeks.length ? `原安排在第 ${plan.conflictWeeks.join('、')} 周有冲突。` : '';
+        const status = plan.availableStarts ? `${plan.availableStarts} 个可行起点 · 采用后仍需保存`
           : plan.suitableRooms ? '没有共同空档，请更改日期、时间或周数后重试。' : '没有足够座位，请先登记更大的教室。';
-        choices.innerHTML = warning + `<p>${esc(scope)} · ${plan.enrolled} 人<br>${status}</p>
-          <div class="slot-options">${plan.choices.map((item,i)=>{
-            const diff = item.shiftMinutes;
-            const change = diff ? `${diff>0?'推后':'提前'} ${Math.abs(diff)} 分钟` : '时间不变';
-            return `<button type="button" data-slot="${i}">
-              <span>${change} · ${item.roomId===slot.roomId?'原教室':'换教室'}</span>
-              <strong>${esc(span(item))}</strong>
-              <span>${esc(item.roomName)} · ${item.capacity} 座</span><b>采用</b></button>`;
-          }).join('')}</div>`;
-        choices.querySelectorAll('[data-slot]').forEach((button,i)=>button.onclick=()=>{
-          const item = plan.choices[i];
-          if (busy || snapshot!==revision || !live()) return;
-          fields.roomId.value=item.roomId;
-          fields.start.value=item.start.slice(0,5);
-          fields.end.value=item.end.slice(0,5);
+        choices.innerHTML = warning + `<div class="slot-summary"><span>${esc(scope)} · ${plan.enrolled} 人</span>
+          <b>${status}</b></div>${!reason && conflict?`<p class="slot-conflict">${esc(conflict)}</p>`:''}<div data-picker></div>`;
+        if (plan.availableStarts) slotPicker(choices.querySelector('[data-picker]'),plan,slot,esc,item=>{
+          if (busy || snapshot!==revision || !live() || !form.isConnected) return;
+          const fill = source=>{
+            fields.roomId.value=source.roomId;
+            fields.start.value=source.start.slice(0,5);
+            fields.end.value=source.end.slice(0,5);
+          };
+          fill(item);
           invalidate();
-          choices.textContent=`已回填 ${span(item)} · ${item.roomName}，请核对后保存。`;
+          choices.innerHTML=`<div class="slot-summary"><span>已回填 <b>${esc(span(item))}</b> · ${esc(item.roomName)}，请核对后保存。</span>
+            <button type="button" class="btn ghost" data-undo>撤销回填</button></div>`;
+          choices.querySelector('[data-undo]').onclick=()=>run(async()=>{
+            fill(slot);
+            finder.focus();
+            await suggest();
+          });
           form.querySelector('[type=submit]').focus();
         });
         choices.scrollIntoView({block:'nearest'});
