@@ -51,6 +51,56 @@
     return groups;
   }
 
+  function impactPanel(preview, esc) {
+    const {before, after, version} = preview;
+    const stateLabel = s => s === 'PENDING' ? '待取得成绩' : label[s];
+    const tile = (item, next) => `<div ${next?'data-after':'data-before'}>
+      <small>${next?'获批后':'当前'} · ${stateLabel(item.status)}</small>
+      <strong>${num(item.earned)} 学分</strong>
+      <span>课程绩点 ${item.points == null?'—':Number(item.points).toFixed(2)}</span>
+      <small>${esc(item.termTitle || '暂无计分记录')}${item.score == null?'':' · '+num(item.score)+' 分'}</small></div>`;
+    const heading = `<div class="rs-impact-title"><b>本门课程的学分变化</b><span>成绩单 V${version} 至 V${version+1}</span></div>`;
+    if (before.status === 'HISTORY') return heading+'<p>这门历史课程未设置学分，变更不影响学习进度。</p>';
+    const delta = after.earned-before.earned;
+    const message = delta===0?'已获学分不变':`已获学分${delta>0?'增加':'减少'} ${num(Math.abs(delta))}`;
+    return heading + `<div class="rs-effects">${tile(before,false)}${tile(after,true)}</div>
+      <small>${message}。同代码只计一次，优先采用最近一次通过的开课。</small>`;
+  }
+
+  function watchDecisions(ctx, host) {
+    const previews = new WeakMap();
+    async function load(form) {
+      const panel = form.querySelector('.rs-impact');
+      if (panel.hasAttribute('aria-busy') || form.dataset.busy) return;
+      const approve = form.querySelector('[value=approve]');
+      approve.disabled = true;
+      previews.delete(form);
+      panel.setAttribute('aria-busy','true');
+      panel.textContent = '正在核对同代码课程的学分…';
+      try {
+        const preview = await ctx.api('GET',base+'/changes/'+encodeURIComponent(form.dataset.id)+'/impact');
+        if (!ctx.active() || !form.isConnected || form.dataset.busy) return;
+        panel.innerHTML = impactPanel(preview,ctx.esc);
+        previews.set(form,preview);
+        approve.disabled = false;
+      } catch (error) {
+        if (ctx.active() && form.isConnected) {
+          panel.innerHTML = `<span>${ctx.esc(error.message || '暂时无法核对学分')}</span>
+            <button type="button" class="btn ghost">重试预览</button>`;
+          panel.querySelector('button').onclick = ()=>load(form);
+        }
+      } finally {
+        panel.removeAttribute('aria-busy');
+      }
+    }
+    host.addEventListener('toggle',event=>{
+      if (!event.target.open) return;
+      const form = event.target.querySelector('[data-action=decide]');
+      if (form) load(form);
+    },true);
+    return {previews,load};
+  }
+
   async function records(ctx) {
     const {root, esc: e, role, api} = ctx;
     const {grades, reviews, changes} = await api('GET', base + '/records');
@@ -87,6 +137,7 @@
         </select>
       </div><div class="rs-records"></div></section>`;
     const host = root.querySelector('.rs-records');
+    const decisions = admin ? watchDecisions(ctx, host) : null;
     const search = root.querySelector('input[type=search]');
     const filter = root.querySelector('select');
     function rows() {
@@ -116,8 +167,9 @@
           <strong class="rs-value">${state(g)}</strong></summary>
           <div class="rs-detail">
             <p>当前有效成绩　<strong>${state(g)}</strong>　成绩单版本 ${g.version}</p>
-            ${attempts ? `<p>首次记录　${original == null ? (missed ? label[g.parts.examState] : '缺分') : num(original)}
-                ${recorded.filter(belongs).map((r, n) => `　→　第 ${n+2} 次 · ${label[r.kind]} ${num(r.proposed)}`).join('')}</p>` : ''}
+            ${student && missed && g.score==null ? '<p class="rs-guide">如需核对考试状态，请将课程代码和学期告知任课教师。分数公布后可在线申请成绩复核。</p>' : ''}
+            ${attempts ? `<ol class="rs-trail"><li>首次记录 <b>${original == null ? (missed ? label[g.parts.examState] : '缺分') : num(original)}</b></li>
+                ${recorded.filter(belongs).map((r, n) => `<li>第 ${n+2} 次 · ${label[r.kind]} <b>${num(r.proposed)}</b></li>`).join('')}</ol>` : ''}
             ${review.map(r => `<div class="rs-entry">
               <small>复核时 ${num(r.original)} 分 · ${e(time(r.requestedAt))}</small><p>${e(r.question)}</p>
               ${r.reply ? `<small>教师答复 · ${e(time(r.repliedAt))}</small><p>${e(r.reply)}</p>`
@@ -125,14 +177,15 @@
                   ${editor('reply','复核答复')}${button('答复学生')}</form>` : '<span class="edu-tag">等待教师答复</span>'}
               </div>`).join('')}
             ${events.map(d => `<div class="rs-entry">
-              <strong>${label[d.kind]} · ${label[d.status]}　${num(d.original)} → ${num(d.proposed)}</strong>
+              <strong>${label[d.kind]} · ${label[d.status]}　${d.original == null ? (missed ? label[g.parts.examState] : '缺分') : num(d.original)} 调整为 ${num(d.proposed)}</strong>
               <small>${e(time(d.requestedAt))}${student ? '' : ' · 申请人 ' + e(d.requestedBy)}</small>
               <p>${e(d.reason)}</p>
               ${d.decision ? `<small>${e(time(d.decidedAt))}${student ? '' : ' · 审批人 ' + e(d.decidedBy)}
                 ${d.appliedVersion ? ' · 生效版本 ' + d.appliedVersion : ''}</small><p>批复　${e(d.decision)}</p>`
                 : admin ? `<form class="edu-form" data-action="decide" data-id="${e(d.id)}">
+                    <section class="rs-impact" aria-live="polite" aria-label="审批影响"></section>
                     ${editor('decision','审批意见')}<div class="edu-toolbar">
-                    <button class="btn primary" type="submit" value="approve">批准并生效</button>
+                    <button class="btn primary" type="submit" value="approve" disabled>批准并生效</button>
                     <button class="btn" type="submit" value="reject">驳回</button></div></form>` : ''}
               </div>`).join('')}
             ${pending && !belongs(pending) ? '<p>这条成绩已有其他变更待审批。</p>' : ''}
@@ -151,19 +204,35 @@
       const data = Object.fromEntries(new FormData(form));
       const target = {sheetId:g.sheetId, studentId:g.studentId, version:g.version};
       const approve = event.submitter?.value === 'approve';
-      if (action === 'decide' && !event.submitter) return;
+      if (action === 'decide') {
+        if (!event.submitter) return;
+        if (approve) {
+          if (!decisions.previews.has(form)) return;
+          data.preview = decisions.previews.get(form);
+        }
+      }
       submit(ctx, form, async () => {
         switch (action) {
           case 'ask': await api('POST', base + '/reviews', {...target, ...data}); return '复核申请已提交';
           case 'reply': await api('POST', base + '/reviews/' + id + '/reply', data); return '答复已发送';
           case 'propose': await api('POST', base + '/changes', {...target, ...data, score:Number(data.score)}); return '已提交教务审批';
-          case 'decide': await api('POST', base + '/changes/' + id + '/decision', {...data, approve});
+          case 'decide':
+            try {
+              await api('POST', base + '/changes/' + id + '/decision', {...data, approve});
+            } catch (error) {
+              decisions.previews.delete(form);
+              throw error;
+            }
             return approve ? '审批通过，成绩已更新' : '申请已驳回';
+        }
+      }).then(()=>{
+        if (action==='decide' && form.isConnected && ctx.active() && !decisions.previews.has(form)) {
+          form.querySelector('[value=approve]').disabled=true;
+          decisions.load(form);
         }
       });
     });
   }
-
 
   const parts = [['practice','实训'], ['routine','平时'], ['exam','期末']];
   async function weights(ctx, chosen) {
@@ -343,6 +412,7 @@
     const {student, terms, versions, progress:p} = await api('GET', base + '/transcript');
     if (!ctx.active()) return;
     const current = terms.find(t => t.termId === selected) || terms[0];
+    const exceptions = p.subjects.filter(c=>['ABSENT','DEFERRED'].includes(c.status));
     root.innerHTML = `<section class="edu-card rs-panel">
       <h2>学习进度</h2>
       <p>${e(student.className || '未分班')}${student.major ? ' · ' + e(student.major) + ' ' + e(student.entryYear) + ' 级' : ''}</p>
@@ -351,8 +421,13 @@
         <div><small>通过课程加权绩点</small><strong>${p.gpa == null ? '—' : Number(p.gpa).toFixed(2)}</strong></div>
         <div><small>待完成课程</small><strong>${p.subjects.filter(c => c.status !== 'PASSED').length}</strong></div>
       </div>
+      ${exceptions.length ? `<section class="rs-exceptions">
+        <b>已登记的考试状态</b>
+        ${exceptions.map(c=>`<div><strong>${label[c.status]}</strong><span>${e(c.courseName)} · ${e(c.code)}<small>${e(c.termTitle)} · 暂未取得 ${num(c.credits)} 学分</small></span></div>`).join('')}
+        <p>缺考和缓考不按零分计算。如需核对，请把课程代码和学期告知任课教师。后续考次获批后，这里会显示有效成绩。</p>
+        <a href="#/campus/attempts">查看考次与有效成绩</a></section>` : ''}
       <details><summary>查看课程依据与计算规则</summary>
-        <p>计划包括本班必修课和本人已选的学期开课。相同代码取最近一次通过的开课，仅计一次学分。没有通过记录时展示最近一次已公布分数。尚未选修则采用必修清单学分。历史课程暂不计入。</p>
+        <p>计划包括本班必修课和本人已选的学期开课。相同代码取最近一次通过的开课，仅计一次学分。没有通过记录时展示最近一次已公布分数或考试状态。尚未选修则采用必修清单学分。历史课程暂不计入。</p>
         <p>60 分及以上通过。示例绩点按分数除以 10 后减 5 计算，上限 4，未通过记 0。加权平均只使用通过课程，以其学分为权重。</p>
         ${p.subjects.length ? table(['课程','依据','学期','学分','成绩','状态'], p.subjects.map(c =>
         `<tr><td>${e(c.courseName)}<small>${e(c.code)}</small></td><td>${p.requiredCodes.includes(c.code.toUpperCase()) ? '班级必修' : '已选课程'}</td>

@@ -88,15 +88,62 @@ class TranscriptService {
         return new Portfolio(student, terms(studentId, student, grades), versions, progress(studentId, grades));
     }
 
-    private Progress progress(String studentId, List<Grade> grades) {
-        // A published pass takes priority over any later unsuccessful enrollment. Results are newest first.
-        Map<String, Grade> best = new LinkedHashMap<>();
+    // Preserve the latest pass first. With no pass, use the latest published result,
+    // including an explicit exam state. A draft or a missing score has no effect.
+    private static Map<String, Requirement> effective(List<Grade> grades, String proposedSheet, BigDecimal proposal) {
+        Map<String, Requirement> best = new LinkedHashMap<>();
         for (Grade grade : grades) {
-            if (grade.credits() == null || grade.score() == null) continue;
+            if (grade.credits() == null) continue;
+            BigDecimal score = grade.sheetId().equals(proposedSheet) ? proposal : grade.score();
+            String status;
+            if (score != null) {
+                status = score.compareTo(BigDecimal.valueOf(60)) >= 0 ? "PASSED" : "FAILED";
+            } else if (grade.parts() != null && grade.parts().exempt()) {
+                status = grade.parts().examState();
+            } else continue;
             String key = grade.subjectCode().toUpperCase(Locale.ROOT);
-            best.merge(key, grade, (old, next) -> old.score().compareTo(BigDecimal.valueOf(60)) < 0
-                    && next.score().compareTo(BigDecimal.valueOf(60)) >= 0 ? next : old);
+            var item = new Requirement(grade.subjectCode(), grade.courseName(), grade.credits(),
+                    grade.termTitle(), score, points(score), status);
+            best.merge(key, item, (old, next) ->
+                    !"PASSED".equals(old.status) && "PASSED".equals(next.status) ? next : old);
         }
+        return best;
+    }
+
+    record CreditEffect(String status, String termTitle, BigDecimal score, BigDecimal earned, BigDecimal points) {
+        // A browser round trip can turn 3.0 into 3. Compare amounts independent of scale.
+        CreditEffect {
+            if (score != null) score = score.stripTrailingZeros();
+            if (earned != null) earned = earned.stripTrailingZeros();
+            if (points != null) points = points.stripTrailingZeros();
+        }
+
+        static CreditEffect of(Requirement r) {
+            if (r == null) return new CreditEffect("PENDING", null, null, BigDecimal.ZERO, null);
+            return new CreditEffect(r.status, r.termTitle, r.score,
+                    "PASSED".equals(r.status) ? r.credits : BigDecimal.ZERO, r.points);
+        }
+    }
+
+    record Impact(String changeId, int version, CreditEffect before, CreditEffect after) {}
+
+    /** Limit the preview to the affected subject. No transcript is created or returned. */
+    Impact impact(String id, String studentId, String sheetId, BigDecimal original, BigDecimal proposal) {
+        List<Grade> grades = store.published(studentId);
+        Grade target = grades.stream().filter(g -> g.sheetId().equals(sheetId))
+                .findFirst().orElseThrow(ResultStore::missing);
+        if (!Objects.equals(original, target.score())) throw ResultStore.conflict("原分已变化，请驳回后重新申请");
+        if (target.credits() == null) {
+            var history = new CreditEffect("HISTORY", null, null, null, null);
+            return new Impact(id, target.version(), history, history);
+        }
+        String code = target.subjectCode().toUpperCase(Locale.ROOT);
+        return new Impact(id, target.version(), CreditEffect.of(effective(grades, null, null).get(code)),
+                CreditEffect.of(effective(grades, sheetId, proposal).get(code)));
+    }
+
+    private Progress progress(String studentId, List<Grade> grades) {
+        Map<String, Requirement> best = effective(grades, null, null);
         List<Requirement> enrolled = jdbc.query("""
                 SELECT o.subject_code,c.name,o.credits,t.title
                 FROM course_member m JOIN course c ON c.course_id=m.course_id
@@ -107,10 +154,7 @@ class TranscriptService {
         Map<String, Requirement> subjects = new LinkedHashMap<>();
         for (Requirement r : enrolled) {
             String key = r.code.toUpperCase(Locale.ROOT);
-            Grade g = best.get(key);
-            if (g == null) subjects.putIfAbsent(key, r);
-            else subjects.put(key, new Requirement(g.subjectCode(), g.courseName(), g.credits(), g.termTitle(),
-                    g.score(), points(g.score()), g.score().compareTo(BigDecimal.valueOf(60)) >= 0 ? "PASSED" : "FAILED"));
+            subjects.putIfAbsent(key, best.getOrDefault(key, r));
         }
         List<Requirement> required = jdbc.query("""
                 SELECT r.subject_code,r.course_name,r.credits FROM student s

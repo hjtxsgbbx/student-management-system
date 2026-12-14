@@ -74,6 +74,15 @@ def record(page, code, sno=None):
     return match
 
 
+def export_single_course(student):
+    with student.expect_download() as event:
+        student.locator("[data-export]").click()
+    with event.value.path().open(encoding="utf-8-sig", newline="") as file:
+        data = list(csv.DictReader(file))
+    assert len(data) == 1
+    return data[0]
+
+
 def test_review_reply_correction_and_versioned_transcript(browser, base_url):
     with signed_in(browser, base_url, "s2026010101") as student, \
             signed_in(browser, base_url, "teacher01") as teacher, \
@@ -105,8 +114,17 @@ def test_review_reply_correction_and_versioned_transcript(browser, base_url):
         expect(answered.locator(".rs-value")).to_have_text("42.0")
         expect(answered).not_to_contain_text("82.5")
         visit(admin, base_url, "reviews")
+        admin.route("**/api/results/changes/*/impact", lambda route: route.abort(), times=1)
         pending = record(admin, "DB-201", "2026010101")
-        expect(pending).to_contain_text("42.0 → 82.5")
+        expect(pending).to_contain_text("42.0 调整为 82.5")
+        retry = pending.get_by_role("button", name="重试预览")
+        expect(retry).to_be_visible()
+        expect(pending.get_by_role("button", name="批准并生效")).to_be_disabled()
+        retry.click()
+        expect(pending.locator(".rs-impact")).to_contain_text("获批后")
+        expect(pending.locator("[data-after]")).to_contain_text("3.0 学分")
+        expect(pending.locator("[data-after]")).to_contain_text("3.25")
+        assert_responsive(admin)
         pending.locator("[name=decision]").fill("依据完整")
         pending.get_by_role("button", name="批准并生效").click()
         expect(pending.locator(".rs-value")).to_have_text("82.5")
@@ -118,13 +136,9 @@ def test_review_reply_correction_and_versioned_transcript(browser, base_url):
         expect(report).not_to_contain_text("JAVA2026A")
         student.locator("[data-version]").select_option("1")
         expect(report.locator(".score-num").first).to_have_text("42.0")
-        with student.expect_download() as event:
-            student.locator("[data-export]").click()
-        with event.value.path().open(encoding="utf-8-sig", newline="") as file:
-            data = list(csv.DictReader(file))
-        assert len(data) == 1
-        assert data[0]["学号"] == "2026010101" and data[0]["代码"] == "DB-201"
-        assert float(data[0]["分数"]) == 42 and data[0]["版本"] == "存档 V1"
+        data = export_single_course(student)
+        assert data["学号"] == "2026010101" and data["代码"] == "DB-201"
+        assert float(data["分数"]) == 42 and data["版本"] == "存档 V1"
         student.locator("[data-version]").select_option("2")
         expect(report.locator(".score-num").first).to_have_text("82.5")
         student.emulate_media(media="print")
@@ -203,6 +217,12 @@ def test_components_distinguish_absence_deferral_and_zero(browser, base_url):
         assert_responsive(student)
         visit(student, base_url, "transcript")
         expect(student.locator(".rs-print")).to_contain_text("缺考")
+        expect(student.locator(".rs-exceptions")).to_contain_text("缺考")
+        expect(student.locator(".rs-exceptions")).to_contain_text("任课教师")
+        original = export_single_course(student)
+        assert original["考核"] == "缺考" and original["分数"] == "" and original["绩点"] == ""
+        student.get_by_text("查看课程依据与计算规则", exact=True).click()
+        expect(student.locator(".rs-panel details tr").filter(has_text="WEB-101")).to_contain_text("缺考")
         assert_responsive(student)
 
         with signed_in(browser, base_url, "teacher01") as teacher, \
@@ -216,6 +236,9 @@ def test_components_distinguish_absence_deferral_and_zero(browser, base_url):
             expect(case.locator("summary")).to_contain_text("待审批")
             visit(admin, base_url, "attempts")
             decision = record(admin, "WEB-101", "2026010102")
+            expect(decision.locator(".rs-entry > strong")).to_contain_text("缺考 调整为 77.0")
+            expect(decision.locator(".rs-impact")).to_contain_text("缺考")
+            expect(decision.locator("[data-after]")).to_contain_text("3.0 学分")
             decision.locator("[name=decision]").fill("已核对补考成绩")
             decision.get_by_role("button", name="批准并生效").click()
             expect(decision.locator(".rs-value")).to_have_text("77.0")
@@ -224,10 +247,15 @@ def test_components_distinguish_absence_deferral_and_zero(browser, base_url):
             expect(teacher.locator("#sheet-average")).to_have_text("54.3")
             expect(teacher.locator("#sheet-rate")).to_have_text("66.7%")
         student.reload()
+        expect(student.locator(".rs-exceptions")).to_have_count(0)
         expect(student.locator(".rs-print")).to_contain_text("补考 · 第 2 次")
         expect(student.locator(".rs-print .score-num")).to_have_text("77.0")
+        active = export_single_course(student)
+        assert active["考核"] == "补考" and active["次数"] == "2"
+        assert float(active["分数"]) == 77 and float(active["绩点"]) == 2.7
         student.locator("[data-version]").select_option("1")
         expect(student.locator(".rs-print")).to_contain_text("缺考")
+        assert export_single_course(student) == {**original, "版本": "存档 V1"}
 
 
 def test_required_course_is_visible_before_enrollment(browser, base_url):

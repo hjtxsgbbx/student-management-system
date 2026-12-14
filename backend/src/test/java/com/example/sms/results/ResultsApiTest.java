@@ -79,6 +79,78 @@ class ResultsApiTest extends ApiTestSupport {
         expect(409, postReq(path + "/" + id + "/decision", admin, APPROVE));
     }
 
+    @Test void impactIsReadOnlyScopedAndRejectsAStaleApproval() throws Exception {
+        String teacher = teacherToken(), admin = login("admin01"), student = studentToken();
+        String id = ok(postReq(API + "/changes", teacher, PROPOSAL)).path("id").asText();
+        String path = API + "/changes/" + id;
+        expect(403, getReq(path + "/impact", teacher));
+        expect(403, getReq(path + "/impact", student));
+        JsonNode preview = ok(getReq(path + "/impact", admin));
+        assertThat(preview.path("version").asInt()).isEqualTo(5);
+        assertThat(preview.at("/before/earned").decimalValue()).isEqualByComparingTo("0");
+        assertThat(preview.at("/after/earned").decimalValue()).isEqualByComparingTo("3");
+        assertThat(preview.at("/after/points").decimalValue()).isEqualByComparingTo("3.2");
+        assertThat(preview.toString()).doesNotContain("stu_", "subjects", "sno");
+        assertThat(ok(getReq(API + "/transcript", student)).path("versions")).isEmpty();
+        String approval = APPROVE.replace("{", "{\"preview\":" + preview + ",");
+        jdbc.update("UPDATE scoresheet SET version=version+1 WHERE scoresheet_id='sh_03a'");
+        expect(409, postReq(path + "/decision", admin, approval));
+        assertThat(score("sh_03a", "stu_0101")).isEqualByComparingTo("42");
+        JsonNode fresh = ok(getReq(path + "/impact", admin));
+        ok(postReq(path + "/decision", admin, APPROVE.replace("{", "{\"preview\":" + fresh + ",")));
+        expect(409, getReq(path + "/impact", admin));
+        JsonNode progress = ok(getReq(API + "/transcript", student)).get("progress");
+        assertThat(progress.path("earned").decimalValue()).isEqualByComparingTo(fresh.at("/after/earned").decimalValue());
+    }
+
+    private JsonNode webProgress(String token) throws Exception {
+        for (var item : ok(getReq(API + "/transcript", token)).at("/progress/subjects")) {
+            if ("WEB-101".equals(item.path("code").asText())) return item;
+        }
+        throw new AssertionError("WEB-101 missing");
+    }
+
+    @Test void anotherTermsPassChangesPreviewEvenWhenTheOriginalSheetVersionIsUnchanged() throws Exception {
+        String teacher = teacherToken(), admin = login("admin01"), student = studentToken();
+        String id = ok(postReq(API + "/changes", teacher, PROPOSAL)).path("id").asText();
+        String path = API + "/changes/" + id;
+        JsonNode stale = ok(getReq(path + "/impact", admin));
+        jdbc.update("INSERT INTO campus_term VALUES('next_term','下一学期','2027-02-01','2027-05-01')");
+        jdbc.update("UPDATE campus_offering SET subject_code='DB-201',term_id='next_term' WHERE course_id='crs_02'");
+        jdbc.update("UPDATE scoresheet SET status='CONFIRMED' WHERE scoresheet_id='sh_02a'");
+        jdbc.update("UPDATE score SET score=90 WHERE scoresheet_id='sh_02a' AND student_id='stu_0101'");
+        expect(409, postReq(path + "/decision", admin, APPROVE.replace("{", "{\"preview\":" + stale + ",")));
+        JsonNode current = ok(getReq(path + "/impact", admin));
+        assertThat(current.path("version")).isEqualTo(stale.path("version"));
+        assertThat(current.get("before")).isEqualTo(current.get("after"));
+        assertThat(current.at("/after/score").asInt()).isEqualTo(90);
+        ok(postReq(path + "/decision", admin, APPROVE.replace("{", "{\"preview\":" + current + ",")));
+        JsonNode actual = ok(getReq(API + "/transcript", student)).get("progress");
+        assertThat(actual.get("earned").asInt()).isEqualTo(3);
+        assertThat(actual.get("gpa").asDouble()).isEqualTo(4);
+    }
+
+    @Test void progressSeparatesPendingFromPublishedExamStatesAndApprovedAttempts() throws Exception {
+        String teacher = teacherToken(), absent = login("s2026010102"), deferred = login("s2026010103");
+        ok(putReq(API + "/weights/sh_02a", teacher, DRAFT));
+        assertThat(webProgress(absent).path("status").asText()).isEqualTo("PENDING");
+        assertThat(webProgress(deferred).toString()).doesNotContain("DEFERRED");
+        ok(postReq(CONFIRM + "?version=3", teacher, "{}"));
+        assertThat(webProgress(absent).path("status").asText()).isEqualTo("ABSENT");
+        assertThat(webProgress(deferred).path("status").asText()).isEqualTo("DEFERRED");
+        assertThat(webProgress(deferred).path("score").isNull()).isTrue();
+        assertThat(webProgress(login("s2026010104")).path("status").asText()).isEqualTo("FAILED");
+        String makeup = """
+                {"sheetId":"sh_02a","studentId":"stu_0102","version":4,"kind":"MAKEUP","score":77,"reason":"补考"}
+                """;
+        String id = ok(postReq(API + "/changes", teacher, makeup)).path("id").asText();
+        assertThat(webProgress(absent).path("status").asText()).isEqualTo("ABSENT");
+        ok(postReq(API + "/changes/" + id + "/decision", login("admin01"), APPROVE));
+        assertThat(webProgress(absent).path("status").asText()).isEqualTo("PASSED");
+        assertThat(webProgress(absent).path("score").asInt()).isEqualTo(77);
+        assertThat(webProgress(deferred).path("status").asText()).isEqualTo("DEFERRED");
+    }
+
     @Test void weightedSheetsRejectIncompleteMarksAndPreserveAbsenceDeferralAndZero() throws Exception {
         String teacher = teacherToken(), student = studentToken();
         String path = API + "/weights/sh_02a";

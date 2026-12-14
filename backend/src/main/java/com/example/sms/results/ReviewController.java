@@ -77,7 +77,7 @@ public class ReviewController {
     record Question(String sheetId, String studentId, Integer version, String question) {}
     record Answer(String reply) {}
     record Proposal(String sheetId, String studentId, Integer version, String kind, BigDecimal score, String reason) {}
-    record Decision(Boolean approve, String decision) {}
+    record Decision(Boolean approve, String decision, TranscriptService.Impact preview) {}
 
     @PostMapping("/reviews")
     public Map<String, String> ask(@RequestBody Question body) {
@@ -153,26 +153,49 @@ public class ReviewController {
     record Pending(String sheetId, String studentId, String kind, BigDecimal original, BigDecimal proposed,
                    String requestedBy, String status) {}
 
-    @PostMapping("/changes/{id}/decision")
-    public Map<String, String> decide(@PathVariable String id, @RequestBody Decision body) {
+    private CurrentUser requireAdmin() {
         CurrentUser admin = AuthContext.require();
         if (!"ADMIN".equals(admin.role().name())) throw AuthContext.forbidden();
-        if (body.approve == null) throw ValidationEx.field("approve", null, "请选择批准或驳回");
-        String decision = ResultStore.note(body.decision);
-        store.lock();
+        return admin;
+    }
+
+    private Pending pending(String id, CurrentUser admin, boolean forUpdate) {
         Pending p = jdbc.query("""
                 SELECT scoresheet_id,student_id,kind,original_score,proposed_score,requested_by,status
-                FROM result_change WHERE change_id=? FOR UPDATE
-                """, (rs, i) -> new Pending(rs.getString(1), rs.getString(2), rs.getString(3), rs.getBigDecimal(4),
+                FROM result_change WHERE change_id=?
+                """ + (forUpdate ? " FOR UPDATE" : ""),
+                (rs, i) -> new Pending(rs.getString(1), rs.getString(2), rs.getString(3), rs.getBigDecimal(4),
                 rs.getBigDecimal(5), rs.getString(6), rs.getString(7)), id)
                 .stream().findFirst().orElseThrow(ResultStore::missing);
         if (admin.userId().equals(p.requestedBy)) throw AuthContext.forbidden();
         if (!"PENDING".equals(p.status)) throw ResultStore.conflict("该申请已审批，请刷新后查看结果");
+        return p;
+    }
+
+    @GetMapping("/changes/{id}/impact")
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    public TranscriptService.Impact impact(@PathVariable String id) {
+        Pending p = pending(id, requireAdmin(), false);
+        return transcripts.impact(id, p.studentId, p.sheetId, p.original, p.proposed);
+    }
+
+    @PostMapping("/changes/{id}/decision")
+    public Map<String, String> decide(@PathVariable String id, @RequestBody Decision body) {
+        CurrentUser admin = requireAdmin();
+        if (body.approve == null) throw ValidationEx.field("approve", null, "请选择批准或驳回");
+        String decision = ResultStore.note(body.decision);
+        store.lock();
+        Pending p = pending(id, admin, true);
         Target t = store.target(admin, p.sheetId, p.studentId);
         String status = body.approve ? "APPROVED" : "REJECTED";
         LocalDateTime now = Times.now();
         if (body.approve) {
             if (!java.util.Objects.equals(p.original, t.score())) throw ResultStore.conflict("原分已变化，请驳回后重新申请");
+            // Legacy callers can approve without a preview. A supplied preview is a precondition, never a write source.
+            if (body.preview != null && !body.preview.equals(
+                    transcripts.impact(id, p.studentId, p.sheetId, p.original, p.proposed))) {
+                throw ResultStore.conflict("成绩或学分依据已变化，请重新核对审批预览");
+            }
             transcripts.archive(t.studentId(), t.termId());
         }
         int updated = jdbc.update("""
