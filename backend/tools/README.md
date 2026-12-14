@@ -2,6 +2,22 @@
 
 命令从 `backend/` 目录执行。需要 JDK 17、Maven 和 Python 3.10+。浏览器检查使用 Playwright、pytest 和本机 Edge。CI 在 Linux 上设置 `SMS_BROWSER_CHANNEL=chromium`，并提前安装对应浏览器。
 
+## 成绩、课表与恢复验收
+
+先运行 `python -X utf8 tools/run_all_tests.py`。下列操作都从 `backend` 执行，验收包采用默认输出位置。更换目录时请同步替换 JAR 路径。MySQL 验收需要 Docker。
+
+```powershell
+$jar = (Resolve-Path 'target/verification/student-management-system-1.0.0.jar').Path
+python -X utf8 tools/verify_routes.py --jar $jar --output target/verification/routes.md
+python -X utf8 tools/verify_mysql.py --jar $jar
+python -X utf8 tools/verify_member_race.py --mysql --jar $jar
+python -X utf8 tools/verify_peak_recovery.py --jar $jar --output target/verification/peak.md
+```
+
+接口验收包括 30 组排课排序对照、越权预览、审批和驳回后的回查。压力脚本使用全新的 MySQL 容器、合成身份和独立空库，在内存中做逻辑备份恢复。它会跑 1 轮预热和 15 轮测量，建议单独执行。请以本次命令退出码和报告内构建摘要为准，不要引用旧文件作为重跑结果。
+
+要单独复验真实浏览器的 MySQL 流程，在新终端把 `SMS_TEST_JAR` 指向上述 JAR 的绝对路径，设置 `SMS_CAMPUS_DOCKER=1`，分别运行 `python -m pytest -q tools/schedule_ui_test.py` 和 `python -m pytest -q tools/results_ui_test.py`。各套件独立建库。
+
 ## 启动演示
 
 ```powershell

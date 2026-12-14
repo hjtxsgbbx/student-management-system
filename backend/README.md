@@ -12,10 +12,10 @@
 |---|---|
 | 技术栈 | Java 17 · Spring Boot 3.5.16 · MyBatis Starter 3.0.5 · MySQL 8（另带 H2 免安装模式） |
 | 覆盖页面 | 教务中心、校园服务、登录、学生注册、教师看板、课程目录与总览、班级与学生目录、课程工作台、学生课程与单课成绩详情、个人成绩单、账号安全、教学历史 |
-| 接口 | **71** 个映射方法，按 HTTP 方法与路径去重共 72 项（§四） |
+| 接口 | **72** 个映射方法，按 HTTP 方法与路径去重共 73 项（§四） |
 | 数据表 | 32 张应用表，含 20 张教务新增表、9 张教学业务表、`id_seq`、`auth_session`、`grade_audit_event`；生产另有 Flyway history |
 | 前端 | 原生 JS/CSS，免构建；校园图随应用打包，无 CDN 依赖 |
-| 自测 | **195 个 JUnit 用例定义**（参数化展开 209 项）、**92 项黑盒冒烟**；浏览器套件见 §九及[三端验收](../02-交付报告/三端教务验收/README.md) |
+| 自测 | **199 个 JUnit 用例定义**（参数化展开 213 项）、**92 项黑盒冒烟**；浏览器套件见 §九及[三端验收](../02-交付报告/三端教务验收/README.md) |
 
 **前端已包含**，浏览器打开 <http://127.0.0.1:8080/> 即为可交互原型：登录 →（教务）教务概览／班级目录／学期与开课／成绩审批，（教师）看板／我的课程／课程工作台（课程总览 + 成绩录入 + 成员管理）；（学生）我的课程与成绩。
 设计稿里的 `优化页面/*.html` 是视觉稿，本工程按 `页面设计规范.md` 的骨架/组件规则重新实现，没有直接复用；
@@ -139,7 +139,7 @@ backend/
 
 ---
 
-## 四 接口清单（71 个映射方法，72 项方法与路径组合）
+## 四 接口清单（72 个映射方法，73 项方法与路径组合）
 
 见[逐条实测记录](../02-交付报告/五维验收/Java接口实测.md)。批量加入成员的两种 URL 共用一个方法。每次验收在独立的回环地址启动被测包，读取该进程的 Spring MVC 应用映射，并校验正常业务请求和写入后的回查。下面的命令在 `backend` 下、全量构建完成后运行。
 
@@ -147,7 +147,17 @@ backend/
 python tools/verify_routes.py --jar target/verification/student-management-system-1.0.0.jar --output target/verification/routes.md
 ```
 
-`POST /api/schedule/suggestions` 接收 `slot`（`courseId`、`roomId`、`date`、`start`、`end`）和 `weeks`（1 至 52 周，末次须在同一学期内）。调课还需原 `sessionId`、`version`，只能查一周。建议保持时长和星期，按离目标时间的距离排序，同距离优先推后，同一时间优先原教室。采用只回填表单，创建或调课会在事务内重新检查。
+`POST /api/schedule/suggestions` 接收 `slot`（`courseId`、`roomId`、`date`、`start`、`end`）和 `weeks`（1 至 52 周，末次须在同一学期内）。调课还需原 `sessionId`、`version`，只能查一周。返回原时段从 1 起算的冲突周 `conflictWeeks`、原教室容量提示 `roomTooSmall` 和可用起点数 `availableStarts`。候选保持时长和星期，单次查询生成三组结果，每组最多三项。采用只回填表单，保存时在事务内重查冲突。
+
+| 字段 | 排序依据 |
+|---|---|
+| `choices` | 时间偏移绝对值最小，同距离先推后。同一起点优先原教室，其次选满足容量的较小教室 |
+| `spread` | 界面默认。保留最近可行项，最大化各时段覆盖的不同分钟数，再最小化总偏移 |
+| `sameRoom` | 严格限于原教室，按时间偏移排序。空列表表示在搜索范围内没有符合要求的方案 |
+
+`GET /api/results/changes/{id}/impact` 只允许教务员预览待审申请。返回申请 ID、班级成绩单版本以及同代码课程的 `before` 和 `after`，含有效学期、状态、分数、已获学分和单科绩点。预览不生成存档。这里的版本与学生学期成绩单的存档序号分别计数。
+
+网页批准时把整份预览作为 `preview` 发给 `POST /api/results/changes/{id}/decision`。服务端在事务中用实际申请重新计算，跨学期学分依据或版本变化返回 409，需重新核对。为兼容原有调用者，无预览的审批沿用原权限、原分、待审批和事务校验。驳回不增加成绩单版本。进度按同代码最近一次通过计学分，没有通过记录时展示最近已公布的分数或考试状态。原始考次见 `terms[].courses[].state`，学分认定见 `progress.subjects[].status`。
 
 成绩单响应的 `componentMode` 标识总分是否由分项计算。启用后用 `PUT /api/results/weights/{sheetId}` 暂存，普通总分写入返回 409。录入完整度与有效成绩人数分开计算，`examState` 的 `ABSENT`、`DEFERRED` 分别对应缺考、缓考。补考生效后按数值统计。班级 CSV 在原有五列后追加「状态」列。公布校验返回的未录入行带从 1 开始的 `position`，与按学号排序的成绩册一致。
 
@@ -326,14 +336,14 @@ python -X utf8 tools/demo.py
 mvn test
 ```
 
-**195 个用例定义**，分 20 个测试类。DirectoryOperationsTest 的 3 组参数化展开后共运行 209 项。
+**199 个用例定义**，分 20 个测试类。DirectoryOperationsTest 的 3 组参数化展开后共运行 213 项。
 
 | 测试类 | 用例 | 覆盖 |
 |---|---|---|
 | `CampusApiTest` | 8 | 角色隔离、停用、交接、开课、锁定及转班 |
-| `ScheduleApiTest` | 10 | 跨周时段搜索、调课冲突复核、课表、教室、排考、请假、考勤和选课 |
+| `ScheduleApiTest` | 11 | 跨周三种排序、调课冲突复核、课表、教室、排考、请假、考勤和选课 |
 | `ScheduleConcurrencyTest` | 1 | 竞争最后一席及候补顺序 |
-| `ResultsApiTest` | 5 | 复核、更正、分项、考核状态和成绩单 |
+| `ResultsApiTest` | 8 | 复核、更正、分项、考核状态、跨学期预览和成绩单 |
 | `ResultsRaceTest` | 1 | 双人审批的一次生效约束 |
 | `AuthApiTest` | 17 | E1-1／E1-2／E2-1、BR01 角色判定、BR14 退出、X-01 双向越权 |
 | `CoverApiTest` | 3 | 本地语义检索、图案白名单、跨端同步、越权及并发冲突 |

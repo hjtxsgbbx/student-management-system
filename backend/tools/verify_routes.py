@@ -2,6 +2,7 @@
 import argparse
 from datetime import datetime, timezone
 import hashlib
+from itertools import combinations, product
 import json
 import os
 from pathlib import Path
@@ -180,8 +181,17 @@ def results(a):
                for r in call("GET", "/results/records", student)["reviews"])
     change = call("POST", "/results/changes", teacher, dict(
         proposal, studentId="stu_0101", kind="CORRECTION", score=82, reason="实验分漏计"))["id"]
+    impact = "/results/changes/" + change + "/impact"
+    call("GET", impact, teacher, expected=403)
+    call("GET", impact, student, expected=403)
+    preview = call("GET", impact, admin)
+    assert preview["version"] == 5 and preview["changeId"] == change
+    assert preview["before"]["earned"] == 0 and preview["after"]["earned"] == 3
+    assert preview["before"]["score"] == 42 and preview["after"]["score"] == 82
+    assert call("GET", "/results/transcript", student)["progress"]["earned"] == 0
     assert call("POST", "/results/changes/" + change + "/decision", admin,
-                {"approve": True, "decision": "已复查原始记录"})["status"] == "APPROVED"
+                {"approve": True, "decision": "已复查原始记录", "preview": preview})["status"] == "APPROVED"
+    call("GET", impact, admin, expected=409)
     assert call("GET", path + "/1", student)["courses"][0]["score"] == 42
     assert call("GET", path + "/2", student)["courses"][0]["score"] == 82
     assert call("GET", "/results/transcript", student)["progress"]["earned"] == 3
@@ -222,6 +232,19 @@ def grades(a):
     assert group["recorded"] == 4 and group["below60"] == 1 and group["points"] == 86
     csv = call("GET", sheet + "/export", teacher)
     assert len(csv.splitlines()) == 5 and ",,缺考" in csv and ",,缓考" in csv
+    deferred = a.login("s2026010103")
+    original = call("GET", "/results/transcript", deferred)
+    change = call("POST", "/results/changes", teacher, dict(
+        sheetId="sh_02a", studentId="stu_0103", version=4, kind="MAKEUP", score=76, reason="等待核对"))
+    path = "/results/changes/" + change["id"]
+    preview = call("GET", path + "/impact", a.admin)
+    assert preview["before"]["status"] == "DEFERRED" and preview["after"]["earned"] == 3
+    result = call("POST", path + "/decision", a.admin, {"approve": False, "decision": "依据不全"})
+    assert result["status"] == "REJECTED"
+    call("GET", path + "/impact", a.admin, expected=409)
+    assert call("GET", "/results/transcript", deferred) == original
+    assert call("GET", sheet, teacher)["version"] == 4
+    assert call("GET", sheet + "/export", teacher) == csv
 
 
 def enrollment(a):
@@ -249,6 +272,52 @@ def enrollment(a):
     assert any(c["courseId"] == course for c in call("GET", "/teacher/courses", a.login("teacher02"))["items"])
 
 
+def compare_slots(a, slot):
+    """Independent oracle for the fixture with one blocked period on the second Monday."""
+    def clock(value):
+        return f"{value // 60:02d}:{value % 60:02d}"
+
+    improved = 0
+    checked = 0
+    for start, duration in product([0, 420, 510, 540, 645, 1230], [30, 60, 90, 120, 180]):
+        query = dict(slot, start=clock(start), end=clock(start + duration))
+        plan = a.call("POST", "/schedule/suggestions", a.teacher, {"slot": query, "weeks": 2})
+        # Compare sets of actual minutes, independent of the intersection and scoring code in Java.
+        busy = set(range(540, 630))
+        valid = {}
+        for shift in sorted(range(-180, 181, 15), key=lambda n: (abs(n), -n)):
+            if start + shift < 0 or start + shift + duration >= 1440:
+                continue
+            occupied = set(range(start + shift, start + shift + duration))
+            if occupied.isdisjoint(busy):
+                valid[shift] = occupied
+        nearest = list(valid)[:3]
+
+        def cost(selection):
+            minutes = set().union(*(valid[s] for s in selection))
+            return -len(minutes), sum(abs(s) for s in selection)
+
+        assert plan["availableStarts"] == len(valid)
+        assert plan["conflictWeeks"] == ([] if 0 in valid else [2])
+        assert plan["choices"] == plan["sameRoom"]
+        assert [c["shiftMinutes"] for c in plan["choices"]] == nearest
+        spread = [c["shiftMinutes"] for c in plan["spread"]]
+        assert len(set(spread)) == len(spread) == len(nearest)
+        for item in plan["spread"]:
+            when = start + item["shiftMinutes"]
+            assert item["roomId"] == slot["roomId"] and item["start"][:5] == clock(when)
+            assert item["end"][:5] == clock(when + duration)
+        if len(nearest) < 3:
+            assert spread == nearest
+        else:
+            assert spread[0] == nearest[0]
+            optimum = min(cost([nearest[0], *pair]) for pair in combinations(list(valid)[1:], 2))
+            assert cost(spread) == optimum, (start, duration, spread)
+            improved += optimum[0] < cost(nearest)[0]
+        checked += 1
+    return checked, improved
+
+
 def timetable(a):
     call, teacher, student = a.call, a.teacher, a.student
     room = call("POST", "/schedule/rooms", teacher, {"name": "验收教室", "capacity": 48})
@@ -270,9 +339,14 @@ def timetable(a):
         if not preview["conflicts"]:
             alternatives.append(shift)
     assert alternatives[:3] == [90, -90, 105]
-    choices = call("POST", "/schedule/suggestions", teacher, {"slot": slot, "weeks": 2})["choices"]
+    plan = call("POST", "/schedule/suggestions", teacher, {"slot": slot, "weeks": 2})
+    assert plan["conflictWeeks"] == [2] and plan["availableStarts"] == len(alternatives)
+    assert [c["shiftMinutes"] for c in plan["spread"]] == [90, -90, 180]
+    choices = plan["choices"]
+    assert choices == plan["sameRoom"]
     assert [c["shiftMinutes"] for c in choices] == alternatives[:3]
     a.previews = offsets.index(alternatives[2]) + 1
+    a.cases, a.improved = compare_slots(a, slot)
     chosen = dict(slot, **{key: choices[0][key] for key in ("roomId", "start", "end")})
     assert chosen["roomId"] == room["roomId"]
     ids = call("POST", path, teacher, {"kind": "CLASS", "rows": [chosen, dict(chosen, date="2026-12-14")]})["saved"]
@@ -306,7 +380,10 @@ def report(audit, jar_hash):
         f"- 验证时间 {datetime.now(timezone.utc).isoformat(timespec='seconds')}",
         f"- 通过 **{len(audit.passed)} / {len(audit.routes)}** 项。每行对应上述同一构建。",
         f"- 连续两周样例逐一预检了 25 个候选。按相同顺序，第 {audit.previews} 次预检找到第三个可用时间，"
-        "一次建议请求返回相同的前三项。只比较该样例的请求次数。",
+        "一次建议请求按少调时间返回相同的前三项。只比较该样例的请求次数。",
+        f"- 错开时段实测 {audit.cases} 组，均保留最近可行项且与逐分钟枚举的最佳覆盖及调整量一致。"
+        f"其中 {audit.improved} 组比仅按距离排序覆盖更多不同分钟。以上为同一课表下不同起点与时长的教学样例。",
+        "- 缓考学生的补考申请被驳回后，学生成绩单、历史版本、学习进度、教师成绩册版本和导出内容均保持原样。",
         "",
         "在独立 JVM 和临时 H2 教学库上，按 Spring 运行时的应用控制器映射枚举 HTTP 方法和路径。"
         "别名分别验证，同一接口重复调用只计一次。每行列出最后一次成功调用所在的流程。"
