@@ -40,6 +40,7 @@ LAYOUT_REVIEW = os.path.join(REPORTS_DIR, "鲁棒性复核", "README.md")
 DELIVERY_INDEX = os.path.join(REPORTS_DIR, "课程资料与交付索引.md")
 CAMPUS_REVIEW = os.path.join(REPORTS_DIR, "三端教务验收", "README.md")
 RUBRIC_REVIEW = os.path.join(REPORTS_DIR, "五维验收", "README.md")
+WORKFLOW_REVIEW = os.path.join(REPORTS_DIR, "五维进阶", "README.md")
 
 
 # ---------------- 代码侧真实数字 ----------------
@@ -380,7 +381,7 @@ def main():
 
     print("\n=== 3) 图片引用 ===")
     for doc in (() if args.contracts_only else (ROOT_README, REPORT1, REPORT2, FINAL_DEMO, LAYOUT_REVIEW,
-                                               DELIVERY_INDEX, CAMPUS_REVIEW, RUBRIC_REVIEW)):
+                                               DELIVERY_INDEX, CAMPUS_REVIEW, RUBRIC_REVIEW, WORKFLOW_REVIEW)):
         check_images(doc, problems)
     for extra in args.extra:
         check_images(os.path.abspath(extra), problems)

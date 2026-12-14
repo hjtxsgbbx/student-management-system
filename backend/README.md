@@ -141,7 +141,7 @@ backend/
 
 ## 四 接口清单（72 个映射方法，73 项方法与路径组合）
 
-见[逐条实测记录](../02-交付报告/五维验收/Java接口实测.md)。批量加入成员的两种 URL 共用一个方法。每次验收在独立的回环地址启动被测包，读取该进程的 Spring MVC 应用映射，并校验正常业务请求和写入后的回查。下面的命令在 `backend` 下、全量构建完成后运行。
+见[逐条实测记录](../02-交付报告/五维进阶/Java接口实测.md)。批量加入成员的两种 URL 共用一个方法。每次验收在独立的回环地址启动被测包，读取该进程的 Spring MVC 应用映射，并校验正常业务请求和写入后的回查。下面的命令在 `backend` 下、全量构建完成后运行。
 
 ```powershell
 python tools/verify_routes.py --jar target/verification/student-management-system-1.0.0.jar --output target/verification/routes.md
