@@ -65,6 +65,14 @@ jobs:
         # Rebuild from source without downloading the same dependencies twice.
         # Only the artifact repository is mounted, never Maven settings or credentials.
         run: |
+          # Runner and container mirrors can have different repository IDs.
+          # Leave origin tracking and failed-download markers out of the private copy.
+          python - <<'PY'
+          import os, shutil
+          from pathlib import Path
+          shutil.copytree(Path.home() / ".m2/repository", Path(os.environ["RUNNER_TEMP"]) / "maven-seed",
+                          ignore=shutil.ignore_patterns("_remote.repositories", "*.lastUpdated"))
+          PY
           docker build --network=none \
-            --build-context maven-seed="$HOME/.m2/repository" \
+            --build-context maven-seed="$RUNNER_TEMP/maven-seed" \
             --tag folio-ci:${{ github.sha }} .
