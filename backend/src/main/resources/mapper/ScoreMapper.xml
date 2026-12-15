@@ -17,14 +17,26 @@
         <include refid="effectiveExamState"/>
     </sql>
 
+    <sql id="classFilter">
+        <if test="q != null">
+            AND (LOCATE(#{q}, st.sno)>0 OR LOCATE(LOWER(#{q}), LOWER(st.name))>0)
+        </if>
+        <choose>
+            <when test="filter == 'missing'">AND s.score IS NULL AND rc.exam_state IS NULL</when>
+            <when test="filter == 'failed'">AND s.score &lt; 60</when>
+            <when test="filter == 'from60'">AND s.score >= 60 AND s.score &lt; 70</when>
+            <when test="filter == 'from70'">AND s.score >= 70 AND s.score &lt; 85</when>
+            <when test="filter == 'from85'">AND s.score >= 85</when>
+            <when test="filter == 'ABSENT' or filter == 'DEFERRED'">AND rc.exam_state = #{filter}</when>
+        </choose>
+    </sql>
+
     <select id="findByGroup" resultType="com.example.sms.domain.ScoreRow">
         SELECT st.student_id, st.sno, st.name, s.score, rc.exam_state, f.note AS feedback, COALESCE(f.version, 0) AS feedback_version
         <include refid="groupFrom"/>
         LEFT JOIN grade_feedback f ON f.scoresheet_id = s.scoresheet_id AND f.student_id = s.student_id
         WHERE m.group_id = #{groupId}
-        <if test="q != null and q != ''">
-            AND (st.sno LIKE CONCAT(#{q}, '%') OR st.name LIKE CONCAT('%', #{q}, '%'))
-        </if>
+        <include refid="classFilter"/>
         ORDER BY st.sno
         LIMIT #{limit} OFFSET #{offset}
     </select>
@@ -44,9 +56,7 @@
                         THEN ROW_NUMBER() OVER (ORDER BY st.sno) END AS gap
             <include refid="groupFrom"/>
             WHERE m.group_id = #{groupId}
-            <if test="q != null and q != ''">
-                AND (st.sno LIKE CONCAT(#{q}, '%') OR st.name LIKE CONCAT('%', #{q}, '%'))
-            </if>
+            <include refid="classFilter"/>
         ) ranked
     </select>
 

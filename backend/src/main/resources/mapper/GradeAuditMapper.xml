@@ -8,7 +8,7 @@
             group_id, class_id, class_name, scoresheet_id, student_id, sno, student_name,
             actor_id, actor_name, before_score, after_score, before_note, after_note,
             from_version, to_version, recorded_at)
-        SELECT #{eventId}, #{requestId}, #{action}, c.course_id, c.code, c.name,
+        SELECT #{eventId}, #{requestId}, #{action}, c.course_id, COALESCE(o.subject_code,c.code), c.name,
                g.group_id, g.class_id, g.class_name_snapshot, sh.scoresheet_id,
                st.student_id, st.sno, st.name, t.teacher_id, t.name,
                #{beforeScore,jdbcType=DECIMAL}, #{afterScore,jdbcType=DECIMAL},
@@ -16,6 +16,7 @@
                #{fromVersion}, #{toVersion}, #{recordedAt}
         FROM scoresheet sh
         JOIN course c ON c.course_id = sh.course_id AND c.owner_teacher_id = #{actorId}
+        LEFT JOIN campus_offering o ON o.course_id=c.course_id
         JOIN course_group g ON g.group_id = sh.group_id AND g.course_id = c.course_id
         JOIN teacher t ON t.teacher_id = c.owner_teacher_id
         LEFT JOIN student st ON st.student_id = #{studentId,jdbcType=VARCHAR}

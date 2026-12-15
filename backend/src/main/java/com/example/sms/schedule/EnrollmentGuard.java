@@ -1,6 +1,7 @@
 package com.example.sms.schedule;
 
 import com.example.sms.common.ApiException;
+import java.time.LocalDate;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
@@ -35,7 +36,7 @@ public class EnrollmentGuard {
         } else {
             lock();
         }
-        // A missing course is translated to NO_OFFERING by ScheduleStore.course().
+        // Read the admissions snapshot only after the previous applicant has committed.
         jdbc.queryForList("SELECT course_id FROM course WHERE course_id=? FOR UPDATE", String.class, courseId);
     }
 
@@ -50,26 +51,56 @@ public class EnrollmentGuard {
         }
     }
 
-    record Seats(int limit, int used) {}
+    record Seats(int limit, int used, LocalDate ends, LocalDate opens,
+                 LocalDate closes, boolean joined, boolean queued, boolean blocked) {
+        boolean open(LocalDate today) {
+            return !today.isAfter(ends) && !today.isAfter(closes) && (opens == null || !today.isBefore(opens));
+        }
 
-    Seats seats(String courseId) {
+        void requireOpen(boolean teacher) {
+            LocalDate today = LocalDate.now();
+            if (today.isAfter(ends)) throw conflict("TERM_CLOSED", "学期已结束，不能新增成员或递补");
+            if (today.isAfter(closes)) throw conflict("ADD_CLOSED", "已过选课截止日期，不能新增成员或递补");
+            if (!teacher && opens != null && today.isBefore(opens)) {
+                throw conflict("ADD_NOT_OPEN", "选课将于 " + opens + " 开放");
+            }
+        }
+    }
+
+    /** Read membership, ticket and seat limits together while holding the course lock. */
+    Seats seats(String courseId, String studentId) {
         return jdbc.query("""
-                SELECT o.capacity,
+                SELECT o.course_id,o.capacity,t.ends_on,o.add_opens_on,
+                  COALESCE(o.add_closes_on,t.ends_on) AS add_deadline,
                   (SELECT MIN(r.capacity) FROM campus_session s JOIN campus_room r ON r.room_id=s.room_id
                    WHERE s.course_id=o.course_id) AS room_limit,
-                  (SELECT COUNT(*) FROM course_member m WHERE m.course_id=o.course_id) AS used_count
-                FROM campus_offering o WHERE o.course_id=?
+                  (SELECT COUNT(*) FROM course_member m WHERE m.course_id=o.course_id) AS used_count,
+                  m.student_id,q.ticket,q.blocked_reason
+                FROM campus_offering o
+                JOIN campus_term t ON t.term_id=o.term_id
+                LEFT JOIN course_member m ON m.course_id=o.course_id AND m.student_id=?
+                LEFT JOIN campus_waitlist q ON q.course_id=o.course_id AND q.student_id=?
+                WHERE o.course_id=?
                 """, (rs, n) -> {
+            if (!courseId.equals(rs.getString("course_id"))) throw noOffering();
             int capacity = rs.getInt("capacity");
             Integer room = rs.getObject("room_limit", Integer.class);
-            return new Seats(room == null ? capacity : Math.min(room, capacity), rs.getInt("used_count"));
-        }, courseId).stream().findFirst().orElse(null);
+            return new Seats(room == null ? capacity : Math.min(room, capacity),
+                    rs.getInt("used_count"), rs.getObject("ends_on", LocalDate.class),
+                    rs.getObject("add_opens_on", LocalDate.class), rs.getObject("add_deadline", LocalDate.class),
+                    rs.getString("student_id") != null, rs.getObject("ticket") != null, rs.getString("blocked_reason") != null);
+        }, studentId, studentId, courseId).stream().findFirst().orElse(null);
+    }
+
+    static ApiException noOffering() {
+        return ApiException.of(HttpStatus.NOT_FOUND, "NO_OFFERING", "未找到学期开课记录");
     }
 
     public void checkAdd(String courseId, List<String> studentIds) {
         if (studentIds.isEmpty()) return;
-        Seats seats = seats(courseId);
+        Seats seats = seats(courseId, "");
         if (seats == null) return; // Historical courses have no elective seat limit.
+        seats.requireOpen(true);
         if (seats.used + studentIds.size() > seats.limit) {
             throw conflict("COURSE_FULL", "课程或上课、考试教室容量不足，剩余 "
                     + Math.max(0, seats.limit - seats.used) + " 个名额");
@@ -88,30 +119,48 @@ public class EnrollmentGuard {
     }
 
     String clash(String courseId, String studentId) {
-        if (count("""
-                SELECT COUNT(*) FROM campus_offering a
-                JOIN campus_offering b ON a.term_id=b.term_id AND a.subject_code=b.subject_code
-                JOIN course_member m ON m.course_id=b.course_id
-                WHERE a.course_id=? AND b.course_id<>a.course_id AND m.student_id=?
-                """, courseId, studentId) > 0) {
-            return "同一学期已选同代码课程";
-        }
-        if (count("""
-                SELECT COUNT(*) FROM campus_session a
-                JOIN campus_session b ON a.session_date=b.session_date AND a.starts_at<b.ends_at AND a.ends_at>b.starts_at
-                JOIN course_member m ON m.course_id=b.course_id
-                WHERE a.course_id=? AND b.course_id<>a.course_id AND m.student_id=?
-                """, courseId, studentId) > 0) {
-            return "与已选课程的上课或考试时间冲突";
-        }
-        return null;
+        return jdbc.queryForObject("""
+                SELECT CASE
+                  WHEN EXISTS (
+                    SELECT 1 FROM campus_offering a
+                    JOIN campus_offering b ON a.term_id=b.term_id AND UPPER(a.subject_code)=UPPER(b.subject_code)
+                    JOIN course_member m ON m.course_id=b.course_id
+                    WHERE a.course_id=? AND b.course_id<>a.course_id AND m.student_id=?
+                  ) THEN '同一学期已选同代码课程'
+                  WHEN EXISTS (
+                    SELECT 1 FROM campus_session a
+                    JOIN campus_session b ON a.session_date=b.session_date AND a.starts_at<b.ends_at AND a.ends_at>b.starts_at
+                    JOIN course_member m ON m.course_id=b.course_id
+                    WHERE a.course_id=? AND b.course_id<>a.course_id AND m.student_id=?
+                  ) THEN '与已选课程的上课或考试时间冲突'
+                END
+                """, String.class, courseId, studentId, courseId, studentId);
+    }
+
+    public void clearTicket(String courseId, String studentId) {
+        jdbc.update("DELETE FROM campus_waitlist WHERE course_id=? AND student_id=?", courseId, studentId);
+    }
+
+    public void clearJoinedTickets(String courseId) {
+        jdbc.update("""
+                DELETE FROM campus_waitlist WHERE course_id=? AND student_id IN (
+                    SELECT student_id FROM course_member WHERE course_id=?)
+                """, courseId, courseId);
     }
 
     /** Synchronous to keep removal and promotion atomic without a bean dependency cycle. */
+    public void afterRemoval(String courseId, String studentId) {
+        // Old manual additions could leave a ticket behind. Do not promote a departing member back in.
+        clearTicket(courseId, studentId);
+        events.publishEvent(new Departure(courseId, studentId));
+        afterRemoval(courseId);
+    }
+
     public void afterRemoval(String courseId) {
         events.publishEvent(new Vacancy(courseId));
     }
 
+    record Departure(String courseId, String studentId) {}
     record Vacancy(String courseId) {}
 
     private int count(String sql, Object... args) {

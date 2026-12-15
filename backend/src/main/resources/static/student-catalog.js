@@ -10,15 +10,16 @@ const StudentCatalog = (() => {
     const published = c.publishStatus==='PUBLISHED' && c.score!=null;
     const grade = published ? fmtScore(c.score,true) : '<span class="dash-score">—</span>';
     const tone = !published?'warn':c.passStatus==='PASSED'?'ok':'bad';
-    const name = `<b>${esc(c.name)}</b><small>${esc(c.code)}</small>`;
+    const name = `<b>${esc(c.name)}</b><small>${esc(c.code)} · ${esc(c.termTitle||'未归入学期')}</small>`;
+    const detail = esc('查看'+c.name+'的课程详情'+(c.termTitle?' · '+c.termTitle:''));
     const href = '#/student/courses/'+encodeURIComponent(c.courseId);
     return `<tr data-order="${i}" data-number="${number}" data-name="${esc(c.name)}"
         style="--cloth:${CourseArt.describe(c).color}">
       <td>${reading?`<button type="button" data-choose aria-pressed="false">${name}</button>`:
-          `<a href="${href}" aria-label="查看${esc(c.name)}的课程详情" class="row-link">${name}</a>`}</td>
+          `<a href="${href}" aria-label="${detail}" class="row-link">${name}</a>`}</td>
       <td class="result-number">${grade}</td>
       <td><span class="chip ${tone}">${esc(c.statusLabel || '未公布')}</span></td>
-      ${reading?`<td><a class="row-link" aria-label="查看${esc(c.name)}的课程详情" href="${href}">详情</a></td>`:''}
+      ${reading?`<td><a class="row-link" aria-label="${detail}" href="${href}">详情</a></td>`:''}
     </tr>`;
   }
 
@@ -29,17 +30,16 @@ const StudentCatalog = (() => {
     if (!lists.has(key)) lists.set(key,{search:'',sort:'original',term:'',selected:null});
     const memory=lists.get(key);
     const layout=body=>shell({activeKey:key,topTitle:title,body});
-    if (!stuCache || stuCache.token!==Store.token || !stuCache.termById || !app.querySelector('[data-page="student-'+key+'"]')) {
+    if (!stuCache || stuCache.token!==Store.token || !app.querySelector('[data-page="student-'+key+'"]')) {
       app.innerHTML=layout(skeletonRows(4));
       bindShell();
       const view=Enterprise.scope(app.firstElementChild);
       try {
-        const [me,data,overview]=await Promise.all([api('GET','/api/student/me'),api('GET','/api/student/courses'),
-          api('GET','/api/campus/overview').catch(()=>null)]);
+        const [me,data,inbox]=await Promise.all([api('GET','/api/student/me'),api('GET','/api/student/courses'),
+          api('GET','/api/campus/notices?size=1').catch(()=>null)]);
         if (!view.current()) return;
-        if (overview) Daybook.updateInbox(overview);
-        const termById=new Map(overview?.courses.map(c=>[c.course_id,c.term_title || '未归入学期']));
-        stuCache={token:Store.token,me,data,termById,fetchedAt:nowText()};
+        if (inbox) Daybook.updateInbox(inbox);
+        stuCache={token:Store.token,me,data,fetchedAt:nowText()};
       } catch (error) {
         if (!view.current()) return;
         app.innerHTML=layout(errorState(error,'retry-stu'));
@@ -48,11 +48,11 @@ const StudentCatalog = (() => {
         return;
       }
     }
-    const {me,data,termById,fetchedAt}=stuCache;
+    const {me,data,fetchedAt}=stuCache;
     const all=data.items, items=all.filter(c=>matches(c,active));
     const numbers=new Map(all.map((c,i)=>[c,i]));
-    const termOf=c=>termById.get(c.courseId)||'未归入学期';
-    const terms=termById.size ? [...new Set(all.map(termOf))] : [];
+    const termOf=c=>c.termTitle||'未归入学期';
+    const terms=[...new Set(all.map(termOf))];
     if (!terms.includes(memory.term)) memory.term='';
     const statuses=Object.keys(labels).map(status=>{
       const n=all.filter(c=>matches(c,status)).length;
@@ -79,7 +79,7 @@ const StudentCatalog = (() => {
       <div class="study-index">
         <div class="study-title"><div><p class="study-kicker">${esc(heading)}</p><h1>${title}</h1></div>
           <span id="student-match-count" role="status"></span></div>
-        ${reading?'':`<div class="study-links"><a href="#/campus/transcript">学期成绩单</a><a href="#/student/report">个人成绩单</a>
+        ${reading?(all.length?'<div class="study-links"><a href="#/campus/enroll">选课与候补</a></div>':''):`<div class="study-links"><a href="#/campus/transcript">学期成绩单</a><a href="#/student/report">个人成绩单</a>
           <a href="#/campus/weights">分项成绩</a><a href="#/campus/reviews">成绩复核</a><a href="#/campus/attempts">补考与重修</a></div>
           ${Gradebook.studentStrip(all,active)}`}
         ${tools}${table}
@@ -100,7 +100,7 @@ const StudentCatalog = (() => {
       for (const row of rows) {
         const button=row.querySelector('[data-choose]');
         button.setAttribute('aria-pressed',String(row===r));
-        button.setAttribute('aria-label',(row===r?'翻阅':'选择')+course(row).name);
+        button.setAttribute('aria-label',(row===r?'翻阅':'选择')+course(row).name+' · '+termOf(course(row)));
       }
       book.innerHTML=Volumes.cover(course(r),Number(r.dataset.number));
       book.firstElementChild.onclick=()=>read(book.firstElementChild);

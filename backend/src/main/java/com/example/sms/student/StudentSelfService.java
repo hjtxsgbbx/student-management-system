@@ -64,19 +64,19 @@ public class StudentSelfService {
             if (confirmed && row.getScore() == null && row.getExamState() != null) {
                 String state = row.getExamState();
                 all.add(new StudentCourseItem(row.getCourseId(), row.getCode(), row.getName(), row.getCoverKey(),
-                        "PUBLISHED", null, null, "ABSENT".equals(state) ? "缺考" : "缓考", null, null, state,
+                        row.getTermTitle(), "PUBLISHED", null, null, "ABSENT".equals(state) ? "缺考" : "缓考", null, null, state,
                         Times.of(row.getConfirmedAt())));
                 continue;
             }
             if (!published) {
                 all.add(new StudentCourseItem(row.getCourseId(), row.getCode(), row.getName(), row.getCoverKey(),
-                        "UNPUBLISHED", null, null, "未公布", Boolean.TRUE, null, null, null));
+                        row.getTermTitle(), "UNPUBLISHED", null, null, "未公布", Boolean.TRUE, null, null, null));
                 continue;
             }
 
             boolean passed = row.getScore().compareTo(PASS_LINE) >= 0;
             all.add(new StudentCourseItem(row.getCourseId(), row.getCode(), row.getName(), row.getCoverKey(),
-                    "PUBLISHED", row.getScore(), passed ? "PASSED" : "FAILED",
+                    row.getTermTitle(), "PUBLISHED", row.getScore(), passed ? "PASSED" : "FAILED",
                     passed ? "已通过" : "未通过", null, row.getFeedback(), null, Times.of(row.getConfirmedAt())));
         }
 

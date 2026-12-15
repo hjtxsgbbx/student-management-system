@@ -41,6 +41,7 @@ services:
       - no-new-privileges:true
     environment:
       SPRING_PROFILES_ACTIVE: prod
+      SERVER_FORWARD_HEADERS_STRATEGY: native
       SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/${MYSQL_DATABASE}?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC&sslMode=REQUIRED&allowPublicKeyRetrieval=false
       SPRING_DATASOURCE_USERNAME: ${MYSQL_USER:?set MYSQL_USER in deploy/.env}
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD in deploy/.env}

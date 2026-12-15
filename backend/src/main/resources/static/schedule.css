@@ -16,6 +16,18 @@
 .sc-view p {color:var(--ink-3);line-height:1.7}
 .sc-view .sc-head select {width:auto; max-width:100%;flex:0 0 auto}
 .sc-view .sc-select select {flex:1 1 20rem;min-width:0}
+.sc-view .sc-head h2 .edu-tag {vertical-align:middle}
+.sc-view [data-catalog] {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) auto;
+  align-items:end; gap:12px; margin-bottom:12px;
+}
+.sc-view [data-catalog] .input {width:100%;min-width:0}
+.sc-view .sc-archive {margin-top:16px}
+.sc-view [data-meetings] [role=status] {max-height:240px;overflow:auto;line-height:1.7}
+.sc-view [data-meetings] .sc-nowrap + .sc-nowrap {border-top:1px solid var(--line);padding-block:4px}
+@media (max-width:760px) {
+  .sc-view [data-catalog] {grid-template-columns:minmax(0,1fr)}
+}
 .sc-view select.input {overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .sc-view .sc-form {
   display:grid; grid-template-columns:repeat(auto-fit, minmax(min(170px, 100%),1fr));

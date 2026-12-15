@@ -2,7 +2,7 @@ package com.example.sms.domain;
 
 import java.time.LocalDateTime;
 
-/** 课程。code 与 name 创建后不可修改（BR07）。 */
+/** 课程。主键标识教学班，按 ID 查询时 code 优先采用已归档的科目代码。 */
 public class Course {
 
     private String coverKey;

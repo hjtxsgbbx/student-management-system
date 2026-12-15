@@ -70,10 +70,11 @@ public class WorkspaceController {
     public Map<String, Object> scoresheet(@PathVariable String courseId,
                                           @PathVariable String groupId,
                                           @RequestParam(required = false) String q,
+                                          @RequestParam(defaultValue = "all") String filter,
                                           @RequestParam(required = false) Integer page,
                                           @RequestParam(required = false) Integer pageSize) {
         CurrentUser user = AuthContext.requireTeacher();
-        return scoresheetService.getSheet(user.userId(), courseId, groupId, q, page, pageSize);
+        return scoresheetService.getSheet(user.userId(), courseId, groupId, q, filter, page, pageSize);
     }
 
     /** E5-6：暂存（仅更新提交的行，带版本号）。 */

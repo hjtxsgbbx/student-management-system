@@ -253,12 +253,36 @@ class WorkspaceApiTest extends ApiTestSupport {
         assertThat(ok(postReq(SHEET + "/confirm?version=7", token, "{}")).path("locked").asBoolean()).isTrue();
     }
 
+    @Test void unversionedPublicationCannotExposeANewerRevision() throws Exception {
+        String token = teacherToken();
+        ok(putReq(SHEET, token, "{\"version\":6,\"scores\":[{\"studentId\":\"stu_0101\",\"score\":85}]}"));
+        ok(putReq(SHEET, token, "{\"version\":7,\"scores\":[{\"studentId\":\"stu_0101\",\"score\":91}]}"));
+        expect(400, postReq(SHEET + "/confirm", token, "{}"));
+        expect(409, postReq(SHEET + "/confirm?version=7", token, "{}"));
+        assertThat(ok(getReq(SHEET, token)).path("locked").asBoolean()).isFalse();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM campus_notice WHERE event_key='published-sh_01a'",Integer.class)).isZero();
+        assertThat(ok(postReq(SHEET + "/confirm?version=8", token, "{}")).path("locked").asBoolean()).isTrue();
+    }
+
+    @Test void classFiltersUseTheWholeRosterAndPreserveWholeClassTotals() throws Exception {
+        String token = teacherToken();
+        var rows = ok(getReq(SHEET + "?filter=failed&pageSize=1&page=2",token));
+        assertThat(rows.path("total").asInt()).isEqualTo(2);
+        assertThat(rows.path("classTotal").asInt()).isEqualTo(4);
+        assertThat(rows.path("classRecorded").asInt()).isEqualTo(3);
+        assertThat(rows.path("scores").get(0).path("score").asDouble()).isEqualTo(59.9);
+        assertThat(ok(getReq(SHEET+"?filter=missing&q=0101",token)).path("total").asInt()).isOne();
+        assertThat(ok(getReq(SHEET+"?filter=missing&q=0102",token)).path("total").asInt()).isZero();
+        assertThat(ok(getReq(SHEET+"?filter=from60",token)).path("total").asInt()).isOne();
+        expect(400,getReq(SHEET+"?filter=unsupported",token));
+    }
+
     /* ---------------- 确认 ---------------- */
 
     @Test
     @DisplayName("E5-7 有未录入时确认被拒：409 INCOMPLETE_SHEET，列出相关学生")
     void confirmWithMissingScoresRejected() throws Exception {
-        JsonNode body = expect(409, postReq(BASE + "/scoresheets/grp_01b/confirm", teacherToken(), "{}"));
+        JsonNode body = expect(409, postReq(BASE + "/scoresheets/grp_01b/confirm?version=3", teacherToken(), "{}"));
 
         assertThat(body.get("error").asText()).isEqualTo("INCOMPLETE_SHEET");
         assertThat(body.get("notRecorded")).hasSize(1);
@@ -277,7 +301,7 @@ class WorkspaceApiTest extends ApiTestSupport {
                         + "{\"studentId\":\"stu_0103\",\"score\":59.9},"
                         + "{\"studentId\":\"stu_0104\",\"score\":60}]}"));
 
-        JsonNode confirmed = ok(postReq(SHEET + "/confirm", teacherToken(), "{}"));
+        JsonNode confirmed = ok(postReq(SHEET + "/confirm?version=7", teacherToken(), "{}"));
         assertThat(confirmed.get("status").asText()).isEqualTo("CONFIRMED");
         assertThat(confirmed.get("locked").asBoolean()).isTrue();
         assertThat(confirmed.get("studentVisible").asBoolean()).isTrue();
@@ -306,11 +330,11 @@ class WorkspaceApiTest extends ApiTestSupport {
                         + "{\"studentId\":\"stu_0103\",\"score\":59.9},"
                         + "{\"studentId\":\"stu_0104\",\"score\":60}]}"));
 
-        JsonNode first = ok(postReq(SHEET + "/confirm", teacherToken(), "{}"));
+        JsonNode first = ok(postReq(SHEET + "/confirm?version=7", teacherToken(), "{}"));
         assertThat(first.get("status").asText()).isEqualTo("CONFIRMED");
 
         // 再点一次：条件更新影响 0 行 → 409，而不是把确认人和时间又改一遍
-        JsonNode second = expect(409, postReq(SHEET + "/confirm", teacherToken(), "{}"));
+        JsonNode second = expect(409, postReq(SHEET + "/confirm?version=7", teacherToken(), "{}"));
         assertThat(second.get("error").asText()).isEqualTo("SHEET_LOCKED");
 
         JsonNode sheet = ok(getReq(SHEET, teacherToken()));

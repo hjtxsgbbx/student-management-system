@@ -1,14 +1,15 @@
 package com.example.sms.course;
 
 import com.example.sms.auth.AuthContext;
+import com.example.sms.auth.CurrentUser;
 import com.example.sms.common.ApiException;
 import com.example.sms.common.IdGenerator;
-import com.example.sms.common.Ids;
 import com.example.sms.common.Times;
 import com.example.sms.common.ValidationEx;
 import com.example.sms.course.dto.CourseItem;
 import com.example.sms.course.dto.CourseStats;
 import com.example.sms.course.dto.CreateCourseRequest;
+import com.example.sms.course.dto.EditCourseRequest;
 import com.example.sms.domain.Course;
 import com.example.sms.domain.CourseListRow;
 import com.example.sms.mapper.CourseMapper;
@@ -16,11 +17,13 @@ import com.example.sms.mapper.TeacherMapper;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.regex.Pattern;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 /** P3「我的课程」：只列本人创建的课程（BR02），统计口径在 SQL 里按 BR13 算。 */
@@ -55,8 +58,15 @@ public class CourseService {
                 .toList();
     }
 
-    @Transactional
+    /** A corrected public code may differ from every internal section code. */
+    public boolean codeInUse(String code) {
+        return courseMapper.findByCode(code) != null || db.queryForObject(
+                "SELECT COUNT(*) FROM campus_offering WHERE subject_code=?", Integer.class, code) > 0;
+    }
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public CourseItem create(String teacherId, CreateCourseRequest request) {
+        db.queryForObject("SELECT id FROM campus_mutex WHERE id=1 FOR UPDATE", Integer.class);
         db.queryForObject("SELECT teacher_id FROM teacher WHERE teacher_id=? FOR UPDATE", String.class, teacherId);
         if (db.queryForObject("SELECT COUNT(*) FROM campus_hold WHERE teacher_id=?",Integer.class,teacherId) > 0)
             throw com.example.sms.auth.AuthContext.forbidden();
@@ -72,7 +82,7 @@ public class CourseService {
         if (name.length() > NAME_MAX) {
             throw ValidationEx.field("name", name, "课程名称最长 " + NAME_MAX + " 个字符");
         }
-        if (courseMapper.findByCode(code) != null) {
+        if (codeInUse(code)) {
             throw ValidationEx.field("code", code, "该课程代码已被使用");
         }
 
@@ -102,7 +112,43 @@ public class CourseService {
 
         return new CourseItem(row.getCourseId(), row.getCode(), row.getName(), teacherId,
                 teacherMapper.findNameById(teacherId), Times.of(row.getCreatedAt()),
-                new CourseStats(0, 0, 0), row.getCoverKey(), 0);
+                new CourseStats(0, 0, 0), row.getCoverKey(), 0, null);
+    }
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public CourseItem edit(CurrentUser actor, String courseId, EditCourseRequest request) {
+        db.queryForObject("SELECT id FROM campus_mutex WHERE id=1 FOR UPDATE", Integer.class);
+        Course row = requireOwnedCourseForWrite(actor.userId(), courseId);
+        if (db.queryForObject("SELECT COUNT(*) FROM campus_offering WHERE course_id=?", Integer.class, courseId) > 0)
+            throw ApiException.of(HttpStatus.CONFLICT, "ALREADY_OFFERED", "已归入学期，请联系教务员修改开课信息");
+        if (!row.getCode().equals(request.expectedCode()) || !row.getName().equals(request.expectedName()))
+            throw ApiException.of(HttpStatus.CONFLICT, "COURSE_CHANGED", "课程信息已变化，请刷新后再修改");
+        requireNoHistory(courseId);
+        String name = request.name().strip();
+        if (!row.getCode().equals(request.code()) && codeInUse(request.code()))
+            throw ValidationEx.field("code", request.code(), "该课程代码已被使用");
+        try {
+            db.update("UPDATE course SET code=?, name=? WHERE course_id=?", request.code(), name, courseId);
+        } catch (DuplicateKeyException duplicate) {
+            throw ValidationEx.field("code", request.code(), "该课程代码已被使用");
+        }
+        db.update("INSERT INTO campus_log(event_id,actor,action_name,details,created_at) VALUES (?,?,?,?,?)",
+                UUID.randomUUID().toString().replace("-", ""), actor.name()+" · "+actor.userId(), "修改未归档课程",
+                courseId+" · "+row.getCode()+" "+row.getName()+" → "+request.code()+" "+name, Times.now());
+        return toItem(courseMapper.findStatById(courseId));
+    }
+
+    /** Called with the campus and course locks, including when correcting an offering. */
+    public void requireNoHistory(String courseId) {
+        if (db.queryForObject("""
+                SELECT (SELECT COUNT(*) FROM course_member WHERE course_id=?) +
+                       (SELECT COUNT(*) FROM scoresheet WHERE course_id=?) +
+                       (SELECT COUNT(*) FROM grade_audit_event WHERE course_id=?) +
+                       (SELECT COUNT(*) FROM campus_waitlist WHERE course_id=?) +
+                       (SELECT COUNT(*) FROM campus_session WHERE course_id=?)
+                """, Integer.class, courseId, courseId, courseId, courseId, courseId) > 0)
+            throw ApiException.of(HttpStatus.CONFLICT, "COURSE_HISTORY",
+                    "课程已有成员、候补、课表或成绩记录，请保留原课程名称和代码");
     }
 
     @Transactional
@@ -182,7 +228,7 @@ public class CourseService {
         return new CourseItem(row.getCourseId(), row.getCode(), row.getName(),
                 row.getOwnerTeacherId(), row.getOwnerName(), Times.of(row.getCreatedAt()),
                 new CourseStats(intOf(row.getTotalStudents()), intOf(row.getNotRecorded()),
-                        intOf(row.getFailed())), row.getCoverKey(), row.getCoverRevision());
+                        intOf(row.getFailed())), row.getCoverKey(), row.getCoverRevision(), row.getTermTitle());
     }
 
     private static int intOf(Integer value) {

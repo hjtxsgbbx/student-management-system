@@ -33,8 +33,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(authInterceptor)
                 .addPathPatterns("/api/**")
-                // 未登录也能访问的两个入口：登录、学生自助注册
-                .excludePathPatterns("/api/auth/login", "/api/auth/register", "/api/auth/options");
+                .excludePathPatterns("/api/auth/login", "/api/auth/register", "/api/auth/options", "/api/auth/recover");
     }
 
     /** 前端与后端分开部署时才需要跨域；来源由 app.cors.allowed-origin-patterns 控制，默认仅本机。 */
@@ -44,6 +43,6 @@ public class WebMvcConfig implements WebMvcConfigurer {
                 .allowedOriginPatterns(allowedOriginPatterns)
                 .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
                 .allowedHeaders("*")
-                .allowCredentials(true);
+                .allowCredentials(false);
     }
 }

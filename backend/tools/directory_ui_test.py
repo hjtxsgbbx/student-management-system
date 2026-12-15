@@ -30,7 +30,7 @@ SETUP = """
 const app = document.getElementById('app');
 const dir = {classId:'cls-a', classes:[
   {classId:'cls-a',name:'软件 01 班'}, {classId:'cls-b',name:'软件 02 班'}]};
-Store.setToken('directory-test-token');
+Store.start();
 api = (method, path, body) => Enterprise.request(Enterprise.scope(app.firstElementChild), method, path, body);
 window.refreshes = 0;
 window.refreshedWithDialog = false;
@@ -351,7 +351,7 @@ def test_stale_preview_401_cannot_expire_the_current_editor(client_page):
     pending[0].fulfill(status=401, json={"message": "迟到的未授权结果"})
     page.wait_for_timeout(80)
     expect(page.get_by_role("dialog")).to_be_visible()
-    assert page.evaluate("Store.token") == "directory-test-token"
+    assert page.evaluate("Store.token") == 1
     expect(page.locator("#directory-import-text")).to_have_value("002,乙")
     expect(page.locator("#directory-import-confirm")).to_be_disabled()
 

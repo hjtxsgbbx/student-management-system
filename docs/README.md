@@ -4,14 +4,20 @@
 
 项目只有一个 Maven 应用。用 IDE 打开 [backend](../backend/)，启动类是 [SmsApplication](../backend/src/main/java/com/example/sms/SmsApplication.java)。Spring Boot 同时提供网页和 JSON 接口。前端按 [index.html](../backend/src/main/resources/static/index.html) 的顺序加载本地脚本和样式，无需 npm 构建。
 
+## 日常操作与升级
+
+- [新课、学期与平行班](courses.md)说明教师创建课程、教务安排学期和学生选课的顺序，含更名保护和截止日规则。
+- [会话与账号恢复](account.md)说明一次性恢复码、生产浏览器入口和多实例限流。
+- [验收脚本](../backend/tools/README.md)列出从空库、旧库、测试包到部署演练的复测命令。
+
 ## 按业务找代码
 
 下表的脚本位于 [static](../backend/src/main/resources/static/)，Java 包位于 [com.example.sms](../backend/src/main/java/com/example/sms/)。[JUnit 测试](../backend/src/test/java/com/example/sms/)沿用业务包名，浏览器脚本放在 [tools](../backend/tools/)。
 
 | 任务 | 网页入口 | 后端入口 | 重点回归 |
 |---|---|---|---|
-| 登录、导航、会话撤销 | `app.js`、`api.js`、`enterprise.js` | [auth](../backend/src/main/java/com/example/sms/auth/) 的 AuthService、TokenStore | AuthApiTest、EnterpriseAuthApiTest、`enterprise_ui_test.py` |
-| 教务开课、交接、通知 | `campus.js` | [campus](../backend/src/main/java/com/example/sms/campus/) 的 CampusOffice、CampusDashboard | CampusApiTest、`campus_ui_test.py` |
+| 登录、导航、会话撤销 | `app.js`、`api.js`、`enterprise.js` | [auth](../backend/src/main/java/com/example/sms/auth/) 的 AuthService、TokenStore、BrowserSession、AuthAttempts、AccountRecovery | BrowserSessionTest、AccountRecoveryTest、AuthApiTest、EnterpriseAuthApiTest、`enterprise_ui_test.py` |
+| 教务开课、交接、通知 | `campus.js`、`campus-lists.js` | [campus](../backend/src/main/java/com/example/sms/campus/) 的 CampusOffice、CampusDashboard、CampusInbox | PortalPagingTest、CourseLifecycleTest、CampusApiTest、`campus_ui_test.py` |
 | 建班、导入、转班 | `directory-tools.js`、`app.js` | [directory](../backend/src/main/java/com/example/sms/directory/) 的 ClassService、DirectoryOperationsService | DirectoryOperationsTest、`directory_flow_test.py` |
 | 课程目录与封面 | `learning.js`、`course-art.js`、`cover-picker.js` | [course](../backend/src/main/java/com/example/sms/course/) 与[本地模型资源](../backend/src/main/resources/covers/) | CourseApiTest、CoverApiTest、`learning_ui_test.py` |
 | 课表、考勤、选课与候补 | `schedule.js` | [schedule](../backend/src/main/java/com/example/sms/schedule/) 的 TimetableService、SlotFinder、AttendanceService、EnrollmentService、EnrollmentGuard | ScheduleApiTest、EnrollmentRulesTest、ScheduleConcurrencyTest、`schedule_ui_test.py`、`verify_mysql.py` |
@@ -23,8 +29,8 @@
 ## 跟踪一次成绩变更
 
 1. 教师在成绩册暂存修改行。页面提交已读的成绩单版本号，服务端在 [ScoresheetService](../backend/src/main/java/com/example/sms/workspace/ScoresheetService.java) 校验归属、锁定状态、成员与分数。分项计分班级从 [ComponentController](../backend/src/main/java/com/example/sms/results/ComponentController.java) 进入。
-2. [ScoreMapper.xml](../backend/src/main/resources/mapper/ScoreMapper.xml) 按学号排序，统计已处理行和首个漏分位置。零分、缺考、缓考均算已处理。均分只包含有效分数。前端本页筛选和服务端跨页定位各有范围。
-3. 公布前重新核对整班，网页带上复核时的版本。学生查询由 [StudentMapper.xml](../backend/src/main/resources/mapper/StudentMapper.xml) 限制成绩与评语可见性，[StudentSelfService](../backend/src/main/java/com/example/sms/student/StudentSelfService.java) 组织公布状态、考试状态和时间。
+2. [ScoreMapper.xml](../backend/src/main/resources/mapper/ScoreMapper.xml) 按学号排序，统计已处理行和首个漏分位置。零分、缺考、缓考均算已处理。均分只包含有效分数。输入姓名或学号后按回车可跨页查询，选择「查全班」可将状态与分数段筛选应用于全班。
+3. 公布前重新核对整班，网页带上复核时的版本。服务端拒绝缺少版本的公布请求（400）和已过期的版本（409）。学生查询由 [StudentMapper.xml](../backend/src/main/resources/mapper/StudentMapper.xml) 限制成绩与评语可见性，[StudentSelfService](../backend/src/main/java/com/example/sms/student/StudentSelfService.java) 组织公布状态、考试状态和时间。
 4. 已公布的成绩走审批流程。检查 [ReviewController](../backend/src/main/java/com/example/sms/results/ReviewController.java) 的复核和版本判断，再核对成绩单、学分与审计记录。
 
 ## 运行环境与数据边界

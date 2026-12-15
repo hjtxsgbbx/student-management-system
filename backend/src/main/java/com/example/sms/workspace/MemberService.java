@@ -184,15 +184,14 @@ public class MemberService {
         // 先锁课程行：并发给同一门课建分组会撞 uk_group_course_class，
         // 而 MySQL 的 REPEATABLE READ 让"撞了再查"看不到别人刚提交的行（H2 上暴露不出来）。
         courseMapper.lockById(courseId);
-        CourseGroup group = ensureGroup(courseId, clazz);
-        if (!toAdd.isEmpty()) {
-            rejectWhenLockedIfConfigured(group);
-        }
         int addedNow = 0;
-        for (Student student : toAdd) {
-            if (insertMemberIfAbsent(courseId, student, group)) {
-                addedNow++;
+        if (!toAdd.isEmpty()) {
+            CourseGroup group = ensureGroup(courseId, clazz);
+            rejectWhenLockedIfConfigured(group);
+            for (Student student : toAdd) {
+                if (insertMemberIfAbsent(courseId, student.getStudentId(), group)) addedNow++;
             }
+            enrollment.clearJoinedTickets(courseId);
         }
 
         Map<String, Object> body = new LinkedHashMap<>();
@@ -209,13 +208,6 @@ public class MemberService {
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Map<String, Object> addOne(String teacherId, String courseId, String studentId) {
         enrollment.lock();
-        return addOneUnderLock(teacherId, courseId, studentId);
-    }
-
-    /** The caller holds the campus fence and, for self-enrollment, the applicant lock.
-     * Keep the same roster checks without upgrading a shared fence to exclusive. */
-    @Transactional(propagation = Propagation.MANDATORY)
-    public Map<String, Object> addOneUnderLock(String teacherId, String courseId, String studentId) {
         courseService.requireOwnedCourseForWrite(teacherId, courseId);
 
         String id = studentId == null ? "" : studentId.trim();
@@ -256,10 +248,11 @@ public class MemberService {
         CourseGroup group = ensureGroup(courseId, clazz);
         rejectWhenLockedIfConfigured(group);
         enrollment.checkAdd(courseId, List.of(id));
-        if (!insertMemberIfAbsent(courseId, student, group)) {
+        if (!insertMemberIfAbsent(courseId, student.getStudentId(), group)) {
             // 并发下另一个请求刚把他加进去：这是"已在课程中"，不是服务器错误
             throw ApiException.of(HttpStatus.CONFLICT, "ALREADY_MEMBER", "该学生已在本人课程中");
         }
+        enrollment.clearTicket(courseId, student.getStudentId());
 
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("studentId", student.getStudentId());
@@ -268,6 +261,23 @@ public class MemberService {
         body.put("groupId", group.getGroupId());
         body.put("joinedClassName", group.getClassNameSnapshot());
         return body;
+    }
+
+    /** EnrollmentService has locked the course and applicant, checked the seat, FIFO order,
+     * class and scoresheet. Avoid repeating teacher-facing lookups inside that critical section. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void admitUnderLock(String courseId, String studentId, String classId) {
+        CourseGroup group = groupMapper.findByCourseAndClass(courseId, classId);
+        if (group == null) {
+            SchoolClass clazz = classMapper.findById(classId);
+            if (clazz == null) throw ApiException.of(HttpStatus.CONFLICT, "ENROLLMENT_BLOCKED", "请先联系教务确认所在班级");
+            group = ensureGroup(courseId, clazz);
+        } else {
+            ensureScoresheet(courseId, group);
+        }
+        if (!insertMemberIfAbsent(courseId, studentId, group)) {
+            throw ApiException.of(HttpStatus.CONFLICT, "ALREADY_MEMBER", "该学生已在本课程中");
+        }
     }
 
     /** E5-4：移除成员。两道闸：有草稿成绩 → 先清空并暂存；成绩单已锁定 → 一律拒绝。 */
@@ -320,7 +330,7 @@ public class MemberService {
         }
 
         Map<String, Object> body = new LinkedHashMap<>();
-        enrollment.afterRemoval(courseId);
+        enrollment.afterRemoval(courseId, member.getStudentId());
         body.put("removed", true);
         body.put("studentId", studentId);
         body.put("memberTotalAfter", memberMapper.countByCourse(courseId));
@@ -437,10 +447,10 @@ public class MemberService {
      * <p>并发下两个请求可能都通过"是否已是成员"的预检，随后一个撞主键。
      * 捕获重复键并当作"已存在"，避免把 500 抛给用户。
      */
-    private boolean insertMemberIfAbsent(String courseId, Student student, CourseGroup group) {
+    private boolean insertMemberIfAbsent(String courseId, String studentId, CourseGroup group) {
         CourseMember row = new CourseMember();
         row.setCourseId(courseId);
-        row.setStudentId(student.getStudentId());
+        row.setStudentId(studentId);
         row.setGroupId(group.getGroupId());
         row.setJoinedClassId(group.getClassId());
         row.setJoinedClassName(group.getClassNameSnapshot());

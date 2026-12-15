@@ -18,6 +18,9 @@ const Enterprise = (() => {
     pending.clear();
     notifyRequests();
     document.querySelector('#security-password-form')?.reset();
+    document.querySelector('#recovery-code-form')?.reset();
+    document.querySelector('#recovery-output')?.replaceChildren();
+    document.querySelector('#recover-form')?.reset();
     return routeEpoch;
   }
   function scope(root = null) {
@@ -27,6 +30,7 @@ const Enterprise = (() => {
   function endSession(view, message, expired = false) {
     if (!view.current()) return;
     resetClientSession();
+    if (!expired) sessionEvents?.postMessage('closed');
     app.replaceChildren();
     go('#/login', {expired, securityNotice:message});
   }
@@ -34,8 +38,7 @@ const Enterprise = (() => {
   // captured login/route/mount before delivering data or expiring a session.
   async function request(view, method, path, body, asBlob = false, timeoutMs = 15000) {
     if (!view.current()) throw obsolete;
-    const headers = {'Content-Type':'application/json'};
-    if (view.token) headers.Authorization = 'Bearer ' + view.token;
+    const headers = Store.headers();
     if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) throw new RangeError('请求超时须为正数');
     const encoded = body === undefined ? undefined : JSON.stringify(body);
     const controller = new AbortController();
@@ -45,7 +48,7 @@ const Enterprise = (() => {
     pending.add(controller);
     notifyRequests();
     try {
-      const response = await fetch(path, {method, headers, signal:controller.signal, body:encoded});
+      const response = await fetch(path, {method, headers, credentials:'same-origin', signal:controller.signal, body:encoded});
       if (response.ok && asBlob) {
         const blob = await response.blob();
         if (!view.current()) throw obsolete;
@@ -62,8 +65,13 @@ const Enterprise = (() => {
         data = {message:'服务请求失败，请重试。'};
       }
       if (!response.ok) {
-        if (response.status === 401 && view.token) endSession(view, '', true);
+        if (view.token && (response.status === 401 || data?.error === 'CSRF_INVALID')) endSession(view, '', true);
         throw new ApiError(response.status, data);
+      }
+      if (path === '/api/me') {
+        const proof = response.headers.get('X-CSRF-Token');
+        if (!proof) throw new Error('无法验证当前会话，请重新登录。');
+        Store.csrf = proof;
       }
       return data;
     } catch (error) {
@@ -127,6 +135,43 @@ const Enterprise = (() => {
     return `<div class="enterprise-state is-error">${glyph('triangle-alert')}<h3>暂时无法读取</h3><p>${esc(error.message || '连接未完成，请重试。')}</p><button type="button" class="btn ghost" id="${retryId}">重试</button></div>`;
   }
 
+  function recover() {
+    app.innerHTML = authLayout(`<h2>找回口令</h2>
+      <p class="auth-sub">使用「账号与安全」中预先保存的一次性恢复码。没有恢复码时，请联系学校核验身份。</p>
+      <form id="recover-form">
+        <div class="field"><label for="recover-login">登录名</label><input class="input" id="recover-login" autocomplete="username" required maxlength="128"></div>
+        <div class="field"><label for="recover-code">恢复码</label><input class="input" id="recover-code" autocomplete="off" type="password" placeholder="32 位，可带连字符" required maxlength="128"></div>
+        <div class="field"><label for="recover-new">新口令</label><input class="input" id="recover-new" autocomplete="new-password" type="password" placeholder="15–128 个字符" required></div>
+        <div class="field"><label for="recover-confirm">确认新口令</label><input class="input" id="recover-confirm" autocomplete="new-password" type="password" required></div>
+        <p id="recover-error" class="enterprise-message is-error" role="alert"></p>
+        <button class="btn submit" type="submit">重设口令并结束所有会话</button>
+      </form><p class="auth-foot"><a href="#/login">返回登录</a></p>`);
+    document.title = '找回口令 · 学序 Folio';
+    const form = app.querySelector('#recover-form'), view = scope(form);
+    const submit = form.querySelector('button'), status = form.querySelector('#recover-error');
+    const next = form.querySelector('#recover-new'), confirm = form.querySelector('#recover-confirm');
+    form.onsubmit = async event => {
+      event.preventDefault();
+      if (submit.disabled || !view.current()) return;
+      const size = passwordLength(next.value);
+      if (size < 15 || size > 128) { message(status, '新口令须为 15–128 个字符。', true); next.focus(); return; }
+      if (next.value !== confirm.value) { message(status, '两次输入的新口令不一致。', true); confirm.focus(); return; }
+      submit.disabled = true; message(status, '正在验证恢复码…');
+      try {
+        const result = await request(view, 'POST', '/api/auth/recover', {
+          loginName:form.querySelector('#recover-login').value.trim(),
+          code:form.querySelector('#recover-code').value.trim(), newPassword:next.value
+        });
+        if (!view.current()) return;
+        if (!result?.changed || !result.reauthenticate) throw new Error('未确认口令是否更新，请使用新口令尝试登录。');
+        form.reset();
+        go('#/login', {securityNotice:'口令已重设，原恢复码和全部会话已失效。请重新登录并生成新的恢复码。'});
+      } catch (error) {
+        if (view.current()) { submit.disabled = false; message(status, error.message, true); }
+      }
+    };
+  }
+
   function security() {
     app.innerHTML = shell({activeKey:'security', topTitle:'账号与安全',
       body:`<div class="enterprise-page security-page">
@@ -148,11 +193,21 @@ const Enterprise = (() => {
               <div class="field"><label for="security-new-password">新口令</label><input class="input" id="security-new-password" type="password" autocomplete="new-password" aria-describedby="security-password-policy security-password-count" required><span class="enterprise-hint" id="security-password-count">0 / 128 个字符</span></div>
               <div class="field"><label for="security-confirm-password">确认新口令</label><input class="input" id="security-confirm-password" type="password" autocomplete="new-password" required></div>
               <p id="security-password-error" class="enterprise-message is-error" role="alert"></p>
-              <div class="password-consequence">${glyph('log-out')}<p>更新成功后，所有登录会话都会结束。请使用新口令重新登录。</p></div>
+              <div class="password-consequence">${glyph('log-out')}<p>更新成功后，所有登录会话和恢复码都会失效。请使用新口令重新登录。</p></div>
               <button type="submit" class="btn" id="security-password-submit">更新口令 </button>
             </form>
           </section>
         </div>
+        <section class="enterprise-panel password-panel recovery-panel" aria-labelledby="recovery-title">
+          <header class="enterprise-panel-head"><div><span class="enterprise-kicker">忘记口令时使用</span><h2 id="recovery-title">一次性恢复码</h2></div>${glyph('key-round')}</header>
+          <form id="recovery-code-form">
+            <p class="enterprise-panel-copy">恢复码可在 180 天内使用一次。生成后旧码立即失效。请保存在密码管理器或安全的离线位置，勿向他人透露。</p>
+            <div class="field"><label for="recovery-password">输入当前口令以生成恢复码</label><input class="input" id="recovery-password" type="password" autocomplete="current-password" required></div>
+            <button type="submit" class="btn ghost">生成新恢复码</button>
+            <p id="recovery-status" class="enterprise-message" role="status"></p>
+            <div id="recovery-output"></div>
+          </form>
+        </section>
       </div>`});
     bindShell();
     const root = app.firstElementChild, view = scope(root);
@@ -165,6 +220,31 @@ const Enterprise = (() => {
     let sessionPage = 0;
     const pageSize = 3;
     const count = root.querySelector('#session-count');
+    const recovery = root.querySelector('#recovery-code-form'), issue = recovery.querySelector('button');
+    const recoveryStatus = recovery.querySelector('#recovery-status'), output = recovery.querySelector('#recovery-output');
+    recovery.onsubmit = async event => {
+      event.preventDefault();
+      if (mutating || !view.current()) return;
+      const input = recovery.querySelector('#recovery-password');
+      mutating = true; busy(); output.replaceChildren(); message(recoveryStatus, '正在验证口令…');
+      try {
+        const data = await request(view, 'POST', '/api/auth/recovery-code', {currentPassword:input.value});
+        if (!view.current()) return;
+        if (!/^[A-F0-9]{4}(-[A-F0-9]{4}){7}$/.test(data?.code)) throw new Error('没有收到完整恢复码，请重新生成。');
+        message(recoveryStatus, '仅显示这一次，请立即保存。有效期至 ' + dateLabel(data.expiresAt));
+        output.innerHTML = '<code tabindex="0"></code><button type="button" class="btn ghost">已保存，隐藏恢复码</button>';
+        const code = output.querySelector('code');
+        code.textContent = data.code; code.focus();
+        output.querySelector('button').onclick = () => {
+          output.replaceChildren(); message(recoveryStatus, '恢复码已隐藏。'); issue.focus();
+        };
+      } catch (error) {
+        if (view.current()) message(recoveryStatus, error.message, true);
+      } finally {
+        input.value = '';
+        if (view.current()) { mutating = false; busy(); }
+      }
+    };
 
     function sessionRecord(item, index) {
       const current = item.current === true;
@@ -215,6 +295,7 @@ const Enterprise = (() => {
       revokeOthers.disabled = reading || mutating || !sessions.some(item => !item.current);
       list.querySelectorAll('[data-revoke-session]').forEach(button => { button.disabled = reading || mutating; });
       submit.disabled = mutating;
+      issue.disabled = mutating;
     }
     async function loadSessions(focus = false) {
       const ticket = ++sessionTicket;
@@ -421,5 +502,5 @@ const Enterprise = (() => {
     root.querySelector('.page-intro h1').setAttribute('tabindex','-1'); root.querySelector('.page-intro h1').focus({preventScroll:true});
     loadCourses(); return load();
   }
-  return {startRoute, scope, request, authOptions, navigation, passwordLength, security, audit};
+  return {startRoute, scope, request, authOptions, navigation, passwordLength, security, recover, audit};
 })();

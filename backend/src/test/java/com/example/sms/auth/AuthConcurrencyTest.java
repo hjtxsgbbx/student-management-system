@@ -4,6 +4,8 @@ import com.example.sms.ApiTestSupport;
 import com.example.sms.auth.dto.ChangePasswordRequest;
 import com.example.sms.common.Role;
 import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -36,6 +38,52 @@ class AuthConcurrencyTest extends ApiTestSupport {
 
     @Test void studentOldCredentialCannotIssueSessionAcrossPasswordCommit() throws Exception {
         assertPasswordChangeSerializesLogin("student", "student_id", "stu_0101", STUDENT, Role.STUDENT);
+    }
+
+    @Test void twoConcurrentRequestsCannotRedeemOneCodeTwice() throws Exception {
+        String original = jdbc.queryForObject("SELECT password FROM teacher WHERE teacher_id='t_02'", String.class);
+        String token = teacher2Token();
+        try {
+            String code = ok(postReq("/api/auth/recovery-code", token, "{\"currentPassword\":\"123456\"}"))
+                    .path("code").asText();
+            String request = om.writeValueAsString(Map.of("loginName", TEACHER2, "code", code,
+                    "newPassword", "ConcurrentRecovery-2027"));
+            assertThat(race(2, "/api/auth/recover", request)).containsExactlyInAnyOrder(200, 400);
+            expect(401, getReq("/api/me", token));
+            assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM account_recovery", Integer.class)).isZero();
+        } finally {
+            jdbc.update("UPDATE teacher SET password=? WHERE teacher_id='t_02'", original);
+            jdbc.update("DELETE FROM auth_session WHERE user_id='t_02'");
+            jdbc.update("DELETE FROM account_recovery WHERE user_id='t_02'");
+        }
+    }
+
+    @Test void concurrentFailuresShareOneLimitAcrossIndependentTransactions() throws Exception {
+        String request = "{\"loginName\":\"unlisted-user\",\"password\":\"wrong\"}";
+        var statuses = race(8, "/api/auth/login", request);
+        assertThat(statuses).containsExactlyInAnyOrder(401, 401, 401, 401, 401, 429, 429, 429);
+        expect(429, postReq("/api/auth/login", null, request));
+    }
+
+    private List<Integer> race(int count, String path, String body) throws Exception {
+        var executor = Executors.newFixedThreadPool(count);
+        var ready = new CountDownLatch(count);
+        try {
+            List<Future<Integer>> calls = new ArrayList<>();
+            for (int i = 0; i < count; i++) {
+                calls.add(executor.submit(() -> {
+                    ready.countDown();
+                    if (!ready.await(10, TimeUnit.SECONDS)) throw new TimeoutException();
+                    return postReq(path, null, body).andReturn().getResponse().getStatus();
+                }));
+            }
+            List<Integer> result = new ArrayList<>();
+            for (var call : calls) result.add(call.get(20, TimeUnit.SECONDS));
+            return result;
+        } finally {
+            executor.shutdownNow();
+            assertThat(executor.awaitTermination(10, TimeUnit.SECONDS)).isTrue();
+        }
     }
 
     private void assertPasswordChangeSerializesLogin(String table, String key, String id,

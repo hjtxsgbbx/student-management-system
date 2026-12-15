@@ -77,7 +77,7 @@ def measure(db, database, base, tokens, index, mode, teacher, admin):
     db.sql(database, "\n".join(f"""
         INSERT INTO course(course_id,code,name,owner_teacher_id,created_at)
         VALUES ('{key}','{key}','并发验收','t_01',CURRENT_TIMESTAMP);
-        INSERT INTO campus_offering VALUES ('{key}','bench','{key}',2,{capacity});
+        INSERT INTO campus_offering(course_id,term_id,subject_code,credits,capacity) VALUES ('{key}','bench','{key}',2,{capacity});
     """ for key in courses))
     tickets = [(student, courses[i % len(courses)]) for i, student in enumerate(tokens)]
     if mode == 2:
@@ -150,13 +150,20 @@ def rows_digest(sql):
 
 
 def restore(db, source, jar, latest_score):
-    # The source JVM has stopped. Keep the dump in memory and restore into a different empty database.
+    # The source JVM has stopped. Keep the dump in memory; never overwrite a user database.
+    began = perf_counter()
     backup = dump(db, source)
+    with Sandbox(IMAGE, False).open() as replica:
+        require(replica.cid != db.cid and replica.address() != db.address(), "Restore must use another MySQL instance")
+        return check_recovery(replica, backup, jar, latest_score, began)
+
+
+def check_recovery(db, backup, jar, latest_score, began):
     expected = rows_digest(backup)
     digest = sha256(backup.encode()).hexdigest()
     target = db.create_database("restore")
     start = perf_counter()
-    db.sql(target, backup)
+    db.sql(target, "SET autocommit=0;\n" + backup + "\nCOMMIT;", timeout=240)
     elapsed = perf_counter() - start
     tables = set(db.sql(target, "SHOW TABLES;").stdout.split())
     recovered = dump(db, target)
@@ -174,7 +181,7 @@ def restore(db, source, jar, latest_score):
         original = request(base, "GET", "results/transcript/term_autumn/1", student)
         require(current == [latest_score] and original["courses"][0]["score"] == 42,
                 "Restored current grade or original transcript cannot be read")
-    return (f"恢复校验通过。新空库导入耗时 {elapsed:.2f} 秒。{len(tables)} 张表的定义和 {expected[0]} 行数据一致，"
+    return (f"独立 MySQL 容器恢复校验通过。从备份、启动目标实例到重启应用及业务回查共 {perf_counter()-began:.2f} 秒。新空库导入耗时 {elapsed:.2f} 秒。{len(tables)} 张表的定义和 {expected[0]} 行数据一致，"
             f"重启后学生回查 DB-201 的旧版 42 分和当前 {latest_score} 分。\n\n"
             f"- 内存备份 SHA-256 为 `{digest}`\n- 行内容 SHA-256 为 `{expected[1]}`")
 

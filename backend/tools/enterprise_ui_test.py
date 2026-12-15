@@ -71,6 +71,64 @@ def test_security_route_is_available_to_both_roles(page, base_url):
     expect(page.get_by_role("heading", name="账号与安全")).to_be_visible()
 
 
+def test_cookie_and_single_use_recovery_work_end_to_end(browser):
+    # This case changes an account's password. Always use a private, disposable H2 database.
+    with isolated_server(verification_fixture=True) as base:
+        context = browser.new_context(viewport={"width": 390, "height": 844})
+        page = context.new_page()
+        page.set_default_timeout(10_000)
+        try:
+            page.goto(base + "/#/login")
+            page.evaluate("localStorage.setItem('sms.token', 'obsolete')")
+            page.reload()
+            with page.expect_response("**/api/auth/login") as result:
+                login(page, ("admin01", "123456"))
+            assert "token" not in result.value.json()
+            cookie = next(c for c in context.cookies() if c["name"] == "sms-session")
+            assert cookie["httpOnly"] and cookie["sameSite"] == "Strict"
+            assert page.evaluate("localStorage.getItem('sms.token')") is None
+            assert page.evaluate("!('Authorization' in Store.headers())")
+            proof = page.evaluate("Store.csrf")
+            assert proof and proof != cookie["value"]
+            page.goto(base + "/#/account/security")
+            expect(page.locator("#recovery-code-form")).to_be_visible()
+            page.reload()
+            expect(page.locator("#session-list")).to_have_attribute("data-state", "ready")
+            assert page.evaluate("Store.csrf") == proof
+            page.fill("#recovery-password", "wrong")
+            page.click("#recovery-code-form button[type=submit]")
+            expect(page.locator("#recovery-status")).to_contain_text("当前口令不正确")
+            page.fill("#recovery-password", "123456")
+            page.click("#recovery-code-form button[type=submit]")
+            code = page.locator("#recovery-output code").inner_text()
+            assert len(code.replace("-", "")) == 32
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            storage = page.evaluate("JSON.stringify([localStorage, sessionStorage, document.cookie])")
+            assert not any(secret in storage for secret in (cookie["value"], proof, code))
+            page.click("#recovery-output button")
+            expect(page.locator("#recovery-output")).to_be_empty()
+            page.evaluate("document.querySelector('[data-logout]').click()")
+            expect(page.locator("#login-form")).to_be_visible()
+            assert not any(c["name"] == "sms-session" for c in context.cookies())
+            replacement = "  新的口令验证 🌿 2027  "
+            for first in (True, False):
+                page.click('a[href="#/recover"]')
+                page.fill("#recover-login", "admin01")
+                page.fill("#recover-code", code)
+                page.fill("#recover-new", replacement)
+                page.fill("#recover-confirm", replacement)
+                page.click("#recover-form button")
+                if first:
+                    expect(page.locator("#login-err")).to_contain_text("口令已重设")
+                else:
+                    expect(page.locator("#recover-error")).to_contain_text("恢复码无效")
+            page.click('a[href="#/login"]')
+            login(page, ("admin01", replacement))
+            expect(page).to_have_url(base + "/#/campus/home")
+        finally:
+            context.close()
+
+
 def test_password_form_uses_code_point_policy_and_keeps_password_values(page):
     login(page, STUDENT)
     page.get_by_role("link", name="账号与安全").click()
@@ -240,10 +298,11 @@ def mock_identity(page, role="TEACHER"):
                         {"key": "campus", "label": "服务", "to": "/campus/home"}]),
     }
     page.route("**/api/auth/login", lambda route: route.fulfill(
-        json={"token": "teacher-token" if role == "TEACHER" else "student-token",
+        json={"user": me,
               "redirectTo": "/teacher/dashboard" if role == "TEACHER" else "/student/today"}))
-    page.route("**/api/me", lambda route: route.fulfill(json=me))
+    page.route("**/api/me", lambda route: route.fulfill(json=me, headers={"X-CSRF-Token": role + "-proof"}))
     page.route("**/api/campus/overview", lambda route: route.fulfill(json={"courses": [], "sessions": [], "notices": []}))
+    page.route("**/api/campus/notices?size=1", lambda route: route.fulfill(json={"notices": [], "unread": 0}))
     page.route("**/api/teacher/gradebook", lambda route: route.fulfill(json={"groups": []}))
     page.route("**/api/auth/logout", lambda route: route.fulfill(json={"loggedOut": True}))
     page.route("**/api/auth/sessions", lambda route: route.fulfill(json={
@@ -360,10 +419,8 @@ def test_client_other_tab_login_preserves_shared_session(client_page, static_bas
     waiting.goto(static_base_url + "/#/" + public_route)
     expect(waiting.locator("#login-form" if public_route == "login" else "#register-form")).to_be_visible()
     waiting.evaluate("""() => {
-        window.__tokenEvents = [];
-        window.addEventListener('storage', event => {
-            if (event.key === TOKEN_KEY) window.__tokenEvents.push(event.newValue);
-        });
+        window.__sessionEvents = [];
+        sessionEvents.addEventListener('message', event => window.__sessionEvents.push(event.data));
     }""")
     signing_in.goto(static_base_url + "/#/login")
     account = TEACHER if role == "TEACHER" else STUDENT
@@ -371,14 +428,14 @@ def test_client_other_tab_login_preserves_shared_session(client_page, static_bas
     signing_in.fill("#password", account[1])
     with signing_in.expect_response(lambda response: response.url.endswith("/api/auth/login")):
         signing_in.click("#login-btn")
-    token = "teacher-token" if role == "TEACHER" else "student-token"
-    waiting.wait_for_function("token => window.__tokenEvents.includes(token)", arg=token)
-    assert waiting.evaluate("Store.token") == token
+    waiting.wait_for_function("window.__sessionEvents.includes('opened')")
+    assert waiting.evaluate("window.__sessionEvents") == ["opened"]
     destination = "/#/teacher/dashboard" if role == "TEACHER" else "/#/student/today"
     for tab in (waiting, signing_in):
         expect(tab).to_have_url(static_base_url + destination)
         expect(tab.locator(".userbar")).to_contain_text("教师甲" if role == "TEACHER" else "学生乙")
-        assert tab.evaluate("Store.token") == token
+        assert tab.evaluate("Store.csrf") == role + "-proof"
+        assert tab.evaluate("localStorage.getItem('sms.token')") is None
     signing_in.get_by_role("button", name="退出登录").click()
     for tab in (waiting, signing_in):
         expect(tab.locator("#login-form")).to_be_visible()
@@ -398,6 +455,8 @@ def test_client_logout_finishes_after_navigation(client_page, static_base_url, s
     expect(page.locator("#session-list")).to_have_attribute("data-state", "ready")
     finish_deferred(page, payload={"loggedOut": True}, status=status)
     expect(page.locator("#login-form")).to_be_visible()
+    if status == 503:
+        expect(page.get_by_role("button", name="重试退出")).to_be_visible()
     assert page.evaluate("Store.token") is None
     assert page.evaluate("Store.me") is None
 
@@ -421,7 +480,7 @@ def test_client_old_logout_cannot_clear_later_login(client_page, static_base_url
     finish_deferred(page, payload={"loggedOut": True}, status=status)
     expect(page).to_have_url(static_base_url + "/#/student/today")
     expect(page.locator(".userbar")).to_contain_text("学生乙")
-    assert page.evaluate("Store.token") == "student-token"
+    assert page.evaluate("Store.csrf") == "STUDENT-proof"
 
 
 @pytest.mark.parametrize("status", [200, 401, 503])
@@ -438,7 +497,7 @@ def test_client_old_course_response_cannot_replace_new_route(client_page, static
     finish_deferred(page, payload={"items": [], "message": "旧页面响应"}, status=status)
     expect(page).to_have_url(static_base_url + "/#/account/security")
     expect(page.get_by_role("heading", name="账号与安全", exact=True)).to_be_visible()
-    assert page.evaluate("Store.token") == "teacher-token"
+    assert page.evaluate("Store.csrf") == "TEACHER-proof"
 
 
 @pytest.mark.parametrize("status", [200, 401])
@@ -456,10 +515,10 @@ def test_client_old_login_response_cannot_overwrite_next_login(client_page, stat
     page.fill("#password", "123456")
     page.click("#login-btn")
     page.wait_for_function("window.__deferred.length === 2")
-    finish_deferred(page, index=1, payload={"token": "teacher-token"})
+    finish_deferred(page, index=1, payload={"user": {"role": "TEACHER"}})
     expect(page).to_have_url(static_base_url + "/#/teacher/dashboard")
-    finish_deferred(page, index=0, payload={"token": "old-token"}, status=status)
-    assert page.evaluate("Store.token") == "teacher-token"
+    finish_deferred(page, index=0, payload={"user": {"role": "STUDENT"}}, status=status)
+    assert page.evaluate("Store.csrf") == "TEACHER-proof"
     expect(page.locator(".userbar")).to_contain_text("教师甲")
 
 
@@ -474,7 +533,7 @@ def test_client_late_auth_options_cannot_open_new_registration(client_page, stat
     finish_deferred(page, payload=auth_options())
     expect(page).to_have_url(static_base_url + "/#/teacher/dashboard")
     expect(page.locator(".demo-roles")).to_have_count(0)
-    assert page.evaluate("Store.token") == "teacher-token"
+    assert page.evaluate("Store.csrf") == "TEACHER-proof"
 
 
 @pytest.mark.parametrize("status", [200, 401])
@@ -498,7 +557,7 @@ def test_client_old_security_response_cannot_expire_new_account(client_page, sta
     expect(page).to_have_url(static_base_url + "/#/student/today")
     expect(page.locator(".userbar")).to_contain_text("学生乙")
     expect(page.get_by_role("link", name="教学历史")).to_have_count(0)
-    assert page.evaluate("Store.token") == "student-token"
+    assert page.evaluate("Store.csrf") == "STUDENT-proof"
     assert page.evaluate("Store.me.navigation") == me["navigation"]
 
 

@@ -18,14 +18,21 @@ import org.springframework.web.servlet.HandlerInterceptor;
 public class AuthInterceptor implements HandlerInterceptor {
 
     private final TokenStore tokenStore;
+    private final BrowserSession browser;
+    private static final String COOKIE_TOKEN = AuthInterceptor.class.getName() + ".cookie";
 
-    public AuthInterceptor(TokenStore tokenStore) {
+    public AuthInterceptor(TokenStore tokenStore, BrowserSession browser) {
         this.tokenStore = tokenStore;
+        this.browser = browser;
     }
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
             throws Exception {
+        response.setHeader("Cache-Control", "no-store");
+        if (request.getHeader("Authorization") == null && request.getHeader("X-Token") == null) {
+            request.setAttribute(COOKIE_TOKEN, browser.authenticate(request));
+        }
         CurrentUser user = tokenStore.resolve(extractToken(request));
         if (user == null) {
             writeUnauthorized(response);
@@ -41,8 +48,13 @@ public class AuthInterceptor implements HandlerInterceptor {
         AuthContext.clear();
     }
 
-    /** 支持 Authorization: Bearer &lt;token&gt;，也接受 X-Token（便于 curl 演示）。 */
+    static boolean usingCookie(HttpServletRequest request) {
+        return request.getAttribute(COOKIE_TOKEN) != null;
+    }
+
+    /** Explicit credentials take precedence, even when invalid. */
     static String extractToken(HttpServletRequest request) {
+        if (usingCookie(request)) return (String) request.getAttribute(COOKIE_TOKEN);
         String header = request.getHeader("Authorization");
         if (header != null && header.startsWith("Bearer ")) {
             return header.substring(7).trim();

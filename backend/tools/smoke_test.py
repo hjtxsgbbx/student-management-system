@@ -222,12 +222,12 @@ check("BR12 并列给出双方的值",
       stale and stale["yourVersion"] == 6 and stale["currentVersion"] == 7
       and stale["yourValues"][0]["score"] == 85 and stale["rejectedWrite"] is True, stale)
 
-st, inc = call("POST", "/api/teacher/courses/crs_01/scoresheets/grp_01b/confirm", tt)
+st, inc = call("POST", "/api/teacher/courses/crs_01/scoresheets/grp_01b/confirm?version=3", tt)
 check("E5-7 有未录入 409 INCOMPLETE_SHEET",
       st == 409 and inc["error"] == "INCOMPLETE_SHEET", (st, inc))
 check("E5-7 列出未录入学生", inc and len(inc["notRecorded"]) == 1, inc and inc.get("notRecorded"))
 
-st, conf = call("POST", "/api/teacher/courses/crs_01/scoresheets/grp_01a/confirm", tt)
+st, conf = call("POST", "/api/teacher/courses/crs_01/scoresheets/grp_01a/confirm?version=7", tt)
 check("E5-7 全部录入后可确认", st == 200 and conf["status"] == "CONFIRMED", (st, conf))
 check("E5-7 只影响本班", conf and conf["otherGroupsAffected"] is False, conf)
 

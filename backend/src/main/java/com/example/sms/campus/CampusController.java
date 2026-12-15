@@ -34,6 +34,14 @@ public class CampusController {
         return dashboard.overview(AuthContext.require());
     }
 
+    @GetMapping("/notices")
+    public Map<String,Object> notices(@RequestParam(defaultValue="") String q,
+                                      @RequestParam(defaultValue="false") boolean unreadOnly,
+                                      @RequestParam(defaultValue="1") int page,
+                                      @RequestParam(defaultValue="25") int size) {
+        return inbox.page(AuthContext.require(), q, unreadOnly, page, size);
+    }
+
     @PostMapping("/notices/{id}/read")
     public Map<String,Boolean> read(@PathVariable String id) {
         inbox.markRead(AuthContext.require(), id);
@@ -41,9 +49,11 @@ public class CampusController {
     }
 
     @GetMapping("/directory")
-    public Map<String,Object> directory(@RequestParam(defaultValue="") String q) {
+    public Map<String,Object> directory(@RequestParam(defaultValue="") String q,
+                                        @RequestParam(defaultValue="1") int page,
+                                        @RequestParam(defaultValue="50") int size) {
         admin();
-        return dashboard.directory(q);
+        return dashboard.directory(q,page,size);
     }
 
     record Staff(@NotBlank @Pattern(regexp="[A-Za-z][A-Za-z0-9._-]{2,39}") String login,
@@ -74,11 +84,22 @@ public class CampusController {
                     @NotBlank @Size(max=100) String name,
                     @NotNull @Min(1) @Max(5000) Integer capacity,
                     @NotNull @Digits(integer=3,fraction=1) @DecimalMin("0.1") BigDecimal credits,
-                    @Size(max=32) String existingId, String coverKey) {}
+                    @Size(max=32) String existingId, String coverKey,
+                    LocalDate addOpensOn, LocalDate addClosesOn, LocalDate dropClosesOn) {}
 
     @PostMapping("/offerings")
     public Map<String,String> offering(@Valid @RequestBody Offering input) {
         return Map.of("courseId", office.offer(admin(), input));
+    }
+
+    record OfferingEdit(@NotBlank @Size(max=32) String expectedTeacherId, @NotNull @Min(0) Integer revision,
+                        @NotBlank @Pattern(regexp="[A-Z0-9-]{2,20}") String code,
+                        @NotBlank @Size(max=100) String name,
+                        LocalDate addOpensOn, LocalDate addClosesOn, LocalDate dropClosesOn) {}
+
+    @PutMapping("/offerings/{id}")
+    public Map<String,Integer> editOffering(@PathVariable String id, @Valid @RequestBody OfferingEdit input) {
+        return Map.of("revision", office.editOffering(admin(),id,input));
     }
 
     record Handoff(@NotBlank @Size(max=32) String from, @NotBlank @Size(max=32) String to) {}

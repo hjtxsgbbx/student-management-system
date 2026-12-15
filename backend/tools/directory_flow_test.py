@@ -33,7 +33,7 @@ def isolated_directory_target():
 
 def request(page, method, path, data=None):
     return page.request.fetch(BASE + path, method=method, data=data,
-                              headers={"Authorization":"Bearer " + page.evaluate("Store.token")})
+                              headers=page.evaluate("Store.headers()"))
 
 
 def test_import_preview_create_credentials_and_transfer(page):

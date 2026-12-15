@@ -171,3 +171,65 @@ def test_handoff_and_notice(office, browser, campus_base):
         assert response.value.ok
         page.goto(campus_base + '/#/campus/notices')
         expect(notice).to_contain_text('已读')
+
+
+def test_course_edits_and_full_code_across_terms(office, browser, campus_base):
+    code = 'ALGEBRA-LONG-2024'
+    with browser.new_context() as context:
+        teacher = context.new_page()
+        teacher.goto(campus_base + '/#/login')
+        login(teacher, ('teacher01', '123456'))
+        teacher.goto(campus_base + '/#/teacher/courses')
+        teacher.click('#new-course')
+        teacher.fill('#c-name', '矩阵初步')
+        teacher.fill('#c-code', 'MATRIX-NEW')
+        teacher.click('#c-submit')
+        button = teacher.locator('.course-card').filter(has_text='MATRIX-NEW').locator('[data-edit-course]')
+        first = button.get_attribute('data-edit-course')
+        button.click()
+        teacher.fill('#c-code', code)
+        teacher.fill('#c-name', '线性代数')
+        teacher.click('#c-submit')
+        expect(teacher.locator('.course-card').filter(has_text=code)).to_contain_text('线性代数')
+
+    visit(office, 'terms')
+    for index, title in enumerate(('代数第一学期', '代数第二学期')):
+        term = submit(office, 'term', 'terms', title=title, start='2020-01-01', end='2099-12-31')
+        expect(office.locator('tr').filter(has_text=title)).to_have_count(1)
+        created = submit(office, 'offering', 'offerings', mode='repeat' if index else 'archive',
+                         ref=first, termId=term['termId'], addOpensOn='2020-01-01',
+                         addClosesOn='2099-02-02', dropClosesOn='2099-03-03')
+        row = office.locator('tr').filter(has_text=title).filter(has_text=code)
+        expect(row).to_contain_text('2099-03-03')
+    second = created['courseId']
+    office.click(f'[data-edit-offering="{second}"]')
+    expect(office.locator('#offering-editor [name=code]')).to_have_value(code)
+    result = submit(office, 'edit-offering', 'offerings/' + second, dropClosesOn='2099-04-04')
+    assert result['revision'] == 1
+    expect(row).to_contain_text('2099-04-04')
+
+    with browser.new_context() as context:
+        student = context.new_page()
+        student.goto(campus_base + '/#/login')
+        login(student, ('s2026010101', '123456'))
+        student.locator('.rail a[href="#/student/courses"]').click()
+        student.locator('.study-links a[href="#/campus/enroll"]').click()
+        student.fill('[data-catalog] [name=q]', code)
+        student.click('[data-catalog] [type=submit]')
+        expect(student.locator('[data-course]')).to_have_count(2)
+        for course_id in (first, second):
+            section = student.locator(f'[data-course="{course_id}"]')
+            expect(section).to_contain_text(code)
+            section.locator('[data-enroll=join]').click()
+            expect(section.locator('[data-enroll=drop]')).to_be_visible()
+        for tab in ('courses', 'grades'):
+            student.goto(campus_base + '/#/student/' + tab)
+            current = student.locator(f'[data-page="student-{tab}"]')
+            current.locator('#student-course-search').fill(code)
+            rows = current.locator('table.student-courses tbody tr:visible')
+            expect(rows).to_have_count(2)
+            expect(rows.filter(has_text='代数第一学期')).to_have_count(1)
+            expect(rows.filter(has_text='代数第二学期')).to_have_count(1)
+            current.locator('#student-term').select_option(label='代数第二学期')
+            expect(rows).to_have_count(1)
+            expect(rows).to_contain_text('代数第二学期')

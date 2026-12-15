@@ -12,10 +12,10 @@
 |---|---|
 | 技术栈 | Java 17 · Spring Boot 3.5.16 · MyBatis Starter 3.0.5 · MySQL 8（另带 H2 免安装模式） |
 | 覆盖页面 | 教务中心、校园服务、登录、学生注册、教师看板、课程目录与总览、班级与学生目录、课程工作台、学生课程与单课成绩详情、个人成绩单、账号安全、教学历史 |
-| 接口 | **72** 个映射方法，按 HTTP 方法与路径去重共 73 项（§四） |
-| 数据表 | 32 张应用表，含 20 张教务新增表、9 张教学业务表、`id_seq`、`auth_session`、`grade_audit_event`；生产另有 Flyway history |
+| 接口 | **78** 个映射方法，按 HTTP 方法与路径去重共 79 项（§四） |
+| 数据表 | 35 张应用表，含 V6 的两张账号表与 V7 的请假归档表。生产另计 Flyway history |
 | 前端 | 原生 JS/CSS，免构建；校园图随应用打包，无 CDN 依赖 |
-| 自测 | **231 个 JUnit 用例定义**（参数化展开 245 项）、**92 项黑盒冒烟**。详见 §九及[选课并发与全量回归](../02-交付报告/选课并发优化-2026-12-15/README.md) |
+| 自测 | 见第九节的用例清单、[验证命令](tools/README.md)与[历史并发基线](../02-交付报告/选课并发优化-2026-12-15/README.md) |
 
 **前端已包含**，浏览器打开 <http://127.0.0.1:8080/> 即为可交互原型：登录 →（教务）教务概览／班级目录／学期与开课／成绩审批，（教师）看板／我的课程／课程工作台（课程总览 + 成绩录入 + 成员管理）；（学生）今日课历、课程、成绩和服务。
 设计稿里的 `优化页面/*.html` 是视觉稿，本工程按 `页面设计规范.md` 的骨架/组件规则重新实现，代码见 [static](src/main/resources/static/)。桌面共用一个侧栏，手机用底部导航和可收起的班级与筛选面板。
@@ -53,7 +53,7 @@ mvn spring-boot:run
 
 以上 `<` 为 Bash / cmd 输入重定向；PowerShell 用户可在 `backend/` 启动 `mysql -u root -p --default-character-set=utf8mb4 sms`，再在 mysql 提示符依次执行 `SOURCE sql/01-schema.sql;`、`SOURCE sql/02-data.sql;`、`SOURCE sql/03-indexes-mysql.sql;`。
 
-**已有 MySQL 数据库**。先备份并停止旧服务，已有 Flyway 历史的库先核对历史、只迁移待执行版本。仅原始十表且没有 Flyway 历史的库按[企业部署运行手册](../02-交付报告/企业部署运行手册.md)执行显式 `baseline 1`、`migrate`、离线 `passwords --dry-run` / `--execute`，验证后再启动 `prod`。`01-schema.sql` 仅是完整演示建表脚本，不能替代旧库增量迁移。**不要对已有库重跑种子文件 `02-data.sql`**。生产空库由 Flyway 执行 V1→V2→V3→V4，不导入演示账号；首位教务员用 `deploy/database_admin.py init-admin` 创建，口令通过隐藏输入或秘密环境变量提供。
+**已有 MySQL 数据库**。先备份并停止旧服务，已有 Flyway 历史的库先核对历史、只迁移待执行版本。仅原始十表且没有 Flyway 历史的库按[企业部署运行手册](../02-交付报告/企业部署运行手册.md)执行显式 `baseline 1`、`migrate`、离线 `passwords --dry-run` / `--execute`，验证后再启动 `prod`。`01-schema.sql` 仅是完整演示建表脚本，不能替代旧库增量迁移。**不要对已有库重跑种子文件 `02-data.sql`**。生产空库由 Flyway 执行 V1 至 V7，不导入演示账号；首位教务员用 `deploy/database_admin.py init-admin` 创建，口令通过隐藏输入或秘密环境变量提供。
 
 ### 打开方式
 
@@ -72,7 +72,7 @@ python -X utf8 tools/demo.py --jar target/verification/student-management-system
 | 教师（王芳，用于验证越权） | `teacher02` | `123456` |
 | 学生（张伟） | `s2026010101` | `123456` |
 
-调用受保护接口带 token：`Authorization: Bearer <token>`（也接受 `X-Token`）。
+浏览器使用同源 HttpOnly 会话 Cookie，发送 `X-SMS-Client: browser`，并在写请求附上 `GET /api/me` 响应头提供的 `X-CSRF-Token`。生产网站须使用 HTTPS。命令行客户端仍可使用 `Authorization: Bearer <token>`。
 
 演示快捷入口和自助注册由本机教学启动器显式启用。生产 `prod` 默认关闭两者；新建口令为 15–128 个 Unicode 字符，允许空格，数据库使用 Argon2id。会话仅存 token 摘要，空闲 120 分钟、绝对 12 小时到期，重启应用后仍保留；页面「账号与安全」可撤销会话或修改口令。
 
@@ -93,9 +93,22 @@ python -X utf8 tools/demo.py --jar target/verification/student-management-system
 
 学生页面从 [daybook.js](src/main/resources/static/daybook.js) 进入导航、今日课历、成绩提醒和服务目录。[student-catalog.js](src/main/resources/static/student-catalog.js) 处理书封、成绩列表与筛选。[daybook.css](src/main/resources/static/daybook.css) 定义课历、单册阅读和移动导航。
 
-## 四 接口清单（72 个映射方法，73 项方法与路径组合）
+## 四 接口清单（78 个映射方法，79 项方法与路径组合）
 
-见[逐条实测记录](../02-交付报告/选课并发优化-2026-12-15/routes.md)。批量加入成员的两种 URL 共用一个方法。每次验收在独立的回环地址启动被测包，读取该进程的 Spring MVC 应用映射，并校验正常业务请求和写入后的回查。下面的命令在 `backend` 下、全量构建完成后运行。
+新增或调整的入口如下。
+
+| 方法 | 路径 | 验证重点 |
+|---|---|---|
+| PUT | `/api/teacher/courses/{courseId}` | 教师修改空课，提交原代码与名称以核对并发修改 |
+| PUT | `/api/campus/offerings/{id}` | 教务维护课程和选退课日期，核对主讲人与版本 |
+| GET | `/api/campus/notices` | `q`、`unreadOnly`、`page`、`size` 联查。默认 25 条，未读数独立统计 |
+| GET | `/api/campus/directory` | 学籍按学号分页，默认 50 条，单页最多 100 条 |
+| GET | `/api/schedule/enroll` | 按学期、关键字和页码读取教学班，默认 20 条 |
+| GET | `/api/schedule/enroll/{courseId}/sessions` | 仅取指定教学班的时间与教室 |
+| POST | `/api/auth/recovery-code` | 核对当前口令后生成一次性恢复码 |
+| POST | `/api/auth/recover` | 登录名、恢复码与新口令。成功后注销该账号的所有会话 |
+
+上一版本见[逐条实测记录](../02-交付报告/选课并发优化-2026-12-15/routes.md)。批量加入成员的两种 URL 共用一个方法。每次验收在独立的回环地址启动被测包，读取该进程的 Spring MVC 应用映射，并校验正常业务请求和写入后的回查。下面的命令在 `backend` 下、全量构建完成后运行。
 
 ```powershell
 python tools/verify_routes.py --jar target/verification/student-management-system-1.0.0.jar --output target/verification/routes.md
@@ -156,7 +169,7 @@ python tools/verify_routes.py --jar target/verification/student-management-syste
 | E5-4 | DELETE | `/api/teacher/courses/{courseId}/members/{studentId}` | 按课程、成绩单顺序加锁。有草稿或已锁定时拒绝移除，移除时一并清理空分数行 | `WorkspaceController.removeMember` |
 | E5-5 | GET | `/api/teacher/courses/{courseId}/scoresheets/{groupId}` | 成绩单 | `WorkspaceController.scoresheet` |
 | E5-6 | PUT | `/api/teacher/courses/{courseId}/scoresheets/{groupId}` | 按整张版本号校验，只写提交的学生行；未提交的页不变 | `WorkspaceController.saveDraft` |
-| E5-7 | POST | `/api/teacher/courses/{courseId}/scoresheets/{groupId}/confirm` | 网页通过 `?version=N` 校验核对版本。旧客户端不传版本仍可确认。 | `WorkspaceController.confirm` |
+| E5-7 | POST | `/api/teacher/courses/{courseId}/scoresheets/{groupId}/confirm` | 必须提交 `?version=N`。缺少版本返回 400，版本过期返回 409。 | `WorkspaceController.confirm` |
 | E6-1 | GET | `/api/student/me` | 学生身份与当前班级 | `StudentSelfController.me` |
 | E6-2 | GET | `/api/student/courses` | 本人全部课程与成绩（可 `?status=`） | `StudentSelfController.courses` |
 | — | POST | `/api/auth/logout` | 退出（设计稿未列，外壳需要；BR14） | `AuthController.logout` |
@@ -175,7 +188,9 @@ python tools/verify_routes.py --jar target/verification/student-management-syste
 > 另有两处**搜索/分页参数**（设计稿在 mock 里体现、契约里未单列）：
 > `?q=` 用于班级学生与成绩单搜索，`?page=&pageSize=` 用于分页。
 
-E5-5 返回当前查询范围的 `total`、已处理人数 `recorded`，有漏分时返回从 1 起算的 `firstMissingPage`。传入非空搜索词时 `matchedOf` 是全班人数。E6-2 只向学生展示已公布记录的 `confirmedAt`，未公布时不下发草稿分数和评语。
+E5-5 支持 `q` 与 `filter` 联用，筛选先于分页。可选 `all`、`missing`、`failed`、`from60`、`from70`、`from85`、`ABSENT`、`DEFERRED`。页面实时过滤当前页，按回车或「查全班」查全部已暂存记录。修改中的草稿需先保存。`classTotal` 和 `classRecorded` 始终按整班计算。
+
+E5-5 返回当前查询范围的 `total`、已处理人数 `recorded`，全班有漏分时返回未筛选名单中从 1 起算的 `firstMissingPage`。传入非空搜索词时 `matchedOf` 是全班人数。E6-2 只向学生展示已公布记录的 `confirmedAt`，未公布时不下发草稿分数和评语。
 
 ---
 
@@ -203,13 +218,13 @@ E5-5 返回当前查询范围的 `total`、已处理人数 `recorded`，有漏�
 | **BR04** | 账号与档案一起成功或一起失败；凭据只显示一次 | `StudentAccountService.create`（`@Transactional`，`showOnce`） |
 | **BR05** | 加入时班级分组是快照，转班不变 | `course_group.class_name_snapshot`、`course_member.joined_class_name` |
 | **BR06** | 三类删除的拒绝条件 | `CourseService.delete`、`ClassService.delete`、`StudentAccountService.delete` |
-| **BR07** | 课程代码与名称创建后不可修改 | 没有提供任何编辑端点（Q01 未决） |
+| **BR07** | 无教学记录时可修改基础信息，已有教学记录保留名称与科目代码 | [教师与教务编辑规则](../docs/courses.md) |
 | **BR08** | 分数为 0 时计入分数统计。分数为空时，缺考和缓考计入录入进度，其他情况仍待补录 | `ScoreMapper.effectiveExamState`、`ScoreEditor` |
 | **BR10** | 公布锁定原成绩单，重复确认只生效一次。补录、更正、补考与重修另行申请，经教务审批后生效 | `ScoresheetService.confirm`、`ScoresheetMapper.confirmIfDraft`、`ReviewController.decide` |
 | **BR11/BR15** | 未公布不下发草稿；未公布 ≠ 未通过 | `StudentSelfService.courses`（未公布时 `score`/`passStatus` 置 null） |
 | **BR12** | 并发冲突并列双方的值，不自动重试/覆盖；**版本递增本身就是闸门**（`UPDATE … WHERE version = ?`，抢不到就放弃） | `ScoresheetService.saveDraft` + `ScoresheetMapper.increaseVersionIfMatch`，用 `tools/concurrency_probe.py` 验证 |
 | **BR13** | 三项统计口径（含草稿，未录入不计不及格） | `CourseMapper.xml` |
-| **BR14** | 退出只撤销当前 Bearer 会话；改密撤销该账号全部会话 | `TokenStore.revoke`、`AuthService.changePassword` |
+| **BR14** | 退出只撤销当前会话，改密或成功找回会撤销该账号全部会话 | `TokenStore.revoke`、`AuthService.changePassword` |
 
 ---
 
@@ -219,7 +234,7 @@ E5-5 返回当前查询范围的 `total`、已处理人数 `recorded`，有漏�
 
 校验资格前锁定申请人的 `student` 行，随后检查班级成绩单、同学期同代码课程和课表冲突。同一学生同时选择两门课时，后持锁的事务会看到先提交的名单。若有空位且存在活跃候补，先按学生 ID 的固定顺序锁定本次申请人和候补人，再按票号递补。无候补时直接加入，有名额限制且已满时仅保留一张有效候补票。
 
-排课、退课、教师增删成员、手工递补等写操作仍需独占校园锁。`MemberService.addOneUnderLock` 要求已有事务且调用方已持锁，避免在选课中把共享锁升级为独占锁。新增写入口须沿用相同顺序。无需新增表或迁移。
+排课、退课、教师增删成员、手工递补等写操作仍需独占校园锁。`MemberService.admitUnderLock` 要求已有事务且调用方已持锁，避免在选课中把共享锁升级为独占锁。新增写入口须沿用相同顺序。窗口及请假归档需要 V5 和 V7。
 
 ## 七 数据模型要点
 
@@ -303,14 +318,19 @@ python -X utf8 tools/demo.py
 mvn test
 ```
 
-**231 个用例定义**，分 22 个测试类。DirectoryOperationsTest 的 3 组参数化展开后共运行 245 项。
+**273 个用例定义**，分 27 个测试类。DirectoryOperationsTest 和 AccountRecoveryTest 的 4 组参数化展开后共运行 289 项。
 
 | 测试类 | 用例 | 覆盖 |
 |---|---|---|
+| `AccountRecoveryTest` | 7 | 恢复码轮换、一次性消费、限流与会话撤销 |
+| `BrowserSessionTest` | 4 | 浏览器 Cookie、CSRF 与非浏览器凭据兼容 |
+| `CourseLifecycleTest` | 9 | 教师改课、授课交接、跨学期代码、平行班与历史保护 |
+| `PortalPagingTest` | 2 | 跨页通知检索、未读计数与学籍查询 |
 | `CampusApiTest` | 8 | 角色隔离、停用、交接、开课、锁定及转班 |
-| `ScheduleApiTest` | 18 | 时段精度与边界、批量排课、调课、教室、请假审批、考勤更正与隐私 |
-| `EnrollmentRulesTest` | 9 | 直接录取、重复请求、票序递补、过期与失效候补、撤销和容量保护 |
-| `ScheduleConcurrencyTest` | 1 | 竞争最后一席及候补顺序 |
+| `ScheduleApiTest` | 23 | 时段精度与边界、批量排课、调课、教室、请假审批、考勤更正与隐私 |
+| `EnrollmentRulesTest` | 15 | 直接录取、重复请求、票序递补、过期与失效候补、撤销和容量保护 |
+| `ScheduleConcurrencyTest` | 2 | 竞争最后一席及候补顺序 |
+| `PublicationRulesTest` | 4 | 分项权重、舍入、缺考和公布前重新核算 |
 | `ResultsApiTest` | 11 | 复核、更正、原分变化、缓考补考、分项、跨学期预览和成绩单 |
 | `ResultsRaceTest` | 1 | 双人审批的一次生效约束 |
 | `AuthApiTest` | 17 | E1-1／E1-2／E2-1、BR01 角色判定、BR14 退出、X-01 双向越权 |
@@ -319,14 +339,14 @@ mvn test
 | `DirectoryApiTest` | 23 | E4-1～E4-7、BR04 原子性与一次性凭据、BR06 两类删除闸、搜索/分页 |
 | `DirectoryOperationsTest` | 29 | 批量预览/原子创建/一次性凭据、边界输入与生产口令、转班快照和并发闸；参数化展开 43 项 |
 | `H2RuntimeIsolationTest` | 1 | 普通 H2 启动后无教学账号与成绩，演示和注册关闭 |
-| `WorkspaceApiTest` | 25 | E5-1～E5-7、BR08 null≠0、BR10 锁定只读、BR12 并发冲突、批量加入、缺失分数及 HTTP 405/415 |
+| `WorkspaceApiTest` | 27 | E5-1～E5-7、BR08 null≠0、BR10 锁定只读、BR12 并发冲突、批量加入、缺失分数及 HTTP 405/415 |
 | `RosterIntegrityTest` | 8 | 重复加人、锁定名单、空组清理、跨组读取、无效成绩整批拒绝与发号恢复 |
 | `StudentSelfApiTest` | 11 | E6-1／E6-2、BR15 不下发草稿、BR08 0 分计未通过、筛选无匹配 |
 | `DeleteGuardMapperTest` | 6 | 删除闸门**在 SQL 里**是否真的拦得住（有成员 / 有学生 / 有成绩时影响 0 行；不存在的 ID 不抛异常） |
 | `IdGeneratorTest` | 3 | 发号器契约：从种子值递增、四类序号互不干扰、连取 20 次不重复 |
 | `GradebookApiTest` | 6 | 零值与空课程、分段边界、读写归属、CSV 内容、评语版本、学生可见性 |
 | `EnterpriseAuthApiTest` | 20 | Argon2id、会话期限与撤销、账号失效、注册重名、改密与 Unicode/空格口令 |
-| `AuthConcurrencyTest` | 2 | 教师/学生旧凭据登录等待改密提交后必须失败 |
+| `AuthConcurrencyTest` | 4 | 教师/学生旧凭据登录等待改密提交后必须失败 |
 | `ProductionPolicyApiTest` | 3 | 生产关闭注册、统一长度策略、随机初始口令与摘要存储 |
 | `GradeAuditApiTest` | 12 | 暂存/公布/评语追溯、归属和角色隔离、筛选分页、请求 ID 与事务回滚 |
 
@@ -458,7 +478,7 @@ python -X utf8 tools/verify_mysql.py --jar target/verification/student-managemen
 
 | 编号 | 问题 | 本工程的处理 |
 |---|---|---|
-| **Q01** | 能否修改课程基础信息 | 不提供任何编辑入口与端点（S23 不排开发） |
+| **Q01** | 能否修改课程基础信息 | 有条件开放，个人未归档空课由教师改，学期开课由教务改。教学历史受保护 |
 | **Q04** | 成绩单锁定后能否新增成员 | 教师加入成员由 `app.rules.q04-reject-new-member-when-locked` 控制，默认 `true`，拒绝新增。兼容模式可关闭。学生自行选课仍受已确认班级限制。 |
 
 ### 2）一处样例数据与 seed 的冲突
@@ -476,8 +496,8 @@ P6 样例 `E6-2.ok` 里张伟在 `crs_02` 显示 `88.5 / 已通过`，但 `_seed
 
 | 项 | 现状 | 生产建议 |
 |---|---|---|
-| 口令存储 | Argon2id，生产随机初始口令，旧口令离线转换 | 配套泄漏口令检查、恢复流程与集中限流 |
-| 会话 | JDBC 持久化、仅存摘要、服务端到期与撤销 | 前端 Bearer 仍可被 JS 读取；评估 HttpOnly Cookie/CSRF、SSO/MFA |
+| 口令存储 | Argon2id、数据库限流和一次性恢复码 | 学校需提供遗失恢复码时的人工核验渠道 |
+| 会话 | 数据库存储会话摘要，Web 端使用 HttpOnly Cookie 与 CSRF 请求头 | 生产启用 HTTPS，保留同源访问并检查代理配置 |
 | 分页 | `LIMIT/OFFSET` | 数据量大时改游标分页 |
 
 ### 5）另外两点已实现但值得复核
@@ -495,7 +515,7 @@ P6 样例 `E6-2.ok` 里张伟在 `crs_02` 显示 `88.5 / 已通过`，但 `_seed
 | H2 控制台 | `enabled: true`（未限制来源） | 普通 H2 与教学演示均禁用控制台 | 见 `application-h2.yml` |
 | SQL 日志 | 生产 profile 也是 `com.example.sms.mapper: DEBUG`（会打印登录名、分数等参数） | 生产默认 `INFO`；要看 SQL 时用 `--logging.level.com.example.sms.mapper=DEBUG` 临时打开 | 改造后启动日志中 `==> Parameters` 行数为 **0** |
 
-> 前端单独部署到别的域名/端口时，启动加 `--app.cors.allowed-origin-patterns=http://192.168.1.10:5173`。
+ > 浏览器应用与 API 须对外保持同源。前端分开部署时用反向代理合并入口。
 > 不配就是仅本机；IPv6 回环 `[::1]` 不在默认白名单，需要时显式加上。
 
 ## 十一 适用边界
@@ -508,7 +528,7 @@ Q01 和 Q04 的现行口径见[待确认问题清单](../04-规划与待定/待�
 python tools/check_docs.py
 ```
 
-脚本对照源码核验首页总数、JUnit 定义总数、测试类明细与重复项，同时检查项目 Markdown 的本地行内链接与图片、首页资源、双 schema、V1 至 V4、生产配置和离线管理命令。页内锚点和外部网址不在扫描范围。指定 `--contracts-only` 时仅检查部署契约。
+脚本对照源码核验首页总数、JUnit 定义总数、测试类明细与重复项，同时检查项目 Markdown 的本地行内链接与图片、首页资源、双 schema、V1 至 V7、生产配置和离线管理命令。页内锚点和外部网址不在扫描范围。指定 `--contracts-only` 时仅检查部署契约。
 
 ## 目录批量与交互（2026-12-11）
 
@@ -527,7 +547,7 @@ python tools/check_docs.py
 
 输入课名先在浏览器匹配关键词，遇到跨学科课程可叠加两个图案。对未知标题，先生成稳定纹样，再由本机 BGE 检索候选。建议初值为首选分数不低于 0.60，且领先次选至少 0.08 才自动应用。分数是向量相似度，仍需按本校选课数据验证。手选或提交后，迟到的建议不会替换已选封面。旧课的 `cover_key` 为空时按原规则显示。新建、沿用开课与修改封面通过版本化的 `v1.主图` 或 `v1.主图.副图` 保存，调色和动效由绘图版本及标准化课名决定。旧课归档不改封面。
 
-模型由 [BAAI/bge-small-zh-v1.5](https://huggingface.co/BAAI/bge-small-zh-v1.5/tree/7999e1d3359715c523056ef9478215996d62a620) 导出，许可见 [NOTICE](src/main/resources/covers/NOTICE.txt)。运行只需 Java，首次检索按需读取本地量化权重，不会向外部传送课名。短标题截取前 32 个词元。可设 `APP_COVERS_SEMANTIC_ENABLED=false` 关闭检索，仍可手选和自动生成通用图案。扩展主题时同步更新 `course-art.js`、`CoverCatalog` 和 `covers/topics.txt`，使用 `python tools/export_cover_encoder.py 模型快照目录` 重新生成本地权重与参考向量，依赖见脚本开头。部署前执行 V4 迁移。
+模型由 [BAAI/bge-small-zh-v1.5](https://huggingface.co/BAAI/bge-small-zh-v1.5/tree/7999e1d3359715c523056ef9478215996d62a620) 导出，许可见 [NOTICE](src/main/resources/covers/NOTICE.txt)。运行只需 Java，首次检索按需读取本地量化权重，不会向外部传送课名。短标题截取前 32 个词元。可设 `APP_COVERS_SEMANTIC_ENABLED=false` 关闭检索，仍可手选和自动生成通用图案。扩展主题时同步更新 `course-art.js`、`CoverCatalog` 和 `covers/topics.txt`，使用 `python tools/export_cover_encoder.py 模型快照目录` 重新生成本地权重与参考向量，依赖见脚本开头。封面字段始于 V4，当前部署须完成 V7 迁移。
 
 成绩册沿用当前账号的课程列表与筛选顺序。翻阅时可用左右键、按钮或横向手势。只剩一门课程时收起翻页工具。成绩为零会显示 `0.0`，未公布和无有效分数的课程只显示状态。打印仍使用独立的成绩单排版。
 

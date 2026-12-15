@@ -12,7 +12,8 @@
       LEFT JOIN 仍会产出一行空行，不排除的话「未录入」会被算成 1。
     -->
     <sql id="statCols">
-        c.course_id, c.code, c.name, c.cover_key, c.cover_revision, c.owner_teacher_id, t.name AS owner_name, c.created_at,
+        c.course_id, COALESCE(o.subject_code, c.code) AS code, p.title AS term_title,
+        c.name, c.cover_key, c.cover_revision, c.owner_teacher_id, t.name AS owner_name, c.created_at,
         COUNT(m.student_id) AS total_students,
         COALESCE(SUM(CASE WHEN m.student_id IS NOT NULL AND s.score IS NULL AND rc.exam_state IS NULL THEN 1 ELSE 0 END), 0)
             AS not_recorded,
@@ -23,6 +24,8 @@
     <sql id="statFrom">
         FROM course c
         JOIN teacher t ON t.teacher_id = c.owner_teacher_id
+        LEFT JOIN campus_offering o ON o.course_id = c.course_id
+        LEFT JOIN campus_term p ON p.term_id = o.term_id
         LEFT JOIN course_member m ON m.course_id = c.course_id
         LEFT JOIN scoresheet sh ON sh.group_id = m.group_id
         LEFT JOIN score s ON s.scoresheet_id = sh.scoresheet_id AND s.student_id = m.student_id
@@ -30,7 +33,7 @@
     </sql>
 
     <sql id="statGroup">
-        GROUP BY c.course_id, c.code, c.name, c.cover_key, c.cover_revision, c.owner_teacher_id, t.name, c.created_at
+        GROUP BY c.course_id, c.code, o.subject_code, p.title, c.name, c.cover_key, c.cover_revision, c.owner_teacher_id, t.name, c.created_at
     </sql>
 
     <select id="findByOwner" resultType="com.example.sms.domain.CourseListRow">
@@ -38,7 +41,7 @@
         <include refid="statFrom"/>
         WHERE c.owner_teacher_id = #{teacherId}
         <if test="q != null and q != ''">
-            AND (c.code LIKE CONCAT('%', #{q}, '%') OR c.name LIKE CONCAT('%', #{q}, '%'))
+            AND (COALESCE(o.subject_code, c.code) LIKE CONCAT('%', #{q}, '%') OR c.name LIKE CONCAT('%', #{q}, '%'))
         </if>
         <include refid="statGroup"/>
         ORDER BY c.created_at, c.course_id
@@ -52,8 +55,9 @@
     </select>
 
     <select id="findById" resultType="com.example.sms.domain.Course">
-        SELECT course_id, code, name, owner_teacher_id, created_at, cover_key
-        FROM course WHERE course_id = #{courseId}
+        SELECT c.course_id, COALESCE(o.subject_code, c.code) AS code, c.name, c.owner_teacher_id, c.created_at, c.cover_key
+        FROM course c LEFT JOIN campus_offering o ON o.course_id = c.course_id
+        WHERE c.course_id = #{courseId}
     </select>
 
     <select id="findByCode" resultType="com.example.sms.domain.Course">

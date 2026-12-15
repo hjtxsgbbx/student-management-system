@@ -103,7 +103,7 @@ const CampusUI = (() => {
         await ResultsUI.render(ctx, sheet);
         return active() ? root : null;
       }
-      const data = await ctx.api('GET',tab==='directory'?'/api/campus/directory':'/api/campus/overview');
+      const data = await ctx.api('GET','/api/campus/'+(['directory','notices'].includes(tab)?tab:'overview'));
       if (!active()) return;
       if (role==='STUDENT') Daybook.updateInbox(data);
       root.innerHTML=officePage(ctx,data);
@@ -130,6 +130,10 @@ const CampusUI = (() => {
     return d.notices.slice(0,limit).map(n=>`<button type="button" class="edu-notice" data-notice="${esc(n.notice_id)}" data-to="${roles[role].includes(n.tab_name)?n.tab_name:'home'}">
       <i class="letter${n.seen_at?' opened':''}" aria-hidden="true"></i>${badge(n.seen_at?'已读':'未读',!n.seen_at)}<span>${esc(n.summary)}<small>${stamp(n.sent_at)}</small></span></button>`).join('') || blank('没有新通知。课程安排和处理结果会出现在这里。');
   }
+
+  const noticeRows = (d,role) => d.notices.length ? noticeList(d,role)
+    : '<p role="status" id="notice-empty">没有符合条件的通知</p>';
+  const studentPage = d => '<div id="student-rows">'+studentRows(d.students)+'</div>';
 
   function bindAgenda(root, sessions) {
     const today = nowText().slice(0,10);
@@ -171,7 +175,7 @@ const CampusUI = (() => {
 
   function overview({role,user},d) {
     const admin=role==='ADMIN', teacher=role==='TEACHER';
-    const unread=d.notices.filter(n=>!n.seen_at).length;
+    const unread=d.unread ?? d.notices.filter(n=>!n.seen_at).length;
     const today=nowText().slice(0,10);
     const term=d.terms.find(t=>day(t.starts_on)<=today && day(t.ends_on)>=today);
     const exceptions=(d.exceptions||[]).length+(admin?issues(d).length:0);
@@ -194,15 +198,26 @@ const CampusUI = (() => {
       ${d.notices.length?card('最近通知',noticeList(d,role,4)):''}`;
   }
 
+  const identityFields = () => field('课程代码','code','maxlength="20" pattern="[A-Z0-9\\-]{2,20}" placeholder="如 DB-201"')+
+    field('课程名称','name','maxlength="100"');
+  const windowFields = (c={}) => [
+    ['选课开放日','addOpensOn',c.add_opens_on],['选课截止日','addClosesOn',c.add_closes_on],
+    ['退课截止日','dropClosesOn',c.drop_closes_on]
+  ].map(([label,key,value])=>`<label><span>${label}</span><input class="input" type="date" name="${key}"
+    min="1900-01-01" max="${esc(day(c.ends_on)||'2200-12-31')}" value="${esc(day(value))}"></label>`).join('');
+  const windowHelp = '开放日留空即刻开放，截止日留空默认到学期末。起止日期都含当天。';
+  const windowInput = input => ({addOpensOn:input.addOpensOn||null,addClosesOn:input.addClosesOn||null,
+    dropClosesOn:input.dropClosesOn||null});
+
   function officePage(ctx,d) {
     const {tab,role}=ctx;
     if (tab==='home') return overview(ctx,d);
     if (tab==='notices') {
-      const tools = d.notices.length ? `<div class="collection-tools">
-        <label class="input-wrap">${glyph('search')}<input class="input" type="search" placeholder="搜索通知" aria-label="搜索通知"></label>
+      return card('站内通知 · '+d.unread+' 条未读',`<form id="edu-search" class="collection-tools">
+        <label class="input-wrap">${ICON.search}<input class="input" type="search" name="query" maxlength="100" placeholder="搜索通知" aria-label="搜索通知"></label>
+        <button type="submit" class="btn">查找</button>
         <button type="button" class="btn ghost" id="only-unread" aria-pressed="false">只看未读</button>
-      </div><p role="status" id="notice-empty" hidden>没有符合条件的通知</p>` : '';
-      return card('站内通知 · '+d.notices.filter(n=>!n.seen_at).length+' 条未读',tools+noticeList(d,role));
+      </form><div id="list-content">${noticeRows(d,role)}${CampusLists.pager(d)}</div>`);
     }
     if (tab==='directory') return directoryPage(d);
     if (tab==='alerts') {
@@ -224,25 +239,28 @@ const CampusUI = (() => {
     if (tab==='staff') return card('新建教师账号',form('staff',
         field('姓名','name')+field('登录名','login','pattern="[A-Za-z][A-Za-z0-9._\\-]{2,39}" placeholder="以字母开头，3 至 40 位"')+field('所属院系','department'),
         '建立账号','初始口令仅在创建成功后显示一次。停用前需先交接全部课程。'))+card('教师名册',roster);
-    const list = table(['课程','课程代码','学期','任课教师','选课人数','学分'],d.courses.map(c=>[
-      `<b>${esc(c.name)}</b>`,esc(c.subject_code||c.code),esc(c.term_title||'未归档'),esc(c.teacher_name),c.members+' / '+esc(c.capacity||'—')+Ink.gauge(c.members,c.capacity),esc(c.credits??'—')]));
+    const list = table(['课程','课程代码','学期','任课教师','选课人数','学分',...(tab==='terms'?['选课与退课']:[])],d.courses.map(c=>[
+      `<b>${esc(c.name)}</b>`,esc(c.subject_code||c.code),esc(c.term_title||'未归档'),esc(c.teacher_name),
+      c.members+' / '+esc(c.capacity||'—')+Ink.gauge(c.members,c.capacity),esc(c.credits??'—'),
+      ...(tab==='terms'?[c.term_id?`选课 ${esc(day(c.add_opens_on)||'立即')} 至 ${esc(day(c.add_closes_on||c.ends_on))}
+        <small>退课至 ${esc(day(c.drop_closes_on||c.ends_on))}</small>
+        <button type="button" class="btn" data-edit-offering="${esc(c.course_id)}">修改开课</button>`:'待归档']:[])]));
     if (tab==='handoff') return card('交接授课任务',form('handoff',
       pick('原课程与教师','courseId',options(d.courses,'course_id',c=>[c.name,c.term_title||c.code,c.teacher_name].join(' · ')))+
       pick('接任教师','to',teachers),'确认交接','接任教师将获得本门课程的操作权限。原教师不再有权修改，历史操作人保持原样。'))+card('授课安排',list);
-    const catalog = options(d.courses,'course_id',c=>[c.subject_code||c.code,c.name,c.term_title||'可归档'].join(' · '));
     const modes = `<label><span>办理方式</span><select name="mode" class="input">
-      <option value="new">新开课程</option><option value="repeat">沿用上期课程</option><option value="archive">旧课归入学期</option></select></label>`;
-    return card('开课安排',form('offering',modes+pick('参考课程','ref',catalog)+
+      <option value="new">新开课程</option><option value="repeat">沿用课程或开平行班</option><option value="archive">旧课归入学期</option></select></label>`;
+    return card('开课安排',form('offering',modes+pick('参考课程','ref','')+
       pick('学期','termId',options(d.terms,'term_id',t=>t.title))+pick('授课教师','teacherId',teachers)+
-      field('课程代码','code','pattern="[A-Z0-9\\-]{2,20}" placeholder="如 DB-201"')+field('课程名称','name','maxlength="100"')+
+      identityFields()+
       field('学分','credits','type="number" step=".1" min=".1" max="999.9" value="3"')+
       field('选课容量','capacity','type="number" min="1" max="5000" value="40"')+
-      '<div class="course-preview" aria-hidden="true"></div>',
-      '确认开课','同一学期同一课程代码只能开设一次。沿用课程只复制基本资料，归档旧课保留原成员和成绩。'))+
+      windowFields()+'<div class="course-preview" aria-hidden="true"></div>',
+      '确认开课','同学期同代码可分教师开平行班，名称和学分须一致。沿用课程只复制基本资料，归档旧课保留原成员和成绩。'+windowHelp))+
       card('新建学期',form('term',field('学期名称','title','maxlength="60" placeholder="如 2027 春季学期"')+
         field('开始日期','start','type="date"')+field('结束日期','end','type="date"'),'添加学期'))+
       card('学期日历',table(['名称','开始','结束'],d.terms.map(t=>[esc(t.title),day(t.starts_on),day(t.ends_on)])))+
-      card('课程目录',list);
+      card('课程目录','<div id="offering-editor"></div>'+list);
   }
 
   const studentRows = list => table(['学号','姓名','当前班级','操作'],list.map(s=>[
@@ -254,7 +272,7 @@ const CampusUI = (() => {
       field('专业','major','maxlength="80"')+field('入学年','year','type="number" min="1900" max="2200"'),'保存归属'))+
       card('专业与年级',table(['班级','院系','专业','入学年','人数'],d.classes.map(c=>[esc(c.name),esc(c.faculty||'—'),esc(c.major||'—'),esc(c.entry_year||'—'),c.members])))+
       card('在册学生',`<form class="edu-toolbar" id="edu-search"><input type="search" class="input" name="query" maxlength="100" placeholder="学号、姓名或班级" aria-label="查找学生"><button class="btn">查找</button></form>
-        <p class="edu-hint">按学号展示前 100 条，输入关键字可缩小范围。</p><div id="student-rows">${studentRows(d.students)}</div>
+        <div id="list-content">${studentPage(d)}${CampusLists.pager(d)}</div>
         <div id="transfer-box"></div>`)+
       card('转班记录',table(['生效日','学生','原班级','新班级','原因','经办人'],d.changes.map(x=>[
         day(x.effective_on),esc(x.student_name||'已离校'),esc(x.old_class),esc(x.new_class),esc(x.reason),esc(x.actor)])));
@@ -287,24 +305,8 @@ const CampusUI = (() => {
         root.prepend(index);
       }
     }
-    const unread = root.querySelector('#only-unread');
-    if (unread) {
-      const search = root.querySelector('.collection-tools input');
-      const notices = [...root.querySelectorAll('.edu-notice')];
-      const filter = () => {
-        const query = search.value.trim().toLowerCase();
-        const onlyUnread = unread.getAttribute('aria-pressed')==='true';
-        notices.forEach((button,i) => {
-          button.hidden = Boolean(onlyUnread && d.notices[i].seen_at) || !button.textContent.toLowerCase().includes(query);
-        });
-        root.querySelector('#notice-empty').hidden = notices.some(button=>!button.hidden);
-      };
-      search.oninput = filter;
-      unread.onclick = () => {
-        unread.setAttribute('aria-pressed',String(unread.getAttribute('aria-pressed')!=='true'));
-        filter();
-      };
-    }
+    if (ctx.tab==='notices') CampusLists.bind(ctx,d,result=>noticeRows(result,ctx.role));
+    if (ctx.tab==='directory') CampusLists.bind(ctx,d,result=>studentPage(result));
     const base='/api/campus';
     const offering=root.querySelector('[data-office="offering"]');
     if (offering) {
@@ -316,14 +318,20 @@ const CampusUI = (() => {
         fields.ref.disabled=mode==='new';
         fields.ref.parentElement.hidden=mode==='new';
         fields.ref.innerHTML='<option value="">请选择</option>'+options(d.courses.filter(c=>mode==='archive'?!c.term_id:c.term_id),'course_id',
-          c=>[c.subject_code||c.code,c.name,c.term_title].filter(Boolean).join(' · '));
+          c=>[c.subject_code||c.code,c.name,c.term_title,c.teacher_name].filter(Boolean).join(' · '));
         for (const key of ['code','name','teacherId']) {
           fields[key].disabled=mode==='archive';
           fields[key].value='';
         }
+        for (const key of ['addOpensOn','addClosesOn','dropClosesOn']) fields[key].value='';
         preview.reset();
       }
       fields.mode.onchange=setMode;
+      fields.termId.onchange=()=>{
+        const term=d.terms.find(t=>t.term_id===fields.termId.value);
+        for (const key of ['addOpensOn','addClosesOn','dropClosesOn'])
+          fields[key].max=day(term?.ends_on)||'2200-12-31';
+      };
       fields.ref.onchange=()=>{
         const course=d.courses.find(c=>c.course_id===fields.ref.value);
         if (!course) return;
@@ -335,6 +343,22 @@ const CampusUI = (() => {
         preview.reset(course.cover_key);
       };
       setMode();
+      const editor=root.querySelector('#offering-editor');
+      root.querySelectorAll('[data-edit-offering]').forEach(button=>button.onclick=()=>{
+        const c=d.courses.find(row=>row.course_id===button.dataset.editOffering);
+        const locked=c.members>0||c.drafts>0;
+        editor.innerHTML=`<h3>${esc(c.term_title)} · ${esc(c.name)} · ${esc(c.teacher_name)}</h3>`+
+          form('edit-offering',identityFields()+windowFields(c)+'<button type="button" class="btn ghost">取消</button>',
+            '保存修改','已有教学记录或列入培养清单的课程须保留原名称和代码。'+windowHelp);
+        const edit=editor.querySelector('form');
+        edit.dataset.course=c.course_id;
+        edit.elements.code.value=c.code;
+        edit.elements.namedItem('name').value=c.name;
+        edit.elements.code.readOnly=edit.elements.namedItem('name').readOnly=locked;
+        edit.querySelector('button[type=button]').onclick=()=>{editor.replaceChildren();button.focus();};
+        editor.scrollIntoView({block:'start'});
+        (locked?edit.elements.addOpensOn:edit.elements.code).focus({preventScroll:true});
+      });
     }
     const program=root.querySelector('[data-office="program"]');
     if (program) program.elements.classId.onchange=()=>{
@@ -342,22 +366,6 @@ const CampusUI = (() => {
       program.elements.faculty.value=item?.faculty||'';
       program.elements.major.value=item?.major||'';
       program.elements.year.value=item?.entry_year||'';
-    };
-    const search=root.querySelector('#edu-search');
-    if (search) search.onsubmit=async e=>{
-      e.preventDefault();
-      const q=search.elements.query.value;
-      const button=search.querySelector('button');
-      if(button.disabled) return;
-      button.disabled=true;
-      try {
-        const result=await api('GET',base+'/directory?q='+encodeURIComponent(q));
-        if(!active()) return;
-        d.students=result.students;
-        root.querySelector('#student-rows').innerHTML=studentRows(d.students);
-        root.querySelector('#transfer-box').replaceChildren();
-      } catch(err){ if(active()) toast(err.message,true); }
-      finally {button.disabled=false;}
     };
     root.onclick=async e=>{
       const btn=e.target.closest('button');
@@ -379,7 +387,10 @@ const CampusUI = (() => {
           await api('POST',base+'/notices/'+encodeURIComponent(notice)+'/read',{});
           if (active()) {
             const item=d.notices.find(n=>n.notice_id===notice);
-            if (item) item.seen_at=nowText();
+            if (item && !item.seen_at) {
+              item.seen_at=nowText();
+              d.unread=Math.max(0,d.unread-1);
+            }
             if (ctx.role==='STUDENT') Daybook.updateInbox(d);
             navigate(btn.dataset.to);
           }
@@ -422,11 +433,17 @@ const CampusUI = (() => {
           case 'term': await post('/terms',input); break;
           case 'offering': {
             const f=form.elements;
-            const body={code:f.code.value,name:f.namedItem('name').value,termId:input.termId,
+            const body={...windowInput(input),code:f.code.value,name:f.namedItem('name').value,termId:input.termId,
               teacherId:f.teacherId.value,capacity:Number(input.capacity),credits:Number(input.credits)};
             if(input.mode==='archive') body.existingId=input.ref;
             else body.coverKey=offering.coverSelection.key();
             await post('/offerings',body); break;
+          }
+          case 'edit-offering': {
+            const c=d.courses.find(row=>row.course_id===form.dataset.course);
+            await api('PUT',base+'/offerings/'+encodeURIComponent(c.course_id),{...windowInput(input),
+              code:input.code,name:input.name,expectedTeacherId:c.owner_teacher_id,revision:c.revision});
+            break;
           }
           case 'program': await api('PUT',base+'/programs/'+encodeURIComponent(input.classId),
               {faculty:input.faculty,major:input.major,year:Number(input.year)}); break;

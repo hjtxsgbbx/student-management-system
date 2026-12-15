@@ -17,12 +17,13 @@ public interface ScoreMapper {
 
     List<ScoreRow> findByGroup(@Param("groupId") String groupId,
                                @Param("q") String q,
+                               @Param("filter") String filter,
                                @Param("limit") int limit,
                                @Param("offset") int offset);
 
     record Progress(int total, int recorded, int firstMissing) {}
 
-    Progress progress(@Param("groupId") String groupId, @Param("q") String q);
+    Progress progress(@Param("groupId") String groupId, @Param("q") String q, @Param("filter") String filter);
 
     /**
      * 某分组**全部**成员的成绩（不分页）。

@@ -9,7 +9,7 @@
     1. 总览表：根 README 工程概览、后端 README §一 里那些"就是总数"的行
     2. 测试分类表：每个类的定义数、行数、合计与源码一致
     3. 项目 Markdown 中的本地行内链接与图片
-    4. 部署契约：双 schema、V1–V4、审计 fixture、种子与测试入口的静态一致性
+    4. 部署契约：双 schema、V1–V7、审计 fixture、种子与测试入口的静态一致性
 
 用法（在 backend/ 下）：
     python tools/check_docs.py
@@ -288,8 +288,26 @@ def check_deployment_contracts(problems):
     mysql_tables, h2_tables, v1_tables, v2_tables = map(table_definitions, (mysql, h2, v1, v2))
     v3_path = 'backend/src/main/resources/db/migration/V3__campus.sql'
     v3 = read(v3_path)
+    v5_path = 'backend/src/main/resources/db/migration/V5__offerings.sql'
+    v6_path = 'backend/src/main/resources/db/migration/V6__account.sql'
+    v7_path = 'backend/src/main/resources/db/migration/V7__schedule.sql'
+    v3_tables = table_definitions(v3)
+    v6_tables = table_definitions(read(v6_path))
+    v7_tables = table_definitions(read(v7_path))
+    require(len(v3_tables) == 20, v3_path, 'V3 须包含 20 张教务表')
+    require(set(v6_tables) == {'auth_attempt','account_recovery'}, v6_path, '限流和恢复码表缺失')
+    require(set(v7_tables) == {'campus_leave_archive'}, v7_path, '缺少请假归档')
+    upgrade5 = sql_normalized(read(v5_path))
+    additions = re.findall(r'add column ([^,]+)', upgrade5)
+    require(len(additions) == 4 and 'drop index term_id' in upgrade5, v5_path, 'V5 需放开平行班，增加日期和版本')
+    index = re.search(r'add (index [^(]+\([^)]+\))', upgrade5)
+    checks = re.findall(r'add (constraint [^(]+\([^)]+\))', upgrade5)
+    require(bool(index) and len(checks) == 2, v5_path, 'V5 需保留学期索引与日期约束')
+    if index:
+        v3_tables['campus_offering'] = v3_tables['campus_offering'].replace(
+            'unique (term_id,subject_code)', ', '.join([*additions,index[1],*checks]))
     added = {k: ddl for k, ddl in mysql_tables.items() if k not in v1_tables and k not in v2_tables}
-    require(len(added) == 20 and table_definitions(v3) == added, v3_path, 'V3 必须与完整 schema 的 20 张新增表一致')
+    require(added == {**v3_tables, **v6_tables, **v7_tables}, v5_path, 'V3 至 V7 升级后的表必须与完整 schema 一致')
     v4_path = 'backend/src/main/resources/db/migration/V4__course_cover.sql'
     cover_ddl = sql_normalized(read(v4_path))
     fields = ('cover_key varchar(64) null', 'cover_revision int not null default 0')
@@ -303,8 +321,8 @@ def check_deployment_contracts(problems):
     statements = [s.strip() for s in upgrade.split(';') if s.strip()]
     require(len(statements) == 23 and all(s.startswith(('create table if not exists ', 'insert into campus_mutex '))
                                          for s in statements[2:]), v3_path, 'V3 除角色升级外仅允许新表与互斥行')
-    require(mysql_tables == h2_tables and len(mysql_tables) == 32, h2_path,
-            'MySQL/H2 的 32 张表必须具有相同字段、约束及会话/审计索引')
+    require(mysql_tables == h2_tables and len(mysql_tables) == 35, h2_path,
+            'MySQL/H2 的 35 张表必须具有相同字段、约束及会话/审计索引')
     require(hashlib.sha256(v1.encode('utf-8')).hexdigest() == V1_SHA256, v1_path,
             'V1 必须与 git 16c5c41:backend/sql/01-schema.sql 一致（按 LF 校验）')
     require(len(v1_tables) == 10 and set(v2_tables) == {'auth_session', 'grade_audit_event'}, v2_path,
@@ -384,8 +402,8 @@ def check_deployment_contracts(problems):
         require(command in manual, manual_path, '手册缺少实际管理命令 ' + command.strip())
     require('FOLIO_INITIAL_TEACHER_PASSWORD' in manual and '隐藏输入' in manual, manual_path,
             '首位教师引导须说明安全口令输入方式')
-    require('32 张应用表' in manual and '12 张业务表' not in manual, manual_path,
-            '表数口径应为 32 张应用表，Flyway history 另计')
+    require('35 张应用表' in manual and '12 张业务表' not in manual, manual_path,
+            '表数口径应为 35 张应用表，Flyway history 另计')
     for obsolete in ('backend/tools/migrate_passwords.py', '父任务负责', '未在 Linux CI 直接调用'):
         require(obsolete not in manual, manual_path, '手册仍引用过期占位 ' + obsolete)
 
@@ -393,12 +411,12 @@ def check_deployment_contracts(problems):
     require('COPY src/main ./src/main' in dockerfile and 'USER 10001:10001' in dockerfile,
             'backend/Dockerfile', 'Docker 必须打包迁移资源并以非 root 用户运行')
     workflow = read('.github/workflows/verify.yml')
-    for script in ('run_all_tests', 'verify_routes', 'verify_mysql', 'verify_compose', 'verify_member_race'):
+    for script in ('run_all_tests', 'verify_routes', 'verify_mysql', 'verify_upgrade', 'verify_compose', 'verify_member_race'):
         require(f'python tools/{script}.py' in workflow,
                 '.github/workflows/verify.yml', f'CI 缺少 {script}.py 验证')
     require('python tools/verify_mysql.py --campus-ui-only' in workflow,
             '.github/workflows/verify.yml', 'CI 缺少三端 MySQL 浏览器验收')
-    print('  已检查首页静态文件、V1 来源、双 schema、V2/V3/V4、审计 fixture、种子、生产配置与部署入口')
+    print('  已检查首页静态文件、V1 来源、双 schema、V2 至 V7、审计 fixture、种子、生产配置与部署入口')
 
 def main():
     ap = argparse.ArgumentParser()

@@ -50,7 +50,7 @@ const Daybook = (() => {
   function updateInbox(data) {
     const button = app.querySelector('.scholar .inbox');
     if (!button) return;
-    if (data) state().unread = data.notices.filter(n=>!n.seen_at).length;
+    if (data) state().unread = data.unread ?? data.notices.filter(n=>!n.seen_at).length;
     const count = state().unread;
     button.querySelector('b').textContent = count || '';
     button.setAttribute('aria-label', count == null ? '站内通知' : `站内通知，${count} 条未读`);

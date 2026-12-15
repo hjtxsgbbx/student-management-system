@@ -27,7 +27,7 @@ class ScheduleApiTest extends ApiTestSupport {
                     INSERT INTO course(course_id,code,name,owner_teacher_id,created_at)
                     VALUES (?,?,?,?,CURRENT_TIMESTAMP)
                     """, "sc" + i, "SC-" + i, "课程" + i, i == 5 ? "t_02" : "t_01");
-            jdbc.update("INSERT INTO campus_offering VALUES (?, 'testing', ?, 2, ?)", "sc" + i, "SC-" + i, i == 4 ? 1 : 20);
+            jdbc.update("INSERT INTO campus_offering(course_id,term_id,subject_code,credits,capacity) VALUES (?, 'testing', ?, 2, ?)", "sc" + i, "SC-" + i, i == 4 ? 1 : 20);
         }
         jdbc.update("INSERT INTO campus_room VALUES ('rm1','实验室甲',50), ('rm2','实验室乙',1)");
         for (String course : List.of("sc1","sc2","sc5")) {
@@ -164,6 +164,132 @@ class ScheduleApiTest extends ApiTestSupport {
     private String action(String type, String id, String mark, String reason, int version) throws Exception {
         return om.writeValueAsString(Map.of("action", type, "studentId", id, "mark", mark, "reason", reason,
                 "version", version, "sessionVersion", 1));
+    }
+
+    @Test
+    void departureArchivesPendingLeaveBeforePromotionAndReleasesLessonForMoving() throws Exception {
+        String other = login("s2026010102");
+        String id = create(4, 2);
+        String path = BASE + "/attendance/" + id;
+        ok(postReq(ENROLL + "sc4", student, "{}"));
+        ok(postReq(ENROLL + "sc4", other, "{}"));
+        ok(postReq(path, student, action("LEAVE", "stu_0101", "", "参加技能竞赛", 1)));
+        String move = "{\"slot\":" + slot(4, 1, 3) + ",\"version\":1}";
+        expect(409, putReq(SESSIONS + "/" + id, teacher, move));
+        ok(deleteReq(ENROLL + "sc4", student));
+        expect(403, getReq(path, student));
+        var roster = ok(getReq(path, teacher));
+        assertThat(roster.path("students")).hasSize(1);
+        assertThat(roster.at("/students/0/studentId").asText()).isEqualTo("stu_0102");
+        var cancelled = roster.at("/cancelledLeaves/0");
+        assertThat(cancelled.path("status").asText()).isEqualTo("PENDING");
+        assertThat(cancelled.path("cancelledBy").asText()).isEqualTo("stu_0101");
+        assertThat(cancelled.path("reason").asText()).isEqualTo("参加技能竞赛");
+        assertThat(ok(getReq(path, other)).path("cancelledLeaves")).isEmpty();
+        var session = ok(getReq(BASE, teacher)).path("sessions").findParents("sessionId").stream()
+                .filter(s -> id.equals(s.path("sessionId").asText())).findFirst().orElseThrow();
+        assertThat(session.path("pending").asInt(-1)).isZero();
+        assertThat(session.path("hasLeave").asBoolean(true)).isFalse();
+        expect(404, postReq(path, teacher, action("APPROVE", "stu_0101", "", "", 2)));
+        ok(putReq(SESSIONS + "/" + id, teacher, move));
+        assertThat(ok(getReq(path, teacher)).at("/cancelledLeaves/0/date").asText()).isEqualTo("2030-03-02");
+    }
+
+    @Test
+    void rejoiningCannotReviveCancelledLeaveOrAcceptStaleActions() throws Exception {
+        String id = create(1, 1);
+        String path = BASE + "/attendance/" + id;
+        String original = action("LEAVE", "stu_0101", "", "首次申请", 1);
+        String approve = action("APPROVE", "stu_0101", "", "", 2);
+        ok(postReq(path, student, original));
+        ok(postReq(path, teacher, approve));
+        ok(deleteReq("/api/teacher/courses/sc1/members/stu_0101", teacher));
+        assertThat(ok(getReq(path, teacher)).at("/cancelledLeaves/0/reviewedBy").asText()).isEqualTo("t_01");
+        ok(postReq(ENROLL + "sc1", student, "{}"));
+        var own = ok(getReq(path, student));
+        assertThat(own.at("/students/0/mark").asText()).isEqualTo("UNMARKED");
+        assertThat(own.at("/students/0/version").asInt()).isEqualTo(4);
+        assertThat(own.at("/cancelledLeaves/0/status").asText()).isEqualTo("APPROVED");
+        assertThat(own.toString()).doesNotContain("t_01");
+        expect(409, postReq(path, student, original));
+        ok(postReq(path, student, action("LEAVE", "stu_0101", "", "第二次申请", 4)));
+        expect(409, postReq(path, teacher, approve));
+        ok(postReq(path, teacher, action("REJECT", "stu_0101", "", "", 5)));
+        ok(deleteReq(ENROLL + "sc1", student));
+        assertThat(ok(getReq(path, teacher)).path("cancelledLeaves")).hasSize(2);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM campus_notice WHERE tab_name='attendance' AND recipient='t_01'",
+                Integer.class)).isEqualTo(2);
+        ok(putReq(SESSIONS + "/" + id, teacher, "{\"slot\":" + slot(1, 1, 3) + ",\"version\":1}"));
+    }
+
+    @Test
+    void frozenLeaveRemainsOnRollAndFailedWithdrawalLeavesLiveRequestUntouched() throws Exception {
+        String id = create(1, 1);
+        String path = BASE + "/attendance/" + id;
+        ok(postReq(path, student, action("LEAVE", "stu_0101", "", "比赛", 1)));
+        jdbc.update("UPDATE scoresheet SET status='CONFIRMED' WHERE course_id='sc1'");
+        expect(409, deleteReq(ENROLL + "sc1", student));
+        jdbc.update("UPDATE scoresheet SET status='DRAFT' WHERE course_id='sc1'");
+        ok(postReq(path, teacher, action("APPROVE", "stu_0101", "", "", 2)));
+        ok(postReq(path, teacher, action("MARK", "stu_0102", "PRESENT", "", 1)));
+        ok(deleteReq(ENROLL + "sc1", student));
+        var roster = ok(getReq(path, teacher));
+        assertThat(roster.path("students")).hasSize(2);
+        assertThat(roster.at("/students/0/mark").asText()).isEqualTo("LEAVE");
+        assertThat(roster.path("cancelledLeaves")).isEmpty();
+        expect(409, putReq(SESSIONS + "/" + id, teacher, "{\"slot\":" + slot(1, 1, 2) + ",\"version\":1}"));
+    }
+
+    @Test
+    void repeatedReentryPreservesLaterRollVersionAndOtherStudentsLiveLeave() throws Exception {
+        String id = create(1, 1);
+        String path = BASE + "/attendance/" + id;
+        String other = login("s2026010102");
+        ok(postReq(path, other, action("LEAVE", "stu_0102", "", "保留申请", 1)));
+        for (int version : List.of(1, 3, 5)) {
+            ok(postReq(path, student, action("LEAVE", "stu_0101", "", "申请" + version, version)));
+            ok(deleteReq(ENROLL + "sc1", student));
+            ok(postReq(ENROLL + "sc1", student, "{}"));
+            expect(409, postReq(path, teacher, action("REJECT", "stu_0101", "", "", version + 1)));
+        }
+        var roster = ok(getReq(path, teacher));
+        assertThat(roster.path("cancelledLeaves")).hasSize(3);
+        assertThat(roster.at("/students/0/version").asInt()).isEqualTo(7);
+        assertThat(roster.at("/students/1/leaveStatus").asText()).isEqualTo("PENDING");
+        assertThat(ok(getReq(path, other)).path("cancelledLeaves")).isEmpty();
+        expect(409, putReq(SESSIONS + "/" + id, teacher, "{\"slot\":" + slot(1, 1, 3) + ",\"version\":1}"));
+        var frozen = ok(postReq(path, teacher, action("MARK", "stu_0101", "ABSENT", "", 7)));
+        assertThat(frozen.at("/students/0/version").asInt()).isEqualTo(8);
+        ok(postReq(path, teacher, action("MARK", "stu_0101", "PRESENT", "现场记录", 8)));
+        assertThat(ok(getReq(path, student)).path("changes")).hasSize(1);
+    }
+
+    @Test
+    void catalogPagesVisibleSectionsAndLoadsOnlyRequestedPublicTimes() throws Exception {
+        String catalog = BASE + "/enroll?termId=testing&size=2";
+        create(3, 1);
+        create(3, 2);
+        var first = ok(getReq(catalog, student));
+        assertThat(first.path("total").asInt()).isEqualTo(5);
+        assertThat(first.path("courses")).hasSize(2);
+        assertThat(first.has("rooms") || first.has("sessions")).isFalse();
+        var second = ok(getReq(catalog + "&page=2", student));
+        assertThat(second.at("/courses/0/courseId").asText()).isEqualTo("sc3");
+        assertThat(second.at("/courses/0/sessionCount").asInt()).isEqualTo(2);
+        assertThat(ok(getReq(catalog + "&page=200", student)).path("page").asInt()).isEqualTo(3);
+        assertThat(ok(getReq(catalog + "&q=sc-3", student)).path("total").asInt()).isOne();
+        assertThat(ok(getReq(catalog + "&q=none", student)).path("courses")).isEmpty();
+        assertThat(ok(getReq(catalog, teacher)).path("total").asInt()).isEqualTo(4);
+        assertThat(ok(getReq(catalog, login("admin01"))).path("total").asInt()).isEqualTo(5);
+        expect(400, getReq(catalog + "&page=0", student));
+        expect(400, getReq(BASE + "/enroll?size=101", student));
+        String path = ENROLL + "sc3/sessions";
+        var times = ok(getReq(path, student));
+        assertThat(times).hasSize(2);
+        assertThat(times.at("/1/date").asText()).isEqualTo("2030-03-02");
+        assertThat(times.toString()).doesNotContain("pending", "rollTaken", "studentId", "leaveReason");
+        expect(403, getReq(path, teacher2Token()));
+        expect(404, getReq(ENROLL + "missing/sessions", student));
     }
 
     @Test

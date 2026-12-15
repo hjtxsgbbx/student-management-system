@@ -116,7 +116,7 @@ def probe_confirm(token, n):
     if st != 200 or sheet.get("locked"):
         print(f"成绩单不可用（HTTP {st}，可能已确认）——跳过，不是失败。重启服务后再跑。")
         return None
-    st, _ = call("PUT", SHEET, token, {"version": sheet["version"], "scores": [
+    st, saved = call("PUT", SHEET, token, {"version": sheet["version"], "scores": [
         {"studentId": "stu_0101", "score": 78}, {"studentId": "stu_0102", "score": 11},
         {"studentId": "stu_0103", "score": 59.9}, {"studentId": "stu_0104", "score": 60}]})
     if st != 200:
@@ -126,7 +126,7 @@ def probe_confirm(token, n):
     print(f"并发 {n} 个请求同时点最终确认")
 
     def one(i):
-        st, b = call("POST", SHEET + "/confirm", token, {})
+        st, b = call("POST", SHEET + "/confirm?version=" + str(saved["version"]), token, {})
         return st, b.get("error") or "OK"
 
     results = fire(n, one)

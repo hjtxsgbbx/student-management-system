@@ -58,7 +58,6 @@ def board_page(browser):
     context = browser.new_context(viewport={'width': 1440, 'height': 1000},
                                   reduced_motion='reduce', accept_downloads=True)
     context.set_default_timeout(2500)
-    context.add_init_script("if (location.origin === 'http://folio-board.test') localStorage.setItem('sms.token', 'board-teacher-a');")
     errors, requests, api_calls = [], [], []
     data = {'groups': [dict(row) for row in ROWS], 'status': 200}
     context.on('page', lambda page: page.on('pageerror', lambda error: errors.append(str(error))))
@@ -72,7 +71,7 @@ def board_page(browser):
         if url.path.startswith('/api/'):
             api_calls.append((route.request.method, url.path))
             if url.path == '/api/me':
-                route.fulfill(json=TEACHER)
+                route.fulfill(json=TEACHER, headers={'X-CSRF-Token': 'board-proof'})
             elif url.path == '/api/campus/overview':
                 route.fulfill(json={'sessions': data.get('sessions', [])})
             elif url.path == '/api/teacher/gradebook':
@@ -328,10 +327,10 @@ def test_late_response_cannot_mutate_new_route_or_session(board_page, status):
     page.wait_for_function('boardReplies.length === 1')
     page.goto(ORIGIN + '/#/login')
     expect(page.locator('#login-form')).to_be_visible()
-    page.evaluate("Store.setToken('board-teacher-b'); Store.me = null")
+    page.evaluate("Store.start()")
     page.evaluate('(status) => boardReplies[0]({groups:[], message:"OLD RESPONSE"}, status)', status)
     expect(page.locator('#login-form')).to_be_visible()
-    assert page.evaluate('Store.token') == 'board-teacher-b'
+    assert page.evaluate('Store.token') == 2
     expect(page.get_by_text('OLD RESPONSE', exact=True)).to_have_count(0)
 
 
@@ -401,10 +400,10 @@ def test_same_mount_session_change_rejects_late_unauthorized_response(board_page
     page.evaluate(DEFER)
     page.locator('#board-refresh').click()
     page.wait_for_function('boardReplies.length === 1')
-    page.evaluate("replacement => { if (replacement === 'token') Store.setToken('board-teacher-b'); else Store.me = {...Store.me, name:'教师乙'}; }", replacement)
+    page.evaluate("replacement => { if (replacement === 'token') Store.start(); else Store.me = {...Store.me, name:'教师乙'}; }", replacement)
     page.evaluate("boardReplies[0]({message:'OLD RESPONSE'}, 401)")
     expect(page.locator('#metric-recorded')).to_have_text('14 / 21')
-    assert page.evaluate('Store.token') == ('board-teacher-b' if replacement == 'token' else 'board-teacher-a')
+    assert page.evaluate('Store.token') == (2 if replacement == 'token' else 1)
     expect(page.locator('#login-form')).to_have_count(0)
 
 

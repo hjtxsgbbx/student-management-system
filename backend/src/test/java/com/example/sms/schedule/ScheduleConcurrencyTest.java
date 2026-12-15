@@ -20,10 +20,47 @@ import org.springframework.transaction.annotation.Transactional;
 class ScheduleConcurrencyTest extends ApiTestSupport {
     @Test
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void simultaneousParallelApplicationsLeaveOneSeatAndNoTicket() throws Exception {
+        jdbc.update("INSERT INTO campus_term VALUES ('dual-term','平行班并发','2020-01-01','2099-12-31')");
+        jdbc.update("""
+                INSERT INTO course (course_id,code,name,owner_teacher_id,created_at)
+                VALUES ('dual-a','DUAL-A','共同科目','t_01',CURRENT_TIMESTAMP),
+                       ('dual-b','DUAL-B','共同科目','t_02',CURRENT_TIMESTAMP)
+                """);
+        jdbc.update("""
+                INSERT INTO campus_offering(course_id,term_id,subject_code,credits,capacity)
+                VALUES ('dual-a','dual-term','DUAL',2,1),('dual-b','dual-term','DUAL',2,1)
+                """);
+        String token = studentToken();
+        var start = new CountDownLatch(1);
+        var jobs = new ArrayList<Future<Integer>>();
+        var pool = Executors.newFixedThreadPool(2);
+        try {
+            for (String course : List.of("dual-a", "dual-b")) {
+                jobs.add(pool.submit(() -> {
+                    start.await();
+                    return postReq("/api/schedule/enroll/" + course, token, "{}").andReturn().getResponse().getStatus();
+                }));
+            }
+            start.countDown();
+            List<Integer> results = new ArrayList<>();
+            for (var job : jobs) results.add(job.get(15, TimeUnit.SECONDS));
+            assertThat(results).containsExactlyInAnyOrder(200, 409);
+            assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM course_member WHERE course_id IN ('dual-a','dual-b')",
+                    Integer.class)).isOne();
+            assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM campus_waitlist WHERE course_id IN ('dual-a','dual-b')",
+                    Integer.class)).isZero();
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     void onlyOneOfFourConcurrentApplicantsGetsTheLastPlace() throws Exception {
         jdbc.update("INSERT INTO campus_term VALUES ('race-term','并发选课','2020-01-01','2099-12-31')");
         jdbc.update("INSERT INTO course (course_id,code,name,owner_teacher_id,created_at) VALUES ('race','RACE','并发测试','t_01',CURRENT_TIMESTAMP)");
-        jdbc.update("INSERT INTO campus_offering VALUES ('race','race-term','RACE',2,1)");
+        jdbc.update("INSERT INTO campus_offering(course_id,term_id,subject_code,credits,capacity) VALUES ('race','race-term','RACE',2,1)");
         var tokens = List.of(studentToken(), login("s2026010102"), login("s2026010103"), login("s2026010104"));
         var start = new CountDownLatch(1);
         var jobs = new ArrayList<Future<String>>();

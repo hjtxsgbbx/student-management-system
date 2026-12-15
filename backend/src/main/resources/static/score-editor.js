@@ -55,7 +55,7 @@ const ScoreEditor = (() => {
 
   function toolbar() {
     return `<div class="score-review">
-      <div class="input-wrap">${ICON.search}<input class="input" id="score-search" type="search" placeholder="本页姓名或学号" aria-label="本页姓名或学号"></div>
+      <div class="input-wrap">${ICON.search}<input class="input" id="score-search" type="search" placeholder="姓名或学号，回车查全班" aria-label="本页姓名或学号"></div>
       <select class="input" id="score-filter" aria-label="本页成绩筛选">
         <option value="all">全部成绩</option>
         <option value="missing">未录入</option>
@@ -63,6 +63,8 @@ const ScoreEditor = (() => {
           : '<option value="edited">有修改</option><option value="invalid">格式有误</option>'}
         ${ranges.map(([key,label])=>`<option value="${key}">${label} 分</option>`).join('')}
       </select>
+      <button type="button" class="btn ghost" id="search-class">查全班</button>
+      ${ws.classFilter ? `<button type="button" class="btn text" id="clear-class">清除全班筛选（${ws.sheet.total} 人）</button>` : ''}
       <span id="score-result" role="status"></span>
       ${readOnly() ? '' : `<button type="button" class="btn text" id="revert-page" disabled>撤销本页修改</button>
         <button type="button" class="btn" id="focus-entry" title="逐个录分（Alt + E）" aria-keyshortcuts="Alt+E">${ICON.grades}逐个录分</button>`}
@@ -107,7 +109,8 @@ const ScoreEditor = (() => {
     const undo = find('#revert-page'), save = find('#ws-save'), message = find('#ws-msg');
     const records = ws.sheet.scores;
     const recordedHere = records.filter(r => r.score != null || r.examState).length;
-    const recordedElsewhere = (ws.sheet.recorded ?? recordedHere) - recordedHere;
+    const classTotal = ws.sheet.classTotal ?? ws.sheet.total;
+    const recordedElsewhere = (ws.sheet.classRecorded ?? ws.sheet.recorded ?? recordedHere) - recordedHere;
     const analysis = find('#sheet-analysis'), toggle = find('#toggle-analysis');
     toggle.onclick = () => {
       analysis.hidden = !analysis.hidden;
@@ -168,8 +171,8 @@ const ScoreEditor = (() => {
       find('#score-no-match').hidden = visible > 0 || !records.length;
       const done = records.length - missing - invalid;
       const overall = recordedElsewhere + done;
-      find('#class-progress').textContent = `${overall} / ${ws.sheet.total}`;
-      find('.sheet-completion').style.setProperty('--filled', ws.sheet.total ? overall*100/ws.sheet.total+'%' : '0%');
+      find('#class-progress').textContent = `${overall} / ${classTotal}`;
+      find('.sheet-completion').style.setProperty('--filled', classTotal ? overall*100/classTotal+'%' : '0%');
       const failed = histogram[0];
       const graded = histogram.reduce((a,b) => a+b, 0);
       find('#sheet-average').textContent = graded ? (sum/graded).toFixed(1) : '—';
@@ -195,7 +198,7 @@ const ScoreEditor = (() => {
       entry.disabled = !visible;
       indicator.textContent = dirty ? `${dirty} 项未暂存` : '已暂存';
       indicator.classList.toggle('pending', !!dirty);
-      next.disabled = !missing && overall + invalid >= ws.sheet.total;
+      next.disabled = !missing && overall + invalid >= classTotal;
       undo.disabled = !dirty;
       save.disabled = !dirty;
     }
@@ -205,6 +208,27 @@ const ScoreEditor = (() => {
       filter.value = 'all';
       paint();
     }
+    async function searchClass(reset) {
+      if (isDirty()) { toast('请先暂存本页修改，再查询全班'); return; }
+      if (!reset && ['invalid','edited'].includes(filter.value)) {
+        toast('未暂存的修改只能在本页筛选');
+        return;
+      }
+      const q = search.value.trim();
+      ws.classFilter = reset || (!q && filter.value==='all') ? null : {q,filter:filter.value};
+      ws.page = 1;
+      busy();
+      await loadSheet();
+    }
+    if (ws.classFilter) {
+      search.value = ws.classFilter.q;
+      filter.value = ws.classFilter.filter;
+    }
+    find('#search-class').onclick = () => searchClass(false);
+    search.onkeydown = event => {
+      if (event.key==='Enter' && !event.isComposing) { event.preventDefault(); searchClass(false); }
+    };
+    if (find('#clear-class')) find('#clear-class').onclick = () => searchClass(true);
     find('#score-reset').onclick = () => { clear(); search.focus(); };
     search.oninput = () => paint();
     filter.onchange = () => paint();
@@ -241,6 +265,7 @@ const ScoreEditor = (() => {
       if (isDirty()) { toast('请先暂存本页修改，再定位其他页的漏分'); return; }
       if (!ws.sheet.firstMissingPage) return;
       busy();
+      ws.classFilter = null;
       ws.page = ws.sheet.firstMissingPage;
       if (await loadSheet()) {
         const first = ws.sheet.scores.findIndex(r => r.score == null && !r.examState);

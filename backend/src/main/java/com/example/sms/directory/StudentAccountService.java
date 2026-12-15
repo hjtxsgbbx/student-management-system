@@ -1,10 +1,13 @@
 package com.example.sms.directory;
 
+import com.example.sms.auth.AuthService;
+import com.example.sms.auth.CurrentUser;
 import com.example.sms.auth.Passwords;
 
 import com.example.sms.common.ApiException;
 import com.example.sms.common.IdGenerator;
 import com.example.sms.common.Ids;
+import com.example.sms.common.Role;
 import com.example.sms.common.Times;
 import com.example.sms.common.ValidationEx;
 import com.example.sms.directory.dto.AccountInfo;
@@ -38,13 +41,15 @@ public class StudentAccountService {
     private final SchoolClassMapper classMapper;
     private final Passwords passwords;
     private final IdGenerator ids;
+    private final AuthService auth;
 
     public StudentAccountService(StudentMapper studentMapper, SchoolClassMapper classMapper,
-                                 Passwords passwords, IdGenerator ids) {
+                                 Passwords passwords, IdGenerator ids, AuthService auth) {
         this.studentMapper = studentMapper;
         this.classMapper = classMapper;
         this.passwords = passwords;
         this.ids = ids;
+        this.auth = auth;
     }
 
     /**
@@ -188,6 +193,9 @@ public class StudentAccountService {
             throw ApiException.withDetails(HttpStatus.CONFLICT, "STUDENT_IN_COURSE", message,
                     Map.of("relation", relation));
         }
+        // A later registration can reuse a derived student ID.
+        auth.revokeCredentials(new CurrentUser(student.getStudentId(), student.getLoginName(),
+                student.getName(), Role.STUDENT, null));
     }
 
     /** 基础名被占用时自动加后缀，并把<b>最终</b>登录名返回（E4-6.suffixAllocated）。 */

@@ -53,12 +53,14 @@ $report.report.counter | Where-Object type -eq BRANCH | Select-Object covered,mi
 python -X utf8 tools/verify_routes.py --jar $jar --output "$dir/routes.md"
 python -X utf8 tools/prepare_observation.py --jar $jar
 python -X utf8 tools/verify_mysql.py --jar $jar
+python -X utf8 tools/verify_upgrade.py --jar $jar --output "$dir/mysql-routes.md"
 python -X utf8 tools/verify_mysql.py --campus-ui-only --jar $jar
 python -X utf8 tools/verify_member_race.py --mysql --jar $jar
 python -X utf8 tools/check_layout.py --jar $jar --output "$dir/layout"
 python -X utf8 tools/shan_audit.py --jar $jar --output "$dir/shan"
 ```
 
+- [升级回归](verify_upgrade.py)用当前 JAR 和 Flyway target=4 准备旧库，迁至 V7，检查失效请假归档与点名快照，再用教学配置在 MySQL 上逐条回查接口，验证 1,001 门课程和 1,001 条通知的首尾页与搜索。
 - [接口回查](verify_routes.py)以运行时 MVC 映射为分母，包含 30 组排课排序对照、审批预览权限和批准、驳回后的回查。
 - [试用样本](prepare_observation.py)核验两份 121 人漏分样本和两组跨周排课样本。加 `--serve` 可保留本次回环服务直到在该终端按回车。详见[主持人说明](../../02-交付报告/五维进阶/试用说明.md)和[离线观察表](../../02-交付报告/五维进阶/任务观察.html)。
 - MySQL 各脚本用 Docker 新建一次性容器、随机回环端口和独立数据库。默认退出时清理。常规回归含生产迁移与教学流程，`--migrations-only` 仅查生产迁移和会话。用 `python -X utf8 tools/verify_mysql.py --campus-only --jar $jar` 可单独检查三端接口、双人审批和并发选课。
@@ -80,6 +82,15 @@ python -X utf8 tools/verify_compose.py --image folio-verify:local
 
 [镜像验收](verify_compose.py)以[部署样例](../../deploy/examples/docker-compose.mysql8.yml)为基础，使用随机项目名、临时口令和全新数据卷。仅在验收时给应用与数据库映射随机回环端口，以便运行离线账号引导。应用重启后重新读取端口，验证原会话可用、退出后被拒绝。脚本在退出时清理本次项目和卷，保留镜像。不会读取已有的 `deploy/.env`。
 
+双节点演练还要准备 [HA 配置](../../deploy/examples/docker-compose.ha.yml)指定的网关镜像。测试脚本不联网拉取 Compose 镜像。
+
+```powershell
+docker pull mirror.gcr.io/library/nginx@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
+python -X utf8 tools/verify_compose.py --image folio-verify:local --failover
+```
+
+脚本模拟 HTTPS 终止后的私网请求，检查浏览器会话属性与 CSRF、跨节点错误登录计数、停止主应用后的查询、备用节点退出与主应用重启后的撤销状态。公网 TLS 证书与数据库容灾另行验收。
+
 ## 选课负载与逻辑恢复
 
 在其他套件结束后单独运行，避免读数受同机并行测试影响。脚本使用临时 MySQL 与合成账号。
@@ -89,7 +100,7 @@ python -X utf8 tools/verify_enrollment_load.py --jar $jar --output "$dir/enrollm
 python -X utf8 tools/verify_peak_recovery.py --jar $jar --output "$dir/peak.md"
 ```
 
-[选课负载](verify_enrollment_load.py)比较并发上限 1、8、24。[混合压力](verify_peak_recovery.py)预热 1 轮后测量 15 轮，验证名额、候补顺序、审批、分数版本和审计，再把内存逻辑备份恢复到另一个空库，比对表定义、数据行和历史成绩单。
+[选课负载](verify_enrollment_load.py)比较并发上限 1、8、24。[混合压力](verify_peak_recovery.py)预热 1 轮后测量 15 轮，验证名额、候补顺序、审批、分数版本和审计，再把内存逻辑备份恢复到同一主机上另一个全新 MySQL 容器的空库，比对表定义、数据行和历史成绩单。
 
 对照两版时分别指定不同的 JAR 和输出路径，保持同一套脚本和 MySQL 镜像。混合压力脚本一次查询同时采样 `campus_mutex`、`course`、`student` 上的等待事务。每次查询后间隔 200 毫秒，较短的等待可能未被采到。各场景用五轮中位数比较，另保留每档单次读数。详见[对照结果](../../02-交付报告/选课并发优化-2026-12-15/README.md)。
 

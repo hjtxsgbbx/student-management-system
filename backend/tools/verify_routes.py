@@ -112,6 +112,12 @@ def identity(a):
     call("GET", "/me", token, expected=401)
     active = a.login(name, replacement)
     assert call("GET", "/me", active)["role"] == "STUDENT"
+    receipt = call("POST", "/auth/recovery-code", active, {"currentPassword": replacement})
+    new_password = "self-recovery-301-ABC"
+    assert call("POST", "/auth/recover", body={"loginName": name, "code": receipt["code"],
+                                              "newPassword": new_password})["changed"]
+    call("GET", "/me", active, expected=401)
+    active = a.login(name, new_password)
     assert call("POST", "/auth/logout", active)["loggedOut"]
     call("GET", "/me", active, expected=401)
 
@@ -152,6 +158,10 @@ def courses(a):
     path = "/teacher/courses"
     course = call("POST", path, teacher, {"code": "TEST-101", "name": "陶艺"}, 201)
     url = path + "/" + course["courseId"]
+    call("PUT", url, teacher, {"code": "TEST-102", "name": "陶艺进阶",
+                               "expectedCode": "TEST-101", "expectedName": "陶艺"})
+    assert any(c["courseId"] == course["courseId"] and c["code"] == "TEST-102"
+               for c in call("GET", path, teacher)["items"])
     cover = call("PUT", url + "/cover", teacher, {"coverKey": "v1.tea.music", "coverRevision": 0})
     assert cover["coverRevision"] == 1
     assert any(c["courseId"] == course["courseId"] and c["coverKey"] == "v1.tea.music"
@@ -195,7 +205,9 @@ def results(a):
     assert call("GET", path + "/1", student)["courses"][0]["score"] == 42
     assert call("GET", path + "/2", student)["courses"][0]["score"] == 82
     assert call("GET", "/results/transcript", student)["progress"]["earned"] == 3
-    notes = call("GET", "/campus/overview", student)["notices"]
+    inbox = call("GET", "/campus/notices?unreadOnly=true&size=1", student)
+    assert inbox["unread"] == inbox["total"] > 0 and len(inbox["notices"]) == 1
+    notes = inbox["notices"]
     nid = notes[0]["notice_id"]
     assert call("POST", "/campus/notices/" + nid + "/read", student)["read"]
     assert any(n["notice_id"] == nid and n["seen_at"] for n in call("GET", "/campus/overview", student)["notices"])
@@ -210,6 +222,9 @@ def grades(a):
     assert saved["version"] == version + 1
     items = call("GET", "/student/courses", student)["items"]
     assert next(c for c in items if c["courseId"] == "crs_01")["score"] is None
+    call("POST", sheet + "/confirm", teacher, expected=400)
+    call("POST", sheet + "/confirm?version=" + str(version), teacher, expected=409)
+    assert not call("GET", sheet, teacher)["locked"]
     assert call("POST", sheet + "/confirm?version=" + str(saved["version"]), teacher)["locked"]
     call("PUT", sheet + "/feedback/stu_0101", teacher, {"version": 0, "note": "实验记录完整"})
     items = call("GET", "/student/courses", student)["items"]
@@ -253,6 +268,9 @@ def enrollment(a):
                 {"title": "验收学期", "start": "2020-01-01", "end": "2099-12-31"})
     course = call("POST", "/campus/offerings", admin, dict(
         term, code="EV-001", name="课程验收", teacherId="t_01", credits=2, capacity=1))["courseId"]
+    edit = {"code": "EV-001", "name": "课程验收", "expectedTeacherId": "t_01", "revision": 0,
+            "addOpensOn": "2020-01-01", "addClosesOn": "2099-06-01", "dropClosesOn": "2099-06-15"}
+    assert call("PUT", "/campus/offerings/" + course, admin, edit)["revision"] == 1
     path = "/results/curriculum"
     assert call("POST", path, admin, {"classId": "cls_01", "courseId": course})["assigned"]
     assert any(r["code"] == "EV-001" for r in call("GET", path, admin)["required"])
@@ -265,7 +283,18 @@ def enrollment(a):
     assert call("POST", wait, teacher)["status"] == "CHECKED"
     assert call("DELETE", wait, other)["status"] == "CANCELLED"
     assert call("POST", enroll, other)["status"] == "WAITING"
+    slot = {"courseId": course, "date": "2030-10-10", "roomId": "rm_a", "start": "08:00", "end": "09:00"}
+    lesson = call("POST", "/schedule/sessions", teacher, {"kind": "CLASS", "rows": [slot]})["saved"][0]
+    attendance = "/schedule/attendance/" + lesson
+    roster = call("POST", attendance, student, {"action": "LEAVE", "version": 1, "sessionVersion": 1,
+                                                "reason": "off site", "studentId": "stu_0101"})
+    assert roster["students"][0]["leaveStatus"] == "PENDING"
     assert call("DELETE", enroll, student)["status"] == "WITHDRAWN"
+    members = call("GET", attendance, teacher)["students"]
+    assert [line["studentId"] for line in members] == ["stu_0102"] and not members[0].get("leaveStatus")
+    assert call("PUT", "/schedule/sessions/" + lesson, teacher, {
+        "slot": dict(slot, date="2030-10-11"), "version": 1})["saved"] == [lesson]
+    call("GET", attendance, student, expected=403)
     promoted = next(c for c in call("GET", "/schedule/enroll", other)["courses"] if c["courseId"] == course)
     assert promoted["joined"] and promoted["enrolled"] == 1 and promoted["waiting"] == 0
     assert call("POST", "/campus/courses/" + course + "/handoff", admin, {"from": "t_01", "to": "t_02"})["changed"]
@@ -354,6 +383,9 @@ def timetable(a):
     call("PUT", path + "/" + ids[0], teacher, {"version": 1, "slot": dict(chosen, date="2026-12-08")})
     rows = call("GET", "/schedule", student)["sessions"]
     assert {r["date"] for r in rows if r["sessionId"] in ids} == {"2026-12-08", "2026-12-14"}
+    details = call("GET", "/schedule/enroll/crs_01/sessions", student)
+    assert {r["date"] for r in details if r["roomName"] == room["name"] and r["kind"] == "CLASS"} == {
+        "2026-12-08", "2026-12-14"}
     roster = "/schedule/attendance/" + ids[1]
     call("POST", roster, teacher, {"studentId": "stu_0101", "version": 1, "sessionVersion": 1,
                                    "action": "MARK", "mark": "PRESENT"})
@@ -361,7 +393,7 @@ def timetable(a):
     assert len(mine) == 1 and mine[0]["mark"] == "PRESENT"
 
 
-def report(audit, jar_hash):
+def report(audit, jar_hash, database="临时 H2 教学库"):
     missing = audit.routes.keys() - audit.passed.keys()
     if missing:
         raise AssertionError(f"No successful scenario for {sorted(missing)}")
@@ -385,7 +417,7 @@ def report(audit, jar_hash):
         f"其中 {audit.improved} 组比仅按距离排序覆盖更多不同分钟。以上为同一课表下不同起点与时长的教学样例。",
         "- 缓考学生的补考申请被驳回后，学生成绩单、历史版本、学习进度、教师成绩册版本和导出内容均保持原样。",
         "",
-        "在独立 JVM 和临时 H2 教学库上，按 Spring 运行时的应用控制器映射枚举 HTTP 方法和路径。"
+        f"在独立 JVM 和{database}上，按 Spring 运行时的应用控制器映射枚举 HTTP 方法和路径。"
         "别名分别验证，同一接口重复调用只计一次。每行列出最后一次成功调用所在的流程。"
         "必须同时通过响应校验和本流程的业务断言。拒绝请求用来验证保护条件，不计为成功。"
         "该比例仅代表接口覆盖，无法替代网页操作、并发、性能或生产验收。",
@@ -397,6 +429,21 @@ def report(audit, jar_hash):
         status, scenario = audit.passed[method, path]
         lines.append(f"| {method} | {path} | {handler} | {status} | {scenario} |")
     return "\n".join(lines) + "\n"
+
+
+def exercise(base):
+    audit = Audit(base)
+    audit.teacher = audit.login("teacher01")
+    audit.admin = audit.login("admin01")
+    audit.student = audit.login("s2026010101")
+    audit.run("注册、会话撤销与改密", identity)
+    audit.run("教师停用、建班与转班", directory)
+    audit.run("课程封面与成员增删", courses)
+    audit.run("复核、更正与历史成绩单", results)
+    audit.run("草稿、公布、分项与导出", grades)
+    audit.run("开课、培养要求、递补与交接", enrollment)
+    audit.run("跨周排课、调课与点名", timetable)
+    return audit
 
 
 def main():
@@ -412,17 +459,7 @@ def main():
     env = server_env(os.environ, True)
     with test_server(*fixture_args(), "--management.endpoints.web.exposure.include=health,mappings",
                      jar=jar, env=env) as base:
-        audit = Audit(base)
-        audit.teacher = audit.login("teacher01")
-        audit.admin = audit.login("admin01")
-        audit.student = audit.login("s2026010101")
-        audit.run("注册、会话撤销与改密", identity)
-        audit.run("教师停用、建班与转班", directory)
-        audit.run("课程封面与成员增删", courses)
-        audit.run("复核、更正与历史成绩单", results)
-        audit.run("草稿、公布、分项与导出", grades)
-        audit.run("开课、培养要求、递补与交接", enrollment)
-        audit.run("跨周排课、调课与点名", timetable)
+        audit = exercise(base)
     if hashlib.sha256(jar.read_bytes()).hexdigest() != digest:
         raise RuntimeError("Build changed during verification")
     summary = report(audit, digest)

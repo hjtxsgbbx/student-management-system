@@ -34,7 +34,7 @@ def measure(db, database, base, tokens, workers):
     db.sql(database, f"""
         INSERT INTO course(course_id,code,name,owner_teacher_id,created_at)
         VALUES ('{course}','{course}','并发选课验收','t_01',CURRENT_TIMESTAMP);
-        INSERT INTO campus_offering VALUES ('{course}','bench','{course}',2,{SEATS});
+        INSERT INTO campus_offering(course_id,term_id,subject_code,credits,capacity) VALUES ('{course}','bench','{course}',2,{SEATS});
     """)
     endpoint = "/api/schedule/enroll/" + course
 

@@ -15,6 +15,7 @@ import java.time.OffsetDateTime;
  * @param serverDraftScoreHidden  仅未公布时出现：说明草稿值已被服务端隐藏
  */
 public record StudentCourseItem(String courseId, String code, String name, String coverKey,
+                                @JsonInclude(JsonInclude.Include.NON_NULL) String termTitle,
                                 String publishStatus, BigDecimal score,
                                 String passStatus, String statusLabel,
                                 @JsonInclude(JsonInclude.Include.NON_NULL)

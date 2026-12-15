@@ -145,7 +145,7 @@ def test_students_wait_for_one_place_and_receive_it_on_withdrawal(signed_in, sch
 
     def seed(endpoint, data):
         result = admin.request.post(schedule_base + "/api/campus/" + endpoint, data=data,
-                                    headers={"Authorization": "Bearer " + admin.evaluate("Store.token")})
+                                    headers=admin.evaluate("Store.headers()"))
         assert result.ok, result.status
         return result.json()
 
@@ -244,4 +244,71 @@ def test_conflict_in_second_week_to_student_timetable(signed_in):
         for day in ("2026-12-07", "2026-12-14"):
             expect(saved.filter(has_text=day)).to_contain_text("明德楼 302")
     expect(pupil.locator("[data-new], [data-move]")).to_have_count(0)
+
+
+def test_filtered_catalog_lazy_times_and_leave_archive(signed_in, schedule_base):
+    admin = signed_in("admin01")
+
+    def seed(path, data):
+        result = admin.request.post(schedule_base + "/api/" + path, data=data,
+                                    headers=admin.evaluate("Store.headers()"))
+        assert result.ok, result.status
+        return result.json()
+
+    term = seed("campus/terms", {"title": "选课窗口验收", "start": "2020-01-01", "end": "2099-12-31"})
+    common = {"termId": term["termId"], "credits": 2, "capacity": 5, "teacherId": "t_01"}
+    seed("campus/offerings", dict(common, code="LAB-01", name="材料实训", addOpensOn="2098-01-01"))
+    course = seed("campus/offerings", dict(common, code="LAB-02", name="遥感实训"))["courseId"]
+    lesson = seed("schedule/sessions", {"kind": "CLASS", "rows": [
+        {"courseId": course, "date": "2030-06-19", "start": "09:00", "end": "10:00", "roomId": "rm_a"}
+    ]})["saved"][0]
+
+    student = signed_in("s2026010103")
+    catalog = schedule_base + "/#/campus/enroll?size=1"
+    student.goto(catalog)
+    form = student.locator("[data-catalog]")
+    form.locator("[name=termId]").select_option(term["termId"])
+    expect(student.locator("tr[data-course]")).to_contain_text("2098-01-01 开放")
+    expect(student.locator("[data-enroll=join]")).to_have_count(0)
+    button(student, "下一页").click()
+    row = student.locator(f'tr[data-course="{course}"]')
+    expect(row).to_be_visible()
+    button(student, "上一页").click()
+    expect(row).to_have_count(0)
+    form.locator("[name=q]").fill("lab-02")
+    button(form, "查询").click()
+    expect(row).to_be_visible()
+    expect(row).not_to_contain_text("2030-06-19")
+    with student.expect_response(f"**/api/schedule/enroll/{course}/sessions") as result:
+        row.locator("summary").click()
+    assert result.value.ok
+    expect(row).to_contain_text("2030-06-19")
+    button(row, "选课").click()
+    expect(button(row, "退课")).to_be_visible()
+    expect(form.locator("[name=q]")).to_have_value("lab-02")
+
+    student.goto(schedule_base + "/#/campus/attendance?session=" + lesson)
+    mine = student.locator("[data-roster]")
+    mine.locator("summary").filter(has_text="申请请假").click()
+    mine.locator("input[name=reason]").fill("校外调研")
+    button(mine, "提交").click()
+    expect(mine).to_contain_text("待审批")
+    student.goto(catalog + "&q=LAB-02")
+    button(row, "退课").click()
+    button(row, "确认退课").click()
+    expect(button(row, "选课")).to_be_visible()
+
+    teacher = signed_in("teacher01")
+    teacher.goto(schedule_base + "/#/campus/attendance?session=" + lesson)
+    archive = teacher.locator(".sc-archive")
+    expect(archive).to_be_visible()
+    expect(teacher.locator("[data-roster] form[data-student]")).to_have_count(0)
+    archive.locator("summary").click()
+    expect(archive).to_contain_text("校外调研")
+    teacher.goto(schedule_base + "/#/campus/timetable?session=" + lesson)
+    teacher.locator(f'[data-move="{lesson}"]').click()
+    editor = teacher.locator(".sc-editor")
+    editor.locator("[name=date]").fill("2030-06-20")
+    button(editor, "仅调整本次").click()
+    expect(teacher.locator("[data-list]")).to_contain_text("2030-06-20")
 

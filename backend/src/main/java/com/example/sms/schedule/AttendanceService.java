@@ -8,8 +8,11 @@ import com.example.sms.campus.CampusInbox;
 import com.example.sms.common.ApiException;
 import com.example.sms.common.Times;
 import com.example.sms.common.ValidationEx;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import java.util.List;
+import org.springframework.context.event.EventListener;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -35,10 +38,33 @@ class AttendanceService {
                 String leaveStatus, String leaveReason) {}
     record Change(String studentId, String oldMark, String newMark, String reason, String actorId,
                   OffsetDateTime changedAt) {}
-    record Roster(List<Line> students, List<Change> changes, boolean rollTaken) {}
+    record CancelledLeave(String studentId, String name, String sno, LocalDate date, LocalTime start,
+                          LocalTime end, String status, String reason, String reviewedBy, String cancelledBy,
+                          OffsetDateTime cancelledAt) {}
+    record Roster(List<Line> students, List<Change> changes, boolean rollTaken, List<CancelledLeave> cancelledLeaves) {}
     private record Lesson(String courseId, int version, boolean taken) {}
 
-    @Transactional(readOnly = true)
+    /** Archive before promotion, under the same exclusive campus lock as attendance and rescheduling. */
+    @EventListener
+    public void onDeparture(EnrollmentGuard.Departure departure) {
+        int archived = jdbc.update("""
+                INSERT INTO campus_leave_archive
+                    (session_id,student_id,version,student_name,sno,session_date,starts_at,ends_at,
+                     room_id,leave_status,leave_reason,reviewed_by,cancelled_by,cancelled_at)
+                SELECT a.session_id,a.student_id,a.version,a.student_name,a.sno,s.session_date,s.starts_at,s.ends_at,
+                       s.room_id,a.leave_status,a.leave_reason,a.reviewed_by,?,?
+                FROM campus_attendance a JOIN campus_session s ON s.session_id=a.session_id
+                WHERE s.course_id=? AND s.roll_taken=0 AND a.student_id=? AND a.leave_status IS NOT NULL
+                """, AuthContext.require().userId(), Times.now(), departure.courseId(), departure.studentId());
+        if (archived == 0) return;
+        int removed = jdbc.update("""
+                DELETE FROM campus_attendance WHERE student_id=? AND leave_status IS NOT NULL
+                  AND session_id IN (SELECT session_id FROM campus_session WHERE course_id=? AND roll_taken=0)
+                """, departure.studentId(), departure.courseId());
+        if (removed != archived) throw new IllegalStateException("请假归档与撤销数量不一致");
+    }
+
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public Roster roster(String sessionId) {
         CurrentUser user = AuthContext.require();
         Lesson lesson = accessible(sessionId, user);
@@ -50,21 +76,33 @@ class AttendanceService {
                 LEFT JOIN student s ON s.student_id=a.student_id
                 WHERE a.session_id=? AND (?='' OR a.student_id=?)
                 UNION ALL
-                SELECT m.student_id,s.name,s.sno,'UNMARKED',1,NULL,NULL
+                SELECT m.student_id,s.name,s.sno,'UNMARKED',
+                       COALESCE((SELECT MAX(v.version) FROM campus_leave_archive v
+                                 WHERE v.session_id=? AND v.student_id=m.student_id),0)+1,NULL,NULL
                 FROM course_member m JOIN student s ON m.student_id=s.student_id
                 WHERE m.course_id=? AND (?='' OR m.student_id=?) AND ?=0
                   AND NOT EXISTS(SELECT 1 FROM campus_attendance a WHERE a.session_id=? AND a.student_id=m.student_id)
                 ORDER BY 3
                 """, (rs, i) -> new Line(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4),
                         rs.getInt(5), rs.getString(6), rs.getString(7)), sessionId, filter, filter,
-                lesson.courseId, filter, filter, lesson.taken ? 1 : 0, sessionId);
+                sessionId, lesson.courseId, filter, filter, lesson.taken ? 1 : 0, sessionId);
         var changes = jdbc.query("""
                 SELECT student_id,old_mark,new_mark,reason,actor_id,changed_at FROM campus_attendance_change
                 WHERE session_id=? AND (?='' OR student_id=?) ORDER BY changed_at DESC,version DESC
                 """, (rs, i) -> new Change(rs.getString(1), rs.getString(2), rs.getString(3),
                 rs.getString(4), user.isStudent() ? null : rs.getString(5),
                 Times.of(rs.getTimestamp(6).toLocalDateTime())), sessionId, filter, filter);
-        return new Roster(lines, changes, lesson.taken);
+        var cancelled = jdbc.query("""
+                SELECT student_id,student_name,sno,session_date,starts_at,ends_at,leave_status,leave_reason,
+                       reviewed_by,cancelled_by,cancelled_at
+                FROM campus_leave_archive WHERE session_id=? AND (?='' OR student_id=?)
+                ORDER BY cancelled_at DESC,version DESC,student_id
+                """, (rs, i) -> new CancelledLeave(rs.getString(1), rs.getString(2), rs.getString(3),
+                rs.getObject(4, LocalDate.class), rs.getObject(5, LocalTime.class), rs.getObject(6, LocalTime.class),
+                rs.getString(7), rs.getString(8), user.isStudent() ? null : rs.getString(9),
+                user.isStudent() ? null : rs.getString(10), Times.of(rs.getTimestamp(11).toLocalDateTime())),
+                sessionId, filter, filter);
+        return new Roster(lines, changes, lesson.taken, cancelled);
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
@@ -111,7 +149,7 @@ class AttendanceService {
                 WHERE session_id=? AND student_id=?
                 """, reason, sessionId, line.studentId);
         inbox.notify("TEACHER", store.course(lesson.courseId).teacherId(), "有新的课次请假申请", "attendance",
-                "leave-" + sessionId + "-" + line.studentId);
+                "leave-" + sessionId + "-" + line.studentId + "-" + (line.version + 1));
     }
 
     private void decide(String sessionId, Line line, Action action, CurrentUser user) {
@@ -123,7 +161,7 @@ class AttendanceService {
                 """, approved ? "LEAVE" : line.mark, approved ? "APPROVED" : "REJECTED",
                 user.userId(), sessionId, line.studentId);
         inbox.notify("STUDENT", line.studentId, approved ? "课次请假已批准" : "课次请假未获批准", "attendance",
-                "leave-result-" + sessionId + "-" + line.studentId);
+                "leave-result-" + sessionId + "-" + line.studentId + "-" + line.version);
     }
 
     private void mark(String sessionId, Line line, Action action, CurrentUser user, Lesson lesson) {
@@ -152,10 +190,13 @@ class AttendanceService {
 
     private void snapshot(String sessionId, String courseId, String student) {
         jdbc.update("""
-                INSERT INTO campus_attendance(session_id,student_id,student_name,sno)
-                SELECT ?,m.student_id,s.name,s.sno FROM course_member m JOIN student s ON s.student_id=m.student_id
+                INSERT INTO campus_attendance(session_id,student_id,student_name,sno,version)
+                SELECT ?,m.student_id,s.name,s.sno,
+                       COALESCE((SELECT MAX(v.version) FROM campus_leave_archive v
+                                 WHERE v.session_id=? AND v.student_id=m.student_id),0)+1
+                FROM course_member m JOIN student s ON s.student_id=m.student_id
                 LEFT JOIN campus_attendance a ON a.student_id=m.student_id AND a.session_id=?
                 WHERE m.course_id=? AND (?='' OR m.student_id=?) AND a.student_id IS NULL
-                """, sessionId, sessionId, courseId, student, student);
+                """, sessionId, sessionId, sessionId, courseId, student, student);
     }
 }

@@ -35,7 +35,7 @@ BUSINESS_TABLES = {'teacher', 'school_class', 'student', 'course', 'course_group
                    'campus_notice', 'campus_program', 'campus_transfer', 'campus_log', 'campus_room',
                    'campus_session', 'campus_attendance', 'campus_attendance_change', 'campus_waitlist',
                    'result_review', 'result_change', 'result_scheme', 'result_component', 'result_transcript',
-                   'result_required'}
+                   'result_required', 'auth_attempt', 'account_recovery', 'campus_leave_archive'}
 
 
 def run(command, *, env=None, text=None, timeout=900, check=True, redactions=()):
@@ -85,12 +85,12 @@ class Sandbox:
     def call(self, command, **kwargs):
         return run(command, redactions=(self.root_password, self.password), **kwargs)
 
-    def sql(self, database, query, *, check=True):
+    def sql(self, database, query, *, check=True, timeout=45):
         require(bool(re.fullmatch(r'sms_verify(?:_[a-z0-9_]+)?', database)), 'Unexpected database name')
         return self.call(['docker', 'exec', '-i', '-e', 'MYSQL_PWD', self.cid, 'mysql',
                           '--protocol=TCP', '-h127.0.0.1', '-uroot',
                           '--default-character-set=utf8mb4', '-NB', database],
-                         env=self.docker_env, text=query, timeout=45, check=check)
+                         env=self.docker_env, text=query, timeout=timeout, check=check)
 
     def wait(self):
         for _ in range(90):
@@ -194,8 +194,9 @@ def check_schema(db, database):
     tables = set(db.sql(database, 'SHOW TABLES;').stdout.split())
     require(tables == BUSINESS_TABLES | {'flyway_schema_history'}, 'Unexpected final table set')
     history = db.sql(database, 'SELECT version,type,success FROM flyway_schema_history ORDER BY installed_rank;').stdout.splitlines()
-    require(history in (['1\tSQL\t1', '2\tSQL\t1', '3\tSQL\t1', '4\tSQL\t1'], ['1\tBASELINE\t1', '2\tSQL\t1', '3\tSQL\t1', '4\tSQL\t1']),
-            'Expected V1+V2+V3+V4, or explicit baseline 1+V2+V3+V4')
+    later = [f'{v}\tSQL\t1' for v in range(2, 8)]
+    require(history in (['1\tSQL\t1', *later], ['1\tBASELINE\t1', *later]),
+            'Expected V1+V2+V3+V4+V5+V6+V7, or explicit baseline 1+V2+V3+V4+V5+V6+V7')
     widths = db.sql(database, "SELECT character_maximum_length FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name IN ('teacher','student') AND column_name='password' ORDER BY table_name;").stdout.split()
     require(widths == ['255', '255'], 'Account hash columns were not widened')
     indexes = set(db.sql(database, "SELECT DISTINCT index_name FROM information_schema.statistics WHERE table_schema=DATABASE();").stdout.split())
@@ -236,7 +237,7 @@ def verify_empty(db, jar):
         require(status == 200 and api(base, 'GET', '/api/me', token=payload['token'])[1]['role'] == 'ADMIN',
                 'Initial office account unavailable')
         require(db.call(init, env=env, timeout=180, check=False).returncode != 0, 'Repeated bootstrap must fail')
-    print('PASS: empty database -> V1+V2+V3+V4, no demo seeds, counters, indexes, production probes', flush=True)
+    print('PASS: empty database -> V1+V2+V3+V4+V5+V6+V7, no demo seeds, counters, indexes, production probes', flush=True)
 
 
 def verify_environment_isolation():
@@ -418,7 +419,7 @@ INSERT INTO id_seq VALUES ('course',900);
         for old in (first, second):
             require(api(base, 'GET', '/api/me', token=old)[0] == 401, 'Password change did not revoke all sessions')
         login(base, new_password)
-    print('PASS: old schema refuses auto-baseline -> explicit baseline 1 -> V2+V3+V4; plaintext rejection, offline conversion, restart, revocation, expiry, password change', flush=True)
+    print('PASS: old schema refuses auto-baseline -> explicit baseline 1 -> V2+V3+V4+V5+V6+V7; plaintext rejection, offline conversion, restart, revocation, expiry, password change', flush=True)
 
 
 def stage_failure_message(name: str, output: str, db: Sandbox | None, reason: str) -> str:
@@ -443,7 +444,7 @@ def verify_enrollment_isolation(db, database, base, students, owner):
         INSERT INTO course(course_id,code,name,owner_teacher_id,created_at)
         VALUES ('lane_a','LANE-A','独立甲','t_01',CURRENT_TIMESTAMP),
                ('lane_b','LANE-B','独立乙','t_01',CURRENT_TIMESTAMP);
-        INSERT INTO campus_offering VALUES ('lane_a','concurrent_term','LANE-A',2,8),
+        INSERT INTO campus_offering(course_id,term_id,subject_code,credits,capacity) VALUES ('lane_a','concurrent_term','LANE-A',2,8),
                                            ('lane_b','concurrent_term','LANE-B',2,8);
     """)
 
@@ -519,7 +520,7 @@ def verify_enrollment_isolation(db, database, base, students, owner):
         INSERT INTO course(course_id,code,name,owner_teacher_id,created_at)
         VALUES ('lane_c','LANE-C','递补甲','t_01',CURRENT_TIMESTAMP),
                ('lane_d','LANE-D','递补乙','t_01',CURRENT_TIMESTAMP);
-        INSERT INTO campus_offering VALUES ('lane_c','concurrent_term','LANE-C',2,1),
+        INSERT INTO campus_offering(course_id,term_id,subject_code,credits,capacity) VALUES ('lane_c','concurrent_term','LANE-C',2,1),
                                            ('lane_d','concurrent_term','LANE-D',2,1);
         INSERT INTO campus_waitlist(course_id,student_id,queued_at) VALUES
           ('lane_c','stu_0102',CURRENT_TIMESTAMP),('lane_c','stu_0101',CURRENT_TIMESTAMP),
@@ -586,7 +587,7 @@ def verify_campus_races(db, database, base, admin, owner):
         key = f'race{index}'
         db.sql(database, f"""
             INSERT INTO course (course_id,code,name,owner_teacher_id,created_at) VALUES ('{key}','{key}','并发选课','t_01',CURRENT_TIMESTAMP);
-            INSERT INTO campus_offering VALUES ('{key}','concurrent_term','{key}',2,1);
+            INSERT INTO campus_offering(course_id,term_id,subject_code,credits,capacity) VALUES ('{key}','concurrent_term','{key}',2,1);
         """)
         route = '/api/schedule/enroll/' + key
         answers = race(students, route, {})

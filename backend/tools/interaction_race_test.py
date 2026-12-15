@@ -32,7 +32,7 @@ def test_course_request_handshakes_survive_delayed_fetch(browser, monkeypatch, s
         {"key": "directory", "label": "班级目录", "to": "/teacher/classes"},
     ]}
     payloads = {
-        "/api/auth/login": {"token": "offline-test-token", "redirectTo": "/teacher/dashboard"},
+        "/api/auth/login": {"user": identity, "redirectTo": "/teacher/dashboard"},
         "/api/me": identity,
         "/api/auth/options": {"demoMode": True, "selfRegistrationEnabled": True,
                               "minPasswordLength": 15, "maxPasswordLength": 128},
@@ -47,7 +47,7 @@ def test_course_request_handshakes_survive_delayed_fetch(browser, monkeypatch, s
             return
         if parsed.path.startswith("/api/"):
             if parsed.path in payloads:
-                route.fulfill(json=payloads[parsed.path])
+                route.fulfill(json=payloads[parsed.path], headers={"X-CSRF-Token": "offline-proof"})
             else:
                 route.fulfill(status=404, json={"message": "Unexpected offline API"})
             return

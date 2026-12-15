@@ -5,15 +5,9 @@
    ============================================================ */
 
 const app = document.getElementById('app');
-// Keep the shared api() signature while enforcing route and session ownership
-// for every consumer, including the existing gradebook/learning modules.
-api = (method, path, body, asBlob = false) =>
-  Enterprise.request(Enterprise.scope(app.firstElementChild), method, path, body, asBlob);
-
-function resetClientSession({clearToken = true} = {}) {
+function resetClientSession() {
   Enterprise.startRoute();
-  if (clearToken) Store.reset();
-  else Store.me = null;
+  Store.reset();
   Store.routeState = null;
   stuCache = null;
   directoryRequest += 1;
@@ -29,16 +23,18 @@ function resetClientSession({clearToken = true} = {}) {
 
 async function completeAuthentication(result, view) {
   if (!view.current()) return;
-  if (typeof result?.token !== 'string' || !result.token) throw new Error('服务未返回有效登录，请重试。');
+  if (!result?.user?.role) throw new Error('服务未返回有效登录，请重试。');
   resetClientSession();
-  Store.setToken(result.token);
+  Store.start();
   app.innerHTML = authLayout('<h2>正在打开工作区</h2><p class="auth-sub" role="status">正在读取账号与导航…</p>');
   const identity = Enterprise.scope(app.firstElementChild);
   try {
     const me = await api('GET', '/api/me');
     if (!identity.current()) return;
     if (!me || !['TEACHER','STUDENT','ADMIN'].includes(me.role) || !Array.isArray(me.navigation)) throw new Error('服务未返回有效账号，请重新登录。');
+    if (me.role !== result.user.role || me.userId !== result.user.userId) throw new Error('登录账号已改变，请刷新页面。');
     Store.me = me;
+    sessionEvents?.postMessage('opened');
     go(me.role === 'ADMIN' ? '#/campus/home' : me.role === 'TEACHER' ? '#/teacher/dashboard' : '#/student/today');
   } catch (error) {
     if (!identity.current()) return;
@@ -127,12 +123,23 @@ function bindShell() {
   shell.querySelectorAll('[data-nav]').forEach(btn => { btn.onclick = () => go(btn.dataset.nav); });
   shell.querySelector('[data-logout]').onclick = async () => {
     if (app.querySelector('.score-table') && isDirty() && !await confirmAction('还有未暂存的成绩。放弃修改并退出？')) return;
-    const token = Store.token;
-    try { await api('POST', '/api/auth/logout'); } catch (e) { /* 本地退出仍有效 */ }
-    // Logout belongs to the captured login, even after its page is replaced.
-    if (Store.token !== token) return;
-    resetClientSession(); go('#/login');
+    await logout(Store.headers());
   };
+}
+
+async function logout(headers) {
+  const token = Store.token;
+  let confirmed = false;
+  try {
+    // Navigation can abort ordinary reads. Let logout finish even after changing tabs.
+    const response = await fetch('/api/auth/logout', {method:'POST', headers, credentials:'same-origin',
+      signal:AbortSignal.timeout(15000)});
+    confirmed = response.ok || response.status === 401;
+  } catch (_) { /* Show a retry action until the server confirms logout. */ }
+  if (Store.token !== token) return;
+  resetClientSession();
+  if (confirmed) sessionEvents?.postMessage('closed');
+  go('#/login', confirmed ? {} : {securityNotice:'尚未确认退出。请恢复网络并重试，暂勿离开此设备。', retryLogout:headers});
 }
 
 /* ---------------- 通用状态 ---------------- */
@@ -273,12 +280,18 @@ function renderLogin() {
       <div class="field"><label for="loginName">登录名</label><div class="input-wrap">${glyph('user-round')}<input class="input" id="loginName" autocomplete="username" placeholder="输入登录名"></div></div>
       <div class="field"><label for="password">口令</label><div class="input-wrap">${glyph('key-round')}<input class="input" id="password" type="password" autocomplete="current-password" placeholder="输入口令"><button type="button" class="icon-button" id="eye" aria-label="显示口令" title="显示口令">${glyph('eye')}</button></div></div>
       <button class="btn submit" type="submit" id="login-btn"><span>登录</span></button>
-    </form><div id="auth-options"></div>`);
+    </form><p class="auth-foot"><a href="#/recover">忘记口令？使用恢复码</a></p><div id="auth-options"></div>`);
   const root = app.firstElementChild, view = Enterprise.scope(root);
   const nameEl = root.querySelector('#loginName'), passEl = root.querySelector('#password');
   const btn = root.querySelector('#login-btn'), errBox = root.querySelector('#login-err');
   function fieldErr(msg) { return `<div class="login-err">${ICON.alert}<div>${esc(msg)}</div></div>`; }
   if (state.securityNotice || state.expired) errBox.innerHTML = fieldErr(state.securityNotice || '登录已过期，请重新登录');
+  if (state.retryLogout) {
+    const retry = document.createElement('button');
+    retry.type = 'button'; retry.className = 'btn ghost'; retry.textContent = '重试退出';
+    retry.onclick = () => { retry.disabled = true; logout(state.retryLogout); };
+    errBox.append(retry);
+  }
   root.querySelector('#login-form').onsubmit = async event => {
     event.preventDefault();
     if (btn.disabled || !view.current()) return;
@@ -361,14 +374,14 @@ function renderCoursesError(err) {
   document.getElementById('retry-courses').addEventListener('click', () => renderCourses());
 }
 
-function openCreateCourse() {
+function openCreateCourse(course = null) {
   const mask = document.createElement('dialog');
   mask.className = 'modal-mask';
   mask.innerHTML = `
     <div class="modal">
-      <h3>新建课程</h3>
-      <div class="sub">课程代码与名称创建后不可修改</div>
-      <div class="course-preview" aria-hidden="true"></div>
+      <h3>${course?'修改课程':'新建课程'}</h3>
+      <div class="sub">未归入学期且无教学记录时可由本人修改。进入选课目录需由教务员安排开课。</div>
+      ${course?'':'<div class="course-preview" aria-hidden="true"></div>'}
       <div class="field">
         <label for="c-code">课程代码</label>
         <input class="input" id="c-code" placeholder="2—20 位大写字母、数字或短横线，如 NET-401">
@@ -381,7 +394,7 @@ function openCreateCourse() {
       </div>
       <div class="actions">
         <button class="btn ghost" id="c-cancel">取消</button>
-        <button class="btn" id="c-submit">创建</button>
+        <button class="btn" id="c-submit">${course?'保存':'创建'}</button>
       </div>
     </div>`;
   mountModal(mask);
@@ -393,7 +406,11 @@ function openCreateCourse() {
 
   const codeEl = mask.querySelector('#c-code');
   const nameEl = mask.querySelector('#c-name');
-  const artwork = CoverPicker.attach(mask.querySelector('.course-preview'),nameEl,codeEl);
+  if (course) {
+    codeEl.value = course.code;
+    nameEl.value = course.name;
+  }
+  const artwork = course ? null : CoverPicker.attach(mask.querySelector('.course-preview'),nameEl,codeEl);
   const codeErr = mask.querySelector('#c-code-err');
   const nameErr = mask.querySelector('#c-name-err');
   const submit = mask.querySelector('#c-submit');
@@ -418,12 +435,16 @@ function openCreateCourse() {
     nameEl.classList.remove('invalid');
     submit.disabled = true;
     try {
-      await api('POST', '/api/teacher/courses', {
-        code: codeEl.value.trim(), name: nameEl.value, coverKey: artwork.key()
-      });
+      const body = {code: codeEl.value.trim(), name: nameEl.value.trim()};
+      if (course) {
+        await api('PUT', '/api/teacher/courses/'+encodeURIComponent(course.courseId),
+          {...body,expectedCode:course.code,expectedName:course.name});
+      } else {
+        await api('POST', '/api/teacher/courses', {...body,coverKey:artwork.key()});
+      }
       if (!view.current()) return;
       close();
-      toast('课程已创建');
+      toast(course?'课程已修改':'课程已创建');
       renderCourses();
     } catch (e) {
       if (!view.current()) return;
@@ -498,6 +519,7 @@ let sheetRequest = 0;
 async function renderWorkspace(courseId) {
   ws.sheet = null; ws.draft = {};
   ws.courseId = courseId;
+  ws.classFilter = null;
   ws.tab = ws.tab || 'scores';
 
   app.innerHTML = shell({
@@ -558,8 +580,9 @@ async function loadSheet() {
   const course = ws.courseId, group = ws.groupId, page = ws.page;
   const current = () => view.current() && ticket === sheetRequest && course === ws.courseId && group === ws.groupId && page === ws.page;
   try {
+    const params = new URLSearchParams({page, pageSize:50, ...ws.classFilter});
     const data = await api('GET',
-      `/api/teacher/courses/${encodeURIComponent(ws.courseId)}/scoresheets/${encodeURIComponent(group)}?page=${page}&pageSize=50`);
+      `/api/teacher/courses/${encodeURIComponent(ws.courseId)}/scoresheets/${encodeURIComponent(group)}?${params}`);
     if (!current()) return;
     ws.sheet = data; ws.page = data.page;
   } catch (e) {
@@ -605,7 +628,7 @@ function bindSideGroups() {
       if (isDirty()) {
         if (!await confirmAction('当前成绩单有未暂存的修改，切换分组会丢失。确定切换吗？')) return;
       }
-      ws.groupId = id; ws.page = 1;
+      ws.groupId = id; ws.page = 1; ws.classFilter = null;
       ws.tab = 'scores';
       return PageMotion.local(ws.tab, () => renderWorkspace(ws.courseId));
     });
@@ -692,7 +715,7 @@ function renderScoresTab() {
         ${ScoreEditor.toolbar()}
         <table class="score-table${ws.locked ? ' is-locked' : ''}">
           <thead><tr><th>学号</th><th>姓名</th><th>成绩</th><th>状态</th>${ws.locked ? '<th>教师反馈</th>' : ''}</tr></thead>
-          <tbody>${rows || `<tr><td colspan="${ws.locked ? 5 : 4}">${emptyState({ icon: ICON.users, title: '该分组没有成员', desc: '成员被全部移除后不会残留空分组。' })}</td></tr>`}</tbody>
+          <tbody>${rows || `<tr><td colspan="${ws.locked ? 5 : 4}">${emptyState({ icon: ICON.users, title: ws.classFilter ? '全班没有匹配的学生' : '该分组没有成员', desc: ws.classFilter ? '请调整查询条件或清除全班筛选。' : '成员被全部移除后不会残留空分组。' })}</td></tr>`}</tbody>
         </table>
         <div id="score-no-match" hidden>本页没有匹配的学生 <button type="button" class="btn text" id="score-reset">清除筛选</button></div>
       </div>
@@ -701,7 +724,7 @@ function renderScoresTab() {
       ${sheet.total > sheet.pageSize ? `<nav class="sheet-pages" aria-label="成绩单分页"><button class="btn ghost" data-sheet-page="${sheet.page-1}" ${sheet.page<=1?'disabled':''}>上一页</button><span>第 ${sheet.page} / ${Math.ceil(sheet.total/sheet.pageSize)} 页</span><button class="btn ghost" data-sheet-page="${sheet.page+1}" ${sheet.page*sheet.pageSize>=sheet.total?'disabled':''}>下一页</button></nav>` : ''}
       <div id="ws-msg" role="status" style="margin-top:14px"></div>
       ${ScoreEditor.readOnly() ? '' : '<p class="score-hint" id="score-hint">填写 0–100 分，最多一位小数。留空表示未录入。<span>Enter 下一行 · Shift + Enter 上一行 · Ctrl / ⌘ + S 暂存</span></p>'}`,
-    footLeft: `<span>全班 ${sheet.total} 人</span><span>${ws.locked ? '成绩已公布' : '暂存后学生仍不可见'}</span>`,
+    footLeft: `<span>全班 ${sheet.classTotal ?? sheet.total} 人</span><span>${ws.locked ? '成绩已公布' : '暂存后学生仍不可见'}</span>`,
     footRight: ws.locked
       ? '<span class="chip neutral">原成绩单已锁定</span>'
       : sheet.componentMode ? `<a class="btn primary" href="${weightsLink}">前往分项计分</a>`
@@ -732,7 +755,7 @@ function bindWorkspaceActions() {
   const sel = document.getElementById('group-select');
   if (sel) sel.addEventListener('change', async () => {
     if (isDirty() && !await confirmAction('当前成绩单有未暂存的修改。要放弃修改并切换分组吗？')) { sel.value=ws.groupId; return; }
-    ws.groupId = sel.value; ws.page = 1;
+    ws.groupId = sel.value; ws.page = 1; ws.classFilter = null;
     return PageMotion.local(ws.tab, () => renderWorkspace(ws.courseId));
   });
 
@@ -756,7 +779,7 @@ function reviewPublication() {
   if (isDirty()) { msg.innerHTML='<div class="notice warn">请先暂存当前页的修改，再最终确认。</div>'; msg.scrollIntoView({block:'nearest'}); return; }
   const group = ws.data.groups.find(g => g.groupId === ws.groupId);
   const d = document.createElement('dialog'); d.className = 'modal-mask publish-dialog';
-  d.innerHTML = `<div class="modal"><div class="dialog-icon">${glyph('file-check-2')}</div><h3>公布本班成绩？</h3><p class="sub">公布后学生即可查看，整班分数将锁定，不能撤回。</p><dl class="publish-facts"><dt>课程</dt><dd>${esc(ws.data.name)}</dd><dt>班级</dt><dd>${esc(group.className)}</dd><dt>本班成员</dt><dd>${ws.sheet.total} 名</dd><dt>核对版本</dt><dd>v${ws.sheet.version}</dd></dl><div class="actions"><button class="btn ghost" id="publish-cancel" autofocus>返回检查</button><button class="btn" id="publish-now">${glyph('file-check-2')}确认公布</button></div></div>`;
+  d.innerHTML = `<div class="modal"><div class="dialog-icon">${glyph('file-check-2')}</div><h3>公布本班成绩？</h3><p class="sub">公布后学生即可查看，整班分数将锁定，不能撤回。</p><dl class="publish-facts"><dt>课程</dt><dd>${esc(ws.data.name)}</dd><dt>班级</dt><dd>${esc(group.className)}</dd><dt>本班成员</dt><dd>${ws.sheet.classTotal ?? ws.sheet.total} 名</dd><dt>核对版本</dt><dd>v${ws.sheet.version}</dd></dl><div class="actions"><button class="btn ghost" id="publish-cancel" autofocus>返回检查</button><button class="btn" id="publish-now">${glyph('file-check-2')}确认公布</button></div></div>`;
   mountModal(d);
   d.querySelector('#publish-cancel').onclick = () => d.close();
   d.querySelector('#publish-now').onclick = () => { d.close(); confirmSheet(); };
@@ -846,7 +869,7 @@ async function confirmSheet() {
       const canJump = !next.disabled && missing.some(row => ws.sheet.scores.some(r => r.studentId === row.studentId));
       const first = missing[0];
       const target = Math.ceil(first?.position / ws.sheet.pageSize);
-      const acrossPages = !canJump && Number.isInteger(target) && target > 0 && target !== ws.page;
+      const acrossPages = !canJump && Number.isInteger(target) && target > 0 && (ws.classFilter || target !== ws.page);
       const jumpLabel = canJump ? '定位本页空分' : `定位第 ${target} 页空分`;
       msg.innerHTML = `<div class="notice bad">${ICON.alert}<div>
         <b>${esc(e.message)}</b>
@@ -860,6 +883,7 @@ async function confirmSheet() {
       if (acrossPages) msg.querySelector('#fix-missing').onclick = async () => {
         if (isDirty()) { toast('请先暂存当前页的修改。', true); return; }
         const sheetId = ws.sheet.scoresheetId;
+        ws.classFilter = null;
         ws.page = target;
         await loadSheet();
         if (ws.sheet?.scoresheetId !== sheetId || ws.page !== target || ws.tab !== 'scores') return;
@@ -1801,6 +1825,7 @@ async function render() {
 
   Daybook.remember();
   Enterprise.startRoute();
+  if (!Store.token && !/^#\/(login|register|recover)/.test(hash)) Store.start();
   clearTimeout(directoryTimer);
   app.querySelectorAll('dialog').forEach(dialog => { if (dialog.open) dialog.close(); dialog.remove(); });
   const routeView = Enterprise.scope();
@@ -1817,6 +1842,10 @@ async function render() {
 }
 
 async function renderPage(hash, routeView) {
+  if (hash.startsWith('#/recover')) {
+    if (Store.token) resetClientSession();
+    return Enterprise.recover();
+  }
   if (hash.startsWith('#/register')) return renderRegister();
   if (hash.startsWith('#/login')) { return renderLogin(); }
 
@@ -1892,13 +1921,12 @@ async function renderPage(hash, routeView) {
   go(me.role === 'ADMIN' ? '#/campus/home' : me.role === 'TEACHER' ? '#/teacher/dashboard' : '#/student/today');
 }
 
-window.addEventListener('storage', event => {
-  if (event.key !== TOKEN_KEY && event.key !== null) return;
-  resetClientSession({clearToken:false});
-  if (!Store.token) { go('#/login'); return; }
-  // Resolve an external login through an authenticated route, preserving its token.
-  if (location.hash.startsWith('#/login') || location.hash.startsWith('#/register')) go('#/');
-  else render();
+sessionEvents?.addEventListener('message', event => {
+  if (!['opened', 'closed'].includes(event.data)) return;
+  resetClientSession();
+  if (event.data === 'closed') { go('#/login'); return; }
+  // No credentials are sent between tabs. Resolve identity again from the cookie.
+  go('#/');
 });
 window.addEventListener('hashchange', render);
 render();

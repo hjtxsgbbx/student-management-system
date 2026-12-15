@@ -1,5 +1,6 @@
 package com.example.sms.schedule;
 
+import java.util.List;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -7,6 +8,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -27,12 +29,20 @@ public class ScheduleController {
 
     @GetMapping
     ScheduleStore.Board board() {
-        return store.board(false);
+        return store.board();
     }
 
     @GetMapping("/enroll")
-    ScheduleStore.Board catalog() {
-        return store.board(true);
+    ScheduleStore.Catalog catalog(@RequestParam(defaultValue = "") String termId,
+                                  @RequestParam(defaultValue = "") String q,
+                                  @RequestParam(defaultValue = "1") int page,
+                                  @RequestParam(defaultValue = "20") int size) {
+        return store.catalog(termId.strip(), q.strip(), page, size);
+    }
+
+    @GetMapping("/enroll/{courseId}/sessions")
+    List<ScheduleStore.Meeting> meetings(@PathVariable String courseId) {
+        return store.meetings(courseId);
     }
 
     @PostMapping("/rooms")

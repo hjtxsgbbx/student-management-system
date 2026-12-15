@@ -36,7 +36,7 @@ const Learning = (() => {
         ${items.length ? `<section aria-label="课程目录"><div class="catalog-toolbar"><div class="input-wrap catalog-search">${ICON.search}<input class="input" type="search" id="catalog-search" aria-label="搜索课程" placeholder="搜索课程名称或代码" value="${esc(st.q)}"></div><label class="select-label"><select aria-label="课程状态" class="input" id="catalog-status"><option value="all">全部课程（${items.length}）</option><option value="pending">待补录（${counts('pending')}）</option><option value="low">有低分（${counts('low')}）</option><option value="complete">录分完整（${counts('complete')}）</option><option value="empty">暂无成员（${counts('empty')}）</option></select></label><label class="select-label"><select aria-label="排序" class="input" id="catalog-sort"><option value="priority">优先处理待办</option><option value="name">课程名称</option><option value="members">成员最多</option></select></label><div class="view-switch" role="group" aria-label="课程显示方式"><button class="icon-button" data-catalog-view="cards" aria-label="卡片视图" title="卡片视图">${glyph('layout-dashboard')}</button><button class="icon-button" data-catalog-view="list" aria-label="列表视图" title="列表视图">${glyph('rows-3')}</button></div></div><span id="catalog-count" role="status"></span><div id="catalog-results"></div></section>` : empty}
         <p class="library-note">统计包含草稿 · 更新于 ${nowText()}</p>`});
     bindShell();
-    ['new-course','new-course-empty'].forEach(id => {const b=document.getElementById(id); if(b) b.onclick=openCreateCourse;});
+    ['new-course','new-course-empty'].forEach(id => {const b=document.getElementById(id); if(b) b.onclick=()=>openCreateCourse();});
     if (!items.length) return;
     const shortcuts=app.querySelectorAll('[data-course-shortcut]');
     shortcuts.forEach((link,i)=>{link.onclick=e=>Volumes.follow(e,link,items[i]);});
@@ -53,7 +53,8 @@ const Learning = (() => {
     });
     // Keep a reference to each item while filtering and sorting the visible cards.
     const positions = new Map(items.map((c,i) => [c.courseId, i]));
-    const editCover=c=>`<button type="button" class="icon-button edit-cover" data-edit-cover="${esc(c.courseId)}" title="换封面" aria-label="更换${esc(c.name)}的封面">${glyph('layers')}</button>`;
+    const editCover=c=>`${!c.termTitle&&!c.stats.totalStudents?`<button type="button" class="icon-button edit-cover" data-edit-course="${esc(c.courseId)}" title="修改课程" aria-label="修改${esc(c.name)}的课程信息">${glyph('square-pen')}</button>`:''}
+      <button type="button" class="icon-button edit-cover" data-edit-cover="${esc(c.courseId)}" title="换封面" aria-label="更换${esc(c.name)}的封面">${glyph('layers')}</button>`;
     function paint() {
       const q=st.q.trim().toLocaleLowerCase();
       filters.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.catalogFilter===st.status)));
@@ -76,7 +77,7 @@ const Learning = (() => {
             ${jacket.print}
             <p class="course-code mono">${esc(c.code)}</p>
             <h3${c.name.length>22?' data-long':''}><a href="${overviewUrl(c.courseId)}" title="${esc(c.name)}">${esc(c.name)}</a></h3>
-            <span class="binding-status">${c.stats.totalStudents ? stateLabel(c)+' · '+c.stats.totalStudents+' 名成员' : '待加入成员'}</span>
+            <span class="binding-status">${esc(c.termTitle||'未归入学期')} · ${c.stats.totalStudents ? stateLabel(c)+' · '+c.stats.totalStudents+' 名成员' : '待加入成员'}</span>
           </header>
           <footer>
             <div class="course-counts">
@@ -89,9 +90,14 @@ const Learning = (() => {
             ${editCover(c)}<button class="btn text danger" data-catalog-delete="${esc(c.courseId)}" title="删除课程" aria-label="删除 ${esc(c.name)}"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button>
           </footer>
         </article>`;
-      }).join('')}</div>` : `<div class="panel"><table class="course-list"><thead><tr><th></th><th>课程 / 代码</th><th class="num">成员</th><th class="num">待补录</th><th>录入状态</th><th></th></tr></thead><tbody>${selected.map(c=>`<tr data-list-index="${positions.get(c.courseId)}"><td>${CourseArt.thumbnail(c)}</td><td><a class="row-link" href="${overviewUrl(c.courseId)}">${esc(c.name)}</a><div class="muted mono">${esc(c.code)} · ${c.stats.totalStudents} 名成员</div></td><td class="num">${c.stats.totalStudents}</td><td class="num">${c.stats.notRecorded}</td><td><span class="chip ${tone(c)}">${stateLabel(c)}</span></td><td>${editCover(c)}<button class="btn text danger" data-catalog-delete="${esc(c.courseId)}" aria-label="删除 ${esc(c.name)}">删除</button></td></tr>`).join('')}</tbody></table></div>`;
+      }).join('')}</div>` : `<div class="panel"><table class="course-list"><thead><tr><th></th><th>课程 / 代码</th><th class="num">成员</th><th class="num">待补录</th><th>录入状态</th><th></th></tr></thead><tbody>${selected.map(c=>`<tr data-list-index="${positions.get(c.courseId)}"><td>${CourseArt.thumbnail(c)}</td><td><a class="row-link" href="${overviewUrl(c.courseId)}">${esc(c.name)}</a><div class="muted mono">${esc(c.code)} · ${esc(c.termTitle||'未归入学期')}</div></td><td class="num">${c.stats.totalStudents}</td><td class="num">${c.stats.notRecorded}</td><td><span class="chip ${tone(c)}">${stateLabel(c)}</span></td><td>${editCover(c)}<button class="btn text danger" data-catalog-delete="${esc(c.courseId)}" aria-label="删除 ${esc(c.name)}">删除</button></td></tr>`).join('')}</tbody></table></div>`;
     }
     host.onclick=e=>{
+      const change=e.target.closest('[data-edit-course]');
+      if(change) {
+        openCreateCourse(items.find(c=>c.courseId===change.dataset.editCourse));
+        return;
+      }
       const edit=e.target.closest('[data-edit-cover]');
       if(edit) {
         const course=items.find(c=>c.courseId===edit.dataset.editCover);
@@ -150,7 +156,7 @@ const Learning = (() => {
     const next=ordered.find(g=>g.status!=='CONFIRMED');
     app.innerHTML=shell({activeKey:'courses',sideTitle:'课程导航',sideHtml:`<a class="side-row" href="#/teacher/courses">${glyph('chevron-left')}全部课程</a><div class="side-row active">${glyph('book-open')}课程总览</div>${groups.map(g=>`<a class="side-row" href="${sheetUrl(id,g.groupId)}"><span class="grow">${esc(g.className)}</span><span class="meta">${g.members} 人</span></a>`).join('')}`,
       topTitle:course.name,topMeta:course.code,topRight:next?`<a class="btn" href="${sheetUrl(id,next.groupId)}">${glyph('notebook-pen')}继续录分</a>`:'',
-      body:`<div id="course-overview">${Volumes.heading(course,'课程档案 · '+(course.ownerName || Store.me.name))}${workspaceTabs('overview')}
+      body:`<div id="course-overview">${Volumes.heading(course,'课程档案 · '+(course.termTitle||'未归入学期')+' · '+(course.ownerName || Store.me.name))}${workspaceTabs('overview')}
         <dl class="overview-stats"><div><dt>成绩录入进度</dt><dd id="course-recorded">${recorded} / ${members}</dd><small>已录入 / 全课成员</small></div><div><dt>教学班级</dt><dd>${groups.length}</dd><small>按加入时的班级分组</small></div><div><dt>已公布班级</dt><dd>${published} / ${groups.length}</dd><small>学生可查看已公布成绩</small></div></dl>
         <div class="overview-columns"><section><div class="section-head"><h2>班级工作台</h2><span class="muted">${groups.length} 个分组</span></div><div id="course-groups">${ordered.length ? ordered.map(g=>{
           const locked=g.status==='CONFIRMED',missing=g.members-g.recorded;
@@ -186,7 +192,7 @@ const Learning = (() => {
     const marked=c.publishStatus==='PUBLISHED'&&['ABSENT','DEFERRED'].includes(c.examState);
     app.innerHTML=shell({activeKey:'grades',
       topTitle:'课程成绩详情',topRight:`<button class="btn ghost icon-button" id="refresh-detail" aria-label="刷新课程成绩" title="刷新课程成绩">${glyph('refresh-cw')}</button>`,
-      body:`<article id="student-course-detail"><a class="back-link" href="${esc(back)}">${glyph('chevron-left')}${backText}</a>${Volumes.heading(c,'我的课程 · 成绩详情')}
+      body:`<article id="student-course-detail"><a class="back-link" href="${esc(back)}">${glyph('chevron-left')}${backText}</a>${Volumes.heading(c,(c.termTitle||'未归入学期')+' · 成绩详情')}
         <div class="student-detail-grid"><section class="grade-ticket ${pub?'':'unpublished'}" aria-label="课程成绩"><div class="ticket-top">${glyph(pub?'file-check-2':'clock-3')}<span>${pub?'已公布成绩':marked?'考试状态已公布':'等待教师公布'}</span></div>${pub?`<div class="ticket-score"><strong id="detail-score">${Number(c.score).toFixed(1)}</strong><span>/ 100</span></div><span class="chip ${passed?'ok':'bad'}">${passed?'已通过':'未通过'}</span><div class="score-scale" aria-hidden="true"><i style="width:${Number(c.score)}%"></i><b></b></div><p>通过线 60 分 · ${passed?'已达到通过要求':'尚未达到通过要求'}</p>`:marked?`<div class="unpublished-mark">${glyph('clock-3')}</div><h2>${esc(c.statusLabel)}</h2><p>当前没有有效分数，暂不计入均分。可在<a href="#/campus/attempts?course=${encodeURIComponent(c.courseId)}">补考与重修</a>查看考次记录。</p>`:`<div class="unpublished-mark">${glyph('clock-3')}</div><h2>成绩尚未公布</h2><p>教师公布后，你会在这里看到分数与反馈。未公布不等于零分，也不计入均分。</p>`}<footer>${esc(me.name)}<span class="mono">${esc(me.sno)}</span></footer></section>
         <section class="feedback-sheet"><div class="section-head"><h2>教师反馈</h2>${glyph('square-pen')}</div>${pub?`<div class="feedback-copy">${c.feedback?`<span class="quote-mark" aria-hidden="true">“</span><p>${esc(c.feedback)}</p>`:`<div class="quiet-feedback">${glyph('circle-dashed')}<h3>暂时没有评语</h3><p>成绩已公布。教师添加反馈后，刷新即可查看。</p></div>`}</div><p class="reading-note">这份反馈仅你本人可见。需要了解评分细节时，可向任课教师询问。</p>`:`<div class="quiet-feedback">${glyph('lock-keyhole')}<h3>随成绩一起公开给你</h3><p>草稿分数和草稿反馈不会显示在学生页面。</p></div>`}<dl class="detail-facts"><div><dt>课程代码</dt><dd class="mono">${esc(c.code)}</dd></div><div><dt>当前班级</dt><dd>${esc(me.className||'未分班')}</dd></div><div><dt>数据更新</dt><dd>${nowText()}</dd></div></dl></section></div>
         <div class="detail-next"><div>${glyph('file-text')}<span>查看所有已公布成绩与教师反馈</span></div>

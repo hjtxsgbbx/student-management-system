@@ -141,11 +141,11 @@ class GradeAuditApiTest extends ApiTestSupport {
 
     @Test void publishAuditsOnceOnlyAfterWholeSheetConfirmationSucceeds() throws Exception {
         String token = teacherToken();
-        expect(409, postReq(DRAFT + "/confirm", token, "{}"));
+        expect(409, postReq(DRAFT + "/confirm?version=6", token, "{}"));
         ok(putReq(DRAFT, token, scores(6, "stu_0101", "70")));
-        var response = postReq(DRAFT + "/confirm", token, "{}")
+        var response = postReq(DRAFT + "/confirm?version=7", token, "{}")
                 .andExpect(status().isOk()).andReturn().getResponse();
-        expect(409, postReq(DRAFT + "/confirm", token, "{}"));
+        expect(409, postReq(DRAFT + "/confirm?version=7", token, "{}"));
         expect(409, putReq(DRAFT, token, scores(8, "stu_0101", "80")));
         JsonNode result = ok(getReq(AUDIT + "?action=SHEET_PUBLISHED", token));
         assertThat(result.get("total").asLong()).isEqualTo(1);

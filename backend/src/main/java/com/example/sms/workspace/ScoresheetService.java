@@ -4,6 +4,7 @@ import com.example.sms.audit.GradeAuditRecorder;
 import com.example.sms.common.ApiException;
 import com.example.sms.common.FieldErrors;
 import com.example.sms.common.Times;
+import com.example.sms.common.ValidationEx;
 import com.example.sms.course.CourseService;
 import com.example.sms.domain.CourseGroup;
 import com.example.sms.domain.CourseListRow;
@@ -79,21 +80,26 @@ public class ScoresheetService {
     /** E5-5：某分组的成绩单（含全部成员的分数）。 */
     @Transactional(readOnly = true)
     public Map<String, Object> getSheet(String teacherId, String courseId, String groupId,
-                                        String q, Integer page, Integer pageSize) {
+                                        String q, String filter, Integer page, Integer pageSize) {
         Scoresheet sheet = requireSheet(teacherId, courseId, groupId, false);
         CourseGroup group = groupMapper.findById(groupId);
 
         String query = q == null || q.isBlank() ? null : q.trim();
         int size = pageSize == null || pageSize < 1
                 ? DEFAULT_PAGE_SIZE : Math.min(pageSize, MAX_PAGE_SIZE);
-        ScoreMapper.Progress progress = scoreMapper.progress(groupId, query);
+        if (!List.of("all", "missing", "failed", "from60", "from70", "from85", "ABSENT", "DEFERRED").contains(filter)) {
+            throw ValidationEx.field("filter", filter, "请选择有效的成绩范围");
+        }
+        ScoreMapper.Progress progress = scoreMapper.progress(groupId, query, filter);
+        boolean narrowed = query != null || !"all".equals(filter);
+        var whole = narrowed ? scoreMapper.progress(groupId, null, "all") : progress;
         int total = progress.total();
         // 页码夹到 [1, 总页数]，避免出现「第 99 / 2 页」这种自相矛盾的分页条
         int maxPage = Math.max(1, (total + size - 1) / size);
         int currentPage = page == null || page < 1 ? 1 : Math.min(page, maxPage);
         int offset = (currentPage - 1) * size;
 
-        List<ScoreCell> scores = scoreMapper.findByGroup(groupId, query, size, offset).stream()
+        List<ScoreCell> scores = scoreMapper.findByGroup(groupId, query, filter, size, offset).stream()
                 .map(row -> new ScoreCell(row.getStudentId(), row.getSno(), row.getName(), row.getScore(),
                         row.getFeedback(), row.getFeedbackVersion(), row.getExamState()))
                 .toList();
@@ -115,12 +121,12 @@ public class ScoresheetService {
             body.put("query", query);
         }
         body.put("total", total);
-        if (query != null) {
-            body.put("matchedOf", scoreMapper.progress(groupId, null).total());
-        }
+        if (narrowed) body.put("matchedOf", whole.total());
+        body.put("classTotal", whole.total());
+        body.put("classRecorded", whole.recorded());
         body.put("recorded", progress.recorded());
-        if (progress.firstMissing() > 0) {
-            body.put("firstMissingPage", (progress.firstMissing() - 1) / size + 1);
+        if (whole.firstMissing() > 0) {
+            body.put("firstMissingPage", (whole.firstMissing() - 1) / size + 1);
         }
         body.put("page", currentPage);
         body.put("pageSize", size);
@@ -231,7 +237,10 @@ public class ScoresheetService {
         rejectLocked(sheet);
 
         // Check the revision shown in the review dialog while holding the same lock as writers.
-        if (reviewedVersion != null && !reviewedVersion.equals(sheet.getVersion())) {
+        if (reviewedVersion == null) {
+            throw ValidationEx.field("version", null, "公布前请重新核对成绩单版本");
+        }
+        if (!reviewedVersion.equals(sheet.getVersion())) {
             throw ApiException.withDetails(HttpStatus.CONFLICT, "STALE_VERSION",
                     "核对期间成绩已更新，请重新检查后再公布",
                     Map.of("yourVersion", reviewedVersion, "currentVersion", sheet.getVersion()));

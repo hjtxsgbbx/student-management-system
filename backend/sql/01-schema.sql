@@ -41,7 +41,7 @@ CREATE TABLE IF NOT EXISTS student (
   CONSTRAINT uk_student_login UNIQUE (login_name)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- 课程（code 与 name 创建后不可修改，BR07 / Q01 未决不出入口）
+-- 课程。归入学期后 code 为内部编号，展示和检索使用 campus_offering.subject_code。
 CREATE TABLE IF NOT EXISTS course (
   course_id         VARCHAR(32)  NOT NULL,
   code              VARCHAR(20)  NOT NULL,
@@ -201,7 +201,13 @@ CREATE TABLE IF NOT EXISTS campus_offering (
     subject_code VARCHAR(32) NOT NULL,
     credits DECIMAL(5,1) NOT NULL,
     capacity INT NOT NULL,
-    UNIQUE (term_id,subject_code),
+    add_opens_on DATE NULL,
+    add_closes_on DATE NULL,
+    drop_closes_on DATE NULL,
+    revision INT NOT NULL DEFAULT 0,
+    INDEX idx_offering_term_subject (term_id,subject_code),
+    CONSTRAINT ck_offering_add CHECK (add_opens_on <= add_closes_on),
+    CONSTRAINT ck_offering_drop CHECK (add_opens_on <= drop_closes_on),
     FOREIGN KEY (course_id) REFERENCES course(course_id) ON DELETE CASCADE,
     FOREIGN KEY (term_id) REFERENCES campus_term(term_id),
     CHECK (capacity > 0 AND credits > 0)
@@ -298,6 +304,25 @@ CREATE TABLE IF NOT EXISTS campus_attendance_change (
     FOREIGN KEY (session_id,student_id) REFERENCES campus_attendance(session_id,student_id)
 );
 
+CREATE TABLE IF NOT EXISTS campus_leave_archive (
+    session_id VARCHAR(32) NOT NULL,
+    student_id VARCHAR(32) NOT NULL,
+    version INT NOT NULL,
+    student_name VARCHAR(64) NULL,
+    sno VARCHAR(32) NULL,
+    session_date DATE NOT NULL,
+    starts_at TIME NOT NULL,
+    ends_at TIME NOT NULL,
+    room_id VARCHAR(32) NOT NULL,
+    leave_status VARCHAR(16) NOT NULL,
+    leave_reason VARCHAR(240) NULL,
+    reviewed_by VARCHAR(32) NULL,
+    cancelled_by VARCHAR(32) NOT NULL,
+    cancelled_at DATETIME(6) NOT NULL,
+    PRIMARY KEY (session_id,student_id,version),
+    FOREIGN KEY (session_id) REFERENCES campus_session(session_id)
+);
+
 CREATE TABLE IF NOT EXISTS campus_waitlist (
     ticket BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     course_id VARCHAR(32) NOT NULL,
@@ -380,4 +405,22 @@ CREATE TABLE IF NOT EXISTS result_required (
     created_at DATETIME(6) NOT NULL,
     PRIMARY KEY (class_id, subject_code),
     FOREIGN KEY (class_id) REFERENCES school_class(class_id) ON DELETE CASCADE
+);
+
+-- Fixed-window authentication attempts and one active recovery code per account.
+-- Times are epoch milliseconds. Only digests are stored.
+CREATE TABLE IF NOT EXISTS auth_attempt (
+    bucket_hash CHAR(64) PRIMARY KEY,
+    attempts INT NOT NULL,
+    expires_at BIGINT NOT NULL,
+    INDEX idx_auth_attempt_expiry (expires_at)
+);
+
+CREATE TABLE IF NOT EXISTS account_recovery (
+    role VARCHAR(16) NOT NULL,
+    user_id VARCHAR(32) NOT NULL,
+    code_hash CHAR(64) NOT NULL,
+    expires_at BIGINT NOT NULL,
+    PRIMARY KEY (role, user_id),
+    INDEX idx_account_recovery_expiry (expires_at)
 );

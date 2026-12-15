@@ -229,9 +229,9 @@ public class ReviewController {
                 INSERT INTO grade_audit_event(event_id,request_id,action,course_id,course_code,course_name,
                        group_id,class_id,class_name,scoresheet_id,student_id,sno,student_name,actor_id,actor_name,
                        before_score,after_score,from_version,to_version,recorded_at)
-                SELECT ?,?,'SCORE_CHANGED',c.course_id,c.code,c.name,m.group_id,m.joined_class_id,m.joined_class_name,
+                SELECT ?,?,'SCORE_CHANGED',c.course_id,COALESCE(o.subject_code,c.code),c.name,m.group_id,m.joined_class_id,m.joined_class_name,
                        sh.scoresheet_id,s.student_id,s.sno,s.name,?,?,?,?,?,?,?
-                """ + ResultStore.MEMBERS + " WHERE sh.scoresheet_id=? AND s.student_id=?",
+                """ + ResultStore.MEMBERS + " LEFT JOIN campus_offering o ON o.course_id=c.course_id WHERE sh.scoresheet_id=? AND s.student_id=?",
                 ResultStore.id(), id, admin.userId(), admin.name(), t.score(), score, t.version(), t.version() + 1,
                 now, t.sheetId(), t.studentId());
         if (events != 1) throw ResultStore.conflict("成绩记录已变化，审批未生效");

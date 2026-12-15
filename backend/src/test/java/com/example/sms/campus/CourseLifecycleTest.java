@@ -1,0 +1,185 @@
+package com.example.sms.campus;
+
+import com.example.sms.ApiTestSupport;
+import com.fasterxml.jackson.databind.JsonNode;
+import java.time.LocalDate;
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class CourseLifecycleTest extends ApiTestSupport {
+    private static final String CATALOG = "/api/campus/offerings";
+    private static final String COURSES = "/api/teacher/courses/";
+    private static final String ENROLL = "/api/schedule/enroll/";
+    private static final String CODE = "ALGEBRA-LONG-2024";
+
+    private String term(String admin, String title) throws Exception {
+        return ok(postReq("/api/campus/terms",admin,"""
+                {"title":"%s","start":"2000-01-01","end":"2199-12-31"}
+                """.formatted(title))).get("termId").asText();
+    }
+
+    private String offering(String term, String teacher) {
+        return """
+                {"teacherId":"%s","code":"%s","name":"Linear Algebra","termId":"%s","capacity":40,"credits":3}
+                """.formatted(teacher,CODE,term);
+    }
+
+    private String open(String admin, String term, String teacher) throws Exception {
+        return ok(postReq(CATALOG,admin,offering(term,teacher))).get("courseId").asText();
+    }
+
+    private JsonNode find(JsonNode items, String courseId) {
+        for (JsonNode item : items)
+            if (courseId.equals(item.path("courseId").asText())) return item;
+        throw new AssertionError("Missing course " + courseId);
+    }
+
+    @Test void onlyOwnerMayCorrectUnusedUnassignedCourseAndStaleFormCannotOverwrite() throws Exception {
+        String teacher=teacherToken(), other=teacher2Token(), path=COURSES+"crs_04";
+        String edit="""
+                {"expectedCode":"PY-101","expectedName":"Python 程序设计","code":"PY-102","name":"Python 基础"}
+                """;
+        expect(403,putReq(path,other,edit));
+        expect(400,putReq(path,teacher,edit.replace("PY-102","DB-201")));
+        expect(400,putReq(path,teacher,edit.replace("PY-102","py*")));
+        expect(409,putReq(COURSES+"crs_01",teacher,edit));
+        assertThat(expect(409,putReq(COURSES+"crs_05",other,edit.replace("PY-101","PY-301")
+                .replace("Python 程序设计","Python 程序设计（提高）"))).path("error").asText()).isEqualTo("COURSE_HISTORY");
+        var saved=ok(putReq(path,teacher,edit));
+        assertThat(saved.path("code").asText()).isEqualTo("PY-102");
+        assertThat(saved.path("name").asText()).isEqualTo("Python 基础");
+        expect(409,putReq(path,teacher,edit.replace("PY-102","PY-103")));
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM campus_log WHERE action_name='修改未归档课程'",
+                Integer.class)).isOne();
+    }
+
+    @Test void parallelSectionsCannotDuplicateMembershipOwnerOrCreditsAndReopensKeepCatalogCode() throws Exception {
+        String admin=login("admin01"), student=studentToken(), term=term(admin,"第一次开课");
+        String a=open(admin,term,"t_01");
+        expect(409,postReq(CATALOG,admin,offering(term,"t_01")));
+        expect(409,postReq(CATALOG,admin,offering(term,"t_02").replace("credits\":3","credits\":4")));
+        String b=open(admin,term,"t_02");
+        expect(409,postReq("/api/campus/courses/"+a+"/handoff",admin,"{\"from\":\"t_01\",\"to\":\"t_02\"}"));
+        ok(postReq(ENROLL+a,student,"{}"));
+        expect(409,postReq(ENROLL+b,student,"{}"));
+        String c=open(admin,term(admin,"再次开课"),"t_01");
+        ok(postReq(ENROLL+c,student,"{}"));
+        var studentRows=ok(getReq("/api/student/courses",student)).path("items");
+        assertThat(find(studentRows,a).path("code").asText()).isEqualTo(CODE);
+        assertThat(find(studentRows,c).path("code").asText()).isEqualTo(CODE);
+        assertThat(find(studentRows,c).path("termTitle").asText()).isEqualTo("再次开课");
+        var teacherRows=ok(getReq("/api/teacher/courses?q="+CODE,teacherToken())).path("items");
+        assertThat(teacherRows).hasSize(2);
+        assertThat(find(teacherRows,c).path("code").asText()).isEqualTo(CODE);
+        assertThat(jdbc.queryForObject("SELECT COUNT(DISTINCT code) FROM course WHERE course_id IN (?,?,?)",
+                Integer.class,a,b,c)).isEqualTo(3);
+    }
+
+    @Test void archiveRejectsStudentsAlreadyInAnotherSection() throws Exception {
+        String admin=login("admin01"), term=term(admin,"归档冲突");
+        String same=offering(term,"t_01").replace(CODE,"PY-301").replace("Linear Algebra","Python 程序设计（提高）");
+        String course=ok(postReq(CATALOG,admin,same)).get("courseId").asText();
+        ok(postReq(ENROLL+course,studentToken(),"{}"));
+        String archive=same.replace("t_01","t_02").replace("{","{\"existingId\":\"crs_05\",");
+        assertThat(expect(409,postReq(CATALOG,admin,archive)).path("error").asText()).isEqualTo("ENROLLMENT_CONFLICT");
+    }
+
+    @Test void offeringChangesRequireRevisionAndCurrentTeacherAndPreserveInternalId() throws Exception {
+        String admin=login("admin01"), term=term(admin,"可编辑开课");
+        String id=open(admin,term,"t_01"), path=CATALOG+"/"+id;
+        String change="""
+                {"expectedTeacherId":"t_01","revision":0,"code":"MATH-LONG-2024","name":"数学基础",
+                 "addOpensOn":"2001-01-01","addClosesOn":"2199-11-02","dropClosesOn":"2199-10-02"}
+                """;
+        expect(403,putReq(path,teacherToken(),change));
+        expect(400,putReq(path,admin,change.replace("\"revision\":0,","")));
+        expect(409,putReq(path,admin,change.replace("t_01","t_02")));
+        expect(400,putReq(path,admin,change.replace("2001-01-01","2199-10-03")));
+        assertThat(ok(putReq(path,admin,change)).path("revision").asInt()).isOne();
+        expect(409,putReq(path,admin,change));
+        assertThat(jdbc.queryForObject("SELECT code FROM course WHERE course_id=?",String.class,id)).isEqualTo(CODE);
+        expect(400,postReq("/api/teacher/courses",teacherToken(),"{\"code\":\"MATH-LONG-2024\",\"name\":\"已占用\"}"));
+        ok(postReq(CATALOG,admin,offering(term,"t_02").replace(CODE,"MATH-LONG-2024").replace("Linear Algebra","数学基础")));
+        ok(postReq(ENROLL+id,studentToken(),"{}"));
+        String next=change.replace("revision\":0","revision\":1");
+        expect(409,putReq(path,admin,next.replace("数学基础","教学记录不可改")));
+        assertThat(ok(putReq(path,admin,next.replace("2199-10-02","2199-10-05"))).path("revision").asInt()).isEqualTo(2);
+    }
+
+    @Test void invalidWindowFailsBeforeCreationAndNewDatesAreStored() throws Exception {
+        String admin=login("admin01"), term=term(admin,"选退课日期");
+        String create=offering(term,"t_01").replace("}",",\"addOpensOn\":\"2026-01-01\","
+                +"\"addClosesOn\":\"2026-06-01\",\"dropClosesOn\":\"2026-07-01\"}");
+        expect(400,postReq(CATALOG,admin,create.replace("2026-06-01","2200-01-01")));
+        expect(400,postReq(CATALOG,admin,create.replace("2026-06-01","2025-12-31")));
+        String id=ok(postReq(CATALOG,admin,create)).path("courseId").asText();
+        assertThat(jdbc.queryForObject("SELECT add_opens_on FROM campus_offering WHERE course_id=?",LocalDate.class,id))
+                .isEqualTo(LocalDate.of(2026,1,1));
+    }
+
+    @Test void windowBoundariesAndInvalidTermsCannotPartiallyCreateAnOffering() throws Exception {
+        String admin = login("admin01");
+        for (String dates : new String[]{"1899-12-31/1900-01-01", "2200-01-01/2201-01-01", "2026-01-02/2026-01-01"}) {
+            String[] pair = dates.split("/");
+            expect(400, postReq("/api/campus/terms", admin, """
+                    {"title":"invalid","start":"%s","end":"%s"}
+                    """.formatted(pair[0], pair[1])));
+        }
+        String term = term(admin, "日期边界");
+        String create = offering(term, "t_01");
+        for (String field : new String[]{"addOpensOn", "addClosesOn", "dropClosesOn"}) {
+            for (String date : new String[]{"1899-12-31", "2200-01-01"}) {
+                String invalid = create.replace("}", ",\"" + field + "\":\"" + date + "\"}");
+                assertThat(expect(400, postReq(CATALOG, admin, invalid)).path("error").asText())
+                        .isEqualTo("WINDOW_DATES");
+            }
+        }
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM campus_offering WHERE term_id=?", Integer.class, term)).isZero();
+        ok(postReq(CATALOG, admin, create.replace("}", ",\"addOpensOn\":\"2199-12-31\"}")));
+    }
+
+    @Test void oneSectionCannotRenameItsPeersOrRewriteARequiredOrClosedSubject() throws Exception {
+        String admin = login("admin01"), term = term(admin, "平行班改名");
+        String id = open(admin, term, "t_01"), path = CATALOG + "/" + id;
+        open(admin, term, "t_02");
+        String edit = """
+                {"expectedTeacherId":"t_01","revision":0,"code":"%s","name":"New name"}
+                """.formatted(CODE);
+        assertThat(expect(409, putReq(path, admin, edit)).path("error").asText()).isEqualTo("SECTION_MISMATCH");
+        expect(409, putReq(CATALOG + "/missing", admin, edit));
+        expect(409, postReq("/api/campus/courses/" + id + "/handoff", admin, """
+                {"from":"t_01","to":"t_01"}
+                """));
+        jdbc.update("UPDATE campus_term SET ends_on='2001-01-01' WHERE term_id=?", term);
+        assertThat(expect(409, putReq(path, admin, edit)).path("error").asText()).isEqualTo("TERM_CLOSED");
+        jdbc.update("""
+                INSERT INTO result_required(class_id,subject_code,course_name,credits,created_by,created_at)
+                VALUES ('cls_01',?,'Linear Algebra',3,'test',CURRENT_TIMESTAMP)
+                """, CODE);
+        assertThat(expect(409, putReq(path, admin, edit)).path("error").asText()).isEqualTo("REQUIRED_SUBJECT");
+        assertThat(jdbc.queryForObject("SELECT revision FROM campus_offering WHERE course_id=?", Integer.class, id)).isZero();
+    }
+
+    @Test void oldArchiveFormMustMatchCodeAndNameAndCannotAttachAnOfferingTwice() throws Exception {
+        String admin = login("admin01"), term = term(admin, "归档校验");
+        String form = offering(term, "t_01").replace(CODE, "PY-101")
+                .replace("Linear Algebra", "Python 程序设计").replace("{", "{\"existingId\":\"crs_04\",");
+        expect(409, postReq(CATALOG, admin, form.replace("PY-101", "PY-102")));
+        expect(409, postReq(CATALOG, admin, form.replace("Python", "Java")));
+        ok(postReq(CATALOG, admin, form));
+        expect(409, postReq(CATALOG, admin, form.replace(term, term(admin, "再次归档"))));
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM campus_offering WHERE course_id='crs_04'", Integer.class)).isOne();
+    }
+
+    @Test void catalogRejectsUnboundedQueriesAndHidesOthersTimetablesFromTeachers() throws Exception {
+        String teacher = teacherToken();
+        for (String query : new String[]{"q=" + "x".repeat(101), "termId=" + "t".repeat(33),
+                "size=101", "page=0", "size=0"}) {
+            expect(400, getReq("/api/schedule/enroll?" + query, teacher));
+        }
+        expect(403, getReq(ENROLL + "crs_01/sessions", teacher2Token()));
+        ok(getReq(ENROLL + "crs_01/sessions", teacher));
+        expect(404, getReq(ENROLL + "absent/sessions", studentToken()));
+    }
+}

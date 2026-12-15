@@ -73,7 +73,7 @@ jobs:
       # starts a fresh H2 JVM on its own random loopback port for each suite.
       # check_docs.py remains a gate; enterprise UI failures/skips fail the job.
       - name: Run H2 JUnit, package, smoke, browser suites, and doc checks
-        run: python tools/run_all_tests.py
+        run: python tools/run_all_tests.py --workers 2
 
       - name: Exercise each application route on the packaged build
         run: |
@@ -81,7 +81,12 @@ jobs:
           cat target/verification/routes.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Verify new/legacy production migrations and MySQL business/browser suites
-        run: python tools/verify_mysql.py --jar target/verification/student-management-system-1.0.0.jar
+        run: python tools/verify_mysql.py --workers 2 --jar target/verification/student-management-system-1.0.0.jar
+
+      - name: Verify populated V4 upgrade, MySQL routes and paginated lists
+        run: |
+          python tools/verify_upgrade.py --jar target/verification/student-management-system-1.0.0.jar --output target/verification/mysql-routes.md
+          cat target/verification/mysql-routes.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Check the built image, initial teacher and session across restart
         run: python tools/verify_compose.py --image folio-ci:${{ github.sha }}

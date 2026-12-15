@@ -9,6 +9,8 @@ import com.example.sms.course.dto.CreateCourseRequest;
 import com.example.sms.directory.DirectoryOperationsService;
 import com.example.sms.directory.dto.TransferStudentRequest;
 import com.example.sms.schedule.EnrollmentGuard;
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -89,6 +91,7 @@ public class CampusOffice {
             if (n>0) throw conflict("HANDOFF_FIRST","还有 "+n+" 门课程，请先交接授课任务");
             db.update("INSERT INTO campus_hold(teacher_id,disabled_at) VALUES(?,?)",teacherId,Times.now());
             db.update("DELETE FROM auth_session WHERE role='TEACHER' AND user_id=?",teacherId);
+            db.update("DELETE FROM account_recovery WHERE role='TEACHER' AND user_id=?",teacherId);
         }
         record(actor,enabled?"启用教师":"停用教师",name+" · "+teacherId);
     }
@@ -106,13 +109,44 @@ public class CampusOffice {
         return key;
     }
 
+    private record TermInfo(String title, LocalDate end) {}
+
+    private TermInfo termInfo(String termId) {
+        return db.query("SELECT title,ends_on FROM campus_term WHERE term_id=?",
+                (rs,i) -> new TermInfo(rs.getString(1),rs.getObject(2,LocalDate.class)),termId)
+                .stream().findFirst().orElseThrow(()->conflict("NO_TERM","请选择有效学期"));
+    }
+
+    // Null means immediate opening or the last day of term. Either deadline may come first.
+    private static void checkWindow(LocalDate end, LocalDate open, LocalDate add, LocalDate drop) {
+        if (add == null) add=end;
+        if (drop == null) drop=end;
+        if (add.isAfter(end) || drop.isAfter(end) || add.getYear()<1900 || drop.getYear()<1900
+                || (open!=null && (open.getYear()<1900 || open.isAfter(add) || open.isAfter(drop))))
+            throw ApiException.of(HttpStatus.BAD_REQUEST,"WINDOW_DATES",
+                    "选课和退课截止日均须介于开放日和学期末之间，日期不能早于 1900 年");
+    }
+
+    // All creation, archival, edits and handoffs hold the exclusive campus lock.
+    private void checkSection(String termId, String code, String owner, String name, BigDecimal credits) {
+        if (count("""
+                SELECT COUNT(*) FROM campus_offering o JOIN course c ON c.course_id=o.course_id
+                WHERE o.term_id=? AND o.subject_code=? AND c.owner_teacher_id=?
+                """,termId,code,owner)>0)
+            throw conflict("DUPLICATE_OFFERING","同一学期同一科目不能重复分配给同一教师");
+        if (count("""
+                SELECT COUNT(*) FROM campus_offering o JOIN course c ON c.course_id=o.course_id
+                WHERE o.term_id=? AND o.subject_code=? AND (o.credits<>? OR c.name<>?)
+                """,termId,code,credits,name)>0)
+            throw conflict("SECTION_MISMATCH","同一学期同一科目的平行班须使用相同名称和学分");
+    }
+
     public String offer(CurrentUser actor, CampusController.Offering input) {
         guard.lock();
-        String title=db.queryForList("SELECT title FROM campus_term WHERE term_id=?",String.class,input.termId())
-                .stream().findFirst().orElseThrow(()->conflict("NO_TERM","请选择有效学期"));
+        TermInfo term=termInfo(input.termId());
+        checkWindow(term.end(),input.addOpensOn(),input.addClosesOn(),input.dropClosesOn());
         String owner=teacher(input.teacherId(),false);
-        if (count("SELECT COUNT(*) FROM campus_offering WHERE term_id=? AND subject_code=?",
-                input.termId(),input.code())>0) throw conflict("DUPLICATE_OFFERING","该课程已在这个学期开设，请切换学期");
+        checkSection(input.termId(),input.code(),input.teacherId(),input.name().strip(),input.credits());
         String courseId=input.existingId();
         if (courseId!=null && !courseId.isBlank()) {
             var c=courses.requireOwnedCourseForWrite(input.teacherId(),courseId);
@@ -121,19 +155,77 @@ public class CampusOffice {
                 throw conflict("CHANGED","课程信息已变，请刷新后再归档");
             if (count("SELECT COUNT(*) FROM course_member WHERE course_id=?",courseId)>input.capacity())
                 throw conflict("CAPACITY","容量不能低于已选人数");
+            if (count("""
+                    SELECT COUNT(*) FROM course_member m JOIN course_member other ON m.student_id=other.student_id
+                    JOIN campus_offering o ON o.course_id=other.course_id
+                    WHERE m.course_id=? AND o.term_id=? AND o.subject_code=?
+                    """,courseId,input.termId(),input.code())>0)
+                throw conflict("ENROLLMENT_CONFLICT","有成员已选同学期的其他平行班，不能归档");
         } else {
             // Legacy clients require a unique 20-character offering code. The catalog code is stable across terms.
             String code=input.code();
-            if (count("SELECT COUNT(*) FROM course WHERE code=?",code)>0)
+            if (courses.codeInUse(code))
                 code=code.substring(0,Math.min(11,code.length()))+"-"+id().substring(0,8).toUpperCase(java.util.Locale.ROOT);
             courseId=courses.create(input.teacherId(),new CreateCourseRequest(code,input.name().strip(),input.coverKey())).courseId();
         }
-        db.update("INSERT INTO campus_offering(course_id,term_id,subject_code,credits,capacity) VALUES(?,?,?,?,?)",
-                courseId,input.termId(),input.code(),input.credits(),input.capacity());
-        String message=title+" · "+input.code()+" · "+input.name();
+        db.update("""
+                INSERT INTO campus_offering(course_id,term_id,subject_code,credits,capacity,
+                    add_opens_on,add_closes_on,drop_closes_on) VALUES(?,?,?,?,?,?,?,?)
+                """,courseId,input.termId(),input.code(),input.credits(),input.capacity(),
+                input.addOpensOn(),input.addClosesOn(),input.dropClosesOn());
+        String message=term.title()+" · "+input.code()+" · "+input.name().strip();
         record(actor,"安排开课",message+" · "+owner);
         inbox.notify("TEACHER",input.teacherId(),"已分配课程 · "+message,"home","assignment-"+courseId);
         return courseId;
+    }
+
+    private record Section(String termId, BigDecimal credits, int revision) {}
+
+    private Section section(String courseId) {
+        return db.query("SELECT term_id,credits,revision FROM campus_offering WHERE course_id=?",
+                (rs,i) -> new Section(rs.getString(1),rs.getBigDecimal(2),rs.getInt(3)),courseId)
+                .stream().findFirst().orElse(null);
+    }
+
+    public int editOffering(CurrentUser actor, String courseId, CampusController.OfferingEdit input) {
+        guard.lock();
+        Section section=section(courseId);
+        if (section==null || section.revision()!=input.revision()
+                || count("SELECT COUNT(*) FROM course WHERE course_id=? AND owner_teacher_id=?",
+                         courseId,input.expectedTeacherId())!=1)
+            throw conflict("OFFERING_CHANGED","开课信息已变，请刷新后重试");
+        var course=courses.requireOwnedCourseForWrite(input.expectedTeacherId(),courseId);
+        TermInfo term=termInfo(section.termId());
+        checkWindow(term.end(),input.addOpensOn(),input.addClosesOn(),input.dropClosesOn());
+        String name=input.name().strip();
+        if (!course.getName().equals(name) || !course.getCode().equals(input.code())) {
+            courses.requireNoHistory(courseId);
+            if (count("SELECT COUNT(*) FROM result_required WHERE subject_code=?",course.getCode())>0)
+                throw conflict("REQUIRED_SUBJECT","科目已纳入培养清单，请保留原课程名称和代码");
+            if (term.end().isBefore(Times.now().toLocalDate()))
+                throw conflict("TERM_CLOSED","学期已结束，请保留原课程名称和代码");
+            if (!course.getCode().equals(input.code())) {
+                checkSection(section.termId(),input.code(),input.expectedTeacherId(),name,section.credits());
+            } else if (count("SELECT COUNT(*) FROM campus_offering WHERE term_id=? AND subject_code=? AND course_id<>?",
+                    section.termId(),input.code(),courseId)>0) {
+                throw conflict("SECTION_MISMATCH","请保持平行班的课程名称一致");
+            }
+            // course.code remains the unique, immutable internal section reference after assignment.
+            db.update("UPDATE course SET name=? WHERE course_id=?",name,courseId);
+        }
+        if (db.update("""
+                UPDATE campus_offering SET subject_code=?,add_opens_on=?,add_closes_on=?,drop_closes_on=?,
+                    revision=revision+1 WHERE course_id=? AND revision=?
+                """,input.code(),input.addOpensOn(),input.addClosesOn(),input.dropClosesOn(),courseId,input.revision())!=1)
+            throw conflict("OFFERING_CHANGED","开课信息已变，请刷新后重试");
+        record(actor,"修改开课",courseId+" · "+course.getCode()+" "+course.getName()+" → "+input.code()+" "+name
+                +" · 开放 "+(input.addOpensOn()==null?"立即":input.addOpensOn())
+                +" · 选课截止 "+(input.addClosesOn()==null?term.end():input.addClosesOn())
+                +" · 退课截止 "+(input.dropClosesOn()==null?term.end():input.dropClosesOn()));
+        inbox.notify("TEACHER",input.expectedTeacherId(),"开课信息已更新 · "+term.title()+" · "+input.code()+" · "+name,
+                "enroll","offering-"+courseId+"-"+(input.revision()+1));
+        guard.afterRemoval(courseId);
+        return input.revision()+1;
     }
 
     public void handoff(CurrentUser actor,String courseId,CampusController.Handoff input) {
@@ -142,6 +234,9 @@ public class CampusOffice {
         String before=teacher(input.from(),true);
         String after=teacher(input.to(),false);
         var course=courses.requireOwnedCourseForWrite(input.from(),courseId);
+        Section section=section(courseId);
+        if (section!=null)
+            checkSection(section.termId(),course.getCode(),input.to(),course.getName(),section.credits());
         guard.checkHandoff(courseId,input.to());
         if (db.update("UPDATE course SET owner_teacher_id=? WHERE course_id=? AND owner_teacher_id=?",
                 input.to(),courseId,input.from())!=1) throw conflict("STALE","课程归属已变化，请刷新");

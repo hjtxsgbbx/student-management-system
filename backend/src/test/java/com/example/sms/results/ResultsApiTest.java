@@ -209,7 +209,7 @@ class ResultsApiTest extends ApiTestSupport {
                 """));
         expect(409, deleteReq("/api/teacher/courses/crs_02/members/stu_0102", teacher));
         assertThat(ok(getReq("/api/student/courses?status=ABSENT", login("s2026010102"))).path("items")).isEmpty();
-        expect(409, postReq(CONFIRM, teacher, "{}"));
+        expect(409, postReq(CONFIRM + "?version=3", teacher, "{}"));
         expect(409, putReq(path, teacher, DRAFT));
         ok(putReq(path, teacher, DRAFT.replace("\"version\":2", "\"version\":3")));
         assertThat(score("sh_02a", "stu_0101")).isEqualByComparingTo("86");

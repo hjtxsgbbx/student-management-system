@@ -23,14 +23,17 @@ public class CampusDashboard {
     public Map<String,Object> overview(CurrentUser user) {
         Map<String,Object> data=new LinkedHashMap<>();
         data.put("notices",inbox.list(user));
+        data.put("unread",inbox.unread(user));
         data.put("terms",db.queryForList("SELECT * FROM campus_term ORDER BY starts_on DESC"));
         boolean admin=user.role()==Role.ADMIN;
         String scope=admin ? "" : user.isTeacher() ? " WHERE c.owner_teacher_id=? " :
                 " WHERE EXISTS (SELECT 1 FROM course_member me WHERE me.course_id=c.course_id AND me.student_id=?) ";
         Object[] args=admin ? new Object[0] : new Object[]{user.userId()};
         data.put("courses",db.queryForList("""
-                SELECT c.course_id,c.name,c.code,c.cover_key,c.owner_teacher_id,t.name AS teacher_name,
-                    o.subject_code,o.credits,o.capacity,o.term_id,p.title AS term_title,p.ends_on,
+                SELECT c.course_id,c.name,COALESCE(o.subject_code,c.code) AS code,
+                    c.cover_key,c.owner_teacher_id,t.name AS teacher_name,
+                    o.subject_code,o.credits,o.capacity,o.term_id,p.title AS term_title,p.starts_on,p.ends_on,
+                    o.add_opens_on,o.add_closes_on,o.drop_closes_on,o.revision,
                     (SELECT COUNT(*) FROM course_member m WHERE m.course_id=c.course_id) AS members,
                     (SELECT COUNT(*) FROM scoresheet sh WHERE sh.course_id=c.course_id AND sh.status='DRAFT') AS drafts
                 FROM course c LEFT JOIN teacher t ON c.owner_teacher_id=t.teacher_id
@@ -71,15 +74,18 @@ public class CampusDashboard {
         return data;
     }
 
-    public Map<String,Object> directory(String q) {
+    public Map<String,Object> directory(String q, int page, int size) {
         String query=q.strip();
         if (query.length()>100) query=query.substring(0,100);
-        List<Map<String,Object>> students=db.queryForList("""
-                SELECT s.student_id,s.sno,s.name,s.class_id,c.name AS class_name
+        String from = """
                 FROM student s LEFT JOIN school_class c ON c.class_id=s.class_id
-                WHERE LOCATE(?,s.sno)>0 OR LOCATE(?,s.name)>0 OR LOCATE(?,c.name)>0 ORDER BY s.sno LIMIT 100
-                """,query,query,query);
-        return Map.of("classes",db.queryForList("""
+                WHERE LOCATE(?,s.sno)>0 OR LOCATE(?,s.name)>0 OR LOCATE(?,c.name)>0
+                """;
+        int total = db.queryForObject("SELECT COUNT(*) " + from,Integer.class,query,query,query);
+        PageWindow window = PageWindow.of(page,size,total);
+        var students=db.queryForList("SELECT s.student_id,s.sno,s.name,s.class_id,c.name AS class_name "
+                + from + " ORDER BY s.sno,s.student_id LIMIT ? OFFSET ?",query,query,query,size,window.offset());
+        return Map.of("total",total,"page",window.page(),"size",size,"classes",db.queryForList("""
                 SELECT c.class_id,c.name,p.faculty,p.major,p.entry_year,
                     (SELECT COUNT(*) FROM student s WHERE s.class_id=c.class_id) AS members
                 FROM school_class c LEFT JOIN campus_program p ON c.class_id=p.class_id ORDER BY c.name

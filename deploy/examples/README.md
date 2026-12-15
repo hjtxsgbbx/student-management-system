@@ -45,3 +45,21 @@ MySQL 初始化变量只在空数据卷上建立数据库/账号。修改 `.env`
 镜像构建使用 BuildKit 的 Maven artifact cache mount；空缓存仍需连接可信依赖源，缓存不包含 Maven settings，也不会进入运行镜像。
 
 Dockerfile 默认启用 `prod`，使用非 root Java 17 运行进程，并留出 30 秒停止宽限期。镜像不依赖运行时 curl/wget；在宿主机、入口代理或编排平台执行上面的 HTTP 探针。镜像标签 `mysql:8.4`、`maven:3.9-eclipse-temurin-17` 和 `eclipse-temurin:17-jre-jammy` 是维护标签，正式发布需记录实际镜像 digest。
+
+## 双应用节点与故障切换
+
+在同一目录叠加 [双节点配置](docker-compose.ha.yml)，需要支持 `!reset` 的 Docker Compose。该部署与单实例使用相同的数据库卷和入口端口。切换拓扑时先备份、停写、停止旧应用，确认 MySQL 卷和 Compose 项目名一致。以下命令用于已备妥 `deploy/.env` 的环境。
+
+```bash
+docker compose --env-file deploy/.env \
+  -f deploy/examples/docker-compose.mysql8.yml \
+  -f deploy/examples/docker-compose.ha.yml config --quiet
+docker compose --env-file deploy/.env \
+  -f deploy/examples/docker-compose.mysql8.yml \
+  -f deploy/examples/docker-compose.ha.yml up -d --build
+```
+
+- 仅网关发布回环端口。公网 TLS 终止在外层可信代理，保留已核验的域名，覆盖外来转发头。网关按 HTTPS 443 设置转发协议和端口。其他端口须同步调整[网关配置](upstreams.conf)。应用使用原生转发头处理，限制可信代理与内网访问范围。浏览器经公网域名登录时核对 Secure Cookie 与 CSRF。
+- 默认网关用直接连接地址覆盖转发来源。外层代理后面的用户可能共用地址配额。上线前按实际拓扑只信任指定入口，恢复并核对客户端地址，在公网入口按来源独立限流。
+- 主节点连接失败时 Nginx 转发给备用节点。已发往上游的非幂等写请求不会强制重放。写入超时先回查状态。节点重建导致地址变化时重新加载或重建网关，分别检查两节点 readiness 再切流量。
+- 两个 JVM 共享 MySQL 会话、限流和业务锁，各自最多使用 10 条数据库连接。保留迁移、管理和监控连接余量。单机、网关与数据库仍是故障点。隔离演练见[测试工具](../../backend/tools/README.md#生产镜像与重启)。

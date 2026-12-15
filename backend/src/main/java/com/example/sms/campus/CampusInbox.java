@@ -32,6 +32,27 @@ public class CampusInbox {
                 """, UUID.randomUUID().toString().replace("-", ""), role, userId, text, tab, uniqueEventKey, Times.now());
     }
 
+    int unread(CurrentUser user) {
+        return db.queryForObject("""
+                SELECT COUNT(*) FROM campus_notice WHERE recipient_role=? AND recipient=? AND seen_at IS NULL
+                """, Integer.class, user.role().name(), user.userId());
+    }
+
+    @Transactional(readOnly = true, isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
+    public Map<String,Object> page(CurrentUser user, String q, boolean unreadOnly, int page, int size) {
+        String role = user.role().name();
+        String search = q.strip();
+        String from = """
+                FROM campus_notice WHERE recipient_role=? AND recipient=? AND LOCATE(LOWER(?),LOWER(summary))>0
+                """ + (unreadOnly ? " AND seen_at IS NULL " : "");
+        int total = db.queryForObject("SELECT COUNT(*) " + from, Integer.class, role, user.userId(), search);
+        PageWindow window = PageWindow.of(page, size, total);
+        var notices = db.queryForList("SELECT notice_id,summary,tab_name,sent_at,seen_at " + from + """
+                ORDER BY CASE WHEN seen_at IS NULL THEN 0 ELSE 1 END,sent_at DESC,notice_id DESC LIMIT ? OFFSET ?
+                """, role,user.userId(),search,size,window.offset());
+        return Map.of("notices", notices, "total", total, "page", window.page(), "size", size, "unread", unread(user));
+    }
+
     public List<Map<String,Object>> list(CurrentUser user) {
         return db.queryForList("""
                 SELECT notice_id,summary,tab_name,sent_at,seen_at FROM campus_notice

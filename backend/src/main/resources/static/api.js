@@ -3,16 +3,23 @@
    设计稿接口和成绩册扩展共用错误体 {code,error,message,...}
    ============================================================ */
 
-const TOKEN_KEY = 'sms.token';
+// Remove the previous release's Bearer credential, including on shared devices.
+try { localStorage.removeItem('sms.token'); } catch (_) { /* Storage may be blocked. */ }
+const sessionEvents = typeof BroadcastChannel === 'function' ? new BroadcastChannel('folio.session') : null;
+let sessionSequence = 0;
 
 const Store = {
-  get token() { return localStorage.getItem(TOKEN_KEY); },
-  setToken(t) {
-    if (t) localStorage.setItem(TOKEN_KEY, t);
-    else localStorage.removeItem(TOKEN_KEY);
+  // Local view identity only. No code sends this counter to the server.
+  token: null,
+  csrf: null,
+  start() { this.token = ++sessionSequence; this.csrf = null; this.me = null; },
+  headers() {
+    const headers = {'Content-Type':'application/json', 'X-SMS-Client':'browser'};
+    if (this.csrf) headers['X-CSRF-Token'] = this.csrf;
+    return headers;
   },
   me: null,
-  reset() { Store.me = null; Store.setToken(null); }
+  reset() { this.token = null; this.me = null; this.csrf = null; }
 };
 
 /** 业务错误：带状态码与错误体，供视图区分 401/403/409/400 */
@@ -25,34 +32,8 @@ class ApiError extends Error {
   }
 }
 
-async function api(method, path, body, asBlob = false) {
-  const headers = { 'Content-Type': 'application/json' };
-  const token = Store.token;
-  if (token) headers['Authorization'] = 'Bearer ' + token;
-
-  const resp = await fetch(path, {
-    method,
-    headers,
-    body: body === undefined ? undefined : JSON.stringify(body)
-  });
-
-  if (resp.ok && asBlob) return resp.blob();
-  const text = await resp.text();
-  let data = null;
-  if (text) {
-    try { data = JSON.parse(text); } catch (e) { data = { message: text }; }
-  }
-
-  if (!resp.ok) {
-    if (resp.status === 401 && Store.token === token) {
-      Store.reset();
-      if (!location.hash.startsWith('#/login')) {
-        go('#/login', { expired: true });
-      }
-    }
-    throw new ApiError(resp.status, data);
-  }
-  return data;
+function api(method, path, body, asBlob = false) {
+  return Enterprise.request(Enterprise.scope(app.firstElementChild), method, path, body, asBlob);
 }
 
 /* ---------------- 工具 ---------------- */

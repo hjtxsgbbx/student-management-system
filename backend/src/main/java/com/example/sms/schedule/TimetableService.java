@@ -183,8 +183,9 @@ class TimetableService {
                     + " 人，只有 " + room.capacity() + " 个座位")));
         }
         jdbc.query("""
-                SELECT s.course_id,c.code,c.owner_teacher_id,s.room_id,r.name,s.starts_at,s.ends_at,s.kind,s.session_id
+                SELECT s.course_id,COALESCE(o.subject_code,c.code),c.owner_teacher_id,s.room_id,r.name,s.starts_at,s.ends_at,s.kind,s.session_id
                 FROM campus_session s JOIN course c ON c.course_id=s.course_id
+                LEFT JOIN campus_offering o ON o.course_id=c.course_id
                 JOIN campus_room r ON r.room_id=s.room_id
                 WHERE s.session_date=? AND s.starts_at<? AND s.ends_at>? AND s.session_id<>?
                 ORDER BY s.starts_at,s.session_id

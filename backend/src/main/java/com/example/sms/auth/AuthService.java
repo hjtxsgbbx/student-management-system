@@ -20,6 +20,7 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /** 认证与身份。角色一律由服务器按凭据判定（BR01）。 */
@@ -36,45 +37,50 @@ public class AuthService {
     private final TokenStore tokenStore;
     private final CampusAccounts accounts;
     private final Passwords passwords;
+    private final AccountRecovery recovery;
     private final boolean selfRegistrationEnabled;
 
     public AuthService(TeacherMapper teacherMapper, StudentMapper studentMapper, TokenStore tokenStore,
-                       Passwords passwords, CampusAccounts accounts,
+                       Passwords passwords, CampusAccounts accounts, AccountRecovery recovery,
                        @Value("${app.auth.self-registration-enabled:false}") boolean selfRegistrationEnabled) {
         this.teacherMapper = teacherMapper;
         this.studentMapper = studentMapper;
         this.tokenStore = tokenStore;
         this.passwords = passwords;
+        this.recovery = recovery;
         this.accounts = accounts;
         this.selfRegistrationEnabled = selfRegistrationEnabled;
     }
 
     @Transactional
     public LoginResponse login(LoginRequest request) {
-        String loginName = request.loginName().trim();
-        String password = request.password();
-
-        CampusAccounts.Account admin = accounts.forLogin(loginName);
-        if (admin != null && passwords.matches(password, admin.hash())) {
-            CurrentUser user = admin.user();
-            return new LoginResponse(tokenStore.issue(user), UserSummary.of(user), "/campus/home");
+        var account = lockAccount(request.loginName().trim());
+        // Passwords.matches uses a dummy hash for unknown or suspended accounts.
+        if (!passwords.matches(request.password(), account == null ? null : account.hash()) || account == null) {
+            throw ApiException.of(HttpStatus.UNAUTHORIZED, "BAD_CREDENTIALS", "登录名或口令不正确");
         }
-        Teacher teacher = teacherMapper.findByLoginNameForUpdate(loginName);
-        if (teacher != null && accounts.enabled(teacher.getTeacherId()) && passwords.matches(password, teacher.getPassword())) {
-            CurrentUser user = new CurrentUser(teacher.getTeacherId(), teacher.getLoginName(),
-                    teacher.getName(), Role.TEACHER, teacher.getDepartment());
-            return new LoginResponse(tokenStore.issue(user), UserSummary.of(user), "/teacher/dashboard");
-        }
+        CurrentUser user = account.user();
+        String landing = switch (user.role()) {
+            case ADMIN -> "/campus/home";
+            case TEACHER -> "/teacher/dashboard";
+            case STUDENT -> "/student/today";
+        };
+        return new LoginResponse(tokenStore.issue(user), UserSummary.of(user), landing);
+    }
 
-        Student student = studentMapper.findByLoginNameForUpdate(loginName);
-        if (student != null && passwords.matches(password, student.getPassword())) {
-            CurrentUser user = new CurrentUser(student.getStudentId(), student.getLoginName(),
-                    student.getName(), Role.STUDENT, null);
-            return new LoginResponse(tokenStore.issue(user), UserSummary.of(user), "/student/today");
+    private CampusAccounts.Account lockAccount(String login) {
+        var admin = accounts.forLogin(login);
+        if (admin != null) return admin;
+        Teacher teacher = teacherMapper.findByLoginNameForUpdate(login);
+        if (teacher != null) {
+            if (!accounts.enabled(teacher.getTeacherId())) return null;
+            return new CampusAccounts.Account(new CurrentUser(teacher.getTeacherId(), teacher.getLoginName(),
+                    teacher.getName(), Role.TEACHER, teacher.getDepartment()), teacher.getPassword());
         }
-
-        // 输错了：401 BAD_CREDENTIALS（与「登录过期」的 401 UNAUTHORIZED 分开）
-        throw ApiException.of(HttpStatus.UNAUTHORIZED, "BAD_CREDENTIALS", "登录名或口令不正确");
+        Student student = studentMapper.findByLoginNameForUpdate(login);
+        if (student == null) return null;
+        return new CampusAccounts.Account(new CurrentUser(student.getStudentId(), student.getLoginName(),
+                student.getName(), Role.STUDENT, null), student.getPassword());
     }
 
     /**
@@ -116,14 +122,14 @@ public class AuthService {
         }
         if (student.getLoginName() != null && !student.getLoginName().isEmpty()) {
             throw ApiException.of(HttpStatus.CONFLICT, "ALREADY_REGISTERED",
-                    "该学号已注册，请直接登录；忘记口令请联系任课教师");
+                    "该学号已注册，请直接登录或使用恢复码重设口令");
         }
 
         String loginName = allocateLoginName("s" + sno);
         // 条件更新：只有仍未注册（login_name IS NULL）才写得进去，避免并发重复注册
         if (studentMapper.updateAccount(student.getStudentId(), loginName, passwords.encode(password)) == 0) {
             throw ApiException.of(HttpStatus.CONFLICT, "ALREADY_REGISTERED",
-                    "该学号已注册，请直接登录；忘记口令请联系任课教师");
+                    "该学号已注册，请直接登录或使用恢复码重设口令");
         }
 
         CurrentUser user = new CurrentUser(student.getStudentId(), loginName,
@@ -159,6 +165,28 @@ public class AuthService {
             throw ValidationEx.field("newPassword", null, "请填写当前口令和新口令");
         }
         passwords.validate(request.newPassword());
+        String stored = verifyCurrent(user, request.currentPassword(), token);
+        return replacePassword(user, stored, request.newPassword());
+    }
+
+    @Transactional
+    public Map<String, Object> issueCode(CurrentUser user, String currentPassword, String token) {
+        String stored = verifyCurrent(user, currentPassword, token);
+        return recovery.issue(user, stored);
+    }
+
+    @Transactional
+    public Map<String, Object> recover(String loginName, String code, String newPassword) {
+        passwords.validate(newPassword);
+        String login = trim(loginName);
+        if (login.isEmpty() || login.length() > 128) throw AccountRecovery.invalid();
+        var account = lockAccount(login);
+        if (account == null) throw AccountRecovery.invalid();
+        recovery.verify(account.user(), account.hash(), code);
+        return replacePassword(account.user(), account.hash(), newPassword);
+    }
+
+    private String verifyCurrent(CurrentUser user, String current, String token) {
         String stored;
         if (user.role() == Role.ADMIN) {
             var account = accounts.forLogin(user.loginName());
@@ -174,16 +202,27 @@ public class AuthService {
             stored = account.getPassword();
         }
         tokenStore.requireActiveForMutation(user, token);
-        if (!passwords.matches(request.currentPassword(), stored)) throw badCurrentPassword();
-        if (passwords.matches(request.newPassword(), stored)) {
+        if (current == null || current.length() > 256 || !passwords.matches(current, stored)) throw badCurrentPassword();
+        return stored;
+    }
+
+    private Map<String, Object> replacePassword(CurrentUser user, String stored, String next) {
+        if (passwords.matches(next, stored)) {
             throw ValidationEx.field("newPassword", null, "新口令不能与当前口令相同");
         }
-        String encoded = passwords.encode(request.newPassword());
+        String encoded = passwords.encode(next);
         if (user.role() == Role.ADMIN) accounts.updatePassword(user.userId(), encoded);
         else if (user.isTeacher()) teacherMapper.updatePassword(user.userId(), encoded);
         else studentMapper.updatePassword(user.userId(), encoded);
-        tokenStore.revokeAll(user);
+        revokeCredentials(user);
         return Map.of("changed", true, "reauthenticate", true);
+    }
+
+    /** The account update/delete already holds the row lock, preventing concurrent issue. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void revokeCredentials(CurrentUser user) {
+        tokenStore.revokeAll(user);
+        recovery.revoke(user);
     }
 
     private static ApiException badCurrentPassword() {
