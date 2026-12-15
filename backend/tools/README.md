@@ -56,6 +56,7 @@ python -X utf8 tools/verify_mysql.py --jar $jar
 python -X utf8 tools/verify_upgrade.py --jar $jar --output "$dir/mysql-routes.md"
 python -X utf8 tools/verify_mysql.py --campus-ui-only --jar $jar
 python -X utf8 tools/verify_member_race.py --mysql --jar $jar
+python -X utf8 tools/verify_touch.py --jar $jar
 python -X utf8 tools/check_layout.py --jar $jar --output "$dir/layout"
 python -X utf8 tools/shan_audit.py --jar $jar --output "$dir/shan"
 ```
@@ -66,6 +67,7 @@ python -X utf8 tools/shan_audit.py --jar $jar --output "$dir/shan"
 - MySQL 各脚本用 Docker 新建一次性容器、随机回环端口和独立数据库。默认退出时清理。常规回归含生产迁移与教学流程，`--migrations-only` 仅查生产迁移和会话。用 `python -X utf8 tools/verify_mysql.py --campus-only --jar $jar` 可单独检查三端接口、双人审批和并发选课。
 - 选课并发测试从独立连接锁住课程 A，查 `performance_schema.data_locks` 确认 A 的选课请求正在等待，要求同班另一人先完成课程 B 的选课。此时排课写入必须等待。释放锁后复核两个请求均已完成，再检查同一学生的冲突课、顺序相反的两条候补队列和 10 轮最后一席竞争。
 - `--campus-ui-only` 单独运行教务、排课和成绩三组 MySQL 浏览器流程。各套件独立建库、串行运行，使用默认镜像。主脚本与该入口都会核查 pytest 执行结果，跳过、漏跑必需场景和空报告均判失败。
+- [窄屏触控](verify_touch.py)在新的 H2 临时库中用 390 × 844 的触屏浏览器模拟学籍翻页、通知末页已读、选课与查看未公布成绩。它不连接手机。
 - [录分交互](score_editor_ui_test.py)覆盖断网重试、两窗口版本冲突、缺分定位、批量操作和四档宽度。
 - [网络回归](interaction_ui_test.py)分别模拟单个请求超时和看板仍有课表请求时的超时。前者须清空进度，后者须保留进度至课表返回。
 

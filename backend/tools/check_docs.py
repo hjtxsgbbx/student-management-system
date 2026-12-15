@@ -411,7 +411,7 @@ def check_deployment_contracts(problems):
     require('COPY src/main ./src/main' in dockerfile and 'USER 10001:10001' in dockerfile,
             'backend/Dockerfile', 'Docker 必须打包迁移资源并以非 root 用户运行')
     workflow = read('.github/workflows/verify.yml')
-    for script in ('run_all_tests', 'verify_routes', 'verify_mysql', 'verify_upgrade', 'verify_compose', 'verify_member_race'):
+    for script in ('run_all_tests', 'verify_routes', 'verify_touch', 'verify_mysql', 'verify_upgrade', 'verify_compose', 'verify_member_race'):
         require(f'python tools/{script}.py' in workflow,
                 '.github/workflows/verify.yml', f'CI 缺少 {script}.py 验证')
     require('python tools/verify_mysql.py --campus-ui-only' in workflow,

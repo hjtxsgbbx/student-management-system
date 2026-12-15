@@ -1,0 +1,147 @@
+"""Exercise long lists and enrollment using a phone-sized browser on an isolated H2 JVM."""
+
+import argparse
+import os
+from pathlib import Path
+from playwright.sync_api import expect, sync_playwright
+
+from local_test_server import fixture_args, server_env, test_server
+from verify_mysql import check_jar
+from verify_routes import Audit
+
+
+def seed(base):
+    audit = Audit(base)
+    teacher, admin = audit.login("teacher01"), audit.login("admin01")
+    group = audit.call("POST", "/classes", teacher, {"name": "翻页班"}, 201)["classId"]
+    for i, n in ((1, 100), (101, 3)):
+        items = [
+            dict(sno=f"209912{j:04d}", name=f"翻页学生{j}") for j in range(i, i + n)
+        ]
+        audit.call(
+            "POST",
+            "/student-accounts/import",
+            teacher,
+            dict(students=items, classId=group, dryRun=False),
+            201,
+        )
+    term = audit.call(
+        "POST",
+        "/campus/terms",
+        admin,
+        dict(title="触屏验证学期", start="2020-01-01", end="2199-12-31"),
+    )["termId"]
+    for i in range(26):
+        audit.call(
+            "POST",
+            "/campus/offerings",
+            admin,
+            dict(
+                termId=term,
+                teacherId="t_01",
+                code=f"LIST-{i:02d}",
+                name=f"新课翻页{i:02d}",
+                capacity=45,
+                credits=2,
+            ),
+        )
+
+
+def exercise(base, browser):
+    errors = []
+
+    def visit(role, route):
+        page = browser.new_page(
+            viewport=dict(width=390, height=844),
+            has_touch=True,
+            is_mobile=True,
+            reduced_motion="reduce",
+        )
+        page.on("pageerror", lambda exc: errors.append(str(exc)))
+        page.goto(base + "/#/login")
+        page.click("#fill-" + role)
+        page.click("#login-btn")
+        page.wait_for_selector(".rail")
+        page.goto(base + "/#/campus/" + route)
+        page.set_default_timeout(15000)
+        return page
+
+    page = visit("admin", "directory")
+    page.fill("#edu-search [name=query]", "209912")
+    page.locator("#edu-search button").tap()
+    expect(page.locator("#list-content [role=status]")).to_contain_text("共 103 条")
+    for n in (2, 3):
+        page.locator(f'[data-list-page="{n}"]').tap()
+    expect(page.locator("#student-rows tbody tr")).to_have_count(3)
+    expect(page.locator("#student-rows")).to_contain_text("2099120103")
+    page.locator("[data-transfer]").last.tap()
+    expect(page.locator("#transfer-box")).to_contain_text("翻页学生103")
+    print("PASS directory with 103 hits: page 3, transfer selected", flush=True)
+    page.close()
+    page = visit("teacher", "notices")
+    page.fill("#edu-search [name=query]", "新课翻页")
+    expect(page.locator("#list-content [role=status]")).to_contain_text("共 26 条")
+    page.locator('[data-list-page="2"]').tap()
+    expect(page.locator(".edu-notice")).to_have_count(1)
+    expect(page.locator(".edu-notice")).to_contain_text("新课翻页00")
+    page.locator(".edu-notice").tap()
+    page.wait_for_url("**/campus/home")
+    page.goto(base + "/#/campus/notices")
+    page.fill("#edu-search [name=query]", "新课翻页")
+    page.locator("#only-unread").tap()
+    expect(page.locator("#list-content [role=status]")).to_contain_text("共 25 条")
+    print("PASS notifications 26 hits: last page, open oldest, unread = 25", flush=True)
+    page.close()
+    page = visit("student", "enroll")
+    page.fill("[data-catalog] [name=q]", "LIST-")
+    page.locator("[data-catalog] [type=submit]").tap()
+    expect(page.locator("[data-course]")).to_have_count(20)
+    page.locator('[data-enroll-page="2"]').tap()
+    expect(page.locator("[data-course]")).to_have_count(6)
+    expect(page.locator("[data-course]").last).to_contain_text("LIST-25")
+
+    page.locator("[data-course]").last.locator("[data-enroll=join]").tap()
+    expect(
+        page.locator("[data-course]")
+        .filter(has_text="LIST-25")
+        .locator("[data-enroll=drop]")
+    ).to_be_visible()
+    page.goto(base + "/#/student/grades")
+    page.fill("#student-course-search", "LIST-25")
+    row = page.locator("table.student-courses tbody tr:visible")
+    expect(row).to_have_count(1)
+    expect(row).to_contain_text("新课翻页25")
+    row.locator("a").first.tap()
+    expect(page.locator("#student-course-detail")).to_contain_text("成绩尚未公布")
+    expect(page.locator("#detail-score")).to_have_count(0)
+    page.close()
+    if errors:
+        raise RuntimeError(str(errors))
+    print(
+        "PASS enrollment page 2, joining and checking unpublished grades with touch emulation"
+    )
+
+
+def main():
+    if not __debug__:
+        raise RuntimeError("Run without -O to enable assertions")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--jar", type=Path, required=True)
+    jar = parser.parse_args().jar.resolve(strict=True)
+    check_jar(jar)
+    with test_server(
+        *fixture_args(),
+        "--management.endpoints.web.exposure.include=health,mappings",
+        jar=jar,
+        env=server_env(os.environ, True),
+    ) as base:
+        seed(base)
+        with sync_playwright() as pw:
+            with pw.chromium.launch(
+                channel=os.environ.get("SMS_BROWSER_CHANNEL", "msedge")
+            ) as browser:
+                exercise(base, browser)
+
+
+if __name__ == "__main__":
+    main()

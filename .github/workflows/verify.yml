@@ -80,6 +80,9 @@ jobs:
           python tools/verify_routes.py --jar target/verification/student-management-system-1.0.0.jar --output target/verification/routes.md
           cat target/verification/routes.md >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Exercise directory, notices, enrollment and grades with mobile touch emulation
+        run: python tools/verify_touch.py --jar target/verification/student-management-system-1.0.0.jar
+
       - name: Verify new/legacy production migrations and MySQL business/browser suites
         run: python tools/verify_mysql.py --workers 2 --jar target/verification/student-management-system-1.0.0.jar
 
