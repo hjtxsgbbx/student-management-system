@@ -13,9 +13,8 @@ function authLayout(form, register = false) {
   document.title = `${register ? '学生注册' : '登录'} · 学序 Folio`;
   return `<main class="login-wrap"><div class="login-card">
     <section class="login-left" aria-label="学序成绩册">${brand()}
-      <div class="portal-heading"><span class="plate-code" lang="en">山河学卷　 /　 FOLIO</span><h1>学序成绩册</h1></div>
+      <div class="portal-heading"><h1>学序成绩册</h1></div>
       <img class="campus-plate" src="art/shan-2-day.webp" width="1260" height="320" alt="秋山与湖畔楼阁">
-      <div class="plate-caption"><span>图版 01 <i></i> 山河学卷</span><span lang="en">FIG. 01</span></div>
     </section>
     <section class="login-right"><div class="shan-tools">${daylight()}${DisplayPreferences.control('auth-preferences')}</div><div class="auth-inner"><div class="eyebrow"><i></i>${register ? '学生账号' : '教学工作区'}</div>${form}</div></section>
   </div></main>`;

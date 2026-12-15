@@ -19,13 +19,10 @@
    plane, with a paper glider passing behind and in front of the building. */
 .login-left.folio-atmosphere-host {background:var(--seal-deep);color:var(--ivory)}
 .login-left.folio-atmosphere-host>.folio-flight-scene {position:absolute;inset:0;isolation:auto;contain:none;height:100%;border:0;border-radius:0;background:transparent;overflow:clip;z-index:auto}
-.login-left.folio-atmosphere-host>.brand,.login-left.folio-atmosphere-host>.portal-heading,.login-left.folio-atmosphere-host>.plate-caption {z-index:4}
+.login-left.folio-atmosphere-host>.brand,.login-left.folio-atmosphere-host>.portal-heading {z-index:4}
 .login-left.folio-atmosphere-host .brand {color:var(--ivory)}
 .login-left.folio-atmosphere-host .brand b {color:var(--ivory)}
 .login-left.folio-atmosphere-host .portal-heading h1 {color:var(--ivory);text-shadow:0 2px 18px #31201240}
-.login-left.folio-atmosphere-host .plate-code {color:var(--ivory);letter-spacing:.9px}
-.login-left.folio-atmosphere-host .plate-caption {color:var(--ivory)}
-.login-left.folio-atmosphere-host .plate-caption i {background:var(--gold)}
 .login-left.folio-atmosphere-host>.campus-plate {position:relative;z-index:2;mix-blend-mode:normal;opacity:.95;filter:saturate(.75);mask-image:radial-gradient(ellipse 64% 48% at 50% 51%,#000 30%,#000c 57%,transparent 92%);transform:translateY(4px)}
 .login-left.folio-atmosphere-host .folio-flight-edition {left:auto;right:25px;bottom:67px;writing-mode:vertical-rl;font-size:8px;letter-spacing:2px;color:#c69b658c}
 /* Hero panels are distinct rows so a flight never occludes a real title,
@@ -47,7 +44,6 @@
   .login-left.folio-atmosphere-host {min-height:235px;padding-bottom:40px}
   .login-left.folio-atmosphere-host>.campus-plate {position:absolute;right:-26px;bottom:20px;width:66%;height:160px;mask-image:radial-gradient(ellipse 65% 65% at 55% 54%,#000 15%,#0009 59%,transparent 87%)}
   .login-left.folio-atmosphere-host .portal-heading {margin-top:22px;max-width:69%}
-  .login-left.folio-atmosphere-host .plate-code {letter-spacing:0;font-size:8px}
   .login-left.folio-atmosphere-host .folio-flight-edition {display:none}
   #grade-board .intro-line.folio-atmosphere-host>.folio-flight-scene {margin-top:15px}
   .student-strip .page-intro.folio-atmosphere-host>.folio-flight-scene {margin-top:14px}
@@ -76,12 +72,9 @@
 .login-left.folio-atmosphere-host {background:radial-gradient(ellipse at 50% 70%,#31201238,transparent 75%),var(--seal-deep)}
 .login-left.folio-atmosphere-host .portal-heading {margin-top:clamp(42px,8vh,96px)}
 .login-left.folio-atmosphere-host .portal-heading h1 {font-size:clamp(38px,3.8vw,59px);letter-spacing:2px;font-weight:500;margin-top:14px}
-.login-left.folio-atmosphere-host .plate-code {font-size:10px;color:var(--ivory);letter-spacing:1.8px}
 .login-left.folio-atmosphere-host>.campus-plate {width:97%;margin:auto 1.5%;max-height:48vh;object-fit:contain;opacity:.85;filter:saturate(.58) contrast(.95);mask-image:radial-gradient(ellipse 50% 48% at 50% 50%,#000 26%,#0009 58%,transparent 96%)}
 .login-left.folio-atmosphere-host .folio-flight-coordinate {display:flex;align-items:center;gap:12px;bottom:89px;left:8%;right:8%;font-size:8px}
 .login-left.folio-atmosphere-host .folio-flight-edition {display:none}
-.login-left.folio-atmosphere-host .plate-caption {border-color:#c69b654a;color:var(--ink-3);font-size:9px;padding-right:145px}
-.login-left.folio-atmosphere-host .plate-caption>span:last-child {display:none}
 .folio-flight-scene[data-kind=teacher] {height:200px;border:1px solid #c69b6560;background:radial-gradient(ellipse at 75% 80%,#31201236,transparent 68%),linear-gradient(110deg,var(--seal-deep),var(--seal-deep))}
 @media (max-width:760px) {
 }
@@ -89,7 +82,6 @@
  .login-left.folio-atmosphere-host {min-height:242px;padding-bottom:36px}
  .login-left.folio-atmosphere-host .portal-heading {margin-top:28px;max-width:73%}
  .login-left.folio-atmosphere-host .portal-heading h1 {font-size:30px;letter-spacing:.4px;margin-top:8px}
- .login-left.folio-atmosphere-host .plate-code {font-size:7px;letter-spacing:.4px}
  .login-left.folio-atmosphere-host>.campus-plate {position:absolute;width:64%;height:155px;max-height:none;right:-22px;bottom:27px;margin:0;opacity:.8}
  .login-left.folio-atmosphere-host .folio-flight-coordinate {display:none}
  .folio-flight-scene[data-kind=teacher] {height:190px}
