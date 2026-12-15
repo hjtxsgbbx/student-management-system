@@ -108,7 +108,7 @@ const Gradebook = (() => {
         <div id="board-data" aria-busy="true">
           <div class="shan-overview">
             <div class="intro-line">
-              <div class="board-welcome">${pageIntro('教学概览','欢迎回来，'+me.name)}<div id="board-resume"></div></div>
+              <div class="board-welcome">${pageIntro('教学概览','欢迎回来，'+me.name)}<div id="board-resume"></div><a id="board-lesson" href="#/campus/timetable" hidden></a></div>
             </div>
             <dl class="folio-stats" id="board-stats" tabindex="-1">${skeletonRows(1)}</dl>
           </div>
@@ -238,12 +238,35 @@ const Gradebook = (() => {
       find('#board-search').focus({preventScroll:true});
     }
 
+    async function nextLesson(view) {
+      const link = find('#board-lesson');
+      try {
+        const data = await Enterprise.request(view, 'GET', '/api/campus/overview');
+        if (!view.current()) return;
+        const now = nowText();
+        const lesson = data.sessions.find(s => s.session_date.slice(0,10)+' '+s.ends_at.slice(0,5) > now);
+        link.hidden = !lesson;
+        if (!lesson) return;
+        const date = lesson.session_date.slice(0,10);
+        const exam = lesson.kind === 'EXAM';
+        link.href = '#/campus/' + (exam ? 'exams' : 'attendance') + '?session=' + encodeURIComponent(lesson.session_id);
+        const day = date === now.slice(0,10) ? '今天' : date.slice(5);
+        link.textContent = `${exam?'考试':'课次'}　${day} ${lesson.starts_at.slice(0,5)} · ${lesson.course_name} · ${lesson.room}`;
+      } catch {
+        if (!view.current()) return;
+        link.hidden = false;
+        link.href = '#/campus/timetable';
+        link.textContent = '课次暂未加载，查看课表';
+      }
+    }
+
     async function refresh() {
       if (!current()) return;
       const id = ++requestId;
       // Same-mount query edits are allowed. Older responses, errors and 401s
       // must fail this check before Enterprise can expire a newer session.
       const view = {token, current:() => current() && id === requestId};
+      nextLesson(view);
       root.setAttribute('aria-busy', 'true');
       find('#board-refresh').classList.add('is-refreshing');
       find('#board-notice').textContent = loaded ? '正在刷新，当前仍显示上次读取的数据。' : '正在读取教学数据…';
@@ -318,8 +341,7 @@ const Gradebook = (() => {
   function studentStrip(items, active) {
     const pub=items.filter(c=>c.publishStatus==='PUBLISHED');
     const graded=pub.filter(c=>c.score!=null);
-    return `<section class="student-strip shan-overview library-head">
-      ${pageIntro('山河学卷','我的课程与成绩')}
+    return `<section class="study-summary">
       <dl class="folio-stats">
         <div class="metric"><dt><a class="metric-link" href="#/student/grades" aria-label="查看全部在读课程，共 ${items.length} 门">在读课程</a></dt><dd>${items.length}</dd></div>
         <div class="metric"><dt><a class="metric-link" href="${active==='PUBLISHED'?'#/student/grades':'#/student/grades?status=PUBLISHED'}"
@@ -330,7 +352,7 @@ const Gradebook = (() => {
 
   async function transcript() {
     const token = Store.token, hash = location.hash;
-    app.innerHTML = shell({activeKey:'grades',sideTitle:'学生工作区',sideHtml:'<button class="side-row" data-nav="#/student/grades">我的课程与成绩</button><div class="side-row active">个人成绩单</div>',topTitle:'个人成绩单',topIcon:ICON.grades,
+    app.innerHTML = shell({activeKey:'grades',topTitle:'个人成绩单',
       body:`<div id="report-host" aria-busy="true">${skeletonRows(3)}</div>`});
     bindShell();
     const host = document.getElementById('report-host');
@@ -340,7 +362,7 @@ const Gradebook = (() => {
       if (!current()) return;
       const pub = data.items.filter(c => c.publishStatus === 'PUBLISHED');
       host.removeAttribute('aria-busy');
-      host.innerHTML = `<div class="report-actions"><a href="#/student/grades">‹ 返回我的课程</a>${pub.length ? '<button class="btn" id="print-report">打印成绩单</button>' : ''}</div><article id="transcript" class="transcript"><header><span class="folio-kicker">学生学业记录</span><h1>个人成绩单</h1><p>${esc(me.name)} <span>／</span> ${esc(me.sno)} <span>／</span> ${esc(me.className || '未分班')}</p></header>${pub.length ? `<table><caption>已公布课程 · ${pub.length} 门</caption><thead><tr><th scope="col">课程 / 代码</th><th scope="col">分数</th><th scope="col">结果</th><th scope="col">教师评语</th></tr></thead><tbody>${pub.map(c => `<tr><th scope="row">${esc(c.name)}<small>${esc(c.code)}</small></th><td class="score-num">${c.score == null ? '—' : fmt(c.score)}</td><td>${esc(c.statusLabel)}</td><td>${esc(c.feedback || '暂无评语')}</td></tr>`).join('')}</tbody></table>` : '<p class="folio-blank">尚无已公布成绩</p>'}<footer><span>仅列入本人已公布成绩</span><span>生成于 ${esc(nowText())}</span></footer></article>`;
+      host.innerHTML = `<div class="report-actions"><a href="#/student/grades">返回我的成绩</a>${pub.length ? '<button class="btn" id="print-report">打印成绩单</button>' : ''}</div><article id="transcript" class="transcript"><header><span class="folio-kicker">学生学业记录</span><h1>个人成绩单</h1><p>${esc(me.name)} <span>／</span> ${esc(me.sno)} <span>／</span> ${esc(me.className || '未分班')}</p></header>${pub.length ? `<table><caption>已公布课程 · ${pub.length} 门</caption><thead><tr><th scope="col">课程 / 代码</th><th scope="col">分数</th><th scope="col">结果</th><th scope="col">教师评语</th></tr></thead><tbody>${pub.map(c => `<tr><th scope="row">${esc(c.name)}<small>${esc(c.code)}</small></th><td class="score-num">${c.score == null ? '—' : fmt(c.score)}</td><td>${esc(c.statusLabel)}</td><td>${esc(c.feedback || '暂无评语')}</td></tr>`).join('')}</tbody></table>` : '<p class="folio-blank">尚无已公布成绩</p>'}<footer><span>仅列入本人已公布成绩</span><span>生成于 ${esc(nowText())}</span></footer></article>`;
       const print = host.querySelector('#print-report'); if (print) print.onclick = () => window.print();
     } catch (e) { if (current()) { host.removeAttribute('aria-busy'); host.innerHTML = errorState(e,'retry-report'); host.querySelector('button').onclick = transcript; } }
   }

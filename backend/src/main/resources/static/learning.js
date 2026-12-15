@@ -168,7 +168,10 @@ const Learning = (() => {
 
   async function studentDetail(id) {
     const token=Store.token,route=location.hash;
-    app.innerHTML=shell({activeKey:'grades',sideTitle:'我的学习',sideHtml:`<a class="side-row" href="#/student/grades">${glyph('chevron-left')}我的课程与成绩</a>`,topTitle:'课程成绩详情',body:skeletonRows(3)});
+    const origin=Daybook.state().origin;
+    const back=origin?.route || '#/student/courses';
+    const backText={today:'返回今日课历',grades:'返回我的成绩'}[origin?.key] || '返回我的课程';
+    app.innerHTML=shell({activeKey:'grades',topTitle:'课程成绩详情',body:skeletonRows(3)});
     bindShell();const marker=app.querySelector('.shell');
     const current=()=>marker.isConnected&&Store.token===token&&location.hash===route;
     let data, me;
@@ -176,44 +179,20 @@ const Learning = (() => {
       [data,me]=await Promise.all([api('GET','/api/student/courses'),api('GET','/api/student/me')]);
     }catch(e){if(current()){marker.querySelector('.body-inner').innerHTML=errorState(e,'retry-detail');document.getElementById('retry-detail').onclick=()=>studentDetail(id);}return;}
     if(!current())return;
-    stuCache = {me, data, token, fetchedAt:nowText()};
+    stuCache = null;
     const c=data.items.find(c=>c.courseId===id);
-    if(!c){marker.querySelector('.body-inner').innerHTML=emptyState({title:'未找到这门课程',desc:'这门课程不在你的选课记录中。',action:'返回我的课程',actionId:'detail-back'});document.getElementById('detail-back').onclick=()=>go('#/student/grades');return;}
+    if(!c){marker.querySelector('.body-inner').innerHTML=emptyState({title:'未找到这门课程',desc:'这门课程不在你的选课记录中。',action:backText,actionId:'detail-back'});document.getElementById('detail-back').onclick=()=>go(back);return;}
     const pub=c.publishStatus==='PUBLISHED'&&c.score!=null,passed=c.passStatus==='PASSED';
     const marked=c.publishStatus==='PUBLISHED'&&['ABSENT','DEFERRED'].includes(c.examState);
-    app.innerHTML=shell({activeKey:'grades',sideTitle:'我的学习',sideHtml:`<a class="side-row" href="#/student/grades">${glyph('chevron-left')}我的课程与成绩</a><div class="side-row active">${glyph('file-text')}${esc(c.name)}</div><h2>学生信息</h2><div class="side-row">${esc(me.name)} · ${esc(me.sno)}</div>`,
+    app.innerHTML=shell({activeKey:'grades',
       topTitle:'课程成绩详情',topRight:`<button class="btn ghost icon-button" id="refresh-detail" aria-label="刷新课程成绩" title="刷新课程成绩">${glyph('refresh-cw')}</button>`,
-      body:`<article id="student-course-detail"><a class="back-link" href="#/student/grades">${glyph('chevron-left')}返回我的课程</a>${Volumes.heading(c,'我的课程 · 成绩详情')}
-        <div class="student-detail-grid"><section class="grade-ticket ${pub?'':'unpublished'}" aria-label="课程成绩"><div class="ticket-top">${glyph(pub?'file-check-2':'clock-3')}<span>${pub?'已公布成绩':marked?'考试状态已公布':'等待教师公布'}</span></div>${pub?`<div class="ticket-score"><strong id="detail-score">${Number(c.score).toFixed(1)}</strong><span>/ 100</span></div><span class="chip ${passed?'ok':'bad'}">${passed?'已通过':'未通过'}</span><div class="score-scale" aria-hidden="true"><i style="width:${Number(c.score)}%"></i><b></b></div><p>通过线 60 分 · ${passed?'已达到通过要求':'尚未达到通过要求'}</p>`:marked?`<div class="unpublished-mark">${glyph('clock-3')}</div><h2>${esc(c.statusLabel)}</h2><p>当前没有有效分数，暂不计入均分。可在<a href="#/campus/attempts">补考与重修</a>查看考次记录。</p>`:`<div class="unpublished-mark">${glyph('clock-3')}</div><h2>成绩尚未公布</h2><p>教师公布后，你会在这里看到分数与反馈。未公布不等于零分，也不计入均分。</p>`}<footer>${esc(me.name)}<span class="mono">${esc(me.sno)}</span></footer></section>
+      body:`<article id="student-course-detail"><a class="back-link" href="${esc(back)}">${glyph('chevron-left')}${backText}</a>${Volumes.heading(c,'我的课程 · 成绩详情')}
+        <div class="student-detail-grid"><section class="grade-ticket ${pub?'':'unpublished'}" aria-label="课程成绩"><div class="ticket-top">${glyph(pub?'file-check-2':'clock-3')}<span>${pub?'已公布成绩':marked?'考试状态已公布':'等待教师公布'}</span></div>${pub?`<div class="ticket-score"><strong id="detail-score">${Number(c.score).toFixed(1)}</strong><span>/ 100</span></div><span class="chip ${passed?'ok':'bad'}">${passed?'已通过':'未通过'}</span><div class="score-scale" aria-hidden="true"><i style="width:${Number(c.score)}%"></i><b></b></div><p>通过线 60 分 · ${passed?'已达到通过要求':'尚未达到通过要求'}</p>`:marked?`<div class="unpublished-mark">${glyph('clock-3')}</div><h2>${esc(c.statusLabel)}</h2><p>当前没有有效分数，暂不计入均分。可在<a href="#/campus/attempts?course=${encodeURIComponent(c.courseId)}">补考与重修</a>查看考次记录。</p>`:`<div class="unpublished-mark">${glyph('clock-3')}</div><h2>成绩尚未公布</h2><p>教师公布后，你会在这里看到分数与反馈。未公布不等于零分，也不计入均分。</p>`}<footer>${esc(me.name)}<span class="mono">${esc(me.sno)}</span></footer></section>
         <section class="feedback-sheet"><div class="section-head"><h2>教师反馈</h2>${glyph('square-pen')}</div>${pub?`<div class="feedback-copy">${c.feedback?`<span class="quote-mark" aria-hidden="true">“</span><p>${esc(c.feedback)}</p>`:`<div class="quiet-feedback">${glyph('circle-dashed')}<h3>暂时没有评语</h3><p>成绩已公布。教师添加反馈后，刷新即可查看。</p></div>`}</div><p class="reading-note">这份反馈仅你本人可见。需要了解评分细节时，可向任课教师询问。</p>`:`<div class="quiet-feedback">${glyph('lock-keyhole')}<h3>随成绩一起公开给你</h3><p>草稿分数和草稿反馈不会显示在学生页面。</p></div>`}<dl class="detail-facts"><div><dt>课程代码</dt><dd class="mono">${esc(c.code)}</dd></div><div><dt>当前班级</dt><dd>${esc(me.className||'未分班')}</dd></div><div><dt>数据更新</dt><dd>${nowText()}</dd></div></dl></section></div>
-        <div class="detail-next"><div>${glyph('file-text')}<span>查看所有已公布成绩与教师反馈</span></div><a class="btn ghost" href="#/student/report">个人成绩单 </a></div></article>`,footLeft:pub?'仅本人已公布成绩':marked?'已公布考试状态':'成绩未公布 · 不展示草稿',footRight:'我的学业记录'});
+        <div class="detail-next"><div>${glyph('file-text')}<span>查看所有已公布成绩与教师反馈</span></div>
+          ${pub?'<a href="#/campus/reviews?course='+encodeURIComponent(c.courseId)+'">申请复核</a>':''}
+          ${marked||pub&&!passed?'<a href="#/campus/attempts?course='+encodeURIComponent(c.courseId)+'">补考与重修</a>':''}<a class="btn ghost" href="#/student/report">个人成绩单 </a></div></article>`,footLeft:pub?'仅本人已公布成绩':marked?'已公布考试状态':'成绩未公布 · 不展示草稿',footRight:'我的学业记录'});
     bindShell();document.getElementById('refresh-detail').onclick=()=>studentDetail(id);
-  }
-
-  let studentTools = {};
-  function bindStudentTools() {
-    const query=document.getElementById('student-course-search'), sort=document.getElementById('student-course-sort');
-    if(!query)return;
-    if (studentTools.token !== Store.token) studentTools = {token:Store.token, search:'', sort:'original'};
-    query.value = studentTools.search;
-    sort.value = studentTools.sort;
-    const table=document.querySelector('.student-courses'), rows=table?[...table.tBodies[0].rows]:[];
-    const empty=document.getElementById('student-search-empty'),count=document.getElementById('student-match-count');
-    function paint(){
-      studentTools.search = query.value;
-      studentTools.sort = sort.value;
-      const q=query.value.trim().toLocaleLowerCase();
-      rows.sort((a,b)=>sort.value==='score' ? Number(b.dataset.score)-Number(a.dataset.score) : sort.value==='name' ? a.dataset.name.localeCompare(b.dataset.name,'zh-CN') : Number(a.dataset.order)-Number(b.dataset.order));
-      rows.forEach(row=>{row.hidden=!row.dataset.search.includes(q);table.tBodies[0].append(row);});
-      const n=rows.filter(row=>!row.hidden).length;
-      if(table)table.hidden=!n;
-      const reader=document.getElementById('open-volume');
-      if(reader)reader.hidden=!n;
-      empty.hidden=Boolean(n)||!rows.length;
-      count.textContent=`${n} / ${rows.length} 门`;
-    }
-    query.oninput=paint;sort.onchange=()=>Ink.rearrange(table,paint);
-    document.getElementById('student-clear-search').onclick=()=>{query.value='';paint();query.focus();};paint();
   }
 
   const pasteHeaders = {
@@ -502,5 +481,5 @@ const Learning = (() => {
     input.focus();
   }
 
-  return {catalog,overview,studentDetail,bindStudentTools,openPaste,parsePaste};
+  return {catalog,overview,studentDetail,openPaste,parsePaste};
 })();

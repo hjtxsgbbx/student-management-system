@@ -259,7 +259,7 @@ print("== P6 学生侧 ==")
 st, sbody = call("POST", "/api/auth/login", body={"loginName": "s2026010101", "password": "123456"})
 check("学生登录 200 且 role=STUDENT",
       st == 200 and sbody["user"]["role"] == "STUDENT", (st, sbody))
-check("学生落点 /student/grades", sbody and sbody["redirectTo"] == "/student/grades", sbody)
+check("学生落点 /student/today", sbody and sbody["redirectTo"] == "/student/today", sbody)
 stk = sbody["token"]
 
 st, sme = call("GET", "/api/student/me", stk)

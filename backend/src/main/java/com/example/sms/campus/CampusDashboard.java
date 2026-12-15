@@ -38,10 +38,10 @@ public class CampusDashboard {
                 LEFT JOIN campus_term p ON p.term_id=o.term_id
                 """+scope+" ORDER BY p.starts_on DESC,c.created_at DESC,c.course_id", args));
         data.put("sessions",db.queryForList("""
-                SELECT se.session_date,se.starts_at,se.ends_at,se.kind,r.name AS room,c.name AS course_name
+                SELECT se.session_id,se.course_id,se.session_date,se.starts_at,se.ends_at,se.kind,r.name AS room,c.name AS course_name
                 FROM campus_session se JOIN course c ON c.course_id=se.course_id
                 JOIN campus_room r ON r.room_id=se.room_id
-                """+scope+" ORDER BY se.session_date,se.starts_at",args));
+                """+scope+" ORDER BY se.session_date,se.starts_at,se.session_id",args));
         if (!user.isStudent()) {
             data.put("exceptions",db.queryForList("""
                     SELECT c.course_id,c.name AS course_name,m.joined_class_name AS class_name,

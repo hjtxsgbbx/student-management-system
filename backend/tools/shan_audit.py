@@ -44,6 +44,12 @@ STYLES = """mode => {
  if (document.documentElement.dataset.light !== mode) problems.push('wrong light mode');
  if (getComputedStyle(document.body).backgroundColor !==
     (mode==='day'?'rgb(247, 240, 225)':'rgb(16, 28, 40)')) problems.push('wrong paper');
+ const paper=document.querySelector('.shell .body');
+ if (paper && getComputedStyle(paper).backgroundColor !==
+     (mode==='day'?'rgb(248, 244, 233)':'rgb(16, 31, 41)')) problems.push('wrong workspace paper');
+ for(const el of document.querySelectorAll('.daybook .weather')){
+   if(el.querySelectorAll('img.plane').length!==4) problems.push('missing daybook layer');
+ }
  if (!document.querySelector('link[href^="mountains.css"]') ||
      document.querySelector('link[href*=festival],img[src*=evening],.folio-flight-scene button'))
    problems.push('legacy scene or missing stylesheet');
@@ -57,7 +63,7 @@ STYLES = """mode => {
  for(const host of document.querySelectorAll('.login-left,#grade-board .intro-line,.student-strip .page-intro,.edu-hero')){
    if(host.querySelectorAll('.peak').length!==4) problems.push('missing landscape');
  }
- for(const el of document.querySelectorAll('dialog[open],.modal,.light-options,.volume-case,.student-courses tbody,.stage,.spread,.leaf.right,.edu-form,.command-dialog')){
+ for(const el of document.querySelectorAll('dialog[open],.modal,.light-options,.reading-desk,.student-courses tbody,.stage,.spread,.leaf.right,.edu-form,.command-dialog')){
     if(el.clientWidth && el.scrollWidth > el.clientWidth+3)
       problems.push([el.className,el.clientWidth,el.scrollWidth]);
  }
@@ -166,6 +172,9 @@ def run(base, output, browser):
                 page.click('#display-done')
                 expect(page.locator('html')).to_have_attribute('data-density','compact')
                 capture('sheet-compact')
+                page.click('#toggle-analysis')
+                capture('sheet-analysis')
+                page.click('#toggle-analysis')
                 page.click('.display-preferences')
                 page.locator('[name=display-density][value=comfortable]').check()
                 page.click('#display-done')
@@ -191,7 +200,11 @@ def run(base, output, browser):
                         ('[data-transfer-student]','transfer'),('[data-del-student]','delete-student'),
                         ('#del-class','delete-class')]:
                     popup(trigger,title)
-            if name == 'grades':
+            if name == 'today':
+                page.click('#marksNote')
+                capture('open-letter')
+                page.click('#marksNote')
+            if name == 'student-books':
                 popup('#open-volume','reader')
                 page.fill('#student-course-search','DB-201')
                 popup('.volume-cover:visible','single-reader')
@@ -200,7 +213,7 @@ def run(base, output, browser):
                 capture('no-matches')
                 page.fill('#student-course-search','')
                 page.select_option('#student-status','PASSED')
-                page.wait_for_url('**/grades?status=PASSED')
+                page.wait_for_url('**/courses?status=PASSED')
                 page.wait_for_selector('#clear-filter')
                 capture('empty')
                 page.click('#clear-filter')
@@ -220,6 +233,10 @@ def run(base, output, browser):
             }""")
             expect(page.locator('#edu-retry')).to_have_count(0)
             capture(role+'-'+tab)
+            if role == 'admin' and tab == 'reviews':
+                page.locator('.rs-record summary').first.click()
+                expect(page.locator('.rs-record[open] .rs-detail')).to_be_visible()
+                capture('admin-review-detail')
         page.close()
     report = dict(count=len(captures), failures=failures, captures=captures)
     (output/'audit.json').write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf8')

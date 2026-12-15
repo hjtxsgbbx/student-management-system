@@ -85,7 +85,7 @@ def main():
         pg.set_default_timeout(15_000)
         login(pg, "s2026010101")          # 张伟：4 门课
         pg.goto(BASE + "/#/student/grades")
-        expect(pg.locator(".topbar .title")).to_have_text("我的课程与成绩")
+        expect(pg.locator(".study-title h1")).to_have_text("我的成绩")
         pg.wait_for_timeout(500)
         shot(pg, "08-学生成绩-四种形态并存.png")
         ctx.close()
@@ -98,7 +98,7 @@ def main():
         login(pg, "s2026010105")          # 陈晨：只在 crs_03（已通过 90.5）
         pg.goto(BASE + "/#/student/grades")
         pg.wait_for_timeout(400)
-        pg.click('[data-filter="FAILED"]')
+        pg.select_option('#student-status', 'FAILED')
         expect(pg.locator("text=当前筛选没有课程")).to_be_visible()
         pg.wait_for_timeout(300)
         shot(pg, "09-学生成绩-筛选无匹配.png")

@@ -1,17 +1,11 @@
-"""生成 domain 层的 Java 实体（字段 + getter + setter），避免手写样板。
+"""生成早期设计稿的实体样板，供对照历史字段使用。
 
-用法：python _gen_domain.py
+用法：python tools/gen_domain.py。输出仅写入 backend/target/legacy-domain/。
+当前实体含后续增加的封面、考试状态和评语等字段，不能用早期样板覆盖。
 """
-import os
+from pathlib import Path
 
-OUT = os.path.join("src", "main", "java", "com", "example", "sms", "domain")
-
-TYPES = {
-    "String": "String",
-    "Integer": "Integer",
-    "BigDecimal": "BigDecimal",
-    "LocalDateTime": "LocalDateTime",
-}
+OUT = Path(__file__).resolve().parents[1] / "target" / "legacy-domain"
 
 CLASSES = {
     "Teacher": (
@@ -119,11 +113,10 @@ def gen(name, doc, fields):
 
 
 def main():
-    os.makedirs(OUT, exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True)
     for name, (doc, fields) in CLASSES.items():
-        path = os.path.join(OUT, name + ".java")
-        with open(path, "w", encoding="utf-8") as fh:
-            fh.write(gen(name, doc, fields))
+        path = OUT / (name + ".java")
+        path.write_text(gen(name, doc, fields), encoding="utf-8")
         print("wrote", path)
 
 

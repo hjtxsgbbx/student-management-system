@@ -3,7 +3,7 @@ from uuid import uuid4
 
 import pytest
 from playwright.sync_api import expect
-from e2e_test import BASE, STUDENT, TEACHER, browser, login, page  # noqa: F401
+from e2e_test import BASE, STUDENT, TEACHER, browser as browser, login, page as page
 
 
 def test_catalog_search_filter_sort_and_view_preserve_focus(page):
@@ -160,6 +160,7 @@ def test_shan_detail_link_stays_under_pointer_during_opening(browser, width, tou
                             has_touch=touch, reduced_motion='no-preference')
     try:
         login(page, STUDENT)
+        page.locator('.rail a[href="#/student/courses"]').click()
         page.fill('#student-course-search', 'DB-201')
         hold_opening(page)
         page.locator('.volume-cover:visible').click()
@@ -187,6 +188,7 @@ def test_shan_mobile_reader_can_be_interrupted(page):
     page.emulate_media(reduced_motion='no-preference')
     page.set_viewport_size({'width': 390, 'height': 844})
     login(page, STUDENT)
+    page.locator('.rail a[href="#/student/courses"]').click()
     page.fill('#student-course-search', 'DB-201')
     hold_opening(page)
     page.locator('.volume-cover:visible').click()
@@ -209,6 +211,8 @@ def test_shan_each_binding_keeps_its_artwork_and_can_be_interrupted(page, role, 
     login(page, role)
     if role == TEACHER:
         page.goto(BASE + '/#/teacher/courses')
+    else:
+        page.locator('.rail a[href="#/student/courses"]').click()
     card = '.course-card' if role == TEACHER else '.volume-cover'
     layer = page.locator('.course-flight' if role == TEACHER else '.book-reader[open]')
     hold_opening(page)
@@ -216,6 +220,11 @@ def test_shan_each_binding_keeps_its_artwork_and_can_be_interrupted(page, role, 
         ('java', 'stack', 'fold'), ('web', 'assemble', 'scroll'),
         ('database', 'query', 'leaf'), ('python', 'coil', 'wave'),
     ]:
+        if role == STUDENT:
+            index = ['java', 'web', 'database', 'python'].index(motif)
+            choice = page.locator('[data-choose]').nth(index)
+            if choice.get_attribute('aria-pressed') != 'true':
+                choice.click()
         origin = page.locator(card, has=page.locator(f'.etch[data-motif="{motif}"]')).first
         cover = origin.locator('.etch').evaluate('el => el.outerHTML')
         origin.click()
@@ -312,6 +321,7 @@ def test_paste_preview_invalidates_when_text_changes(page):
 
 def test_student_course_detail_unpublished_and_zero(page):
     login(page, STUDENT)
+    page.locator('.rail a[href="#/student/courses"]').click()
     page.get_by_role('link', name='查看JavaWeb 应用开发的课程详情', exact=True).click()
     expect(page.locator('#student-course-detail')).to_contain_text('成绩尚未公布')
     expect(page.locator('#detail-score')).to_have_count(0)
@@ -327,6 +337,7 @@ def test_student_course_detail_unpublished_and_zero(page):
 def test_student_course_detail_mobile_and_unknown_course(page):
     page.set_viewport_size({'width': 360, 'height': 780})
     login(page, STUDENT)
+    page.locator('.rail a[href="#/student/courses"]').click()
     page.goto(BASE + '/#/student/courses/crs_03')
     expect(page.locator('#detail-score')).to_be_visible()
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
@@ -406,8 +417,10 @@ def test_editing_during_preview_does_not_restore_old_save(page):
     field.fill('2026010101\t81')
     pending=[]
     def hold_first(route):
-        if not pending: pending.append(route)
-        else: route.continue_()
+        if not pending:
+            pending.append(route)
+        else:
+            route.continue_()
     page.route('**/scoresheets/**',hold_first)
     page.click('#paste-review')
     field.fill('2026010101\t93')
@@ -425,8 +438,10 @@ def test_cancelled_preview_does_not_populate_reopened_dialog(page):
     field.fill('2026010101\t81')
     pending=[]
     def hold_first(route):
-        if not pending: pending.append(route)
-        else: route.continue_()
+        if not pending:
+            pending.append(route)
+        else:
+            route.continue_()
     page.route('**/scoresheets/**',hold_first)
     page.click('#paste-review')
     page.keyboard.press('Escape')
@@ -442,6 +457,7 @@ def test_cancelled_preview_does_not_populate_reopened_dialog(page):
 
 def test_student_local_search_and_sort_do_not_refetch(page):
     login(page, STUDENT)
+    page.locator('.rail a[href="#/student/courses"]').click()
     field=page.get_by_role('searchbox', name='搜索我的课程')
     expect(field).to_be_visible()
     calls=[]
@@ -517,8 +533,23 @@ def test_paste_saves_across_all_pages_without_touching_other_members(page):
     field.fill('\n'.join(s['sno'] + '\t80' for s in fixture['students']
                          if scores[s['studentId']] is None and s != target))
     page.click('#paste-review')
-    page.click('#paste-save')
+    # The write and the following page refresh have separate network lifetimes.
+    sheet = BASE + fixture['url']
+    with page.expect_response(sheet + '?page=1&pageSize=50') as refreshed:
+        with page.expect_response(lambda r: r.url == sheet and r.request.method == 'PUT') as saved:
+            page.click('#paste-save')
+        assert saved.value.status == 200
+        assert len(saved.value.request.post_data_json['scores']) == 117
+    assert refreshed.value.status == 200
+    expect(page.get_by_role('dialog')).to_have_count(0)
     expect(page.locator('[data-tally="all"] strong')).to_have_text('50 / 50')
+    expect(page.locator('#class-progress')).to_have_text('120 / 121')
+    page.click('#next-unfilled')
+    expect(page.locator('.sheet-pages')).to_contain_text('第 3 / 3 页')
+    expect(page.locator(f'input.score-input[data-student="{target["studentId"]}"]')).to_be_focused()
+    for expected in [2, 1]:
+        page.get_by_role('button', name='上一页', exact=True).click()
+        expect(page.locator('.sheet-pages')).to_contain_text(f'第 {expected} / 3 页')
     page.click('#ws-confirm')
     page.click('#publish-now')
     expect(page.locator('#fix-missing')).to_have_text('定位第 3 页空分')
@@ -665,6 +696,7 @@ def test_shan_reader_turn_drag_filter_and_close(page, width, motion):
     page.emulate_media(reduced_motion=motion)
     page.set_viewport_size({'width':width,'height':820})
     login(page, STUDENT)
+    page.locator('.rail a[href="#/student/courses"]').click()
     page.select_option('#student-course-sort', 'score')
     page.get_by_role('button', name='翻阅成绩', exact=True).click()
     reader = page.locator('.book-reader[open]')
@@ -775,12 +807,14 @@ def test_shan_new_course_keeps_its_cover_between_teacher_and_student(page, brows
     student = browser.new_page()
     try:
         login(student, STUDENT)
+        student.locator('.rail a[href="#/student/courses"]').click()
         student.select_option('#student-course-sort', 'score')
         row = student.locator('.student-courses tbody tr', has_text=name)
         student.fill('#student-course-search', code)
-        assert binding(row.locator('.cover')) == art
-        label = row.locator('.spine').inner_text().split('/')[0].strip()
-        row.locator('.volume-cover').click()
+        featured = student.locator('#featured-book')
+        assert binding(featured.locator('.cover')) == art
+        label = featured.locator('.spine').inner_text().split('/')[0].strip()
+        featured.locator('.volume-cover').click()
         reader = student.locator('.book-reader[open]')
         expect(reader.locator('.leaf.left .spine')).to_contain_text(label)
         expect(reader.locator('.leaf.right .folio span')).to_have_text(label)
@@ -824,6 +858,7 @@ def test_cover_picker_combines_persists_and_rejects_stale_edits(page, browser):
     student = browser.new_page()
     try:
         login(student, STUDENT)
+        student.locator('.rail a[href="#/student/courses"]').click()
         student.fill('#student-course-search', code)
         book = student.locator('.volume-cover', has_text=code)
         expect(book.locator('[data-secondary=music]')).to_have_count(1)

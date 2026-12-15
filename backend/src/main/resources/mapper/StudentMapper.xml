@@ -132,7 +132,7 @@
       在连接阶段按成绩单状态过滤分数和评语，草稿不会进入学生查询结果（BR15）。
     -->
     <select id="findCoursesOfStudent" resultType="com.example.sms.domain.StudentCourseRow">
-        SELECT c.course_id, c.code, c.name, c.cover_key, sh.status AS sheet_status, s.score, f.note AS feedback, rc.exam_state
+        SELECT c.course_id, c.code, c.name, c.cover_key, sh.status AS sheet_status, sh.confirmed_at, s.score, f.note AS feedback, rc.exam_state
         FROM course_member m
         JOIN course c ON c.course_id = m.course_id
         JOIN scoresheet sh ON sh.group_id = m.group_id

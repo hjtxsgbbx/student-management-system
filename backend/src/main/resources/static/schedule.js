@@ -84,6 +84,7 @@ window.ScheduleUI = (() => {
     const {root, tab, role, api, esc, active, reload, toast} = ctx;
     const student = role === 'STUDENT';
     const exam = tab === 'exams';
+    const sessionId = new URLSearchParams(location.hash.split('?')[1]).get('session');
     const data = await api('GET', BASE + (tab === 'enroll' ? '/enroll' : ''));
     if (!active()) return;
     const {today, courses, sessions, rooms} = data;
@@ -138,12 +139,23 @@ window.ScheduleUI = (() => {
             <button type="button" class="btn ghost" data-enroll="back">保留</button>`;
           return;
         }
-        const id = encodeURIComponent(btn.closest('[data-course]').dataset.course);
+        const courseId = btn.closest('[data-course]').dataset.course;
+        const id = encodeURIComponent(courseId);
         const path = ['cancel','retry'].includes(action) ? '/waitlist/' : '/enroll/';
         run(async () => {
           const result = await call(['withdraw','cancel'].includes(action) ? 'DELETE' : 'POST', path+id);
-          done({CANCELLED:'已取消候补',WITHDRAWN:'已退课',ENROLLED:'已选入课程',WAITING:'已加入候补',
+          if (!live()) return;
+          toast({CANCELLED:'已取消候补',WITHDRAWN:'已退课',ENROLLED:'已选入课程',WAITING:'已加入候补',
             CHECKED:'已核对候补，递补 '+result.promoted+' 人'}[result.status]);
+          const top = mount.closest('.body').scrollTop;
+          const updated = await reload();
+          if (!updated?.isConnected) return;
+          updated.closest('.body').scrollTop = top;
+          const row = [...updated.querySelectorAll('[data-course]')].find(el=>el.dataset.course===courseId);
+          if (!row) return;
+          row.classList.add('updated-seats');
+          row.tabIndex = -1;
+          row.focus({preventScroll:true});
         });
       });
       return;
@@ -180,13 +192,18 @@ window.ScheduleUI = (() => {
     }
 
     const visible = sessions.filter(s => s.kind === (exam ? 'EXAM' : 'CLASS'));
+    if (sessionId && !visible.some(s=>s.sessionId===sessionId)) {
+      mount.innerHTML = `<section class="edu-card">${empty('该课次已调整或不在当前课表中。')}<button type="button" class="btn ghost">查看最新安排</button></section>`;
+      find('button').onclick = () => ctx.navigate(tab);
+      return;
+    }
     if (tab === 'attendance') {
       if (!visible.length) {
         mount.innerHTML = `<section class="edu-card">${empty('暂无可点名的上课安排')}<button type="button" class="btn ghost">查看课表</button></section>`;
         find('button').onclick = () => ctx.navigate('timetable');
         return;
       }
-      const next = visible.find(s=>s.pending>0) || visible.find(s=>s.date>=today) || visible.at(-1);
+      const next = visible.find(s=>s.sessionId===sessionId) || visible.find(s=>s.pending>0) || visible.find(s=>s.date>=today) || visible.at(-1);
       const lessonLabel = s => (s.pending ? '请假待审 '+s.pending+' · ' : '') +
         dateText(s.date)+' '+span(s)+' · '+course(s.courseId).name+' · '+room(s.roomId).name;
       mount.innerHTML = `<section class="edu-card">
@@ -315,13 +332,29 @@ window.ScheduleUI = (() => {
     function showWeek() {
       const week = find('[data-week]').value;
       weekRows = visible.filter(s=>!week || weekStart(s.date)===week);
-      const counts = new Map();
-      weekRows.forEach(({date}) => counts.set(date, (counts.get(date) || 0) + 1));
-      dates.hidden = counts.size < 2;
-      dates.innerHTML = dates.hidden ? '' : `<button type="button" data-date="">全部日期<b>${weekRows.length} 场</b></button>` +
-        [...counts].map(([date, count]) => `<button type="button" data-date="${esc(date)}" aria-label="${esc(dateText(date))}，${count} 场">
-          ${date === today ? '今天' : esc(dateText(date).slice(11))} · ${count} 场<b>${esc(date.slice(5).replace('-',' / '))}</b></button>`).join('');
-      dates.scrollLeft = 0;
+      const days = new Map();
+      let low = 360, high = 1320;
+      for (const row of weekRows) {
+        if (!days.has(row.date)) days.set(row.date,[]);
+        days.get(row.date).push(row);
+        low = Math.min(low, Math.floor(minutes(row.start)/60)*60);
+        high = Math.max(high, Math.ceil(minutes(row.end)/60)*60);
+      }
+      const percent = value => (value*100/(high-low)).toFixed(3)+'%';
+      dates.hidden = !days.size;
+      const hour = value => String(Math.floor(value/60)).padStart(2,'0')+(value%60?':30':':00');
+      dates.innerHTML = `<div class="time-scale">
+        <button type="button" data-date="">全部日期</button>
+        <span aria-hidden="true"><b>${hour(low)}</b><b>${hour((high+low)/2)}</b><b>${hour(high)}</b></span>
+        <strong>${weekRows.length} 场</strong></div>` +
+        [...days].map(([date, sessions]) => `<button type="button" data-date="${esc(date)}"
+            aria-label="${esc(dateText(date))}，${sessions.length} 场">
+          <strong>${esc(date.slice(5).replace('-','/'))} · ${date===today?'今天':esc(dateText(date).slice(11))}</strong>
+          <span class="time-band" aria-hidden="true">${sessions.map(s=>`<i
+            title="${esc(span(s)+' · '+course(s.courseId).name)}"
+            style="left:${percent(minutes(s.start)-low)};width:${percent(minutes(s.end)-minutes(s.start))}"></i>`).join('')}</span>
+          <small>${sessions.length} 场</small></button>`).join('');
+      dates.scrollTop = 0;
       list('');
     }
     function list(date) {
@@ -343,7 +376,13 @@ window.ScheduleUI = (() => {
       list(button.dataset.date);
       button.scrollIntoView({block:'nearest', inline:'nearest'});
     };
+    const focusSession = visible.find(s=>s.sessionId===sessionId);
+    if (focusSession) find('[data-week]').value=weekStart(focusSession.date);
     showWeek();
+    if (focusSession) {
+      list(focusSession.date);
+      dates.querySelector('button[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
+    }
     find('[data-week]').addEventListener('change', showWeek);
     if (student) return;
     const editor = find('[data-editor]');
@@ -420,8 +459,13 @@ window.ScheduleUI = (() => {
         const conflict = plan.conflictWeeks.length ? `原安排在第 ${plan.conflictWeeks.join('、')} 周有冲突。` : '';
         const status = plan.availableStarts ? `${plan.availableStarts} 个可行起点 · 采用后仍需保存`
           : plan.suitableRooms ? '没有共同空档，请更改日期、时间或周数后重试。' : '没有足够座位，请先登记更大的教室。';
+        const strip = weeks < 2 ? '' : `<ol class="weekly-checks" aria-label="原安排逐周核对">${
+          Array.from({length:weeks},(_,i)=>{
+            const busy = plan.conflictWeeks.includes(i+1);
+            return `<li${busy?' class="clash"':''}><b>第 ${i+1} 周</b><span>${shifted(slot.date,i*7).slice(5)} · ${busy?'冲突':'无冲突'}</span></li>`;
+          }).join('')}</ol>`;
         choices.innerHTML = warning + `<div class="slot-summary"><span>${esc(scope)} · ${plan.enrolled} 人</span>
-          <b>${status}</b></div>${!reason && conflict?`<p class="slot-conflict">${esc(conflict)}</p>`:''}<div data-picker></div>`;
+          <b>${status}</b></div>${!reason && conflict?`<p class="slot-conflict">${esc(conflict)}</p>`:''}${strip}<div data-picker></div>`;
         if (plan.availableStarts) slotPicker(choices.querySelector('[data-picker]'),plan,slot,esc,item=>{
           if (busy || snapshot!==revision || !live() || !form.isConnected) return;
           const fill = source=>{

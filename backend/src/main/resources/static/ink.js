@@ -18,7 +18,7 @@ const Ink = (() => {
   // circular wipe. Scrubbing the sky, sign-in and preferences stay immediate.
   let daylight = null;
   function switchLight(button, change) {
-    if (!active() || !document.startViewTransition || !button.closest('.shell') ||
+    if (!active() || !document.startViewTransition || !button.closest('.shell') || button.closest('.scholar') ||
         document.querySelector('dialog[open],.course-flight')) return change();
     daylight?.skipTransition();
     const {left, top, width, height} = button.getBoundingClientRect();

@@ -31,7 +31,7 @@
       const message = await fn();
       if (!ctx.active()) return;
       ctx.toast(message);
-      await ctx.reload();
+      return await ctx.reload();
     } catch (error) {
       if (ctx.active()) ctx.toast(error.message, true);
     } finally {
@@ -135,65 +135,121 @@
           ${option('all', '全部成绩')}${option('case', attempts ? '已有考次或异常' : '已有申请')}
           ${!student ? option('todo', '待我处理') : ''}
         </select>
-      </div><div class="rs-records"></div></section>`;
-    const host = root.querySelector('.rs-records');
+      </div>
+      ${admin?`<div class="rs-count"><button type="button" aria-pressed="false" data-pending>待我审批 <b>${details.filter(d=>d.actionable).length}</b></button><span role="status"></span></div>`:''}
+      <div class="rs-records${admin?' decision-desk':''}">
+        <div class="rs-list"></div>
+        ${admin?`<div class="decision-idle">${glyph('file-check-2')}<h3>选择一条成绩记录</h3><p>核对变更依据、学分与审批历史</p></div>`:''}
+      </div></section>`;
+    const host = root.querySelector('.rs-list');
     const decisions = admin ? watchDecisions(ctx, host) : null;
     const search = root.querySelector('input[type=search]');
     const filter = root.querySelector('select');
+    function recordHtml({g, review, history, events, open, pending, options}, i) {
+      const missed = ['ABSENT', 'DEFERRED'].includes(g.parts?.examState);
+      const recorded = history.filter(d => d.status === 'APPROVED').reverse();
+      const original = recorded.length ? recorded[0].original : g.score;
+      const notice = pending && belongs(pending) ? '待审批' : open ? '待答复'
+        : review.length ? '已答复' : events.length ? label[events[0].status] : '';
+      const action = student && !attempts && !open && g.score != null
+        ? `<form class="edu-form" data-action="ask">${editor('question','请说明需要复核的项目')}${button('提交复核')}</form>`
+        : teacher && options.length && !pending ? `<form class="edu-form" data-action="propose">
+            <div class="edu-toolbar"><label><span>申请类型</span><select class="input" name="kind">
+              ${options.map(k => option(k, label[k])).join('')}</select></label>
+              <label><span>申请分数</span>${scoreField('score', '申请分数', '', true)}</label></div>
+            ${editor('reason','变更依据')}${button('提交教务审批')}</form>` : '';
+      return `<details class="rs-record" ${admin?'name="decision"':''} data-index="${i}">
+        <summary><span><strong>${e(g.courseName)}</strong>
+        <small>${e(g.subjectCode)} · ${e(g.termTitle)}${student ? '' : ' · ' + e(g.className)}</small></span>
+        ${student ? '' : `<span>${e(g.studentName)}<small>${e(g.sno)}</small></span>`}
+        ${notice ? `<span class="edu-tag">${notice}</span>` : ''}
+        <strong class="rs-value">${state(g)}</strong></summary>
+        <div class="rs-detail">
+          ${admin?`<button type="button" class="btn ghost" data-back>返回名单</button>
+            <h3>${e(g.studentName)} · ${e(g.courseName)}</h3><small>${e(g.sno)} · ${e(g.className)} · ${e(g.termTitle)}</small>`:''}
+          <p>当前有效成绩　<strong>${state(g)}</strong>　班级成绩册 V${g.version}</p>
+          ${student && missed && g.score==null ? '<p class="rs-guide">如需核对考试状态，请将课程代码和学期告知任课教师。分数公布后可在线申请成绩复核。</p>' : ''}
+          ${attempts ? `<ol class="rs-trail"><li>首次记录 <b>${original == null ? (missed ? label[g.parts.examState] : '缺分') : num(original)}</b></li>
+              ${recorded.filter(belongs).map((r, n) => `<li>第 ${n+2} 次 · ${label[r.kind]} <b>${num(r.proposed)}</b></li>`).join('')}</ol>` : ''}
+          ${review.map(r => `<div class="rs-entry">
+            <small>复核时 ${num(r.original)} 分 · ${e(time(r.requestedAt))}</small><p>${e(r.question)}</p>
+            ${r.reply ? `<small>教师答复 · ${e(time(r.repliedAt))}</small><p>${e(r.reply)}</p>`
+              : teacher ? `<form class="edu-form" data-action="reply" data-id="${e(r.id)}">
+                ${editor('reply','复核答复')}${button('答复学生')}</form>` : '<span class="edu-tag">等待教师答复</span>'}
+            </div>`).join('')}
+          ${events.map(d => `<div class="rs-entry">
+            <strong>${label[d.kind]} · ${label[d.status]}　${d.original == null ? (missed ? label[g.parts.examState] : '缺分') : num(d.original)} 调整为 ${num(d.proposed)}</strong>
+            <small>${e(time(d.requestedAt))}${student ? '' : ' · 申请人 ' + e(d.requestedBy)}</small>
+            <p>${e(d.reason)}</p>
+            ${d.decision ? `<small>${e(time(d.decidedAt))}${student ? '' : ' · 审批人 ' + e(d.decidedBy)}
+              ${d.appliedVersion ? ' · 生效版本 ' + d.appliedVersion : ''}</small><p>批复　${e(d.decision)}</p>`
+              : admin ? `<form class="edu-form" data-action="decide" data-id="${e(d.id)}">
+                  <section class="rs-impact" aria-live="polite" aria-label="审批影响"></section>
+                  ${editor('decision','审批意见')}<div class="edu-toolbar">
+                  <button class="btn primary" type="submit" value="approve" disabled>批准并生效</button>
+                  <button class="btn ghost" type="submit" value="reject">驳回</button></div></form>` : ''}
+            </div>`).join('')}
+          ${pending && !belongs(pending) ? '<p>这条成绩已有其他变更待审批。</p>' : ''}
+          ${action}
+        </div></details>`;
+    }
+    // Filter in place, keeping each unsent reply and its impact preview with its own record.
+    host.innerHTML = details.map(recordHtml).join('') + empty('未找到符合条件的记录。');
+    const records = [...host.querySelectorAll('details')];
+    if (admin) records.forEach((row,i)=>{ row.dataset.ref=key(details[i].g); });
+    const pendingFilter = root.querySelector('[data-pending]');
+    const body = root.closest('.body');
     function rows() {
       const query = search.value.trim().toLowerCase();
-      host.innerHTML = details.map(({g, review, history, events, open, pending, options, actionable}, i) => {
-        if (query && ![g.subjectCode, g.courseName, g.studentName, g.className, g.sno]
-          .some(x => x.toLowerCase().includes(query))) return '';
-        const missed = ['ABSENT', 'DEFERRED'].includes(g.parts?.examState);
-        if (filter.value === 'case' && !events.length && !review.length && !(attempts && missed)) return '';
-        if (filter.value === 'todo' && !actionable) return '';
-        const recorded = history.filter(d => d.status === 'APPROVED').reverse();
-        const original = recorded.length ? recorded[0].original : g.score;
-        const notice = pending && belongs(pending) ? '待审批' : open ? '待答复'
-          : review.length ? '已答复' : events.length ? label[events[0].status] : '';
-        const action = student && !attempts && !open && g.score != null
-          ? `<form class="edu-form" data-action="ask">${editor('question','请说明需要复核的项目')}${button('提交复核')}</form>`
-          : teacher && options.length && !pending ? `<form class="edu-form" data-action="propose">
-              <div class="edu-toolbar"><label><span>申请类型</span><select class="input" name="kind">
-                ${options.map(k => option(k, label[k])).join('')}</select></label>
-                <label><span>申请分数</span>${scoreField('score', '申请分数', '', true)}</label></div>
-              ${editor('reason','变更依据')}${button('提交教务审批')}</form>` : '';
-        return `<details class="rs-record" data-index="${i}">
-          <summary><span><strong>${e(g.courseName)}</strong>
-          <small>${e(g.subjectCode)} · ${e(g.termTitle)}${student ? '' : ' · ' + e(g.className)}</small></span>
-          ${student ? '' : `<span>${e(g.studentName)}<small>${e(g.sno)}</small></span>`}
-          ${notice ? `<span class="edu-tag">${notice}</span>` : ''}
-          <strong class="rs-value">${state(g)}</strong></summary>
-          <div class="rs-detail">
-            <p>当前有效成绩　<strong>${state(g)}</strong>　班级成绩册 V${g.version}</p>
-            ${student && missed && g.score==null ? '<p class="rs-guide">如需核对考试状态，请将课程代码和学期告知任课教师。分数公布后可在线申请成绩复核。</p>' : ''}
-            ${attempts ? `<ol class="rs-trail"><li>首次记录 <b>${original == null ? (missed ? label[g.parts.examState] : '缺分') : num(original)}</b></li>
-                ${recorded.filter(belongs).map((r, n) => `<li>第 ${n+2} 次 · ${label[r.kind]} <b>${num(r.proposed)}</b></li>`).join('')}</ol>` : ''}
-            ${review.map(r => `<div class="rs-entry">
-              <small>复核时 ${num(r.original)} 分 · ${e(time(r.requestedAt))}</small><p>${e(r.question)}</p>
-              ${r.reply ? `<small>教师答复 · ${e(time(r.repliedAt))}</small><p>${e(r.reply)}</p>`
-                : teacher ? `<form class="edu-form" data-action="reply" data-id="${e(r.id)}">
-                  ${editor('reply','复核答复')}${button('答复学生')}</form>` : '<span class="edu-tag">等待教师答复</span>'}
-              </div>`).join('')}
-            ${events.map(d => `<div class="rs-entry">
-              <strong>${label[d.kind]} · ${label[d.status]}　${d.original == null ? (missed ? label[g.parts.examState] : '缺分') : num(d.original)} 调整为 ${num(d.proposed)}</strong>
-              <small>${e(time(d.requestedAt))}${student ? '' : ' · 申请人 ' + e(d.requestedBy)}</small>
-              <p>${e(d.reason)}</p>
-              ${d.decision ? `<small>${e(time(d.decidedAt))}${student ? '' : ' · 审批人 ' + e(d.decidedBy)}
-                ${d.appliedVersion ? ' · 生效版本 ' + d.appliedVersion : ''}</small><p>批复　${e(d.decision)}</p>`
-                : admin ? `<form class="edu-form" data-action="decide" data-id="${e(d.id)}">
-                    <section class="rs-impact" aria-live="polite" aria-label="审批影响"></section>
-                    ${editor('decision','审批意见')}<div class="edu-toolbar">
-                    <button class="btn primary" type="submit" value="approve" disabled>批准并生效</button>
-                    <button class="btn ghost" type="submit" value="reject">驳回</button></div></form>` : ''}
-              </div>`).join('')}
-            ${pending && !belongs(pending) ? '<p>这条成绩已有其他变更待审批。</p>' : ''}
-            ${action}
-          </div></details>`;
-      }).join('') || empty('未找到符合条件的记录。');
+      let count = 0;
+      records.forEach((record,i) => {
+        const {g, events, review, actionable} = details[i];
+        const match = !query || [g.subjectCode, g.courseName, g.studentName, g.className, g.sno]
+          .some(value => value?.toLowerCase().includes(query));
+        const missed = attempts && ['ABSENT', 'DEFERRED'].includes(g.parts?.examState);
+        record.hidden = !match || (filter.value === 'todo' && !actionable)
+          || (filter.value === 'case' && !events.length && !review.length && !missed);
+        if (record.hidden) record.open = false;
+        else count++;
+      });
+      host.lastElementChild.hidden = count > 0;
+      if (admin) {
+        pendingFilter.setAttribute('aria-pressed',String(filter.value === 'todo'));
+        root.querySelector('.rs-count span').textContent = `显示 ${count} / ${records.length} 条${count?'':'，请调整筛选'}`;
+      }
     }
     rows();
+    if (admin) {
+      pendingFilter.onclick = () => {
+        filter.value = filter.value === 'todo' ? 'all' : 'todo';
+        filter.dispatchEvent(new Event('change', {bubbles:true}));
+      };
+      let top = 0;
+      host.onclick = event => {
+        const record = event.target.closest('details');
+        if (!record) return;
+        const back = event.target.closest('[data-back]');
+        if (getComputedStyle(record.querySelector('[data-back]')).display === 'none') return;
+        if (back || (record.open && event.target.closest('summary'))) {
+          event.preventDefault();
+          record.open = false;
+          record.querySelector('summary').focus({preventScroll:true});
+          body.scrollTop = top;
+        } else if (event.target.closest('summary')) {
+          top = body.scrollTop;
+          requestAnimationFrame(() => {
+            if (record.open && record.isConnected) record.scrollIntoView({block:'start'});
+          });
+        }
+      };
+    } else if (student) {
+      const course = new URLSearchParams(location.hash.split('?')[1]).get('course');
+      const selected = course && records[details.findIndex(d => d.g.courseId === course)];
+      if (selected) {
+        selected.open = true;
+        selected.scrollIntoView({block:'nearest'});
+      }
+    }
     search.addEventListener('input', rows);
     filter.addEventListener('change', rows);
     host.addEventListener('submit', event => {
@@ -211,6 +267,7 @@
           data.preview = decisions.previews.get(form);
         }
       }
+      const listPosition = host.scrollTop;
       submit(ctx, form, async () => {
         switch (action) {
           case 'ask': await api('POST', base + '/reviews', {...target, ...data}); return '复核申请已提交';
@@ -225,7 +282,19 @@
             }
             return approve ? '审批通过，成绩已更新' : '申请已驳回';
         }
-      }).then(()=>{
+      }).then(updated=>{
+        if (admin && updated?.isConnected) {
+          const panel = updated.querySelector('.rs-panel');
+          if (!panel) return;
+          panel.querySelector('input[type=search]').value = search.value;
+          const choice = panel.querySelector('select');
+          choice.value = filter.value;
+          choice.dispatchEvent(new Event('change',{bubbles:true}));
+          const list = panel.querySelector('.rs-list');
+          list.scrollTop = listPosition;
+          const entry = [...list.querySelectorAll('details')].find(row=>row.dataset.ref===key(g));
+          if (approve && entry && !entry.hidden) entry.querySelector('.rs-value').classList.add('approved-score');
+        }
         if (action==='decide' && form.isConnected && ctx.active() && !decisions.previews.has(form)) {
           form.querySelector('[value=approve]').disabled=true;
           decisions.load(form);

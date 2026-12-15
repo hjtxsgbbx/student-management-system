@@ -20,7 +20,7 @@ const CampusUI = (() => {
   const title = (tab, role) => role==='ADMIN' && tab==='transcript' ? '培养清单' :
     tab==='home' && role!=='ADMIN' ? '校园服务' : tab==='alerts' && role!=='ADMIN' ? '名单异常' : titles[tab];
   const commands = role => (roles[role]||[]).map(k=>({label:title(k,role),to:'#/campus/'+k,icon:icons[k],hint:'校园服务'}));
-  const link = active => `<a href="#/campus/home" class="campus-nav" aria-label="校园服务" ${active==='campus'?'aria-current="page"':''}>${glyph('calendar-days')}<span>校园<span class="edu-wide">服务</span></span></a>`;
+  const link = active => `<a href="#/campus/home" class="campus-nav" aria-label="校园服务">${glyph('calendar-days')}<span>校园<span class="edu-wide">服务</span></span></a>`;
   const day = value => String(value || '').slice(0,10);
   const time = value => String(value || '').slice(0,5);
   const stamp = value => esc(String(value || '').slice(0,16).replace('T',' '));
@@ -78,22 +78,34 @@ const CampusUI = (() => {
         ${tab==='home'?'':pageIntro(admin?'教务中心':'校园服务',title(tab,role))}
         <div id="campus-view"><div class="edu-empty" role="status">正在读取${title(tab,role)}…</div></div></div>`});
     bindShell();
-    bindMenuPosition(user);
-    app.querySelector('.edu-chooser select').onchange = e=>navigate(e.target.value);
+    if (role!=='STUDENT') {
+      bindMenuPosition(user);
+      app.querySelector('.edu-chooser select').onchange = e=>navigate(e.target.value);
+    }
     const root = app.querySelector('#campus-view');
     const view = Enterprise.scope(root);
     const active = () => view.current();
     const reload = () => { if(active()) return render(tab); };
     const ctx={root,tab,role,user,active,reload,navigate,api:(...args)=>Enterprise.request(view,...args),esc,toast};
     try {
-      if (schedule.includes(tab)) { await ScheduleUI.render(ctx); return; }
+      if (role==='STUDENT' && tab==='home') {
+        root.innerHTML=Daybook.services();
+        root.querySelector('.svc-search').onclick=()=>app.querySelector('.quick-jump').click();
+        Daybook.restore('home');
+        return;
+      }
+      if (schedule.includes(tab)) {
+        await ScheduleUI.render(ctx);
+        return active() ? root : null;
+      }
       if (results.includes(tab)) {
         const sheet = new URLSearchParams(location.hash.split('?')[1] || '').get('sheet');
         await ResultsUI.render(ctx, sheet);
-        return;
+        return active() ? root : null;
       }
       const data = await ctx.api('GET',tab==='directory'?'/api/campus/directory':'/api/campus/overview');
       if (!active()) return;
+      if (role==='STUDENT') Daybook.updateInbox(data);
       root.innerHTML=officePage(ctx,data);
       bindOffice(ctx,data);
     } catch (error) {
@@ -365,7 +377,12 @@ const CampusUI = (() => {
       try {
         if(notice) {
           await api('POST',base+'/notices/'+encodeURIComponent(notice)+'/read',{});
-          if(active()) navigate(btn.dataset.to);
+          if (active()) {
+            const item=d.notices.find(n=>n.notice_id===notice);
+            if (item) item.seen_at=nowText();
+            if (ctx.role==='STUDENT') Daybook.updateInbox(d);
+            navigate(btn.dataset.to);
+          }
         } else {
           const person=d.staff.find(t=>t.teacher_id===state);
           const enabled=!!person.disabled_at;

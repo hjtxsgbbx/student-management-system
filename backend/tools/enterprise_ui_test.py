@@ -234,12 +234,16 @@ def mock_identity(page, role="TEACHER"):
         "navigation": ([{"key": "courses", "label": "我的课程", "to": "/teacher/courses"},
                         {"key": "directory", "label": "班级与学生目录", "to": "/teacher/classes"}]
                        if role == "TEACHER" else
-                       [{"key": "grades", "label": "我的课程与成绩", "to": "/student/grades"}]),
+                       [{"key": "today", "label": "今日", "to": "/student/today"},
+                        {"key": "courses", "label": "课程", "to": "/student/courses"},
+                        {"key": "grades", "label": "成绩", "to": "/student/grades"},
+                        {"key": "campus", "label": "服务", "to": "/campus/home"}]),
     }
     page.route("**/api/auth/login", lambda route: route.fulfill(
         json={"token": "teacher-token" if role == "TEACHER" else "student-token",
-              "redirectTo": "/teacher/dashboard" if role == "TEACHER" else "/student/grades"}))
+              "redirectTo": "/teacher/dashboard" if role == "TEACHER" else "/student/today"}))
     page.route("**/api/me", lambda route: route.fulfill(json=me))
+    page.route("**/api/campus/overview", lambda route: route.fulfill(json={"courses": [], "sessions": [], "notices": []}))
     page.route("**/api/teacher/gradebook", lambda route: route.fulfill(json={"groups": []}))
     page.route("**/api/auth/logout", lambda route: route.fulfill(json={"loggedOut": True}))
     page.route("**/api/auth/sessions", lambda route: route.fulfill(json={
@@ -370,7 +374,7 @@ def test_client_other_tab_login_preserves_shared_session(client_page, static_bas
     token = "teacher-token" if role == "TEACHER" else "student-token"
     waiting.wait_for_function("token => window.__tokenEvents.includes(token)", arg=token)
     assert waiting.evaluate("Store.token") == token
-    destination = "/#/teacher/dashboard" if role == "TEACHER" else "/#/student/grades"
+    destination = "/#/teacher/dashboard" if role == "TEACHER" else "/#/student/today"
     for tab in (waiting, signing_in):
         expect(tab).to_have_url(static_base_url + destination)
         expect(tab.locator(".userbar")).to_contain_text("教师甲" if role == "TEACHER" else "学生乙")
@@ -415,7 +419,7 @@ def test_client_old_logout_cannot_clear_later_login(client_page, static_base_url
     page.route("**/api/student/courses", lambda route: route.fulfill(json={"items": []}))
     login(page, STUDENT)
     finish_deferred(page, payload={"loggedOut": True}, status=status)
-    expect(page).to_have_url(static_base_url + "/#/student/grades")
+    expect(page).to_have_url(static_base_url + "/#/student/today")
     expect(page.locator(".userbar")).to_contain_text("学生乙")
     assert page.evaluate("Store.token") == "student-token"
 
@@ -489,9 +493,9 @@ def test_client_old_security_response_cannot_expire_new_account(client_page, sta
         "name": "学生乙", "sno": "20260001", "classId": None, "classLabel": "测试班"}))
     page.route("**/api/student/courses", lambda route: route.fulfill(json={"items": []}))
     login(page, STUDENT)
-    expect(page).to_have_url(static_base_url + "/#/student/grades")
+    expect(page).to_have_url(static_base_url + "/#/student/today")
     finish_deferred(page, payload={"items": []}, status=status)
-    expect(page).to_have_url(static_base_url + "/#/student/grades")
+    expect(page).to_have_url(static_base_url + "/#/student/today")
     expect(page.locator(".userbar")).to_contain_text("学生乙")
     expect(page.get_by_role("link", name="教学历史")).to_have_count(0)
     assert page.evaluate("Store.token") == "student-token"

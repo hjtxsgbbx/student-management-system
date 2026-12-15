@@ -2,12 +2,18 @@
 from uuid import uuid4
 
 from playwright.sync_api import expect
-from e2e_test import BASE, STUDENT, TEACHER, browser, login, page  # noqa: F401
+from e2e_test import BASE, STUDENT, TEACHER, browser as browser, login, page as page
 
+
+def _login_for_network_probe(page):
+    """Finish both dashboard reads before replacing fetch or taking the page offline."""
+    login(page, TEACHER)
+    expect(page.locator("#board-updated")).not_to_be_empty()
+    expect(page.locator(".request-progress[hidden]")).to_have_count(1)
 
 
 def test_read_timeout_is_bounded_and_actionable(page):
-    login(page, TEACHER)
+    _login_for_network_probe(page)
     result = page.evaluate("""async () => {
       const original = window.fetch;
       window.fetch = (_, options) => new Promise((resolve, reject) => {
@@ -26,7 +32,7 @@ def test_read_timeout_is_bounded_and_actionable(page):
 
 
 def test_write_timeout_warns_about_unknown_result_without_retry(page):
-    login(page, TEACHER)
+    _login_for_network_probe(page)
     result = page.evaluate("""async () => {
       const original = window.fetch; let attempts = 0;
       window.fetch = (_, options) => { attempts++; return new Promise((resolve, reject) => {
@@ -48,7 +54,7 @@ def test_write_timeout_warns_about_unknown_result_without_retry(page):
 
 
 def test_offline_request_is_actionable_and_session_survives(page):
-    login(page, TEACHER)
+    _login_for_network_probe(page)
     token = page.evaluate("Store.token")
     page.context.set_offline(True)
     result = page.evaluate("""() => Enterprise.request(Enterprise.scope(), 'GET', '/api/classes')
@@ -130,11 +136,10 @@ def test_malformed_course_link_recovers_instead_of_breaking_router(page):
     assert not errors
 
 
-def test_response_body_timeout_and_progress_cleanup(page):
-    login(page, TEACHER)
-    result = page.evaluate("""async () => {
-      const original = window.fetch; let latest = -1;
-      const listener = e => { latest = e.detail.pending; };
+def _timeout_during_response_body(page):
+    return page.evaluate("""async () => {
+      const original = window.fetch, counts = [];
+      const listener = e => counts.push(e.detail.pending);
       document.addEventListener('folio:requests', listener);
       window.fetch = (_, options) => Promise.resolve({ok:true, text:() => new Promise((resolve,reject) => {
         options.signal.addEventListener('abort', () => reject(new DOMException('aborted','AbortError')));
@@ -142,14 +147,29 @@ def test_response_body_timeout_and_progress_cleanup(page):
       try {
         const code = await Enterprise.request(Enterprise.scope(), 'GET', '/api/probe', undefined, false, 35)
           .catch(e => e.error);
-        return {code, latest};
+        return {code, counts};
       } finally { window.fetch = original; document.removeEventListener('folio:requests', listener); }
     }""")
-    assert result == {"code":"REQUEST_TIMEOUT", "latest":0}
+
+
+def test_response_body_timeout_and_progress_cleanup(page):
+    _login_for_network_probe(page)
+    assert _timeout_during_response_body(page) == {"code": "REQUEST_TIMEOUT", "counts": [1, 0]}
+    expect(page.locator(".request-progress")).to_be_hidden()
+
+
+def test_timeout_preserves_pending_dashboard_request(page):
+    overview = _hold_request(page, lambda: login(page, TEACHER), "**/api/campus/overview")
+    expect(page.locator("#board-updated")).not_to_be_empty()
+    assert _timeout_during_response_body(page) == {"code": "REQUEST_TIMEOUT", "counts": [2, 1]}
+    progress = page.locator(".request-progress")
+    expect(progress).to_be_visible()
+    overview.fallback()
+    expect(progress).to_be_hidden()
 
 
 def test_route_abort_remains_obsolete_instead_of_network_error(page):
-    login(page, TEACHER)
+    _login_for_network_probe(page)
     result = page.evaluate("""async () => {
       const original = window.fetch;
       window.fetch = (_, options) => new Promise((resolve,reject) => {
@@ -189,9 +209,9 @@ def test_request_progress_does_not_claim_completion(page):
     login(page, TEACHER)
     # Hold real requests so a late dashboard response cannot reset a synthetic count.
     progress = page.locator(".request-progress")
-    listing = _hold_course_request(page, page.locator('.rail [data-nav="#/teacher/courses"]').click)
+    listing = _hold_request(page, page.locator('.rail [data-nav="#/teacher/courses"]').click)
     expect(progress).to_be_visible()
-    panel = _hold_course_request(page, page.get_by_role("button", name="快捷跳转").click)
+    panel = _hold_request(page, page.get_by_role("button", name="快捷跳转").click)
     listing.fallback()
     expect(page.locator("#new-course")).to_be_visible()
     expect(progress).to_be_visible()
@@ -200,9 +220,8 @@ def test_request_progress_does_not_claim_completion(page):
     expect(progress).to_be_hidden()
 
 
-def _hold_course_request(page, action):
+def _hold_request(page, action, pattern="**/api/teacher/courses"):
     """Wait for this action's request and its route callback before releasing it."""
-    pattern = "**/api/teacher/courses"
     marker = "__sms_course_held_" + uuid4().hex
     held = None
 
@@ -229,7 +248,7 @@ def _hold_course_request(page, action):
 
 def test_course_response_preserves_keyboard_selection(page):
     login(page, TEACHER)
-    panel_request = _hold_course_request(page, page.get_by_role("button", name="快捷跳转").click)
+    panel_request = _hold_request(page, page.get_by_role("button", name="快捷跳转").click)
     palette = page.get_by_role("dialog", name="快捷跳转")
     query = palette.locator("input")
     query.press("ArrowDown")
@@ -243,9 +262,9 @@ def test_course_response_preserves_keyboard_selection(page):
 
 def test_page_completion_does_not_destroy_open_command_panel(page):
     login(page, TEACHER)
-    page_request = _hold_course_request(
+    page_request = _hold_request(
         page, page.locator('.rail [data-nav="#/teacher/courses"]').click)
-    panel_request = _hold_course_request(page, page.get_by_role("button", name="快捷跳转").click)
+    panel_request = _hold_request(page, page.get_by_role("button", name="快捷跳转").click)
     palette = page.get_by_role("dialog", name="快捷跳转")
     palette.locator("input").fill("历史")
     page_request.fulfill(json={"items":[]})

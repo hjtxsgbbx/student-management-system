@@ -220,6 +220,11 @@ class WorkspaceApiTest extends ApiTestSupport {
     void scoresheetPaginationBounds() throws Exception {
         JsonNode body = ok(getReq(SHEET + "?page=99&pageSize=100000", teacherToken()));
         assertThat(body.get("pageSize").asInt()).isEqualTo(100);
+        assertThat(body.path("recorded").asInt(-1)).isEqualTo(3);
+        assertThat(body.path("firstMissingPage").asInt(-1)).isEqualTo(1);
+        JsonNode later = ok(getReq(SHEET + "?page=2&pageSize=2", teacherToken()));
+        assertThat(later.path("recorded").asInt(-1)).isEqualTo(3);
+        assertThat(later.path("firstMissingPage").asInt(-1)).isEqualTo(1);
         assertThat(body.get("page").asInt()).isEqualTo(1);      // 一共 1 页，夹回第 1 页
         assertThat(body.get("total").asInt()).isEqualTo(4);
         assertThat(body.get("scores")).hasSize(4);

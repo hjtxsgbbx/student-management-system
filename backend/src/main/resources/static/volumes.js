@@ -1,7 +1,7 @@
 /* Course covers and the page-turn reader use only the authenticated, visible rows. */
 const Volumes=(()=>{
  'use strict';
- const quiet=()=>document.documentElement.dataset.motion==='paused';
+ const quiet=()=>document.documentElement.dataset.motion==='paused' || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches;
  const duration=ms=>quiet()?0:ms;
  // The printed volume number belongs to the full shelf. Only the navigation
  // counter below the book follows the currently filtered reading order.
@@ -42,7 +42,7 @@ const Volumes=(()=>{
  let flight=null, bookmark=null;
  const glide='cubic-bezier(.28,.68,.22,1)';
  function measure(el){
-   const title=el.querySelector('h1,h3,.frame strong,.queue-name strong,.row-link,.grow')||el;
+   const title=el.querySelector('h1,h3,.frame strong,.queue-name strong,[data-choose] b,.row-link,.grow')||el;
    const box=el.getBoundingClientRect(), text=title.getBoundingClientRect();
    return {box,x:text.left-box.left,y:text.top-box.top,width:text.width,size:parseFloat(getComputedStyle(title).fontSize)};
  }
@@ -91,7 +91,7 @@ const Volumes=(()=>{
    const origin=source.querySelector('header')||source;
    begin(origin,course,link.hash);
    if(!flight)return;
-   bookmark=source.matches('.course-card,.volume-cover,[data-list-index]')?
+   bookmark=source.matches('.course-card,.volume-cover,[data-list-index],[data-order]')?
      {catalog:location.hash,detail:link.hash,scroll:app.querySelector('.body').scrollTop,courseId:course.courseId,coverKey:course.coverKey}:null;
  }
 
@@ -138,8 +138,11 @@ const Volumes=(()=>{
    if(reverse){
      const link=Array.from(body.querySelectorAll('.course-card h3 a,.course-list .row-link,.student-courses .row-link')).find(a=>a.hash===f.item.detail);
      if(!link)return;
-     target=link.closest('.course-card')?.querySelector('header')||link.closest('[data-list-index]')||link.closest('tr')?.querySelector('.volume-cover');
      body.scrollTop=f.item.scroll;
+     const book=body.querySelector('.bookstage .volume-cover');
+     const bounds=book?.getBoundingClientRect(), frame=body.getBoundingClientRect();
+     const visible=bounds && bounds.bottom>frame.top && bounds.top<frame.bottom;
+     target=link.closest('.course-card')?.querySelector('header')||link.closest('[data-list-index]')||(visible?book:link.closest('tr'));
    }else{
      target=body.querySelector('.bound-heading,.page-intro');
    }
@@ -152,7 +155,7 @@ const Volumes=(()=>{
    }
    const to=measure(target);
    if(!to.box.width || !to.box.height || to.box.bottom<=0 || to.box.top>=innerHeight)return finish();
-   const ms=reverse?440:600;
+   const ms=reverse?360:480;
    function play(el,frames,start=0,end=1,easing=glide){
      const a=el.animate(frames,{delay:start*ms,duration:(end-start)*ms,fill:'both',easing});
      players.push(a);
@@ -270,7 +273,7 @@ const Volumes=(()=>{
    let from=source.getBoundingClientRect();
    // The toolbar can open a book whose cover is below the fold.
    if(reader && (from.top>=innerHeight || from.bottom<=0)){
-     from=document.getElementById('open-volume').getBoundingClientRect();
+     from=(document.getElementById('open-volume') || source).getBoundingClientRect();
    }
    const cover=left.firstElementChild.cloneNode(true);
    cover.setAttribute('aria-hidden','true');
@@ -313,7 +316,7 @@ const Volumes=(()=>{
    matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change',finish,{signal});
    reader?.addEventListener('close',finish,{signal});
 
-   const duration=780;
+   const duration=535;
    function play(element,frames,start=0,end=1,easing='linear'){
      const animation=element.animate(frames,{delay:start*duration,duration:(end-start)*duration,fill:'both',easing});
      players.push(animation);
@@ -341,30 +344,9 @@ const Volumes=(()=>{
    last.onfinish=last.oncancel=finish;
  }
 
- function bind(items,me){
-   arrive();
-   const trigger=document.getElementById('open-volume');
-   if(!trigger)return;
-   const rows=()=>Array.from(document.querySelectorAll('.student-courses tbody tr:not([hidden])'));
-   const read=button=>{
-     const visible=rows();
-     if(!visible.length||app.querySelector('.book-reader'))return;
-     const books=visible.map(r=>items[Number(r.dataset.order)]);
-     const source=visible.map(r=>r.querySelector('.volume-cover'));
-     const start=button?source.indexOf(button):Math.max(0,books.findIndex(c=>c.publishStatus==='PUBLISHED'));
-     if(start<0)return;
-     // WebKit does not focus a clicked button. Give showModal a return target.
-     (button||trigger).focus({preventScroll:true});
-     open(books,source,me,start);
-   };
-   trigger.onclick=()=>read();
-   document.querySelectorAll('.volume-cover').forEach(button=>{
-     button.onclick=()=>read(button);
-     const row=button.closest('tr');
-     row.querySelector('.row-link').onclick=event=>follow(event,button,items[Number(row.dataset.order)]);
-   });
- }
- function open(books,source,me,start){
+ function read(books,source,me,start,numbers){
+ if (!books[start] || app.querySelector('.book-reader')) return;
+ source[start].focus({preventScroll:true});
  const reader=document.createElement('dialog');
  reader.className='book-reader';
  reader.setAttribute('aria-label','翻阅课程成绩');
@@ -375,13 +357,13 @@ const Volumes=(()=>{
  const spread=reader.querySelector('.spread');
  const shown=books.map((_,i)=>i);
  let current=start,drag=null,busy=false;
- const left=i=>`<div class="leaf left" aria-hidden="true">${jacket(books[i],Number(source[i].dataset.jacket))}</div>`;
+ const left=i=>`<div class="leaf left" aria-hidden="true">${jacket(books[i],numbers[i])}</div>`;
  function right(i){
    const c=books[i], published=c.publishStatus==='PUBLISHED'&&c.score!=null;
    return `<div class="leaf right"><div class="number">${esc(c.code)}　 /　 ${esc(me.name)}</div>
     <h2${c.name.length>22?' data-long':''}>${esc(c.name)}</h2><div class="result">${published?`<span class="points">${fmtScore(c.score,true)}<small> / 100</small></span><b class="stamp">${c.passStatus==='PASSED'?'已通过':'未通过'}</b>`:`<span class="pending">${esc(c.statusLabel||'未公布')}</span>`}</div>
     <h3>${published?'教师评语':'成绩说明'}</h3><p>${published?esc(c.feedback||'暂无评语。'):'当前没有有效分数，不计入均分。'}</p>
-    <div class="folio"><a href="#/student/courses/${encodeURIComponent(c.courseId)}">课程详情</a><span>${volumeLabel(Number(source[i].dataset.jacket))}</span></div></div>`;
+    <div class="folio"><a href="#/student/courses/${encodeURIComponent(c.courseId)}">课程详情</a><span>${volumeLabel(numbers[i])}</span></div></div>`;
  }
  function settle(i){
    current=i;spread.innerHTML=left(i)+right(i);
@@ -424,10 +406,10 @@ async function finishFlip(state,commit){
  busy=true;
  const destination=commit?1:0;
  const from=state.progress;
- const start=performance.now(),length=duration(Math.max(180,Math.abs(destination-from)*610));
+ const start=performance.now(),length=duration(Math.max(180,Math.abs(destination-from)*380));
  await new Promise(resolve=>{
   function frame(now){
-   if(!reader.open||!state.animation.effect.target.isConnected)return resolve();
+   if(!reader.open||quiet()||!state.animation.effect.target.isConnected)return resolve();
    const t=length?Math.min(1,Math.max(0,(now-start)/length)):1;
    const ease=t*t*(3-2*t);
    state.seek((from+(destination-from)*ease)*1000);
@@ -439,6 +421,7 @@ async function finishFlip(state,commit){
 }
 function flip(dir){
  if(busy||drag||shown.length<2)return;
+ if(quiet())return settle((current+dir+shown.length)%shown.length);
  finishFlip(prepare(dir),true);
 }
 spread.onpointerdown=e=>{
@@ -475,11 +458,20 @@ spread.onpointerup=spread.onpointercancel=spread.onlostpointercapture=release;
    if(e.key==='ArrowRight')flip(1);
    if(e.key==='ArrowLeft')flip(-1);
  };
- reader.onclose=()=>{reader.remove()};
+ const turns=new AbortController();
+ const stopTurn=()=>{
+   if(!drag)return;
+   drag=null;
+   settle(current);
+ };
+ document.addEventListener('visibilitychange',stopTurn,{signal:turns.signal});
+ document.addEventListener('folio:motion',stopTurn,{signal:turns.signal});
+ matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change',stopTurn,{signal:turns.signal});
+ reader.onclose=()=>{turns.abort();reader.remove()};
  reader.querySelector('.spread').addEventListener('click',e=>{if(e.target.closest('a'))reader.close()});
  openBook(start);
  }
- return {bind,cover,jacketArt,follow,heading,arrive,depart};
+ return {read,cover,jacketArt,follow,heading,arrive,depart};
 })();
 
 /* A local preference, shared by the login portal and all three workspaces. */

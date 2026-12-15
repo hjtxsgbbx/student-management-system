@@ -1,27 +1,30 @@
 /* 山河学卷 · Interior pages. Keep the login plate and print layouts independent. */
 @media screen {
-  :root:not([data-light=night]) .shell {
-    --ink:#172538; --ink-2:#374861; --ink-3:#586a81;
-    --content-bg:#f3f6fa; --card:#fff; --panel:#f8fafc; --panel-warm:#edf2f7;
-    --line:#e2e8f0; --card-line:#d2dbe6; --side-line:#dbe4ec;
-    --pri:#066c62; --pri-deep:#075b58; --pri-tint:#e4f6f2;
-    --jade:#08736b; --ok-fg:#0a6959; --ok-bg:#ddf6ed;
-    --warn-bg:#fff0d7;--warn-fg:#874c04;--bad-bg:#ffe9e7;--bad-fg:#ad342a;
-    --info-bg:#e7efff;--info-fg:#2e57aa;--gold:#438c92;
+  body:has(.shell) :is(.shell,dialog) {
+    --paper:#f8f4e9;--deep-paper:#eee8d8;--ink:#1d302d;--ink-2:#354d46;--ink-3:#526059;
+    --accent:#993b25;--jade:#22584d;--alert:#a32d22;--button:#214e43;--btnink:#fff9eb;--line:#d4cebc;
+    --card:#fffdf6;--panel:#f6f1e4;--panel-warm:var(--deep-paper);--card-line:#b4b7a6;
+    --pri:var(--jade);--pri-deep:#153f36;--pri-tint:#e3ecdf;
+    --ok-bg:#e1ecdf;--ok-fg:#20533c;--warn-bg:#f5e9cf;--warn-fg:#78430a;
+    --bad-bg:#f9e6de;--bad-fg:var(--alert);--info-bg:#e2ebec;--info-fg:#305565;
+    --seal:var(--button);--seal-deep:#153e35;--ivory:#fff9eb;--gold:#a16928;
+    --content-bg:var(--paper);--sub:var(--ink-3);--side-line:var(--line);
+    --serif:"Noto Serif SC","Songti SC","Source Han Serif SC",STSong,SimSun,serif;
+    --display:var(--serif);--latin:"Times New Roman",Georgia,var(--serif);
+    --font:"PingFang SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;
+    --wash:color-mix(in srgb,var(--jade) 6%,var(--card));
+    --paper-shadow:0 3px 14px -10px #172c2840;
+    --paper-rule:var(--line);--paper-corner:7px;--folio-accent:var(--jade);
+    --folio-shadow:var(--paper-shadow);--folio-surface:var(--card);--folio-paper:var(--panel);
+    font-family:var(--font);font-variant-numeric:tabular-nums;color:var(--ink);
   }
-  :root[data-light=night] .shell {
-    --ink:#eaf0f9;--ink-2:#c3d0dd;--ink-3:#9db0ca;--panel:#182438;--card:#142032;
-    --content-bg:#0b1321;--panel-warm:#1e2e43;--line:#283951;--card-line:#384a62;
-    --pri:#74e3d4;--pri-deep:#b2f5e8;--pri-tint:#1a3e43;--jade:#6adac5;--gold:#75c2c8;
-  }
-  .shell {
-    --seal:#08756d;--seal-deep:#075c58;--ivory:#fff;--display:var(--font);
-    --wash:color-mix(in srgb,var(--jade) 5%, var(--card));
-    --paper-shadow:0 1px 3px #0a23450a,0 6px 18px -10px #152c4b16;
-    --paper-rule:var(--line);--paper-corner:14px;--folio-accent:var(--jade);
-    font-variant-numeric:tabular-nums;color:var(--ink);
-    --folio-shadow:var(--paper-shadow);
-    --folio-surface:var(--card); --folio-paper:var(--panel);
+  [data-light=night] body:has(.shell) :is(.shell,dialog) {
+    --paper:#101f29;--deep-paper:#192f3a;--ink:#f5ecd7;--ink-2:#d2e1d8;--ink-3:#b0c4c2;
+    --accent:#f0bc7c;--jade:#9cd5c8;--alert:#ffaba2;--button:#eecd95;--btnink:#1d302d;--line:#37505a;
+    --card:#142732;--panel:#182d38;--card-line:#57707a;--pri-deep:#bae6dd;--pri-tint:#223e43;
+    --ok-fg:#b6e4cb;--ok-bg:#1a3f38;--info-bg:#1b3946;--info-fg:#bbddf8;
+    --warn-bg:#493928;--warn-fg:#ffe3a0;--bad-bg:#492d2a;--gold:var(--accent);
+    --seal:#256057;--seal-deep:#1a5149;
   }
   /* Keep visually clipped table headings inside the workspace scrollport. */
   .shell .body {position:relative;background:var(--content-bg)}
@@ -119,7 +122,7 @@
   .score-progress [data-tally=missing] strong {color:var(--warn-fg)}
   .score-progress [data-tally=failed] strong {color:var(--bad-fg)}
   .score-progress button:hover {background-color:var(--card)}
-  .score-progress button[aria-pressed=true],.sc-dates button[aria-pressed=true] {
+  .score-progress button[aria-pressed=true] {
     color:#fff6df;background:linear-gradient(110deg,#0f483e,#246657);box-shadow:0 3px 8px #002f2a22
   }
   .score-progress [aria-pressed=true] strong {color:#fff9e5}
@@ -140,22 +143,20 @@
 }
 @media screen and (min-width:761px) {
   .shell .side {
-    --ink:#fff5db;--ink-2:#d1e5dc;--ink-3:#b1cbc2;--line:#ffffff24;--card-line:#ffffff29;
-    --pri:#ffcf88;--pri-deep:#ffe4ac;--pri-tint:#ffffff15;--panel:#173d37;--panel-warm:#ffffff12;
-    color:var(--ink);background:var(--grain),linear-gradient(160deg,#10332f,#16473f 55%,#102d2d);
-    border-right:0;isolation:isolate;scrollbar-color:#ffffff45 transparent
+    background:var(--panel);border-right:1px solid var(--line);isolation:isolate;
+    scrollbar-color:var(--card-line) transparent
   }
-  [data-light=night] .shell .side {background:linear-gradient(160deg,#0b1822,#183342 75%,#101e2e)}
-  .shell .side::before {height:218px;opacity:.24;bottom:30px;background-image:url("art/shan-1-night.webp");mix-blend-mode:luminosity}
+  .shell .side::before {height:218px;opacity:.08;bottom:30px;background-image:url("art/shan-1-day.webp")}
+  [data-light=night] .shell .side::before {background-image:url("art/shan-1-night.webp")}
   .shell .side :is(.brand span,.side-row,.enterprise-nav-link,.report-nav,.campus-nav,.edu-side-link,.rail .nav-item) {color:var(--ink-2)}
   .shell .side :is(.side-row .meta,.nav-label,.side-context h2) {color:var(--ink-3)}
   .shell .side :is(.side-row,.rail > a,.nav-item,.edu-side-link) {border-radius:10px}
-  .shell .side :is(.side-row,.rail > a,.nav-item,.edu-side-link):is(:hover,:focus-visible) {background:#ffffff16;color:var(--ink)}
+  .shell .side :is(.side-row,.rail > a,.nav-item,.edu-side-link):is(:hover,:focus-visible) {background:var(--wash);color:var(--ink)}
   .shell .side :is(.rail > .active,.rail > a[aria-current],.side-row.active,.edu-side-link[aria-current]) {
-    background:linear-gradient(100deg,#ffffff26,#ffffff0d);box-shadow:inset 3px 0 #edbe79;color:#ffe2a9;border-color:transparent
+    background:var(--pri-tint);box-shadow:inset 3px 0 var(--accent);color:var(--pri);border-color:transparent
   }
   .shell .side .userbar {background:transparent;border-color:var(--line)}
-  .shell .side .avatar {background:#f5d79d;color:#19423d}
+  .shell .side .avatar {background:var(--pri-tint);color:var(--jade)}
 }
 @media screen and (max-width:1024px) {
   .shell .body-inner .page-intro.chapter {min-height:120px;padding:20px 38% 20px 22px}
@@ -195,11 +196,12 @@
   .shell .sheet-panel .score-review .input {font-size:13px}
   .shell .sheet-panel .score-review {padding-bottom:4px}
 }
+.score-table .expand-score {display:none}
 @media screen and (max-width:600px) {
   .shell .sheet-panel .score-table,.shell .sheet-panel .score-table tbody {display:block;width:100%;min-width:0}
   .shell .sheet-panel .score-table thead,.edu .edu-table-wrap table.stackable thead {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
   .shell .sheet-panel .score-table tr[data-row]:not([hidden]) {
-    display:grid;grid-template-columns:minmax(0,1fr) 29% 27%;grid-template-rows:auto auto;
+    display:grid;grid-template-columns:minmax(0,1fr) 29% 27%;grid-template-rows:auto;
     gap:2px 6px;padding:10px 14px;align-items:center;border-bottom:1px solid var(--line)
   }
   .shell .sheet-panel .score-table tr[data-row] td {
@@ -208,10 +210,18 @@
   .shell .sheet-panel .score-table tr[data-row]:focus-within {background:var(--wash);box-shadow:inset 3px 0 var(--jade)}
   .shell .score-table tr[data-row] td:nth-child(1) {grid-area:2/1;color:var(--ink-3);font:12px/1.4 var(--font);font-variant-numeric:tabular-nums;letter-spacing:.03em}
   .shell .score-table tr[data-row] td:nth-child(2) {grid-area:1/1;color:var(--ink);font:600 15px/1.4 var(--font)}
-  .shell .score-table tr[data-row] td:nth-child(3) {grid-area:1/2/3/3;text-align:center}
-  .shell .score-table tr[data-row] td:nth-child(4) {grid-area:1/3/3/4;text-align:right}
-  .shell .score-table.is-locked tr[data-row] td:nth-child(4) {grid-row:1}
-  .shell .score-table.is-locked td:nth-child(5) {grid-area:2/3;text-align:right}
+  .shell .score-table tr[data-row] td:nth-child(3) {grid-area:1/2;text-align:center}
+  .shell .score-table tr[data-row] td:nth-child(4) {grid-area:1/3;text-align:right}
+  .shell .score-table.is-locked td:nth-child(5) {grid-area:2/2/3/4;text-align:right}
+  .shell .score-table .sheet-name,.shell .sheet-panel .score-table tr:has([aria-expanded=false]) :is(td.mono,td:nth-child(5)) {display:none}
+  .shell .sheet-panel .score-table tr:focus-within td.mono {box-shadow:none}
+  .shell .score-table .expand-score {
+    display:inline-flex;gap:7px;align-items:center;text-align:left;min-height:40px;padding:0;
+    max-width:100%;font:inherit;overflow-wrap:anywhere;color:inherit
+  }
+  .shell .score-table .expand-score::after {content:"";width:6px;height:6px;flex:none;rotate:45deg;border:solid var(--ink-3);border-width:0 1px 1px 0}
+  .shell .score-table .expand-score[aria-expanded=true]::after {rotate:225deg}
+  .shell .sheet-panel .score-table tr:has([aria-expanded=true]) .mono {grid-column:1/3;justify-self:start}
   .shell .score-table.is-locked [data-note] {min-height:30px;padding:3px;font-size:13px}
   .shell .sheet-panel .score-table tr[data-row] :is(.score-input,.score-box) {width:100%;max-width:96px;min-width:0;height:42px;text-align:center}
   .shell .score-table .record-state .chip {padding:4px 6px;font-size:12px}
@@ -307,17 +317,6 @@
   .shell .edu :is(.edu-card,.rs-panel) input.input:not([type=file]) {background-color:var(--panel)}
   .shell .edu :is(.edu-card,.rs-panel) input.input:focus {background-color:var(--card)}
   .shell :is(.edu-empty,.board-empty,.folio-blank) {border-radius:14px;background-color:var(--wash);color:var(--ink-2)}
-  .shell .edu .sc-dates:not([hidden]) {
-    display:flex;gap:8px;overflow:auto;scroll-snap-type:x proximity;padding:3px 3px 9px;margin:0 -3px 10px;
-    scrollbar-color:var(--card-line) transparent;scrollbar-width:thin
-  }
-  .sc-dates button {
-    flex:1 0 88px;scroll-snap-align:start;min-height:62px;max-width:154px;
-    border:1px solid var(--line);border-radius:12px;background:var(--panel);font:500 12px/1.5 var(--font);color:var(--ink-2)
-  }
-  .sc-dates button b {display:block;font-size:16px;font-weight:650;font-variant-numeric:tabular-nums}
-  .sc-dates button:hover {border-color:var(--jade)}
-  .sc-dates button:focus-visible {outline-offset:-4px}
   .shell #transcript {border-color:var(--card-line);box-shadow:var(--paper-shadow)}
   .shell #transcript>header {
     background:linear-gradient(90deg,var(--card) 30%,transparent),url("art/shan-1-day.webp") right center / auto 100% no-repeat;
@@ -330,7 +329,7 @@
   body:has(.shell) :is(.modal,.decision-dialog) h3 {font-family:var(--font)}
 }
 @media screen and (min-width:761px) {
-  .shell .side .rail .enterprise-nav-link[aria-current] {background:linear-gradient(100deg,#ffffff26,#ffffff0d);box-shadow:inset 3px 0 #edbe79;color:#ffe2a9}
+  .shell .side .rail .enterprise-nav-link[aria-current] {background:var(--pri-tint);box-shadow:inset 3px 0 var(--accent);color:var(--pri)}
 }
 @media screen and (max-width:760px) {
   .shell .topbar:has(.edu-path) .breadcrumb,.shell .topbar .edu-path .glyph {display:none}

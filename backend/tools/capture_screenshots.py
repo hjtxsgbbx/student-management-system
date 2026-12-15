@@ -6,7 +6,7 @@
 跑：
     python tools/capture_screenshots.py
 
-产出：项目根目录 `实验报告截图/` 下 7 张 PNG（1440×900）。
+产出：项目根目录 `02-交付报告/实验报告截图/` 下 7 张 PNG（1440×900）。
 注意：本脚本会**最终确认** crs_01 的成绩单（不可逆），所以每跑一次前要重启服务。
 """
 import os
@@ -97,11 +97,19 @@ def main():
         # A 窗口仍停在 v7，再存就会被拒
         page.fill('input[data-student="stu_0101"]', "90")
         page.click("#ws-save")
-        expect(page.locator("#ws-msg")).to_contain_text("已被其他窗口更新")
+        conflict = page.locator("#ws-msg .score-conflict")
+        expect(conflict.locator("h3")).to_have_text("另一窗口已更新成绩 · v7 → v8")
+        expect(conflict.locator("tbody tr").filter(has_text="张伟").locator("td:not(:first-child)")).to_have_text(
+            ["78", "78", "90"])
+        expect(conflict.locator("tbody tr").filter(has_text="李静").locator("td:not(:first-child)")).to_have_text(
+            ["0", "11", "无修改"])
         page.wait_for_timeout(300)
         shot(page, "04-并发冲突并列双方值.png")
 
         print("[5/7] 成员管理：加入时班级快照")
+        page.click("#see-latest")
+        page.click('.decision-dialog button[value="accept"]')
+        expect(page.locator('input[data-student="stu_0102"]')).to_have_value("11")
         page.click('[data-tab="members"]')
         expect(page.locator("text=加入时班级").first).to_be_visible()
         page.wait_for_timeout(300)
@@ -109,9 +117,9 @@ def main():
 
         print("[6/7] 确认被拒：本班仍有未录入")
         page.click('[data-tab="scores"]')
-        page.wait_for_timeout(500)
+        expect(page.locator('input[data-student="stu_0101"]')).to_have_value("78")
         page.click('[data-group="grp_01b"]')  # 切到 2 班（孙悦未录入）
-        expect(page.locator("#ws-confirm")).to_be_visible()
+        expect(page.locator('input[data-student="stu_0201"]')).to_have_value("")
         page.click("#ws-confirm")
         page.click('#publish-now')
         expect(page.locator("#ws-msg")).to_contain_text("整班不公布")
@@ -120,13 +128,10 @@ def main():
 
         print("[7/7] 最终确认后锁定原成绩单")
         page.click('[data-group="grp_01a"]')
-        page.wait_for_timeout(600)
-        # 把 1 班四人都填满再确认
+        # 核对两个窗口已暂存的分数，避免重复提交相同内容。
         for sid, val in (("stu_0101", "78"), ("stu_0102", "11"),
                          ("stu_0103", "59.9"), ("stu_0104", "60")):
-            page.fill(f'input[data-student="{sid}"]', val)
-        page.click("#ws-save")
-        page.wait_for_timeout(600)
+            expect(page.locator(f'input[data-student="{sid}"]')).to_have_value(val)
         page.click("#ws-confirm")
         page.click('#publish-now')
         expect(page.locator(".notice.neutral")).to_contain_text("原成绩单已锁定")

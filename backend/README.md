@@ -1,8 +1,8 @@
 # 学序 Folio · 学生管理系统后端与前端
 
-> 基础流程对应 `01-需求与设计/系统页面设计详情/`；期末增量加入了教学概览、班级导出、评语与个人成绩单；企业化一期加入口令摘要、持久会话、账号安全、教学历史和生产迁移。[设计依据](../03-分析与审计/期末成绩册设计依据.md)区分了原始需求与新增设计。
+[项目首页](../README.md) · [工程导航](../docs/README.md) · [验收工具](tools/README.md) · [部署运行手册](../02-交付报告/企业部署运行手册.md)
 
----
+基础流程对应[系统页面设计详情](../01-需求与设计/系统页面设计详情/README.md)。[设计依据](../03-分析与审计/期末成绩册设计依据.md)区分原始需求与后续扩展。下文命令均从 `backend/` 执行。
 
 ## 一 这是什么
 
@@ -17,9 +17,8 @@
 | 前端 | 原生 JS/CSS，免构建；校园图随应用打包，无 CDN 依赖 |
 | 自测 | **199 个 JUnit 用例定义**（参数化展开 213 项）、**92 项黑盒冒烟**；浏览器套件见 §九及[三端验收](../02-交付报告/三端教务验收/README.md) |
 
-**前端已包含**，浏览器打开 <http://127.0.0.1:8080/> 即为可交互原型：登录 →（教务）教务概览／班级目录／学期与开课／成绩审批，（教师）看板／我的课程／课程工作台（课程总览 + 成绩录入 + 成员管理）；（学生）我的课程与成绩。
-设计稿里的 `优化页面/*.html` 是视觉稿，本工程按 `页面设计规范.md` 的骨架/组件规则重新实现，没有直接复用；
-桌面共用一个侧栏，手机用底部导航和可收起的班级/筛选面板；样式和入口都在 `src/main/resources/static/`。旧 `ivy.css` 仅作设计参考。
+**前端已包含**，浏览器打开 <http://127.0.0.1:8080/> 即为可交互原型：登录 →（教务）教务概览／班级目录／学期与开课／成绩审批，（教师）看板／我的课程／课程工作台（课程总览 + 成绩录入 + 成员管理）；（学生）今日课历、课程、成绩和服务。
+设计稿里的 `优化页面/*.html` 是视觉稿，本工程按 `页面设计规范.md` 的骨架/组件规则重新实现，代码见 [static](src/main/resources/static/)。桌面共用一个侧栏，手机用底部导航和可收起的班级与筛选面板。
 
 ---
 
@@ -28,7 +27,6 @@
 ### 方式 A：H2 内存库（不用装 MySQL，推荐先跑通）
 
 ```bash
-cd backend
 python -X utf8 tools/demo.py
 ```
 
@@ -59,11 +57,10 @@ mvn spring-boot:run
 
 ### 打开方式
 
-用 **IntelliJ IDEA 打开 `backend/` 目录**（不是上一级）即可识别为 Maven 工程。
-没装 Maven 也没关系：IDEA 自带，或直接用打包好的 jar：
+用 IntelliJ IDEA 打开 `backend/` 即可识别 Maven 工程。使用已验收的 JAR 启动 H2 教学实例时，启动器会从本工程测试目录加载样例数据。直接执行 `java -jar` 使用默认 MySQL 配置。
 
 ```bash
-python -X utf8 tools/demo.py --jar target/student-management-system-1.0.0.jar
+python -X utf8 tools/demo.py --jar target/verification/student-management-system-1.0.0.jar
 ```
 
 ### 账号（仅本机虚构教学数据）
@@ -83,65 +80,22 @@ python -X utf8 tools/demo.py --jar target/student-management-system-1.0.0.jar
 
 ## 三 目录结构
 
-```
-backend/
-├── pom.xml
-├── README.md                      ← 本文件
-├── sql/                           ← MySQL 侧脚本（手工导入）
-│   ├── 01-schema.sql
-│   ├── 02-data.sql
-│   └── 03-indexes-mysql.sql
-├── tools/
-│   ├── gen_domain.py              ← 生成 domain 层样板（getter/setter）
-│   └── smoke_test.py              ← 92 项接口与规则自测
-└── src/main/
-    ├── java/com/example/sms/
-    │   ├── SmsApplication.java
-    │   ├── common/                ← 错误模型、异常处理、ID 生成、时间口径
-    │   ├── config/                ← 拦截器与 CORS
-    │   ├── auth/                  ← Argon2id、JDBC 会话、改密与导航
-    │   ├── audit/                 ← 成绩变动、公布与评语审计
-    │   ├── course/                ← P3 我的课程
-    │   ├── directory/             ← P4 班级与学生目录
-    │   ├── workspace/             ← P5 课程工作台
-    │   ├── student/               ← P6 学生侧
-    │   ├── domain/                ← 实体与查询结果行（MyBatis 映射）
-    │   └── mapper/                ← Mapper 接口
-    └── resources/
-        ├── application.yml        ← MySQL 配置
-        ├── application-h2.yml     ← H2 空库配置
-        ├── application-prod.yml   ← 生产配置、Flyway 与健康探针
-        ├── mapper/*.xml           ← SQL
-        ├── db/h2/schema.sql         ← 普通 H2 仅加载表结构
-        ├── db/migration/V*.sql     ← 生产增量迁移
-        └── static/                ← 正式前端（本服务直接托管）
-            ├── index.html
-            ├── app.css            ← 共用外壳、色板与组件
-            ├── screens.css        ← 登录、注册与响应式布局
-            ├── api.js             ← 接口客户端、错误模型、工具
-            ├── app.js             ← 外壳、课程、工作台与路由
-            ├── score-editor.js     ← 本页筛选、实时统计、撤销、快捷键与并发差异
-            ├── workspace.js       ← 品牌、图标、页签与对话框
-            ├── gradebook.js       ← 看板、成绩单、导出与评语
-            ├── gradebook.css      ← 看板、窄屏与打印规则
-            ├── learning.js        ← 课程总览、粘贴录分、学生单课详情
-            ├── learning.css       ← 课程目录、总览与详情版式
-            ├── enterprise.js      ← 账号安全、会话与教学历史
-            ├── enterprise.css     ← 企业增量页面样式
-            ├── mountains.css      ← 山河画卷、书架和翻阅布局
-            ├── cover-picker.js    ← 封面推荐、双图案选择与保存
-            ├── course-art.js      ← 识别课名、绘制学科插图与编排图形动效
-            ├── library.css        ← 课程目录、书架、新课封面预览与窄屏排版
-            ├── volumes.js         ← 昼夜偏好、拖动换景与成绩翻阅
-            ├── atmosphere.js      ← 视差、飞鸟与课程卡片动效
-            └── art/               ← 日夜画卷图层、图标与许可证
-```
+[工程导航](../docs/README.md)按业务关联 Java 包、页面脚本、测试和数据库。应用与测试分开打包，生产镜像的构建输入见 [Dockerfile](Dockerfile) 和 [.dockerignore](.dockerignore)。
 
----
+| 目录 | 维护内容 |
+|---|---|
+| [src/main/java](src/main/java/com/example/sms/) | 认证、教务、排课、名册、成绩、审计与学生自助 |
+| [src/main/resources](src/main/resources/) | 配置、MyBatis XML、H2 建表、Flyway 迁移、封面模型与前端 |
+| [src/test](src/test/) | JUnit、测试配置、教学样例与演示账号 |
+| [sql](sql/) | 独立教学库脚本及历史数据发号器核对脚本 |
+| [tools](tools/README.md) | 构建验证、端到端流程、接口回查、性能与截图 |
+| `target/` | 本机构建和验证产物，不提交到 Git |
+
+学生页面从 [daybook.js](src/main/resources/static/daybook.js) 进入导航、今日课历、成绩提醒和服务目录。[student-catalog.js](src/main/resources/static/student-catalog.js) 处理书封、成绩列表与筛选。[daybook.css](src/main/resources/static/daybook.css) 定义课历、单册阅读和移动导航。
 
 ## 四 接口清单（72 个映射方法，73 项方法与路径组合）
 
-见[逐条实测记录](../02-交付报告/五维进阶/Java接口实测.md)。批量加入成员的两种 URL 共用一个方法。每次验收在独立的回环地址启动被测包，读取该进程的 Spring MVC 应用映射，并校验正常业务请求和写入后的回查。下面的命令在 `backend` 下、全量构建完成后运行。
+见[逐条实测记录](../02-交付报告/鲁棒性验收-2026-12-15/routes.md)。批量加入成员的两种 URL 共用一个方法。每次验收在独立的回环地址启动被测包，读取该进程的 Spring MVC 应用映射，并校验正常业务请求和写入后的回查。下面的命令在 `backend` 下、全量构建完成后运行。
 
 ```powershell
 python tools/verify_routes.py --jar target/verification/student-management-system-1.0.0.jar --output target/verification/routes.md
@@ -168,7 +122,7 @@ python tools/verify_routes.py --jar target/verification/student-management-syste
 | `POST /api/course-covers/suggest` | 教师和教务用 `name` 取本地语义候选。模型关闭或忙时返回 `available=false`，不会影响建课。 |
 | `PUT /api/teacher/courses/{courseId}/cover` | 任课教师提交 `coverKey` 与 `coverRevision`。修改冲突返回 409，需重新加载。 |
 
-### 三端教务新增 34 个映射
+### 教务、排课与成绩流程（36 个映射）
 
 | 前缀 | 职责 | 接口定义 |
 |---|---|---|
@@ -176,7 +130,7 @@ python tools/verify_routes.py --jar target/verification/student-management-syste
 | `/api/schedule` | 教室、课表、跨周空档建议、考勤、排考、选退课和候补 | [ScheduleController](src/main/java/com/example/sms/schedule/ScheduleController.java) |
 | `/api/results` | 成绩复核、更正、分项权重、重修、学分和成绩单 | [成绩模块各控制器](src/main/java/com/example/sms/results/) |
 
-演示和验证见[三端教务验收](../02-交付报告/三端教务验收/README.md)。以下为原有的 34 个映射。
+演示和验证见[三端教务验收](../02-交付报告/三端教务验收/README.md)。以下按需求编号列出其余 34 个映射，E1-2 和 E2-1 共用一个方法。
 
 | 编号 | 方法 | 路径 | 职责 | 实现位置 |
 |---|---|---|---|---|
@@ -194,8 +148,8 @@ python tools/verify_routes.py --jar target/verification/student-management-syste
 | E4-5 | GET | `/api/classes/{classId}/students` | 该班学生（搜索 + 分页）；响应含 `registered` 标记（false = 已建档但学生还没注册） | `ClassController.students` |
 | E4-6 | POST | `/api/student-accounts` | 添加学生建账号（原子；`dryRun` 预览） | `StudentController.create` |
 | E4-7 | DELETE | `/api/students/{studentId}` | 删除学生（BR06） | `StudentController.delete` |
-| D1 | POST | `/api/student-accounts/import` | 教师批量学生建档，dryRun 预览；最多 100 人；整批事务 | `StudentController.importStudents` |
-| D2 | PATCH | `/api/students/{studentId}/class` | 教师转班；classId + expectedClassId 乐观核对；历史成绩/班级快照不动 | `StudentController.transfer` |
+| D1 | POST | `/api/student-accounts/import` | 教师或教务员批量建档，最多 100 人，支持 dryRun 预览与整批提交 | `StudentController.importStudents` |
+| D2 | PATCH | `/api/students/{studentId}/class` | 教师或教务员转班，校验 classId 和 expectedClassId，保留历史成绩与班级快照 | `StudentController.transferStudent` |
 | E5-1 | GET | `/api/teacher/courses/{courseId}/members` | 成员（按加入时班级分组） | `WorkspaceController.members` |
 | E5-2 | POST | `/api/teacher/courses/{courseId}/members:bulk` | 按班批量加入（`dryRun` 预览） | `WorkspaceController.addBulk` |
 | E5-3 | POST | `/api/teacher/courses/{courseId}/members` | 单人加入 | `WorkspaceController.addOne` |
@@ -220,6 +174,8 @@ python tools/verify_routes.py --jar target/verification/student-management-syste
 >
 > 另有两处**搜索/分页参数**（设计稿在 mock 里体现、契约里未单列）：
 > `?q=` 用于班级学生与成绩单搜索，`?page=&pageSize=` 用于分页。
+
+E5-5 返回当前查询范围的 `total`、已处理人数 `recorded`，有漏分时返回从 1 起算的 `firstMissingPage`。传入非空搜索词时 `matchedOf` 是全班人数。E6-2 只向学生展示已公布记录的 `confirmedAt`，未公布时不下发草稿分数和评语。
 
 ---
 
@@ -262,9 +218,9 @@ python tools/verify_routes.py --jar target/verification/student-management-syste
 - `auth_session` 只保存 SHA-256 token 校验值，公开会话 ID 与秘密 token 分离；失效、撤销与改密的敏感写入在账号锁内复核会话。
 - `grade_audit_event` 在成绩或评语业务事务中写入前后值、操作者/对象快照、版本、时间及请求 ID；教师查询再次校验课程归属。该表是应用追溯记录，不具有独立于数据库管理员的防篡改保证。
 
-- **所有主键是字符串**（设计稿 `$conventions.idType`），如 `crs_01`、`stu_0107`。
+- 课程、学生等业务 ID 用字符串。成员和分数使用联合主键，候补按自增的 `ticket` 排序。
 - **时间对外带时区偏移**：库里存 `DATETIME`，DTO 转 `OffsetDateTime`，输出 `2026-09-27T15:42:00+08:00`。
-- **`score` 三态**：`NULL` 未录入 / 数值（含 `0`）/ 由 `scoresheet.status` 决定能否对外发布。
+- `score` 可为数值（含 `0`）或 `NULL`。空分还要看 `result_component.exam_state` 区分未录入、缺考和缓考。对学生可见性取决于 `scoresheet.status`。
 - **`course_group` 与 `scoresheet` 一对一**：分组是快照，成绩单挂在分组上。
 - 分数 `DECIMAL(4,1)`：天然限制一位小数，服务端仍做 `0—100 且最多一位小数` 校验（三处都拦）。
 
@@ -279,23 +235,27 @@ python -X utf8 tools/demo.py
 # 浏览器打开 http://127.0.0.1:8080/
 ```
 
-在登录页「演示账号」下选 **教师** 或 **学生** 即可填入虚构教学凭据，再点「登录」。
+在登录页「演示账号」下选 **教务员**、**教师** 或 **学生** 即可填入虚构教学凭据，再点「登录」。
 
 ### 8.2 已实现并实测的界面与状态
 
 | 界面 | 路由 | 实测确认的行为 |
 |---|---|---|
-| 账号与安全 | `#/account/security` | 师生可访问，列出/撤销会话，按统一口令策略改密；成功后退出并重新登录 |
+| 教务中心 | `#/campus/home` | 教务员查看概览，办理开课、交接、排课和成绩审批。班级目录入口为 `#/campus/roster` |
+| 账号与安全 | `#/account/security` | 三种角色均可访问，列出/撤销会话，按统一口令策略改密；成功后退出并重新登录 |
 | 教学历史 | `#/teacher/audit` | 仅教师，课程/动作/关键字筛选与分页，包含加载、空态和错误态 |
 | 登录 | `#/login` | 凭据错误 → 401 提示、**口令清空而登录名保留**；按角色落到不同页面 |
 | 教师看板 | `#/teacher/dashboard` | 可按课程筛选；「继续录分」优先打开筛选范围内的待补录班级；分布可切换含草稿 / 仅已公布 |
 | 我的课程 | `#/teacher/courses` | 课程名称/代码检索、待办状态筛选、排序、卡片/列表切换；统计明确保持全部本人课程的口径 |
 | 课程总览 | `#/teacher/courses/{id}?view=overview` | 单课程汇总、班级待办优先级、该课程范围的成绩分布；可直达录分/成员管理 |
 | 班级与学生目录 | `#/teacher/classes` | 主从视图（侧栏班级 ＋ 学生表 ＋ 分页）；删除被拒时**回填关联数**；添加学生**一次性凭据**；学号冲突**点名到人**；搜索无匹配报「本班共 6 名，0 人匹配」 |
-| 课程工作台 · 成绩录入 | `#/teacher/courses/{id}` | 每页 50 人，可按学号、姓名和录入状态筛选。Enter / Shift+Enter 换行，Ctrl / ⌘ + S 只暂存修改行。离开前提示，公布前复核人数和版本，缺分可定位到本页输入框 |
+| 课程工作台 · 成绩录入 | `#/teacher/courses/{id}` | 每页 50 人，可按学号、姓名和录入状态筛选。Enter / Shift+Enter 换行，Ctrl / ⌘ + S 只暂存修改行。离开前提示，公布前复核人数和版本，定位漏分可跳到其他页，先暂存本页修改可避免丢失。手机上点姓名展开学号与评语操作 |
 | 课程工作台 · 成员管理 | 同上（选项卡） | 按**加入时班级**分组、`hasDraftScore` 决定能否移除、BR05 快照说明 |
 | 课程工作台 · 已确认只读 | 同上 | **中性灰**只读条、分数变纯文本、顶栏「批量加入」消失、页脚无暂存/确认 |
-| 学生我的课程与成绩 | `#/student/grades` | 78.0 已通过 / — 未公布 / 42.0 未通过 / **0.0 未通过**；四档筛选带计数；本地搜索/排序不额外请求；信息条讲清 BR08／BR15 |
+| 学生今日课历 | `#/student/today` | 按浏览器本地日期查看七天课历，用方向键换日。从当前课次进入请假，点开信封查看最近公布的成绩。课历和成绩可以分别重试 |
+| 学生课程 | `#/student/courses` | 一册书封与课程目录联动，按选中的范围顺序翻阅。返回时保留搜索、学期、排序与原行位置 |
+| 学生成绩 | `#/student/grades` | 0 分计入均分，缺考、缓考和未公布分别显示。按状态、学期和名称筛选，查看分项、复核和成绩单 |
+| 学生服务 | `#/campus/home` | 按上课、成绩、消息与账号分组，保留原有单页链接 |
 | 学生单课成绩详情 | `#/student/courses/{id}` | 只读本人数据；草稿不下发、不显示；0.0 与「未公布」分开；公开评语可单独查看并刷新 |
 | 个人成绩单 | `#/student/report` | 只列本人已公布课程与评语；A4 打印不含导航或按钮 |
 
@@ -319,16 +279,15 @@ python -X utf8 tools/demo.py
 
 ## 九 自测怎么跑（三层）
 
-> **一条命令跑完三层**：`python -X utf8 tools/run_all_tests.py`。脚本默认将本次 JAR 打包到 `target/verification/`（可用 `--build-dir target/ux-verification` 切换），冒烟与各组浏览器测试均隔离 H2；运行前先检查测试环境与资源隔离，最后检查文档并汇总。加 `--skip-e2e` 可跳过浏览器层。
+按[工具说明](tools/README.md)准备 Node.js 和 Python 依赖后，在 `backend/` 执行 `python -X utf8 tools/run_all_tests.py`。脚本先检查环境和资源隔离，默认打包到 `target/verification/`，再以独立 H2 运行冒烟与浏览器测试，最后检查文档并汇总。可用 `--build-dir target/ux-verification` 切换目录，用 `--skip-e2e` 跳过浏览器层。
 
-三层互补，不是重复：
+| 验证层 | 服务与数据 | 主要覆盖 |
+|---|---|---|
+| JUnit + MockMvc | 由测试创建应用上下文和 H2 | 业务规则、错误分支、权限和事务 |
+| 黑盒冒烟 | 本次 JAR、独立服务 | HTTP 状态、序列化、跨请求写入和回查 |
+| 浏览器与交互 | 真实页面、独立服务或模拟响应 | 三端操作、弹窗、会话、网络错误和请求竞态 |
 
-| 层 | 要起服务 | 速度 | 别的层验不到的 |
-|---|---|---|---|
-| JUnit + MockMvc | 否 | ~0.5s/类 | 每个错误分支；`@Transactional` 每测回滚，可放心造数据 |
-| 黑盒冒烟 | 是 | ~2s | 真实 servlet 容器、真实的 JSON 序列化 |
-| 前端 E2E | 是 | ~14s | **人点得动吗**：弹窗、跳转、localStorage 会话 |
-
+单独验证 MySQL、API 清单、并发与恢复的命令见[工具说明](tools/README.md)。
 
 ### 9.1 第一层：JUnit 5 + MockMvc 集成测试（**不需要起服务**）
 
@@ -384,19 +343,19 @@ python tools/smoke_test.py
 
 ```bash
 # 一次性依赖（浏览器复用系统自带 Edge，不必下载 Playwright 专属 chromium）
-pip install playwright pytest
+python -m pip install -r tools/requirements-test.txt
 
 # 起服务后，另开窗口
 python -m pytest tools/e2e_test.py -v
 ```
 
-录分与视口回归共 **9 条**，覆盖缺分定位、两窗口冲突、旧版公布、网络中断、改班后预览失效和四档宽度。原型套件共 **11 条**，另有 **6 条**成绩册 E2E 和 **6 条**工作区 UX 测试。
+录分与视口回归共 **9 条**，覆盖缺分定位、两窗口冲突、旧版公布、网络中断、改班后预览失效和四档宽度。原型套件共 **11 条**，另有 **6 条**成绩册 E2E 和 **10 条**工作区 UX 测试。
 
 课程深化测试共 **37 条**，覆盖课程检索与封面、开卷过程中用鼠标或触控进入详情、表格校验、预览取消与编辑、103 人跨页暂存、版本冲突、公布竞态、成员变化、学生详情保密和窄屏布局等场景。可在独立种子上单跑 `python -m pytest -q tools/learning_ui_test.py`，推荐使用总入口自动隔离。
 
 | 用例 | 验什么 |
 |---|---|
-| `test_login_lands_on_role_page` | 教师落看板／学生落成绩页；轨道导航项按角色不同（4 项 vs 2 项） |
+| `test_login_lands_on_role_page` | 教师进入看板，学生进入今日课历。检查四个学生导航入口和当前页标记 |
 | `test_course_list_stats` | 三项统计 15 / 3 / 6 与种子数据一致 |
 | `test_workspace_null_vs_zero` | **未录入=虚线空框、0 分=实底框**（查 `hasvalue` 类，不靠颜色） |
 | `test_guarded_route_redirects_to_login` | 未登录进受保护路由 → 回登录页，且页面上没有业务数据 |
@@ -405,15 +364,16 @@ python -m pytest tools/e2e_test.py -v
 | `test_directory_name_conflict_inline` | 名称重复：错误落字段、弹窗不关、班级数不变 |
 | `test_directory_search_no_match` | 回显搜索词 +「本班共 6 名，0 人匹配」，顶栏人数不跟着变 0 |
 | `test_directory_delete_rejected_shows_relation` | 删除被拒时回填关联数（BR06） |
+| `test_switch_filter_does_not_refetch` | 学生成绩筛选切换时不重复请求课程列表 |
+| `test_student_can_register_then_lands_on_today` | 教学模式下学生注册、自动进入「今日」并检查空课程列表 |
 
-⚠️ **重复跑之前要重启服务**：`test_demo_chain_...` 会真的把 crs_01 的 1 班成绩单**最终确认**（不可逆）。
-脚本里已加保护——检测到已锁定就 `pytest.skip`，不会误报失败。
+**单跑原型套件前重启专用 H2 演示服务**。演示流程会锁定 crs_01 的 1 班成绩单，注册流程也会消耗一次性样本。单独运行 pytest 时，已锁定的成绩单会使该用例跳过。总验收将跳过视为失败。
 
-企业 UI 另有 **29 条**用例（4 条真实 JAR 集成、25 条静态页面与受控 API 测试），覆盖师生导航、改密、会话撤销、审计筛选、生产选项失败默认关闭、旧请求/401 和跨标签登录切换隔离。
+企业 UI 另有 **30 条**用例，覆盖师生导航、改密、会话撤销、审计筛选、生产选项失败默认关闭、旧请求/401 和跨标签登录切换隔离。
 
 ### 9.4 并发探针
 
-[本次鲁棒性复核](../02-交付报告/鲁棒性复核/README.md)增加了移除成员与保存成绩同时提交的场景。运行 `python -X utf8 tools/verify_member_race.py --jar target/verification/student-management-system-1.0.0.jar --mysql` 可在 H2 和一次性 MySQL 容器中复现，省略 `--mysql` 只跑 H2。
+[早期鲁棒性复核](../02-交付报告/鲁棒性复核/README.md)增加了移除成员与保存成绩同时提交的场景。运行 `python -X utf8 tools/verify_member_race.py --jar target/verification/student-management-system-1.0.0.jar --mysql` 可在 H2 和一次性 MySQL 容器中复现，省略 `--mysql` 只跑 H2。
 
 以下命令会写入目标服务，请单独启动教学实例后再执行。
 
@@ -421,6 +381,7 @@ python -m pytest tools/e2e_test.py -v
 python tools/concurrency_probe.py                    # 默认压「暂存」的乐观锁闸门
 python tools/concurrency_probe.py --target confirm    # 压「最终确认」
 python tools/concurrency_probe.py --target bulk -n 8  # 压「按班批量加入」的幂等性
+python tools/concurrency_probe.py --target create -n 8  # 核对并发建课的编号唯一性
 ```
 
 四个场景各验一件事：
@@ -443,7 +404,7 @@ python -X utf8 tools/verify_mysql.py --jar target/verification/student-managemen
 # 只验证生产迁移、口令及持久会话：追加 --migrations-only
 ```
 
-脚本新建随机回环端口的 MySQL 8.4 容器，各场景使用独立数据库，退出仅清理本次创建的容器 ID。它验证：空库 V1→V2→V3→V4 且无演示种子；旧库拒绝自动 baseline，显式 baseline 后保留成绩、NULL/0、评语与序号；离线口令预览/转换、首位教务员和教师引导；数据库/JVM 重启后的会话、到期、撤销与改密；四类并发、冒烟、三端接口与浏览器回归。不会复位已有 MySQL 服务。实际运行结果见[企业化一期验收报告](../02-交付报告/企业化一期验收报告.md)。
+脚本新建随机回环端口的 MySQL 8.4 容器，各场景使用独立数据库，退出时仅清理本次创建的容器及匿名卷。它验证空库迁移、旧库显式基线与数据保留、离线口令转换、首位教务员引导、数据库与 JVM 重启后的会话、四类并发写、冒烟和常规浏览器回归。另加 `--campus-ui-only` 单独运行三端 MySQL 浏览器套件。首位教师引导和容器重启见[镜像验收](tools/README.md#生产镜像与重启)。
 
 ### 9.6 边界态审计（哪些"空"和"错"真的看过）
 
@@ -527,9 +488,9 @@ P6 样例 `E6-2.ok` 里张伟在 `crs_02` 显示 `88.5 / 已通过`，但 `_seed
 > 前端单独部署到别的域名/端口时，启动加 `--app.cors.allowed-origin-patterns=http://192.168.1.10:5173`。
 > 不配就是仅本机；IPv6 回环 `[::1]` 不在默认白名单，需要时显式加上。
 
-## 十一 期末版的边界
+## 十一 适用边界
 
-前端与后端已接通，企业化一期覆盖账号安全、教学追溯和可复现生产迁移。Q01、Q04 仍以课程评审意见为准。SSO/MFA、租户隔离、集中限流、外部防篡改审计、容量压测及正式备份恢复演练未纳入本轮；测试通过不等同于生产认证。部署前按[企业部署运行手册](../02-交付报告/企业部署运行手册.md)使用独立生产数据库，验证备份、TLS、秘密注入和回滚。历史审计报告保留当时数字，本轮证据见[企业化一期验收报告](../02-交付报告/企业化一期验收报告.md)。
+Q01 和 Q04 的现行口径见[待确认问题清单](../04-规划与待定/待确认问题清单.md)。单机测试覆盖合成选课负载与逻辑恢复，未验证学校实际峰值、异地灾备、多租户或外部审计。正式部署前按[企业部署运行手册](../02-交付报告/企业部署运行手册.md)复核备份、TLS、秘密注入和回滚。
 
 ## 十二 文档一致性检查
 
@@ -537,21 +498,7 @@ P6 样例 `E6-2.ok` 里张伟在 `crs_02` 显示 `88.5 / 已通过`，但 `_seed
 python tools/check_docs.py
 ```
 
-它把"代码里的真实数字"和"文档里写的数字"对一遍，检查四类含义明确的约束：
-
-| 检查 | 抓什么错 |
-|---|---|
-| 总览表 | 根 README 工程概览、本文件 §一 里"接口/表/类/Mapper"的总数写错 |
-| 测试分类表 | 行数与声明的类数不符、各行用例数之和与总数不符、**同一个测试类出现两次** |
-| 图片引用 | 实验报告、期末演示、交付索引和复核报告中的嵌入图片不存在 |
-| 部署契约 | 首页缺少本地资源，或 V1 来源、双 schema、V2/V3/V4 增量、生产配置、种子与离线管理命令不一致 |
-
-> 第二类是有来历的：一次核对时发现表格里 `DeleteGuardMapperTest` 出现了两次——
-> **数字加总正好对**（86），但行数是 8 而文档写"7 个测试类"。这种"数字对、结构错"最容易漏。
-
-自检过：故意把接口数改成 99、再插一行重复的测试类，检查器报出 4 个问题并点名重复的是哪个类；
-恢复后立刻回到"全部一致"。所以它不是一个永远输出 OK 的摆设。
-
+脚本对照源码核验首页总数、JUnit 定义总数、测试类明细与重复项，同时检查项目 Markdown 的本地行内链接与图片、首页资源、双 schema、V1 至 V4、生产配置和离线管理命令。页内锚点和外部网址不在扫描范围。指定 `--contracts-only` 时仅检查部署契约。
 
 ## 目录批量与交互（2026-12-11）
 
@@ -563,6 +510,23 @@ python tools/check_docs.py
 
 新增测试：`tools/directory_ui_test.py`（隔离客户端故障/输入验证，runner 通过 `SMS_DIRECTORY_LIVE_TESTS=1` 启用预览联调，禁止 skip）、`tools/directory_flow_test.py`（真实数据库建档/凭据/转班/窄屏）、`tools/interaction_ui_test.py`（网络超时、路由、快捷导航与加载竞态）。单独跑时需为真实流程提供全新 `SMS_BASE_URL`。完整验收见 `../02-交付报告/体验与鲁棒性验收-2026-12-11.md`。
 
+
+## 山河日课
+
+登录、教务、教师、学生和账号页面共用 `app.css` 的纸色、正文和状态色。`daybook.css` 负责课历和课程目录，`mountains.css` 负责画卷和翻书布局。四个景深图层各有日夜两套本地 WebP，Canvas 增加飞鸟、落叶和萤光。关闭动态效果后保留静态山水与翻阅功能。显示偏好保存在当前浏览器中。
+
+输入课名先在浏览器匹配关键词，遇到跨学科课程可叠加两个图案。对未知标题，先生成稳定纹样，再由本机 BGE 检索候选。建议初值为首选分数不低于 0.60，且领先次选至少 0.08 才自动应用。分数是向量相似度，仍需按本校选课数据验证。手选或提交后，迟到的建议不会替换已选封面。旧课的 `cover_key` 为空时按原规则显示。新建、沿用开课与修改封面通过版本化的 `v1.主图` 或 `v1.主图.副图` 保存，调色和动效由绘图版本及标准化课名决定。旧课归档不改封面。
+
+模型由 [BAAI/bge-small-zh-v1.5](https://huggingface.co/BAAI/bge-small-zh-v1.5/tree/7999e1d3359715c523056ef9478215996d62a620) 导出，许可见 [NOTICE](src/main/resources/covers/NOTICE.txt)。运行只需 Java，首次检索按需读取本地量化权重，不会向外部传送课名。短标题截取前 32 个词元。可设 `APP_COVERS_SEMANTIC_ENABLED=false` 关闭检索，仍可手选和自动生成通用图案。扩展主题时同步更新 `course-art.js`、`CoverCatalog` 和 `covers/topics.txt`，使用 `python tools/export_cover_encoder.py 模型快照目录` 重新生成本地权重与参考向量，依赖见脚本开头。部署前执行 V4 迁移。
+
+成绩册沿用当前账号的课程列表与筛选顺序。翻阅时可用左右键、按钮或横向手势。只剩一门课程时收起翻页工具。成绩为零会显示 `0.0`，未公布和无有效分数的课程只显示状态。打印仍使用独立的成绩单排版。
+
+[三端截图和验收方法](../02-交付报告/山河学卷验收/README.md)
+
+## 历史实现记录
+
+<details>
+<summary>2026 年 12 月 11 至 12 日的目录、工作台与动效演进（含旧版数字）</summary>
 
 ### 上一轮验收记录：动效与目录补全
 
@@ -599,15 +563,4 @@ python -u -X utf8 tools/motion_profile.py --base http://127.0.0.1:18181 --output
 
 `whole-system.css` 使用 `::picker(select)` 设置单选菜单样式，不支持该特性的浏览器沿用系统菜单。`gradebook.js` 在筛选时保留进度的上一次比例，`board-studio.css` 负责进度条和进度环的过渡。
 
-
-### 山河学卷
-
-登录、教务、教师、学生和账号页面共用 `app.css` 的纸色、正文和状态色。`mountains.css` 负责书架、画卷与窄屏布局。四个景深图层各有日夜两套本地 WebP，Canvas 增加飞鸟、落叶和萤光。关闭动态效果后保留静态山水与翻阅功能。显示偏好保存在当前浏览器中。
-
-输入课名先在浏览器匹配关键词，遇到跨学科课程可叠加两个图案。对未知标题，先生成稳定纹样，再由本机 BGE 检索候选。建议初值为首选分数不低于 0.60，且领先次选至少 0.08 才自动应用。分数是向量相似度，仍需按本校选课数据验证。手选或提交后，迟到的建议不会替换已选封面。旧课的 `cover_key` 为空时按原规则显示。新建、沿用开课与修改封面通过版本化的 `v1.主图` 或 `v1.主图.副图` 保存，调色和动效由绘图版本及标准化课名决定。旧课归档不改封面。
-
-模型由 [BAAI/bge-small-zh-v1.5](https://huggingface.co/BAAI/bge-small-zh-v1.5/tree/7999e1d3359715c523056ef9478215996d62a620) 导出，许可见 [NOTICE](src/main/resources/covers/NOTICE.txt)。运行只需 Java，首次检索按需读取本地量化权重，不会向外部传送课名。短标题截取前 32 个词元。可设 `APP_COVERS_SEMANTIC_ENABLED=false` 关闭检索，仍可手选和自动生成通用图案。扩展主题时同步更新 `course-art.js`、`CoverCatalog` 和 `covers/topics.txt`，使用 `python tools/export_cover_encoder.py 模型快照目录` 重新生成本地权重与参考向量，依赖见脚本开头。部署前执行 V4 迁移。
-
-成绩册沿用当前账号的课程列表与筛选顺序。翻阅时可用左右键、按钮或横向手势。只剩一门课程时收起翻页工具。成绩为零会显示 `0.0`，未公布和无有效分数的课程只显示状态。打印仍使用独立的成绩单排版。
-
-[三端截图和验收方法](../02-交付报告/山河学卷验收/README.md)
+</details>

@@ -1,4 +1,4 @@
-"""Inspect key screens at four widths on a private, seeded application."""
+"""Inspect key screens at six widths on a private, seeded application."""
 import argparse
 import os
 from pathlib import Path
@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 from local_test_server import BACKEND, test_server
 from verify_mysql import check_jar
 
-WIDTHS = (1366, 768, 390, 320)
+WIDTHS = (1440, 1366, 1280, 768, 390, 320)
 TEACHER = (
     ('board', 'teacher/dashboard', '#resume-sheet'),
     ('sheet', 'teacher/courses/crs_01?group=grp_01a', '#ws-save'),
@@ -21,6 +21,8 @@ TEACHER = (
     ('account', 'account/security', '#session-list[data-state=ready]'),
 )
 STUDENT = (
+    ('today', 'student/today', '#sail'),
+    ('student-books', 'student/courses', '.volume-cover'),
     ('grades', 'student/grades', '#student-course-search'),
     ('report', 'student/report', '#transcript'),
     ('course', 'student/courses/crs_03', '#detail-score'),
@@ -37,7 +39,7 @@ ADMIN = (('admin-roster', 'campus/roster', '#import-students'),
 OVERFLOW = """() => {
  const issues = Array.from(document.querySelectorAll(
     'body,#app,.body,.body-inner,.panel,.topbar,.footbar,.rail,.board-toolbar,' +
-    '.sheet-tools,.score-review,.student-course-tools,button,.login-wrap,.edu,#campus-view,.edu-card'
+    '.sheet-tools,.score-review,.study-filters,.scholar-head,.student-courses,button,.login-wrap,.edu,#campus-view,.edu-card'
 )).filter(el => el.clientWidth && el.scrollWidth > el.clientWidth + 2 &&
     !['auto', 'scroll'].includes(getComputedStyle(el).overflowX)
 ).map(el => [el.id || el.className, el.clientWidth, el.scrollWidth]);

@@ -20,7 +20,9 @@ public interface ScoreMapper {
                                @Param("limit") int limit,
                                @Param("offset") int offset);
 
-    int countByGroup(@Param("groupId") String groupId, @Param("q") String q);
+    record Progress(int total, int recorded, int firstMissing) {}
+
+    Progress progress(@Param("groupId") String groupId, @Param("q") String q);
 
     /**
      * 某分组**全部**成员的成绩（不分页）。

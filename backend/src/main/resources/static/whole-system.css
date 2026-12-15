@@ -116,13 +116,13 @@ textarea.input {padding:11px 12px;line-height:1.8}
 .student-course-tools {background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:15px;margin-bottom:20px;align-items:center;gap:15px}
 .student-course-tools .input-wrap {flex:1;min-width:150px}.student-course-tools .input {height:42px}
 .student-course-tools .select-label {font-size:11px;gap:5px}
-.student-courses {background:var(--card);table-layout:fixed}
-.student-courses th {height:44px}
-.student-courses td {height:82px;padding-block:17px}
-.student-courses tbody tr:nth-child(even) {background:var(--card)}
-.student-courses .badge {width:39px;height:45px;border-radius:5px 10px 10px 5px;border-left:3px solid var(--dash);background:var(--panel-warm);color:var(--pri);font-family:var(--display);box-shadow:2px 3px 0 #c69b6557}
-.student-courses .row-link {font-size:15px;display:inline-block;line-height:1.6}
-.student-courses .mono {margin-top:4px}
+
+
+
+
+
+
+
 .grade-legend {padding:15px 0;font-size:12px;color:var(--ink-3);flex-wrap:wrap;line-height:1.8}
 #student-course-detail .back-link {margin-bottom:24px;font-size:12px}
 .student-detail-grid {gap:25px;align-items:stretch}
@@ -182,7 +182,7 @@ html[data-page-hidden=true] *,html[data-page-hidden=true] *::before,html[data-pa
  .side .brand,.side .userbar {display:none}.rail .nav-item.active,.rail .report-nav[aria-current=page] {box-shadow:none;background:var(--panel-warm);color:var(--pri)}.rail .nav-item.active::after {display:none}.rail .nav-item,.rail .report-nav {border-radius:8px}
  .side-context .side-row {min-height:44px}.side-open .side-context {background:var(--panel)}.page-intro {padding:0 95px 21px 0;min-height:108px;margin-bottom:22px}.page-intro h1 {font-size:28px;line-height:1.38}.page-intro .eyebrow {font-size:11px;letter-spacing:.7px;margin-bottom:10px}.page-intro p {font-size:12px;line-height:1.8}
  .folio-page-mark {top:-2px;width:105px;height:100px;right:-8px;opacity:.75}.panel-head {padding:14px}.footbar {min-height:46px}.panel-head h3 {font-size:18px}.btn {min-height:40px}
- .student-detail-grid {gap:17px}.grade-ticket,.feedback-sheet {padding:24px}.ticket-score strong {font-size:72px}.detail-next {padding:17px}.student-course-tools {gap:10px;padding:12px}.student-courses td {height:80px}.student-courses .row-link {font-size:14px}.student-strip .metric {padding:16px}
+ .student-detail-grid {gap:17px}.grade-ticket,.feedback-sheet {padding:24px}.ticket-score strong {font-size:72px}.detail-next {padding:17px}.student-course-tools {gap:10px;padding:12px}.student-strip .metric {padding:16px}
  .transcript {padding:24px 20px}.transcript h1 {font-size:28px}.transcript th,.transcript td {padding:13px 7px;font-size:12px}.transcript .score-num {font-size:17px}.transcript header::after {width:34px;height:34px;font-size:25px;right:6px}
  .modal-mask,.note-dialog {max-height:calc(100dvh - 28px);border-radius:13px;width:min(485px,calc(100% - 24px))}.modal,.note-dialog {padding:23px}.modal h3,.note-dialog h2 {font-size:23px}.modal .actions {gap:9px}.modal .actions .btn {min-height:42px}.auth-preferences {right:18px;top:15px;font-size:11px}
  .input,.select-label .input {font-size:16px}.preference-choice {min-height:62px}.panel :is(th,td) {line-height:1.65}
@@ -191,7 +191,7 @@ html[data-page-hidden=true] *,html[data-page-hidden=true] *::before,html[data-pa
 @media (max-width:540px) {
  .page-intro {padding-right:70px}.page-intro h1 {font-size:26px;overflow-wrap:anywhere}.folio-page-mark {width:85px;right:-10px;top:1px}
  .topbar .quick-jump {min-width:34px;width:34px;padding:7px}.topbar .quick-jump span,.topbar .quick-jump kbd {display:none}.topbar .bar-date {display:none}.breadcrumb {flex:1}.topbar .spacer {display:none}.top-actions {flex:none}.topbar .title {font-size:13px}
- .student-course-tools .input-wrap {width:100%}.student-courses :is(th,td):first-child {display:none}.student-courses :is(th,td):nth-child(3) {width:58px!important}.student-courses :is(th,td):nth-child(4) {width:74px!important}.student-courses .chip {padding:4px 6px;font-size:11px}.student-courses td {padding:14px 8px}.student-strip .folio-stats {gap:9px}
+ .student-course-tools .input-wrap {width:100%}.student-strip .folio-stats {gap:9px}
  .student-detail-grid .grade-ticket {padding:23px}.ticket-score strong {font-size:68px}.feedback-sheet {padding:20px}.detail-next>div {font-size:12px}.detail-next .btn {width:100%;justify-content:center}.detail-facts {font-size:12px}
  .transcript {padding:19px 13px}.transcript th,.transcript td {padding:11px 5px;font-size:11px}.transcript th:first-child {width:31%}.transcript .score-num {font-size:15px}.transcript header p {padding-right:45px;font-size:11px}.transcript header::after {width:28px;height:28px;font-size:23px}.transcript small {font-size:9px;overflow-wrap:anywhere}.report-actions {gap:10px}.report-actions .btn {font-size:12px}
  .auth-inner {padding-block:20px 0}.login-right {padding-top:45px}.auth-preferences {top:9px;right:14px;min-height:33px}.auth-inner::before {display:none}.auth-inner .field {margin-bottom:18px}
@@ -228,14 +228,14 @@ html[data-page-hidden=true] *,html[data-page-hidden=true] *::before,html[data-pa
 .student-course-tools .input-wrap {min-width:0;max-width:none}
 .student-course-tools select.input {min-width:0;width:100%;font-size:14px}
 .student-course-tools .input-wrap input {width:100%}
-.student-courses th:first-child {width:70px}
-.student-courses th:nth-child(3) {width:130px}
-.student-courses th:nth-child(4) {width:115px}
-.student-courses .row-link {overflow-wrap:anywhere}
+
+
+
+
 .shell .score-review #revert-page:disabled {color:var(--ink-3);opacity:.65}
 @media (max-width:540px) {
-  .student-courses th:nth-child(3) {width:58px}
-  .student-courses th:nth-child(4) {width:74px}
+
+
 }
 .topbar .title {overflow-wrap:anywhere}
 .topbar .display-preferences {border:1px solid var(--line);background:var(--folio-surface)}
@@ -270,7 +270,7 @@ html[data-page-hidden=true] *,html[data-page-hidden=true] *::before,html[data-pa
   .student-strip .metric :is(.meter,small,.glyph) {display:none}
   .student-strip .metric dt {font-size:12px}
   .student-strip .metric dd {font-size:24px;margin:6px 0 0}
-  .student-courses td {height:auto;padding-block:12px}
+
   .shell[data-page="student-grades"] .footbar {display:none}
   .login-left.folio-atmosphere-host {min-height:185px}
   .login-left.folio-atmosphere-host .portal-heading {margin-top:18px}

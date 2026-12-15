@@ -1,12 +1,14 @@
 # 学序 Folio · 教务与学生成绩管理系统
 
-[山河学卷 · 三端效果与验收](02-交付报告/山河学卷验收/README.md) · [三端功能、操作示例与验收记录](02-交付报告/三端教务验收/README.md)
-
-[五维验收与答辩演示](02-交付报告/五维进阶/README.md) · [逐一核对 73 条 Java 接口](02-交付报告/五维进阶/Java接口实测.md) · [准备两组现场试用](02-交付报告/五维进阶/试用说明.md)
+[本机体验](#本机体验) · [工程导航](docs/README.md) · [鲁棒性验收](02-交付报告/鲁棒性验收-2026-12-15/README.md) · [验证命令](backend/tools/README.md) · [部署手册](02-交付报告/企业部署运行手册.md) · [课程交付索引](02-交付报告/课程资料与交付索引.md)
 
 教务员维护教师与专业年级，按学期开课、交接授课任务、处理成绩更正。教师和学生从「校园服务」进入课表、考勤、选课、分项成绩、复核和补考。
 
-在登录页或工作区点击「月夜」切换画卷，也可以拖动日月。小屏可从「显示偏好」切换。学生在「课程与成绩」点书封即可翻阅，点「课程详情」查看单课成绩。
+**山河日课**把学生常用操作分到「今日」「课程」「成绩」「服务」。在「今日」选日期，查看上课地点、考试安排或按课次请假。点信封查看最近公布的成绩，切到其他页面时自动收起。在「课程」选择书封翻页，在「成绩」按学期、通过状态或考试状态筛选。
+
+教师从看板继续录分，成绩册同时显示全班和本页进度，支持跨页定位漏分。教务员可按待办筛选审批记录，核对变更依据、学分与绩点影响。排课时按周检查时间冲突，采用建议后仍需保存。
+
+点击日月按钮切换画卷。学生课历也可以横向拖动天空。小屏可从「显示偏好」减少动态效果。
 
 输入课名时可以预览封面和本地语义推荐。点击「换封面」可手选主图、叠加副图。教师在课程卡片下方点图层按钮可修改已保存的封面。课程目录、书架与开卷转场共用同一幅学科插图。[在本机试填课名](02-交付报告/山河学卷验收/课程封面试印.html) · [观看开卷演示](02-交付报告/山河学卷验收/卡片与按钮/双图封面开卷.mp4)
 
@@ -16,11 +18,11 @@
 
 排课时点「查找可用时段」，可在「错开时段」「少调时间」「原教室」之间切换，对照冲突周和时间条。采用后可以撤销回填，点击保存才会再次检查并写入课表。
 
-[旧版看板动效与菜单记录](02-交付报告/看板交互与动效/README.md) · [核心流程复核与界面对照](02-交付报告/鲁棒性复核/README.md) · [接口与业务规则](backend/README.md) · [三分钟演示](02-交付报告/期末演示.md) · [部署运行手册](02-交付报告/企业部署运行手册.md) · [课程资料与交付索引](02-交付报告/课程资料与交付索引.md)
+演示材料包括[三分钟演示](02-交付报告/期末演示.md)、[五维答辩](02-交付报告/五维进阶/README.md)和[两组现场试用](02-交付报告/五维进阶/试用说明.md)。[山河学卷](02-交付报告/山河学卷验收/README.md)和[三端教务](02-交付报告/三端教务验收/README.md)保留各自版本的截图与验收记录。
 
 ## 本机体验
 
-准备 JDK 17、Maven 3.6+ 和 Python 3.10+。首次构建需要下载依赖。前端由 Spring Boot 直接提供，无需单独构建。
+准备 JDK 17、Maven 和 Python 3.10+。首次构建需要下载依赖。前端由 Spring Boot 直接提供，无需单独构建。
 
 ```powershell
 cd backend
@@ -41,33 +43,35 @@ python -X utf8 tools/demo.py
 
 | 位置 | 用途 |
 |---|---|
-| [后端](backend/src/main/java/) | Spring Boot 服务、业务规则与事务 |
-| [页面](backend/src/main/resources/static/) | 教师看板 `gradebook.js`、录分 `score-editor.js`、课程与学生体验 `learning.js` |
+| [工程导航](docs/README.md) | 按功能查前端脚本、Java 包、回归用例和数据来源 |
+| [接口与业务规则](backend/README.md) | 请求参数、权限、成绩状态、并发与审批约定 |
+| [页面](backend/src/main/resources/static/) | 教师看板 `gradebook.js`、录分 `score-editor.js`、学生课历 `daybook.js`、课程与成绩 `student-catalog.js` |
 | [测试](backend/src/test/) | Java 回归、专用教学数据和配置 |
 | [工具与复现命令](backend/tools/README.md) | 演示、隔离测试、并发检查与截图 |
-| [交付资料](02-交付报告/课程资料与交付索引.md) | 需求、原型、历史报告、演示和复现命令 |
+| [部署](deploy/examples/README.md) | Docker Compose 示例、MySQL 持久化与健康检查 |
 
-在 `backend/` 下执行。完整浏览器验证使用已安装的 Edge，MySQL 验证需要 Docker。各套件使用临时服务，MySQL 脚本会新建并清理测试容器。
+在 `backend/` 下执行。验收工具需要 Node.js，浏览器验证默认使用已安装的 Edge，MySQL 验证需要 Docker。各套件使用临时服务，MySQL 脚本会新建并清理测试容器。
 
 ```powershell
 python -X utf8 tools/run_all_tests.py --static-only
-python -m pip install pytest playwright
+python -m pip install -r tools/requirements-test.txt
 python -X utf8 tools/run_all_tests.py
+if ($LASTEXITCODE -ne 0) { throw "H2 验收失败" }
 python -X utf8 tools/verify_mysql.py --jar target/verification/student-management-system-1.0.0.jar
 ```
 
-成员移除与录分的并发复核、四档视口截图见[工具说明](backend/tools/README.md)。只跑 Java 测试可用 `mvn test`。验收目录被占用时可给主脚本加 `--build-dir target/ux-verification`，并同步修改 MySQL 命令中的包路径。
+只跑 Java 测试可用 `mvn test`。验收目录被占用时可给主脚本加 `--build-dir target/ux-verification`，并同步修改后续命令中的包路径。逐条接口回查、三端 MySQL 浏览器流程、并发复核、六档视口与恢复演练需[分别执行](backend/tools/README.md)。
 
 ## 工程概览
 
 | 项 | 数量 |
 |---|---|
-| 页面 / 界面 | 原有 12 个主要界面，新增按身份显示的教务中心与校园服务。三端共用 15 个功能页签 |
-| 接口 | **72** 个控制器映射方法，按 HTTP 方法与路径去重共 73 项，含批量加入成员的两条路径 |
+| 页面 / 界面 | 教务、教师、学生按身份显示入口，详见[路由与操作](backend/README.md#八-folio-前端可交互) |
+| 接口 | **72** 个控制器映射方法，按 HTTP 方法与路径去重共 [73 项](02-交付报告/鲁棒性验收-2026-12-15/routes.md)，含批量加入成员的两条路径 |
 | 数据表 | 32 张应用表，含 `id_seq`、`auth_session`、`grade_audit_event`；生产另有 Flyway history |
 | Java 类 | 116 个生产 Java 文件 |
 | Mapper | 11 个 MyBatis XML |
-| 前端代码 | 21 个 CSS + 21 个 JS，山河昼夜图层、书封和图标随应用打包 |
+| 前端代码 | 22 个 CSS + 23 个 JS，山河昼夜图层、书封和图标随应用打包 |
 | 测试 | **199** 个 JUnit 用例定义（含 3 组参数化，展开 213 项），另有接口、浏览器、并发和部署检查 |
 
 ## 使用边界

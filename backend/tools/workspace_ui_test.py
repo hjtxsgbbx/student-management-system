@@ -17,8 +17,8 @@ def test_login_demo_and_password_controls(page):
     expect(page.locator('#password')).to_have_attribute('type', 'password')
     role = submit_login(page, lambda: page.locator('#password').press('Enter'))
     assert role == 'STUDENT'
-    expect(page.locator('.topbar .title')).to_have_text('我的课程与成绩')
-    expect(page).to_have_url(BASE + '/#/student/grades')
+    expect(page.locator('.rail [aria-current=page]')).to_have_text('今日')
+    expect(page).to_have_url(BASE + '/#/student/today')
 
 
 def test_board_resume_scoped_and_keyboard_capture(page):
@@ -38,8 +38,16 @@ def test_board_resume_scoped_and_keyboard_capture(page):
     assert page.locator('.score-input:focus').get_attribute('data-student') != first
     page.locator('.score-input:focus').press('Shift+Enter')
     expect(page.locator(f'[data-student="{first}"]')).to_be_focused()
-    page.click('#ws-save')
+    page.click('#toggle-analysis')
+    page.fill('#score-search', '张伟')
+    field = page.locator(f'[data-student="{first}"]')
+    field.focus()
+    field.press('Control+s')
     expect(page.locator('#draft-indicator')).to_contain_text('已暂存')
+    expect(page.locator('tr.just-saved')).to_have_count(1)
+    expect(field).to_be_focused()
+    expect(page.locator('#score-search')).to_have_value('张伟')
+    expect(page.locator('#sheet-analysis')).to_be_visible()
     expect(page.locator('#next-unfilled')).to_be_disabled()
 
 
@@ -119,8 +127,16 @@ def test_locked_table_and_transcript_fit_narrow_screens(page):
     for width in widths:
         page.set_viewport_size({'width': width, 'height': 844})
         assert page.locator('.sheet-panel').evaluate('e => e.scrollWidth <= e.clientWidth + 1'), width
+        if width <= 390:
+            first = page.locator('tr[data-row]').first
+            expect(first.locator('td.mono')).to_be_hidden()
+            first.locator('.expand-score').click()
+            expect(first.locator('td.mono')).to_be_visible()
+            expect(first.locator('[data-note]')).to_be_visible()
+            first.locator('.expand-score').click()
     page.locator('[data-logout]').click()
     login(page, STUDENT)
+    page.locator('.rail a[href="#/student/grades"]').click()
     page.get_by_role('link', name='个人成绩单').click()
     scores = page.locator('#transcript .score-num')
     expect(scores.first).to_be_visible()
@@ -131,3 +147,139 @@ def test_locked_table_and_transcript_fit_narrow_screens(page):
             range.selectNodeContents(cell);
             return range.getClientRects().length === 1 && cell.scrollWidth <= cell.clientWidth + 1;
         })'''), width
+
+
+def test_daybook_dates_letter_and_attendance_use_current_student(page):
+    # Fix the browser clock, not the server. Both course IDs and sessions are real fixture rows.
+    page.clock.set_fixed_time("2026-12-14T08:00:00")
+    page.set_viewport_size({'width': 390, 'height': 844})
+    login(page, STUDENT)
+    days = page.locator('[data-day]')
+    expect(days).to_have_count(7)
+    expect(page.locator('.lead h1')).to_have_text('JavaWeb 应用开发')
+    expect(page.locator('.when')).to_contain_text('明德楼 302')
+    days.first.press('End')
+    expect(days.last).to_have_attribute('aria-pressed', 'true')
+    expect(page.locator('.lead')).to_contain_text('当天没有安排')
+    days.last.press('ArrowRight')
+    days.first.press('ArrowRight')
+    expect(days.nth(1)).to_be_focused()
+    expect(page.locator('.lead h1')).to_have_text('Web 前端基础')
+    expect(page.locator('.heroactions a')).to_have_attribute('href', '#/campus/attendance?session=class_02')
+    page.click('.heroactions button')
+    expect(page.locator('.book-reader .leaf.left')).to_contain_text('Web 前端基础')
+    page.keyboard.press('Escape')
+    page.click('.scholar .shan-switch')
+    expect(page.locator('html')).to_have_attribute('data-light', 'night')
+    expect(page.locator('#revealed')).to_be_hidden()
+    page.click('#marksNote')
+    expect(page.locator('#revealed')).to_contain_text('42.0')
+    # Headless tabs can all stay visible. Exercise the browser visibility handler explicitly.
+    page.evaluate('''() => {
+        Object.defineProperty(document,'hidden',{configurable:true,value:true});
+        document.dispatchEvent(new Event('visibilitychange'));
+        delete document.hidden;
+        document.dispatchEvent(new Event('visibilitychange'));
+    }''')
+    expect(page.locator('#marksNote')).to_have_attribute('aria-expanded','false')
+    expect(page.locator('#revealed')).to_be_hidden()
+    page.click('#marksNote')
+    page.click('#revealedNote a[href*="reviews"]')
+    expect(page.locator('.rs-record[open] summary')).to_contain_text('DB-201')
+    page.go_back()
+    expect(page.locator('#marksNote')).to_have_attribute('aria-expanded','false')
+    expect(days.nth(1)).to_have_attribute('aria-pressed', 'true')
+    expect(page.locator('html')).to_have_attribute('data-light', 'night')
+    page.click('.heroactions a')
+    expect(page.locator('.sc-select select')).to_have_value('class_02')
+    expect(page.locator('.rail [aria-current=page]')).to_have_text('服务')
+    page.goto(BASE + '/#/campus/attendance?session=missing')
+    expect(page.locator('.sc-view')).to_contain_text('该课次已调整')
+    expect(page.locator('[data-roster]')).to_have_count(0)
+
+
+def test_daybook_failures_are_independent_and_retryable(page):
+    page.route('**/api/campus/overview', lambda route: route.abort(), times=1)
+    login(page, STUDENT)
+    expect(page.locator('#retry-day')).to_be_visible()
+    expect(page.locator('#marksNote')).to_be_visible()
+    page.click('#marksNote')
+    page.click('#retry-day')
+    expect(page.locator('#sail')).to_be_visible()
+    expect(page.locator('#revealed')).to_be_visible()
+    page.route('**/api/student/courses', lambda route: route.abort(), times=1)
+    page.reload()
+    expect(page.locator('#sail')).to_be_visible()
+    page.locator('[data-day="4"]').click()
+    page.click('#retry-letter')
+    expect(page.locator('[data-day="4"]')).to_have_attribute('aria-pressed','true')
+    expect(page.locator('#marksNote')).to_be_visible()
+    expect(page.locator('[data-day][aria-pressed=true]')).to_have_count(1)
+
+
+def test_student_catalog_resizes_and_keeps_one_readable_cover(page):
+    page.emulate_media(reduced_motion='reduce')
+    login(page, STUDENT)
+    expect(page.locator('#marksNote')).to_be_visible()
+    page.click('.rail a[href="#/student/courses"]')
+    expect(page.locator('.volume-cover')).to_have_count(1)
+
+    def courses(route):
+        response = route.fetch()
+        items = response.json()['items']
+        expanded = [dict(items[i % len(items)], courseId=f'course-{i}', code=f'TEST-{i:02}',
+                         name=f'跨学科人工智能与计算机辅助设计综合工程实践（双语实验班）第{i+1}卷')
+                    for i in range(size)]
+        route.fulfill(response=response, json={'items': expanded})
+
+    page.route('**/api/student/courses', courses)
+    for size, width in [(1, 320), (4, 390), (8, 768), (20, 1280), (20, 320)]:
+        page.set_viewport_size({'width': width, 'height': 820})
+        page.click('#refresh-grades')
+        names = page.locator('.student-courses [data-choose]')
+        expect(names).to_have_count(size)
+        expect(names.last).to_be_visible()
+        expect(page.locator('.volume-cover')).to_have_count(1)
+        if names.last.get_attribute('aria-pressed') != 'true':
+            names.last.click()
+        expect(page.locator('.volume-cover')).to_contain_text(f'TEST-{size-1:02}')
+        assert page.locator('.body,.study-index,.study-filters,.volume-cover').evaluate_all(
+            "nodes => nodes.every(el => el.scrollWidth <= el.clientWidth + 2)"
+        ), (width, size)
+    last = page.locator('.student-courses .row-link').last
+    last.scroll_into_view_if_needed()
+    top = page.locator('.body').evaluate('el => el.scrollTop')
+    assert top > 0
+    last.click()
+    expect(page.locator('#student-course-detail')).to_be_visible()
+    page.click('.back-link')
+    expect(last).to_be_focused()
+    assert abs(top - page.locator('.body').evaluate('el => el.scrollTop')) <= 2
+    names.last.press('ArrowDown')
+    expect(names.first).to_be_focused()
+    expect(page.locator('.volume-cover')).to_contain_text('TEST-00')
+
+
+def test_daybook_rapid_dates_and_sky_drag_do_not_reset_the_selection(page):
+    page.emulate_media(reduced_motion='no-preference')
+    login(page, STUDENT)
+    expect(page.locator('#sail')).to_be_visible()
+    for n in [1, 6, 3]:
+        page.locator(f'[data-day="{n}"]').click()
+    box = page.locator('.plate').bounding_box()
+    x, y = box['x'] + box['width'] * .9, box['y'] + box['height'] * .45
+    page.mouse.move(x, y)
+    page.mouse.down()
+    page.mouse.move(x - 180, y, steps=5)
+    expect(page.locator('.landscape.scrub')).to_have_count(1)
+    page.mouse.up()
+    expect(page.locator('html')).to_have_attribute('data-light', 'night')
+    expect(page.locator('[data-day="3"]')).to_have_attribute('aria-pressed', 'true')
+    expect(page.locator('.landscape.scrub')).to_have_count(0)
+    page.emulate_media(reduced_motion='reduce')
+    expect(page.locator('html')).to_have_attribute('data-motion', 'paused')
+    page.locator('[data-day="1"]').click()
+    assert not page.locator('.daybook').evaluate('el => el.getAnimations({subtree:true}).length')
+    page.click('.scholar .shan-switch')
+    expect(page.locator('html')).to_have_attribute('data-light', 'day')
+    expect(page.locator('[data-day="1"]')).to_have_attribute('aria-pressed', 'true')

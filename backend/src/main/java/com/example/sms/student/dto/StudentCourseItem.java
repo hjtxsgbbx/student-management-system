@@ -2,6 +2,7 @@ package com.example.sms.student.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import java.math.BigDecimal;
+import java.time.OffsetDateTime;
 
 /**
  * 学生视角的一门课。
@@ -19,5 +20,6 @@ public record StudentCourseItem(String courseId, String code, String name, Strin
                                 @JsonInclude(JsonInclude.Include.NON_NULL)
                                 Boolean serverDraftScoreHidden,
                                 @JsonInclude(JsonInclude.Include.NON_NULL) String feedback,
-                                @JsonInclude(JsonInclude.Include.NON_NULL) String examState) {
+                                @JsonInclude(JsonInclude.Include.NON_NULL) String examState,
+                                @JsonInclude(JsonInclude.Include.NON_NULL) OffsetDateTime publishedAt) {
 }

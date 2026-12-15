@@ -82,9 +82,11 @@ def test_login_lands_on_role_page(page):
 
     goto(page, "#/login")
     login(page, STUDENT)
-    assert page.url.endswith("#/student/grades")
-    # 学生只有一项导航：看不到教师入口
-    assert page.locator(".rail .nav-item").count() == 2  # 1 项导航 + 退出
+    expect(page).to_have_url(BASE + "/#/student/today")
+    expect(page.locator(".rail a")).to_have_text(["今日", "课程", "成绩", "服务"])
+    expect(page.locator(".rail [aria-current=page]")).to_have_text("今日")
+    expect(page.locator('.rail a[href*="/teacher/"]')).to_have_count(0)
+    expect(page.locator("#sail")).to_be_visible()
 
 
 def test_course_list_stats(page):
@@ -161,7 +163,7 @@ def test_demo_chain_save_confirm_then_student_sees_score(page):
     # 3) 学生侧：同一门课从「未公布」变成「已通过」
     page.click("[data-logout]")
     login(page, STUDENT)
-
+    page.locator('.rail a[href="#/student/grades"]').click()
     row = page.locator("tr", has_text="JavaWeb 应用开发")
     expect(row).to_contain_text("78.0")
     expect(row).to_contain_text("已通过")
@@ -258,23 +260,24 @@ def test_switch_filter_does_not_refetch(page):
     既浪费也会让两处口径漂移。现在学生页数据只加载一次、筛选在内存里做。
     """
     login(page, STUDENT)
-    expect(page.locator(".side-row.active")).to_contain_text("全部课程")
+    page.locator('.rail a[href="#/student/grades"]').click()
+    expect(page.locator("#student-status")).to_have_value("ALL")
 
     calls = []
     page.on("request", lambda req: calls.append(req.url) if "/api/student/courses" in req.url else None)
 
-    page.click('[data-filter="FAILED"]')
-    expect(page.locator(".side-row.active")).to_contain_text("未通过")
+    page.select_option('#student-status', 'FAILED')
+    expect(page.locator("#student-status")).to_have_value("FAILED")
     page.wait_for_timeout(500)
     assert calls == [], f"切筛选不该重新请求课程列表，实际发了：{calls}"
 
-    page.click('[data-filter="ALL"]')
-    expect(page.locator(".side-row.active")).to_contain_text("全部课程")
+    page.select_option('#student-status', 'ALL')
+    expect(page.locator("#student-status")).to_have_value("ALL")
     page.wait_for_timeout(300)
     assert calls == [], f"切回全部也不该请求，实际发了：{calls}"
 
-def test_student_can_register_then_lands_on_grades(page):
-    """E1-3：学生自助注册（凭学号+姓名），成功后自动登录进「我的课程与成绩」。
+def test_student_can_register_then_lands_on_today(page):
+    """E1-3：学生自助注册（凭学号+姓名），成功后自动登录进入「今日」。
 
     注意：同一个 h2 实例只能注册一次；重复跑测试前请重启服务（与「最终确认」那条同理）。
     """
@@ -286,7 +289,8 @@ def test_student_can_register_then_lands_on_grades(page):
     page.fill("#reg-pwd2", "abc123456789XYZ!")
     page.click("#reg-btn")
 
-    expect(page.locator(".topbar .title")).to_have_text("我的课程与成绩")
-    expect(page.locator(".side")).to_contain_text("龚悦")
+    expect(page.locator(".rail [aria-current=page]")).to_have_text("今日")
+    expect(page.locator(".userbar")).to_contain_text("龚悦")
+    page.locator('.rail a[href="#/student/courses"]').click()
     # 服务端下发的课程列表（龚悦没被加入任何课 → 空态）
     expect(page.get_by_text("还没有加入任何课程")).to_be_visible()

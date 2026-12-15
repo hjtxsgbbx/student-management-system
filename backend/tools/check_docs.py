@@ -4,13 +4,12 @@
     第一版我写的是"把文档里所有 `N 个接口` / `N 张表` 都对一遍"，结果误报一大片——
     增量二报告里"2 个接口"说的是它自己那个增量，增量一里"7 张截图"说的是它自己那 7 张，
     "JUnit 5" 还会被 `JUnit\\d+` 吃掉当成"5 个用例"。
-    **一个天天误报的检查器等于没有**，所以这里改成三类定点检查：
+    因此这里采用四类定点检查：
 
     1. 总览表：根 README 工程概览、后端 README §一 里那些"就是总数"的行
-    2. 测试分类表：行数 = 声明的类数、各行用例数之和 = 声明的总数
-       （这条上一轮手工抓出过一个重复行：数字对、行数错）
-    3. 图片引用：每份报告里 `![](实验报告截图/xxx.png)` 必须真的存在
-    4. 部署契约：历史 V1、双 schema、审计 fixture、V2、种子与测试入口的静态一致性
+    2. 测试分类表：每个类的定义数、行数、合计与源码一致
+    3. 项目 Markdown 中的本地行内链接与图片
+    4. 部署契约：双 schema、V1–V4、审计 fixture、种子与测试入口的静态一致性
 
 用法（在 backend/ 下）：
     python tools/check_docs.py
@@ -25,6 +24,7 @@ from pathlib import Path
 import os
 import re
 import sys
+from urllib.parse import unquote
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 BACKEND = os.path.dirname(TOOLS)
@@ -56,7 +56,13 @@ def count_in(path, pattern):
         return sum(len(re.findall(pattern, line)) for line in fh)
 
 
-def truth():
+def test_counts():
+    tests = Path(BACKEND) / "src/test/java"
+    return {path.stem: count for path in tests.rglob("*.java")
+            if (count := count_in(path, r"@(?:Test|ParameterizedTest)\b"))}
+
+
+def truth(counts):
     main = os.path.join(BACKEND, "src", "main", "java")
     static = os.path.join(BACKEND, "src", "main", "resources", "static")
     assets = [name for _, _, files in os.walk(static) for name in files]
@@ -72,8 +78,7 @@ def truth():
         "Mapper": len([f for f in os.listdir(os.path.join(BACKEND, "src", "main",
                                                           "resources", "mapper"))
                        if f.endswith(".xml")]),
-        "用例": sum(count_in(p, r"@(?:Test|ParameterizedTest)\b") for p in walk_java(os.path.join(BACKEND, "src", "test"))
-                   if not p.endswith("ApiTestSupport.java")),
+        "用例": sum(counts.values()),
     }
 
 
@@ -110,6 +115,8 @@ def check_summary_table(path, facts, problems):
 
 # 根 README 的测试行是当前源码数量，不能把上次执行通过数当作当前定义数。
 def check_current_test_count(path, facts, problems):
+    if not os.path.isfile(path):
+        return  # check_links reports missing required documents.
     rel = os.path.relpath(path, PROJECT)
     with open(path, encoding="utf-8") as source:
         for lineno, line in enumerate(source, 1):
@@ -125,7 +132,7 @@ def check_current_test_count(path, facts, problems):
 
 
 # ---------------- 检查 2：测试分类表 ----------------
-def check_test_table(path, facts, problems):
+def check_test_table(path, facts, problems, counts):
     """`**86 个用例，0 失败**，分 7 个测试类` + 一张每行一个测试类的表，三者必须自洽。"""
     if not os.path.exists(path):
         return
@@ -140,6 +147,7 @@ def check_test_table(path, facts, problems):
             stated_total, stated_classes, total_line = int(m.group(1)), int(m.group(2)), i
             break
     if stated_total is None:
+        problems.append((rel, 1, "测试分类表", 0, 1, "缺少用例总数或测试类数声明"))
         return
 
     rows = []
@@ -165,28 +173,63 @@ def check_test_table(path, facts, problems):
                          "声明的总数与代码里 @Test 数量不符"))
     # 重复类名
     names = [n for n, _, _ in rows]
+    for name, count, line in rows:
+        if counts.get(name) != count:
+            problems.append((rel, line, "测试类用例数", count, counts.get(name, 0), name))
+    for name in sorted(counts.keys() - set(names)):
+        problems.append((rel, total_line, "遗漏测试类", 0, counts[name], name))
     dupes = {n for n in names if names.count(n) > 1}
     for d in dupes:
-        line = next(l for n, _, l in rows if n == d)
+        line = next(lineno for name, _, lineno in rows if name == d)
         problems.append((rel, line, "重复行", 0, 1, f"{d} 在表里出现了多次"))
 
 
-# ---------------- 检查 3：图片引用 ----------------
-def check_images(path, problems):
-    if not os.path.exists(path):
-        return
-    rel = os.path.relpath(path, PROJECT)
-    base = os.path.dirname(path)
+# ---------------- 检查 3：本地文档链接与图片 ----------------
+def project_documents():
+    root = Path(PROJECT)
+    # Include the established entry points even when accidentally deleted.
+    docs = {Path(path) for path in (ROOT_README, BK_README, REPORT1, REPORT2, FINAL_DEMO,
+                                    LAYOUT_REVIEW, DELIVERY_INDEX, CAMPUS_REVIEW, RUBRIC_REVIEW,
+                                    WORKFLOW_REVIEW)}
+    docs.update(root.glob("*.md"))
+    for folder in ("01-需求与设计", "02-交付报告", "03-分析与审计", "04-规划与待定",
+                   "docs", "deploy", "backend/tools", ".github"):
+        docs.update((root / folder).rglob("*.md"))
+    return docs
+
+
+# The project uses <...> around destinations containing spaces or parentheses.
+INLINE_LINK = re.compile(r"(!?)\[[^\]]*\]\(\s*(?:<([^>]+)>|([^\s)]+))(?:\s+\"[^\"]*\")?\s*\)")
+
+
+def check_links(path, problems):
+    path = Path(path)
+    rel = str(path.relative_to(PROJECT) if path.is_relative_to(PROJECT) else path)
+    if not path.is_file():
+        problems.append((rel, 1, "缺少文档", 0, 1, rel))
+        return 0
     n = 0
-    with open(path, encoding="utf-8", errors="replace") as fh:
+    fence = None
+    with path.open(encoding="utf-8-sig") as fh:
         for lineno, line in enumerate(fh, 1):
-            for m in re.finditer(r"!\[[^\]]*\]\(([^)]+)\)", line):
-                target = m.group(1).strip()
-                p = target if os.path.isabs(target) else os.path.join(base, target)
+            marker = re.match(r"^\s*(`{3,}|~{3,})", line)
+            if fence:
+                if line.strip().startswith(fence):
+                    fence = None
+                continue
+            if marker:
+                fence = marker[1]
+                continue
+            for image, quoted, plain in INLINE_LINK.findall(re.sub(r"`[^`]*`", "", line)):
+                url = quoted or plain
+                if url.startswith(("#", "//")) or re.match(r"^[a-zA-Z][\w+.-]*:", url):
+                    continue
+                target = unquote(re.split(r"[?#]", url, maxsplit=1)[0])
+                dest = path.parent / target
                 n += 1
-                if not os.path.exists(p):
-                    problems.append((rel, lineno, "缺图", 0, 1, target))
-    print(f"  {rel}: 引用 {n} 张图片")
+                if not (dest.is_file() if image else dest.exists()):
+                    problems.append((rel, lineno, "缺图" if image else "缺少链接目标", 0, 1, target))
+    return n
 
 
 
@@ -327,7 +370,8 @@ def check_deployment_contracts(problems):
             'backend/tools/verify_mysql.py', 'MySQL 验证必须随机绑定回环，仅按本次 ID 清理')
     require('DROP DATABASE' not in mysql_verify and 'migrations-only' in mysql_verify,
             'backend/tools/verify_mysql.py', 'MySQL 验证分场景创建独立库，不复位已有数据库')
-    for path in (runner_path, 'backend/tools/verify_mysql.py', 'deploy/database_admin.py'):
+    for path in (runner_path, 'backend/tools/verify_mysql.py', 'backend/tools/verify_compose.py',
+                 'deploy/database_admin.py'):
         try:
             ast.parse(read(path), filename=path)
         except SyntaxError:
@@ -349,18 +393,21 @@ def check_deployment_contracts(problems):
     require('COPY src/main ./src/main' in dockerfile and 'USER 10001:10001' in dockerfile,
             'backend/Dockerfile', 'Docker 必须打包迁移资源并以非 root 用户运行')
     workflow = read('.github/workflows/verify.yml')
-    for script in ('run_all_tests', 'verify_routes', 'verify_mysql', 'verify_member_race'):
+    for script in ('run_all_tests', 'verify_routes', 'verify_mysql', 'verify_compose', 'verify_member_race'):
         require(f'python tools/{script}.py' in workflow,
                 '.github/workflows/verify.yml', f'CI 缺少 {script}.py 验证')
+    require('python tools/verify_mysql.py --campus-ui-only' in workflow,
+            '.github/workflows/verify.yml', 'CI 缺少三端 MySQL 浏览器验收')
     print('  已检查首页静态文件、V1 来源、双 schema、V2/V3/V4、审计 fixture、种子、生产配置与部署入口')
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--extra", action="append", default=[], help="额外检查（图片引用）的文件")
+    ap.add_argument("--extra", action="append", default=[], help="额外检查本地链接与图片的 Markdown 文件")
     ap.add_argument("--contracts-only", action="store_true", help="仅检查迁移/schema/部署静态契约")
     args = ap.parse_args()
 
-    facts = truth()
+    counts = test_counts()
+    facts = truth(counts)
     print("=== 代码里的真实数字 ===")
     for k, v in facts.items():
         print(f"  {k:>6}: {v}")
@@ -376,15 +423,14 @@ def main():
 
     print("\n=== 2) 测试分类表（行数/求和/重复行）===")
     if not args.contracts_only:
-        check_test_table(BK_README, facts, problems)
+        check_test_table(BK_README, facts, problems, counts)
     print("  已选择仅部署契约，略过分类表" if args.contracts_only else ("  已检查" if not problems else "  发现问题，见下"))
 
-    print("\n=== 3) 图片引用 ===")
-    for doc in (() if args.contracts_only else (ROOT_README, REPORT1, REPORT2, FINAL_DEMO, LAYOUT_REVIEW,
-                                               DELIVERY_INDEX, CAMPUS_REVIEW, RUBRIC_REVIEW, WORKFLOW_REVIEW)):
-        check_images(doc, problems)
-    for extra in args.extra:
-        check_images(os.path.abspath(extra), problems)
+    print("\n=== 3) 本地链接与图片 ===")
+    docs = set() if args.contracts_only else project_documents()
+    docs.update(Path(extra).resolve() for extra in args.extra)
+    checked = sum(check_links(doc, problems) for doc in sorted(docs))
+    print(f"  {len(docs)} 份文档，{checked} 处本地引用")
 
     print("\n=== 4) 迁移与部署契约 ===")
     check_deployment_contracts(problems)

@@ -48,7 +48,7 @@ REQUIRED_PYTEST_CASES = {
 def clean_pytest_environment(source):
     """Disable host test selection and third-party plugin injection."""
     env = {key: value for key, value in source.items()
-           if not key.upper().startswith('PYTEST_') and key.upper() != 'PYTHONPATH'}
+           if not key.upper().startswith('PYTEST_') and key.upper() not in ('PYTHONPATH', 'PYTHONOPTIMIZE')}
     env['PYTEST_DISABLE_PLUGIN_AUTOLOAD'] = '1'
     return env
 
@@ -133,11 +133,12 @@ def main():
     jar = build_dir / 'student-management-system-1.0.0.jar'
     results = []          # (层, 是否通过, 摘要)
 
-    isolation = run_pytest('tools/runner_isolation_test.py', 'tools/runner_acceptance_test.py', 'tools/verification_fixture_test.py')
+    isolation = run_pytest('tools/runner_isolation_test.py', 'tools/runner_acceptance_test.py',
+                           'tools/verification_fixture_test.py', 'tools/check_docs_test.py')
     isolation_output = isolation.stdout + isolation.stderr
     isolation_match = re.search(r'\d+ passed', isolation_output)
     isolation_ok = isolation.returncode == 0 and bool(isolation_match)
-    results.append(('测试环境隔离', isolation_ok, isolation_match[0] if isolation_ok else isolation_output[-1800:]))
+    results.append(('验收工具与环境隔离', isolation_ok, isolation_match[0] if isolation_ok else isolation_output[-1800:]))
     if not isolation_ok:
         summarize(results)
         return 1

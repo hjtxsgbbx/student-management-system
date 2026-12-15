@@ -36,14 +36,18 @@
         ORDER BY st.sno
     </select>
 
-    <select id="countByGroup" resultType="int">
-        SELECT COUNT(*)
-        FROM course_member m
-        JOIN student st ON st.student_id = m.student_id
-        WHERE m.group_id = #{groupId}
-        <if test="q != null and q != ''">
-            AND (st.sno LIKE CONCAT(#{q}, '%') OR st.name LIKE CONCAT('%', #{q}, '%'))
-        </if>
+    <!-- 行号与分页使用相同的学号顺序。0 分、缺考和缓考都算已处理。 -->
+    <select id="progress" resultType="com.example.sms.mapper.ScoreMapper$Progress">
+        SELECT COUNT(*) AS total, COUNT(*) - COUNT(gap) AS recorded, COALESCE(MIN(gap), 0) AS first_missing
+        FROM (
+            SELECT CASE WHEN s.score IS NULL AND rc.exam_state IS NULL
+                        THEN ROW_NUMBER() OVER (ORDER BY st.sno) END AS gap
+            <include refid="groupFrom"/>
+            WHERE m.group_id = #{groupId}
+            <if test="q != null and q != ''">
+                AND (st.sno LIKE CONCAT(#{q}, '%') OR st.name LIKE CONCAT('%', #{q}, '%'))
+            </if>
+        ) ranked
     </select>
 
     <update id="updateScore">

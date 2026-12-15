@@ -58,6 +58,8 @@ class StudentSelfApiTest extends ApiTestSupport {
         assertThat(body.get("total").asInt()).isEqualTo(4);
         assertThat(body.get("passLine").asDouble()).isEqualTo(60.0);
         assertThat(body.get("items")).hasSize(4);
+        assertThat(itemByCourse(body.get("items"), "crs_03").path("publishedAt").asText()).isNotBlank();
+        assertThat(itemByCourse(body.get("items"), "crs_01").has("publishedAt")).isFalse();
     }
 
     @Test

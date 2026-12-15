@@ -86,7 +86,8 @@ public class ScoresheetService {
         String query = q == null || q.isBlank() ? null : q.trim();
         int size = pageSize == null || pageSize < 1
                 ? DEFAULT_PAGE_SIZE : Math.min(pageSize, MAX_PAGE_SIZE);
-        int total = scoreMapper.countByGroup(groupId, query);
+        ScoreMapper.Progress progress = scoreMapper.progress(groupId, query);
+        int total = progress.total();
         // 页码夹到 [1, 总页数]，避免出现「第 99 / 2 页」这种自相矛盾的分页条
         int maxPage = Math.max(1, (total + size - 1) / size);
         int currentPage = page == null || page < 1 ? 1 : Math.min(page, maxPage);
@@ -115,7 +116,11 @@ public class ScoresheetService {
         }
         body.put("total", total);
         if (query != null) {
-            body.put("matchedOf", scoreMapper.countByGroup(groupId, null));
+            body.put("matchedOf", scoreMapper.progress(groupId, null).total());
+        }
+        body.put("recorded", progress.recorded());
+        if (progress.firstMissing() > 0) {
+            body.put("firstMissingPage", (progress.firstMissing() - 1) / size + 1);
         }
         body.put("page", currentPage);
         body.put("pageSize", size);

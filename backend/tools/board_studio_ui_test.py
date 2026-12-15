@@ -1,4 +1,4 @@
-"""Teacher studio UI acceptance: real local app/router, mocked aggregate API only.
+"""Teacher studio UI acceptance: real local app/router, mocked aggregate and schedule data.
 
 Run serially: python tools/pytest_entry.py tools/board_studio_ui_test.py -q
 No HTTP server, database, remote asset, or student record is used.
@@ -73,6 +73,8 @@ def board_page(browser):
             api_calls.append((route.request.method, url.path))
             if url.path == '/api/me':
                 route.fulfill(json=TEACHER)
+            elif url.path == '/api/campus/overview':
+                route.fulfill(json={'sessions': data.get('sessions', [])})
             elif url.path == '/api/teacher/gradebook':
                 route.fulfill(status=data['status'], json={'groups': data['groups']} if data['status'] == 200 else {'message': '暂时无法读取'})
             elif url.path == '/api/auth/options':
@@ -99,7 +101,7 @@ def board_page(browser):
         yield page
         assert not errors, errors
         assert all(url.startswith(ORIGIN + '/') for url in requests), requests
-        assert all(method == 'GET' and path in {'/api/me', '/api/teacher/gradebook', '/api/auth/options'}
+        assert all(method == 'GET' and path in {'/api/me', '/api/teacher/gradebook', '/api/campus/overview', '/api/auth/options'}
                    for method, path in api_calls), api_calls
     finally:
         context.close()
@@ -113,6 +115,19 @@ def open_board(page, **query):
 
 def ordered_groups(page):
     return page.locator('#queue a').evaluate_all("links => links.map(a => new URL(a.href).hash.split('group=')[1] || 'no-group')")
+
+
+def test_board_includes_next_lesson_and_preserves_it_across_filters(board_page):
+    page = board_page
+    page.board_data['sessions'] = [
+        dict(session_id='next-1', session_date='2099-10-01', starts_at='10:00:00', ends_at='11:30:00',
+             kind='CLASS', course_name='软件设计', room='A302')
+    ]
+    open_board(page)
+    lesson = page.locator('#board-lesson')
+    expect(lesson).to_have_attribute('href', '#/campus/attendance?session=next-1')
+    page.fill('#board-search', '无匹配')
+    expect(lesson).to_contain_text('软件设计 · A302')
 
 
 def test_teacher_workbench_retains_legacy_contract_and_aggregate_counts(board_page):

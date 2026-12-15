@@ -1,14 +1,30 @@
 """Verification fixtures must stay outside the runtime artifact and user databases."""
-from pathlib import Path
+import shutil
+import subprocess
+import sys
 from types import SimpleNamespace
 import zipfile
 
 import pytest
 import local_test_server as server
+import verify_compose
 
 
 FIXTURE = server.BACKEND / "src/test/resources/verification/teaching-fixture.sql"
 CONFIG = server.BACKEND / "src/test/resources/application-verification.yml"
+
+
+def test_legacy_domain_generator_preserves_current_sources(tmp_path):
+    tools = tmp_path / "tools"
+    tools.mkdir()
+    script = shutil.copyfile(server.BACKEND / "tools/gen_domain.py", tools / "gen_domain.py")
+    current = tmp_path / "src/main/java/com/example/sms/domain/StudentCourseRow.java"
+    current.parent.mkdir(parents=True)
+    current.write_text("existing fields", encoding="utf-8")
+    subprocess.run([sys.executable, str(script)], cwd=tmp_path, check=True)
+    assert current.read_text(encoding="utf-8") == "existing fields"
+    assert list(current.parent.iterdir()) == [current]
+    assert (tmp_path / "target/legacy-domain/StudentCourseRow.java").is_file()
 
 
 def test_teaching_fixture_is_test_only_and_runtime_h2_disables_demo_policy():
@@ -85,3 +101,28 @@ def test_artifact_guard_accepts_schema_only_runtime(tmp_path):
         archive.writestr("BOOT-INF/classes/db/h2/schema.sql",
                          (server.BACKEND / "src/main/resources/db/h2/schema.sql").read_bytes())
     server.assert_runtime_fixture_free(jar)
+
+
+def test_compose_restart_uses_new_loopback_port(monkeypatch):
+    bindings = iter(['127.0.0.1:43210', '127.0.0.1:43211'])
+    probes = []
+
+    def compose(*command):
+        assert command == ('port', 'app', '8080')
+        return next(bindings)
+
+    def probe(base, method, path):
+        probes.append((base, path))
+        return 200, {'status': 'UP'}
+
+    monkeypatch.setattr(verify_compose, 'api', probe)
+    for port in (43210, 43211):
+        base = f'http://127.0.0.1:{port}'
+        assert verify_compose.ready_url(compose) == base
+        assert probes[-2:] == [(base, '/actuator/health/readiness'), (base, '/actuator/health/liveness')]
+
+
+@pytest.mark.parametrize('binding', ['0.0.0.0:43210', '127.0.0.1:43210\n127.0.0.1:43211'])
+def test_compose_rejects_ambiguous_or_public_bindings(binding):
+    with pytest.raises(RuntimeError, match='loopback'):
+        verify_compose.endpoint(lambda *args: binding, 'db', '3306')

@@ -111,3 +111,37 @@
   .sc-view .sc-head .edu-toolbar {width:100%}
   .sc-view .sc-head select {flex:1 1 12rem; min-width:0}
 }
+
+
+.sc-view .weekly-checks {display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));list-style:none;gap:6px;padding:0;margin:12px 0}
+.sc-view .weekly-checks li {display:grid;gap:4px;padding:8px 10px;border-radius:6px;border-top:3px solid var(--sea);font-size:12px;background:var(--wash);color:var(--ink-2)}
+.sc-view .weekly-checks .clash {border-color:currentColor;color:var(--bad-fg);background:var(--bad-bg)}
+
+
+
+/* A shared horizontal scale lets students compare days without opening each row. */
+@media screen {
+  .sc-dates {max-height:288px;overflow-y:auto;scrollbar-width:thin;margin:6px 0 16px;font-variant-numeric:tabular-nums}
+  .sc-dates :is(.time-scale,button[data-date]:not([data-date=""])) {
+    display:grid;width:100%;grid-template-columns:108px 1fr 48px;gap:14px;align-items:center;
+    padding:4px 8px;min-height:43px;font-size:14px;border-bottom:1px solid var(--line);text-align:left
+  }
+  .sc-dates .time-scale {position:sticky;top:0;background:var(--card);z-index:1;color:var(--ink-3);font-size:13px}
+  .sc-dates .time-scale span {display:flex;justify-content:space-between;gap:4px}
+  .time-scale b {font-weight:400}
+  .sc-dates .time-scale button {padding:7px 8px;border-radius:5px}
+  .sc-dates button {color:var(--ink-2);scroll-margin-block:48px 4px}
+  .sc-dates button:is(:hover,[aria-pressed=true]) {background:var(--wash);color:var(--pri)}
+  .sc-dates button[aria-pressed=true] {box-shadow:inset 3px 0 var(--pri)}
+  .sc-dates button:focus-visible {outline-offset:-3px}
+  .sc-dates small,.sc-dates .time-scale strong {text-align:right}
+  .sc-dates .time-band {position:relative;height:12px;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 12.5%) var(--panel);
+    box-shadow:inset -1px 0 var(--line)}
+  .sc-dates .time-band i {position:absolute;height:100%;border-radius:3px;background:var(--sea);min-width:2px;opacity:.82}
+  .sc-dates button[aria-pressed=true] i {background:var(--pri);opacity:1}
+}
+@media screen and (max-width:600px) {
+  .sc-dates :is(.time-scale,button[data-date]:not([data-date=""])) {grid-template-columns:83px 1fr 34px;gap:5px;padding:4px 3px;font-size:12px}
+  .sc-dates .time-scale b:nth-child(2) {display:none}
+  .sc-dates strong {padding-left:4px;font-weight:550}
+}

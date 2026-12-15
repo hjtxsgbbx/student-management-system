@@ -82,12 +82,14 @@ class AuthApiTest extends ApiTestSupport {
     }
 
     @Test
-    @DisplayName("/api/me 学生：只有一条导航，且看不到教师入口（BR02）")
+    @DisplayName("/api/me 学生：四个主入口，且看不到教师入口（BR02）")
     void studentNavigation() throws Exception {
         JsonNode me = ok(getReq("/api/me", studentToken()));
         JsonNode nav = me.get("navigation");
-        assertThat(nav).hasSize(1);
-        assertThat(nav.get(0).get("key").asText()).isEqualTo("grades");
+        assertThat(nav).hasSize(4);
+        assertThat(nav.findValuesAsText("key")).containsExactly("today", "courses", "grades", "campus");
+        assertThat(nav.findValuesAsText("to")).containsExactly(
+                "/student/today", "/student/courses", "/student/grades", "/campus/home");
         assertThat(me.get("department").asText()).isEqualTo("2026计算机应用1班");
     }
 
@@ -139,7 +141,7 @@ class AuthApiTest extends ApiTestSupport {
         assertThat(node.get("token").asText()).isNotBlank();
         assertThat(node.get("user").get("role").asText()).isEqualTo("STUDENT");
         assertThat(node.get("user").get("loginName").asText()).isEqualTo("s2026010408");
-        assertThat(node.get("redirectTo").asText()).isEqualTo("/student/grades");
+        assertThat(node.get("redirectTo").asText()).isEqualTo("/student/today");
 
         // 注册后能直接用自己设的口令登录
         JsonNode login = ok(postReq("/api/auth/login", null,

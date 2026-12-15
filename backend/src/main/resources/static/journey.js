@@ -94,7 +94,13 @@ const PageMotion = (() => {
       add('.board-queue li, .board-queue > a', entry, 36);
       add('.band-table .bar-fill', unfold, 22, 490);
     },
+    today(add) {
+      add('.day-copy', rise, 0, 300);
+      add('.daybook .after > section', rise, 36, 300);
+    },
     courses(add) {
+      add('.reading-desk .volume-cover', shelf, 0, 380);
+      add('.reading-desk tbody tr', entry, 24, 300);
       add('.catalog-summary .stat-card', hinge, 32);
       add('.course-card', shelf, 38, 440);
       add('.course-list tbody tr', entry);
@@ -129,7 +135,7 @@ const PageMotion = (() => {
     },
     grades(add) {
       add('.folio-stats > *', rise, 37);
-      add('.volume-cover', i => ({rotate:(i%2 ? 3 : -3)+'deg',scale:'.93',translate:'0 12px',opacity:.1}), 44);
+      add('.results-list tbody tr', entry, 24, 280);
     },
     detail(add) {
       add('.grade-ticket', hinge);
@@ -141,6 +147,7 @@ const PageMotion = (() => {
       add('.transcript header', spread);
     },
     home(add) {
+      add('.svc-group', rise, 45, 320);
       add('.edu-hero', {clipPath:'inset(15% 0 0 round 18px)',scale:'.98',opacity:.3}, 0, 460);
       add('.edu-metrics > a', rise, 42);
       add('.edu-picks .edu-jump', entry, 28);

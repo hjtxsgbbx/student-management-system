@@ -20,7 +20,7 @@ from uuid import uuid4
 import zipfile
 
 from local_test_server import BACKEND, JAR, test_server, assert_runtime_fixture_free, DEMO_ASSETS
-from run_all_tests import clean_pytest_environment, run_pytest
+from run_all_tests import clean_pytest_environment, run_pytest, test_environment
 
 ROOT = BACKEND.parent
 IMAGE = 'mysql:8.4.11'
@@ -420,9 +420,10 @@ INSERT INTO id_seq VALUES ('course',900);
     print('PASS: old schema refuses auto-baseline -> explicit baseline 1 -> V2+V3+V4; plaintext rejection, offline conversion, restart, revocation, expiry, password change', flush=True)
 
 
-def stage_failure_message(name: str, output: str, db: Sandbox, reason: str) -> str:
+def stage_failure_message(name: str, output: str, db: Sandbox | None, reason: str) -> str:
     """Redact before truncation so the tail cannot expose partial credentials."""
-    for secret in sorted((db.root_password, db.password), key=len, reverse=True):
+    secrets_to_hide = (db.root_password, db.password) if db else ()
+    for secret in sorted(secrets_to_hide, key=len, reverse=True):
         if secret:
             output = output.replace(secret, '[redacted]')
     output = re.sub(r'(?i)(\bBearer\s+)[A-Za-z0-9._~+/-]+=*', r'\1[redacted]', output)
@@ -601,6 +602,18 @@ def verify_demo(db, jar, skip_e2e, workers=1):
             list(executor.map(verify_group, groups))
 
 
+def verify_campus_ui(jar):
+    # campus_test_server owns one disposable database container per pytest process.
+    env = dict(test_environment(), SMS_TEST_JAR=str(jar), SMS_CAMPUS_DOCKER='1')
+    for name in ('campus', 'schedule', 'results'):
+        result = run_pytest(f'tools/{name}_ui_test.py', env=env)
+        output = result.stdout + result.stderr
+        match = re.search(r'\b[1-9]\d* passed\b', output)
+        if result.returncode or not match:
+            raise RuntimeError(stage_failure_message(name, output, None, f'exit {result.returncode}'))
+        print(f'PASS: {name}: {match[0]}', flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--jar', type=Path, default=JAR, help='prebuilt reviewed JAR; no Maven is run')
@@ -610,12 +623,19 @@ def main():
                         help='maximum parallel isolated demo databases (default 1)')
     parser.add_argument('--skip-e2e', action='store_true', help='skip browser suites')
     scope = parser.add_mutually_exclusive_group()
+    scope.add_argument('--campus-ui-only', action='store_true',
+                       help='only campus, schedule and results browsers, each with its own MySQL container')
     scope.add_argument('--campus-only', action='store_true', help='only three-role workflows and campus races')
     scope.add_argument('--migrations-only', action='store_true', help='only prod migration/session/password scenarios')
     args = parser.parse_args()
+    if args.campus_ui_only and (args.skip_e2e or args.keep or args.image != IMAGE or args.workers != 1):
+        parser.error('--campus-ui-only runs serially with disposable default images; use with --jar only')
     verify_environment_isolation()
     jar = args.jar.resolve()
     check_jar(jar)
+    if args.campus_ui_only:
+        verify_campus_ui(jar)
+        return 0
     with Sandbox(args.image, args.keep).open() as db:
         if args.campus_only:
             verify_campus(db, jar)

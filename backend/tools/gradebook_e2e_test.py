@@ -40,6 +40,7 @@ def test_export_feedback_and_private_printable_report(page):
     expect(page.locator('dialog')).to_have_count(0)
     page.click('[data-logout]')
     login(page, STUDENT)
+    page.locator('.rail a[href="#/student/grades"]').click()
     page.get_by_role('link', name='个人成绩单').click()
     report = page.locator('#transcript')
     expect(report).to_contain_text('答辩验收：再练一次进程调度。')
@@ -54,6 +55,7 @@ def test_export_feedback_and_private_printable_report(page):
 def test_mobile_nav_and_empty_filter(page):
     page.set_viewport_size({'width':390, 'height':844})
     login(page, STUDENT)
+    page.locator('.rail a[href="#/student/grades"]').click()
     expect(page.get_by_role('link', name='个人成绩单')).to_be_visible()
     page.locator('.course-compare summary').click()
     expect(page.locator('.score-strips a')).to_have_count(2)
@@ -67,8 +69,7 @@ def test_mobile_nav_and_empty_filter(page):
     expect(page.locator('.student-courses tbody tr')).to_have_count(2)
     page.locator('.metric-link[aria-current]').click()
     expect(page.locator('#student-status')).to_have_value('ALL')
-    page.get_by_role('button', name='展开侧栏').click()
-    page.locator('[data-filter="PASSED"]').click()
+    page.select_option('#student-status', 'PASSED')
     expect(page.get_by_text('当前筛选没有课程')).to_be_visible()
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
 
@@ -104,6 +105,7 @@ def test_publish_feedback_refresh_and_print_same_student(page, browser):
     try:
         pupil = student.new_page()
         login(pupil, STUDENT)
+        pupil.locator('.rail a[href="#/student/grades"]').click()
         course = pupil.get_by_role('row').filter(has_text='JavaWeb 应用开发')
         expect(course).to_contain_text('未公布')
         login(page, TEACHER)

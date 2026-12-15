@@ -41,7 +41,7 @@ const ScoreEditor = (() => {
   ];
 
   function analysis() {
-    return `<aside class="score-analysis panel">
+    return `<aside class="score-analysis panel" id="sheet-analysis" hidden>
       <h3>${glyph('chart-no-axes-column-increasing')}本页分析<small>随录入更新</small></h3>
       <dl><div><dt>平均分</dt><dd id="sheet-average">—</dd></div>
         <div><dt>及格率</dt><dd id="sheet-rate">—</dd></div></dl>
@@ -69,15 +69,51 @@ const ScoreEditor = (() => {
     </div>`;
   }
 
+  function position() {
+    const find = selector => app.querySelector(selector);
+    return {
+      query:find('#score-search').value, filter:find('#score-filter').value,
+      top:find('.body').scrollTop, analysis:!find('#sheet-analysis').hidden,
+      student:document.activeElement?.dataset.student
+    };
+  }
+
+  function resume(snapshot, edits) {
+    const find = selector => app.querySelector(selector);
+    const filter = find('#score-filter');
+    find('#score-search').value = snapshot.query;
+    if ([...filter.options].some(o => o.value === snapshot.filter)) filter.value = snapshot.filter;
+    filter.dispatchEvent(new Event('change', {bubbles:true}));
+    if (snapshot.analysis) find('#toggle-analysis').click();
+    const saved = new Set(edits.map(item => item.studentId));
+    for (const field of app.querySelectorAll('.score-input')) {
+      if (saved.has(field.dataset.student)) field.closest('tr').classList.add('just-saved');
+      if (field.dataset.student === snapshot.student && !field.closest('tr').hidden) field.focus({preventScroll:true});
+    }
+    find('.body').scrollTop = snapshot.top;
+  }
+
   function bind() {
     const root = app.firstElementChild;
     const find = selector => root.querySelector(selector);
     const fields = [...root.querySelectorAll('.score-input')];
     const rows = [...root.querySelectorAll('.score-table tbody tr[data-row]')];
+    for (const row of rows) {
+      const detail = row.querySelector('.expand-score');
+      detail.onclick = () => detail.setAttribute('aria-expanded', String(detail.getAttribute('aria-expanded') !== 'true'));
+    }
     const search = find('#score-search'), filter = find('#score-filter');
     const next = find('#next-unfilled'), indicator = find('#draft-indicator');
     const undo = find('#revert-page'), save = find('#ws-save'), message = find('#ws-msg');
     const records = ws.sheet.scores;
+    const recordedHere = records.filter(r => r.score != null || r.examState).length;
+    const recordedElsewhere = (ws.sheet.recorded ?? recordedHere) - recordedHere;
+    const analysis = find('#sheet-analysis'), toggle = find('#toggle-analysis');
+    toggle.onclick = () => {
+      analysis.hidden = !analysis.hidden;
+      toggle.setAttribute('aria-expanded', String(!analysis.hidden));
+      if (!analysis.hidden) analysis.scrollIntoView({block:'nearest'});
+    };
     const tallies = [...root.querySelectorAll('[data-tally]')];
     const bins = [...root.querySelectorAll('[data-range]')];
     const entry = find('#focus-entry');
@@ -131,6 +167,9 @@ const ScoreEditor = (() => {
       find('#score-result').textContent = `显示 ${visible} / ${records.length} 人`;
       find('#score-no-match').hidden = visible > 0 || !records.length;
       const done = records.length - missing - invalid;
+      const overall = recordedElsewhere + done;
+      find('#class-progress').textContent = `${overall} / ${ws.sheet.total}`;
+      find('.sheet-completion').style.setProperty('--filled', ws.sheet.total ? overall*100/ws.sheet.total+'%' : '0%');
       const failed = histogram[0];
       const graded = histogram.reduce((a,b) => a+b, 0);
       find('#sheet-average').textContent = graded ? (sum/graded).toFixed(1) : '—';
@@ -156,7 +195,7 @@ const ScoreEditor = (() => {
       entry.disabled = !visible;
       indicator.textContent = dirty ? `${dirty} 项未暂存` : '已暂存';
       indicator.classList.toggle('pending', !!dirty);
-      next.disabled = !missing;
+      next.disabled = !missing && overall + invalid >= ws.sheet.total;
       undo.disabled = !dirty;
       save.disabled = !dirty;
     }
@@ -189,11 +228,25 @@ const ScoreEditor = (() => {
       clear();
       fields[0]?.focus();
     };
-    next.onclick = () => {
-      clear();
+    next.onclick = async () => {
       for (let step = 1; step <= fields.length; step++) {
-        const field = fields[(lastField + step) % fields.length];
-        if (!field.value.trim()) { field.focus(); return; }
+        const i = (lastField + step) % fields.length;
+        if (!fields[i].value.trim() && !records[i].examState) {
+          clear();
+          fields[i].focus();
+          return;
+        }
+      }
+      // A different page would replace the entire local draft. Never discard it silently.
+      if (isDirty()) { toast('请先暂存本页修改，再定位其他页的漏分'); return; }
+      if (!ws.sheet.firstMissingPage) return;
+      busy();
+      ws.page = ws.sheet.firstMissingPage;
+      if (await loadSheet()) {
+        const first = ws.sheet.scores.findIndex(r => r.score == null && !r.examState);
+        const field = app.querySelectorAll('.score-input')[first];
+        if (field) field.focus();
+        else toast('成绩已更新，请重新核对全班进度');
       }
     };
     fields.forEach((field, index) => {
@@ -320,7 +373,7 @@ const ScoreEditor = (() => {
   function busy() {
     const root = app.firstElementChild;
     root.setAttribute('aria-busy', 'true');
-    const controls = [...root.querySelectorAll('.score-input, [data-tally], [data-range], .sheet-pages button, .score-review button, .score-review select, .score-review input, #ws-save, #ws-confirm, #paste-scores, #bulk-top, #bulk-btn, #group-select, [data-tab], [data-group], #next-unfilled')].filter(el => !el.disabled);
+    const controls = [...root.querySelectorAll('.score-input, [data-tally], [data-range], .sheet-pages button, .score-review button, .score-review select, .score-review input, #ws-save, #ws-confirm, #paste-scores, #bulk-top, #bulk-btn, #group-select, #toggle-analysis, [data-tab], [data-group], #next-unfilled')].filter(el => !el.disabled);
     controls.forEach(el => { el.disabled = true; });
     return () => {
       root.removeAttribute('aria-busy');
@@ -349,5 +402,5 @@ const ScoreEditor = (() => {
     };
     message.scrollIntoView({block:'nearest'});
   }
-  return {progress, toolbar, analysis, bind, busy, valid, changed, edits, conflict, readOnly, examLabel, statusChip};
+  return {progress, toolbar, analysis, bind, busy, position, resume, valid, changed, edits, conflict, readOnly, examLabel, statusChip};
 })();

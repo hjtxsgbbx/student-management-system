@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>山河学卷 · 页面验收</title>
+<title>山河日课 · 页面验收</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f5eedf;color:#382c1f;font:15px/1.55 "Microsoft YaHei",sans-serif}
@@ -25,7 +25,7 @@ a{color:inherit}
 :focus-visible{outline:3px solid #a53c24;outline-offset:4px}
 @media(max-width:700px){section{flex-direction:column;align-items:center}img{max-height:none}nav{gap:15px}label{font-size:13px}}
 </style>
-<header><h1>山河学卷　<b>页面验收</b></h1><span id="summary"></span></header>
+<header><h1>山河日课　<b>页面验收</b></h1><span id="summary"></span></header>
 <main>
 <nav>
 <form><label>页面<select id="view"></select></label><label>宽度<select id="width"></select></label></form>
@@ -38,7 +38,7 @@ a{color:inherit}
 const captures=/*CAPTURES*/[];
 const pages=Array.from(new Set(captures.map(id=>id.replace(/-(day|night)-\d+$/,''))));
 const widths=Array.from(new Set(captures.map(id=>id.split('-').at(-1))));
-const names={login:'登录',preferences:'显示偏好',validation:'表单校验',registration:'学生注册',board:'教师看板',jump:'快捷跳转','jump-empty':'快捷搜索无匹配',compare:'进度比较','board-empty':'教学分组无匹配',sheet:'成绩录入','sheet-compact':'紧凑录分',paste:'粘贴录分',bulk:'批量加入',publication:'公布确认',decision:'撤销修改',locked:'只读成绩',note:'教师评语',classes:'班级目录','create-class':'新建班级','rename-class':'重命名班级',import:'批量导入','add-student':'添加学生',transfer:'转班','delete-student':'删除学生','delete-class':'删除班级',courses:'课程书架','create-course':'新建课程','delete-course':'删除课程','course-list':'课程列表',overview:'课程总览',members:'成员管理',audit:'教学历史',account:'教师账号安全',revoke:'撤销登录',grades:'我的课程与成绩',reader:'成绩翻阅','single-reader':'单门成绩',empty:'状态筛选为空','no-matches':'课程搜索无匹配','network-error':'断网重试',report:'个人成绩单',course:'单课成绩',unpublished:'未公布成绩',home:'概览',staff:'教师管理',terms:'学期与开课',handoff:'授课交接',directory:'学籍与专业',alerts:'异常与记录',notices:'站内通知',timetable:'课表',exams:'考试安排',attendance:'考勤与请假',enroll:'选课与候补',weights:'分项成绩',reviews:'成绩复核',attempts:'补考与重修',transcript:'学期成绩单',security:'账号安全',roster:'班级目录','admin-transcript':'教务 · 培养清单'};
+const names={login:'登录',preferences:'显示偏好',validation:'表单校验',registration:'学生注册',board:'教师看板',jump:'快捷跳转','jump-empty':'快捷搜索无匹配',compare:'进度比较','board-empty':'教学分组无匹配',sheet:'成绩录入','sheet-compact':'紧凑录分',paste:'粘贴录分',bulk:'批量加入',publication:'公布确认',decision:'撤销修改',locked:'只读成绩',note:'教师评语',classes:'班级目录','create-class':'新建班级','rename-class':'重命名班级',import:'批量导入','add-student':'添加学生',transfer:'转班','delete-student':'删除学生','delete-class':'删除班级',courses:'课程书架','create-course':'新建课程','delete-course':'删除课程','course-list':'课程列表',overview:'课程总览',members:'成员管理',audit:'教学历史',account:'教师账号安全',revoke:'撤销登录',today:'今日课历','open-letter':'拆信查分','student-books':'课程目录','student-home':'校园服务','sheet-analysis':'本页分析',grades:'我的成绩',reader:'成绩翻阅','single-reader':'单门成绩',empty:'状态筛选为空','no-matches':'课程搜索无匹配','network-error':'断网重试',report:'个人成绩单',course:'单课成绩',unpublished:'未公布成绩',home:'概览',staff:'教师管理',terms:'学期与开课',handoff:'授课交接',directory:'学籍与专业',alerts:'异常与记录',notices:'站内通知',timetable:'课表',exams:'考试安排',attendance:'考勤与请假',enroll:'选课与候补',weights:'分项成绩',reviews:'成绩复核',attempts:'补考与重修',transcript:'学期成绩单',security:'账号安全',roster:'班级目录','admin-review-detail':'教务 · 审批详情','admin-transcript':'教务 · 培养清单'};
 function title(id){
  const [role,name]=id.split('-');
  const label={student:'学生',teacher:'教师',admin:'教务'}[role];
@@ -47,6 +47,7 @@ function title(id){
 const view=document.querySelector('#view'),width=document.querySelector('#width');
 pages.forEach((id,i)=>view.add(new Option(String(i+1).padStart(2,'0')+'　'+title(id),id)));
 widths.forEach(w=>width.add(new Option(w+' px',w)));
+if(pages.includes('today'))view.value='today';
 document.querySelector('#summary').textContent=pages.length+' 个页面状态　/　'+captures.length+' 张截图';
 let selected='both';
 function show(){

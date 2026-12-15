@@ -72,8 +72,10 @@ const Interactions = (() => {
       toggle.setAttribute('aria-label',toggle.title);
     };
     shell.querySelectorAll('.rail a').forEach(a=>a.title=a.getAttribute('aria-label')||a.textContent.trim());
-    toggle.onclick = () => fold(!shell.classList.contains('folded'));
-    fold(foldedFor===Store.me);
+    if (toggle) {
+      toggle.onclick = () => fold(!shell.classList.contains('folded'));
+      fold(foldedFor===Store.me);
+    }
     document.querySelector('.quick-jump')?.addEventListener('click', open);
     updateStatus();
     // A keypress can land after location.hash changes but before the next shell mounts.
@@ -95,7 +97,9 @@ const Interactions = (() => {
       {label:'教学历史', hint:'成绩与评语修改记录', to:'#/teacher/audit', icon:'clipboard-list'},
       {label:'账号与安全', hint:'口令、设备与会话', to:'#/account/security', icon:'lock-keyhole'}
     ] : [
-      {label:'课程与成绩', hint:'本人课程与公布状态', to:'#/student/grades', icon:'book-open'},
+      {label:'今日课历', hint:'下一节与近期安排', to:'#/student/today', icon:'calendar-days'},
+      {label:'我的课程', hint:'查看课程目录与书封', to:'#/student/courses', icon:'book-open'},
+      {label:'我的成绩', hint:'本人课程与公布状态', to:'#/student/grades', icon:'book-open'},
       {label:'成绩单', hint:'查看与打印已公布成绩', to:'#/student/report', icon:'file-text'},
       {label:'账号与安全', hint:'口令、设备与会话', to:'#/account/security', icon:'lock-keyhole'}
     ];

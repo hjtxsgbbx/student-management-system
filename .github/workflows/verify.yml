@@ -66,7 +66,7 @@ jobs:
 
       - name: Install browser test dependencies
         run: |
-          python -m pip install pytest==8.3.4 playwright==1.58.0
+          python -m pip install -r tools/requirements-test.txt
           python -m playwright install --with-deps chromium
 
       # The existing runner builds with Maven package (including JUnit), then
@@ -83,17 +83,14 @@ jobs:
       - name: Verify new/legacy production migrations and MySQL business/browser suites
         run: python tools/verify_mysql.py --jar target/verification/student-management-system-1.0.0.jar
 
+      - name: Check the built image, initial teacher and session across restart
+        run: python tools/verify_compose.py --image folio-ci:${{ github.sha }}
+
       - name: Check the paired observation fixtures without keeping a server open
         run: python tools/prepare_observation.py --jar target/verification/student-management-system-1.0.0.jar
 
       - name: Exercise campus, scheduling and grade approvals in fresh MySQL databases
-        env:
-          SMS_CAMPUS_DOCKER: '1'
-          SMS_TEST_JAR: ${{ github.workspace }}/backend/target/verification/student-management-system-1.0.0.jar
-        run: |
-          python -m pytest -q tools/campus_ui_test.py
-          python -m pytest -q tools/schedule_ui_test.py
-          python -m pytest -q tools/results_ui_test.py
+        run: python tools/verify_mysql.py --campus-ui-only --jar target/verification/student-management-system-1.0.0.jar
 
       - name: Check concurrent enrollment removal and draft saves on H2 and MySQL
         run: python tools/verify_member_race.py --mysql --jar target/verification/student-management-system-1.0.0.jar

@@ -70,7 +70,7 @@ public class AuthService {
         if (student != null && passwords.matches(password, student.getPassword())) {
             CurrentUser user = new CurrentUser(student.getStudentId(), student.getLoginName(),
                     student.getName(), Role.STUDENT, null);
-            return new LoginResponse(tokenStore.issue(user), UserSummary.of(user), "/student/grades");
+            return new LoginResponse(tokenStore.issue(user), UserSummary.of(user), "/student/today");
         }
 
         // 输错了：401 BAD_CREDENTIALS（与「登录过期」的 401 UNAUTHORIZED 分开）
@@ -128,7 +128,7 @@ public class AuthService {
 
         CurrentUser user = new CurrentUser(student.getStudentId(), loginName,
                 student.getName(), Role.STUDENT, null);
-        return new LoginResponse(tokenStore.issue(user), UserSummary.of(user), "/student/grades");
+        return new LoginResponse(tokenStore.issue(user), UserSummary.of(user), "/student/today");
     }
 
 
@@ -220,7 +220,7 @@ public class AuthService {
         return student == null ? null : student.getClassName();
     }
 
-    /** 导航项由服务端下发：教师两项、学生一项（BR02）。 */
+    /** 按身份下发工作区入口。学生课程目录与成绩查询共享原有权限。 */
     private List<NavigationItem> navigationOf(CurrentUser user) {
         if (user.role() == Role.ADMIN) {
             return List.of(new NavigationItem("campus", "教务中心", "/campus/home", List.of()),
@@ -232,7 +232,10 @@ public class AuthService {
                     new NavigationItem("directory", "班级与学生目录", "/teacher/classes", DIRECTORY_STORIES));
         }
         return List.of(
-                new NavigationItem("grades", "我的课程与成绩", "/student/grades", STUDENT_STORIES));
+                new NavigationItem("today", "今日", "/student/today", List.of()),
+                new NavigationItem("courses", "课程", "/student/courses", STUDENT_STORIES),
+                new NavigationItem("grades", "成绩", "/student/grades", STUDENT_STORIES),
+                new NavigationItem("campus", "服务", "/campus/home", List.of()));
     }
 
     /** 退出只清当前客户端这一个会话（BR14）。 */

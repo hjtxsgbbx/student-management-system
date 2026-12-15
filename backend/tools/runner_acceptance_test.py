@@ -20,11 +20,13 @@ def test_h2_discards_external_pytest_filters_and_plugins():
         "PYTEST_PLUGINS": "missing_external_plugin",
         "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "0",
         "PYTHONPATH": "/external/plugins",
+        "PYTHONOPTIMIZE": "1",
     })
     addopts, plugins = env.get("PYTEST_ADDOPTS"), env.get("PYTEST_PLUGINS")
     assert addopts is None
     assert plugins is None
     assert "PYTHONPATH" not in env
+    assert "PYTHONOPTIMIZE" not in env
     assert env["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] == "1"
 
 
@@ -39,6 +41,35 @@ def test_mysql_discards_external_pytest_filters_and_plugins(monkeypatch):
     assert plugins is None
     assert env["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] == "1"
     assert env["SPRING_PROFILES_ACTIVE"] == "mysql"
+
+
+@pytest.mark.parametrize("failed", [None, "schedule"])
+def test_mysql_campus_ui_uses_isolated_pytest_per_module(monkeypatch, tmp_path, failed):
+    calls = []
+    jar = tmp_path / "reviewed.jar"
+    monkeypatch.setenv("SMS_TEST_JAR", "unreviewed.jar")
+    monkeypatch.setenv("SMS_CAMPUS_DOCKER", "0")
+    monkeypatch.setenv("SPRING_DATASOURCE_URL", "external")
+    monkeypatch.setattr(sys, "argv", ["verify_mysql.py", "--jar", str(jar), "--campus-ui-only"])
+    monkeypatch.setattr(mysql, "check_jar", lambda path: calls.append(path))
+
+    def simulate(suite, *, env):
+        assert env["SMS_TEST_JAR"] == str(jar.resolve())
+        assert env["SMS_CAMPUS_DOCKER"] == "1"
+        assert "SPRING_DATASOURCE_URL" not in env
+        calls.append(suite)
+        if failed and failed in suite:
+            return subprocess.CompletedProcess([], 1, "2 passed, 1 skipped", "")
+        return subprocess.CompletedProcess([], 0, "3 passed", "")
+
+    monkeypatch.setattr(mysql, "run_pytest", simulate)
+    if failed:
+        with pytest.raises(RuntimeError, match=failed):
+            mysql.main()
+    else:
+        assert mysql.main() == 0
+    expected = ["campus", "schedule"] if failed else ["campus", "schedule", "results"]
+    assert calls == [jar.resolve(), *(f"tools/{name}_ui_test.py" for name in expected)]
 
 
 def test_temporary_suite_stays_within_its_own_collection_root(tmp_path):
