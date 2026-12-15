@@ -26,6 +26,25 @@ $jar = (Resolve-Path "$dir/student-management-system-1.0.0.jar").Path
 | `--build-dir target/another-check` | 预览占用旧包或想保留独立证据。后续同步修改 `$dir` 并重新解析 `$jar` |
 | `--workers 3` | 并行运行独立套件。主脚本和 MySQL 常规回归默认串行，资源紧张时沿用默认值 |
 
+## 复测 Java 分支覆盖率
+
+在 `backend/` 下用独立目录运行一次完整 JUnit。JaCoCo 只采集这次测试 JVM，不合并外部服务、浏览器或 MySQL 演练的数据。Windows 下项目的中文绝对路径传给测试 JVM 时可能乱码，导致报告被跳过。下例用相对路径写入执行数据，并检查本次生成的 XML。若修改了 Maven 本地仓库位置，请同步调整 `$agent`。
+
+```powershell
+$coverage = 'target/coverage'
+$agent = "$HOME/.m2/repository/org/jacoco/org.jacoco.agent/0.8.14/org.jacoco.agent-0.8.14-runtime.jar"
+mvn -B org.jacoco:jacoco-maven-plugin:0.8.14:prepare-agent
+if ($LASTEXITCODE -ne 0 -or !(Test-Path $agent)) { throw "未找到 JaCoCo agent" }
+$started = Get-Date
+mvn -B "-Dsms.build.directory=$PWD/$coverage" "-DargLine=-javaagent:$agent=destfile=$coverage/jacoco.exec,append=false -Xmx512m -XX:ActiveProcessorCount=3 -XX:+UseSerialGC" "-Djacoco.dataFile=$coverage/jacoco.exec" test org.jacoco:jacoco-maven-plugin:0.8.14:report
+$xml = "$coverage/site/jacoco/jacoco.xml"
+if ($LASTEXITCODE -ne 0 -or !(Test-Path $xml) -or (Get-Item $xml).LastWriteTime -lt $started) { throw "JUnit 失败或本次未生成覆盖率报告" }
+[xml]$report = Get-Content $xml -Raw -Encoding utf8
+$report.report.counter | Where-Object type -eq BRANCH | Select-Object covered,missed
+```
+
+打开 `target/coverage/site/jacoco/index.html` 可逐包查看。分支覆盖率等于已覆盖分支数除以已覆盖和未覆盖分支数之和。比较两版时要保留各自分母，新增判断会改变总数。
+
 ## 复用同一验收包
 
 以下命令复用上面的 `$dir`、`$jar`。按顺序逐条执行，每步检查退出码。生成报告的脚本失败时可能保留上次文件，核对报告内的 JAR SHA-256 与 `Get-FileHash $jar`。
@@ -42,7 +61,8 @@ python -X utf8 tools/shan_audit.py --jar $jar --output "$dir/shan"
 
 - [接口回查](verify_routes.py)以运行时 MVC 映射为分母，包含 30 组排课排序对照、审批预览权限和批准、驳回后的回查。
 - [试用样本](prepare_observation.py)核验两份 121 人漏分样本和两组跨周排课样本。加 `--serve` 可保留本次回环服务直到在该终端按回车。详见[主持人说明](../../02-交付报告/五维进阶/试用说明.md)和[离线观察表](../../02-交付报告/五维进阶/任务观察.html)。
-- MySQL 各脚本用 Docker 新建一次性容器、随机回环端口和独立数据库。默认退出时清理。常规回归含生产迁移与教学流程，`--migrations-only` 仅查生产迁移和会话，`--campus-only` 仅查三端接口、双人审批和并发候补。
+- MySQL 各脚本用 Docker 新建一次性容器、随机回环端口和独立数据库。默认退出时清理。常规回归含生产迁移与教学流程，`--migrations-only` 仅查生产迁移和会话。用 `python -X utf8 tools/verify_mysql.py --campus-only --jar $jar` 可单独检查三端接口、双人审批和并发选课。
+- 选课并发测试从独立连接锁住课程 A，查 `performance_schema.data_locks` 确认 A 的选课请求正在等待，要求同班另一人先完成课程 B 的选课。此时排课写入必须等待。释放锁后复核两个请求均已完成，再检查同一学生的冲突课、顺序相反的两条候补队列和 10 轮最后一席竞争。
 - `--campus-ui-only` 单独运行教务、排课和成绩三组 MySQL 浏览器流程。各套件独立建库、串行运行，使用默认镜像。主脚本与该入口都会核查 pytest 执行结果，跳过、漏跑必需场景和空报告均判失败。
 - [录分交互](score_editor_ui_test.py)覆盖断网重试、两窗口版本冲突、缺分定位、批量操作和四档宽度。
 - [网络回归](interaction_ui_test.py)分别模拟单个请求超时和看板仍有课表请求时的超时。前者须清空进度，后者须保留进度至课表返回。
@@ -70,6 +90,8 @@ python -X utf8 tools/verify_peak_recovery.py --jar $jar --output "$dir/peak.md"
 ```
 
 [选课负载](verify_enrollment_load.py)比较并发上限 1、8、24。[混合压力](verify_peak_recovery.py)预热 1 轮后测量 15 轮，验证名额、候补顺序、审批、分数版本和审计，再把内存逻辑备份恢复到另一个空库，比对表定义、数据行和历史成绩单。
+
+对照两版时分别指定不同的 JAR 和输出路径，保持同一套脚本和 MySQL 镜像。混合压力脚本一次查询同时采样 `campus_mutex`、`course`、`student` 上的等待事务。每次查询后间隔 200 毫秒，较短的等待可能未被采到。各场景用五轮中位数比较，另保留每档单次读数。详见[对照结果](../../02-交付报告/选课并发优化-2026-12-15/README.md)。
 
 ## 截图和专项检查
 

@@ -1,6 +1,6 @@
 # 学序 Folio 工程导航
 
-[启动与演示账号](../README.md#本机体验) · [业务规则和接口](../backend/README.md) · [测试命令](../backend/tools/README.md) · [验证结果](../02-交付报告/鲁棒性验收-2026-12-15/README.md) · [生产手册](../02-交付报告/企业部署运行手册.md) · [课程资料](../02-交付报告/课程资料与交付索引.md)
+[启动与演示账号](../README.md#本机体验) · [业务规则和接口](../backend/README.md) · [测试命令](../backend/tools/README.md) · [验证结果](../02-交付报告/选课并发优化-2026-12-15/README.md) · [生产手册](../02-交付报告/企业部署运行手册.md) · [课程资料](../02-交付报告/课程资料与交付索引.md)
 
 项目只有一个 Maven 应用。用 IDE 打开 [backend](../backend/)，启动类是 [SmsApplication](../backend/src/main/java/com/example/sms/SmsApplication.java)。Spring Boot 同时提供网页和 JSON 接口。前端按 [index.html](../backend/src/main/resources/static/index.html) 的顺序加载本地脚本和样式，无需 npm 构建。
 
@@ -14,8 +14,8 @@
 | 教务开课、交接、通知 | `campus.js` | [campus](../backend/src/main/java/com/example/sms/campus/) 的 CampusOffice、CampusDashboard | CampusApiTest、`campus_ui_test.py` |
 | 建班、导入、转班 | `directory-tools.js`、`app.js` | [directory](../backend/src/main/java/com/example/sms/directory/) 的 ClassService、DirectoryOperationsService | DirectoryOperationsTest、`directory_flow_test.py` |
 | 课程目录与封面 | `learning.js`、`course-art.js`、`cover-picker.js` | [course](../backend/src/main/java/com/example/sms/course/) 与[本地模型资源](../backend/src/main/resources/covers/) | CourseApiTest、CoverApiTest、`learning_ui_test.py` |
-| 课表、考勤、选课与候补 | `schedule.js` | [schedule](../backend/src/main/java/com/example/sms/schedule/) 的 TimetableService、SlotFinder、AttendanceService、EnrollmentService | ScheduleApiTest、ScheduleConcurrencyTest、`schedule_ui_test.py` |
-| 成员、成绩暂存与公布 | `app.js`、`score-editor.js` | [workspace](../backend/src/main/java/com/example/sms/workspace/) 的 MemberService、ScoresheetService | WorkspaceApiTest、`score_editor_ui_test.py`、`verify_member_race.py` |
+| 课表、考勤、选课与候补 | `schedule.js` | [schedule](../backend/src/main/java/com/example/sms/schedule/) 的 TimetableService、SlotFinder、AttendanceService、EnrollmentService、EnrollmentGuard | ScheduleApiTest、EnrollmentRulesTest、ScheduleConcurrencyTest、`schedule_ui_test.py`、`verify_mysql.py` |
+| 成员、成绩暂存与公布 | `app.js`、`score-editor.js` | [workspace](../backend/src/main/java/com/example/sms/workspace/) 的 MemberService、ScoresheetService | WorkspaceApiTest、RosterIntegrityTest、`score_editor_ui_test.py`、`verify_member_race.py` |
 | 看板、评语、导出和教学历史 | `gradebook.js`、`enterprise.js` | [gradebook](../backend/src/main/java/com/example/sms/gradebook/) 和 [audit](../backend/src/main/java/com/example/sms/audit/) | GradebookApiTest、GradeAuditApiTest、`gradebook_e2e_test.py` |
 | 分项、复核、更正与学分 | `results.js` | [results](../backend/src/main/java/com/example/sms/results/) 的 ResultPublication、ReviewController、TranscriptService | ResultsApiTest、ResultsRaceTest、`results_ui_test.py` |
 | 学生今日课历、课程与成绩 | `daybook.js`、`student-catalog.js`、`learning.js` | [student](../backend/src/main/java/com/example/sms/student/) 的 StudentSelfService，课历另读 CampusDashboard | StudentSelfApiTest、`workspace_ui_test.py`、`e2e_test.py` |

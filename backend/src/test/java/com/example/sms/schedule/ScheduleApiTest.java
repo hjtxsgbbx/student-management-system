@@ -279,6 +279,126 @@ class ScheduleApiTest extends ApiTestSupport {
         expect(404,postReq(ENROLL+"unknown",student,"{}"));
     }
 
+    @Test
+    void roomNamesAreTrimmedAndCapacitiesAreBounded() throws Exception {
+        String path = BASE + "/rooms";
+        for (String body : List.of("{}", "{\"name\":\" \"}", "{\"name\":\"大厅\"}",
+                "{\"name\":\"大厅\",\"capacity\":0}", "{\"name\":\"大厅\",\"capacity\":100001}",
+                om.writeValueAsString(Map.of("name", "甲".repeat(101), "capacity", 1)))) {
+            assertThat(expect(400, postReq(path, teacher, body)).path("error").asText()).isEqualTo("VALIDATION_FAILED");
+        }
+        String hall = "{\"name\":\"  大厅  \",\"capacity\":100000}";
+        assertThat(ok(postReq(path, teacher, hall)).path("name").asText()).isEqualTo("大厅");
+        assertThat(expect(409, postReq(path, teacher, hall.strip().replace("  ", ""))).path("error").asText())
+                .isEqualTo("DUPLICATE_ROOM");
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM campus_room WHERE name='大厅'", Integer.class)).isOne();
+    }
+
+    @Test
+    void batchRejectsMalformedRowsWithoutSavingTheValidFirstRow() throws Exception {
+        String valid = slot(1, 1, 1);
+        String row = slot(1, 1, 2);
+        for (String field : List.of("date", "start", "end", "roomId")) {
+            var incomplete = (com.fasterxml.jackson.databind.node.ObjectNode) om.readTree(row);
+            incomplete.remove(field);
+            expect(400, postReq(SESSIONS, teacher, batch("CLASS", false, valid, incomplete.toString())));
+        }
+        for (String bad : List.of("null", row.replace("2030", "2023"), row.replace("09:00", "11:30"),
+                row.replace("09:00", "09:00:01"), row.replace("11:00", "11:00:01"),
+                row.replace("09:00", "09:00:00.001"), row.replace("11:00", "11:00:00.001"))) {
+            assertThat(expect(400, postReq(SESSIONS, teacher, batch("CLASS", false, valid, bad)))
+                    .path("error").asText()).isEqualTo("VALIDATION_FAILED");
+        }
+        for (String body : List.of("{}", batch("UNKNOWN", false, valid), "{\"kind\":\"CLASS\"}",
+                batch("CLASS", false), batch("CLASS", false, java.util.Collections.nCopies(101, valid).toArray(String[]::new)))) {
+            expect(400, postReq(SESSIONS, teacher, body));
+        }
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM campus_session WHERE course_id='sc1'", Integer.class)).isZero();
+    }
+
+    @Test
+    void adjacentSessionsFitInEitherOrderAndSuggestionsStayWithinOneDay() throws Exception {
+        String midday = slot(1, 1, 2);
+        String early = midday.replace("09:00", "07:00").replace("11:00", "09:00");
+        String late = midday.replace("09:00", "11:00").replace("11:00\"}", "13:00\"}");
+        assertThat(ok(postReq(SESSIONS, teacher, batch("CLASS", false, midday, late, early, slot(1, 1, 3))))
+                .path("saved").size()).isEqualTo(4);
+        String path = BASE + "/suggestions";
+        String query = "{\"slot\":" + slot(1, 1, 1) + ",\"weeks\":2}";
+        for (String body : List.of("{}", query.replace("\"weeks\":2", "\"weeks\":0"),
+                query.replace("rm1", "unknown"))) {
+            expect(400, postReq(path, teacher, body));
+        }
+        assertThat(ok(postReq(path, teacher, query)).path("conflictWeeks")).isEmpty();
+        var night = ok(postReq(path, teacher, query.replace("09:00", "23:00").replace("11:00", "23:59")));
+        assertThat(night.path("availableStarts").asInt()).isEqualTo(13);
+        assertThat(night.at("/choices/1/shiftMinutes").asInt()).isEqualTo(-15);
+    }
+
+    @Test
+    void moveCannotReplaceTheCourseOrOverrideRollCall() throws Exception {
+        String id = create(1, 1);
+        String move = "{\"slot\":" + slot(1, 1, 2) + ",\"version\":1}";
+        expect(404, putReq(SESSIONS + "/unknown", teacher, move));
+        expect(400, putReq(SESSIONS + "/" + id, teacher, "{}"));
+        expect(400, putReq(SESSIONS + "/" + id, teacher, move.replace("sc1", "sc2")));
+        ok(postReq(BASE + "/attendance/" + id, teacher, action("MARK", "stu_0101", "PRESENT", "", 1)));
+        assertThat(expect(409, putReq(SESSIONS + "/" + id, teacher, move)).path("error").asText())
+                .isEqualTo("ATTENDANCE_EXISTS");
+        assertThat(jdbc.queryForObject("SELECT version FROM campus_session WHERE session_id=?", Integer.class, id)).isOne();
+    }
+
+    @Test
+    void invalidAttendanceNeverFreezesTheLesson() throws Exception {
+        String exam = ok(postReq(SESSIONS, teacher, batch("EXAM", false, slot(1, 1, 2)))).at("/saved/0").asText();
+        expect(404, getReq(BASE + "/attendance/" + exam, teacher));
+        String path = BASE + "/attendance/" + create(1, 1);
+        String mark = action("MARK", "stu_0101", "ABSENT", "", 1);
+        expect(403, postReq(path, teacher, action("LEAVE", "stu_0101", "", "事假", 1)));
+        expect(404, postReq(path, teacher, mark.replace("0101", "0103")));
+        expect(409, postReq(path, teacher, mark.replace("\"sessionVersion\":1", "\"sessionVersion\":2")));
+        for (String invalid : List.of(mark.replace("\"MARK\"", "null"), mark.replace("MARK", "OTHER"),
+                mark.replace("ABSENT", "LATE"))) {
+            expect(400, postReq(path, teacher, invalid));
+        }
+        assertThat(ok(getReq(path, teacher)).path("rollTaken").asBoolean(true)).isFalse();
+        assertThat(ok(getReq(path, student)).at("/students/0/version").asInt()).isOne();
+    }
+
+    @Test
+    void rejectedLeaveAllowsRollCallButCannotBeDecidedOrRequestedTwice() throws Exception {
+        String path = BASE + "/attendance/" + create(1, 1);
+        expect(400, postReq(path, student, action("LEAVE", "stu_0101", "", "假".repeat(241), 1)));
+        ok(postReq(path, student, action("LEAVE", "stu_0101", "", "事假", 1)));
+        expect(409, postReq(path, teacher, action("MARK", "stu_0101", "PRESENT", "", 2)));
+        var row = ok(postReq(path, teacher, action("REJECT", "stu_0101", "", "", 2))).at("/students/0");
+        assertThat(row.path("leaveStatus").asText()).isEqualTo("REJECTED");
+        assertThat(row.path("mark").asText()).isEqualTo("UNMARKED");
+        assertThat(expect(409, postReq(path, teacher, action("APPROVE", "stu_0101", "", "", 3)))
+                .path("error").asText()).isEqualTo("NOT_PENDING");
+        expect(409, postReq(path, student, action("LEAVE", "stu_0101", "", "再请假", 3)));
+        assertThat(ok(postReq(path, teacher, action("MARK", "stu_0101", "PRESENT", "", 3)))
+                .at("/students/0/mark").asText()).isEqualTo("PRESENT");
+    }
+
+    @Test
+    void duplicateMarkPreservesVersionAndStudentsOnlySeeTheirOwnRedactedHistory() throws Exception {
+        String id = create(1, 1);
+        String path = BASE + "/attendance/" + id;
+        ok(postReq(path, teacher, action("MARK", "stu_0101", "ABSENT", "", 1)));
+        var repeated = ok(postReq(path, teacher, action("MARK", "stu_0101", "ABSENT", "", 2)));
+        assertThat(repeated.at("/students/0/version").asInt()).isEqualTo(2);
+        assertThat(repeated.path("changes")).isEmpty();
+        expect(409, postReq(path, student, action("LEAVE", "stu_0101", "", "事假", 2)));
+        var fixed = ok(postReq(path, teacher, action("MARK", "stu_0101", "PRESENT", "补签", 2)));
+        assertThat(fixed.at("/changes/0/actorId").asText()).isEqualTo("t_01");
+        var own = ok(getReq(path, student));
+        assertThat(own.at("/changes/0/reason").asText()).isEqualTo("补签");
+        assertThat(own.at("/changes/0/actorId").asText("")).isEmpty();
+        assertThat(ok(getReq(BASE, student)).toString()).contains(id).doesNotContain("stu_0102");
+        assertThat(ok(getReq(BASE, login("admin01"))).toString()).contains(id, "\"rollTaken\":true");
+    }
+
     private String enrolled() {
         return jdbc.queryForObject("SELECT student_id FROM course_member WHERE course_id='sc4'",String.class);
     }

@@ -10,6 +10,7 @@ import com.example.sms.schedule.ScheduleStore.Course;
 import com.example.sms.workspace.MemberService;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.TreeSet;
 import org.springframework.context.event.EventListener;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -39,20 +40,39 @@ class EnrollmentService {
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Result enroll(String courseId) {
         String student = AuthContext.requireStudent().userId();
-        guard.lock();
+        guard.lockAdmission(courseId);
         Course c = store.course(courseId);
         if (store.member(courseId, student)) return new Result("ENROLLED", 0);
         if (expired(c)) throw conflict("TERM_CLOSED", "学期已结束，不能再选课");
+        var seats = guard.seats(courseId);
+        boolean available = seats.used() < seats.limit();
+        List<Ticket> waiting = available ? queue(courseId) : List.of();
+        if (!waiting.isEmpty()) {
+            // A newly available seat can trigger several promotions. Two courses can
+            // have the same students queued in opposite order. Lock by ID, serve by ticket.
+            var applicants = new TreeSet<String>();
+            applicants.add(student);
+            for (Ticket entry : waiting) applicants.add(entry.studentId());
+            for (String id : applicants) {
+                jdbc.queryForList("SELECT student_id FROM student WHERE student_id=? FOR UPDATE", String.class, id);
+            }
+        }
         String reason = ineligible(c, student);
         if (reason != null) throw conflict("ENROLLMENT_BLOCKED", reason);
         // Re-applying after an unsuccessful promotion creates a fresh ticket at the tail.
         jdbc.update("DELETE FROM campus_waitlist WHERE course_id=? AND student_id=? AND blocked_reason IS NOT NULL",
                 courseId, student);
+        if (available && waiting.isEmpty()) {
+            // No older ticket can appear while we own the course row.
+            members.addOneUnderLock(c.teacherId(), courseId, student);
+            return new Result("ENROLLED", 0);
+        }
         if (jdbc.queryForObject("SELECT COUNT(*) FROM campus_waitlist WHERE course_id=? AND student_id=?",
                 Integer.class, courseId, student) == 0) {
             jdbc.update("INSERT INTO campus_waitlist(course_id,student_id,queued_at) VALUES(?,?,?)",
                     courseId, student, Times.now());
         }
+        if (!available) return new Result("WAITING", 0);
         promote(c, student);
         return new Result(store.member(courseId, student) ? "ENROLLED" : "WAITING", 0);
     }
@@ -102,17 +122,20 @@ class EnrollmentService {
         }
     }
 
+    private List<Ticket> queue(String courseId) {
+        return jdbc.query("""
+                SELECT ticket, student_id FROM campus_waitlist WHERE course_id=? AND blocked_reason IS NULL
+                ORDER BY ticket
+                """, (rs, i) -> new Ticket(rs.getLong(1), rs.getString(2)), courseId);
+    }
+
     private int promote(Course c, String applicant) {
         if (expired(c)) return 0;
         var seats = guard.seats(c.id());
         int places = seats.limit() - seats.used();
         if (places <= 0) return 0;
-        List<Ticket> queue = jdbc.query("""
-                SELECT ticket, student_id FROM campus_waitlist WHERE course_id=? AND blocked_reason IS NULL
-                ORDER BY ticket
-                """, (rs, i) -> new Ticket(rs.getLong(1), rs.getString(2)), c.id());
         int promoted = 0;
-        for (Ticket entry : queue) {
+        for (Ticket entry : queue(c.id())) {
             if (promoted >= places) break;
             String student = entry.studentId();
             if (store.member(c.id(), student)) {
@@ -125,7 +148,7 @@ class EnrollmentService {
                 inbox.notify("STUDENT", student, "候补未成功，请查看选课页的原因", "enroll", "wait-fail-" + entry.id());
                 continue;
             }
-            members.addOne(c.teacherId(), c.id(), student);
+            members.addOneUnderLock(c.teacherId(), c.id(), student);
             jdbc.update("DELETE FROM campus_waitlist WHERE ticket=?", entry.id());
             if (!student.equals(applicant)) {
                 inbox.notify("STUDENT", student, "候补已转为正式选课，请核对课表", "enroll", "wait-ok-" + entry.id());
@@ -141,8 +164,8 @@ class EnrollmentService {
 
     private String ineligible(Course c, String student) {
         var classes = jdbc.queryForList("""
-                SELECT a.class_id FROM student s JOIN school_class a ON a.class_id=s.class_id
-                WHERE s.student_id=? FOR UPDATE
+                SELECT s.class_id FROM student s WHERE s.student_id=?
+                AND EXISTS (SELECT 1 FROM school_class a WHERE a.class_id=s.class_id) FOR UPDATE
                 """, String.class, student);
         if (classes.isEmpty()) return "请先联系教务确认所在班级";
         var sheets = jdbc.queryForList("""

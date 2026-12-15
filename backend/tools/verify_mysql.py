@@ -5,6 +5,7 @@ is reset. Only the container ID returned by this invocation is ever removed.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FutureTimeout
 from threading import Barrier
 from contextlib import contextmanager
 import json
@@ -436,6 +437,112 @@ def stage_failure_message(name: str, output: str, db: Sandbox | None, reason: st
     return f'{name} did not fully execute ({reason})\n' + output[-3000:]
 
 
+def verify_enrollment_isolation(db, database, base, students, owner):
+    """Hold course A from a separate connection until course B has committed."""
+    db.sql(database, """
+        INSERT INTO course(course_id,code,name,owner_teacher_id,created_at)
+        VALUES ('lane_a','LANE-A','独立甲','t_01',CURRENT_TIMESTAMP),
+               ('lane_b','LANE-B','独立乙','t_01',CURRENT_TIMESTAMP);
+        INSERT INTO campus_offering VALUES ('lane_a','concurrent_term','LANE-A',2,8),
+                                           ('lane_b','concurrent_term','LANE-B',2,8);
+    """)
+
+    def enroll(course, token):
+        return api(base, 'POST', '/api/schedule/enroll/' + course, token=token, body={})
+
+    def wait_for_lock(condition):
+        limit = time.monotonic() + 5
+        while time.monotonic() < limit:
+            if db.sql(database, f"""
+                    SELECT COUNT(*) FROM performance_schema.data_locks
+                    WHERE OBJECT_SCHEMA=DATABASE() AND INDEX_NAME='PRIMARY' AND {condition}
+                    """).stdout.strip() != '0':
+                return
+            time.sleep(0.05)
+        raise RuntimeError('Could not observe expected course row lock: ' + condition)
+
+    with ThreadPoolExecutor(max_workers=2) as pool, subprocess.Popen(
+            ['docker', 'exec', '-i', '-e', 'MYSQL_PWD', db.cid, 'mysql', '-uroot', '-NB', database],
+            stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, env=db.docker_env) as holder:
+        try:
+            holder.stdin.write(b"START TRANSACTION; SELECT course_id FROM course WHERE course_id='lane_a' FOR UPDATE;\n")
+            holder.stdin.flush()
+            course_lock = "OBJECT_NAME='course' AND LOCK_DATA LIKE '%lane_a%'"
+            wait_for_lock(course_lock + " AND LOCK_STATUS='GRANTED'")
+            blocked = pool.submit(enroll, 'lane_a', students[0])
+            wait_for_lock(course_lock + " AND LOCK_STATUS='WAITING'")
+            independent = pool.submit(enroll, 'lane_b', students[1])
+            try:
+                status, body = independent.result(timeout=5)
+            except FutureTimeout:
+                raise RuntimeError('Independent enrollment blocked behind another course') from None
+            require(status == 200 and body['status'] == 'ENROLLED' and not blocked.done(),
+                    'Independent enrollment did not commit while first course was locked')
+            writer = pool.submit(api, base, 'POST', '/api/schedule/rooms', token=owner,
+                                 body={'name': '隔离校验教室', 'capacity': 8})
+            wait_for_lock("OBJECT_NAME='campus_mutex' AND LOCK_STATUS='WAITING' AND LOCK_MODE LIKE 'X%'")
+            require(not writer.done(), 'Campus writer bypassed an in-flight enrollment')
+        finally:
+            # End the private client session. Disconnect rolls back the holding transaction.
+            holder.stdin.close()
+            holder.wait(timeout=10)
+        status, body = blocked.result(timeout=5)
+        require(status == 200 and body['status'] == 'ENROLLED', 'Blocked applicant did not resume')
+        require(writer.result(timeout=5)[0] == 200, 'Campus writer did not resume')
+    print('PASS: same-class student enrolled in B while A was demonstrably blocked; A resumed', flush=True)
+    print('PASS: exclusive scheduling writer waited for the admission and resumed', flush=True)
+
+    db.sql(database, """
+        INSERT INTO campus_room VALUES ('lane_r1','独立一',8),('lane_r2','独立二',8);
+        INSERT INTO campus_session(session_id,course_id,room_id,kind,session_date,starts_at,ends_at)
+        VALUES ('lane_s1','lane_a','lane_r1','CLASS','2030-05-07','09:00','11:00'),
+               ('lane_s2','lane_b','lane_r2','EXAM','2030-05-07','10:00','12:00');
+    """)
+    start = Barrier(2, timeout=10)
+
+    def compete(course):
+        start.wait()
+        return enroll(course, students[2])
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        answers = list(pool.map(compete, ('lane_a', 'lane_b')))
+    require(sorted((code, data.get('status') or data.get('error')) for code, data in answers)
+            == [(200, 'ENROLLED'), (409, 'ENROLLMENT_BLOCKED')], 'Conflicting courses both accepted or failed')
+    require(db.sql(database, """
+        SELECT COUNT(*) FROM course_member WHERE course_id IN ('lane_a','lane_b') AND student_id='stu_0103';
+        SELECT COUNT(*) FROM campus_waitlist WHERE course_id IN ('lane_a','lane_b');
+    """).stdout.splitlines() == ['1', '0'], 'Cross-course race left an inconsistent roster or queue')
+    print('PASS: one student racing overlapping class and exam received exactly one seat', flush=True)
+
+    # Simulate unfilled seats on two courses with the same two students in opposite FIFO order.
+    db.sql(database, """
+        INSERT INTO course(course_id,code,name,owner_teacher_id,created_at)
+        VALUES ('lane_c','LANE-C','递补甲','t_01',CURRENT_TIMESTAMP),
+               ('lane_d','LANE-D','递补乙','t_01',CURRENT_TIMESTAMP);
+        INSERT INTO campus_offering VALUES ('lane_c','concurrent_term','LANE-C',2,1),
+                                           ('lane_d','concurrent_term','LANE-D',2,1);
+        INSERT INTO campus_waitlist(course_id,student_id,queued_at) VALUES
+          ('lane_c','stu_0102',CURRENT_TIMESTAMP),('lane_c','stu_0101',CURRENT_TIMESTAMP),
+          ('lane_d','stu_0101',CURRENT_TIMESTAMP),('lane_d','stu_0102',CURRENT_TIMESTAMP);
+    """)
+    retry = Barrier(2, timeout=10)
+
+    def reapply(course, student):
+        retry.wait()
+        return enroll(course, student)
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(reapply, ('lane_c', 'lane_d'), students[:2]))
+    require(all(code == 200 and body['status'] == 'WAITING' for code, body in results),
+            'Concurrent queue processing failed or let a reapplicant jump the queue')
+    require(db.sql(database, """
+        SELECT student_id FROM course_member WHERE course_id IN ('lane_c','lane_d') ORDER BY course_id;
+        SELECT student_id FROM campus_waitlist WHERE course_id IN ('lane_c','lane_d') ORDER BY course_id;
+    """).stdout.splitlines() == ['stu_0102', 'stu_0101', 'stu_0101', 'stu_0102'],
+            'Opposite queues did not promote in ticket order')
+    print('PASS: opposite student queues preserved FIFO on both courses', flush=True)
+
+
 def verify_campus_races(db, database, base, admin, owner):
     """Use real MySQL transactions on a private schema. No shared accounts or URLs."""
     def login(user):
@@ -474,6 +581,7 @@ def verify_campus_races(db, database, base, admin, owner):
     require(proof == ['6', '1', '1'], 'Expected one increment, one audit event and one student notice')
 
     students = [login(f's202601010{i}') for i in range(1, 5)]
+    verify_enrollment_isolation(db, database, base, students, owner)
     for index in range(10):
         key = f'race{index}'
         db.sql(database, f"""

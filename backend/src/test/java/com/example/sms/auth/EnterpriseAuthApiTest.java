@@ -15,6 +15,65 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 class EnterpriseAuthApiTest extends ApiTestSupport {
     private static final String NEW_PASSWORD = "correct horse 学序 2026";
 
+    @Autowired TokenStore tokens;
+
+    @Test void sessionConfigurationRejectsBothEndsOfEachInvalidRange() {
+        for (int[] limits : new int[][]{{0, 12}, {1441, 12}, {120, 0}, {120, 169}}) {
+            assertThatThrownBy(() -> new TokenStore(null, jdbc, null, null, limits[0], limits[1]))
+                    .isInstanceOf(IllegalArgumentException.class).hasMessage("Invalid session lifetime");
+        }
+    }
+
+    @Test void lostAccountInvalidatesOutstandingSessionsAndPreventsMutation() throws Exception {
+        String token = studentToken();
+        jdbc.update("UPDATE student SET login_name=NULL, password=NULL WHERE student_id='stu_0101'");
+        expect(401, getReq("/api/me", token));
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM auth_session WHERE user_id='stu_0101'", Integer.class)).isZero();
+        String other = teacherToken();
+        jdbc.update("UPDATE auth_session SET user_id='gone' WHERE user_id='t_01'");
+        expect(401, getReq("/api/me", other));
+        for (Role role : Role.values()) {
+            var missing = new CurrentUser("gone", "missing-account", "已移除", role, null);
+            assertThatThrownBy(() -> tokens.requireActiveForMutation(missing, other)).isInstanceOf(ApiException.class)
+                    .extracting("error").isEqualTo("UNAUTHORIZED");
+        }
+    }
+
+    @Test void missingOrMalformedTokenCannotRevokeALiveSession() throws Exception {
+        String valid = teacherToken();
+        CurrentUser teacher = tokens.resolve(valid);
+        assertThat(tokens.resolve(null)).isNull();
+        tokens.revoke(null);
+        tokens.revoke("short");
+        assertThatThrownBy(() -> tokens.requireActiveForMutation(teacher, "short"))
+                .isInstanceOf(ApiException.class).extracting("error").isEqualTo("UNAUTHORIZED");
+        ok(getReq("/api/me", valid));
+    }
+
+    @Test void changeRequiresBothFieldsAndADifferentPasswordWithoutLoggingOutOnError() throws Exception {
+        String path = "/api/auth/password";
+        String token = teacherToken();
+        expect(400, putReq(path, token, "{}"));
+        expect(400, putReq(path, token, "{\"currentPassword\":\"123456\"}"));
+        ok(putReq(path, token, passwordBody("123456", NEW_PASSWORD)));
+        String next = ok(loginWith(TEACHER, NEW_PASSWORD)).path("token").asText();
+        expect(400, putReq(path, next, passwordBody(NEW_PASSWORD, NEW_PASSWORD)));
+        ok(getReq("/api/me", next));
+    }
+
+    @Test void registrationValidatesAllFieldsBeforeAllocatingAnUnusedLoginName() throws Exception {
+        String path = "/api/auth/register";
+        String valid = om.writeValueAsString(Map.of("sno", "2026010408", "name", "龚悦", "password", NEW_PASSWORD));
+        for (String body : java.util.List.of("{}", valid.replace(NEW_PASSWORD, "甲".repeat(129)),
+                valid.replace("2026010408", " "), valid.replace("龚悦", " "))) {
+            assertThat(expect(400, postReq(path, null, body)).path("error").asText()).isEqualTo("VALIDATION_FAILED");
+        }
+        jdbc.update("UPDATE student SET login_name='s2026010408' WHERE student_id='stu_0101'");
+        var result = ok(postReq(path, null, valid));
+        assertThat(result.at("/user/loginName").asText()).isEqualTo("s2026010408-2");
+        assertThat(ok(loginWith("s2026010408-2", NEW_PASSWORD)).at("/user/name").asText()).isEqualTo("龚悦");
+    }
+
     @Test void seedsStoreArgon2InsteadOfPlaintext() throws Exception {
         assertThat(jdbc.queryForObject("SELECT password FROM teacher WHERE teacher_id='t_01'", String.class))
                 .startsWith("$argon2id$v=19$m=19456,t=2,p=1$");

@@ -24,6 +24,46 @@ class ResultsApiTest extends ApiTestSupport {
             """;
     private static final String CONFIRM = "/api/teacher/courses/crs_02/scoresheets/grp_02a/confirm";
 
+    @Test void changeRequiresACurrentVersionAndAnApplicableReason() throws Exception {
+        String teacher = teacherToken();
+        String path = API + "/changes";
+        expect(400, postReq(path, teacher, PROPOSAL.replace(":82", ":null")));
+        for (String invalid : java.util.List.of(PROPOSAL.replace(":5,", ":null,"), PROPOSAL.replace(":5,", ":4,"),
+                PROPOSAL.replace("\"CORRECTION\"", "null"), PROPOSAL.replace("CORRECTION", "UNKNOWN"),
+                PROPOSAL.replace(":82", ":42"), PROPOSAL.replace("0101", "0105").replace("CORRECTION", "MAKEUP"))) {
+            expect(409, postReq(path, teacher, invalid));
+        }
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM result_change WHERE scoresheet_id='sh_03a'", Integer.class))
+                .isZero();
+        assertThat(ok(postReq(path, teacher, PROPOSAL.replace("CORRECTION", "MAKEUP"))).path("id").asText()).isNotBlank();
+    }
+
+    @Test void aDeferredExamAllowsMakeupButNotCorrectionOrReviewOfANumericGrade() throws Exception {
+        String teacher = teacherToken();
+        ok(putReq(API + "/weights/sh_02a", teacher, DRAFT));
+        ok(postReq(CONFIRM + "?version=3", teacher, "{}"));
+        String target = PROPOSAL.replace("03a", "02a").replace("0101", "0103").replace(":5,", ":4,");
+        expect(409, postReq(API + "/reviews", login("s2026010103"), """
+                {"sheetId":"sh_02a","studentId":"stu_0103","version":4,"question":"请核对原分"}
+                """));
+        expect(409, postReq(API + "/changes", teacher, target));
+        assertThat(ok(postReq(API + "/changes", teacher, target.replace("CORRECTION", "MAKEUP")))
+                .path("id").asText()).isNotEmpty();
+    }
+
+    @Test void changedSourceGradeRequiresRejectionAndNeverAppliesAStaleApproval() throws Exception {
+        String admin = login("admin01");
+        String id = ok(postReq(API + "/changes", teacherToken(), PROPOSAL)).path("id").asText();
+        String path = API + "/changes/" + id + "/decision";
+        expect(400, postReq(path, admin, "{}"));
+        jdbc.update("UPDATE score SET score=48 WHERE scoresheet_id='sh_03a' AND student_id='stu_0101'");
+        expect(409, postReq(path, admin, APPROVE));
+        assertThat(score("sh_03a", "stu_0101")).isEqualByComparingTo("48");
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM grade_audit_event WHERE request_id=?", Integer.class, id))
+                .isZero();
+        assertThat(ok(postReq(path, admin, APPROVE.replace("true", "false"))).path("status").asText()).isEqualTo("REJECTED");
+    }
+
     private BigDecimal score(String sheet, String student) {
         return jdbc.queryForObject("SELECT score FROM score WHERE scoresheet_id=? AND student_id=?",
                 BigDecimal.class, sheet, student);

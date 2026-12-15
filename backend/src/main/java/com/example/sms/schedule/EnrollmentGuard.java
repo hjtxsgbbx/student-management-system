@@ -2,25 +2,41 @@ package com.example.sms.schedule;
 
 import com.example.sms.common.ApiException;
 import java.util.List;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
-/** Enforce the same capacity and collision rules for roster edits and self-enrollment.
- * Acquire the campus lock before any reads in every mutating transaction. */
+/** The campus row fences timetable and roster changes from concurrent admissions. */
 @Component
 public class EnrollmentGuard {
     private final JdbcTemplate jdbc;
     private final ApplicationEventPublisher events;
+    private final boolean sharedAdmissions;
 
-    public EnrollmentGuard(JdbcTemplate jdbc, ApplicationEventPublisher events) {
+    public EnrollmentGuard(JdbcTemplate jdbc, ApplicationEventPublisher events,
+                           @Value("${spring.datasource.driver-class-name}") String driver) {
         this.jdbc = jdbc;
         this.events = events;
+        this.sharedAdmissions = "com.mysql.cj.jdbc.Driver".equals(driver);
     }
 
     public void lock() {
         jdbc.queryForObject("SELECT id FROM campus_mutex WHERE id=1 FOR UPDATE", Integer.class);
+    }
+
+    /** Lock order is campus, course, students in stable order, then scoresheet.
+     * A shared campus lock must never be upgraded during admission. Other writers
+     * still take the exclusive lock. H2 has no shared row lock syntax. */
+    void lockAdmission(String courseId) {
+        if (sharedAdmissions) {
+            jdbc.queryForObject("SELECT id FROM campus_mutex WHERE id=1 FOR SHARE", Integer.class);
+        } else {
+            lock();
+        }
+        // A missing course is translated to NO_OFFERING by ScheduleStore.course().
+        jdbc.queryForList("SELECT course_id FROM course WHERE course_id=? FOR UPDATE", String.class, courseId);
     }
 
     public void checkHandoff(String courseId, String nextTeacherId) {

@@ -33,6 +33,7 @@ import com.example.sms.schedule.EnrollmentGuard;
 import com.example.sms.results.ResultPublication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -208,7 +209,14 @@ public class MemberService {
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Map<String, Object> addOne(String teacherId, String courseId, String studentId) {
         enrollment.lock();
-        courseService.requireOwnedCourse(teacherId, courseId);
+        return addOneUnderLock(teacherId, courseId, studentId);
+    }
+
+    /** The caller holds the campus fence and, for self-enrollment, the applicant lock.
+     * Keep the same roster checks without upgrading a shared fence to exclusive. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Map<String, Object> addOneUnderLock(String teacherId, String courseId, String studentId) {
+        courseService.requireOwnedCourseForWrite(teacherId, courseId);
 
         String id = studentId == null ? "" : studentId.trim();
         if (id.isEmpty()) {
@@ -245,7 +253,6 @@ public class MemberService {
             throw ValidationEx.field("studentId", id, "该学生的班级已被删除，无法确定分组");
         }
 
-        courseMapper.lockById(courseId);
         CourseGroup group = ensureGroup(courseId, clazz);
         rejectWhenLockedIfConfigured(group);
         enrollment.checkAdd(courseId, List.of(id));

@@ -32,20 +32,26 @@ def login(base, name):
 
 def sample_waits(db, database, stop):
     # These are snapshots, not the number of affected requests or time spent waiting.
-    count = hits = maximum = 0
+    count = 0
+    hits = [0, 0, 0]
+    maxima = [0, 0, 0]
     while not stop.is_set():
-        waiting = int(db.sql(database, """
-            SELECT COUNT(DISTINCT w.REQUESTING_ENGINE_TRANSACTION_ID)
+        waiting = db.sql(database, """
+            SELECT COUNT(DISTINCT IF(d.OBJECT_NAME='campus_mutex', w.REQUESTING_ENGINE_TRANSACTION_ID, NULL)),
+                   COUNT(DISTINCT IF(d.OBJECT_NAME='course', w.REQUESTING_ENGINE_TRANSACTION_ID, NULL)),
+                   COUNT(DISTINCT IF(d.OBJECT_NAME='student', w.REQUESTING_ENGINE_TRANSACTION_ID, NULL))
             FROM performance_schema.data_lock_waits w
             JOIN performance_schema.data_locks d ON d.ENGINE=w.ENGINE
                 AND d.ENGINE_LOCK_ID=w.REQUESTING_ENGINE_LOCK_ID
-            WHERE d.OBJECT_SCHEMA=DATABASE() AND d.OBJECT_NAME='campus_mutex'
-        """).stdout)
+            WHERE d.OBJECT_SCHEMA=DATABASE() AND d.OBJECT_NAME IN ('campus_mutex','course','student')
+        """).stdout.split()
+        require(len(waiting) == len(hits), "Missing lock sample")
         count += 1
-        hits += waiting > 0
-        maximum = max(maximum, waiting)
+        for i, transactions in enumerate(map(int, waiting)):
+            hits[i] += transactions > 0
+            maxima[i] = max(maxima[i], transactions)
         stop.wait(0.2)
-    return count, hits, maximum
+    return count, hits, maxima
 
 
 def roster(db, database, course):
@@ -102,7 +108,7 @@ def measure(db, database, base, tokens, index, mode, teacher, admin):
                 approval.result()
         finally:
             stop.set()
-        count, hits, maximum = samples.result()
+        count, hits, maxima = samples.result()
 
     if mode == 2:
         proof = db.sql(database, f"""
@@ -123,7 +129,7 @@ def measure(db, database, base, tokens, index, mode, teacher, admin):
         require(left["status"] == "WITHDRAWN" and roster(db, database, course) ==
                 ((members - {first}) | {queue[0]}, queue[1:]), "Promotion order or membership changed")
     times = sorted(a[-1] for a in answers)
-    return SIZE / duration, times[ceil(.95 * SIZE) - 1], hits, count, maximum
+    return SIZE / duration, times[ceil(.95 * SIZE) - 1], hits, count, maxima
 
 
 def dump(db, database):
@@ -185,8 +191,10 @@ def main():
              f"被测 JAR SHA-256 为 {digest}", "",
              f"每轮 {SIZE} 个合成账号、并发上限 {WORKERS}、总容量 {SEATS}。预热后按轮次轮换三种场景，"
              "每门课退一人并按票序核对递补。混合场景同时预览和批准一笔更正，核对分数、版本与审计。", "",
-             "| 轮次 | 场景 | 选课请求/秒 | P95 毫秒 | 观察到互斥锁等待的采样数 / 总采样数 | 峰值等待事务 |",
-             "|---:|---|---:|---:|---:|---:|"]
+             "三类锁分别对应 `campus_mutex`、`course`、`student`。各列记录有等待的采样次数 / 总采样次数，"
+             "括号内为同一时刻观测到的最多等待事务数。", "",
+             "| 轮次 | 场景 | 选课请求/秒 | P95 毫秒 | 校园锁 | 课程锁 | 学生锁 |",
+             "|---:|---|---:|---:|---:|---:|---:|"]
     results = [[] for _ in MODES]
     with Sandbox(IMAGE, False).open() as db:
         database = db.create_database("peak")
@@ -202,8 +210,9 @@ def main():
                     latest_score = 61 + i
                 record = measure(db, database, base, tokens, i + 1, mode, teacher, admin)
                 results[mode].append(record)
-                rps, p95, hits, count, maximum = record
-                line = f"| {group+1} | {MODES[mode]} | {rps:.1f} | {p95:.1f} | {hits}/{count} | {maximum} |"
+                rps, p95, hits, count, maxima = record
+                locks = " | ".join(f"{h}/{count} ({m})" for h, m in zip(hits, maxima))
+                line = f"| {group+1} | {MODES[mode]} | {rps:.1f} | {p95:.1f} | {locks} |"
                 print(line, flush=True)
                 lines.append(line)
         lines.append("")

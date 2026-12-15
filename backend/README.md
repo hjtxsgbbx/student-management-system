@@ -15,7 +15,7 @@
 | 接口 | **72** 个映射方法，按 HTTP 方法与路径去重共 73 项（§四） |
 | 数据表 | 32 张应用表，含 20 张教务新增表、9 张教学业务表、`id_seq`、`auth_session`、`grade_audit_event`；生产另有 Flyway history |
 | 前端 | 原生 JS/CSS，免构建；校园图随应用打包，无 CDN 依赖 |
-| 自测 | **199 个 JUnit 用例定义**（参数化展开 213 项）、**92 项黑盒冒烟**；浏览器套件见 §九及[三端验收](../02-交付报告/三端教务验收/README.md) |
+| 自测 | **231 个 JUnit 用例定义**（参数化展开 245 项）、**92 项黑盒冒烟**。详见 §九及[选课并发与全量回归](../02-交付报告/选课并发优化-2026-12-15/README.md) |
 
 **前端已包含**，浏览器打开 <http://127.0.0.1:8080/> 即为可交互原型：登录 →（教务）教务概览／班级目录／学期与开课／成绩审批，（教师）看板／我的课程／课程工作台（课程总览 + 成绩录入 + 成员管理）；（学生）今日课历、课程、成绩和服务。
 设计稿里的 `优化页面/*.html` 是视觉稿，本工程按 `页面设计规范.md` 的骨架/组件规则重新实现，代码见 [static](src/main/resources/static/)。桌面共用一个侧栏，手机用底部导航和可收起的班级与筛选面板。
@@ -95,7 +95,7 @@ python -X utf8 tools/demo.py --jar target/verification/student-management-system
 
 ## 四 接口清单（72 个映射方法，73 项方法与路径组合）
 
-见[逐条实测记录](../02-交付报告/鲁棒性验收-2026-12-15/routes.md)。批量加入成员的两种 URL 共用一个方法。每次验收在独立的回环地址启动被测包，读取该进程的 Spring MVC 应用映射，并校验正常业务请求和写入后的回查。下面的命令在 `backend` 下、全量构建完成后运行。
+见[逐条实测记录](../02-交付报告/选课并发优化-2026-12-15/routes.md)。批量加入成员的两种 URL 共用一个方法。每次验收在独立的回环地址启动被测包，读取该进程的 Spring MVC 应用映射，并校验正常业务请求和写入后的回查。下面的命令在 `backend` 下、全量构建完成后运行。
 
 ```powershell
 python tools/verify_routes.py --jar target/verification/student-management-system-1.0.0.jar --output target/verification/routes.md
@@ -213,6 +213,14 @@ E5-5 返回当前查询范围的 `total`、已处理人数 `recorded`，有漏�
 
 ---
 
+### 自助选课的锁顺序
+
+`POST /api/schedule/enroll/{courseId}` 在 READ COMMITTED 事务里执行。MySQL 8.4 先共享锁定 `campus_mutex` 的单行，再独占锁定目标 `course` 行。其他学生可同时选择另一门课。同一课程的容量、教室上限、名单和票序在该课程行保护下检查。H2 沿用校园独占锁。
+
+校验资格前锁定申请人的 `student` 行，随后检查班级成绩单、同学期同代码课程和课表冲突。同一学生同时选择两门课时，后持锁的事务会看到先提交的名单。若有空位且存在活跃候补，先按学生 ID 的固定顺序锁定本次申请人和候补人，再按票号递补。无候补时直接加入，有名额限制且已满时仅保留一张有效候补票。
+
+排课、退课、教师增删成员、手工递补等写操作仍需独占校园锁。`MemberService.addOneUnderLock` 要求已有事务且调用方已持锁，避免在选课中把共享锁升级为独占锁。新增写入口须沿用相同顺序。无需新增表或迁移。
+
 ## 七 数据模型要点
 
 - `auth_session` 只保存 SHA-256 token 校验值，公开会话 ID 与秘密 token 分离；失效、撤销与改密的敏感写入在账号锁内复核会话。
@@ -295,14 +303,15 @@ python -X utf8 tools/demo.py
 mvn test
 ```
 
-**199 个用例定义**，分 20 个测试类。DirectoryOperationsTest 的 3 组参数化展开后共运行 213 项。
+**231 个用例定义**，分 22 个测试类。DirectoryOperationsTest 的 3 组参数化展开后共运行 245 项。
 
 | 测试类 | 用例 | 覆盖 |
 |---|---|---|
 | `CampusApiTest` | 8 | 角色隔离、停用、交接、开课、锁定及转班 |
-| `ScheduleApiTest` | 11 | 跨周三种排序、调课冲突复核、课表、教室、排考、请假、考勤和选课 |
+| `ScheduleApiTest` | 18 | 时段精度与边界、批量排课、调课、教室、请假审批、考勤更正与隐私 |
+| `EnrollmentRulesTest` | 9 | 直接录取、重复请求、票序递补、过期与失效候补、撤销和容量保护 |
 | `ScheduleConcurrencyTest` | 1 | 竞争最后一席及候补顺序 |
-| `ResultsApiTest` | 8 | 复核、更正、分项、考核状态、跨学期预览和成绩单 |
+| `ResultsApiTest` | 11 | 复核、更正、原分变化、缓考补考、分项、跨学期预览和成绩单 |
 | `ResultsRaceTest` | 1 | 双人审批的一次生效约束 |
 | `AuthApiTest` | 17 | E1-1／E1-2／E2-1、BR01 角色判定、BR14 退出、X-01 双向越权 |
 | `CoverApiTest` | 3 | 本地语义检索、图案白名单、跨端同步、越权及并发冲突 |
@@ -311,11 +320,12 @@ mvn test
 | `DirectoryOperationsTest` | 29 | 批量预览/原子创建/一次性凭据、边界输入与生产口令、转班快照和并发闸；参数化展开 43 项 |
 | `H2RuntimeIsolationTest` | 1 | 普通 H2 启动后无教学账号与成绩，演示和注册关闭 |
 | `WorkspaceApiTest` | 25 | E5-1～E5-7、BR08 null≠0、BR10 锁定只读、BR12 并发冲突、批量加入、缺失分数及 HTTP 405/415 |
+| `RosterIntegrityTest` | 8 | 重复加人、锁定名单、空组清理、跨组读取、无效成绩整批拒绝与发号恢复 |
 | `StudentSelfApiTest` | 11 | E6-1／E6-2、BR15 不下发草稿、BR08 0 分计未通过、筛选无匹配 |
 | `DeleteGuardMapperTest` | 6 | 删除闸门**在 SQL 里**是否真的拦得住（有成员 / 有学生 / 有成绩时影响 0 行；不存在的 ID 不抛异常） |
 | `IdGeneratorTest` | 3 | 发号器契约：从种子值递增、四类序号互不干扰、连取 20 次不重复 |
 | `GradebookApiTest` | 6 | 零值与空课程、分段边界、读写归属、CSV 内容、评语版本、学生可见性 |
-| `EnterpriseAuthApiTest` | 15 | Argon2id、持久会话、空闲/绝对到期、本人撤销、在途撤销、改密与 Unicode/空格口令 |
+| `EnterpriseAuthApiTest` | 20 | Argon2id、会话期限与撤销、账号失效、注册重名、改密与 Unicode/空格口令 |
 | `AuthConcurrencyTest` | 2 | 教师/学生旧凭据登录等待改密提交后必须失败 |
 | `ProductionPolicyApiTest` | 3 | 生产关闭注册、统一长度策略、随机初始口令与摘要存储 |
 | `GradeAuditApiTest` | 12 | 暂存/公布/评语追溯、归属和角色隔离、筛选分页、请求 ID 与事务回滚 |
