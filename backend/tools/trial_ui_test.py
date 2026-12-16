@@ -122,11 +122,20 @@ def test_misses_distinguish_wrong_order_duplicates_interruptions_and_retries(tri
 
 def test_each_participant_starts_with_x_and_answers_stay_hidden_while_timing(trial):
     p = trial
-    for i in (1, 3):
-        expect(p.locator(f'#round option[value="{i}"]')).to_be_disabled()
+    rounds = p.locator("#round")
+    first_y = rounds.locator('option[value="1"]')
+    second_y = rounds.locator('option[value="3"]')
+    # Playwright 1.58 can report the enabled select's state for a disabled option.
+    expect(first_y).to_have_js_property("disabled", True)
+    expect(second_y).to_have_js_property("disabled", True)
+    rounds.press("ArrowDown")
+    expect(rounds).to_have_value("2")
+    rounds.press("ArrowUp")
+    expect(rounds).to_have_value("0")
     record(p, X, role="自动演练")
-    expect(p.locator('#round option[value="1"]')).to_be_enabled()
-    expect(p.locator('#round option[value="3"]')).to_be_disabled()
+    expect(first_y).to_have_js_property("disabled", False)
+    expect(second_y).to_have_js_property("disabled", True)
+    expect(rounds).to_have_value("1")
     p.locator("#review summary").click()
     p.click("#start")
     expect(p.locator("#review")).to_be_hidden()
