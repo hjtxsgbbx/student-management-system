@@ -129,6 +129,51 @@ def test_repeat_course_across_terms(office):
     expect(form.locator('[data-choose]')).to_be_hidden()
 
 
+def test_capacity_preview_includes_exam_room_and_saved_roster(office, campus_base, browser):
+    def seed(path, data, page=office):
+        response = page.request.post(campus_base + '/api/' + path, data=data, headers=page.evaluate('Store.headers()'))
+        assert response.ok, response.status
+        return response.json()
+
+    term = seed('campus/terms', {'title': '调额测试学期', 'start': '2020-01-01', 'end': '2099-12-31'})
+    course = seed('campus/offerings', {'termId': term['termId'], 'teacherId': 't_01', 'code': 'LAB-90',
+                                       'name': '数据实验', 'credits': 2, 'capacity': 1})['courseId']
+    for kind, room, date in [('CLASS', 'rm_a', '2030-03-09'), ('EXAM', 'rm_b', '2030-06-09')]:
+        seed('schedule/sessions', {'kind': kind, 'rows': [
+            {'courseId': course, 'roomId': room, 'date': date, 'start': '09:00', 'end': '10:00'}]})
+    for student, status in [('s2026010102', 'ENROLLED'), ('s2026010103', 'WAITING')]:
+        with browser.new_context() as context:
+            pupil = context.new_page()
+            pupil.goto(campus_base + '/#/login')
+            login(pupil, (student, '123456'))
+            assert seed('schedule/enroll/' + course, {}, pupil)['status'] == status
+
+    visit(office, 'terms')
+    office.clock.set_fixed_time("2100-01-02T08:00:00Z")
+    row = office.locator('tr').filter(has_text='LAB-90')
+    edit = row.get_by_role('button', name='修改开课')
+    edit.click()
+    capacity = office.locator('#offering-editor').get_by_label('选课容量')
+    preview = office.locator('#offering-editor [role=status]')
+    expect(capacity).to_have_value('1')
+    expect(capacity).to_be_editable(timeout=2000)
+    capacity.fill('12')
+    expect(preview).to_contain_text('实际名额 12 人')
+    capacity.fill('90')
+    expect(preview).to_contain_text('实际名额 80 人')
+    expect(preview).to_contain_text('知行楼 201')
+    submit(office, 'edit-offering', 'offerings/' + course)
+    expect(row).to_contain_text('2 / 80')
+    expect(row).to_contain_text('容量 90')
+    edit.click()
+    expect(capacity).to_have_value('90')
+    capacity.fill('1')
+    expect(preview).to_contain_text('不能低于 2 人')
+    office.locator('#offering-editor button[type=submit]').click()
+    expect(capacity).to_be_focused()
+    expect(capacity).to_have_value('1')
+
+
 def test_program_search_and_transfer(office):
     office.locator('[data-nav="#/campus/roster"]').click()
     expect(office.locator('#import-students')).to_be_visible()

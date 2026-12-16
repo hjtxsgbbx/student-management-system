@@ -149,11 +149,10 @@ public class EnrollmentGuard {
     }
 
     /** Synchronous to keep removal and promotion atomic without a bean dependency cycle. */
-    public void afterRemoval(String courseId, String studentId) {
+    public void recordDeparture(String courseId, String studentId) {
         // Old manual additions could leave a ticket behind. Do not promote a departing member back in.
         clearTicket(courseId, studentId);
         events.publishEvent(new Departure(courseId, studentId));
-        afterRemoval(courseId);
     }
 
     public void afterRemoval(String courseId) {

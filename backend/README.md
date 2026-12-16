@@ -100,7 +100,7 @@ python -X utf8 tools/demo.py --jar target/verification/student-management-system
 | 方法 | 路径 | 验证重点 |
 |---|---|---|
 | PUT | `/api/teacher/courses/{courseId}` | 教师修改空课，提交原代码与名称以核对并发修改 |
-| PUT | `/api/campus/offerings/{id}` | 教务维护课程和选退课日期，核对主讲人与版本 |
+| PUT | `/api/campus/offerings/{id}` | 教务维护课程、容量和选退课日期，核对主讲人与版本，释放名额时按票号递补 |
 | GET | `/api/campus/notices` | `q`、`unreadOnly`、`page`、`size` 联查。默认 25 条，未读数独立统计 |
 | GET | `/api/campus/directory` | 学籍按学号分页，默认 50 条，单页最多 100 条 |
 | GET | `/api/schedule/enroll` | 按学期、关键字和页码读取教学班，默认 20 条 |
@@ -230,7 +230,11 @@ E5-5 返回当前查询范围的 `total`、已处理人数 `recorded`，全班�
 
 ### 自助选课的锁顺序
 
-`POST /api/schedule/enroll/{courseId}` 在 READ COMMITTED 事务里执行。MySQL 8.4 先共享锁定 `campus_mutex` 的单行，再独占锁定目标 `course` 行。其他学生可同时选择另一门课。同一课程的容量、教室上限、名单和票序在该课程行保护下检查。H2 沿用校园独占锁。
+普通选课 `POST /api/schedule/enroll/{courseId}` 在 READ COMMITTED 事务里执行。MySQL 8.4 先共享锁定 `campus_mutex` 的单行，再独占锁定目标 `course` 行。其他学生可同时选择另一门课。同一课程的容量、教室上限、名单和票序在该课程行保护下检查。H2 沿用校园独占锁。
+
+[换平行班](../docs/courses.md#学生换平行班)通过同一路径提交原班及两位已确认的教师编号。换班先独占校园锁，再锁课程，核对原班、科目、学分、教师和期限。退出原班、加入目标班、原班递补均处在同一事务。目标班已有合格候补优先，换班失败时撤销本次名册、请假、票号和通知变动。
+
+开放日检查沿用单课录取锁，每班独立提交。默认每轮结束后等待 60 秒，跨实例通过加锁后的名额和票号复查防止重复录取。调额、改期、已阻塞票及历史账号的处理详见[开课规则](../docs/courses.md#选退课日期)。
 
 校验资格前锁定申请人的 `student` 行，随后检查班级成绩单、同学期同代码课程和课表冲突。同一学生同时选择两门课时，后持锁的事务会看到先提交的名单。若有空位且存在活跃候补，先按学生 ID 的固定顺序锁定本次申请人和候补人，再按票号递补。无候补时直接加入，有名额限制且已满时仅保留一张有效候补票。
 
@@ -318,18 +322,20 @@ python -X utf8 tools/demo.py
 mvn test
 ```
 
-**273 个用例定义**，分 27 个测试类。DirectoryOperationsTest 和 AccountRecoveryTest 的 4 组参数化展开后共运行 289 项。
+**297 个用例定义**，分 29 个测试类。DirectoryOperationsTest 和 AccountRecoveryTest 的 4 组参数化展开后共运行 313 项。
 
 | 测试类 | 用例 | 覆盖 |
 |---|---|---|
 | `AccountRecoveryTest` | 7 | 恢复码轮换、一次性消费、限流与会话撤销 |
 | `BrowserSessionTest` | 4 | 浏览器 Cookie、CSRF 与非浏览器凭据兼容 |
-| `CourseLifecycleTest` | 9 | 教师改课、授课交接、跨学期代码、平行班与历史保护 |
+| `CourseLifecycleTest` | 13 | 教师改课、授课交接、跨学期代码、调额、平行班与历史保护 |
 | `PortalPagingTest` | 2 | 跨页通知检索、未读计数与学籍查询 |
 | `CampusApiTest` | 8 | 角色隔离、停用、交接、开课、锁定及转班 |
-| `ScheduleApiTest` | 23 | 时段精度与边界、批量排课、调课、教室、请假审批、考勤更正与隐私 |
+| `ScheduleApiTest` | 24 | 时段精度与边界、原教室全部起点、批量排课、调课、教室、请假审批、考勤更正与隐私 |
 | `EnrollmentRulesTest` | 15 | 直接录取、重复请求、票序递补、过期与失效候补、撤销和容量保护 |
-| `ScheduleConcurrencyTest` | 2 | 竞争最后一席及候补顺序 |
+| `ScheduleConcurrencyTest` | 3 | 竞争最后一席、候补顺序、无人操作时自动递补 |
+| `WaitlistRecheckTest` | 9 | 开放日、分批续查、旧票与账号隔离、失败回滚及多实例递补 |
+| `SectionSwitchTest` | 9 | 跨页换班、教师与学分校验、双队列竞争、原名额与请假回滚、原班候补递补 |
 | `PublicationRulesTest` | 4 | 分项权重、舍入、缺考和公布前重新核算 |
 | `ResultsApiTest` | 11 | 复核、更正、原分变化、缓考补考、分项、跨学期预览和成绩单 |
 | `ResultsRaceTest` | 1 | 双人审批的一次生效约束 |

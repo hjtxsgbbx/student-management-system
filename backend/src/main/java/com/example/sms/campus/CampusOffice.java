@@ -141,6 +141,12 @@ public class CampusOffice {
             throw conflict("SECTION_MISMATCH","同一学期同一科目的平行班须使用相同名称和学分");
     }
 
+    private void checkCapacity(String courseId, int capacity) {
+        int members=count("SELECT COUNT(*) FROM course_member WHERE course_id=?",courseId);
+        if (capacity<members)
+            throw conflict("CAPACITY","已有 "+members+" 人在册，选课容量不能低于 "+members+" 人");
+    }
+
     public String offer(CurrentUser actor, CampusController.Offering input) {
         guard.lock();
         TermInfo term=termInfo(input.termId());
@@ -153,8 +159,7 @@ public class CampusOffice {
             if (!c.getCode().equals(input.code()) || !c.getName().equals(input.name())
                     || count("SELECT COUNT(*) FROM campus_offering WHERE course_id=?",courseId)>0)
                 throw conflict("CHANGED","课程信息已变，请刷新后再归档");
-            if (count("SELECT COUNT(*) FROM course_member WHERE course_id=?",courseId)>input.capacity())
-                throw conflict("CAPACITY","容量不能低于已选人数");
+            checkCapacity(courseId,input.capacity());
             if (count("""
                     SELECT COUNT(*) FROM course_member m JOIN course_member other ON m.student_id=other.student_id
                     JOIN campus_offering o ON o.course_id=other.course_id
@@ -179,11 +184,11 @@ public class CampusOffice {
         return courseId;
     }
 
-    private record Section(String termId, BigDecimal credits, int revision) {}
+    private record Section(String termId, BigDecimal credits, int revision, int capacity) {}
 
     private Section section(String courseId) {
-        return db.query("SELECT term_id,credits,revision FROM campus_offering WHERE course_id=?",
-                (rs,i) -> new Section(rs.getString(1),rs.getBigDecimal(2),rs.getInt(3)),courseId)
+        return db.query("SELECT term_id,credits,revision,capacity FROM campus_offering WHERE course_id=?",
+                (rs,i) -> new Section(rs.getString(1),rs.getBigDecimal(2),rs.getInt(3),rs.getInt(4)),courseId)
                 .stream().findFirst().orElse(null);
     }
 
@@ -197,6 +202,14 @@ public class CampusOffice {
         var course=courses.requireOwnedCourseForWrite(input.expectedTeacherId(),courseId);
         TermInfo term=termInfo(section.termId());
         checkWindow(term.end(),input.addOpensOn(),input.addClosesOn(),input.dropClosesOn());
+        int capacity=input.capacity()==null?section.capacity():input.capacity().intValueExact();
+        String capacityChange="";
+        if (capacity!=section.capacity()) {
+            if (term.end().isBefore(Times.now().toLocalDate()))
+                throw conflict("TERM_CLOSED","学期已结束，不能调整选课容量");
+            checkCapacity(courseId,capacity);
+            capacityChange=" · 选课容量 "+section.capacity()+" → "+capacity+" 人";
+        }
         String name=input.name().strip();
         if (!course.getName().equals(name) || !course.getCode().equals(input.code())) {
             courses.requireNoHistory(courseId);
@@ -214,15 +227,15 @@ public class CampusOffice {
             db.update("UPDATE course SET name=? WHERE course_id=?",name,courseId);
         }
         if (db.update("""
-                UPDATE campus_offering SET subject_code=?,add_opens_on=?,add_closes_on=?,drop_closes_on=?,
+                UPDATE campus_offering SET subject_code=?,capacity=?,add_opens_on=?,add_closes_on=?,drop_closes_on=?,
                     revision=revision+1 WHERE course_id=? AND revision=?
-                """,input.code(),input.addOpensOn(),input.addClosesOn(),input.dropClosesOn(),courseId,input.revision())!=1)
+                """,input.code(),capacity,input.addOpensOn(),input.addClosesOn(),input.dropClosesOn(),courseId,input.revision())!=1)
             throw conflict("OFFERING_CHANGED","开课信息已变，请刷新后重试");
-        record(actor,"修改开课",courseId+" · "+course.getCode()+" "+course.getName()+" → "+input.code()+" "+name
+        record(actor,"修改开课",courseId+" · "+course.getCode()+" "+course.getName()+" → "+input.code()+" "+name+capacityChange
                 +" · 开放 "+(input.addOpensOn()==null?"立即":input.addOpensOn())
                 +" · 选课截止 "+(input.addClosesOn()==null?term.end():input.addClosesOn())
                 +" · 退课截止 "+(input.dropClosesOn()==null?term.end():input.dropClosesOn()));
-        inbox.notify("TEACHER",input.expectedTeacherId(),"开课信息已更新 · "+term.title()+" · "+input.code()+" · "+name,
+        inbox.notify("TEACHER",input.expectedTeacherId(),"开课信息已更新 · "+term.title()+" · "+input.code()+" · "+name+capacityChange,
                 "enroll","offering-"+courseId+"-"+(input.revision()+1));
         guard.afterRemoval(courseId);
         return input.revision()+1;

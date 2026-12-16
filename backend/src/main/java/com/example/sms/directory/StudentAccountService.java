@@ -151,6 +151,8 @@ public class StudentAccountService {
     /** 删除学生：已加入课程或仍有成绩关联 → 拒绝（BR06）。 */
     @Transactional
     public void delete(String studentId) {
+        // Same campus lock as account creation and admissions. Check tickets before releasing an ID.
+        studentMapper.lockAccountNames();
         Student student = studentMapper.findById(studentId);
         if (student == null) {
             throw ApiException.of(HttpStatus.NOT_FOUND, "NOT_FOUND", "该学生已被删除");
@@ -172,6 +174,10 @@ public class StudentAccountService {
                     : "该学生仍有成绩关联，无法删除";
             throw ApiException.withDetails(HttpStatus.CONFLICT, "STUDENT_IN_COURSE", message,
                     Map.of("relation", relation));
+        }
+        if (studentMapper.hasWaitlistTicket(studentId)) {
+            throw ApiException.of(HttpStatus.CONFLICT, "STUDENT_WAITLISTED",
+                    "该学生仍有候补记录，请先在选课页取消候补再删除");
         }
         // 条件删除兜底：预检与删除之间仍可能有人把他加进课程 / 录了成绩
         int deleted = studentMapper.deleteIfUnreferenced(studentId);
@@ -214,14 +220,18 @@ public class StudentAccountService {
         // exclusive lock through insert/commit, serializing derived-ID decisions as well.
         studentMapper.ensureStudentIdSequence();
         String derived = Ids.studentIdOf(sno);
-        if (derived != null && studentMapper.findByIdForUpdate(derived) == null) {
+        if (derived != null && available(derived)) {
             return derived;
         }
         String candidate;
         do {
             candidate = ids.next("student", "stu_", 4);
             // Current reads see the previous creator after waiting under MySQL REPEATABLE READ.
-        } while (studentMapper.findByIdForUpdate(candidate) != null);
+        } while (!available(candidate));
         return candidate;
+    }
+
+    private boolean available(String id) {
+        return studentMapper.findByIdForUpdate(id) == null && !studentMapper.hasStudentHistory(id);
     }
 }

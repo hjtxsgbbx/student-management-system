@@ -52,6 +52,8 @@ $report.report.counter | Where-Object type -eq BRANCH | Select-Object covered,mi
 ```powershell
 python -X utf8 tools/verify_routes.py --jar $jar --output "$dir/routes.md"
 python -X utf8 tools/prepare_observation.py --jar $jar
+python -X utf8 tools/prepare_observation.py --jar $jar --trial-html "$dir/trial.html"
+python -X utf8 tools/verify_waitlist.py --jar $jar --output "$dir/waitlist.md"
 python -X utf8 tools/verify_mysql.py --jar $jar
 python -X utf8 tools/verify_upgrade.py --jar $jar --output "$dir/mysql-routes.md"
 python -X utf8 tools/verify_mysql.py --campus-ui-only --jar $jar
@@ -64,6 +66,8 @@ python -X utf8 tools/shan_audit.py --jar $jar --output "$dir/shan"
 - [升级回归](verify_upgrade.py)用当前 JAR 和 Flyway target=4 准备旧库，迁至 V7，检查失效请假归档与点名快照，再用教学配置在 MySQL 上逐条回查接口，验证 1,001 门课程和 1,001 条通知的首尾页与搜索。
 - [接口回查](verify_routes.py)以运行时 MVC 映射为分母，包含 30 组排课排序对照、审批预览权限和批准、驳回后的回查。
 - [试用样本](prepare_observation.py)核验两份 121 人漏分样本和两组跨周排课样本。加 `--serve` 可保留本次回环服务直到在该终端按回车。详见[主持人说明](../../02-交付报告/五维进阶/试用说明.md)和[离线观察表](../../02-交付报告/五维进阶/任务观察.html)。
+- 加 `--trial-html` 只准备排课任务。50 个起点的逐周结果与建议一致后生成独立记录表。现场试用同时加 `--serve`，由主持人打开生成的文件，参见[四轮试用流程](../../02-交付报告/2026-12-16-排课交叉试用记录.md)。浏览器自动化仅测试表单，不会写入真人记录。
+- [候补容量对照](verify_waitlist.py)使用独立的 MySQL 容器。先逐次比对 1、3、5 人班的候补票与通知，再让两个独立 JVM 连接同一库，模拟开放日到达。输出仅含合成标识。
 - MySQL 各脚本用 Docker 新建一次性容器、随机回环端口和独立数据库。默认退出时清理。常规回归含生产迁移与教学流程，`--migrations-only` 仅查生产迁移和会话。用 `python -X utf8 tools/verify_mysql.py --campus-only --jar $jar` 可单独检查三端接口、双人审批和并发选课。
 - 选课并发测试从独立连接锁住课程 A，查 `performance_schema.data_locks` 确认 A 的选课请求正在等待，要求同班另一人先完成课程 B 的选课。此时排课写入必须等待。释放锁后复核两个请求均已完成，再检查同一学生的冲突课、顺序相反的两条候补队列和 10 轮最后一席竞争。
 - `--campus-ui-only` 单独运行教务、排课和成绩三组 MySQL 浏览器流程。各套件独立建库、串行运行，使用默认镜像。主脚本与该入口都会核查 pytest 执行结果，跳过、漏跑必需场景和空报告均判失败。

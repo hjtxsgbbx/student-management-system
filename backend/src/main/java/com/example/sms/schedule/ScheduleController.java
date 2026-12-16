@@ -76,8 +76,11 @@ public class ScheduleController {
     }
 
     @PostMapping("/enroll/{courseId}")
-    EnrollmentService.Result enroll(@PathVariable String courseId) {
-        return enrollment.enroll(courseId);
+    EnrollmentService.Result enroll(@PathVariable String courseId,
+                                    @RequestParam(required = false) String replaceCourseId,
+                                    @RequestParam(required = false) String expectedSourceTeacherId,
+                                    @RequestParam(required = false) String expectedTargetTeacherId) {
+        return enrollment.enroll(courseId, replaceCourseId, expectedSourceTeacherId, expectedTargetTeacherId);
     }
 
     @DeleteMapping("/enroll/{courseId}")

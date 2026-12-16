@@ -2,6 +2,7 @@ package com.example.sms.campus;
 
 import com.example.sms.auth.CurrentUser;
 import com.example.sms.common.Role;
+import com.example.sms.common.Times;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,6 +23,7 @@ public class CampusDashboard {
 
     public Map<String,Object> overview(CurrentUser user) {
         Map<String,Object> data=new LinkedHashMap<>();
+        data.put("today",Times.now().toLocalDate());
         data.put("notices",inbox.list(user));
         data.put("unread",inbox.unread(user));
         data.put("terms",db.queryForList("SELECT * FROM campus_term ORDER BY starts_on DESC"));
@@ -41,7 +43,8 @@ public class CampusDashboard {
                 LEFT JOIN campus_term p ON p.term_id=o.term_id
                 """+scope+" ORDER BY p.starts_on DESC,c.created_at DESC,c.course_id", args));
         data.put("sessions",db.queryForList("""
-                SELECT se.session_id,se.course_id,se.session_date,se.starts_at,se.ends_at,se.kind,r.name AS room,c.name AS course_name
+                SELECT se.session_id,se.course_id,se.session_date,se.starts_at,se.ends_at,se.kind,
+                    r.name AS room,r.capacity AS room_capacity,c.name AS course_name
                 FROM campus_session se JOIN course c ON c.course_id=se.course_id
                 JOIN campus_room r ON r.room_id=se.room_id
                 """+scope+" ORDER BY se.session_date,se.starts_at,se.session_id",args));

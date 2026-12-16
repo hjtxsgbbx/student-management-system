@@ -102,3 +102,8 @@ jobs:
 
       - name: Check concurrent enrollment removal and draft saves on H2 and MySQL
         run: python tools/verify_member_race.py --mysql --jar target/verification/student-management-system-1.0.0.jar
+
+      - name: Compare FIFO promotions across capacities and two application nodes
+        run: |
+          python tools/verify_waitlist.py --jar target/verification/student-management-system-1.0.0.jar --output target/verification/waitlist.md
+          cat target/verification/waitlist.md >> "$GITHUB_STEP_SUMMARY"

@@ -106,6 +106,7 @@ const CampusUI = (() => {
       const data = await ctx.api('GET','/api/campus/'+(['directory','notices'].includes(tab)?tab:'overview'));
       if (!active()) return;
       if (role==='STUDENT') Daybook.updateInbox(data);
+      if (admin && ['home','terms','handoff'].includes(tab)) applyRoomLimits(data);
       root.innerHTML=officePage(ctx,data);
       bindOffice(ctx,data);
     } catch (error) {
@@ -209,6 +210,48 @@ const CampusUI = (() => {
   const windowInput = input => ({addOpensOn:input.addOpensOn||null,addClosesOn:input.addClosesOn||null,
     dropClosesOn:input.dropClosesOn||null});
 
+  const seatLimit = (capacity,room) => room ? Math.min(capacity,room.room_capacity) : capacity;
+  function applyRoomLimits({courses,sessions}) {
+    // Both classes and exams constrain admissions, even when they use different rooms.
+    const smallest=new Map();
+    for (const session of sessions) {
+      const current=smallest.get(session.course_id);
+      if (!current || session.room_capacity<current.room_capacity) smallest.set(session.course_id,session);
+    }
+    for (const c of courses) {
+      c.smallestRoom=smallest.get(c.course_id);
+      c.seats=seatLimit(c.capacity,c.smallestRoom);
+    }
+  }
+
+  const capacityField = (value=40) => field('选课容量','capacity',
+    `type="number" min="1" max="5000" step="1" value="${esc(value)}"`);
+
+  function bindCapacity(edit,c,today) {
+    const input=edit.elements.capacity, preview=edit.querySelector('#capacity-preview');
+    const room=c.smallestRoom;
+    input.min=Math.max(1,c.members);
+    input.readOnly=day(c.ends_on)<day(today);
+    input.setAttribute('aria-describedby',preview.id);
+    function update() {
+      const capacity=input.valueAsNumber;
+      preview.className=input.validity.valid?'edu-hint':'edu-error';
+      if (!input.validity.valid) {
+        preview.textContent=capacity<c.members && c.members>0 ?
+          `已有 ${c.members} 人在册，选课容量不能低于 ${c.members} 人。` : '请输入 1 至 5000 之间的整数。';
+        return;
+      }
+      const seats=seatLimit(capacity,room);
+      let message=`实际名额 ${seats} 人，已选 ${c.members} 人。`;
+      if (seats<capacity) message+=`${room.kind==='EXAM'?'考场':'上课教室'}「${room.room}」只有 ${seats} 个座位。`;
+      if (input.readOnly) message+='学期已结束，不能调整选课容量。';
+      else if (seats>c.seats) message+='选课开放期间，新增名额将按候补票号依次递补。';
+      preview.textContent=message;
+    }
+    input.oninput=update;
+    update();
+  }
+
   function officePage(ctx,d) {
     const {tab,role}=ctx;
     if (tab==='home') return overview(ctx,d);
@@ -241,7 +284,8 @@ const CampusUI = (() => {
         '建立账号','初始口令仅在创建成功后显示一次。停用前需先交接全部课程。'))+card('教师名册',roster);
     const list = table(['课程','课程代码','学期','任课教师','选课人数','学分',...(tab==='terms'?['选课与退课']:[])],d.courses.map(c=>[
       `<b>${esc(c.name)}</b>`,esc(c.subject_code||c.code),esc(c.term_title||'未归档'),esc(c.teacher_name),
-      c.members+' / '+esc(c.capacity||'—')+Ink.gauge(c.members,c.capacity),esc(c.credits??'—'),
+      c.members+' / '+esc(c.seats||'—')+Ink.gauge(c.members,c.seats)+
+        (c.seats<c.capacity?`<small>设定容量 ${esc(c.capacity)} 人</small>`:''),esc(c.credits??'—'),
       ...(tab==='terms'?[c.term_id?`选课 ${esc(day(c.add_opens_on)||'立即')} 至 ${esc(day(c.add_closes_on||c.ends_on))}
         <small>退课至 ${esc(day(c.drop_closes_on||c.ends_on))}</small>
         <button type="button" class="btn" data-edit-offering="${esc(c.course_id)}">修改开课</button>`:'待归档']:[])]));
@@ -254,7 +298,7 @@ const CampusUI = (() => {
       pick('学期','termId',options(d.terms,'term_id',t=>t.title))+pick('授课教师','teacherId',teachers)+
       identityFields()+
       field('学分','credits','type="number" step=".1" min=".1" max="999.9" value="3"')+
-      field('选课容量','capacity','type="number" min="1" max="5000" value="40"')+
+      capacityField()+
       windowFields()+'<div class="course-preview" aria-hidden="true"></div>',
       '确认开课','同学期同代码可分教师开平行班，名称和学分须一致。沿用课程只复制基本资料，归档旧课保留原成员和成绩。'+windowHelp))+
       card('新建学期',form('term',field('学期名称','title','maxlength="60" placeholder="如 2027 春季学期"')+
@@ -282,7 +326,7 @@ const CampusUI = (() => {
     const {root,active,api,reload}=ctx;
     if (ctx.tab==='home') {
       bindAgenda(root,d.sessions);
-      if (ctx.role==='ADMIN') Insights.capacity(root,d.courses);
+      if (ctx.role==='ADMIN') Insights.capacity(root,d.courses.map(c=>({...c,capacity:c.seats})));
     }
     if (ctx.tab!=='home') {
       const headings = [...root.querySelectorAll(':scope > .edu-card > h2')];
@@ -348,16 +392,18 @@ const CampusUI = (() => {
         const c=d.courses.find(row=>row.course_id===button.dataset.editOffering);
         const locked=c.members>0||c.drafts>0;
         editor.innerHTML=`<h3>${esc(c.term_title)} · ${esc(c.name)} · ${esc(c.teacher_name)}</h3>`+
-          form('edit-offering',identityFields()+windowFields(c)+'<button type="button" class="btn ghost">取消</button>',
+          form('edit-offering',identityFields()+capacityField(c.capacity)+'<p id="capacity-preview" role="status"></p>'+
+            windowFields(c)+'<button type="button" class="btn ghost">取消</button>',
             '保存修改','已有教学记录或列入培养清单的课程须保留原名称和代码。'+windowHelp);
         const edit=editor.querySelector('form');
         edit.dataset.course=c.course_id;
         edit.elements.code.value=c.code;
         edit.elements.namedItem('name').value=c.name;
         edit.elements.code.readOnly=edit.elements.namedItem('name').readOnly=locked;
+        bindCapacity(edit,c,d.today);
         edit.querySelector('button[type=button]').onclick=()=>{editor.replaceChildren();button.focus();};
         editor.scrollIntoView({block:'start'});
-        (locked?edit.elements.addOpensOn:edit.elements.code).focus({preventScroll:true});
+        (locked?edit.elements.capacity:edit.elements.code).focus({preventScroll:true});
       });
     }
     const program=root.querySelector('[data-office="program"]');
@@ -442,7 +488,8 @@ const CampusUI = (() => {
           case 'edit-offering': {
             const c=d.courses.find(row=>row.course_id===form.dataset.course);
             await api('PUT',base+'/offerings/'+encodeURIComponent(c.course_id),{...windowInput(input),
-              code:input.code,name:input.name,expectedTeacherId:c.owner_teacher_id,revision:c.revision});
+              code:input.code,name:input.name,capacity:Number(input.capacity),
+              expectedTeacherId:c.owner_teacher_id,revision:c.revision});
             break;
           }
           case 'program': await api('PUT',base+'/programs/'+encodeURIComponent(input.classId),

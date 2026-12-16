@@ -10,7 +10,9 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -33,7 +35,10 @@ class ScheduleStore {
                    Integer position, String blockedReason, String termId, LocalDate addOpensOn,
                    LocalDate addClosesOn, LocalDate dropClosesOn, int sessionCount) {}
     record Term(String termId, String title) {}
-    record Catalog(LocalDate today, List<Opening> courses, List<Term> terms, int page, int size, int total) {}
+    record SwitchSource(String courseId, String teacher, LocalDate addOpensOn, LocalDate dropClosesOn,
+                        String sourceTeacherId, String targetTeacherId) {}
+    record Catalog(LocalDate today, List<Opening> courses, List<Term> terms, int page, int size, int total,
+                   Map<String, SwitchSource> switchSources) {}
     record Meeting(String kind, LocalDate date, LocalTime start, LocalTime end, String roomName) {}
     record Session(String sessionId, String courseId, String kind, LocalDate date, LocalTime start,
                    LocalTime end, String roomId, int version, boolean rollTaken, int pending, boolean hasLeave) {}
@@ -98,7 +103,34 @@ class ScheduleStore {
                 String.class, args.toArray());
         List<Opening> courses = ids.isEmpty() ? List.of() : openings(user,
                 "c.course_id IN (" + String.join(",", Collections.nCopies(ids.size(), "?")) + ")", ids.toArray());
-        return new Catalog(LocalDate.now(), courses, terms, window.page(), size, total);
+        return new Catalog(LocalDate.now(), courses, terms, window.page(), size, total,
+                user.isStudent() ? switchSources(user.userId(), ids) : Map.of());
+    }
+
+    // Only targets are page-scoped. The student's original section may be filtered out.
+    Map<String, SwitchSource> switchSources(String student, List<String> targets) {
+        if (targets.isEmpty()) return Map.of();
+        var sources = new HashMap<String, SwitchSource>();
+        String ids = String.join(",", Collections.nCopies(targets.size(), "?"));
+        jdbc.query("""
+                SELECT dest.course_id,src.course_id,h.name,src.add_opens_on,COALESCE(src.drop_closes_on,t.ends_on),
+                       c.owner_teacher_id,d.owner_teacher_id
+                FROM campus_offering dest JOIN campus_offering src
+                  ON dest.term_id=src.term_id AND UPPER(dest.subject_code)=UPPER(src.subject_code)
+                  AND dest.course_id<>src.course_id AND dest.credits=src.credits
+                JOIN course_member m ON m.course_id=src.course_id AND m.student_id=?
+                JOIN course c ON c.course_id=src.course_id JOIN teacher h ON h.teacher_id=c.owner_teacher_id
+                JOIN course d ON d.course_id=dest.course_id
+                JOIN campus_term t ON t.term_id=src.term_id
+                WHERE dest.course_id IN (%s)
+                """.formatted(ids), ps -> {
+            ps.setString(1, student);
+            for (int i = 0; i < targets.size(); i++) ps.setString(i + 2, targets.get(i));
+        }, rs -> {
+            sources.put(rs.getString(1), new SwitchSource(rs.getString(2), rs.getString(3),
+                    rs.getObject(4, LocalDate.class), rs.getObject(5, LocalDate.class), rs.getString(6), rs.getString(7)));
+        });
+        return sources;
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)

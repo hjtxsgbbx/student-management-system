@@ -69,6 +69,26 @@ class ScheduleApiTest extends ApiTestSupport {
     }
 
     @Test
+    void originalRoomTimelineListsEachBlockedWeekOnceAndAllowsTouchingIntervals() throws Exception {
+        // Another teacher's exam blocks only the room in week 1. In week 2 the instructor
+        // is busy in a different room and the requested room is occupied as well.
+        ok(postReq(SESSIONS, teacher2Token(), batch("EXAM", false, slot(5,1,1), slot(5,1,8))));
+        ok(postReq(SESSIONS, teacher, batch("CLASS", false, slot(3,2,8))));
+        String query = "{\"slot\":" + slot(3,1,1) + ",\"weeks\":3}";
+        JsonNode plan = ok(postReq(BASE + "/suggestions", teacher, query));
+        JsonNode rows = plan.path("roomTimeline");
+        assertThat(rows.size()).isEqualTo(25);
+        assertThat(rows.at("/4/start").asText()).startsWith("07:00");
+        assertThat(rows.at("/4/end").asText()).startsWith("09:00");
+        assertThat(rows.get(4).get("conflictWeeks")).isEmpty();
+        assertThat(rows.at("/5/conflictWeeks").toString()).isEqualTo("[1,2]");
+        assertThat(rows.get(12).get("conflictWeeks")).isEqualTo(plan.get("conflictWeeks"));
+        assertThat(rows.at("/19/conflictWeeks").toString()).isEqualTo("[1,2]");
+        assertThat(rows.get(20).get("conflictWeeks")).isEmpty();
+        assertThat(rows.toString()).doesNotContain("SC-5", "stu_", "teacher", "sessionId");
+    }
+
+    @Test
     void suggestionsCoverEveryWeekAndSaveRechecksNewBookings() throws Exception {
         String path = BASE + "/suggestions";
         String request = "{\"slot\":" + slot(1, 2, 1) + ",\"weeks\":2}";
@@ -79,6 +99,7 @@ class ScheduleApiTest extends ApiTestSupport {
         expect(400, postReq(path, teacher, request.replace("\"weeks\":2", "\"weeks\":53")));
         JsonNode result = ok(postReq(path, teacher, request));
         assertThat(result.get("sameRoom")).isEmpty();
+        assertThat(result.get("roomTimeline")).isEmpty();
         assertThat(result.path("roomTooSmall").asBoolean()).isTrue();
         assertThat(result.at("/choices/0/roomId").asText()).isEqualTo("rm1");
         assertThat(result.at("/choices/0/start").asText()).startsWith("11:00");
@@ -458,6 +479,8 @@ class ScheduleApiTest extends ApiTestSupport {
         assertThat(ok(postReq(path, teacher, query)).path("conflictWeeks")).isEmpty();
         var night = ok(postReq(path, teacher, query.replace("09:00", "23:00").replace("11:00", "23:59")));
         assertThat(night.path("availableStarts").asInt()).isEqualTo(13);
+        assertThat(night.path("roomTimeline").size()).isEqualTo(13);
+        assertThat(night.at("/roomTimeline/12/end").asText()).startsWith("23:59");
         assertThat(night.at("/choices/1/shiftMinutes").asInt()).isEqualTo(-15);
     }
 

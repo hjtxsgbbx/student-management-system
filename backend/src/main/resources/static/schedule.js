@@ -38,6 +38,38 @@ window.ScheduleUI = (() => {
     return overlap ? `重复覆盖 ${overlap} 分钟` : '时段互不重叠';
   }
 
+  function roomTimeline(host, plan, slot, original, esc, apply) {
+    const windows = plan.roomTimeline;
+    if (!windows?.length) return;
+    const free = windows.filter(w=>!w.conflictWeeks.length).length;
+    host.innerHTML = `<details data-timeline>
+      <summary>原教室全部时段 · ${esc(original.name)} · ${free} / ${windows.length} 可用</summary>
+      <p>选择起点查看整段时间和冲突日期。每格相隔 15 分钟，保留原时长。</p>
+      <div class="room-grid" role="group" aria-label="原教室可选起点">${windows.map(w=>{
+        const n = w.conflictWeeks.length;
+        const time = w.start.slice(0,5);
+        const status = n===0?'可用':n===1?`第 ${w.conflictWeeks[0]} 周冲突`:`共 ${n} 周冲突`;
+        return `<button type="button" data-start="${esc(time)}" class="${n?'blocked':''}">
+          <b>${esc(time)}</b><span>${esc(status)}</span></button>`;
+      }).join('')}</div>
+      <div class="slot-summary"><span role="status"></span>
+        <button type="button" class="btn ghost" data-adopt>回填此时段</button></div>
+    </details>`;
+    const buttons = host.querySelectorAll('[data-start]');
+    const adopt = host.querySelector('[data-adopt]');
+    const message = host.querySelector('[role=status]');
+    function select(w) {
+      buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.start===w.start.slice(0,5))));
+      const dates = w.conflictWeeks.map(i=>`第 ${i} 周（${shifted(slot.date,7*(i-1))}）`);
+      message.textContent = span(w)+' · '+(dates.length ? dates.join('、')+' 有冲突' :
+        plan.weeks===1?'当日可用':`连续 ${plan.weeks} 周均可用`);
+      adopt.disabled = dates.length>0;
+      adopt.onclick = dates.length ? null : ()=>apply({...w,roomId:slot.roomId,roomName:original.name});
+    }
+    buttons.forEach((b,i)=>b.onclick=()=>select(windows[i]));
+    select(windows.find(w=>w.start.slice(0,5)===slot.start.slice(0,5)));
+  }
+
   function slotPicker(host, plan, slot, esc, apply) {
     const modes = {spread:'错开时段', choices:'少调时间', sameRoom:'原教室'};
     const explanations = {
@@ -146,6 +178,7 @@ window.ScheduleUI = (() => {
             <button class="btn ghost" data-reset type="button">重置</button></div>
         </form>
         <p>同一学期同一科目只能选一个教学班。名额受课程容量和最小教室座位数限制。选课期内有空位时按候补顺序递补。如遇时间冲突、班级失效或成绩已确认，系统会通知本人并顺延。</p>
+        ${student ? '<p>换平行班时，在目标班点「换到此班」，无需先退课。只有换班成功才会让出原班名额。</p>' : ''}
         ${courses.length ? table(['课程 / 学期','安排','已选 / 名额','候补','操作'], courses.map(enrollmentRow).join('')) :
           empty(query.get('termId')||query.get('q')?'没有符合条件的教学班，请调整学期或关键词。':'暂无学期开课记录')}
         </section>`;
@@ -189,24 +222,36 @@ window.ScheduleUI = (() => {
         const btn = e.target.closest('[data-enroll]');
         if (!btn || busy) return;
         const action = btn.dataset.enroll;
-        if (action === 'back') {
-          btn.parentElement.replaceChildren(dropButton());
-          return;
-        }
-        if (action === 'drop') {
-          btn.parentElement.innerHTML = `<small>退课会撤销未点名课次的请假。</small>
-            <button type="button" class="btn danger" data-enroll="withdraw">确认退课</button>
-            <button type="button" class="btn ghost" data-enroll="back">保留</button>`;
-          return;
-        }
         const courseId = btn.closest('[data-course]').dataset.course;
+        const source = data.switchSources?.[courseId];
+        if (action === 'drop') {
+          confirmAction(btn, 'withdraw', '退课会撤销未点名课次的请假。', '确认退课', '保留');
+          return;
+        }
+        if (action === 'switch') {
+          confirmAction(btn, 'replace',
+            `从 ${sectionLabel(source)} 换到 ${sectionLabel(course(courseId))}。成功后将撤销原班未点名课次的请假。换班失败会保留原班名额和请假。`,
+            '确认换班', '保留原班');
+          return;
+        }
         const id = encodeURIComponent(courseId);
         const path = ['cancel','retry'].includes(action) ? '/waitlist/' : '/enroll/';
+        const suffix = action === 'replace' ? '?'+new URLSearchParams({
+          replaceCourseId:source.courseId, expectedSourceTeacherId:source.sourceTeacherId,
+          expectedTargetTeacherId:source.targetTeacherId
+        }) : '';
         run(async () => {
-          const result = await call(['withdraw','cancel'].includes(action) ? 'DELETE' : 'POST', path+id);
+          try {
+            const result = await call(['withdraw','cancel'].includes(action) ? 'DELETE' : 'POST', path+id+suffix);
+            if (!live()) return;
+            toast({CANCELLED:'已取消候补',WITHDRAWN:'已退课',ENROLLED:'已选入课程',WAITING:'已加入候补',
+              SWITCHED:'换班成功，已加入 '+sectionLabel(course(courseId)),
+              CHECKED:'已核对候补，递补 '+result.promoted+' 人'}[result.status]);
+          } catch (error) {
+            if (action !== 'replace' || ![404,409].includes(error.status)) throw error;
+            if (live()) toast('换班未完成，'+error.message, true);
+          }
           if (!live()) return;
-          toast({CANCELLED:'已取消候补',WITHDRAWN:'已退课',ENROLLED:'已选入课程',WAITING:'已加入候补',
-            CHECKED:'已核对候补，递补 '+result.promoted+' 人'}[result.status]);
           const top = mount.closest('.body').scrollTop;
           const updated = await reload();
           if (!updated?.isConnected) return;
@@ -221,13 +266,21 @@ window.ScheduleUI = (() => {
       return;
     }
 
-    function dropButton() {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'btn ghost';
-      btn.dataset.enroll = 'drop';
-      btn.textContent = '退课';
-      return btn;
+    function sectionLabel(c) {
+      return c.teacher+'（'+c.courseId+'）';
+    }
+    function confirmAction(btn, action, message, confirm, cancel) {
+      const toolbar = btn.parentElement;
+      const original = [...toolbar.childNodes];
+      toolbar.innerHTML = `<small>${esc(message)}</small>
+        <button type="button" class="btn ${action==='withdraw'?'danger':'primary'}" data-enroll="${action}">${confirm}</button>
+        <button type="button" class="btn ghost">${cancel}</button>`;
+      toolbar.lastElementChild.onclick = () => {
+        if (busy) return;
+        toolbar.replaceChildren(...original);
+        btn.focus();
+      };
+      toolbar.querySelector('[data-enroll]').focus();
     }
     function enrollmentRow(c) {
       const limit = Math.min(c.capacity,c.roomLimit ?? c.capacity);
@@ -237,12 +290,17 @@ window.ScheduleUI = (() => {
       const canDrop = !ended && !early && today<=c.dropClosesOn;
       const remaining = Math.max(0, limit - c.enrolled);
       const seats = ended ? '学期已结束' : remaining ? '余 ' + remaining + ' 席' : '已满额';
-      const action = (key, label) => `<button type="button" class="btn ${key==='join'?'primary':'ghost'}" data-enroll="${key}">${label}</button>`;
+      const source = !c.joined && data.switchSources?.[c.courseId];
+      const action = (key, label) => `<button type="button" class="btn ${['join','switch'].includes(key)?'primary':'ghost'}" data-enroll="${key}">${label}</button>`;
       let control = '';
       if (student) {
-        if (c.position) control = action('cancel','取消候补');
-        else if (c.joined && canDrop) control = action('drop','退课');
-        else if (!c.joined && canAdd) control = action('join',c.enrolled >= limit ? '申请候补' : '选课');
+        if (source && canAdd) {
+          if (source.addOpensOn && today < source.addOpensOn) control = '<small>原班尚未开放退课</small>';
+          else if (today > source.dropClosesOn) control = '<small>原班退课已截止</small>';
+          else control = remaining ? action('switch','换到此班') : '<small>满额，暂不能换班</small>';
+        } else if (c.joined && canDrop && !c.position) control = action('drop','退课');
+        else if (!c.joined && canAdd && !c.position) control = action('join',remaining ? '选课' : '申请候补');
+        if (c.position) control += action('cancel','取消候补');
         if (c.blockedReason && !c.joined) control += action('cancel','撤销申请');
       } else if (canAdd && c.waiting > 0) control = action('retry','检查递补');
       const status = ended ? '' : early ? esc(c.addOpensOn)+' 开放' :
@@ -252,8 +310,9 @@ window.ScheduleUI = (() => {
       return `<tr data-course="${esc(c.courseId)}"><td><b>${title(c)}</b> ${c.joined ? tag('已选') : ''}
         <small>${esc(c.term+' · '+c.teacher+' · '+c.credits+' 学分')}</small>
         <small>开课编号 ${esc(c.courseId)}</small>
+        ${source ? `<small>已选平行班 · ${esc(sectionLabel(source))}</small>` : ''}
         <small>选课截止 ${esc(c.addClosesOn)} · 退课截止 ${esc(c.dropClosesOn)}</small>
-        ${c.blockedReason&&!c.joined ? `<small class="sc-warn">递补未成功，${esc(c.blockedReason)}。${canAdd?'请核对后重新申请，满员时会重新排到队尾。':''}</small>`:''}</td>
+        ${c.blockedReason&&!c.joined ? `<small class="sc-warn">递补未成功，${esc(c.blockedReason)}。${canAdd&&!source?'请核对后重新申请，满员时会重新排到队尾。':''}</small>`:''}</td>
         <td>${times}</td><td>${esc(c.enrolled+' / '+limit)}${Ink.gauge(c.enrolled,limit)}<small>${esc(seats)}</small></td>
         <td>${esc(c.waiting)} 人${c.position?`<small>我的位置 · 第 ${esc(c.position)} 位</small>`:''}</td>
         <td>${status?`<small>${status}</small>`:''}<div class="edu-toolbar">${control||(status?'':'—')}</div></td></tr>`;
@@ -540,8 +599,8 @@ window.ScheduleUI = (() => {
             return `<li${busy?' class="clash"':''}><b>第 ${i+1} 周</b><span>${shifted(slot.date,i*7).slice(5)} · ${busy?'冲突':'无冲突'}</span></li>`;
           }).join('')}</ol>`;
         choices.innerHTML = warning + `<div class="slot-summary"><span>${esc(scope)} · ${plan.enrolled} 人</span>
-          <b>${status}</b></div>${!reason && conflict?`<p class="slot-conflict">${esc(conflict)}</p>`:''}${strip}<div data-picker></div>`;
-        if (plan.availableStarts) slotPicker(choices.querySelector('[data-picker]'),plan,slot,esc,item=>{
+          <b>${status}</b></div>${!reason && conflict?`<p class="slot-conflict">${esc(conflict)}</p>`:''}${strip}<div data-picker></div><div data-windows></div>`;
+        const apply = item=>{
           if (busy || snapshot!==revision || !live() || !form.isConnected) return;
           const fill = source=>{
             fields.roomId.value=source.roomId;
@@ -558,7 +617,9 @@ window.ScheduleUI = (() => {
             await suggest();
           });
           form.querySelector('[type=submit]').focus();
-        });
+        };
+        if (plan.availableStarts) slotPicker(choices.querySelector('[data-picker]'),plan,slot,esc,apply);
+        roomTimeline(choices.querySelector('[data-windows]'),plan,slot,room(slot.roomId),esc,apply);
         choices.scrollIntoView({block:'nearest'});
       }
       finder.onclick=()=>{if (form.reportValidity()) run(()=>suggest());};

@@ -22,9 +22,10 @@ final class SlotFinder {
 
     record Choice(String roomId, String roomName, int capacity, LocalTime start, LocalTime end,
                   int shiftMinutes) {}
+    record RoomWindow(LocalTime start, LocalTime end, List<Integer> conflictWeeks) {}
     record Plan(int weeks, LocalDate lastDate, int enrolled, int suitableRooms, boolean roomTooSmall,
                 List<Integer> conflictWeeks, int availableStarts, List<Choice> choices,
-                List<Choice> sameRoom, List<Choice> spread) {}
+                List<Choice> sameRoom, List<Choice> spread, List<RoomWindow> roomTimeline) {}
 
     private SlotFinder() {}
 
@@ -42,7 +43,9 @@ final class SlotFinder {
         int duration = minute(slot.end()) - requested;
         LocalDate last = slot.date().plusWeeks(search.weeks() - 1L);
         BitSet shared = new BitSet();
-        BitSet conflicts = new BitSet();
+        // Retain the week for the original room without disclosing the other course or its members.
+        BitSet[] weekly = new BitSet[search.weeks()];
+        for (int i = 0; i < weekly.length; i++) weekly[i] = new BitSet();
         Map<String, BitSet> occupied = new HashMap<>();
         // The intersection of free slots across weeks is the complement of their union of conflicts.
         jdbc.query("""
@@ -64,8 +67,8 @@ final class SlotFinder {
             int a = minute(rs.getObject(2, LocalTime.class));
             int b = minute(rs.getObject(3, LocalTime.class));
             blocked.set(Math.max(0, a - duration + 1), b);
-            if ((allRooms || roomId.equals(slot.roomId())) && requested < b && requested + duration > a) {
-                conflicts.set(days / 7 + 1);
+            if (allRooms || roomId.equals(slot.roomId())) {
+                weekly[days / 7].set(Math.max(0, a - duration + 1), b);
             }
         }, course.id(), course.teacherId(), course.id(), slot.date(), last,
                 search.sessionId() == null ? "" : search.sessionId(),
@@ -87,9 +90,24 @@ final class SlotFinder {
         }
         // The requested room sorts first at every time, so filtering cannot hide a feasible placement.
         List<Choice> sameRoom = choices.stream().filter(c -> c.roomId().equals(slot.roomId())).limit(3).toList();
+        List<RoomWindow> timeline = new ArrayList<>();
+        if (original.capacity() >= course.members()) {
+            for (int start = requested - RADIUS; start <= requested + RADIUS; start += STEP) {
+                if (start < 0 || start + duration > LAST_MINUTE) continue;
+                timeline.add(new RoomWindow(time(start), time(start + duration), conflictsAt(weekly, start)));
+            }
+        }
         return new Plan(search.weeks(), last, course.members(), rooms.size(), original.capacity() < course.members(),
-                conflicts.stream().boxed().toList(), choices.size(), choices.stream().limit(3).toList(),
-                sameRoom, spread(choices, duration));
+                conflictsAt(weekly, requested), choices.size(), choices.stream().limit(3).toList(),
+                sameRoom, spread(choices, duration), timeline);
+    }
+
+    private static List<Integer> conflictsAt(BitSet[] weekly, int minute) {
+        List<Integer> weeks = new ArrayList<>();
+        for (int i = 0; i < weekly.length; i++) {
+            if (weekly[i].get(minute)) weeks.add(i + 1);
+        }
+        return weeks;
     }
 
     /** Anchor the nearest feasible time. Maximize the union of three equal-length intervals,

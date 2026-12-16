@@ -95,6 +95,8 @@ public class CampusController {
     record OfferingEdit(@NotBlank @Size(max=32) String expectedTeacherId, @NotNull @Min(0) Integer revision,
                         @NotBlank @Pattern(regexp="[A-Z0-9-]{2,20}") String code,
                         @NotBlank @Size(max=100) String name,
+                        @Min(value=1,message="选课容量至少为 1 人") @Max(value=5000,message="选课容量不能超过 5000 人")
+                        @Digits(integer=4,fraction=0,message="选课容量须为 1 至 5000 的整数") BigDecimal capacity,
                         LocalDate addOpensOn, LocalDate addClosesOn, LocalDate dropClosesOn) {}
 
     @PutMapping("/offerings/{id}")

@@ -97,8 +97,29 @@
         DELETE FROM student
         WHERE student_id = #{studentId}
           AND NOT EXISTS (SELECT 1 FROM course_member m WHERE m.student_id = #{studentId})
+          AND NOT EXISTS (SELECT 1 FROM campus_waitlist w WHERE w.student_id = #{studentId})
           AND NOT EXISTS (SELECT 1 FROM score sc WHERE sc.student_id = #{studentId} AND sc.score IS NOT NULL)
     </delete>
+
+    <select id="hasWaitlistTicket" resultType="boolean">
+        SELECT EXISTS (SELECT 1 FROM campus_waitlist WHERE student_id = #{studentId})
+    </select>
+
+    <!-- Older installations can contain tickets or personal records left after an account deletion. -->
+    <select id="hasStudentHistory" resultType="boolean">
+        SELECT EXISTS (SELECT 1 FROM campus_waitlist WHERE student_id = #{studentId})
+            OR EXISTS (SELECT 1 FROM campus_notice WHERE recipient_role='STUDENT' AND recipient = #{studentId})
+            OR EXISTS (SELECT 1 FROM course_member WHERE student_id = #{studentId})
+            OR EXISTS (SELECT 1 FROM campus_attendance WHERE student_id = #{studentId})
+            OR EXISTS (SELECT 1 FROM campus_leave_archive WHERE student_id = #{studentId})
+            OR EXISTS (SELECT 1 FROM campus_transfer WHERE student_id = #{studentId})
+            OR EXISTS (SELECT 1 FROM score WHERE student_id = #{studentId})
+            OR EXISTS (SELECT 1 FROM grade_audit_event WHERE student_id = #{studentId})
+            OR EXISTS (SELECT 1 FROM result_component WHERE student_id = #{studentId})
+            OR EXISTS (SELECT 1 FROM result_review WHERE student_id = #{studentId})
+            OR EXISTS (SELECT 1 FROM result_change WHERE student_id = #{studentId})
+            OR EXISTS (SELECT 1 FROM result_transcript WHERE student_id = #{studentId})
+    </select>
 
     <select id="lockAccountNames" resultType="int">
         SELECT id FROM campus_mutex WHERE id = 1 FOR UPDATE

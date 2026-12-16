@@ -284,6 +284,18 @@ public class MemberService {
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Map<String, Object> removeMember(String teacherId, String courseId, String studentId) {
         enrollment.lock();
+        departUnderLock(teacherId, courseId, studentId);
+        enrollment.afterRemoval(courseId);
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("removed", true);
+        body.put("studentId", studentId);
+        body.put("memberTotalAfter", memberMapper.countByCourse(courseId));
+        return body;
+    }
+
+    /** Caller holds the campus lock and publishes the vacancy after settling both rosters. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void departUnderLock(String teacherId, String courseId, String studentId) {
         courseService.requireOwnedCourse(teacherId, courseId);
 
         // Use the same order as membership creation. Once the sheet lock is held,
@@ -329,12 +341,7 @@ public class MemberService {
             groupMapper.deleteById(member.getGroupId());
         }
 
-        Map<String, Object> body = new LinkedHashMap<>();
-        enrollment.afterRemoval(courseId, member.getStudentId());
-        body.put("removed", true);
-        body.put("studentId", studentId);
-        body.put("memberTotalAfter", memberMapper.countByCourse(courseId));
-        return body;
+        enrollment.recordDeparture(courseId, member.getStudentId());
     }
 
     /** 取某成员在本课程里的分数（未录入返回 null）。 */

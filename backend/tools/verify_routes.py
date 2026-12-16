@@ -299,6 +299,34 @@ def enrollment(a):
     assert promoted["joined"] and promoted["enrolled"] == 1 and promoted["waiting"] == 0
     assert call("POST", "/campus/courses/" + course + "/handoff", admin, {"from": "t_01", "to": "t_02"})["changed"]
     assert any(c["courseId"] == course for c in call("GET", "/teacher/courses", a.login("teacher02"))["items"])
+    # A switch must not give away the original seat if a stale catalog showed a vacancy.
+    parallel = call("POST", "/campus/offerings", admin, dict(
+        term, code="EV-001", name="课程验收", teacherId="t_01", credits=2, capacity=1))["courseId"]
+    target = "/schedule/enroll/" + parallel
+    change = target + "?replaceCourseId=" + course + "&expectedSourceTeacherId=t_02&expectedTargetTeacherId=t_01"
+    assert call("POST", target, student)["status"] == "ENROLLED"
+    waiting, tail = a.login("s2026010104"), a.login("s2026010103")
+    assert call("POST", enroll, waiting)["status"] == "WAITING"
+    assert call("POST", enroll, tail)["status"] == "WAITING"
+
+    def catalog(user):
+        rows = call("GET", "/schedule/enroll?q=EV-001", user)["courses"]
+        return {c["courseId"]: c for c in rows}
+
+    def enrolled(user):
+        return {key for key, c in catalog(user).items() if c["joined"]}
+
+    call("POST", change, other, expected=409)
+    assert enrolled(other) == {course} and not enrolled(waiting)
+    assert catalog(other)[parallel]["position"] is None
+    assert [catalog(p)[course]["position"] for p in (waiting, tail)] == [1, 2]
+    adjust = dict(edit, capacity=2)
+    assert call("PUT", "/campus/offerings/" + parallel, admin, adjust)["revision"] == 1
+    call("PUT", "/campus/offerings/" + parallel, admin, dict(adjust, capacity=3), 409)
+    assert catalog(other)[parallel]["capacity"] == 2
+    assert call("POST", change, other)["status"] == "SWITCHED"
+    assert enrolled(other) == enrolled(student) == {parallel} and enrolled(waiting) == {course}
+    assert not enrolled(tail) and catalog(tail)[course]["position"] == 1
 
 
 def compare_slots(a, slot):
@@ -327,6 +355,11 @@ def compare_slots(a, slot):
             return -len(minutes), sum(abs(s) for s in selection)
 
         assert plan["availableStarts"] == len(valid)
+        # The full original-room timeline includes the rejected starts and their actual weeks.
+        offsets = [n for n in range(-180, 181, 15) if 0 <= start + n and start + n + duration < 1440]
+        assert [(row["start"][:5], row["end"][:5], row["conflictWeeks"]) for row in plan["roomTimeline"]] == [
+            (clock(start + n), clock(start + n + duration), [] if n in valid else [2]) for n in offsets
+        ]
         assert plan["conflictWeeks"] == ([] if 0 in valid else [2])
         assert plan["choices"] == plan["sameRoom"]
         assert [c["shiftMinutes"] for c in plan["choices"]] == nearest
@@ -413,6 +446,8 @@ def report(audit, jar_hash, database="临时 H2 教学库"):
         f"- 通过 **{len(audit.passed)} / {len(audit.routes)}** 项。每行对应上述同一构建。",
         f"- 连续两周样例逐一预检了 25 个候选。按相同顺序，第 {audit.previews} 次预检找到第三个可用时间，"
         "一次建议请求按少调时间返回相同的前三项。只比较该样例的请求次数。",
+        "- 另核对原教室全部起点的起止时间与冲突周。目标班满员时换班失败，原班名额保留。"
+        "教务扩容并拒绝过期提交后，换班成功，原班按序递补。逐个账号重新读取名册。",
         f"- 错开时段实测 {audit.cases} 组，均保留最近可行项且与逐分钟枚举的最佳覆盖及调整量一致。"
         f"其中 {audit.improved} 组比仅按距离排序覆盖更多不同分钟。以上为同一课表下不同起点与时长的教学样例。",
         "- 缓考学生的补考申请被驳回后，学生成绩单、历史版本、学习进度、教师成绩册版本和导出内容均保持原样。",

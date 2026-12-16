@@ -29,6 +29,22 @@ class CourseLifecycleTest extends ApiTestSupport {
         return ok(postReq(CATALOG,admin,offering(term,teacher))).get("courseId").asText();
     }
 
+    private String capacityEdit(int revision, int capacity) {
+        return """
+                {"expectedTeacherId":"t_01","revision":%d,"code":"%s","name":"Linear Algebra","capacity":%d}
+                """.formatted(revision, CODE, capacity);
+    }
+
+    private String queuedCourse(String admin, String... applicants) throws Exception {
+        String create = offering(term(admin, "调额学期"), "t_01").replace("\"capacity\":40", "\"capacity\":1");
+        String id = ok(postReq(CATALOG, admin, create)).get("courseId").asText();
+        ok(postReq(ENROLL + id, studentToken(), "{}"));
+        for (String applicant : applicants) {
+            assertThat(ok(postReq(ENROLL + id, login(applicant), "{}")).path("status").asText()).isEqualTo("WAITING");
+        }
+        return id;
+    }
+
     private JsonNode find(JsonNode items, String courseId) {
         for (JsonNode item : items)
             if (courseId.equals(item.path("courseId").asText())) return item;
@@ -105,6 +121,81 @@ class CourseLifecycleTest extends ApiTestSupport {
         String next=change.replace("revision\":0","revision\":1");
         expect(409,putReq(path,admin,next.replace("数学基础","教学记录不可改")));
         assertThat(ok(putReq(path,admin,next.replace("2199-10-02","2199-10-05"))).path("revision").asInt()).isEqualTo(2);
+    }
+
+    @Test void expansionPromotesByTicketUpToTheSmallestExamRoomAndNotifiesOnlyOnce() throws Exception {
+        String admin = login("admin01"), id = queuedCourse(admin, "s2026010104", "s2026010103", "s2026010102");
+        jdbc.update("INSERT INTO campus_room(room_id,name,capacity) VALUES ('exam3','机房',3)");
+        jdbc.update("""
+                INSERT INTO campus_session(session_id,course_id,room_id,kind,session_date,starts_at,ends_at) VALUES
+                ('lesson',?,'rm_a','CLASS','2031-06-01','08:00','09:00'),
+                ('exam',?,'exam3','EXAM','2031-06-02','08:00','09:00')
+                """, id, id);
+        String path = CATALOG + "/" + id;
+        assertThat(ok(putReq(path, admin, capacityEdit(0, 5))).path("revision").asInt()).isOne();
+        expect(409, putReq(path, admin, capacityEdit(0, 6)));
+        assertThat(jdbc.queryForObject("SELECT capacity FROM campus_offering WHERE course_id=?", Integer.class, id))
+                .isEqualTo(5);
+        assertThat(jdbc.queryForList("SELECT student_id FROM course_member WHERE course_id=?", String.class, id))
+                .containsExactlyInAnyOrder("stu_0101", "stu_0104", "stu_0103");
+        assertThat(jdbc.queryForList("SELECT student_id FROM campus_waitlist WHERE course_id=?", String.class, id))
+                .containsExactly("stu_0102");
+        assertThat(jdbc.queryForList("SELECT recipient FROM campus_notice WHERE event_key LIKE 'wait-ok-%'", String.class))
+                .containsExactlyInAnyOrder("stu_0104", "stu_0103");
+        assertThat(jdbc.queryForObject("""
+                SELECT summary FROM campus_notice WHERE recipient_role='TEACHER' AND recipient='t_01' AND event_key=?
+                """, String.class, "offering-" + id + "-1")).contains("容量 1 → 5");
+        assertThat(jdbc.queryForObject("SELECT details FROM campus_log WHERE action_name='修改开课'", String.class))
+                .contains(id, "容量 1 → 5");
+    }
+
+    @Test void shrinkCannotRemoveMembersOrPartiallySaveAnotherChange() throws Exception {
+        String admin = login("admin01"), id = open(admin, term(admin, "缩容学期"), "t_01"), path = CATALOG + "/" + id;
+        ok(postReq(ENROLL + id, studentToken(), "{}"));
+        ok(postReq(ENROLL + id, login("s2026010102"), "{}"));
+        String invalid = capacityEdit(0, 1).replace("}", ",\"addClosesOn\":\"2001-01-01\"}");
+        var result = expect(409, putReq(path, admin, invalid));
+        assertThat(result.path("error").asText()).isEqualTo("CAPACITY");
+        assertThat(result.path("message").asText()).contains("2");
+        assertThat(jdbc.queryForObject("""
+                SELECT COUNT(*) FROM campus_offering WHERE course_id=? AND revision=0 AND capacity=40 AND add_closes_on IS NULL
+                """, Integer.class, id)).isOne();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM campus_log WHERE action_name='修改开课'", Integer.class)).isZero();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM campus_notice WHERE event_key LIKE 'offering-%'", Integer.class)).isZero();
+        ok(putReq(path, admin, capacityEdit(0, 2)));
+        assertThat(ok(postReq(ENROLL + id, login("s2026010103"), "{}")).path("status").asText()).isEqualTo("WAITING");
+        assertThat(jdbc.queryForList("SELECT student_id FROM course_member WHERE course_id=?", String.class, id))
+                .containsExactlyInAnyOrder("stu_0101", "stu_0102");
+    }
+
+    @Test void capacityRequiresAdminValidWholeSeatsAndAnUnfinishedTerm() throws Exception {
+        String admin = login("admin01"), term = term(admin, "调额校验"), id = open(admin, term, "t_01");
+        String path = CATALOG + "/" + id, edit = capacityEdit(0, 5000);
+        expect(403, putReq(path, teacherToken(), edit));
+        expect(403, putReq(path, studentToken(), edit));
+        expect(409, putReq(path, admin, edit.replace("t_01", "t_02")));
+        for (String invalid : new String[]{"0", "5001", "2.5"}) {
+            assertThat(expect(400, putReq(path, admin, edit.replace("5000", invalid)))
+                    .path("fieldErrors").path(0).path("field").asText()).isEqualTo("capacity");
+        }
+        ok(putReq(path, admin, edit));
+        jdbc.update("UPDATE campus_term SET ends_on='2001-01-01' WHERE term_id=?", term);
+        assertThat(expect(409, putReq(path, admin, capacityEdit(1, 1))).path("error").asText()).isEqualTo("TERM_CLOSED");
+        assertThat(jdbc.queryForObject("SELECT capacity FROM campus_offering WHERE course_id=?", Integer.class, id))
+                .isEqualTo(5000);
+    }
+
+    @Test void expansionRespectsEditedDatesAndDateOnlyClientsKeepTheNewCapacity() throws Exception {
+        String admin = login("admin01"), id = queuedCourse(admin, "s2026010102", "s2026010103", "s2026010104");
+        String path = CATALOG + "/" + id;
+        ok(putReq(path, admin, capacityEdit(0, 2).replace("}", ",\"addOpensOn\":\"2199-01-01\"}")));
+        ok(putReq(path, admin, capacityEdit(1, 3).replace("}", ",\"addClosesOn\":\"2001-01-01\"}")));
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM course_member WHERE course_id=?", Integer.class, id)).isOne();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM campus_notice WHERE event_key LIKE 'wait-ok-%'", Integer.class)).isZero();
+        ok(putReq(path, admin, capacityEdit(2, 3).replace(",\"capacity\":3", "")));
+        assertThat(jdbc.queryForObject("SELECT capacity FROM campus_offering WHERE course_id=?", Integer.class, id)).isEqualTo(3);
+        assertThat(jdbc.queryForList("SELECT student_id FROM course_member WHERE course_id=?", String.class, id))
+                .containsExactlyInAnyOrder("stu_0101", "stu_0102", "stu_0103");
     }
 
     @Test void invalidWindowFailsBeforeCreationAndNewDatesAreStored() throws Exception {

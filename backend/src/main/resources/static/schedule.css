@@ -48,6 +48,16 @@
 .sc-view .slot-finder .slot-conflict {color:var(--bad-fg);font-weight:600}
 .slot-summary,.slot-tip {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 14px;margin:10px 0}
 .slot-summary b,.slot-coverage {color:var(--pri)}
+.slot-finder [data-timeline] {margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.slot-finder [data-timeline] summary {cursor:pointer;color:var(--pri-deep);font-weight:650;padding:5px 0}
+.slot-finder .room-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(80px,100%),1fr));gap:6px;margin:12px 0}
+.room-grid button {border:1px solid var(--card-line);border-radius:9px;background:var(--pri-tint);color:var(--pri-deep);
+  font:inherit;font-variant-numeric:tabular-nums;min-height:54px;cursor:pointer;padding:5px 2px}
+.room-grid span {display:block;font-size:12px}
+.room-grid .blocked {color:var(--bad-fg);background:var(--panel-warm)}
+.room-grid button[aria-pressed=true] {box-shadow:inset 0 0 0 2px currentColor}
+.room-grid button:focus-visible {outline:2px solid var(--jade);outline-offset:2px}
+.slot-finder [data-timeline] [role=status] {min-width:0;flex:1 1 235px;color:var(--ink)}
 .slot-switch {
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:4px;
   background:var(--panel-warm);border-radius:12px;max-width:430px;margin-top:14px

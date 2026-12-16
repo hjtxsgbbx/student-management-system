@@ -54,6 +54,10 @@ public interface StudentMapper {
     /** 条件删除：无课程成员且无已填成绩时才真的删（BR06 的并发安全版）。 */
     int deleteIfUnreferenced(@Param("studentId") String studentId);
 
+    boolean hasWaitlistTicket(@Param("studentId") String studentId);
+
+    boolean hasStudentHistory(@Param("studentId") String studentId);
+
     /** Lock before the first account lookup so all roles see newly committed login names. */
     int lockAccountNames();
 

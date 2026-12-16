@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 class EnrollmentService {
+    private static final int TICKETS_PER_RECHECK = 32;
     private final ScheduleStore store;
     private final MemberService members;
     private final EnrollmentGuard guard;
@@ -35,28 +36,41 @@ class EnrollmentService {
     }
 
     record Result(String status, int promoted) {}
-    private record Ticket(long id, String studentId) {}
+    private record Ticket(long id, String studentId, boolean outdated) {}
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
-    public Result enroll(String courseId) {
+    public Result enroll(String courseId, String replaceCourseId, String expectedSourceTeacherId,
+                         String expectedTargetTeacherId) {
         String student = AuthContext.requireStudent().userId();
+        // Switching changes both rosters. Take the exclusive campus lock before the normal admission
+        // locks so we never upgrade a shared lock, and serialize with grade writers on the target row.
+        if (replaceCourseId != null) guard.lock();
         guard.lockAdmission(courseId);
+        if (replaceCourseId == null) return applyUnderLock(courseId, student);
+        var source = store.switchSources(student, List.of(courseId)).get(courseId);
+        if (source == null || !source.courseId().equals(replaceCourseId) || store.member(courseId, student)
+                || !source.sourceTeacherId().equals(expectedSourceTeacherId)
+                || !source.targetTeacherId().equals(expectedTargetTeacherId)) {
+            throw conflict("SWITCH_CHANGED", "原班、目标班或授课教师已变化，请刷新后重新确认");
+        }
+        dropUnderLock(store.course(replaceCourseId), student);
+        // Only a confirmed seat commits the departure, archived leaves, queue changes and notices.
+        if (!"ENROLLED".equals(applyUnderLock(courseId, student).status())) {
+            throw conflict("SWITCH_UNAVAILABLE", "目标班已满或有候补优先，原班名额和请假已保留");
+        }
+        // A student queued for both sections must have their target ticket considered first.
+        guard.afterRemoval(replaceCourseId);
+        return new Result("SWITCHED", 0);
+    }
+
+    private Result applyUnderLock(String courseId, String student) {
         Seats seats = guard.seats(courseId, student);
         if (seats == null) throw EnrollmentGuard.noOffering();
         if (seats.joined()) return new Result("ENROLLED", 0);
         seats.requireOpen(false);
         boolean available = seats.used() < seats.limit();
         List<Ticket> waiting = available ? queue(courseId) : List.of();
-        if (!waiting.isEmpty()) {
-            // A newly available seat can trigger several promotions. Two courses can
-            // have the same students queued in opposite order. Lock by ID, serve by ticket.
-            var applicants = new TreeSet<String>();
-            applicants.add(student);
-            for (Ticket entry : waiting) applicants.add(entry.studentId());
-            for (String id : applicants) {
-                jdbc.queryForList("SELECT student_id FROM student WHERE student_id=? FOR UPDATE", String.class, id);
-            }
-        }
+        if (!waiting.isEmpty()) lockApplicants(waiting, student);
         Eligibility applicant = check(courseId, student);
         if (applicant.reason != null) throw conflict("ENROLLMENT_BLOCKED", applicant.reason);
         // Re-applying after an unsuccessful promotion creates a fresh ticket at the tail.
@@ -87,12 +101,18 @@ class EnrollmentService {
             }
             return new Result("CANCELLED", 0);
         }
+        dropUnderLock(c, student);
+        guard.afterRemoval(c.id());
+        return new Result("WITHDRAWN", 0);
+    }
+
+    private void dropUnderLock(ScheduleStore.Course c, String student) {
         LocalDate today = LocalDate.now();
         if (today.isAfter(c.ends())) throw conflict("TERM_CLOSED", "学期已结束，不能再退课");
         if (today.isAfter(c.dropCloses())) throw conflict("DROP_CLOSED", "已过退课截止日期");
         if (c.opens() != null && today.isBefore(c.opens())) throw conflict("DROP_NOT_OPEN", "尚未开放自助退课");
         try {
-            members.removeMember(c.teacherId(), courseId, student);
+            members.departUnderLock(c.teacherId(), c.id(), student);
         } catch (ApiException ex) {
             // The teacher workflow can return an unpublished score in its error details.
             if ("HAS_COMPONENTS".equals(ex.getError())) {
@@ -103,7 +123,6 @@ class EnrollmentService {
             }
             throw ex;
         }
-        return new Result("WITHDRAWN", 0);
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
@@ -124,21 +143,57 @@ class EnrollmentService {
         }
     }
 
+    /** Each scheduled course gets its own transaction. Re-read the window and seats after waiting for the lock. */
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public void recheckOpening(String courseId) {
+        guard.lockAdmission(courseId);
+        Seats seats = guard.seats(courseId, "");
+        if (seats == null || seats.opens() == null || !seats.open(LocalDate.now()) || seats.used() >= seats.limit()) return;
+        List<Ticket> waiting = queue(courseId, TICKETS_PER_RECHECK);
+        lockApplicants(waiting, null);
+        promote(courseId, seats, null, waiting);
+    }
+
+    private void lockApplicants(List<Ticket> waiting, String applicant) {
+        // Two courses can have the same students queued in opposite order. Lock by ID, serve by ticket.
+        var applicants = new TreeSet<String>();
+        if (applicant != null) applicants.add(applicant);
+        for (Ticket entry : waiting) applicants.add(entry.studentId());
+        for (String id : applicants) {
+            jdbc.queryForList("SELECT student_id FROM student WHERE student_id=? FOR UPDATE", String.class, id);
+        }
+    }
+
     private List<Ticket> queue(String courseId) {
+        return queue(courseId, Integer.MAX_VALUE);
+    }
+
+    private List<Ticket> queue(String courseId, int limit) {
         return jdbc.query("""
-                SELECT ticket, student_id FROM campus_waitlist WHERE course_id=? AND blocked_reason IS NULL
-                ORDER BY ticket
-                """, (rs, i) -> new Ticket(rs.getLong(1), rs.getString(2)), courseId);
+                SELECT w.ticket,w.student_id,(s.student_id IS NULL OR w.queued_at<s.created_at)
+                FROM campus_waitlist w LEFT JOIN student s ON s.student_id=w.student_id
+                WHERE w.course_id=? AND w.blocked_reason IS NULL ORDER BY w.ticket LIMIT ?
+                """, (rs, i) -> new Ticket(rs.getLong(1), rs.getString(2), rs.getBoolean(3)), courseId, limit);
     }
 
     private int promote(String courseId, Seats seats, String applicant) {
+        return promote(courseId, seats, applicant, null);
+    }
+
+    private int promote(String courseId, Seats seats, String applicant, List<Ticket> lockedQueue) {
         if (seats == null || !seats.open(LocalDate.now())) return 0;
         int places = seats.limit() - seats.used();
         if (places <= 0) return 0;
         int promoted = 0;
-        for (Ticket entry : queue(courseId)) {
+        for (Ticket entry : lockedQueue != null ? lockedQueue : queue(courseId)) {
             if (promoted >= places) break;
             String student = entry.studentId();
+            // An older installation may have reassigned a deleted student's ID. Never notify its new owner.
+            if (entry.outdated()) {
+                jdbc.update("UPDATE campus_waitlist SET blocked_reason=? WHERE ticket=?",
+                        "历史候补身份无法核实，请撤销后重新申请", entry.id());
+                continue;
+            }
             if (store.member(courseId, student)) {
                 jdbc.update("DELETE FROM campus_waitlist WHERE ticket=?", entry.id());
                 continue;

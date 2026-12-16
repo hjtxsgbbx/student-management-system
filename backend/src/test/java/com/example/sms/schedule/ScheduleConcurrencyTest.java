@@ -1,8 +1,10 @@
 package com.example.sms.schedule;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
 import com.example.sms.ApiTestSupport;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
@@ -15,9 +17,35 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-@TestPropertySource(properties = "spring.datasource.url=jdbc:h2:mem:schedule_race;MODE=MySQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE")
+@TestPropertySource(properties = {
+        "spring.datasource.url=jdbc:h2:mem:schedule_race;MODE=MySQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE",
+        "app.enrollment.waitlist-interval-millis=250"
+})
 @DirtiesContext
 class ScheduleConcurrencyTest extends ApiTestSupport {
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void scheduledTaskFillsAnOpenSeatWithoutAnApiRequest() {
+        jdbc.update("INSERT INTO campus_term VALUES ('auto-term','自动递补','2020-01-01','2099-12-31')");
+        jdbc.update("""
+                INSERT INTO course(course_id,code,name,owner_teacher_id,created_at)
+                VALUES ('auto','AUTO','自动递补','t_01',CURRENT_TIMESTAMP)
+                """);
+        jdbc.update("""
+                INSERT INTO campus_offering(course_id,term_id,subject_code,credits,capacity,add_opens_on)
+                VALUES ('auto','auto-term','AUTO',2,1,?)
+                """, LocalDate.now().minusDays(1));
+        jdbc.update("""
+                INSERT INTO campus_waitlist(course_id,student_id,queued_at)
+                VALUES ('auto','stu_0102',CURRENT_TIMESTAMP),('auto','stu_0101',CURRENT_TIMESTAMP)
+                """);
+        await().atMost(10, TimeUnit.SECONDS).untilAsserted(() ->
+                assertThat(jdbc.queryForList("SELECT student_id FROM course_member WHERE course_id='auto'", String.class))
+                        .containsExactly("stu_0102"));
+        assertThat(jdbc.queryForList("SELECT student_id FROM campus_waitlist WHERE course_id='auto'", String.class))
+                .containsExactly("stu_0101");
+    }
+
     @Test
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
     void simultaneousParallelApplicationsLeaveOneSeatAndNoTicket() throws Exception {
