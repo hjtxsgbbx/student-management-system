@@ -1,6 +1,7 @@
 package com.example.sms.mapper;
 
 import com.example.sms.domain.Scoresheet;
+import com.example.sms.workspace.GradeRoster;
 import java.time.LocalDateTime;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -14,6 +15,8 @@ public interface ScoresheetMapper {
     Scoresheet findByGroupId(@Param("groupId") String groupId);
 
     Scoresheet findByGroupIdForUpdate(@Param("groupId") String groupId);
+
+    GradeRoster inspectRoster(Scoresheet sheet);
 
     int insert(Scoresheet row);
 

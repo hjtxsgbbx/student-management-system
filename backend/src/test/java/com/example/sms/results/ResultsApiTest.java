@@ -24,6 +24,38 @@ class ResultsApiTest extends ApiTestSupport {
             """;
     private static final String CONFIRM = "/api/teacher/courses/crs_02/scoresheets/grp_02a/confirm";
 
+    @Test void mismatchedCourseCannotDropHiddenStudentComponentsWhenTheVisibleRowsAreSaved() throws Exception {
+        assertStoredComponentsSurvive("UPDATE course_member SET course_id='crs_04' WHERE course_id='crs_02' AND student_id='stu_0104'");
+    }
+
+    @Test void deletedMembershipCannotMakeSavedComponentsDisappearOnTheNextSave() throws Exception {
+        assertStoredComponentsSurvive("DELETE FROM course_member WHERE course_id='crs_02' AND student_id='stu_0104'");
+    }
+
+    private void assertStoredComponentsSurvive(String brokenRoster) throws Exception {
+        String teacher = teacherToken(), path = API + "/weights/sh_02a";
+        ok(putReq(path, teacher, DRAFT));
+        jdbc.update(brokenRoster);
+        String marks = "SELECT * FROM result_component WHERE scoresheet_id='sh_02a' ORDER BY student_id";
+        var before = jdbc.queryForList(marks);
+        assertThat(before).hasSize(4);
+        int events = jdbc.queryForObject("SELECT COUNT(*) FROM grade_audit_event", Integer.class);
+        var draft = (com.fasterxml.jackson.databind.node.ObjectNode) om.readTree(DRAFT);
+        draft.put("version", 3);
+        var rows = (com.fasterxml.jackson.databind.node.ArrayNode) draft.get("rows");
+        rows.remove(3);
+        ((com.fasterxml.jackson.databind.node.ObjectNode) rows.get(0)).put("practice", 65);
+        var denial = expect(409, putReq(path, teacher, draft.toString()));
+        assertThat(denial.path("error").asText()).isEqualTo("ROSTER_INCOMPLETE");
+        assertThat(jdbc.queryForList(marks)).isEqualTo(before);
+        assertThat(score("sh_02a", "stu_0101")).isEqualByComparingTo("86");
+        assertThat(jdbc.queryForObject("SELECT revision FROM result_scheme WHERE scoresheet_id='sh_02a'", Integer.class))
+                .isEqualTo(3);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM grade_audit_event", Integer.class)).isEqualTo(events);
+        assertThat(expect(409, postReq(CONFIRM + "?version=3", teacher, "{}")).path("error").asText())
+                .isEqualTo("ROSTER_INCOMPLETE");
+    }
+
     @Test void missingRequiredMarkOrBlankTextCannotEraseAnExistingOrdinaryTotal() throws Exception {
         String teacher = teacherToken(), path = API + "/weights/sh_02a";
         var original = score("sh_02a", "stu_0104");

@@ -46,7 +46,6 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 public class ScoresheetService {
-    private static final String ROSTER_ISSUE = "班级名单为空或与学生档案、课程归属不符，请联系教务核对后再公布";
 
     private static final BigDecimal MIN_SCORE = BigDecimal.ZERO;
     private static final BigDecimal MAX_SCORE = new BigDecimal("100");
@@ -122,9 +121,9 @@ public class ScoresheetService {
         }
         body.put("total", total);
         if (narrowed) body.put("matchedOf", whole.total());
-        int members = groupMapper.countMembers(groupId);
-        body.put("classTotal", members);
-        if (members == 0 || members != whole.total()) body.put("rosterIssue", ROSTER_ISSUE);
+        GradeRoster roster = scoresheetMapper.inspectRoster(sheet);
+        body.put("classTotal", roster.members());
+        if (roster.incomplete()) body.put("rosterIssue", GradeRoster.MESSAGE);
         body.put("classRecorded", whole.recorded());
         body.put("recorded", progress.recorded());
         if (whole.firstMissing() > 0) {
@@ -178,6 +177,11 @@ public class ScoresheetService {
         if (!fromComponents && publication.usesComponents(sheet.getScoresheetId())) {
             throw ApiException.of(HttpStatus.CONFLICT, "COMPONENTS_REQUIRED",
                     "本班按分项计分，请在分项计分中更新成绩或考试状态");
+        }
+        if (fromComponents) {
+            GradeRoster roster = scoresheetMapper.inspectRoster(sheet);
+            roster.requireComplete();
+            if (inputs.size() != roster.members()) throw GradeRoster.conflict();
         }
 
         // 先整体校验：只要有一行非法，整次暂存都不生效（不做部分保存）
@@ -246,11 +250,10 @@ public class ScoresheetService {
                     "核对期间成绩已更新，请重新检查后再公布",
                     Map.of("yourVersion", reviewedVersion, "currentVersion", sheet.getVersion()));
         }
+        GradeRoster roster = scoresheetMapper.inspectRoster(sheet);
+        roster.requireComplete();
         List<ScoreRow> all = scoreMapper.findAllByGroup(groupId);
-        // The joined rows are a unique subset of the raw roster. Legacy imports may lack profiles.
-        if (all.isEmpty() || all.size() != groupMapper.countMembers(groupId)) {
-            throw ApiException.of(HttpStatus.CONFLICT, "ROSTER_INCOMPLETE", ROSTER_ISSUE);
-        }
+        if (all.size() != roster.members()) throw GradeRoster.conflict();
         var exempt = publication.validate(sheet, all);
         List<Map<String, Object>> notRecorded = new ArrayList<>();
         List<Map<String, Object>> invalid = new ArrayList<>();

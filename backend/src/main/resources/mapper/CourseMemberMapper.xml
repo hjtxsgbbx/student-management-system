@@ -15,7 +15,7 @@
     <sql id="memberFrom">
         FROM course_member m
         JOIN student st ON st.student_id = m.student_id
-        LEFT JOIN scoresheet sh ON sh.group_id = m.group_id
+        LEFT JOIN scoresheet sh ON sh.group_id = m.group_id AND sh.course_id = m.course_id
         LEFT JOIN score s ON s.scoresheet_id = sh.scoresheet_id AND s.student_id = m.student_id
         LEFT JOIN result_component rc ON rc.scoresheet_id = sh.scoresheet_id AND rc.student_id = m.student_id
     </sql>

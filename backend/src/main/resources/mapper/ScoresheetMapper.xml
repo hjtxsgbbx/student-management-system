@@ -22,6 +22,26 @@
         FROM scoresheet WHERE group_id = #{groupId} FOR UPDATE
     </select>
 
+    <!-- Either association makes a member relevant. Both must agree for the row to match.
+         Use the class at enrollment, never the student's current class after a transfer. -->
+    <select id="inspectRoster" resultType="com.example.sms.workspace.GradeRoster">
+        SELECT COUNT(*) AS members, COUNT(st.student_id) AS matched,
+               (SELECT COUNT(*) FROM (
+                    SELECT student_id FROM score WHERE scoresheet_id = #{scoresheetId}
+                    UNION
+                    SELECT student_id FROM result_component WHERE scoresheet_id = #{scoresheetId}
+                ) saved
+                LEFT JOIN course_member cm ON cm.course_id = #{courseId}
+                    AND cm.group_id = #{groupId} AND cm.student_id = saved.student_id
+                WHERE cm.student_id IS NULL) AS detached
+        FROM course_group g
+        JOIN course_member m ON m.group_id = g.group_id
+            OR (m.course_id = g.course_id AND m.joined_class_id = g.class_id)
+        LEFT JOIN student st ON st.student_id = m.student_id AND m.group_id = g.group_id
+            AND m.course_id = g.course_id AND m.joined_class_id = g.class_id
+        WHERE g.group_id = #{groupId} AND g.course_id = #{courseId}
+    </select>
+
     <insert id="insert">
         INSERT INTO scoresheet (scoresheet_id, course_id, group_id, status, version,
                                 confirmed_at, confirmed_by)

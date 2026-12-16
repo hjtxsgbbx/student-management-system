@@ -139,7 +139,6 @@ public class ComponentController {
 
         // Saving the derived totals through the existing path preserves optimistic locking and the audit trail.
         var saved = sheets.saveComponentTotals(teacher, sheet.course, sheet.group, new SaveScoresRequest(body.version, totals));
-        jdbc.update("DELETE FROM result_component WHERE scoresheet_id=?", sheet.id);
         jdbc.update("DELETE FROM result_scheme WHERE scoresheet_id=?", sheet.id);
         jdbc.update("""
                 INSERT INTO result_scheme(scoresheet_id,practice_pct,routine_pct,exam_pct,revision,saved_by,saved_at)
@@ -148,8 +147,9 @@ public class ComponentController {
         jdbc.batchUpdate("""
                 INSERT INTO result_component(scoresheet_id,student_id,exam_state,practice_score,routine_score,exam_score)
                 VALUES(?,?,?,?,?,?)
+                ON DUPLICATE KEY UPDATE exam_state=?,practice_score=?,routine_score=?,exam_score=?
                 """, rows.stream().map(row -> new Object[]{sheet.id, row.studentId(), row.examState(),
-                row.practice(), row.routine(), row.exam()}).toList());
+                row.practice(), row.routine(), row.exam(), row.examState(), row.practice(), row.routine(), row.exam()}).toList());
         return saved;
     }
 

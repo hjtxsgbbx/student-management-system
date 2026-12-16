@@ -83,10 +83,10 @@ python -X utf8 tools/verify_mysql.py --jar target/verification/student-managemen
 | 页面 / 界面 | 教务、教师、学生按身份显示入口，详见[路由与操作](backend/README.md#八-folio-前端可交互) |
 | 接口 | **85** 个控制器映射方法，按 HTTP 方法与路径去重共 [86 项](02-交付报告/待办验收-2026-12-16/H2接口.md)，含批量加入成员的两条路径 |
 | 数据表 | 35 张应用表，含 `id_seq`、`auth_session`、`grade_audit_event`；生产另有 Flyway history |
-| Java 类 | 128 个生产 Java 文件 |
+| Java 类 | 129 个生产 Java 文件 |
 | Mapper | 11 个 MyBatis XML |
 | 前端代码 | 26 个 CSS + 28 个 JS，山河昼夜图层、书封和图标随应用打包 |
-| 测试 | **337** 个 JUnit 用例定义（含 7 组参数化，展开 357 项），另有接口、浏览器、并发和部署检查 |
+| 测试 | **344** 个 JUnit 用例定义（含 7 组参数化，展开 364 项），另有接口、浏览器、并发和部署检查 |
 
 ## 使用边界
 

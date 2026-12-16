@@ -29,6 +29,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** Real transactions and separate connections; inherited per-test rollback is deliberately disabled. */
 @SpringBootTest(properties = {
+        "app.auth.login-concurrency=2", "app.auth.login-wait-millis=3000",
         "spring.datasource.url=jdbc:h2:mem:auth_concurrency;MODE=MySQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE;DB_CLOSE_DELAY=-1"
 })
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
@@ -36,6 +37,48 @@ class AuthConcurrencyTest extends ApiTestSupport {
     @Autowired AuthService auth;
     @Autowired AuthAttempts attempts;
     @Autowired PlatformTransactionManager transactions;
+
+    @Test void saturatedLoginQueueDoesNotConsumeFailureBudgetAndRecoversWhenSlotsFree() throws Exception {
+        var executor = Executors.newFixedThreadPool(2);
+        var entered = new CountDownLatch(2);
+        var release = new CountDownLatch(1);
+        List<Future<Boolean>> running = new ArrayList<>();
+        try {
+            for (int i = 0; i < 2; i++) {
+                String name = "in-flight-" + i;
+                running.add(executor.submit(() -> attempts.check("login", name, new MockHttpServletRequest(),
+                        new MockHttpServletResponse(), () -> {
+                            entered.countDown();
+                            try {
+                                return release.await(8, TimeUnit.SECONDS);
+                            } catch (InterruptedException e) {
+                                Thread.currentThread().interrupt();
+                                throw new AssertionError(e);
+                            }
+                        })));
+            }
+            assertThat(entered.await(5, TimeUnit.SECONDS)).isTrue();
+            var request = new MockHttpServletRequest();
+            request.setRemoteAddr("192.0.2.25");
+            var response = new MockHttpServletResponse();
+            assertThatThrownBy(() -> attempts.check("login", "queued", request, response, () -> true))
+                    .isInstanceOfSatisfying(ApiException.class, e -> {
+                        assertThat(e.getStatus().value()).isEqualTo(503);
+                        assertThat(e.getError()).isEqualTo("LOGIN_BUSY");
+                    });
+            assertThat(response.getHeader("Retry-After")).isEqualTo("1");
+            assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM auth_attempt WHERE bucket_hash IN (?,?)",
+                    Integer.class, TokenStore.digest("login:address:192.0.2.25"), TokenStore.digest("login:login:queued")))
+                    .isZero();
+            release.countDown();
+            for (var task : running) assertThat(task.get(5, TimeUnit.SECONDS)).isTrue();
+            boolean accepted = attempts.check("login", "queued", request, new MockHttpServletResponse(), () -> true);
+            assertThat(accepted).isTrue();
+        } finally {
+            release.countDown();
+            executor.shutdownNow();
+        }
+    }
 
     @Test void successfulLoginsFromOneAddressWaitForCapacityInsteadOfExhaustingTheFailureLimit() throws Exception {
         var executor = Executors.newFixedThreadPool(32);

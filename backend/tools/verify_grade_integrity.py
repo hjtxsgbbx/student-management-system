@@ -59,6 +59,28 @@ def exercise(db, database, base):
             "Repaired sheet did not publish exactly once")
     print("PASS missing profile, restored profile without score, complete roster, duplicate confirmation")
 
+    first = "teacher/courses/crs_01/scoresheets/grp_01a"
+    query("UPDATE course_member SET group_id='missing_group' WHERE course_id='crs_01' AND student_id='stu_0101'")
+    require(query(ROSTERS) == "sh_01a\tcrs_01\tgrp_01a\tDRAFT\t4\t3\t1",
+            "Snapshot audit missed the orphaned member or detached grade")
+    draft = call("GET", first)
+    require(draft["classTotal"] == 4 and draft["classRecorded"] == 3 and draft["rosterIssue"],
+            "Invalid group made the class appear complete")
+    for method, path in (("POST", first + "/confirm?version=6"),
+                         ("DELETE", "teacher/courses/crs_01/members/stu_0101")):
+        denied = call(method, path, expected=409)
+        require(denied["error"] == "ROSTER_INCOMPLETE" and call("GET", first) == draft,
+                "A broken group allowed publication or member removal")
+    require(query("""SELECT COUNT(*) FROM grade_audit_event WHERE scoresheet_id='sh_01a'
+                     AND action='SHEET_PUBLISHED'""") == "0" and
+            query("SELECT COUNT(*) FROM campus_notice WHERE event_key='published-sh_01a'") == "0",
+            "Invalid group produced an audit event or publication notice")
+    query("UPDATE course_member SET group_id='grp_01a' WHERE course_id='crs_01' AND student_id='stu_0101'")
+    require(not query(ROSTERS), "Restored membership did not reconcile")
+    require(call("POST", first + "/confirm?version=6", expected=409)["error"] == "INCOMPLETE_SHEET",
+            "Restoring the group waived a missing grade")
+    print("PASS orphaned group, removal denied, no publication side effects, restored missing score")
+
     other = "teacher/courses/crs_01/scoresheets/grp_01b"
     query("UPDATE course_member SET student_id=CONCAT('old_',student_id) WHERE group_id='grp_01b'")
     for expected_size in (4, 0):
@@ -86,6 +108,18 @@ def exercise(db, database, base):
 
     saved = marks()
     require(len(saved.splitlines()) == 4 and "NULL" not in saved, "Incomplete saved draft")
+    query("UPDATE course_member SET course_id='crs_04' WHERE group_id='grp_01a' AND student_id='stu_0104'")
+    require("sh_01a\tcrs_01\tgrp_01a\tDRAFT\t4\t3\t1" in query(ROSTERS).splitlines(),
+            "Misassigned member did not appear in the roster check")
+    visible = {r["studentId"] for r in call("GET", "results/weights") if r["sheetId"] == "sh_01a"}
+    changed = [dict(row, exam=82) for row in rows if row["studentId"] in visible]
+    require(len(changed) == 3, "Unexpected number of selectable members")
+    denied = call("PUT", weights, {"version": 7, "weights": scheme, "rows": changed}, expected=409)
+    require(denied["error"] == "ROSTER_INCOMPLETE" and marks() == saved,
+            "Saving visible rows changed the draft or deleted the hidden component")
+    query("UPDATE course_member SET course_id='crs_01' WHERE group_id='grp_01a' AND student_id='stu_0104'")
+    require(marks() == saved, "Repair did not preserve all saved marks")
+    print("PASS cross-course component loss prevented, original marks and revision intact")
     for row in rows:
         del row["exam"]
     error = call("PUT", weights, {"version": 7, "weights": scheme, "rows": rows}, expected=400)
@@ -108,7 +142,7 @@ def main():
         db.sql(database, """INSERT INTO course_member(course_id,student_id,group_id,
                          joined_class_id,joined_class_name,joined_at)
                          VALUES('crs_02','absent_profile','grp_02a','cls_01','fixture',NOW())""")
-        issue = "sh_02a\tcrs_02\tgrp_02a\tDRAFT\t5\t4"
+        issue = "sh_02a\tcrs_02\tgrp_02a\tDRAFT\t5\t4\t0"
         require(db.sql(database, ROSTERS).stdout.strip() == issue, "V4 check missed absent profile")
         with test_server("--spring.profiles.active=prod", jar=jar, env=db.app_env(database)) as base:
             check_schema(db, database)

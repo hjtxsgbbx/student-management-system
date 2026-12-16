@@ -10,6 +10,57 @@ class RosterAnomalyTest extends ApiTestSupport {
     private static final String MEMBERS = "/api/teacher/courses/crs_04/members";
     private static final String SHEET = "/api/teacher/courses/crs_01/scoresheets/grp_01a";
 
+    @Test void anOrphanGroupCannotHideAnUngradedStudentEvenWhenNoScoreRowExists() throws Exception {
+        String teacher = teacherToken();
+        jdbc.update("DELETE FROM score WHERE scoresheet_id='sh_01a' AND student_id='stu_0101'");
+        jdbc.update("UPDATE course_member SET group_id='missing' WHERE course_id='crs_01' AND student_id='stu_0101'");
+        assertRosterBlocked(teacher);
+        var draft = ok(getReq(SHEET + "?filter=failed", teacher));
+        assertThat(draft.path("classTotal").asInt()).isEqualTo(4);
+        assertThat(draft.path("classRecorded").asInt()).isEqualTo(3);
+        assertThat(draft.path("rosterIssue").asText()).isNotBlank();
+        jdbc.update("UPDATE course_member SET group_id='grp_01a' WHERE course_id='crs_01' AND student_id='stu_0101'");
+        // A real transfer after enrollment must not move the historical grade.
+        jdbc.update("UPDATE student SET class_id='cls_02' WHERE student_id='stu_0101'");
+        assertThat(expect(409, postReq(SHEET + "/confirm?version=6", teacher, "{}")).path("error").asText())
+                .isEqualTo("INCOMPLETE_SHEET");
+        ok(putReq(SHEET, teacher, """
+                {"version":6,"scores":[{"studentId":"stu_0101","score":0}]}
+                """));
+        ok(postReq(SHEET + "/confirm?version=7", teacher, "{}"));
+    }
+
+    @Test void swappingTwoMembersAcrossGroupsWithEqualHeadcountsBlocksBothSheets() throws Exception {
+        String teacher = teacherToken();
+        jdbc.update("""
+                UPDATE course_member SET group_id=CASE student_id WHEN 'stu_0101' THEN 'grp_01b' ELSE 'grp_01a' END
+                WHERE course_id='crs_01' AND student_id IN ('stu_0101','stu_0201')
+                """);
+        assertRosterBlocked(teacher);
+        var other = SHEET.replace("01a", "01b");
+        assertThat(expect(409, postReq(other + "/confirm?version=3", teacher, "{}")).path("error").asText())
+                .isEqualTo("ROSTER_INCOMPLETE");
+        assertThat(ok(getReq(SHEET, teacher)).path("scores").toString()).doesNotContain("stu_0201");
+        assertThat(ok(getReq(other, teacher)).path("scores").toString()).doesNotContain("stu_0101");
+    }
+
+    @Test void missingGroupCannotBeBypassedByRemovingTheMember() throws Exception {
+        String teacher = teacherToken();
+        jdbc.update("UPDATE course_member SET group_id='missing' WHERE course_id='crs_01' AND student_id='stu_0102'");
+        var denied = expect(409, deleteReq("/api/teacher/courses/crs_01/members/stu_0102", teacher));
+        assertThat(denied.path("error").asText()).isEqualTo("ROSTER_INCOMPLETE");
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM course_member WHERE course_id='crs_01' AND student_id='stu_0102'",
+                Integer.class)).isOne();
+    }
+
+    @Test void missingStudentProfileDoesNotAllowRemovalOfAnExistingGrade() throws Exception {
+        String teacher = teacherToken();
+        jdbc.update("DELETE FROM student WHERE student_id='stu_0104'");
+        expect(409, deleteReq("/api/teacher/courses/crs_01/members/stu_0104", teacher));
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM course_member WHERE course_id='crs_01' AND student_id='stu_0104'",
+                Integer.class)).isOne();
+    }
+
     @Test void sheetAssignedToAnotherCourseIsUnavailableForReadingWritingAndPublication() throws Exception {
         String teacher = teacherToken();
         jdbc.update("UPDATE scoresheet SET course_id='crs_04' WHERE scoresheet_id='sh_01a'");

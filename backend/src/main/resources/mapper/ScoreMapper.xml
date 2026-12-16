@@ -12,6 +12,8 @@
     <sql id="groupFrom">
         FROM course_member m
         JOIN student st ON st.student_id = m.student_id
+        JOIN course_group g ON g.group_id = m.group_id AND g.course_id = m.course_id
+            AND g.class_id = m.joined_class_id
         JOIN scoresheet sh ON sh.group_id = m.group_id AND sh.course_id = m.course_id
         LEFT JOIN score s ON s.scoresheet_id = sh.scoresheet_id AND s.student_id = m.student_id
         <include refid="effectiveExamState"/>

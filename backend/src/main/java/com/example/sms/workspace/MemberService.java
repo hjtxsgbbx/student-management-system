@@ -309,7 +309,8 @@ public class MemberService {
         }
 
         Scoresheet sheet = scoresheetMapper.findByGroupIdForUpdate(member.getGroupId());
-        if (sheet != null && "CONFIRMED".equals(sheet.getStatus())) {
+        if (sheet == null || !courseId.equals(sheet.getCourseId())) throw GradeRoster.conflict();
+        if ("CONFIRMED".equals(sheet.getStatus())) {
             CourseGroup group = groupMapper.findById(member.getGroupId());
             Map<String, Object> details = new LinkedHashMap<>();
             details.put("scoresheet", sheet.getScoresheetId());
@@ -318,12 +319,14 @@ public class MemberService {
                     "该成员所在的成绩单已最终确认，不能移除", details);
         }
 
+        scoresheetMapper.inspectRoster(sheet).requireComplete();
         MemberRow record = memberMapper.findRecord(courseId, studentId);
-        if (record != null && record.hasComponents()) {
+        if (record == null) throw GradeRoster.conflict();
+        if (record.hasComponents()) {
             throw ApiException.of(HttpStatus.CONFLICT, "HAS_COMPONENTS",
                     "该成员已有分项成绩或考试状态，请先到分项计分核对并清空记录");
         }
-        Object score = record == null ? null : record.getScore();
+        Object score = record.getScore();
         if (score != null) {
             Map<String, Object> details = new LinkedHashMap<>();
             details.put("existingScore", score);
@@ -331,11 +334,9 @@ public class MemberService {
                     "该成员已有草稿成绩，请先清空并暂存", details);
         }
 
-        if (sheet != null) {
-            memberMapper.deleteBlankScore(sheet.getScoresheetId(), studentId);
-        }
+        memberMapper.deleteBlankScore(sheet.getScoresheetId(), studentId);
         memberMapper.delete(courseId, studentId);
-        if (sheet != null) publication.removed(sheet.getScoresheetId(), studentId);
+        publication.removed(sheet.getScoresheetId(), studentId);
 
         // 移走最后一名成员后不残留空分组（P5-04）
         if (groupMapper.countMembers(member.getGroupId()) == 0) {

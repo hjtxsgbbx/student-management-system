@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -21,12 +22,20 @@ public class AuthAttempts {
     private static final long WINDOW_MS = 300_000;
     private static final int ACCOUNT_LIMIT = 5;
     private static final int ADDRESS_LIMIT = 30;
-    // Queue before reserving attempts or borrowing a connection. Leave headroom in the default pool of 10.
-    private final Semaphore loginSlots = new Semaphore(8, true);
+    // Queue before reserving attempts or borrowing a connection.
+    private final Semaphore loginSlots;
+    private final long loginWaitMillis;
     private final JdbcTemplate db;
     private final TransactionTemplate transaction;
 
-    public AuthAttempts(JdbcTemplate db, PlatformTransactionManager manager) {
+    public AuthAttempts(JdbcTemplate db, PlatformTransactionManager manager,
+                        @Value("${app.auth.login-concurrency:8}") int concurrency,
+                        @Value("${app.auth.login-wait-millis:10000}") long waitMillis) {
+        if (concurrency < 1 || concurrency >= ADDRESS_LIMIT || waitMillis < 0) {
+            throw new IllegalArgumentException("登录并发数应为 1 至 29，排队时间不能为负数");
+        }
+        loginSlots = new Semaphore(concurrency, true);
+        loginWaitMillis = waitMillis;
         this.db = db;
         transaction = new TransactionTemplate(manager);
     }
@@ -36,14 +45,14 @@ public class AuthAttempts {
         if (!"login".equals(operation)) return checkAttempts(operation, login, request, response, verify);
         boolean acquired = false;
         try {
-            acquired = loginSlots.tryAcquire(10, TimeUnit.SECONDS);
+            acquired = loginSlots.tryAcquire(loginWaitMillis, TimeUnit.MILLISECONDS);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
         if (!acquired) {
             response.setHeader("Retry-After", "1");
             throw ApiException.withDetails(HttpStatus.SERVICE_UNAVAILABLE, "LOGIN_BUSY",
-                    "登录请求较多，请稍后重试", Map.of("retryAfterSeconds", 1));
+                    "登录请求较多，请在 1 秒后重试", Map.of("retryAfterSeconds", 1));
         }
         try {
             return checkAttempts(operation, login, request, response, verify);
