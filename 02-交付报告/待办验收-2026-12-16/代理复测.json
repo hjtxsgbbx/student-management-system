@@ -1,0 +1,196 @@
+{
+  "type": "AI browser automation, synthetic fixtures",
+  "jar_sha256": "75c48a271f8b42d27cde7ccd2e0909796ac199b8ccd82491c7c60b097fc29406",
+  "dates": [
+    "2026-12-07",
+    "2026-12-14"
+  ],
+  "duration_minutes": 90,
+  "course": "crs_01",
+  "room": "明德楼 302",
+  "browser": "Microsoft Edge 159.0.4402.55",
+  "schedule": [
+    {
+      "agent": "AI-A",
+      "sample": "X",
+      "method": "逐次试排",
+      "elapsed_ms": 3618.0905,
+      "starts": [
+        "10:30",
+        "07:30",
+        "10:45"
+      ],
+      "conflict_misses": 0,
+      "rejected_starts": [
+        "09:00",
+        "09:15",
+        "08:45",
+        "09:30",
+        "08:30",
+        "09:45",
+        "08:15",
+        "10:00",
+        "08:00",
+        "10:15",
+        "07:45"
+      ]
+    },
+    {
+      "agent": "AI-B",
+      "sample": "X",
+      "method": "时段建议",
+      "elapsed_ms": 396.536,
+      "starts": [
+        "10:30",
+        "07:30",
+        "10:45"
+      ],
+      "conflict_misses": 0
+    },
+    {
+      "agent": "AI-A",
+      "sample": "Y",
+      "method": "时段建议",
+      "elapsed_ms": 427.0501,
+      "starts": [
+        "16:30",
+        "13:30",
+        "16:45"
+      ],
+      "conflict_misses": 0
+    },
+    {
+      "agent": "AI-B",
+      "sample": "Y",
+      "method": "逐次试排",
+      "elapsed_ms": 3453.019,
+      "starts": [
+        "16:30",
+        "13:30",
+        "16:45"
+      ],
+      "conflict_misses": 0,
+      "rejected_starts": [
+        "15:00",
+        "15:15",
+        "14:45",
+        "15:30",
+        "14:30",
+        "15:45",
+        "14:15",
+        "16:00",
+        "14:00",
+        "16:15",
+        "13:45"
+      ]
+    }
+  ],
+  "touch": [
+    {
+      "id": "edge-360x800-student",
+      "version": "159.0.4402.55",
+      "motion": "reduce",
+      "status": "pass",
+      "steps": [
+        "home",
+        "enrolled",
+        "filtered",
+        "detail",
+        "back",
+        "refreshed",
+        "persisted"
+      ]
+    },
+    {
+      "id": "edge-390x844-student",
+      "version": "159.0.4402.55",
+      "motion": "reduce",
+      "status": "pass",
+      "steps": [
+        "home",
+        "enrolled",
+        "filtered",
+        "detail",
+        "back",
+        "refreshed",
+        "persisted"
+      ]
+    },
+    {
+      "id": "edge-844x390-student",
+      "version": "159.0.4402.55",
+      "motion": "reduce",
+      "status": "pass",
+      "steps": [
+        "home",
+        "enrolled",
+        "filtered",
+        "detail",
+        "back",
+        "refreshed",
+        "persisted"
+      ]
+    },
+    {
+      "id": "edge-360x800-teacher",
+      "version": "159.0.4402.55",
+      "motion": "reduce",
+      "status": "pass",
+      "steps": [
+        "home",
+        "last-notice",
+        "unread"
+      ]
+    },
+    {
+      "id": "edge-390x844-admin",
+      "version": "159.0.4402.55",
+      "motion": "reduce",
+      "status": "pass",
+      "steps": [
+        "home",
+        "page3",
+        "transfer-preview"
+      ]
+    },
+    {
+      "id": "chrome-390x844-student",
+      "version": "159.0.8154.59",
+      "motion": "no-preference",
+      "status": "pass",
+      "steps": [
+        "home",
+        "enrolled",
+        "filtered",
+        "detail",
+        "back",
+        "refreshed",
+        "persisted"
+      ]
+    }
+  ],
+  "history": {
+    "D01": [
+      "eb3862f",
+      "a0be731"
+    ],
+    "D02": [
+      "5d5ccd9",
+      "e969f78"
+    ],
+    "D03": [
+      "749835a",
+      "2c7b1c8"
+    ],
+    "D04": [
+      "2d55bc8"
+    ],
+    "D05": [
+      "56f037c",
+      "14baa72"
+    ],
+    "D06": [
+      "993e0fd"
+    ]
+  }
+}
