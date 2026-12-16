@@ -118,7 +118,9 @@ class CampusApiTest extends ApiTestSupport {
         expect(409,postReq(API+"/students/stu_0101/transfer",a,transfer));
         var roster=ok(getReq(API+"/directory?q=2026010101",a));
         assertThat(roster.path("students").get(0).path("class_id").asText()).isEqualTo("cls_02");
-        assertThat(roster.path("changes").get(0).path("reason").asText()).isEqualTo("学生申请");
+        var history=ok(getReq(API+"/history?kind=transfers&q=2026010101",a));
+        assertThat(history.path("total").asInt()).isOne();
+        assertThat(history.at("/rows/0/reason").asText()).isEqualTo("学生申请");
         assertThat(jdbc.queryForObject("SELECT joined_class_id FROM course_member WHERE course_id='crs_03' AND student_id='stu_0101'", String.class)).isEqualTo("cls_01");
     }
 }

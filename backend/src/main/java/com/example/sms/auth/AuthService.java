@@ -1,5 +1,6 @@
 package com.example.sms.auth;
 
+import com.example.sms.auth.dto.AssistedRecoveryRequest;
 import com.example.sms.auth.dto.ChangePasswordRequest;
 import com.example.sms.campus.CampusAccounts;
 import com.example.sms.auth.dto.LoginRequest;
@@ -72,13 +73,18 @@ public class AuthService {
         var admin = accounts.forLogin(login);
         if (admin != null) return admin;
         Teacher teacher = teacherMapper.findByLoginNameForUpdate(login);
-        if (teacher != null) {
-            if (!accounts.enabled(teacher.getTeacherId())) return null;
-            return new CampusAccounts.Account(new CurrentUser(teacher.getTeacherId(), teacher.getLoginName(),
-                    teacher.getName(), Role.TEACHER, teacher.getDepartment()), teacher.getPassword());
-        }
-        Student student = studentMapper.findByLoginNameForUpdate(login);
-        if (student == null) return null;
+        if (teacher != null) return teacherAccount(teacher);
+        return studentAccount(studentMapper.findByLoginNameForUpdate(login));
+    }
+
+    private CampusAccounts.Account teacherAccount(Teacher teacher) {
+        if (teacher == null || !accounts.enabled(teacher.getTeacherId())) return null;
+        return new CampusAccounts.Account(new CurrentUser(teacher.getTeacherId(), teacher.getLoginName(),
+                teacher.getName(), Role.TEACHER, teacher.getDepartment()), teacher.getPassword());
+    }
+
+    private CampusAccounts.Account studentAccount(Student student) {
+        if (student == null || student.getLoginName() == null || student.getLoginName().isBlank()) return null;
         return new CampusAccounts.Account(new CurrentUser(student.getStudentId(), student.getLoginName(),
                 student.getName(), Role.STUDENT, null), student.getPassword());
     }
@@ -176,14 +182,46 @@ public class AuthService {
     }
 
     @Transactional
+    public Map<String, Object> assistedRecovery(CurrentUser operator, AssistedRecoveryRequest request, String token) {
+        if (operator.role() != Role.ADMIN) throw AuthContext.forbidden();
+        if (!request.identityVerified()) {
+            throw ValidationEx.field("identityVerified", null, "请先当面核验本人证件");
+        }
+        if (!"STUDENT".equals(request.targetRole()) && !"TEACHER".equals(request.targetRole())) {
+            throw AuthContext.forbidden();
+        }
+        String id = trim(request.targetId());
+        if (id.isEmpty() || id.length() > 32) throw ValidationEx.field("targetId", null, "请选择名册中的账号");
+        verifyCurrent(operator, request.currentPassword(), token);
+
+        // Lock the selected roster row and recheck the independently entered number against that row.
+        CampusAccounts.Account target;
+        String identifier = trim(request.identifier());
+        if ("STUDENT".equals(request.targetRole())) {
+            Student student = studentMapper.findByIdForUpdate(id);
+            target = student != null && identifier.equals(student.getSno()) ? studentAccount(student) : null;
+        } else {
+            Teacher teacher = teacherMapper.findByIdForUpdate(id);
+            target = teacher != null && identifier.equals(teacher.getLoginName()) ? teacherAccount(teacher) : null;
+        }
+        if (target == null || target.hash() == null || target.hash().isBlank()) {
+            throw ApiException.of(HttpStatus.CONFLICT, "RECOVERY_TARGET_INVALID",
+                    "名册信息不符、账号尚未注册或已停用，请核对后再办理");
+        }
+        return recovery.issueAssisted(operator, target.user(), target.hash());
+    }
+
+    @Transactional
     public Map<String, Object> recover(String loginName, String code, String newPassword) {
         passwords.validate(newPassword);
         String login = trim(loginName);
         if (login.isEmpty() || login.length() > 128) throw AccountRecovery.invalid();
         var account = lockAccount(login);
         if (account == null) throw AccountRecovery.invalid();
-        recovery.verify(account.user(), account.hash(), code);
-        return replacePassword(account.user(), account.hash(), newPassword);
+        String eventId = recovery.verify(account.user(), account.hash(), code);
+        var result = replacePassword(account.user(), account.hash(), newPassword);
+        recovery.recordAssistedCompletion(account.user(), eventId);
+        return result;
     }
 
     private String verifyCurrent(CurrentUser user, String current, String token) {

@@ -23,9 +23,11 @@ import org.springframework.transaction.annotation.Transactional;
 @Repository
 class ScheduleStore {
     private final JdbcTemplate jdbc;
+    private final EnrollmentPreviews previews;
 
-    ScheduleStore(JdbcTemplate jdbc) {
+    ScheduleStore(JdbcTemplate jdbc, EnrollmentPreviews previews) {
         this.jdbc = jdbc;
+        this.previews = previews;
     }
 
     record Room(String roomId, String name, int capacity) {}
@@ -33,12 +35,12 @@ class ScheduleStore {
                    LocalDate endsOn, String teacher, BigDecimal credits, int capacity,
                    int enrolled, int waiting, Integer roomLimit, boolean joined,
                    Integer position, String blockedReason, String termId, LocalDate addOpensOn,
-                   LocalDate addClosesOn, LocalDate dropClosesOn, int sessionCount) {}
+                   LocalDate addClosesOn, LocalDate dropClosesOn, int sessionCount, String sectionCode) {}
     record Term(String termId, String title) {}
     record SwitchSource(String courseId, String teacher, LocalDate addOpensOn, LocalDate dropClosesOn,
-                        String sourceTeacherId, String targetTeacherId) {}
+                        String sourceTeacherId, String targetTeacherId, String sectionCode) {}
     record Catalog(LocalDate today, List<Opening> courses, List<Term> terms, int page, int size, int total,
-                   Map<String, SwitchSource> switchSources) {}
+                   Map<String, SwitchSource> switchSources, Map<String, EnrollmentPreviews.Preview> previews) {}
     record Meeting(String kind, LocalDate date, LocalTime start, LocalTime end, String roomName) {}
     record Session(String sessionId, String courseId, String kind, LocalDate date, LocalTime start,
                    LocalTime end, String roomId, int version, boolean rollTaken, int pending, boolean hasLeave) {}
@@ -90,9 +92,10 @@ class ScheduleStore {
         if (!q.isEmpty()) {
             filter += """
                      AND (LOCATE(LOWER(?),LOWER(o.subject_code))>0 OR LOCATE(LOWER(?),LOWER(c.name))>0
-                       OR LOCATE(LOWER(?),LOWER(h.name))>0 OR LOCATE(LOWER(?),LOWER(c.course_id))>0)
+                       OR LOCATE(LOWER(?),LOWER(h.name))>0 OR LOCATE(LOWER(?),LOWER(c.course_id))>0
+                       OR LOCATE(LOWER(?),LOWER(c.code))>0)
                     """;
-            args.addAll(Collections.nCopies(4, q));
+            args.addAll(Collections.nCopies(5, q));
         }
         int total = jdbc.queryForObject("SELECT COUNT(*) " + filter, Integer.class, args.toArray());
         PageWindow window = PageWindow.of(page, size, total);
@@ -103,8 +106,10 @@ class ScheduleStore {
                 String.class, args.toArray());
         List<Opening> courses = ids.isEmpty() ? List.of() : openings(user,
                 "c.course_id IN (" + String.join(",", Collections.nCopies(ids.size(), "?")) + ")", ids.toArray());
-        return new Catalog(LocalDate.now(), courses, terms, window.page(), size, total,
-                user.isStudent() ? switchSources(user.userId(), ids) : Map.of());
+        LocalDate today = LocalDate.now();
+        Map<String, SwitchSource> sources = user.isStudent() ? switchSources(user.userId(), ids) : Map.of();
+        return new Catalog(today, courses, terms, window.page(), size, total, sources,
+                user.isStudent() ? previews.forPage(user.userId(), courses, sources, today) : Map.of());
     }
 
     // Only targets are page-scoped. The student's original section may be filtered out.
@@ -114,7 +119,7 @@ class ScheduleStore {
         String ids = String.join(",", Collections.nCopies(targets.size(), "?"));
         jdbc.query("""
                 SELECT dest.course_id,src.course_id,h.name,src.add_opens_on,COALESCE(src.drop_closes_on,t.ends_on),
-                       c.owner_teacher_id,d.owner_teacher_id
+                       c.owner_teacher_id,d.owner_teacher_id,c.code AS section_code
                 FROM campus_offering dest JOIN campus_offering src
                   ON dest.term_id=src.term_id AND UPPER(dest.subject_code)=UPPER(src.subject_code)
                   AND dest.course_id<>src.course_id AND dest.credits=src.credits
@@ -128,7 +133,8 @@ class ScheduleStore {
             for (int i = 0; i < targets.size(); i++) ps.setString(i + 2, targets.get(i));
         }, rs -> {
             sources.put(rs.getString(1), new SwitchSource(rs.getString(2), rs.getString(3),
-                    rs.getObject(4, LocalDate.class), rs.getObject(5, LocalDate.class), rs.getString(6), rs.getString(7)));
+                    rs.getObject(4, LocalDate.class), rs.getObject(5, LocalDate.class), rs.getString(6), rs.getString(7),
+                    rs.getString("section_code")));
         });
         return sources;
     }
@@ -159,7 +165,7 @@ class ScheduleStore {
                      AND w.ticket<=q.ticket AND w.blocked_reason IS NULL) END,
                   q.blocked_reason,o.term_id,o.add_opens_on,COALESCE(o.add_closes_on,t.ends_on),
                   COALESCE(o.drop_closes_on,t.ends_on),
-                  (SELECT COUNT(*) FROM campus_session s WHERE s.course_id=c.course_id)
+                  (SELECT COUNT(*) FROM campus_session s WHERE s.course_id=c.course_id), c.code AS section_code
                 """ + OPENINGS + """
                 LEFT JOIN campus_waitlist q ON q.course_id=c.course_id AND q.student_id=?
                 WHERE
@@ -173,7 +179,7 @@ class ScheduleStore {
                         rs.getBigDecimal(8), rs.getInt(9), rs.getInt(10), rs.getInt(11),
                         rs.getObject(12, Integer.class), rs.getInt(13) > 0, rs.getObject(14, Integer.class), rs.getString(15),
                         rs.getString(16), rs.getObject(17, LocalDate.class), rs.getObject(18, LocalDate.class),
-                        rs.getObject(19, LocalDate.class), rs.getInt(20)));
+                        rs.getObject(19, LocalDate.class), rs.getInt(20), rs.getString("section_code")));
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)

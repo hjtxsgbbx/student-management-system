@@ -1,0 +1,184 @@
+package com.example.sms.campus;
+
+import com.example.sms.common.Times;
+import com.example.sms.common.ValidationEx;
+import java.time.LocalDate;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.stereotype.Component;
+
+/** Admin-only read models. Totals come from the same snapshot and scope as the page. */
+@Component
+final class OfficeQueries {
+    private final NamedParameterJdbcTemplate sql;
+    OfficeQueries(JdbcTemplate db) { this.sql = new NamedParameterJdbcTemplate(db); }
+
+    private static final String COURSES = """
+            FROM course c LEFT JOIN teacher t ON c.owner_teacher_id=t.teacher_id
+            LEFT JOIN campus_offering o ON c.course_id=o.course_id
+            LEFT JOIN campus_term p ON p.term_id=o.term_id
+            """;
+    private static final String MEMBERS = "(SELECT COUNT(*) FROM course_member m WHERE m.course_id=c.course_id)";
+    private static final String DRAFTS = "(SELECT COUNT(*) FROM scoresheet sh WHERE sh.course_id=c.course_id AND sh.status='DRAFT')";
+    private static final String SETUP = "(t.teacher_id IS NULL OR o.term_id IS NULL OR (p.ends_on<:today AND "+DRAFTS+">0))";
+    private static final String SEATS = """
+            LEAST(o.capacity,COALESCE((SELECT MIN(r.capacity) FROM campus_session se
+            JOIN campus_room r ON r.room_id=se.room_id WHERE se.course_id=c.course_id),o.capacity))
+            """;
+    private static final String SESSIONS = """
+            FROM campus_session se JOIN course c ON c.course_id=se.course_id
+            JOIN campus_room r ON r.room_id=se.room_id
+            LEFT JOIN campus_offering o ON o.course_id=c.course_id
+            """;
+
+    private List<Map<String,Object>> page(Map<String,Object> target, String query, String order,
+            MapSqlParameterSource args, int page, int size, int total) {
+        PageWindow w=PageWindow.of(page,size,total);
+        target.put("total",total);
+        target.put("page",w.page());
+        target.put("size",size);
+        args.addValue("limit",size).addValue("offset",w.offset());
+        return sql.queryForList(query+" ORDER BY "+order+" LIMIT :limit OFFSET :offset",args);
+    }
+
+    void overview(Map<String,Object> result, String termId, String courseId, String category,
+                  int number, int size, LocalDate date) {
+        LocalDate today=Times.now().toLocalDate();
+        var args=new MapSqlParameterSource("term",termId).addValue("course",courseId).addValue("today",today);
+        String scope="";
+        if ("unassigned".equals(termId)) scope+=" AND o.term_id IS NULL";
+        else if (!termId.isBlank()) scope+=" AND o.term_id=:term";
+        if (!courseId.isBlank()) scope+=" AND c.course_id=:course";
+        String base=COURSES+" WHERE 1=1"+scope;
+        var totals=new LinkedHashMap<>(sql.queryForMap("""
+                SELECT COUNT(*) AS total,COUNT(seats) AS counted,
+                  COALESCE(SUM(CASE WHEN seats IS NOT NULL THEN members ELSE 0 END),0) AS enrolled,
+                  COALESCE(SUM(seats),0) AS seats,COALESCE(SUM(GREATEST(seats-members,0)),0) AS available,
+                  COUNT(CASE WHEN members>=seats THEN 1 END) AS full_count,
+                  COALESCE(SUM(incomplete),0) AS setup_count
+                FROM (SELECT COALESCE(roster.n,0) AS members,
+                  LEAST(o.capacity,COALESCE(rooms.room_limit,o.capacity)) AS seats,
+                  CASE WHEN
+                """+SETUP+" THEN 1 ELSE 0 END AS incomplete "+COURSES+"""
+                  LEFT JOIN (SELECT course_id,COUNT(*) AS n FROM course_member GROUP BY course_id) roster
+                    ON roster.course_id=c.course_id
+                  LEFT JOIN (SELECT se.course_id,MIN(r.capacity) AS room_limit FROM campus_session se
+                    JOIN campus_room r ON r.room_id=se.room_id GROUP BY se.course_id) rooms ON rooms.course_id=c.course_id
+                  WHERE 1=1
+                """+scope+") occupancy",args));
+        int incomplete=((Number)totals.remove("setup_count")).intValue();
+        result.put("occupancy",totals);
+        var courses=page(result,"""
+                SELECT c.course_id,c.name,COALESCE(o.subject_code,c.code) AS code,c.code AS section_code,
+                  c.cover_key,c.owner_teacher_id,t.name AS teacher_name,
+                  o.subject_code,o.credits,o.capacity,o.term_id,p.title AS term_title,p.starts_on,p.ends_on,
+                  o.add_opens_on,o.add_closes_on,o.drop_closes_on,o.revision,
+                """+MEMBERS+" AS members,"+DRAFTS+" AS drafts "+base,
+                "p.starts_on DESC,c.created_at DESC,c.course_id",args,number,size,((Number)totals.get("total")).intValue());
+        result.put("courses",courses);
+        // Admission is constrained by the smallest room across all dates, not just the agenda.
+        result.put("limits",courses.isEmpty()? List.of():sql.queryForList("""
+                SELECT course_id,room,room_capacity,kind FROM (
+                  SELECT se.course_id,r.name AS room,r.capacity AS room_capacity,se.kind,
+                    ROW_NUMBER() OVER (PARTITION BY se.course_id ORDER BY r.capacity,se.session_id) AS rn
+                  FROM campus_session se JOIN campus_room r ON r.room_id=se.room_id
+                  WHERE se.course_id IN (:ids)
+                ) ranked WHERE rn=1
+                """,Map.of("ids",courses.stream().map(row->row.get("course_id")).toList())));
+        args.addValue("weekEnd",today.plusDays(7)).addValue("day",date);
+        String recent=SESSIONS+" WHERE se.session_date>=:today"+scope;
+        result.put("days",sql.queryForList("SELECT se.session_date,COUNT(*) AS events "+recent+
+                " AND se.session_date<:weekEnd GROUP BY se.session_date ORDER BY se.session_date",args));
+        result.put("sessions",sql.queryForList("""
+                SELECT se.session_id,se.course_id,se.session_date,se.starts_at,se.ends_at,se.kind,
+                       r.name AS room,r.capacity AS room_capacity,c.name AS course_name
+                """+recent+(date==null?"":" AND se.session_date=:day")+
+                " ORDER BY se.session_date,se.starts_at,se.session_id LIMIT "+(date==null?4:50),args));
+        alerts(result,scope,category,args,number,size,incomplete,((Number)totals.get("full_count")).intValue());
+    }
+
+    private void alerts(Map<String,Object> result, String scope, String category,
+                        MapSqlParameterSource args, int number, int size, int incomplete, int full) {
+        // Each row is an actionable item. An offering can have both a pending approval and no seats.
+        String pending=COURSES+"""
+                 JOIN scoresheet ss ON ss.course_id=c.course_id
+                 JOIN result_change rc ON rc.scoresheet_id=ss.scoresheet_id
+                 LEFT JOIN student s ON s.student_id=rc.student_id WHERE rc.open_slot IS NOT NULL
+                """+scope;
+        String missing=COURSES+"""
+                 JOIN scoresheet ss ON ss.course_id=c.course_id
+                 JOIN course_member cm ON cm.group_id=ss.group_id
+                 JOIN student s ON s.student_id=cm.student_id
+                 LEFT JOIN score g ON g.scoresheet_id=ss.scoresheet_id AND g.student_id=cm.student_id
+                 WHERE ss.status='CONFIRMED' AND g.score IS NULL
+                 AND NOT EXISTS (SELECT 1 FROM result_component rc WHERE rc.scoresheet_id=ss.scoresheet_id
+                     AND rc.student_id=cm.student_id AND rc.exam_state IN ('ABSENT','DEFERRED'))
+                """+scope;
+        var counts=new LinkedHashMap<String,Integer>();
+        counts.put("full",full);
+        counts.put("setup",incomplete);
+        counts.put("pending",sql.queryForObject("SELECT COUNT(*) "+pending,args,Integer.class));
+        counts.put("missing",sql.queryForObject("SELECT COUNT(*) "+missing,args,Integer.class));
+        if (!category.isBlank() && !category.equals("all") && !counts.containsKey(category))
+            throw ValidationEx.field("category",category,"未知异常类型");
+        int total=counts.values().stream().mapToInt(Integer::intValue).sum();
+        result.put("pending",counts.get("pending"));
+        result.put("alertCounts",counts);
+        result.put("alertTotal",total);
+        if (category.isBlank()) return;
+        String identity="c.course_id,c.name AS course_name,c.code AS section_code,t.name AS teacher_name,p.title AS term_title,";
+        String query="SELECT "+identity+"'full' AS kind,'名额已满' AS reason,NULL AS sno,NULL AS student_name,"
+                +"NULL AS sheet,NULL AS student_id,'terms' AS target "+COURSES+" WHERE "+MEMBERS+">="+SEATS+scope
+                +" UNION ALL SELECT "+identity+"""
+                'setup',CASE WHEN t.teacher_id IS NULL THEN '待分配教师' WHEN o.term_id IS NULL THEN '未归入学期'
+                  ELSE '学期已结束，成绩未公布' END,NULL,NULL,NULL,NULL,
+                CASE WHEN o.term_id IS NULL THEN 'terms' ELSE 'handoff' END
+                """+COURSES+" WHERE "+SETUP+scope
+                +" UNION ALL SELECT "+identity+"""
+                'pending','成绩待审批',s.sno,s.name,ss.scoresheet_id,rc.student_id,
+                CASE WHEN rc.kind IN ('MAKEUP','RETAKE') THEN 'attempts' ELSE 'reviews' END
+                """+pending
+                +" UNION ALL SELECT "+identity+"""
+                'missing','公布后缺分',s.sno,s.name,ss.scoresheet_id,s.student_id,'reviews'
+                """+missing;
+        String from=" FROM ("+query+") items";
+        var alerts=new LinkedHashMap<String,Object>();
+        String filter=category.equals("all")?"":" WHERE kind=:category";
+        args.addValue("category",category);
+        alerts.put("rows",page(alerts,"SELECT *"+from+filter,"kind,course_id,sheet,student_id",
+                args,number,size,counts.getOrDefault(category,total)));
+        result.put("alerts",alerts);
+    }
+
+    Map<String,Object> history(String kind, String query, LocalDate start, LocalDate end, int number, int size) {
+        if (!List.of("log","transfers").contains(kind))
+            throw ValidationEx.field("kind",kind,"请选择操作或转班记录");
+        if (start!=null && end!=null && end.isBefore(start))
+            throw ValidationEx.field("end",end,"结束日期不能早于开始日期");
+        boolean log=kind.equals("log");
+        String date=log?"h.created_at":"h.recorded_at";
+        String from=log?" FROM campus_log h WHERE 1=1":
+                " FROM campus_transfer h LEFT JOIN student s ON s.student_id=h.student_id WHERE 1=1";
+        var args=new MapSqlParameterSource("q",query.strip());
+        if (!query.isBlank()) from+=log?
+                " AND LOCATE(LOWER(:q),LOWER(CONCAT_WS(' ',h.actor,h.action_name,h.details)))>0":
+                " AND LOCATE(LOWER(:q),LOWER(CONCAT_WS(' ',s.name,s.sno,h.old_class,h.new_class,h.reason,h.actor)))>0";
+        if (start!=null) {
+            from+=" AND "+date+">=:start";
+            args.addValue("start",start.atStartOfDay());
+        }
+        if (end!=null) {
+            from+=" AND "+date+"<:until";
+            args.addValue("until",end.plusDays(1).atStartOfDay());
+        }
+        int count=sql.queryForObject("SELECT COUNT(*)"+from,args,Integer.class);
+        var result=new LinkedHashMap<String,Object>();
+        result.put("rows",page(result,(log?"SELECT h.*":"SELECT h.*,s.name AS student_name,s.sno")+from,
+                date+" DESC,"+(log?"h.event_id":"h.transfer_id")+" DESC",args,number,size,count));
+        return result;
+    }
+}

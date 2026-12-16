@@ -1,0 +1,239 @@
+/* 山河讲堂 · Keep the daybook's paper, type and horizon. The landscape is
+   already rendered by FolioAtmosphere, including its motion preferences. */
+@media screen {
+  .staff[data-role="TEACHER"] #grade-board {
+    .shan-overview {
+      border:0;box-shadow:none;background:none;border-radius:0;overflow:visible;
+      margin:0 0 clamp(20px,2vw,32px);
+    }
+    .shan-overview .intro-line {
+      display:flex;align-items:center;background:none;border-radius:0;
+      min-height:clamp(290px,23vw,370px);
+    }
+    .intro-line.folio-atmosphere-host > .folio-flight-scene {
+      opacity:1;box-shadow:none;
+      mask-image:linear-gradient(transparent,#000 13% 84%,transparent);
+    }
+    .folio-flight-scene::after {
+      background:linear-gradient(90deg,var(--paper) 0% 13%,color-mix(in srgb,var(--paper) 92%,transparent) 26%,transparent 57%);
+    }
+    .folio-flight-scene .peak {left:12%;right:-4%}
+    .folio-flight-scene .peak-0::before,.folio-flight-scene .peak-0::after {background-position:69% 52%}
+    .folio-flight-scene canvas {mask-image:linear-gradient(90deg,transparent 36%,black 62% 90%,transparent)}
+    .board-welcome {
+      padding:25px 0;max-width:min(56%,740px);width:100%;overflow-wrap:anywhere;
+      pointer-events:auto;user-select:text;
+    }
+    .board-welcome .eyebrow {
+      display:flex;align-items:center;gap:14px;color:var(--accent);
+      font:600 14px/1.5 var(--font);letter-spacing:.12em;margin:0;
+    }
+    .board-welcome .eyebrow::before {
+      content:"";width:28px;height:1px;background:currentColor;
+    }
+    .board-welcome h1 {
+      margin:13px 0 10px;color:var(--ink);font:650 clamp(38px,4vw,66px)/1.3 var(--serif);
+      text-shadow:none;letter-spacing:-.02em;text-wrap:balance;
+    }
+    .board-actions {
+      display:grid;grid-template-columns:auto 1fr;align-items:center;
+      gap:22px 25px;font-size:15px;
+    }
+    .board-welcome #board-resume {display:contents}
+    .board-welcome .board-next-label {
+      grid-column:1/-1;max-width:100%;color:var(--ink-2);font-size:16px;
+      line-height:1.6;text-shadow:none;text-wrap:pretty;
+    }
+    #board-resume #resume-sheet {
+      min-height:46px;padding:10px 22px;border-radius:5px;gap:10px;
+      font-size:15px;font-weight:600;letter-spacing:.06em;
+      color:var(--btnink);background:var(--button);box-shadow:none;
+    }
+    #board-resume #resume-sheet:is(:hover,:focus-visible) {
+      color:var(--btnink);background:var(--button);box-shadow:0 4px 10px #0b29222b;
+    }
+    .board-timetable,#board-lesson:not([hidden]) {
+      display:inline-flex;align-items:center;justify-self:start;
+      min-height:44px;text-decoration:none;color:var(--jade);font-weight:600;
+    }
+    #board-lesson:not([hidden]) {
+      font-size:14px;margin-top:7px;line-height:1.5;color:var(--ink-2);
+      min-height:36px;font-weight:500;
+    }
+    .board-timetable:is(:hover,:focus-visible),#board-lesson:is(:hover,:focus-visible) {
+      color:var(--accent);text-decoration:underline;text-underline-offset:5px;
+    }
+
+    /* A single ruled row keeps the filter totals next to the painting. */
+    #board-stats {
+      border-block:1px solid var(--line);border-radius:0;background:none;
+      grid-template-columns:1.1fr 1fr 1fr;
+    }
+    #board-stats .metric {padding:17px clamp(12px,3vw,48px)}
+    #board-stats .metric:first-child {padding-left:0}
+    #board-stats .metric:last-child {padding-right:0}
+    #board-stats .metric dt {color:var(--ink-2);font-size:14px}
+    #board-stats .metric dd,.chart-numbers strong,.plot-ring>div b {
+      font:normal clamp(28px,2.4vw,38px)/1.2 var(--latin);letter-spacing:-.02em;
+    }
+    #board-stats .metric dd {margin:2px 0 3px}
+    #board-stats .metric small {font-size:13px}
+    .metric .meter {width:60px;height:60px;outline:none;padding:4px;background:conic-gradient(var(--jade) var(--folio-level),var(--deep-paper) 0)}
+    .metric .meter span {background:var(--paper);font:normal 19px var(--latin);color:var(--ink)}
+    .board-toolbar {gap:5px 12px;margin:0 0 14px}
+    :is(.board-field .input,#board-course,.board-tools .btn) {
+      min-height:42px;height:42px;background-color:transparent;border-radius:5px;
+    }
+    .board-field .input:focus {background-color:var(--card)}
+    .board-tools .btn:enabled:hover {color:var(--jade);background:var(--wash)}
+    .board-range {font-size:13px;min-height:36px}
+    .board-range #board-updated {font-size:13px}
+    .board-notice {margin:0 0 20px}
+
+    /* The queue and the chart share the same baseline and paper. */
+    .folio-columns {grid-template-columns:minmax(0,1.45fr) minmax(375px,1fr);gap:clamp(35px,5vw,86px)}
+    .folio-columns > section {
+      padding:0;background:none;box-shadow:none;border:0;border-radius:0;
+    }
+    .section-head {gap:6px;min-height:42px}
+    .section-title h2 {font:650 23px/1.45 var(--serif);letter-spacing:.05em}
+    .board-caption {font-size:13px;margin:0 0 14px}
+    .mode-switch {
+      margin:0;padding:0;background:none;gap:clamp(10px,1.2vw,20px);
+    }
+    .mode-switch button {
+      padding:3px 0 0;min-height:39px;background:none;border-radius:0;
+      color:var(--sub);border-bottom:2px solid transparent;
+    }
+    .mode-switch button[aria-pressed=true],.mode-switch button:hover {
+      background:none;color:var(--accent);box-shadow:none;border-color:currentColor;
+    }
+    #queue a {min-height:82px;padding:12px 0;gap:11px 18px;border-radius:0}
+    #queue a:is(:hover,:focus-visible) {background:var(--wash);box-shadow:none;translate:none}
+    #queue a:is(:hover,:focus-visible) strong {color:var(--accent)}
+    .queue-name strong {font:600 16px/1.5 var(--font)}
+    .board-queue .board-bar {height:4px;background:var(--line)}
+    .board-queue .board-bar i {background:var(--jade)}
+    .board-queue .board-progress-copy :is(b,small) {font-size:13px}
+    .board-queue .state-tag {font-size:13px;background:none;padding-inline:0;border:none}
+    .board-state-missing {color:var(--accent)}
+    .board-state-published {color:var(--jade)}
+    .chart-numbers {padding-block:17px}
+    .chart-numbers span {font-size:14px}
+    .band-visual {margin-block:17px;gap:clamp(10px,2.3vw,34px)}
+    .band-visual :is(th,td) {height:42px;font-size:14px}
+    .band-choice {min-height:40px}
+    .chart-total {font-size:13px}
+    .band-inspect {background:none;border-radius:5px}
+
+    @media (max-width:1099px) {
+      .shan-overview .intro-line {min-height:260px}
+      .folio-flight-scene .peak {left:5%}
+      .board-welcome {max-width:60%}
+      .board-welcome .board-next-label {font-size:15px}
+      .board-actions {row-gap:17px}
+      .board-toolbar {display:flex;flex-wrap:wrap;gap:10px}
+      .board-field {flex:1 1 calc(25% - 10px)}
+      .board-range {flex:1 0 52%}
+      .folio-columns {gap:28px;grid-template-columns:minmax(0,1.3fr) minmax(349px,1fr)}
+      .band-visual {gap:10px}
+      #queue a {column-gap:12px}
+      .section-title h2 {font-size:21px}
+      .board-caption {font-size:12px}
+    }
+    @media (max-width:870px) {
+      .folio-columns {grid-template-columns:minmax(0,1fr)}
+      .board-toolbar {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 12px}
+      .board-range {gap:2px 12px}
+      #board-stats .metric {padding:15px 12px;text-align:center;display:block}
+      #board-stats .metric dt {justify-content:center}
+      #board-stats .metric small {font-size:12px}
+      #board-stats .meter {display:none}
+      .board-welcome {max-width:65%}
+      .board-welcome h1 {font-size:clamp(32px,4.8vw,40px)}
+      .folio-flight-scene .peak {left:-5%;right:-6%}
+      .folio-flight-scene::after {
+        background:linear-gradient(90deg,var(--paper) 0% 20%,color-mix(in srgb,var(--paper) 88%,transparent) 36%,transparent 70%);
+      }
+    }
+    @media (max-width:670px) {
+      .shan-overview .intro-line {min-height:270px}
+      .board-welcome {max-width:100%;padding-block:22px}
+      .board-welcome .eyebrow {gap:9px;letter-spacing:.05em;font-size:13px}
+      .board-welcome .eyebrow::before {width:20px}
+      .board-welcome h1 {margin:14px 0 10px;font-size:clamp(26px,7vw,35px);max-width:90%}
+      .board-welcome .board-next-label {
+        max-width:64%;font-size:14px;border-radius:4px;
+        background:color-mix(in srgb,var(--paper) 86%,transparent);
+      }
+      .board-actions {gap:13px 12px;font-size:14px}
+      #board-resume #resume-sheet {padding:9px 14px;min-height:44px;gap:8px;font-size:14px}
+      .board-timetable,#board-lesson:not([hidden]) {
+        background:color-mix(in srgb,var(--paper) 89%,transparent);border-radius:4px;
+      }
+      .board-timetable {padding-inline:6px}
+      #board-lesson:not([hidden]) {font-size:13px;max-width:88%;min-height:32px;padding-right:5px}
+      .intro-line.folio-atmosphere-host > .folio-flight-scene {
+        mask-image:linear-gradient(transparent 9%,#000 36% 82%,transparent);
+      }
+      .folio-flight-scene .peak {inset:auto -13% 0 auto;width:max(126%,560px);height:min(85%,225px)}
+      .folio-flight-scene .peak-0::before,.folio-flight-scene .peak-0::after {background-position:65% 52%}
+      .folio-flight-scene::after {
+        background:linear-gradient(90deg,var(--paper) 0% 14%,color-mix(in srgb,var(--paper) 92%,transparent) 43%,transparent 81%);
+      }
+      #board-stats .metric {padding:13px 4px;grid-column:auto}
+      #board-stats .metric :is(.glyph,small) {display:none}
+      #board-stats .metric dt {display:block;font-size:clamp(11px,3.25vw,13px)}
+      #board-stats .metric dd {font-size:clamp(21px,6vw,28px);margin:4px 0 0}
+      #board-stats .featured>div:first-child {display:block}
+      .board-range {font-size:12px;gap:0 6px}
+      #board-count {flex:1}
+      #queue a {gap:8px 11px}
+      .queue-name strong {font-size:15px}
+      .mode-switch button {font-size:12px}
+      .band-visual {gap:9px}
+      .band-visual :is(th,td) {font-size:13px}
+      .chart-total {font-size:12px}
+    }
+    @media (max-width:425px) {
+      .folio-flight-scene .peak {right:-16%;height:min(77%,212px)}
+      #board-lesson:not([hidden]) {font-size:12px;max-width:100%}
+      .board-welcome .board-next-label {font-size:13px}
+      .board-queue .state-tag {font-size:12px}
+      .board-toolbar {gap:8px}
+      .board-range {line-height:1.65}
+      .board-range #board-updated {display:none}
+    }
+  }
+}
+
+@media screen {
+  .staff[data-role=TEACHER] .body-inner {
+    & .library-head {border:0;box-shadow:none;background:none;gap:24px;border-radius:0}
+    & .library-head .catalog-summary {background:none;border-block:1px solid var(--line)}
+    & .library-head dl.catalog-summary .stat-card dd {font:500 clamp(25px,2.5vw,40px) var(--latin)}
+    & .library-head .catalog-summary .stat-card {background:none}
+    & .library-head .page-intro.chapter {padding-right:36%;margin:0}
+    & .catalog-toolbar {gap:12px}
+    & .sheet-panel {box-shadow:none;border-radius:8px}
+    & .sheet-panel .panel-head {border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:14px}
+    & .sheet-panel .score-table :is(td,th) {font-variant-numeric:tabular-nums}
+    & .sheet-panel .score-input {border-radius:5px;font-weight:600}
+    & .sheet-panel .score-table tr:focus-within td {background:var(--pri-tint)}
+    & .sheet-panel .score-table .score-input:focus {outline:2px solid var(--jade);outline-offset:2px}
+    & .workspace-tabs {background:none;box-shadow:none;border-bottom:1px solid var(--line);border-radius:0}
+    & .workspace-tabs button[aria-pressed=true] {background:none;color:var(--accent);box-shadow:inset 0 -2px var(--accent)}
+    & .workspace-tabs button {font-weight:550;letter-spacing:.06em}
+    & .overview-stats dd {font-family:var(--latin)}
+    & .overview-columns>section {box-shadow:none}
+  }
+  .shell.staff[data-view=courses] .body-inner:has(.sheet-grid)>.page-intro.chapter {
+    min-height:70px;padding-block:10px
+  }
+}
+@media screen and (max-width:790px) {
+  .staff[data-role=TEACHER] .body-inner .library-head {gap:8px}
+  .staff[data-role=TEACHER] .body-inner .catalog-toolbar {gap:6px}
+  .staff[data-role=TEACHER] .body-inner .workspace-tabs button {letter-spacing:0}
+  .shell.staff[data-view=courses] .body-inner:has(.sheet-grid)>.page-intro.chapter {min-height:50px}
+}

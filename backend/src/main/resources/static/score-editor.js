@@ -11,7 +11,36 @@ const ScoreEditor = (() => {
     return Number(score) < 60 ? '<span class="chip bad">不及格</span>' : '<span class="chip ok">已录入</span>';
   }
   const text = value => value == null ? '' : String(value).trim();
-  const valid = value => /^(?:\d+(?:\.\d)?|\.\d)$/.test(text(value)) && Number(value) <= 100;
+  function problem(value) {
+    const raw = text(value);
+    if (!/^-?(?:\d+(?:\.\d+)?|\.\d+)$/.test(raw)) return '请输入 0—100 的十进制数字';
+    if (raw.startsWith('-')) return '分数不能低于 0，请输入 0—100';
+    if (Number(raw)>100) return '分数超过 100，请输入 0—100';
+    if (/\.\d{2,}$/.test(raw)) return '分数最多保留一位小数';
+    return '';
+  }
+  const valid = value => !problem(value);
+
+  function renderErrors(message, errors) {
+    const fields = [...app.querySelectorAll('.score-input')];
+    const byId = new Map(ws.sheet.scores.map(row=>[row.studentId,row]));
+    message.innerHTML = `<div class="notice bad" role="alert">${ICON.alert}<div>存在非法分数，本次没有保存任何一行
+      <ul class="score-problems">${errors.map((error,i)=>{
+        const row = byId.get(error.studentId) || error;
+        return `<li><button type="button" data-score-error="${i}">${esc(row.name||'待核对')} · ${esc(row.sno||error.studentId)}</button>
+          ${esc(error.value)} · ${esc(error.reason)}</li>`;
+      }).join('')}</ul></div></div>`;
+    message.querySelectorAll('[data-score-error]').forEach((button,i)=>{
+      button.onclick = () => {
+        const field = fields.find(el=>el.dataset.student === errors[i].studentId);
+        if (!field) return;
+        if (field.closest('tr').hidden) app.querySelector('#score-reset').click();
+        field.focus();
+        field.select();
+      };
+    });
+    message.querySelector('[data-score-error]')?.click();
+  }
   const changed = row => {
     const value = text(ws.draft[row.studentId]);
     if (!value) return row.score != null;
@@ -162,6 +191,7 @@ const ScoreEditor = (() => {
         field.classList.toggle('invalid', bad);
         field.classList.toggle('hasvalue', !empty);
         field.setAttribute('aria-invalid', String(bad));
+        field.title = bad ? problem(value) : '';
         const status = row.querySelector('.record-state');
         const chip = bad ? '<span class="chip bad">格式有误</span>'
           : edited ? '<span class="chip info">未暂存</span>' : statusChip(value, record.examState);
@@ -345,7 +375,7 @@ const ScoreEditor = (() => {
       items[index].value = value;
       const bad = !!value && !valid(value);
       input.setAttribute('aria-invalid',String(bad));
-      find('#rapid-status').textContent = bad ? '请输入 0 至 100，最多一位小数'
+      find('#rapid-status').textContent = bad ? problem(value)
         : !value ? '未录入' : Number(value)<60 ? '低于 60 分' : '已达及格线';
       const count = changes().length;
       commit.disabled = bad || !count;
@@ -427,5 +457,5 @@ const ScoreEditor = (() => {
     };
     message.scrollIntoView({block:'nearest'});
   }
-  return {progress, toolbar, analysis, bind, busy, position, resume, valid, changed, edits, conflict, readOnly, examLabel, statusChip};
+  return {progress, toolbar, analysis, bind, busy, position, resume, valid, problem, renderErrors, changed, edits, conflict, readOnly, examLabel, statusChip};
 })();

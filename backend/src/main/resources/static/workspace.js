@@ -62,8 +62,6 @@ function workspaceTabs(active) {
 
 function mountModal(mask, host = app) {
   const dialog = mask.querySelector('.modal');
-  const closeSheet = document.querySelector('.side-open .close-side');
-  if (closeSheet) closeSheet.click();
   const trigger = document.activeElement;
   mask.setAttribute('aria-label', dialog.querySelector('h3').textContent);
   host.append(mask);

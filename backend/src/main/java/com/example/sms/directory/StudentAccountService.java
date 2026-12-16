@@ -23,6 +23,7 @@ import java.util.Map;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -33,8 +34,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class StudentAccountService {
 
-    /** 教学环境固定初始凭据（设计稿 globals.teachingCredential）。 */
-    private static final String INITIAL_PASSWORD = "123456";
     private static final String PREVIEW_PASSWORD_HINT = "创建成功后一次性显示";
 
     private final StudentMapper studentMapper;
@@ -57,6 +56,31 @@ public class StudentAccountService {
      */
     @Transactional
     public Map<String, Object> create(CreateStudentRequest request) {
+        return create(request, null);
+    }
+
+    /** Internal only. Never place a prepared password in the request, preview, logs or an error. */
+    static final class PreparedPassword {
+        private final String initial;
+        private final String encoded;
+
+        private PreparedPassword(Passwords passwords) {
+            this.initial = passwords.initialPassword();
+            this.encoded = passwords.encode(initial);
+        }
+    }
+
+    PreparedPassword preparePassword() {
+        return new PreparedPassword(passwords);
+    }
+
+    /** The batch transaction holds the campus and target class locks for all rows. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    Map<String, Object> createInBatch(CreateStudentRequest request, PreparedPassword prepared) {
+        return create(request, prepared);
+    }
+
+    private Map<String, Object> create(CreateStudentRequest request, PreparedPassword prepared) {
         String name = DirectoryFields.normalize(request.name());
         String sno = DirectoryFields.normalize(request.sno());
         String classId = DirectoryFields.normalize(request.classId());
@@ -71,7 +95,7 @@ public class StudentAccountService {
             throw ValidationEx.field("classId", request.classId(), "必须选择班级");
         }
 
-        if (!Boolean.TRUE.equals(request.dryRun())) studentMapper.lockAccountNames();
+        if (prepared == null && !Boolean.TRUE.equals(request.dryRun())) studentMapper.lockAccountNames();
         SchoolClass clazz = classMapper.findById(classId);
         if (clazz == null) {
             throw ApiException.of(HttpStatus.NOT_FOUND, "NOT_FOUND", "该班级已被删除");
@@ -108,14 +132,14 @@ public class StudentAccountService {
             return body;
         }
 
-        String initialPassword = passwords.initialPassword();
         Student row = new Student();
         row.setStudentId(newStudentId(sno));
         row.setSno(sno);
         row.setName(name);
         row.setClassId(clazz.getClassId());
         row.setLoginName(loginName);
-        row.setPassword(passwords.encode(initialPassword));
+        PreparedPassword password = prepared == null ? preparePassword() : prepared;
+        row.setPassword(password.encoded);
         row.setCreatedAt(Times.now());
         try {
             studentMapper.insert(row);
@@ -135,7 +159,7 @@ public class StudentAccountService {
             throw ApiException.withDetails(HttpStatus.CONFLICT, "SNO_TAKEN", "该学号已存在", details);
         }
 
-        AccountInfo account = new AccountInfo(loginName, initialPassword, true,
+        AccountInfo account = new AccountInfo(loginName, password.initial, true,
                 baseNameTaken ? baseName : null, baseNameTaken ? Boolean.TRUE : null);
 
         Map<String, Object> body = new LinkedHashMap<>();

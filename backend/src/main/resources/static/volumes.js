@@ -475,11 +475,20 @@ spread.onpointerup=spread.onpointercancel=spread.onlostpointercapture=release;
 })();
 
 /* A local preference, shared by the login portal and all three workspaces. */
-(() => {
+const Daylight = (() => {
  const html=document.documentElement;
  const key='folio.shan.light';
- function light(value,save=false){
-   const mode=value==='night'?'night':'day';
+ let selected, restoreFrame;
+ function apply(mode){
+   if(html.dataset.light===mode)return;
+   if(html.dataset.light){
+     // Keep transitions off through the first paint without forcing layout.
+     cancelAnimationFrame(restoreFrame);
+     html.classList.add('changing-light');
+     restoreFrame=requestAnimationFrame(()=>{
+       restoreFrame=requestAnimationFrame(()=>html.classList.remove('changing-light'));
+     });
+   }
    html.dataset.light=mode;
    document.querySelectorAll('.shan-switch').forEach(b=>{
      const night=mode==='night',label=night?'日景':'月夜';
@@ -488,17 +497,25 @@ spread.onpointerup=spread.onpointercancel=spread.onlostpointercapture=release;
      b.querySelector('span').textContent=night?'☀':'☾';
    });
    document.querySelector('meta[name="theme-color"]')?.setAttribute('content',mode==='night'?'#101f2e':'#f6efdf');
-   if(save){try{localStorage.setItem(key,mode)}catch(_){/* Session-only when storage is disabled. */}}
    document.dispatchEvent(new Event('shan:light'));
+ }
+ function light(value,save=false,animate=false){
+   const mode=value==='night'?'night':'day';
+   if(selected===mode)return;
+   // Use the most recent intent even before the browser captures its first frame.
+   selected=mode;
+   if(save){try{localStorage.setItem(key,mode)}catch(_){/* Session-only when storage is disabled. */}}
+   Ink.blendLight(mode,apply,animate);
  }
  try{light(localStorage.getItem(key))}catch(_){light('day')}
  window.addEventListener('storage',e=>{if(e.key===key||e.key===null)light(e.newValue)});
- const toggle=()=>light(html.dataset.light==='night'?'day':'night',true);
+ const toggle=(animate=false)=>light(selected==='night'?'day':'night',true,animate);
+ const commitSky=wasNight=>light(wasNight?'day':'night',true);
  document.addEventListener('click',e=>{
    const button=e.target.closest('.shan-switch');
-   if(button)Ink.switchLight(button,toggle);
+   if(button){toggle(true);Ink.switchLight(button)}
    const option=e.target.closest('[data-light-mode]');
-   if(option)light(option.dataset.lightMode,true);
+   if(option)light(option.dataset.lightMode,true,true);
  });
  let drag=null;
  document.addEventListener('pointerdown',e=>{
@@ -523,10 +540,14 @@ spread.onpointerup=spread.onpointercancel=spread.onlostpointercapture=release;
    if(drag?.id!==e.pointerId)return;
    drag.scene.classList.remove('scrub');
    drag.scene.style.removeProperty('--sky-mix');
-   if(e.type==='pointerup'&&(drag.amount>=.5||Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5))toggle();
+   if(e.type==='pointerup'){
+     if(drag.amount>=.5)commitSky(drag.night);
+     else if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)toggle(true);
+   }
    drag=null;
  }
  for(const event of ['pointerup','pointercancel','lostpointercapture'])document.addEventListener(event,finish);
  document.addEventListener('folio:route-start',()=>{drag=null});
+ return {commitSky};
 })();
 

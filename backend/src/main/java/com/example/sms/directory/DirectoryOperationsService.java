@@ -3,6 +3,7 @@ package com.example.sms.directory;
 import com.example.sms.common.ApiException;
 import com.example.sms.common.ValidationEx;
 import com.example.sms.directory.dto.AccountInfo;
+import com.example.sms.directory.StudentAccountService.PreparedPassword;
 import com.example.sms.directory.dto.CreateStudentRequest;
 import com.example.sms.directory.dto.ImportStudentsRequest;
 import com.example.sms.directory.dto.TransferStudentRequest;
@@ -20,10 +21,13 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import com.example.sms.auth.AuthContext;
+import com.example.sms.auth.TokenStore;
 import com.example.sms.common.Times;
 import org.springframework.jdbc.core.JdbcTemplate;
 import java.util.UUID;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /** Directory writes share one transaction per request, including every account in an import. */
 @Service
@@ -36,18 +40,22 @@ public class DirectoryOperationsService {
     private final StudentMapper students;
     private final SchoolClassMapper classes;
     private final StudentAccountService accounts;
+    private final TransactionTemplate imports;
+    private final TokenStore sessions;
 
     public DirectoryOperationsService(JdbcTemplate db, StudentMapper students, SchoolClassMapper classes,
-                                      StudentAccountService accounts) {
+                                      StudentAccountService accounts, PlatformTransactionManager transactions,
+                                      TokenStore sessions) {
+        this.sessions = sessions;
         this.db = db;
         this.students = students;
         this.classes = classes;
         this.accounts = accounts;
+        this.imports = new TransactionTemplate(transactions);
     }
 
     /** Row zero identifies a request-level issue; student rows are one-based. */
-    @Transactional
-    public Map<String, Object> importStudents(ImportStudentsRequest request) {
+    public Map<String, Object> importStudents(ImportStudentsRequest request, String token) {
         List<Map<String, Object>> issues = new ArrayList<>();
         List<Map<String, Object>> preview = new ArrayList<>();
         if (request == null) {
@@ -55,7 +63,6 @@ public class DirectoryOperationsService {
         }
         String classId = normalize(request.classId());
         boolean dryRun = Boolean.TRUE.equals(request.dryRun());
-        if (!dryRun) students.lockAccountNames();
         boolean validClassId = validate(classId, ID_LENGTH, 0, "classId", issues);
         if (validClassId && classes.findById(classId) == null) {
             issues.add(issue(0, "classId", "该班级不存在或已被删除"));
@@ -97,20 +104,34 @@ public class DirectoryOperationsService {
         }
         if (!issues.isEmpty()) throw invalidImport(issues);
 
+        // Argon2 dominates a large import. Do not hold a connection or block campus admissions
+        // while hashing. Re-read the class, student numbers, logins and ID history under the lock.
+        List<PreparedPassword> prepared = new ArrayList<>(total);
+        for (int i = 0; i < total; i++) prepared.add(accounts.preparePassword());
+        return imports.execute(tx -> {
+            students.lockAccountNames();
+            // An administrator can disable the caller while the batch is being prepared.
+            sessions.requireActiveForMutation(AuthContext.require(), token);
+            return commitImport(request, classId, prepared);
+        });
+    }
+
+    private Map<String, Object> commitImport(ImportStudentsRequest request, String classId,
+                                             List<PreparedPassword> prepared) {
         // Serialize with class deletion, including empty classes (the schema has no class FK).
         SchoolClass target = students.findClassByIdForUpdate(classId);
         if (target == null) {
             throw invalidImport(List.of(issue(0, "classId", "该班级不存在或已被删除")));
         }
         classId = target.getClassId();
+        int total = prepared.size();
         List<Map<String, Object>> created = new ArrayList<>();
         for (int i = 0; i < total; i++) {
             var input = request.students().get(i);
             Map<String, Object> result;
             try {
-                // Call a separate Spring bean: its REQUIRED transaction joins this entire batch.
-                result = accounts.create(new CreateStudentRequest(normalize(input.name()),
-                        normalize(input.sno()), classId, false));
+                result = accounts.createInBatch(new CreateStudentRequest(normalize(input.name()),
+                        normalize(input.sno()), classId, false), prepared.get(i));
             } catch (ApiException ex) {
                 if (ex.getStatus() != HttpStatus.CONFLICT) throw ex;
                 throw importConflict(i + 1);

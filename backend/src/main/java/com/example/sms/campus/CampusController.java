@@ -30,8 +30,29 @@ public class CampusController {
     }
 
     @GetMapping("/overview")
-    public Map<String,Object> overview() {
-        return dashboard.overview(AuthContext.require());
+    public Map<String,Object> overview(@RequestParam(defaultValue="") String termId,
+                                       @RequestParam(defaultValue="") String courseId,
+                                       @RequestParam(defaultValue="") String category,
+                                       @RequestParam(defaultValue="1") int page,
+                                       @RequestParam(defaultValue="50") int size,
+                                       @RequestParam(required=false) LocalDate day) {
+        CurrentUser user=AuthContext.require();
+        if (user.role()!=Role.ADMIN && (!termId.isBlank() || !courseId.isBlank() || !category.isBlank()
+                || page!=1 || size!=50 || day!=null)) throw AuthContext.forbidden();
+        var result=dashboard.overview(user,termId,courseId,category,page,size,day);
+        if (user.role()==Role.ADMIN) result.put("parallelSections",office.allowsParallelSections());
+        return result;
+    }
+
+    @GetMapping("/history")
+    public Map<String,Object> history(@RequestParam(defaultValue="log") String kind,
+                                     @RequestParam(defaultValue="") String q,
+                                     @RequestParam(required=false) LocalDate start,
+                                     @RequestParam(required=false) LocalDate end,
+                                     @RequestParam(defaultValue="1") int page,
+                                     @RequestParam(defaultValue="25") int size) {
+        admin();
+        return dashboard.history(kind,q,start,end,page,size);
     }
 
     @GetMapping("/notices")

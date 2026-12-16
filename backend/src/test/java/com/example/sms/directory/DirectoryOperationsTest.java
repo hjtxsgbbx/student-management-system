@@ -28,10 +28,12 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.reset;
@@ -262,18 +264,19 @@ class DirectoryOperationsTest extends ApiTestSupport {
         String competitorId = uniqueColumn.equals("student_id") ? "stu_9902" : "directory_racer";
         String competitorSno = uniqueColumn.equals("sno") ? "2026999902" : "directory-racer";
         String competitorLogin = uniqueColumn.equals("login_name") ? "s2026999902" : "directory_racer_login";
-        AtomicInteger encoded = new AtomicInteger();
+        AtomicInteger inserts = new AtomicInteger();
         try {
+            // Inject after the lock-protected allocation, immediately before the actual write.
             doAnswer(call -> {
-                if (encoded.incrementAndGet() == 2) {
+                if (inserts.incrementAndGet() == 2) {
                     TransactionTemplate separate = new TransactionTemplate(transactions);
                     separate.setPropagationBehavior(Propagation.REQUIRES_NEW.value());
                     separate.executeWithoutResult(tx -> jdbc.update(
                             "INSERT INTO student(student_id,sno,name,class_id,login_name,password,created_at) VALUES(?,?,?,?,?,?,CURRENT_TIMESTAMP)",
                             competitorId, competitorSno, "并发竞争者", "cls_02", competitorLogin, "unused"));
                 }
-                return call.callRealMethod();
-            }).when(passwords).encode(anyString());
+                return sqlSession.getMapper(StudentMapper.class).insert(call.getArgument(0));
+            }).when(studentMapper).insert(any());
             JsonNode body = expect(409, postReq(IMPORT, token, request("cls_01", false,
                     List.of(row("2026999901", "应回滚"), row("2026999902", "冲突行")))));
             assertIssue(body, 2, "sno");
@@ -283,7 +286,7 @@ class DirectoryOperationsTest extends ApiTestSupport {
             assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM student WHERE student_id=?", Integer.class,
                     competitorId)).isEqualTo(1);
         } finally {
-            reset(passwords);
+            reset(studentMapper);
             jdbc.update("DELETE FROM student WHERE student_id=? OR sno IN ('2026999901','2026999902')", competitorId);
             jdbc.update("DELETE FROM auth_session");
         }
@@ -293,14 +296,14 @@ class DirectoryOperationsTest extends ApiTestSupport {
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
     void uniquenessDeadlockDuringImportReturns409AndRollsBackEarlierAccounts() throws Exception {
         String token = teacherToken();
-        AtomicInteger encoded = new AtomicInteger();
+        AtomicInteger inserts = new AtomicInteger();
         try {
             doAnswer(call -> {
-                if (encoded.incrementAndGet() == 2) {
+                if (inserts.incrementAndGet() == 2) {
                     throw new CannotAcquireLockException("MySQL 1213: competing unique-key inserts deadlocked");
                 }
-                return call.callRealMethod();
-            }).when(passwords).encode(anyString());
+                return sqlSession.getMapper(StudentMapper.class).insert(call.getArgument(0));
+            }).when(studentMapper).insert(any());
             JsonNode body = expect(409, postReq(IMPORT, token, request("cls_01", false,
                     List.of(row("2026999901", "应回滚"), row("2026999902", "冲突行")))));
             assertIssue(body, 2, "sno");
@@ -308,9 +311,60 @@ class DirectoryOperationsTest extends ApiTestSupport {
             assertThat(countSno("2026999901")).isZero();
             assertThat(countSno("2026999902")).isZero();
         } finally {
-            reset(passwords);
+            reset(studentMapper);
             jdbc.update("DELETE FROM student WHERE sno IN ('2026999901','2026999902')");
             jdbc.update("DELETE FROM auth_session");
+        }
+    }
+
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void importHashesBeforeTakingLocksAndRechecksAfterPreparation() throws Exception {
+        String token = teacherToken();
+        AtomicInteger encoded = new AtomicInteger();
+        try {
+            doAnswer(call -> {
+                assertThat(TransactionSynchronizationManager.isActualTransactionActive()).isFalse();
+                if (encoded.incrementAndGet() == 2) {
+                    jdbc.update("""
+                            INSERT INTO student(student_id,sno,name,class_id,created_at)
+                            VALUES ('prep_race','2026987702','同时建档','cls_02',CURRENT_TIMESTAMP)
+                            """);
+                }
+                return call.callRealMethod();
+            }).when(passwords).encode(anyString());
+            var rows = List.of(row("2026987701", "应回滚"), row("2026987702", "冲突行"));
+            ok(postReq(IMPORT, token, request("cls_01", true, rows)));
+            assertThat(encoded).hasValue(0);
+            var result = expect(409, postReq(IMPORT, token, request("cls_01", false, rows)));
+            assertIssue(result, 2, "sno");
+            assertThat(result.toString()).doesNotContain("initialPassword", "accounts");
+            assertThat(encoded).hasValue(2);
+            assertThat(countSno("2026987701")).isZero();
+            assertThat(countSno("2026987702")).isOne();
+        } finally {
+            reset(passwords);
+            jdbc.update("DELETE FROM student WHERE sno IN ('2026987701','2026987702')");
+            jdbc.update("DELETE FROM auth_session");
+        }
+    }
+
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void revokedCallerCannotFinishPreparedImport() throws Exception {
+        String token = teacherToken();
+        try {
+            doAnswer(call -> {
+                jdbc.update("DELETE FROM auth_session WHERE user_id='t_01'");
+                return call.callRealMethod();
+            }).when(passwords).encode(anyString());
+            var rows = List.of(row("2026987711", "撤销会话"));
+            var denied = expect(401, postReq(IMPORT, token, request("cls_01", false, rows)));
+            assertThat(denied.toString()).doesNotContain("initialPassword", "accounts");
+            assertThat(countSno("2026987711")).isZero();
+        } finally {
+            reset(passwords);
+            jdbc.update("DELETE FROM student WHERE sno='2026987711'");
         }
     }
 

@@ -53,7 +53,7 @@ public class AuthInterceptor implements HandlerInterceptor {
     }
 
     /** Explicit credentials take precedence, even when invalid. */
-    static String extractToken(HttpServletRequest request) {
+    public static String extractToken(HttpServletRequest request) {
         if (usingCookie(request)) return (String) request.getAttribute(COOKIE_TOKEN);
         String header = request.getHeader("Authorization");
         if (header != null && header.startsWith("Bearer ")) {

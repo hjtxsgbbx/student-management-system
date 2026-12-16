@@ -146,9 +146,45 @@ def directory(a):
          {"classId": "cls_02", "expectedClassId": "cls_01", "reason": "核对转班记录"})
     assert any(s["student_id"] == sid and s["class_id"] == "cls_02"
                for s in call("GET", "/campus/directory", admin)["students"])
+    history = call("GET", "/campus/history?kind=transfers", admin)
+    assert any(row["student_id"] == sid and row["reason"] == "核对转班记录" for row in history["rows"])
+    call("GET", "/campus/history", teacher, expected=403)
     assert call("DELETE", path, teacher)["deleted"]
     assert all(c["classId"] != group for c in call("GET", "/classes", teacher)["items"])
     assert call("DELETE", "/students/" + batch["accounts"][0]["studentId"], teacher)["deleted"]
+
+
+def office_tasks(a):
+    call, teacher, admin = a.call, a.teacher, a.admin
+    draft = {"rows": [{"code": "LAB-101", "name": "实验一"}, {"code": "LAB-102", "name": "实验二"}]}
+    path = "/teacher/courses/batch"
+    assert call("POST", path + "/preview", teacher, draft)["errorCount"] == 0
+    created = call("POST", path, teacher, draft)["courseIds"]
+    assert len(set(created)) == 2
+    assert set(created) <= {c["courseId"] for c in call("GET", "/teacher/courses", teacher)["items"]}
+
+    path = "/campus/offerings/batch"
+    term = call("POST", "/campus/terms", admin, {"title": "复制验收学期", "start": "2031-01-01", "end": "2031-12-31"})
+    sources = call("GET", path + "/sources?termId=term_autumn", admin)["items"]
+    ref = next(c for c in sources if c["courseId"] == "crs_03")
+    body = {**term, "teacherId": "t_02", "rows": [{"sourceId": ref["courseId"], "revision": ref["revision"]}]}
+    assert call("POST", path + "/preview", admin, body)["errorCount"] == 0
+    copied = call("POST", path, admin, body)["courseIds"]
+    assert len(copied) == 1 and copied[0] != ref["courseId"]
+    overview = call("GET", "/campus/overview?termId=" + term["termId"], admin)
+    assert overview["total"] == 1 and overview["courses"][0]["course_id"] == copied[0]
+    assert overview["courses"][0]["members"] == 0 and overview["courses"][0]["drafts"] == 0
+
+    issue = {"targetRole": "STUDENT", "targetId": "stu_0101", "identifier": "2026010101",
+             "identityVerified": True, "currentPassword": "123456"}
+    call("POST", "/auth/assisted-recovery", teacher, issue, 403)
+    receipt = call("POST", "/auth/assisted-recovery", admin, issue)
+    password = "isolated-recovery-2026"
+    assert call("POST", "/auth/recover", body={"loginName": "s2026010101", "code": receipt["code"],
+                                               "newPassword": password})["changed"]
+    call("GET", "/me", a.student, expected=401)
+    a.student = a.login("s2026010101", password)
+    assert call("GET", "/me", a.student)["role"] == "STUDENT"
 
 
 def courses(a):
@@ -478,6 +514,7 @@ def exercise(base):
     audit.run("草稿、公布、分项与导出", grades)
     audit.run("开课、培养要求、递补与交接", enrollment)
     audit.run("跨周排课、调课与点名", timetable)
+    audit.run("批量开课、跨学期复制与教务协助恢复", office_tasks)
     return audit
 
 

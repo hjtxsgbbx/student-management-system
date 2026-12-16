@@ -111,12 +111,6 @@ const Enterprise = (() => {
     if (next !== confirmation) return {field:'confirm', message:'两次输入的新口令不一致。'};
     return null;
   }
-  function navigation(activeKey, teacher) {
-    return `<div class="enterprise-nav" role="group" aria-label="账号与教学记录">
-      ${teacher ? `<a class="enterprise-nav-link" href="#/teacher/audit" ${activeKey === 'audit' ? 'aria-current="page"' : ''}>${glyph('clipboard-list')}<span>教学历史</span></a>` : ''}
-      <a class="enterprise-nav-link" aria-label="账号与安全" href="#/account/security" ${activeKey === 'security' ? 'aria-current="page"' : ''}>${glyph('lock-keyhole')}<span>账号与安全</span></a>
-    </div>`;
-  }
   function dateLabel(value) {
     if (!value) return '未提供';
     const date = new Date(value);
@@ -137,7 +131,7 @@ const Enterprise = (() => {
 
   function recover() {
     app.innerHTML = authLayout(`<h2>找回口令</h2>
-      <p class="auth-sub">使用「账号与安全」中预先保存的一次性恢复码。没有恢复码时，请联系学校核验身份。</p>
+      <p class="auth-sub">输入已保存的恢复码。学生和教师如已遗失，可携本人证件到教务处核验，领取 15 分钟有效的临时恢复码。</p>
       <form id="recover-form">
         <div class="field"><label for="recover-login">登录名</label><input class="input" id="recover-login" autocomplete="username" required maxlength="128"></div>
         <div class="field"><label for="recover-code">恢复码</label><input class="input" id="recover-code" autocomplete="off" type="password" placeholder="32 位，可带连字符" required maxlength="128"></div>
@@ -502,5 +496,5 @@ const Enterprise = (() => {
     root.querySelector('.page-intro h1').setAttribute('tabindex','-1'); root.querySelector('.page-intro h1').focus({preventScroll:true});
     loadCourses(); return load();
   }
-  return {startRoute, scope, request, authOptions, navigation, passwordLength, security, recover, audit};
+  return {startRoute, scope, request, authOptions, passwordLength, security, recover, audit};
 })();

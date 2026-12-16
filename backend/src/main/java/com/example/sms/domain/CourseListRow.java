@@ -15,6 +15,9 @@ public class CourseListRow {
 
     private String courseId;
     private String code;
+    private String sectionCode;
+    public String getSectionCode() { return sectionCode; }
+    public void setSectionCode(String value) { sectionCode = value; }
     private String termTitle;
     public String getTermTitle() { return termTitle; }
     public void setTermTitle(String value) { termTitle = value; }

@@ -112,7 +112,7 @@ public class CourseService {
 
         return new CourseItem(row.getCourseId(), row.getCode(), row.getName(), teacherId,
                 teacherMapper.findNameById(teacherId), Times.of(row.getCreatedAt()),
-                new CourseStats(0, 0, 0), row.getCoverKey(), 0, null);
+                new CourseStats(0, 0, 0), row.getCoverKey(), 0, null, row.getCode());
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
@@ -228,7 +228,7 @@ public class CourseService {
         return new CourseItem(row.getCourseId(), row.getCode(), row.getName(),
                 row.getOwnerTeacherId(), row.getOwnerName(), Times.of(row.getCreatedAt()),
                 new CourseStats(intOf(row.getTotalStudents()), intOf(row.getNotRecorded()),
-                        intOf(row.getFailed())), row.getCoverKey(), row.getCoverRevision(), row.getTermTitle());
+                        intOf(row.getFailed())), row.getCoverKey(), row.getCoverRevision(), row.getTermTitle(), row.getSectionCode());
     }
 
     private static int intOf(Integer value) {

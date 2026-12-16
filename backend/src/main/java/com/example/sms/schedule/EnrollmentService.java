@@ -99,6 +99,7 @@ class EnrollmentService {
             if (jdbc.update("DELETE FROM campus_waitlist WHERE course_id=? AND student_id=?", courseId, student) == 0) {
                 throw conflict("WAITLIST_CHANGED", "候补状态已变化，请刷新查看");
             }
+            guard.cancelDeadline(courseId,student);
             return new Result("CANCELLED", 0);
         }
         dropUnderLock(c, student);
@@ -201,6 +202,7 @@ class EnrollmentService {
             Eligibility candidate = check(courseId, student);
             if (candidate.reason != null) {
                 jdbc.update("UPDATE campus_waitlist SET blocked_reason=? WHERE ticket=?", candidate.reason, entry.id());
+                guard.cancelDeadline(courseId,student);
                 inbox.notify("STUDENT", student, "候补未成功，请查看选课页的原因", "enroll", "wait-fail-" + entry.id());
                 continue;
             }

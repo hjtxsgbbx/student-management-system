@@ -253,6 +253,7 @@ public class MemberService {
             throw ApiException.of(HttpStatus.CONFLICT, "ALREADY_MEMBER", "该学生已在本人课程中");
         }
         enrollment.clearTicket(courseId, student.getStudentId());
+        enrollment.clearDeadlinesAfterAdmission(courseId, student.getStudentId());
 
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("studentId", student.getStudentId());
@@ -278,6 +279,7 @@ public class MemberService {
         if (!insertMemberIfAbsent(courseId, studentId, group)) {
             throw ApiException.of(HttpStatus.CONFLICT, "ALREADY_MEMBER", "该学生已在本课程中");
         }
+        enrollment.clearDeadlinesAfterAdmission(courseId,studentId);
     }
 
     /** E5-4：移除成员。两道闸：有草稿成绩 → 先清空并暂存；成绩单已锁定 → 一律拒绝。 */

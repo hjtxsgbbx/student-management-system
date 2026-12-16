@@ -49,7 +49,6 @@ public class ScoresheetService {
 
     private static final BigDecimal MIN_SCORE = BigDecimal.ZERO;
     private static final BigDecimal MAX_SCORE = new BigDecimal("100");
-    private static final String SCORE_RULE = "分数必须为 0—100 且最多一位小数";
     private static final int DEFAULT_PAGE_SIZE = 4;
     private static final int MAX_PAGE_SIZE = 100;   // 防止 pageSize=1000000 这类请求
     private static final int SCAN_PAGE_SIZE = 4;
@@ -181,17 +180,16 @@ public class ScoresheetService {
         // 先整体校验：只要有一行非法，整次暂存都不生效（不做部分保存）
         List<Map<String, Object>> fieldErrors = new ArrayList<>();
         var seen = new HashSet<String>();
-        for (ScoreInput input : inputs) {
+        for (int index = 0; index < inputs.size(); index++) {
+            ScoreInput input = inputs.get(index);
             ScoreRow known = latestById.get(input.studentId());
-            if (known == null) {
-                fieldErrors.add(FieldErrors.scoreRow(input.studentId(), null, null,
-                        input.score(), "该学生不在本成绩单中"));
-                continue;
-            }
-            String reason = seen.add(input.studentId()) ? scoreError(input.score()) : "同一学生的成绩重复提交";
+            String reason = known == null ? "该学生不在本成绩单中"
+                    : !seen.add(input.studentId()) ? "同一学生的成绩重复提交" : scoreError(input.score());
             if (reason != null) {
-                fieldErrors.add(FieldErrors.scoreRow(input.studentId(), known.getSno(),
-                        known.getName(), input.score(), reason));
+                var error = FieldErrors.scoreRow(input.studentId(), known == null ? null : known.getSno(),
+                        known == null ? null : known.getName(), input.score(), reason);
+                error.put("row", index + 1);
+                fieldErrors.add(error);
             }
         }
         if (!fieldErrors.isEmpty()) {
@@ -261,11 +259,9 @@ public class ScoresheetService {
                 item.put("name", row.getName());
                 notRecorded.add(item);
             } else if (scoreError(row.getScore()) != null) {
-                Map<String, Object> item = new LinkedHashMap<>();
-                item.put("studentId", row.getStudentId());
-                item.put("sno", row.getSno());
-                item.put("name", row.getName());
-                item.put("value", row.getScore());
+                var item = FieldErrors.scoreRow(row.getStudentId(), row.getSno(), row.getName(),
+                        row.getScore(), scoreError(row.getScore()));
+                item.put("position", index + 1);
                 invalid.add(item);
             }
         }
@@ -390,13 +386,10 @@ public class ScoresheetService {
         if (score == null) {
             return null;
         }
-        if (score.compareTo(MIN_SCORE) < 0 || score.compareTo(MAX_SCORE) > 0) {
-            return SCORE_RULE;
-        }
-        if (score.stripTrailingZeros().scale() > 1) {
-            return SCORE_RULE;
-        }
-        return null;
+        String range = score.compareTo(MIN_SCORE) < 0 ? "分数低于 0" :
+                score.compareTo(MAX_SCORE) > 0 ? "分数超过 100" : null;
+        if (score.stripTrailingZeros().scale() <= 1) return range;
+        return (range == null ? "" : range + "，") + "分数最多保留一位小数";
     }
 
     private static List<Integer> scannedPages(int total) {

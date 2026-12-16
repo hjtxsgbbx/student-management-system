@@ -4,6 +4,11 @@
 # ============================================================
 server:
   port: 8080
+  # Only compress static text assets. Authenticated API payloads stay outside this list.
+  compression:
+    enabled: true
+    min-response-size: 2KB
+    mime-types: text/css,text/javascript,application/javascript,image/svg+xml
 
 spring:
   flyway:

@@ -6,9 +6,11 @@
 
 ## 日常操作与升级
 
-本轮[本机验收记录](../02-交付报告/全流程回归-2026-12-15/README.md)汇总接口、迁移、并发与恢复证据。
+本轮[待办验收记录](../02-交付报告/待办验收-2026-12-16/README.md)按任务列出自动验证结果、复现方法及尚需人工确认的项目。前次[全流程回归](../02-交付报告/全流程回归-2026-12-15/README.md)保留原环境和对照结果。
 
+- [教师和教务工作区](../02-交付报告/山河讲堂与山河教务-2026-12-16/README.md)列出新入口、三端验收和性能复测方法。
 - [新课、学期与平行班](courses.md)说明教师创建课程、教务安排学期和学生选课的顺序，含更名保护和截止日规则。
+- [批量开课与录分校验](course-batch.md)说明教师粘贴、自查行号、教务跨学期复制与提交时的再次核对。
 - [会话与账号恢复](account.md)说明一次性恢复码、生产浏览器入口和多实例限流。
 - [验收脚本](../backend/tools/README.md)列出从空库、旧库、测试包到部署演练的复测命令。
 
@@ -18,7 +20,7 @@
 
 | 任务 | 网页入口 | 后端入口 | 重点回归 |
 |---|---|---|---|
-| 登录、导航、会话撤销 | `app.js`、`api.js`、`enterprise.js` | [auth](../backend/src/main/java/com/example/sms/auth/) 的 AuthService、TokenStore、BrowserSession、AuthAttempts、AccountRecovery | BrowserSessionTest、AccountRecoveryTest、AuthApiTest、EnterpriseAuthApiTest、`enterprise_ui_test.py` |
+| 登录、导航、会话撤销 | `app.js`、`staff.js`、`daybook.js`、`api.js`、`enterprise.js` | [auth](../backend/src/main/java/com/example/sms/auth/) 的 AuthService、TokenStore、BrowserSession、AuthAttempts、AccountRecovery | BrowserSessionTest、AccountRecoveryTest、AuthApiTest、EnterpriseAuthApiTest、`enterprise_ui_test.py` |
 | 教务开课、交接、通知 | `campus.js`、`campus-lists.js` | [campus](../backend/src/main/java/com/example/sms/campus/) 的 CampusOffice、CampusDashboard、CampusInbox | PortalPagingTest、CourseLifecycleTest、CampusApiTest、`campus_ui_test.py` |
 | 建班、导入、转班 | `directory-tools.js`、`app.js` | [directory](../backend/src/main/java/com/example/sms/directory/) 的 ClassService、DirectoryOperationsService | DirectoryOperationsTest、`directory_flow_test.py` |
 | 课程目录与封面 | `learning.js`、`course-art.js`、`cover-picker.js` | [course](../backend/src/main/java/com/example/sms/course/) 与[本地模型资源](../backend/src/main/resources/covers/) | CourseApiTest、CoverApiTest、`learning_ui_test.py` |

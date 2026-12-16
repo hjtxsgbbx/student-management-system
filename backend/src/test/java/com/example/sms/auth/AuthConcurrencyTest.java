@@ -65,6 +65,40 @@ class AuthConcurrencyTest extends ApiTestSupport {
         expect(429, postReq("/api/auth/login", null, request));
     }
 
+    @Test void assistedResetRollsBackTogetherAndOnlyOneConcurrentRedemptionCommits() throws Exception {
+        String original = jdbc.queryForObject("SELECT password FROM teacher WHERE teacher_id='t_02'", String.class);
+        String admin = login("admin01"), token = teacher2Token();
+        try {
+            String code = ok(postReq("/api/auth/assisted-recovery", admin, """
+                    {"targetRole":"TEACHER","targetId":"t_02","identifier":"teacher02",
+                     "identityVerified":true,"currentPassword":"123456"}
+                    """)).path("code").asText();
+            String next = "Assisted reset under contention";
+            new TransactionTemplate(transactions).executeWithoutResult(tx -> {
+                auth.recover(TEACHER2, code, next);
+                assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM account_recovery", Integer.class)).isZero();
+                assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM campus_log", Integer.class)).isEqualTo(2);
+                tx.setRollbackOnly();
+            });
+            assertThat(jdbc.queryForObject("SELECT password FROM teacher WHERE teacher_id='t_02'", String.class))
+                    .isEqualTo(original);
+            assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM campus_log", Integer.class)).isOne();
+            ok(getReq("/api/me", token));
+            String request = om.writeValueAsString(Map.of("loginName", TEACHER2, "code", code, "newPassword", next));
+            assertThat(race(2, "/api/auth/recover", request)).containsExactlyInAnyOrder(200, 400);
+            expect(401, getReq("/api/me", token));
+            ok(getReq("/api/me", admin));
+            assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM account_recovery", Integer.class)).isZero();
+            assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM campus_log WHERE action_name='临时恢复码重设口令'",
+                    Integer.class)).isOne();
+        } finally {
+            jdbc.update("UPDATE teacher SET password=? WHERE teacher_id='t_02'", original);
+            jdbc.update("DELETE FROM auth_session WHERE user_id IN ('t_02','adm_01')");
+            jdbc.update("DELETE FROM account_recovery WHERE user_id='t_02'");
+            jdbc.update("DELETE FROM campus_log WHERE action_name IN ('签发临时恢复码','临时恢复码重设口令')");
+        }
+    }
+
     private List<Integer> race(int count, String path, String body) throws Exception {
         var executor = Executors.newFixedThreadPool(count);
         var ready = new CountDownLatch(count);

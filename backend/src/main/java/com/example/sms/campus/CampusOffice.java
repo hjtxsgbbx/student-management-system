@@ -22,6 +22,11 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(isolation=Isolation.READ_COMMITTED)
 public class CampusOffice {
+    @org.springframework.beans.factory.annotation.Value("${sms.allow-parallel-sections:false}")
+    private boolean parallelSections;
+
+    boolean allowsParallelSections() { return parallelSections; }
+
     private final JdbcTemplate db;
     private final EnrollmentGuard guard;
     private final CourseService courses;
@@ -129,7 +134,7 @@ public class CampusOffice {
 
     // All creation, archival, edits and handoffs hold the exclusive campus lock.
     private void checkSection(String termId, String code, String owner, String name, BigDecimal credits) {
-        if (count("""
+        if (!parallelSections && count("""
                 SELECT COUNT(*) FROM campus_offering o JOIN course c ON c.course_id=o.course_id
                 WHERE o.term_id=? AND o.subject_code=? AND c.owner_teacher_id=?
                 """,termId,code,owner)>0)
@@ -147,12 +152,27 @@ public class CampusOffice {
             throw conflict("CAPACITY","已有 "+members+" 人在册，选课容量不能低于 "+members+" 人");
     }
 
-    public String offer(CurrentUser actor, CampusController.Offering input) {
-        guard.lock();
+    @Transactional(noRollbackFor=ApiException.class)
+    void validateNewOffering(CampusController.Offering input) {
+        // Preview does not reserve seats or acquire the teacher lock. Submission rechecks under the campus lock.
+        if (count("SELECT COUNT(*) FROM teacher WHERE teacher_id=?",input.teacherId())==0)
+            throw conflict("NO_TEACHER","教师不存在，请刷新");
+        if (count("SELECT COUNT(*) FROM campus_hold WHERE teacher_id=?",input.teacherId())>0)
+            throw conflict("DISABLED","请先启用该教师账号");
+        checkOffering(input);
+    }
+
+    private TermInfo checkOffering(CampusController.Offering input) {
         TermInfo term=termInfo(input.termId());
         checkWindow(term.end(),input.addOpensOn(),input.addClosesOn(),input.dropClosesOn());
-        String owner=teacher(input.teacherId(),false);
         checkSection(input.termId(),input.code(),input.teacherId(),input.name().strip(),input.credits());
+        return term;
+    }
+
+    public String offer(CurrentUser actor, CampusController.Offering input) {
+        guard.lock();
+        String owner=teacher(input.teacherId(),false);
+        TermInfo term=checkOffering(input);
         String courseId=input.existingId();
         if (courseId!=null && !courseId.isBlank()) {
             var c=courses.requireOwnedCourseForWrite(input.teacherId(),courseId);
@@ -226,6 +246,13 @@ public class CampusOffice {
             // course.code remains the unique, immutable internal section reference after assignment.
             db.update("UPDATE course SET name=? WHERE course_id=?",name,courseId);
         }
+        // A capacity-only edit must not reissue a reminder already read by the student.
+        db.update("""
+                DELETE FROM campus_notice WHERE recipient_role='STUDENT' AND event_key=? AND EXISTS (
+                  SELECT 1 FROM campus_offering WHERE course_id=? AND
+                  (COALESCE(add_closes_on,?)<>? OR COALESCE(add_opens_on,?)<>? OR subject_code<>?))
+                ""","due-add-"+courseId,courseId,term.end(),input.addClosesOn()==null?term.end():input.addClosesOn(),
+                LocalDate.of(1899,1,1),input.addOpensOn()==null?LocalDate.of(1899,1,1):input.addOpensOn(),input.code());
         if (db.update("""
                 UPDATE campus_offering SET subject_code=?,capacity=?,add_opens_on=?,add_closes_on=?,drop_closes_on=?,
                     revision=revision+1 WHERE course_id=? AND revision=?

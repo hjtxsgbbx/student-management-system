@@ -188,6 +188,8 @@ def main():
                        ('导入列映射','import_mapping_ui_test.py'), ('教务中心','campus_ui_test.py'),
                        ('排课考勤选课','schedule_ui_test.py'), ('排课交叉试用','trial_ui_test.py'),
                        ('教务成绩','results_ui_test.py'),
+                       ('教务恢复','assisted_recovery_ui_test.py'), ('批量开课','course_batch_ui_test.py'),
+                       ('教务筛选','office_ui_test.py'),
                        ('动效时钟', 'motion_scheduler_test.py')])
         layers.extend([('交互与网络', ['-m', 'pytest', '-q', 'tools/interaction_ui_test.py'], r'\d+ passed'),
                        ('慢请求竞态', ['-m', 'pytest', '-q', 'tools/interaction_race_test.py'], r'\d+ passed')])
@@ -198,7 +200,8 @@ def main():
     def run_layer(layer):
         name, cmd, expected = layer
         try:
-            if name in ('企业 UI', '教务中心', '排课考勤选课', '排课交叉试用', '教务成绩'):
+            if name in ('企业 UI', '教务中心', '排课考勤选课', '排课交叉试用', '教务成绩',
+                        '教务恢复', '批量开课', '教务筛选'):
                 # The enterprise fixture starts its own JVM; do not nest another test_server.
                 r = run_pytest(*cmd[3:], env=isolated_env)
             else:

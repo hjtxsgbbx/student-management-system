@@ -11,26 +11,46 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-@Transactional(readOnly = true)
+@Transactional(readOnly = true, isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
 public class CampusDashboard {
     private final JdbcTemplate db;
     private final CampusInbox inbox;
 
-    public CampusDashboard(JdbcTemplate db, CampusInbox inbox) {
+    private final OfficeQueries office;
+
+    public CampusDashboard(JdbcTemplate db, CampusInbox inbox, OfficeQueries office) {
         this.db=db;
         this.inbox=inbox;
+        this.office=office;
     }
 
-    public Map<String,Object> overview(CurrentUser user) {
+    public Map<String,Object> history(String kind,String q,java.time.LocalDate start,java.time.LocalDate end,int page,int size) {
+        return office.history(kind,q,start,end,page,size);
+    }
+
+    public Map<String,Object> overview(CurrentUser user,String termId,String courseId,String category,
+                                       int page,int size,java.time.LocalDate day) {
         Map<String,Object> data=new LinkedHashMap<>();
         data.put("today",Times.now().toLocalDate());
         data.put("notices",inbox.list(user));
         data.put("unread",inbox.unread(user));
         data.put("terms",db.queryForList("SELECT * FROM campus_term ORDER BY starts_on DESC"));
         boolean admin=user.role()==Role.ADMIN;
-        String scope=admin ? "" : user.isTeacher() ? " WHERE c.owner_teacher_id=? " :
+        if (admin) {
+            office.overview(data,termId,courseId,category,page,size,day);
+            data.put("staff",db.queryForList("""
+                    SELECT t.teacher_id,t.name,t.department,t.login_name,h.disabled_at,
+                        (SELECT COUNT(*) FROM course c WHERE c.owner_teacher_id=t.teacher_id) AS assigned_count
+                    FROM teacher t LEFT JOIN campus_hold h ON h.teacher_id=t.teacher_id
+                    ORDER BY t.created_at DESC,t.name,t.teacher_id
+                    """));
+            data.put("students",db.queryForObject("SELECT COUNT(*) FROM student",Integer.class));
+            data.put("classes",db.queryForObject("SELECT COUNT(*) FROM school_class",Integer.class));
+            return data;
+        }
+        String scope=user.isTeacher() ? " WHERE c.owner_teacher_id=? " :
                 " WHERE EXISTS (SELECT 1 FROM course_member me WHERE me.course_id=c.course_id AND me.student_id=?) ";
-        Object[] args=admin ? new Object[0] : new Object[]{user.userId()};
+        Object[] args={user.userId()};
         data.put("courses",db.queryForList("""
                 SELECT c.course_id,c.name,COALESCE(o.subject_code,c.code) AS code,
                     c.cover_key,c.owner_teacher_id,t.name AS teacher_name,
@@ -60,19 +80,8 @@ public class CampusDashboard {
                     WHERE ss.status='CONFIRMED' AND g.score IS NULL
                       AND NOT EXISTS (SELECT 1 FROM result_component rc WHERE rc.scoresheet_id=ss.scoresheet_id
                       AND rc.student_id=m.student_id AND rc.exam_state IN ('ABSENT','DEFERRED'))
-                    """+(admin?"":" AND c.owner_teacher_id=? ")+" ORDER BY c.course_id,s.sno",args));
-        }
-        if (admin) {
-            data.put("staff",db.queryForList("""
-                    SELECT t.teacher_id,t.name,t.department,t.login_name,h.disabled_at,
-                        (SELECT COUNT(*) FROM course c WHERE c.owner_teacher_id=t.teacher_id) AS assigned_count
-                    FROM teacher t LEFT JOIN campus_hold h ON h.teacher_id=t.teacher_id
-                    ORDER BY t.created_at DESC,t.name
-                    """));
-            data.put("students",db.queryForObject("SELECT COUNT(*) FROM student",Integer.class));
-            data.put("classes",db.queryForObject("SELECT COUNT(*) FROM school_class",Integer.class));
-            data.put("pending",db.queryForObject("SELECT COUNT(*) FROM result_change WHERE open_slot IS NOT NULL",Integer.class));
-            data.put("log",db.queryForList("SELECT * FROM campus_log ORDER BY created_at DESC,event_id DESC LIMIT 150"));
+                    AND c.owner_teacher_id=? ORDER BY c.course_id,s.sno
+                    """,args));
         }
         return data;
     }
@@ -92,9 +101,6 @@ public class CampusDashboard {
                 SELECT c.class_id,c.name,p.faculty,p.major,p.entry_year,
                     (SELECT COUNT(*) FROM student s WHERE s.class_id=c.class_id) AS members
                 FROM school_class c LEFT JOIN campus_program p ON c.class_id=p.class_id ORDER BY c.name
-                """),"students",students,"changes",db.queryForList("""
-                SELECT t.*,s.name AS student_name,s.sno FROM campus_transfer t
-                LEFT JOIN student s ON s.student_id=t.student_id ORDER BY recorded_at DESC LIMIT 100
-                """));
+                """),"students",students);
     }
 }

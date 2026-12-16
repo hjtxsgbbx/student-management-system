@@ -4,7 +4,6 @@ const Interactions = (() => {
   let offline = !navigator.onLine;
   let activePanel = null;
   let pendingShortcut = null;
-  let foldedFor = null;
   const mac = /Mac|iPhone|iPad/.test(navigator.platform);
   const shortcuts = [
     ['#focus-entry','逐个录分','notebook-pen','Alt + E'],
@@ -63,19 +62,7 @@ const Interactions = (() => {
   }
   function bind() {
     const shell = app.querySelector('.shell');
-    const toggle = shell.querySelector('.fold-rail');
-    const fold = closed => {
-      foldedFor = closed ? Store.me : null;
-      shell.classList.toggle('folded', closed);
-      toggle.setAttribute('aria-expanded',String(!closed));
-      toggle.title = closed ? '展开导航栏' : '折叠导航栏';
-      toggle.setAttribute('aria-label',toggle.title);
-    };
     shell.querySelectorAll('.rail a').forEach(a=>a.title=a.getAttribute('aria-label')||a.textContent.trim());
-    if (toggle) {
-      toggle.onclick = () => fold(!shell.classList.contains('folded'));
-      fold(foldedFor===Store.me);
-    }
     document.querySelector('.quick-jump')?.addEventListener('click', open);
     updateStatus();
     // A keypress can land after location.hash changes but before the next shell mounts.

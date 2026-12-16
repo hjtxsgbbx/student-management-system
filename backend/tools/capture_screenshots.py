@@ -118,6 +118,7 @@ def main():
         print("[6/7] 确认被拒：本班仍有未录入")
         page.click('[data-tab="scores"]')
         expect(page.locator('input[data-student="stu_0101"]')).to_have_value("78")
+        page.click('.context-trigger')
         page.click('[data-group="grp_01b"]')  # 切到 2 班（孙悦未录入）
         expect(page.locator('input[data-student="stu_0201"]')).to_have_value("")
         page.click("#ws-confirm")
@@ -127,6 +128,7 @@ def main():
         shot(page, "05-确认被拒-未录入.png")
 
         print("[7/7] 最终确认后锁定原成绩单")
+        page.click('.context-trigger')
         page.click('[data-group="grp_01a"]')
         # 核对两个窗口已暂存的分数，避免重复提交相同内容。
         for sid, val in (("stu_0101", "78"), ("stu_0102", "11"),

@@ -6,7 +6,14 @@
 
 忘记口令时，在登录页选择「忘记口令？使用恢复码」，填写登录名、恢复码和两次新口令。新口令需为 15 到 128 个 Unicode 字符，首尾空格保留，不能与当前口令相同。成功后所有旧会话和原恢复码都会失效。请重新登录并生成新码。
 
-每个账号同时只有一个恢复码，有效期 180 天。可输入大小写字母，允许省略连字符。丢失恢复码且无法登录时，需要联系学校线下核验身份。姓名和学号不能用于找回已注册账号。系统不提供短信或邮件重置。
+每个账号同时只有一个恢复码。自行生成的恢复码有效期 180 天，教务签发的临时恢复码有效期 15 分钟。输入时不区分大小写，允许省略连字符。仅凭姓名和学号无法找回已注册账号。系统不提供短信或邮件重置。
+
+## 恢复码遗失后如何办理
+
+1. 学生或教师携本人证件到教务处。经办教务员当面核验证件、本人和名册信息，无法确认时停止办理。系统只记录经办员的核验确认，不采集证件号码、照片，也无法替代现场核验。
+2. 教务员从「学籍与专业 → 在册学生」或「教师管理 → 教师名册」选择对应行的「找回账号」。输入学生学号或教师登录名，填写**经办教务员自己的当前口令**，确认已核验后签发。仅能为已注册学生和在用教师办理。教务账号的恢复仍使用本人预先保存的恢复码。
+3. 将登录名和临时码当面交给本人，点击「已交付，隐藏恢复码」。请勿截图或通过群聊传送。签发后旧恢复码立即作废，原会话在本人成功重设口令后才撤销。临时码过期、交付失败或遗失时，应重新核验并签发。
+4. 申请人在自己的设备上选择「忘记口令？使用恢复码」，在 15 分钟内重设口令并重新登录。经办员无需知道新口令。教务员可在「异常与记录 → 教务操作记录」核对签发和重设两条记录。
 
 ## 浏览器与接口客户端
 
@@ -27,17 +34,22 @@
 | 接口 | 身份与请求 | 成功结果 |
 |---|---|---|
 | `POST /api/auth/recovery-code` | 已登录，提交 `currentPassword` 再次验证身份 | `code` 和 UTC 时间 `expiresAt`。一次性返回 128 位随机码。 |
+| `POST /api/auth/assisted-recovery` | 仅 `ADMIN`，提交经办员的 `currentPassword`、`identityVerified=true`、名册 `targetId`、`targetRole`（`STUDENT` 或 `TEACHER`）、`identifier`（学生学号或教师登录名） | 返回 `loginName`、`code` 和 UTC 时间 `expiresAt`。仅显示一次，15 分钟内有效。 |
 | `POST /api/auth/recover` | 无需登录，提交 `loginName`、`code`、`newPassword` | `changed=true`、`reauthenticate=true`。不会自动登录。 |
 
 登录失败返回 401。恢复时未知账号、停用账号、无效或过期恢复码统一返回 400 和 `RECOVERY_INVALID`。口令更新与会话、恢复码撤销在同一事务内完成。并发提交同一个恢复码至多成功一次。
 
-登录、使用恢复码、再次验证口令各有独立的 5 分钟固定窗口。修改口令和生成恢复码共用再次验证额度。每个窗口按账号最多 5 次，按来源地址最多 30 次。系统在校验前预占次数，成功只归还本次请求的额度。超限返回 429 和 `RATE_LIMITED`，等待时间由 `Retry-After` 响应头和 `retryAfterSeconds` 字段给出。重设成功会解除该账号的登录和再次验证限额，地址限额继续生效。
+登录、使用恢复码、再次验证口令各有独立的 5 分钟固定窗口。修改口令、自行生成和教务签发恢复码共用操作者的再次验证额度。每个窗口按账号最多 5 次，按来源地址最多 30 次。系统在校验前预占次数，成功只归还本次请求的额度。超限返回 429 和 `RATE_LIMITED`，等待时间由 `Retry-After` 响应头和 `retryAfterSeconds` 字段给出。重设成功会解除该账号的登录和再次验证限额，地址限额继续生效。
 
 ## 数据迁移与验证
 
 现有 MySQL 实例使用 [Flyway V6](../backend/src/main/resources/db/migration/V6__account.sql)。`auth_attempt` 保存限流键的 SHA-256 摘要、计数与到期时间，`account_recovery` 保存用户标识、角色、与当前口令散列绑定的恢复码摘要及到期时间。共享同一数据库的实例同时执行限流，过期记录由后台任务定期清理。多个实例应保持系统时钟同步。
 
+协助恢复复用现有表。签发时在 `campus_log` 记录经办人、目标账号角色与内部编号、核验方式和时间。签发记录编号由恢复码摘要再次散列得到，日志不含原恢复码、其存储摘要或口令。成功重设时，在更新口令、撤销凭据的同一事务内写入本人、时间、签发人及签发记录编号。自行生成的恢复码不产生这两类教务日志。
+
 - [BrowserSessionTest](../backend/src/test/java/com/example/sms/auth/BrowserSessionTest.java) 验证浏览器和接口令牌分流、生产 Cookie 属性、跨站拒绝和会话证明。
 - [AccountRecoveryTest](../backend/src/test/java/com/example/sms/auth/AccountRecoveryTest.java) 验证三种身份、替换和过期、删除后重新建档、登录限流与重设。
-- [AuthConcurrencyTest](../backend/src/test/java/com/example/sms/auth/AuthConcurrencyTest.java) 使用独立数据库连接验证并发重设、登录和额度预占。
+- [AssistedRecoveryTest](../backend/src/test/java/com/example/sms/auth/AssistedRecoveryTest.java) 验证教务权限、再次验证限额、核验声明、名册校验、替换、过期、重放和审计。
+- [AuthConcurrencyTest](../backend/src/test/java/com/example/sms/auth/AuthConcurrencyTest.java) 使用独立数据库连接验证并发重设、登录、额度预占及临时码重设回滚。
+- [教务协助找回浏览器测试](../backend/tools/assisted_recovery_ui_test.py) 使用独立 H2 实例，在两个隔离浏览器会话中完成教务签发、学生重设和重新登录。
 - [浏览器验收](../backend/tools/enterprise_ui_test.py) 的 `test_cookie_and_single_use_recovery_work_end_to_end` 使用独立 H2 实例验证手机窄屏、刷新、退出、找回与重放拒绝。

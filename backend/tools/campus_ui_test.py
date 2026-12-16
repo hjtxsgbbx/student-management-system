@@ -31,6 +31,7 @@ def office(browser, campus_base):
 
 
 def visit(page, tab):
+    page.click(".service-toggle")
     page.locator('.edu-side-link[href="#/campus/' + tab + '"]').click()
     expect(page.locator(f'.edu[data-area="{tab}"] .edu-card').first).to_be_visible()
 
@@ -51,7 +52,7 @@ def submit(page, task, endpoint, **values):
     return response.value.json() if response.value.body() else None
 
 
-def test_campus_menu_preserves_scroll_and_reveals_direct_links(office):
+def test_campus_menu_reveals_current_page_and_restores_keyboard_focus(office):
     page = office
     page.locator('.allocation header button').last.click()
     expect(page.locator('.capacity-rows strong').first).to_contain_text('人')
@@ -68,26 +69,37 @@ def test_campus_menu_preserves_scroll_and_reveals_direct_links(office):
     page.click('.agenda-reset')
     expect(page.locator('.agenda-list')).to_have_text(initial, use_inner_text=True)
     page.set_viewport_size({'width': 1366, 'height': 670})
-    side = page.locator('#app-sidebar')
-    offset = side.evaluate('el => { el.scrollTop = el.scrollHeight; return el.scrollTop }')
-    assert offset > 0
+    toggle = page.locator('.service-toggle')
+    expect(page.locator('.rail')).to_be_visible()
+    first = page.locator('.rail > *').first.bounding_box()
+    last = page.locator('.rail > *').last.bounding_box()
+    assert first['y'] < 80 and abs(first['y'] - last['y']) < 2
+    assert last['x'] > first['x'] + first['width']
+    toggle.click()
+    expect(page.locator('#staff-services a')).to_have_count(14)
+    expect(page.locator('#staff-services [aria-current]')).to_have_text('教务概览')
     for tab in ('reviews', 'attendance', 'transcript', 'notices', 'attempts'):
         link = page.locator(f'.edu-side-link[href="#/campus/{tab}"]')
-        top = link.bounding_box()['y']
         link.click()
+        expect(page.locator(f'.edu[data-area="{tab}"] .edu-card').first).to_be_visible()
+        expect(toggle).to_have_attribute('aria-expanded', 'false')
+        toggle.click()
         expect(link).to_have_attribute('aria-current', 'page')
-        assert abs(link.bounding_box()['y'] - top) < 2
-        assert abs(side.evaluate('el => el.scrollTop') - offset) < 2
+        expect(link).to_be_focused()
+        expect(link).to_be_in_viewport(ratio=0.98)
+    page.keyboard.press('Escape')
+    expect(toggle).to_be_focused()
     page.evaluate("location.hash = '#/campus/home'")
-    expect(page.locator('.edu-side-link[aria-current]')).to_have_text('教务概览')
-    expect(page.locator('.edu-side-link[aria-current]')).to_be_in_viewport(ratio=0.98)
+    expect(page.locator('.edu-hero')).to_be_visible()
     page.set_viewport_size({'width': 390, 'height': 568})
-    page.click('.side-toggle')
-    side.evaluate('el => { el.scrollTop = el.scrollHeight }')
+    toggle.click()
+    menu = page.get_by_role('dialog', name='全部教务')
+    menu.evaluate('el => { el.scrollTop = el.scrollHeight }')
     notice = page.locator('.edu-side-link[href="#/campus/notices"]')
     notice.click()
+    expect(page.locator('.edu[data-area=notices]')).to_be_visible()
+    toggle.click()
     expect(notice).to_have_attribute('aria-current', 'page')
-    page.click('.side-toggle')
     expect(notice).to_be_in_viewport(ratio=0.98)
     expect(notice).to_be_focused()
 

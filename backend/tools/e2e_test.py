@@ -77,8 +77,10 @@ def test_login_lands_on_role_page(page):
     assert page.url.endswith("#/teacher/dashboard")
     expect(page.locator("text=欢迎回来，李明")).to_be_visible()
 
-    # 教师轨道有「我的看板」+ 两项业务入口
-    assert page.locator(".rail .nav-item").count() == 4
+    # 教师主导航包含三个业务按钮和两个链接，退出在头像旁。
+    expect(page.locator(".rail .nav-item")).to_have_count(3)
+    expect(page.locator(".rail a")).to_have_count(2)
+    expect(page.locator(".scholar-tools [data-logout]")).to_be_visible()
 
     goto(page, "#/login")
     login(page, STUDENT)
@@ -176,7 +178,7 @@ def test_directory_create_class_then_empty_state(page):
     login(page, TEACHER)
     goto(page, "#/teacher/classes")
 
-    # 新建班级（侧栏入口）
+    # 新建班级（班级列表入口）
     page.click("#new-class-side")
     expect(page.locator("#cls-name")).to_be_visible()
     page.fill("#cls-name", "2026测试新建班")

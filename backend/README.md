@@ -12,13 +12,13 @@
 |---|---|
 | 技术栈 | Java 17 · Spring Boot 3.5.16 · MyBatis Starter 3.0.5 · MySQL 8（另带 H2 免安装模式） |
 | 覆盖页面 | 教务中心、校园服务、登录、学生注册、教师看板、课程目录与总览、班级与学生目录、课程工作台、学生课程与单课成绩详情、个人成绩单、账号安全、教学历史 |
-| 接口 | **78** 个映射方法，按 HTTP 方法与路径去重共 79 项（§四） |
+| 接口 | **85** 个映射方法，按 HTTP 方法与路径去重共 86 项（§四） |
 | 数据表 | 35 张应用表，含 V6 的两张账号表与 V7 的请假归档表。生产另计 Flyway history |
 | 前端 | 原生 JS/CSS，免构建；校园图随应用打包，无 CDN 依赖 |
 | 自测 | 见第九节的用例清单、[验证命令](tools/README.md)、[本轮回归](../02-交付报告/全流程回归-2026-12-15/README.md)与[历史并发基线](../02-交付报告/选课并发优化-2026-12-15/README.md) |
 
 **前端已包含**，浏览器打开 <http://127.0.0.1:8080/> 即为可交互原型：登录 →（教务）教务概览／班级目录／学期与开课／成绩审批，（教师）看板／我的课程／课程工作台（课程总览 + 成绩录入 + 成员管理）；（学生）今日课历、课程、成绩和服务。
-设计稿里的 `优化页面/*.html` 是视觉稿，本工程按 `页面设计规范.md` 的骨架/组件规则重新实现，代码见 [static](src/main/resources/static/)。桌面共用一个侧栏，手机用底部导航和可收起的班级与筛选面板。
+设计稿里的 `优化页面/*.html` 是视觉稿，本工程按 `页面设计规范.md` 的骨架/组件规则重新实现，代码见 [static](src/main/resources/static/)。桌面使用顶部主导航，窄屏切换到底部导航。教师在「山河讲堂」内切换看板、课程、班级、校园服务和历史。教务员在「山河教务」内直接进入排课和审批，其他入口集中在「全部教务」。头像通往账号与安全，Ctrl / ⌘ K 打开快捷操作。
 
 ---
 
@@ -93,7 +93,7 @@ python -X utf8 tools/demo.py --jar target/verification/student-management-system
 
 学生页面从 [daybook.js](src/main/resources/static/daybook.js) 进入导航、今日课历、成绩提醒和服务目录。[student-catalog.js](src/main/resources/static/student-catalog.js) 处理书封、成绩列表与筛选。[daybook.css](src/main/resources/static/daybook.css) 定义课历、单册阅读和移动导航。
 
-## 四 接口清单（78 个映射方法，79 项方法与路径组合）
+## 四 接口清单（85 个映射方法，86 项方法与路径组合）
 
 新增或调整的入口如下。
 
@@ -103,12 +103,18 @@ python -X utf8 tools/demo.py --jar target/verification/student-management-system
 | PUT | `/api/campus/offerings/{id}` | 教务维护课程、容量和选退课日期，核对主讲人与版本，释放名额时按票号递补 |
 | GET | `/api/campus/notices` | `q`、`unreadOnly`、`page`、`size` 联查。默认 25 条，未读数独立统计 |
 | GET | `/api/campus/directory` | 学籍按学号分页，默认 50 条，单页最多 100 条 |
+| GET | `/api/campus/overview` | 教务按学期、课程与异常类别筛选，按页查课程和异常，全局合计独立计算 |
+| GET | `/api/campus/history` | 教务按记录日期、关键词与页码查操作和转班历史 |
+| POST | `/api/teacher/courses/batch/preview`、`/api/teacher/courses/batch` | 教师批量建课，逐行预览和整批提交 |
+| GET | `/api/campus/offerings/batch/sources` | 教务按原学期查参考课程 |
+| POST | `/api/campus/offerings/batch/preview`、`/api/campus/offerings/batch` | 教务批量开课和跨学期复制，提交时重查版本 |
+| POST | `/api/auth/assisted-recovery` | 教务核验后发放 15 分钟内有效的一次性恢复码 |
 | GET | `/api/schedule/enroll` | 按学期、关键字和页码读取教学班，默认 20 条 |
 | GET | `/api/schedule/enroll/{courseId}/sessions` | 仅取指定教学班的时间与教室 |
 | POST | `/api/auth/recovery-code` | 核对当前口令后生成一次性恢复码 |
 | POST | `/api/auth/recover` | 登录名、恢复码与新口令。成功后注销该账号的所有会话 |
 
-上一版本见[逐条实测记录](../02-交付报告/选课并发优化-2026-12-15/routes.md)。批量加入成员的两种 URL 共用一个方法。每次验收在独立的回环地址启动被测包，读取该进程的 Spring MVC 应用映射，并校验正常业务请求和写入后的回查。下面的命令在 `backend` 下、全量构建完成后运行。
+本轮见[H2 实测](../02-交付报告/待办验收-2026-12-16/H2接口.md)和[MySQL 实测](../02-交付报告/待办验收-2026-12-16/MySQL接口.md)。批量加入成员的两种 URL 共用一个方法。每次验收在独立的回环地址启动被测包，读取该进程的 Spring MVC 应用映射，并校验正常业务请求和写入后的回查。下面的命令在 `backend` 下、全量构建完成后运行。
 
 ```powershell
 python tools/verify_routes.py --jar target/verification/student-management-system-1.0.0.jar --output target/verification/routes.md
@@ -275,7 +281,7 @@ python -X utf8 tools/demo.py
 | 教师看板 | `#/teacher/dashboard` | 可按课程筛选；「继续录分」优先打开筛选范围内的待补录班级；分布可切换含草稿 / 仅已公布 |
 | 我的课程 | `#/teacher/courses` | 课程名称/代码检索、待办状态筛选、排序、卡片/列表切换；统计明确保持全部本人课程的口径 |
 | 课程总览 | `#/teacher/courses/{id}?view=overview` | 单课程汇总、班级待办优先级、该课程范围的成绩分布；可直达录分/成员管理 |
-| 班级与学生目录 | `#/teacher/classes` | 主从视图（侧栏班级 ＋ 学生表 ＋ 分页）；删除被拒时**回填关联数**；添加学生**一次性凭据**；学号冲突**点名到人**；搜索无匹配报「本班共 6 名，0 人匹配」 |
+| 班级与学生目录 | `#/teacher/classes` | 桌面横向班级列表，窄屏点「切换班级」，均可按班名搜索。学生表支持分页；删除被拒时**回填关联数**；添加学生**一次性凭据**；学号冲突**点名到人**；搜索无匹配报「本班共 6 名，0 人匹配」 |
 | 课程工作台 · 成绩录入 | `#/teacher/courses/{id}` | 每页 50 人，可按学号、姓名和录入状态筛选。Enter / Shift+Enter 换行，Ctrl / ⌘ + S 只暂存修改行。离开前提示，公布前复核人数和版本，定位漏分可跳到其他页，先暂存本页修改可避免丢失。手机上点姓名展开学号与评语操作 |
 | 课程工作台 · 成员管理 | 同上（选项卡） | 按**加入时班级**分组、`hasDraftScore` 决定能否移除、BR05 快照说明 |
 | 课程工作台 · 已确认只读 | 同上 | **中性灰**只读条、分数变纯文本、顶栏「批量加入」消失、页脚无暂存/确认 |
@@ -322,7 +328,7 @@ python -X utf8 tools/demo.py
 mvn test
 ```
 
-**297 个用例定义**，分 29 个测试类。DirectoryOperationsTest 和 AccountRecoveryTest 的 4 组参数化展开后共运行 313 项。
+**329 个用例定义**，分 37 个测试类。DirectoryOperationsTest、AccountRecoveryTest、AssistedRecoveryTest 和 RosterContentionTest 的 7 组参数化展开后共运行 349 项。
 
 | 测试类 | 用例 | 覆盖 |
 |---|---|---|
@@ -343,7 +349,15 @@ mvn test
 | `CoverApiTest` | 3 | 本地语义检索、图案白名单、跨端同步、越权及并发冲突 |
 | `CourseApiTest` | 14 | E3-1～E3-3、BR02 只列本人、BR06 有成员不可删、BR13 统计口径、时区偏移 |
 | `DirectoryApiTest` | 23 | E4-1～E4-7、BR04 原子性与一次性凭据、BR06 两类删除闸、搜索/分页 |
-| `DirectoryOperationsTest` | 29 | 批量预览/原子创建/一次性凭据、边界输入与生产口令、转班快照和并发闸；参数化展开 43 项 |
+| `DirectoryOperationsTest` | 31 | 批量预览、原子创建、事务外准备凭据、撤销会话、转班快照与并发验证，参数化展开 45 项 |
+| `AssistedRecoveryTest` | 5 | 签发范围、过期与重放、凭据和日志回滚 |
+| `CourseBatchTest` | 6 | 逐行预览、跨学期复制、录分错误定位 |
+| `EnrollmentPreviewTest` | 4 | 选课冲突、预计候补和换班风险 |
+| `OfficeQueriesTest` | 3 | 大课表、历史记录日期分页、处理后异常统计 |
+| `ParallelSectionsTest` | 1 | 同教师平行班、名册与课表隔离 |
+| `RosterAnomalyTest` | 3 | 成员与成绩单异常时的回滚 |
+| `RosterContentionTest` | 4 | 并发唯一键与重试 |
+| `StudentRemindersTest` | 3 | 提醒范围、改期与去重 |
 | `H2RuntimeIsolationTest` | 1 | 普通 H2 启动后无教学账号与成绩，演示和注册关闭 |
 | `WorkspaceApiTest` | 27 | E5-1～E5-7、BR08 null≠0、BR10 锁定只读、BR12 并发冲突、批量加入、缺失分数及 HTTP 405/415 |
 | `RosterIntegrityTest` | 8 | 重复加人、锁定名单、空组清理、跨组读取、无效成绩整批拒绝与发号恢复 |
@@ -352,7 +366,7 @@ mvn test
 | `IdGeneratorTest` | 3 | 发号器契约：从种子值递增、四类序号互不干扰、连取 20 次不重复 |
 | `GradebookApiTest` | 6 | 零值与空课程、分段边界、读写归属、CSV 内容、评语版本、学生可见性 |
 | `EnterpriseAuthApiTest` | 20 | Argon2id、会话期限与撤销、账号失效、注册重名、改密与 Unicode/空格口令 |
-| `AuthConcurrencyTest` | 4 | 教师/学生旧凭据登录等待改密提交后必须失败 |
+| `AuthConcurrencyTest` | 5 | 改密时拒绝旧凭据，恢复码并发核销仅成功一次 |
 | `ProductionPolicyApiTest` | 3 | 生产关闭注册、统一长度策略、随机初始口令与摘要存储 |
 | `GradeAuditApiTest` | 12 | 暂存/公布/评语追溯、归属和角色隔离、筛选分页、请求 ID 与事务回滚 |
 
@@ -557,7 +571,18 @@ python tools/check_docs.py
 
 成绩册沿用当前账号的课程列表与筛选顺序。翻阅时可用左右键、按钮或横向手势。只剩一门课程时收起翻页工具。成绩为零会显示 `0.0`，未公布和无有效分数的课程只显示状态。打印仍使用独立的成绩单排版。
 
-[三端截图和验收方法](../02-交付报告/山河学卷验收/README.md)
+[学生端与画卷验收](../02-交付报告/山河学卷验收/README.md)
+
+## 山河讲堂与山河教务
+
+`app.js` 按登录身份选择学生的 `Daybook.header` 或教职工的 `Staff.header`。三端共用页眉组件样式、日夜切换、显示偏好、命令搜索与账号入口。宽度在 790 像素及以下时，主导航固定在底部。教师和教务员可在班级页搜索、切换或新建班级。课程详情的教学班菜单保留分组状态和批量加入功能。
+
+- `staff.js` 按 `CampusUI.commands` 返回的角色入口生成服务菜单。首次展开才创建链接。Esc 返回触发按钮。服务端继续逐请求鉴权。
+- `staff.css` 负责公共布局，`teacher-studio.css` 负责教学首页、目录与成绩册，`staff-campus.css` 负责校园服务及教务办理。打印样式独立。
+- 教师看板按当前响应准备排序、检索文本和课程缩略图。切换列表与比较视图只修改展示状态，切换成绩统计范围只更新图表。刷新后重新建立本页数据。
+- `application.yml` 对至少 2 KB 的 CSS、JavaScript 和 SVG 启用 HTTP 压缩。JSON 不在压缩清单中。浏览器和反向代理是否协商压缩会影响实际传输量。
+
+[页面示例、交互检验和测试边界](../02-交付报告/山河讲堂与山河教务-2026-12-16/README.md)
 
 ## 历史实现记录
 

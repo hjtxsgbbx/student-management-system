@@ -42,51 +42,9 @@ async function completeAuthentication(result, view) {
     go('#/login', {securityNotice:error.message || '暂时无法读取账号，请重新登录。'});
   }
 }
-const compactShell = matchMedia('(max-width:760px)');
-compactShell.addEventListener('change', event => {
-  const open = app.querySelector('.side-open');
-  if (!event.matches && open) {
-    open.querySelector('.close-side').click();
-    open.querySelector('.rail [aria-current="page"]')?.focus({preventScroll:true});
-  }
-});
-
-/* ---------------- 外壳 ---------------- */
 
 function shell(opts) {
-  const me = Store.me || {};
-  if (me.role === 'STUDENT') return Daybook.header(opts);
-  const teacher = me.role === 'TEACHER';
-  const admin = me.role === 'ADMIN';
-  const entries = [...(teacher ? [{key:'dashboard', label:'我的看板', to:'/teacher/dashboard'}] : []), ...(me.navigation || [])];
-  const short = {dashboard:'教学概览', courses:'我的课程', directory:'班级目录', grades:'课程与成绩'};
-  const zone = admin ? '教务工作区' : teacher ? '教学工作区' : '学生工作区';
-  const section = short[opts.activeKey] || zone;
-  const activeNav = opts.activeKey === 'campus' ? null : opts.activeKey;
-  const nav = entries.map(n => `<button type="button" class="nav-item ${activeNav === n.key ? 'active' : ''}" aria-label="${esc(n.label)}" title="${esc(n.label)}" ${activeNav === n.key ? 'aria-current="page"' : ''} data-nav="#${esc(n.to)}">${ICON[n.key] || ICON.book}<span>${esc(short[n.key] || n.label)}</span></button>`).join('');
-  const hasContext = Boolean(opts.sideHtml);
-  const actions = opts.topRight || '';
-  document.title = `${opts.topTitle || section} · 学序 Folio`;
-  return `<div class="shell" data-view="${esc(opts.activeKey)}" data-page="${esc(location.hash.split('?')[0].split('/').slice(1).join('-'))}" data-route="${esc(location.hash)}">
-    <a class="skip-link" href="#main-content">跳至主要内容</a>
-    <aside class="side" id="app-aside" aria-label="工作区导航">${brand()}
-      <nav class="rail" aria-label="主导航"><span class="nav-label">工作空间</span>${nav}${admin ? '' : CampusUI.link(opts.activeKey)}${Enterprise.navigation(opts.activeKey, teacher)}
-        <button type="button" class="nav-item logout" data-logout title="退出登录" aria-label="退出登录">${ICON.logout}<span>退出</span></button>
-      </nav>
-      <div class="side-context" id="app-sidebar"><header><h2>${esc(opts.sideTitle || '页面导航')}</h2><button type="button" class="close-side icon-button" title="收起侧栏" aria-label="收起侧栏">${glyph('x')}</button></header>${opts.sideHtml || ''}</div>
-      <div class="userbar"><span class="avatar">${esc(initialOf(me.name))}</span><div class="who"><b>${esc(me.name)}</b><span>${admin ? '教务员' : teacher ? '教师' : '学生'}${me.department ? ' · '+esc(me.department) : ''}</span></div></div>
-    </aside>
-    <button type="button" class="side-shade" tabindex="-1" aria-label="关闭页面导航"></button>
-    <main class="content" id="main-content" tabindex="-1"><header class="topbar">
-      <button type="button" class="fold-rail icon-button" aria-controls="app-aside" aria-expanded="true" aria-label="折叠导航栏">${glyph('panel-left-open')}</button>
-      ${hasContext ? `<button type="button" class="side-toggle icon-button" aria-controls="app-sidebar" aria-expanded="false" aria-label="展开侧栏" title="展开侧栏">${glyph('panel-left-open')}</button>` : ''}
-      <div class="breadcrumb"><span>${zone}</span>${glyph('chevron-right')}<div class="title">${esc(opts.topTitle || section)}</div></div>
-      ${opts.mobileNav || ''}
-      ${opts.topMeta ? `<span class="meta">${esc(opts.topMeta)}</span>` : ''}<div class="spacer"></div>
-      ${Interactions.controls()}
-      ${actions ? `<div class="top-actions">${actions}</div>` : `<time class="bar-date" datetime="${nowText().slice(0,10)}">${glyph('calendar-days')}${esc(new Intl.DateTimeFormat('zh-CN',{month:'long',day:'numeric',weekday:'long'}).format(new Date()))}</time>`}
-    </header>${Interactions.feedback()}<div class="body"><div class="body-inner">${opts.body || ''}</div></div>
-    ${opts.footLeft || opts.footRight ? `<footer class="footbar"><div class="foot-info">${opts.footLeft || ''}</div><div class="foot-actions">${opts.footRight || ''}</div></footer>` : ''}</main></div>`;
+  return Store.me?.role === 'STUDENT' ? Daybook.header(opts) : Staff.header(opts);
 }
 
 function bindShell() {
@@ -95,30 +53,7 @@ function bindShell() {
   Interactions.bind();
   if (shell.classList.contains('scholar')) Daybook.updateInbox();
   Chapters.bind(shell);
-  const toggle = shell.querySelector('.side-toggle');
-  const context = shell.querySelector('.side-context');
-  const setOpen = open => {
-    shell.classList.toggle('side-open', open);
-    toggle.setAttribute('aria-expanded', String(open));
-    if (open) { context.setAttribute('role','dialog'); context.setAttribute('aria-modal','true'); context.setAttribute('aria-label','页面导航'); }
-    else { context.removeAttribute('role'); context.removeAttribute('aria-modal'); context.removeAttribute('aria-label'); }
-    shell.querySelector('.content').inert = open;
-    shell.querySelector('.rail').inert = open;
-    (open ? context.querySelector('.close-side') : toggle).focus();
-  };
-  if (toggle) {
-    toggle.onclick = () => setOpen(true);
-    context.querySelector('.close-side').onclick = shell.querySelector('.side-shade').onclick = () => setOpen(false);
-    context.onkeydown = e => {
-      if (!shell.classList.contains('side-open')) return;
-      if (e.key === 'Escape') { e.preventDefault(); setOpen(false); }
-      if (e.key === 'Tab') {
-        const targets = [...context.querySelectorAll('a[href],button:not(:disabled),input:not(:disabled)')].filter(el => el.getClientRects().length);
-        const first = targets[0], last = targets[targets.length-1];
-        if ((e.shiftKey && document.activeElement === first) || (!e.shiftKey && document.activeElement === last)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
-      }
-    };
-  }
+  if (shell.classList.contains('staff')) Staff.bind(shell);
   shell.querySelector('.skip-link').onclick = e => { e.preventDefault(); shell.querySelector('main').focus(); };
   shell.querySelectorAll('[data-nav]').forEach(btn => { btn.onclick = () => go(btn.dataset.nav); });
   shell.querySelector('[data-logout]').onclick = async () => {
@@ -565,7 +500,7 @@ function renderWorkspaceEmpty() {
     activeKey: 'courses', sideTitle: '课程工作台', sideHtml: '',
     topIcon: ICON.courses, topTitle: d.name,
     topMeta: `${d.code} · 0 名成员`,
-    body: emptyState({
+    body: pageIntro('课程工作台', d.name, `${d.code} · 0 名成员`) + emptyState({
       icon: ICON.users, title: '这门课还没有成员',
       desc: '成员由「按班批量加入」建立分组；加入时的班级会作为分组快照保留。',
       action: '按班批量加入', actionId: 'bulk-empty'
@@ -603,9 +538,9 @@ async function loadSheet() {
 function renderWorkspaceError(err) {
   const d = ws.data;
   app.innerHTML = shell({
-    activeKey: 'courses', sideTitle: d.name, sideHtml: sideGroupsHtml(d.groups),
+    activeKey: 'courses', sideTitle: '教学班', sideHtml: sideGroupsHtml(d.groups),
     topIcon: ICON.courses, topTitle: d.name, topMeta: `${d.code} · ${d.memberTotal} 名成员`,
-    body: errorState(err, 'retry-sheet')
+    body: pageIntro('课程工作台', d.name, d.code) + errorState(err, 'retry-sheet')
   });
   bindShell();
   bindSideGroups();
@@ -793,10 +728,10 @@ async function saveDraft(version = ws.sheet.version) {
     return v !== '' && !ScoreEditor.valid(v);
   });
   if (bad.length > 0) {
-    msg.innerHTML = `<div class="notice bad">${ICON.alert}<div>存在非法分数，本次没有保存任何一行：
-      ${bad.map(r => `<b>${esc(r.name)}</b> · ${esc(r.sno)} · ${esc(ws.draft[r.studentId])}`).join('；')}
-      <br><span class="muted">分数必须为 0—100 且最多一位小数；不做部分保存。</span></div></div>`;
-    document.querySelector('input.score-input.invalid')?.focus();
+    ScoreEditor.renderErrors(msg,bad.map(row=>{
+      const value = ws.draft[row.studentId];
+      return {studentId:row.studentId,value,reason:ScoreEditor.problem(value)};
+    }));
     return;
   }
 
@@ -824,6 +759,10 @@ async function saveDraft(version = ws.sheet.version) {
     saveBtn.innerHTML = label;
     if (e.error === 'STALE_VERSION' && Array.isArray(e.body.latestValues)) {
       ScoreEditor.conflict(msg, e.body, submitted);
+      return;
+    }
+    if (e.error === 'INVALID_SCORE' && e.body?.fieldErrors?.length) {
+      ScoreEditor.renderErrors(msg,e.body.fieldErrors);
       return;
     }
     if (e.error === 'SHEET_LOCKED') {
@@ -875,7 +814,7 @@ async function confirmSheet() {
         <b>${esc(e.message)}</b>
         ${missing.length ? `<p>待补录 ${missing.length} 人 · ${missing.slice(0,3).map(student).join('、')}</p>` : ''}
         ${missing.length > 3 ? `<details><summary>其余 ${missing.length - 3} 人</summary>${missing.slice(3).map(student).join('、')}</details>` : ''}
-        ${invalid.length ? `<p>请核对分数 · ${invalid.map(r => student(r) + ' ' + esc(r.value)).join('、')}</p>` : ''}
+        ${invalid.length ? `<p>请核对分数 · ${invalid.map(r => student(r) + ' ' + esc(r.value) + ' ' + esc(r.reason)).join('、')}</p>` : ''}
         ${canJump || acrossPages ? `<button type="button" class="btn ghost" id="fix-missing">${jumpLabel}</button>` :
           '<span class="muted">已检查全班成绩，请按学号核对其他页面或刷新名单。</span>'}
       </div></div>`;
@@ -938,7 +877,7 @@ function renderMembersTab() {
 
   app.innerHTML = shell({
     activeKey: 'courses',
-    sideTitle: d.name,
+    sideTitle: '教学班',
     sideHtml: sideGroupsHtml(d.groups) + `
       <h2>成员与成绩</h2>
       <div class="side-row active"><span class="grow">全部成员</span><span class="meta">${d.memberTotal}</span></div>
@@ -1029,7 +968,8 @@ async function openBulk() {
   mask.innerHTML = `
     <div class="modal">
       <h3>按班批量加入</h3>
-      <div class="sub">加入时的班级会作为分组快照保留；之后该班新增的学生不会自动进课。</div>
+      <p class="bulk-course"><strong>${esc(ws.data.name)}</strong> · ${esc(ws.data.code)}</p>
+      <div class="sub">加入时的班级会作为分组快照保留。之后该班新增的学生不会自动进课。</div>
       <div class="field">
         <label for="b-class">目标班级</label>
         <select class="input" id="b-class">
@@ -1220,12 +1160,11 @@ function paintDirectory() {
     !dir.classFilter || c.name.indexOf(dir.classFilter) >= 0);
 
   const sideHtml = `
-    <div style="padding:0 4px 6px">
+    <div>
       <input class="input" id="class-search" aria-label="搜索班级" placeholder="搜索班级" value="${esc(dir.classFilter)}">
     </div>
-    ${dir.classes.map(classRowHtml).join('')}
+    <div class="class-strip">${dir.classes.map(classRowHtml).join('')}</div>
     <p class="muted" data-no-class role="status" ${dir.classFilter && !shown.length ? '' : 'hidden'}>没有匹配的班级</p>
-    <h2>快捷操作</h2>
     <button class="side-row" id="new-class-side"><span class="grow">＋ 新建班级</span></button>
     <button class="side-row" id="batch-add-side" ${dir.classes.length ? '' : 'disabled'}><span class="grow">添加学生</span></button>`;
 

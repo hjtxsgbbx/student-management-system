@@ -177,11 +177,11 @@ const Daybook = (() => {
     };
     function release(e) {
       if (!drag || (e.pointerId!=null && drag.id!==e.pointerId)) return;
-      const commit=e.type==='pointerup' && drag.commit;
+      const {night,commit}=drag;
       drag=null;
       scene.classList.remove('scrub');
       scene.style.removeProperty('--sky-progress');
-      if (commit) app.querySelector('.scholar .shan-switch')?.click();
+      if (e.type==='pointerup' && commit) Daylight.commitSky(night);
     }
     plate.onpointerup=plate.onpointercancel=plate.onlostpointercapture=release;
     onInterrupt(signal,release);

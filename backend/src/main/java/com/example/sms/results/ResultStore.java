@@ -25,7 +25,7 @@ class ResultStore {
     record Grade(String sheetId, String studentId, String sno, String studentName, String className,
                  String courseId, String courseName, String subjectCode, String termId, String termTitle,
                  BigDecimal credits, BigDecimal score, int version, String groupId, String status,
-                 Weights weights, ComponentRow parts, Integer schemeVersion) {}
+                 Weights weights, ComponentRow parts, Integer schemeVersion, String sectionCode) {}
 
     record Scope(String clause, Object[] params) {}
 
@@ -60,7 +60,7 @@ class ResultStore {
                 SELECT sh.scoresheet_id,m.student_id,s.sno,s.name,m.joined_class_name,c.course_id,c.name,
                        COALESCE(o.subject_code,c.code),o.term_id,t.title,o.credits,g.score,sh.version,
                        sh.group_id,sh.status,w.practice_pct,w.routine_pct,w.exam_pct,r.exam_state,
-                       r.practice_score,r.routine_score,r.exam_score,w.revision
+                       r.practice_score,r.routine_score,r.exam_score,w.revision,c.code
                 """ + MEMBERS + """
                 LEFT JOIN score g ON g.scoresheet_id=sh.scoresheet_id AND g.student_id=m.student_id
                 LEFT JOIN campus_offering o ON o.course_id=c.course_id
@@ -77,7 +77,7 @@ class ResultStore {
                 rs.getObject(16) == null ? null : new Weights(rs.getInt(16), rs.getInt(17), rs.getInt(18)),
                 rs.getString(19) == null ? null : new ComponentRow(rs.getString(2), rs.getString(19),
                 rs.getBigDecimal(20), rs.getBigDecimal(21), rs.getBigDecimal(22)),
-                rs.getObject(23, Integer.class)), scope.params);
+                rs.getObject(23, Integer.class), rs.getString(24)), scope.params);
     }
 
     void lock() {

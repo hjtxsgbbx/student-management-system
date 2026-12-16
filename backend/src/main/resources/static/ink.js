@@ -14,31 +14,58 @@ const Ink = (() => {
     return player;
   }
 
-  // Keep the button and the scene in sync. Only the workspace switch gets a
-  // circular wipe. Scrubbing the sky, sign-in and preferences stay immediate.
-  let daylight = null;
-  function switchLight(button, change) {
-    if (!active() || !document.startViewTransition || !button.closest('.shell') || button.closest('.scholar') ||
-        document.querySelector('dialog[open],.course-flight')) return change();
-    daylight?.skipTransition();
-    const {left, top, width, height} = button.getBoundingClientRect();
-    html.style.setProperty('--dawn-x', (left + width / 2) + 'px');
-    html.style.setProperty('--dawn-y', (top + height / 2) + 'px');
-    html.classList.add('changing-light');
-    const transition = daylight = document.startViewTransition(change);
-    transition.ready.catch(error => {
-      if (error.name !== 'AbortError') console.warn('无法播放昼夜过渡', error);
+  // The old frame fades away. Reverse the same blend on another click so
+  // the browser never has to flash the fully lit or fully dark frame.
+  let blend;
+  function blendLight(mode, apply, animate) {
+    if (!animate || !active() || !document.startViewTransition) {
+      blend?.transition.skipTransition();
+      blend = null;
+      html.classList.remove('blending-light','live-light');
+      return apply(mode);
+    }
+    function direction() {
+      return blend.target === html.dataset.light ? 1 : -1;
+    }
+    if (blend) {
+      blend.target = mode;
+      if (blend.frame?.playState === 'running') blend.frame.updatePlaybackRate(direction());
+      return;
+    }
+    const state = blend = {target:mode};
+    html.classList.add('blending-light');
+    const transition = state.transition = document.startViewTransition(() => {
+      if (blend !== state) return;
+      if (state.target === html.dataset.light) return transition.skipTransition();
+      html.classList.add('live-light');
+      apply(state.target);
     });
-    transition.finished.finally(() => {
-      if (daylight !== transition) return;
-      daylight = null;
-      html.classList.remove('changing-light');
-      html.style.removeProperty('--dawn-x');
-      html.style.removeProperty('--dawn-y');
-    });
+    transition.ready.then(() => {
+      if (blend !== state) return;
+      state.frame = document.getAnimations().find(a =>
+        a.effect?.pseudoElement === '::view-transition-old(root)');
+      if (state.frame && direction() < 0) state.frame.updatePlaybackRate(-1);
+    }, () => {}); // Skipping a transition rejects ready.
+    const done = () => {
+      if (blend !== state) return;
+      blend = null;
+      html.classList.remove('blending-light','live-light');
+      apply(state.target); // A reverse finishes on the old frame.
+    };
+    transition.finished.then(done, done);
+  }
+
+  function switchLight(button) {
+    if (!active()) return;
+    const icon = button.querySelector('span');
+    // Querying getAnimations() after a theme change forces a style flush.
+    for (const player of animations) {
+      if (player.effect?.target === icon) player.cancel();
+    }
+    play(icon, [{transform:'rotate(-25deg) scale(.85)'}, {transform:'none'}], 160);
   }
   function clear() {
-    daylight?.skipTransition();
+    blend?.transition.skipTransition();
     for (const player of animations) player.cancel();
     animations.clear();
   }
@@ -103,5 +130,5 @@ const Ink = (() => {
   }
   document.addEventListener('animationend', finishTap);
   document.addEventListener('animationcancel', finishTap);
-  return {rearrange, switchLight, gauge};
+  return {rearrange, blendLight, switchLight, gauge};
 })();

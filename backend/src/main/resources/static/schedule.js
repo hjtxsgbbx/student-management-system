@@ -130,6 +130,7 @@ window.ScheduleUI = (() => {
     const roomMap = new Map(rooms?.map(r=>[r.roomId,r]));
     const course = id => courseMap.get(id);
     const room = id => roomMap.get(id);
+    const sectionName = c => c.name + ' · 班号 ' + c.sectionCode;
     const title = c => esc(c.code + ' · ' + c.name);
     const option = (value, label, selected) => `<option value="${esc(value)}" ${value===selected?'selected':''}>${esc(label)}</option>`;
     const mount = document.createElement('div');
@@ -173,12 +174,12 @@ window.ScheduleUI = (() => {
           <label><span>学期</span><select class="input" name="termId"><option value="">全部学期</option>
             ${terms.map(t=>option(t.termId,t.title,query.get('termId'))).join('')}</select></label>
           <label><span>关键词</span><input class="input" type="search" name="q" maxlength="100"
-            placeholder="科目代码、名称、教师或开课编号" value="${esc(query.get('q')||'')}"></label>
+            placeholder="科目代码、名称、教师、班号或开课编号" value="${esc(query.get('q')||'')}"></label>
           <div class="edu-toolbar"><button class="btn primary" type="submit">查询</button>
             <button class="btn ghost" data-reset type="button">重置</button></div>
         </form>
         <p>同一学期同一科目只能选一个教学班。名额受课程容量和最小教室座位数限制。选课期内有空位时按候补顺序递补。如遇时间冲突、班级失效或成绩已确认，系统会通知本人并顺延。</p>
-        ${student ? '<p>换平行班时，在目标班点「换到此班」，无需先退课。只有换班成功才会让出原班名额。</p>' : ''}
+        ${student ? '<p>选课预览按目标学期计算周次，开学所在周为第 1 周，每周一开始。提交时会重新核对课表、名额和候补顺序。换平行班无需先退课，成功后才会让出原班名额。</p>' : ''}
         ${courses.length ? table(['课程 / 学期','安排','已选 / 名额','候补','操作'], courses.map(enrollmentRow).join('')) :
           empty(query.get('termId')||query.get('q')?'没有符合条件的教学班，请调整学期或关键词。':'暂无学期开课记录')}
         </section>`;
@@ -229,9 +230,14 @@ window.ScheduleUI = (() => {
           return;
         }
         if (action === 'switch') {
+          const affected = data.previews[courseId].affectedLeaves;
           confirmAction(btn, 'replace',
-            `从 ${sectionLabel(source)} 换到 ${sectionLabel(course(courseId))}。成功后将撤销原班未点名课次的请假。换班失败会保留原班名额和请假。`,
+            `从 ${sectionLabel(source)} 换到 ${sectionLabel(course(courseId))}。成功后将撤销原班未点名课次的请假（当前 ${affected} 条）。换班失败会保留原班名额和请假，不会新增候补。`,
             '确认换班', '保留原班');
+          return;
+        }
+        if (action === 'refresh') {
+          run(() => refreshCourse(courseId));
           return;
         }
         const id = encodeURIComponent(courseId);
@@ -248,32 +254,36 @@ window.ScheduleUI = (() => {
               SWITCHED:'换班成功，已加入 '+sectionLabel(course(courseId)),
               CHECKED:'已核对候补，递补 '+result.promoted+' 人'}[result.status]);
           } catch (error) {
-            if (action !== 'replace' || ![404,409].includes(error.status)) throw error;
-            if (live()) toast('换班未完成，'+error.message, true);
+            if (!['replace','join'].includes(action) || ![404,409].includes(error.status)) throw error;
+            if (live()) toast((action==='replace'?'换班':'选课')+'未完成，'+error.message, true);
           }
-          if (!live()) return;
-          const top = mount.closest('.body').scrollTop;
-          const updated = await reload();
-          if (!updated?.isConnected) return;
-          updated.closest('.body').scrollTop = top;
-          const row = [...updated.querySelectorAll('[data-course]')].find(el=>el.dataset.course===courseId);
-          if (!row) return;
-          row.classList.add('updated-seats');
-          row.tabIndex = -1;
-          row.focus({preventScroll:true});
+          await refreshCourse(courseId);
         });
       });
       return;
     }
 
+    async function refreshCourse(courseId) {
+      if (!live()) return;
+      const top = mount.closest('.body').scrollTop;
+      const updated = await reload();
+      if (!updated?.isConnected) return;
+      updated.closest('.body').scrollTop = top;
+      const row = [...updated.querySelectorAll('[data-course]')].find(el=>el.dataset.course===courseId);
+      if (!row) return;
+      row.classList.add('updated-seats');
+      row.tabIndex = -1;
+      row.focus({preventScroll:true});
+    }
     function sectionLabel(c) {
-      return c.teacher+'（'+c.courseId+'）';
+      return c.teacher+' · 班号 '+c.sectionCode+'（'+c.courseId+'）';
     }
     function confirmAction(btn, action, message, confirm, cancel) {
       const toolbar = btn.parentElement;
       const original = [...toolbar.childNodes];
-      toolbar.innerHTML = `<small>${esc(message)}</small>
-        <button type="button" class="btn ${action==='withdraw'?'danger':'primary'}" data-enroll="${action}">${confirm}</button>
+      const note = 'sc-confirm-'+btn.closest('tr').rowIndex;
+      toolbar.innerHTML = `<small id="${note}">${esc(message)}</small>
+        <button type="button" class="btn ${action==='withdraw'?'danger':'primary'}" data-enroll="${action}" aria-describedby="${note}">${confirm}</button>
         <button type="button" class="btn ghost">${cancel}</button>`;
       toolbar.lastElementChild.onclick = () => {
         if (busy) return;
@@ -282,7 +292,17 @@ window.ScheduleUI = (() => {
       };
       toolbar.querySelector('[data-enroll]').focus();
     }
-    function enrollmentRow(c) {
+    function conflictPreview(preview, sessionCount) {
+      if (!preview) return '';
+      const rows = preview.conflicts;
+      if (!rows.length) return sessionCount ? '<small>与已选课表无冲突</small>' : '<small>排定后需再核对</small>';
+      const weeks = [...new Set(rows.map(r=>r.week))].join('、');
+      const kind = value => value==='EXAM'?'考试':'上课';
+      const detail = r => `<small>${esc(dateText(r.date)+' '+span(r))} · 本班${kind(r.kind)}与${esc(r.otherCode+' '+r.otherName)}的${kind(r.otherKind)}重叠</small>`;
+      return `<small class="sc-warn"><b>第 ${esc(weeks)} 周冲突</b></small>${detail(rows[0])}` +
+        (rows.length>1 ? `<details><summary>另有 ${rows.length-1} 处冲突</summary>${rows.slice(1).map(detail).join('')}</details>` : '');
+    }
+    function enrollmentRow(c, index) {
       const limit = Math.min(c.capacity,c.roomLimit ?? c.capacity);
       const ended = c.endsOn < today;
       const early = c.addOpensOn && today < c.addOpensOn;
@@ -291,10 +311,15 @@ window.ScheduleUI = (() => {
       const remaining = Math.max(0, limit - c.enrolled);
       const seats = ended ? '学期已结束' : remaining ? '余 ' + remaining + ' 席' : '已满额';
       const source = !c.joined && data.switchSources?.[c.courseId];
-      const action = (key, label) => `<button type="button" class="btn ${['join','switch'].includes(key)?'primary':'ghost'}" data-enroll="${key}">${label}</button>`;
+      const preview = data.previews?.[c.courseId];
+      const blocked = preview && (preview.blockedReason || preview.conflicts.length);
+      const action = (key, label) => `<button type="button" class="btn ${['join','switch'].includes(key)?'primary':'ghost'}" data-enroll="${key}"
+        aria-describedby="sc-course-${index} sc-times-${index} sc-queue-${index}">${label}</button>`;
       let control = '';
       if (student) {
-        if (source && canAdd) {
+        if (blocked && canAdd) {
+          control = action('refresh','重新核对');
+        } else if (source && canAdd) {
           if (source.addOpensOn && today < source.addOpensOn) control = '<small>原班尚未开放退课</small>';
           else if (today > source.dropClosesOn) control = '<small>原班退课已截止</small>';
           else control = remaining ? action('switch','换到此班') : '<small>满额，暂不能换班</small>';
@@ -307,14 +332,21 @@ window.ScheduleUI = (() => {
         c.joined && !canDrop ? '退课已截止' : !canAdd ? '选课已截止' : '';
       const times = c.sessionCount ? `<details data-meetings="${esc(c.courseId)}"><summary>查看 ${c.sessionCount} 场</summary>
         <div role="status"></div></details>` : '暂未安排';
-      return `<tr data-course="${esc(c.courseId)}"><td><b>${title(c)}</b> ${c.joined ? tag('已选') : ''}
+      const ahead = c.position ? c.position - 1 : c.waiting;
+      const queue = c.position ? `<small>我的位置 · 第 ${esc(c.position)} 位</small>` :
+        preview?.estimatedPosition ? `<small>预计候补第 ${esc(preview.estimatedPosition)} 位${remaining?'，有空位将按序递补':''}</small>` : '';
+      return `<tr data-course="${esc(c.courseId)}"><td id="sc-course-${index}"><b>${title(c)}</b> ${c.joined ? tag('已选') : ''}
         <small>${esc(c.term+' · '+c.teacher+' · '+c.credits+' 学分')}</small>
-        <small>开课编号 ${esc(c.courseId)}</small>
+        <small>班号 ${esc(c.sectionCode)} · 开课编号 ${esc(c.courseId)}</small>
         ${source ? `<small>已选平行班 · ${esc(sectionLabel(source))}</small>` : ''}
         <small>选课截止 ${esc(c.addClosesOn)} · 退课截止 ${esc(c.dropClosesOn)}</small>
         ${c.blockedReason&&!c.joined ? `<small class="sc-warn">递补未成功，${esc(c.blockedReason)}。${canAdd&&!source?'请核对后重新申请，满员时会重新排到队尾。':''}</small>`:''}</td>
-        <td>${times}</td><td>${esc(c.enrolled+' / '+limit)}${Ink.gauge(c.enrolled,limit)}<small>${esc(seats)}</small></td>
-        <td>${esc(c.waiting)} 人${c.position?`<small>我的位置 · 第 ${esc(c.position)} 位</small>`:''}</td>
+        <td id="sc-times-${index}">${times}${conflictPreview(preview,c.sessionCount)}
+          ${preview?.blockedReason?`<small class="sc-warn">${esc(preview.blockedReason)}</small>`:''}</td>
+        <td>${esc(c.enrolled+' / '+limit)}${Ink.gauge(c.enrolled,limit)}<small>${esc(seats)}</small></td>
+        <td id="sc-queue-${index}">${esc(c.waiting)} 人${queue}
+          ${source && canAdd ? `<small>${ahead ? '前面有 '+esc(ahead)+' 人优先递补。':''}换班失败保留原席，不会新增候补。</small>
+            ${preview.affectedLeaves?`<small class="sc-warn">成功后撤销原班 ${esc(preview.affectedLeaves)} 条请假</small>`:''}` : ''}</td>
         <td>${status?`<small>${status}</small>`:''}<div class="edu-toolbar">${control||(status?'':'—')}</div></td></tr>`;
     }
 
@@ -332,7 +364,7 @@ window.ScheduleUI = (() => {
       }
       const next = visible.find(s=>s.sessionId===sessionId) || visible.find(s=>s.pending>0) || visible.find(s=>s.date>=today) || visible.at(-1);
       const lessonLabel = s => (s.pending ? '请假待审 '+s.pending+' · ' : '') +
-        dateText(s.date)+' '+span(s)+' · '+course(s.courseId).name+' · '+course(s.courseId).teacher+' · '+room(s.roomId).name;
+        dateText(s.date)+' '+span(s)+' · '+sectionName(course(s.courseId))+' · '+course(s.courseId).teacher+' · '+room(s.roomId).name;
       mount.innerHTML = `<section class="edu-card">
         <label class="sc-select"><b>选择课次</b><select class="input">
           <button type="button"><selectedcontent></selectedcontent></button>
@@ -345,7 +377,7 @@ window.ScheduleUI = (() => {
       async function loadRoster() {
         const current = ++request;
         const lesson = visible[select.selectedIndex];
-        find('.sc-lesson').innerHTML = `${glyph('book-open')}<div><b>${esc(course(lesson.courseId).name)}</b>
+        find('.sc-lesson').innerHTML = `${glyph('book-open')}<div><b>${esc(sectionName(course(lesson.courseId)))}</b>
           <span>${esc(room(lesson.roomId).name)} · ${esc(dateText(lesson.date))} · ${esc(span(lesson))}</span></div>`;
         area.innerHTML = empty('正在读取考勤…');
         try {
@@ -457,7 +489,7 @@ window.ScheduleUI = (() => {
           <div role="status" data-preview></div>
         </form>
         <details><summary>查看开课编号</summary>
-          ${table(['开课编号','课程','学期','教师'],courses.map(c=>`<tr><td>${esc(c.courseId)}</td><td>${title(c)}</td><td>${esc(c.term)}</td><td>${esc(c.teacher)}</td></tr>`).join(''))}</details>
+          ${table(['开课编号','课程','学期','教师'],courses.map(c=>`<tr><td>${esc(c.courseId)}</td><td>${title(c)}<small>班号 ${esc(c.sectionCode)}</small></td><td>${esc(c.term)}</td><td>${esc(c.teacher)}</td></tr>`).join(''))}</details>
       </details>
     </div>`}
     <div class="sc-warn" role="alert" data-errors></div>`;
@@ -485,7 +517,7 @@ window.ScheduleUI = (() => {
             aria-label="${esc(dateText(date))}，${sessions.length} 场">
           <strong>${esc(date.slice(5).replace('-','/'))} · ${date===today?'今天':esc(dateText(date).slice(11))}</strong>
           <span class="time-band" aria-hidden="true">${sessions.map(s=>`<i
-            title="${esc(span(s)+' · '+course(s.courseId).name)}"
+            title="${esc(span(s)+' · '+sectionName(course(s.courseId)))}"
             style="left:${percent(minutes(s.start)-low)};width:${percent(minutes(s.end)-minutes(s.start))}"></i>`).join('')}</span>
           <small>${sessions.length} 场</small></button>`).join('');
       dates.scrollTop = 0;
@@ -498,10 +530,11 @@ window.ScheduleUI = (() => {
         const c=course(s.courseId);
         return `<tr><td class="sc-nowrap"><b class="date-slip">${esc(dateText(s.date))}</b>${s.date===today?tag('今天'):''}</td>
           <td class="sc-nowrap">${esc(span(s))}</td>
-          <td>${title(c)}<small>${esc(c.term)}</small></td>
+          <td>${title(c)}<small>${esc(c.term+' · 班号 '+c.sectionCode)}</small></td>
           <td>${esc(c.teacher)}</td>
           <td>${esc(room(s.roomId).name)}${student?'':`<small>${esc(c.enrolled+' 人 / '+room(s.roomId).capacity+' 座')}</small>`}</td>
-          ${student?'':`<td>${s.rollTaken?tag('已点名'):s.hasLeave?tag('已有请假记录'):`<button type="button" class="btn ghost" data-move="${esc(s.sessionId)}">${exam?'调整':'调课'}</button>`}</td>`}</tr>`;
+          ${student?'':`<td><div class="edu-toolbar">${s.rollTaken?tag('已点名'):s.hasLeave?tag('已有请假记录'):`<button type="button" class="btn ghost" data-move="${esc(s.sessionId)}">${exam?'调整':'调课'}</button>`}
+            ${exam?'':`<a href="#/campus/attendance?session=${encodeURIComponent(s.sessionId)}">${s.pending?'请假待审 '+esc(s.pending):'考勤'}</a>`}</div></td>`}</tr>`;
       }).join('')) : empty(student?'本周次暂无'+scheduleName+'安排':'暂无'+scheduleName+'安排，可新增单次安排或批量导入');
     }
     dates.onclick = event => {
@@ -536,7 +569,7 @@ window.ScheduleUI = (() => {
       }
       editor.innerHTML = `<form class="edu-form sc-form sc-editor">
         <label><span>教学班</span>
-          <select name="courseId" class="input" ${s?'disabled':''}>${courses.map(c=>option(c.courseId,c.term+' · '+c.code+' '+c.name+' · '+c.teacher+' · '+c.courseId,s?.courseId)).join('')}</select></label>
+          <select name="courseId" class="input" ${s?'disabled':''}>${courses.map(c=>option(c.courseId,c.term+' · '+c.code+' '+sectionName(c)+' · '+c.teacher+' · '+c.courseId,s?.courseId)).join('')}</select></label>
         <label><span>教室</span>
           <select name="roomId" class="input">${rooms.map(r=>option(r.roomId,r.name+' · '+r.capacity+' 座',s?.roomId)).join('')}</select></label>
         <label><span>日期</span><input name="date" class="input" type="date" required></label>

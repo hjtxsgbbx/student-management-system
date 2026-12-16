@@ -12,7 +12,7 @@
       LEFT JOIN 仍会产出一行空行，不排除的话「未录入」会被算成 1。
     -->
     <sql id="statCols">
-        c.course_id, COALESCE(o.subject_code, c.code) AS code, p.title AS term_title,
+        c.course_id, COALESCE(o.subject_code, c.code) AS code, c.code AS section_code, p.title AS term_title,
         c.name, c.cover_key, c.cover_revision, c.owner_teacher_id, t.name AS owner_name, c.created_at,
         COUNT(m.student_id) AS total_students,
         COALESCE(SUM(CASE WHEN m.student_id IS NOT NULL AND s.score IS NULL AND rc.exam_state IS NULL THEN 1 ELSE 0 END), 0)

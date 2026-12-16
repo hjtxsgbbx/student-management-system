@@ -160,8 +160,9 @@ def test_students_wait_for_one_place_and_receive_it_on_withdrawal(signed_in, sch
     expect(button(first.locator(row), "退课")).to_be_visible()
     expect(first.locator(row)).to_be_focused()
     visit(second, schedule_base, "enroll")
+    expect(second.locator(row)).to_contain_text("预计候补第 1 位")
     button(second.locator(row), "申请候补").click()
-    expect(second.locator(row)).to_contain_text("第 1 位")
+    expect(second.locator(row)).to_contain_text("我的位置 · 第 1 位")
     expect(second.locator(row)).to_be_focused()
     expect(second.locator(".updated-seats")).to_have_count(1)
     button(first.locator(row), "退课").click()
@@ -179,6 +180,7 @@ def test_students_wait_for_one_place_and_receive_it_on_withdrawal(signed_in, sch
 def test_conflict_in_second_week_to_student_timetable(signed_in):
     teacher = signed_in("teacher01")
     teacher.locator(".campus-nav:visible").first.click()
+    teacher.locator('.service-toggle').click()
     teacher.locator('.edu-side-link[href="#/campus/timetable"]').click()
     button(teacher, "新增安排").click()
     editor = teacher.locator(".sc-editor")
@@ -356,6 +358,7 @@ def test_switch_sections_from_filtered_target_retains_original_seat_on_race(sign
     expect(button(original, "退课")).to_be_visible()
     student.goto(catalog + target)
     expect(row).to_contain_text(source)
+    expect(row).to_contain_text("换班失败保留原席，不会新增候补")
     expect(original).to_have_count(0)
     button(row, "换到此班").click()
     expect(row).to_contain_text("未点名课次的请假")
@@ -386,4 +389,42 @@ def test_switch_sections_from_filtered_target_retains_original_seat_on_race(sign
     student.goto(catalog + source)
     expect(original).to_contain_text(target)
     expect(button(original, "退课")).to_have_count(0)
+
+
+def test_student_preview_updates_when_schedule_changes_before_submit(signed_in, schedule_base):
+    admin = signed_in("admin01")
+
+    def seed(path, data):
+        result = admin.request.post(schedule_base + "/api/" + path, data=data,
+                                    headers=admin.evaluate("Store.headers()"))
+        assert result.ok, result.status
+        return result.json()
+
+    term = seed("campus/terms", {"title": "选课预览验收", "start": "2026-09-01", "end": "2099-12-31"})
+    course = seed("campus/offerings", {"termId": term["termId"], "code": "PREVIEW-11", "name": "陶艺",
+                                       "credits": 2, "capacity": 5, "teacherId": "t_02"})["courseId"]
+    student = signed_in("s2026010101")
+    student.goto(schedule_base + "/#/campus/enroll?q=" + course)
+    row = student.locator(f'tr[data-course="{course}"]')
+    expect(row).to_contain_text("班号")
+    expect(button(row, "选课")).to_be_visible()
+    seed("schedule/sessions", {"kind": "CLASS", "rows": [
+        {"courseId": course, "date": date, "start": "09:15", "end": "10:00", "roomId": "rm_b"}
+        for date in ("2026-12-14", "2027-01-08")
+    ]})
+    with student.expect_response(f"**/api/schedule/enroll/{course}") as response:
+        button(row, "选课").press("Enter")
+    assert response.value.status == 409
+    expect(row).to_contain_text("第 16、19 周冲突")
+    expect(row).to_contain_text("2026-12-14 周一 09:15–10:00")
+    expect(row).to_be_focused()
+    expect(button(row, "选课")).to_have_count(0)
+    student.set_viewport_size({"width": 360, "height": 780})
+    row.locator("summary").filter(has_text="另有 1 处冲突").press("Enter")
+    expect(row.get_by_text("2027-01-08 周五 09:15–10:00", exact=False)).to_be_visible()
+    expect(row).to_contain_text("JavaWeb 应用开发的考试重叠")
+    assert student.locator(".sc-view").evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+    button(row, "重新核对").press("Enter")
+    expect(row).to_be_focused()
+    expect(row).to_contain_text("第 16、19 周冲突")
 

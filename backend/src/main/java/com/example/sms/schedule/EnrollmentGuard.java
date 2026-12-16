@@ -118,6 +118,14 @@ public class EnrollmentGuard {
         }
     }
 
+    // Use the identical, half-open time intervals for the catalog preview and the locked check.
+    static final String STUDENT_OVERLAPS = """
+            FROM campus_session a
+            JOIN campus_session b ON a.session_date=b.session_date AND a.starts_at<b.ends_at AND a.ends_at>b.starts_at
+              AND b.course_id<>a.course_id
+            JOIN course_member m ON m.course_id=b.course_id
+            """;
+
     String clash(String courseId, String studentId) {
         return jdbc.queryForObject("""
                 SELECT CASE
@@ -128,10 +136,9 @@ public class EnrollmentGuard {
                     WHERE a.course_id=? AND b.course_id<>a.course_id AND m.student_id=?
                   ) THEN '同一学期已选同代码课程'
                   WHEN EXISTS (
-                    SELECT 1 FROM campus_session a
-                    JOIN campus_session b ON a.session_date=b.session_date AND a.starts_at<b.ends_at AND a.ends_at>b.starts_at
-                    JOIN course_member m ON m.course_id=b.course_id
-                    WHERE a.course_id=? AND b.course_id<>a.course_id AND m.student_id=?
+                    SELECT 1
+                """ + STUDENT_OVERLAPS + """
+                    WHERE a.course_id=? AND m.student_id=?
                   ) THEN '与已选课程的上课或考试时间冲突'
                 END
                 """, String.class, courseId, studentId, courseId, studentId);
@@ -139,9 +146,28 @@ public class EnrollmentGuard {
 
     public void clearTicket(String courseId, String studentId) {
         jdbc.update("DELETE FROM campus_waitlist WHERE course_id=? AND student_id=?", courseId, studentId);
+        cancelDeadline(courseId,studentId);
+    }
+
+    public void cancelDeadline(String courseId, String studentId) {
+        StudentReminders.pruneDeadlines(jdbc,courseId,LocalDate.now(),studentId);
+    }
+
+    public void clearDeadlinesAfterAdmission(String courseId, String studentId) {
+        jdbc.update("""
+                DELETE FROM campus_notice WHERE recipient_role='STUDENT' AND recipient=? AND event_key IN (
+                  SELECT CONCAT('due-add-',a.course_id) FROM campus_offering a JOIN campus_offering b
+                  ON a.term_id=b.term_id AND a.subject_code=b.subject_code WHERE b.course_id=?)
+                """,studentId,courseId);
     }
 
     public void clearJoinedTickets(String courseId) {
+        jdbc.update("""
+                DELETE FROM campus_notice WHERE recipient_role='STUDENT' AND event_key IN (
+                  SELECT CONCAT('due-add-',a.course_id) FROM campus_offering a JOIN campus_offering b
+                  ON a.term_id=b.term_id AND a.subject_code=b.subject_code WHERE b.course_id=?)
+                AND recipient IN (SELECT student_id FROM course_member WHERE course_id=?)
+                """,courseId,courseId);
         jdbc.update("""
                 DELETE FROM campus_waitlist WHERE course_id=? AND student_id IN (
                     SELECT student_id FROM course_member WHERE course_id=?)
@@ -152,6 +178,10 @@ public class EnrollmentGuard {
     public void recordDeparture(String courseId, String studentId) {
         // Old manual additions could leave a ticket behind. Do not promote a departing member back in.
         clearTicket(courseId, studentId);
+        jdbc.update("""
+                DELETE FROM campus_notice WHERE recipient_role='STUDENT' AND recipient=?
+                AND event_key IN (SELECT CONCAT('due-exam-',session_id) FROM campus_session WHERE course_id=?)
+                """,studentId,courseId);
         events.publishEvent(new Departure(courseId, studentId));
     }
 

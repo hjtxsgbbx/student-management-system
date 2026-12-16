@@ -129,6 +129,31 @@ def test_board_includes_next_lesson_and_preserves_it_across_filters(board_page):
     expect(lesson).to_contain_text('软件设计 · A302')
 
 
+def test_distribution_uses_scored_count_and_keeps_queue_on_mode_changes(board_page):
+    page = board_page
+    row = group('c-a', '程序设计', 'grp', '一班', 4, 4)
+    # One zero, one 86, and two exam statuses that have no numeric grade.
+    row.update(points=86, below60=1, from85=1)
+    page.board_data['groups'] = [row]
+    open_board(page)
+    expect(page.locator('#metric-recorded')).to_have_text('4 / 4')
+    expect(page.locator('.plot-ring b')).to_have_text('2')
+    expect(page.locator('.chart-numbers strong')).to_have_text(['43.0', '50%'])
+    page.evaluate("window.firstEntry = document.querySelector('#queue a')")
+    page.click('[data-mode=published]')
+    expect(page.locator('#distribution')).to_contain_text('暂无已公布分数')
+    page.click('[data-board-view=compare]')
+    expect(page.locator('#queue')).to_have_attribute('data-view', 'compare')
+    assert page.evaluate("window.firstEntry === document.querySelector('#queue a')")
+    assert page.board_api_calls.count(('GET', '/api/teacher/gradebook')) == 1
+    row.update(points=0, below60=0, from85=0)
+    page.click('[data-mode=all]')
+    page.click('#board-refresh')
+    expect(page.locator('#distribution')).to_contain_text('暂无已录入分数')
+    expect(page.locator('#metric-recorded')).to_have_text('4 / 4')
+    expect(page.locator('#board-notice')).to_be_empty()
+
+
 def test_teacher_workbench_retains_legacy_contract_and_aggregate_counts(board_page):
     page = board_page
     open_board(page)

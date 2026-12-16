@@ -71,7 +71,7 @@ def exercise(base, browser):
     page.locator("#edu-search button").tap()
     expect(page.locator("#list-content [role=status]")).to_contain_text("共 103 条")
     for n in (2, 3):
-        page.locator(f'[data-list-page="{n}"]').tap()
+        page.locator(f'#list-content [data-list-page="{n}"]').tap()
     expect(page.locator("#student-rows tbody tr")).to_have_count(3)
     expect(page.locator("#student-rows")).to_contain_text("2099120103")
     page.locator("[data-transfer]").last.tap()
@@ -106,19 +106,42 @@ def exercise(base, browser):
         .filter(has_text="LIST-25")
         .locator("[data-enroll=drop]")
     ).to_be_visible()
-    page.goto(base + "/#/student/grades")
+    page.locator('.rail a[href="#/student/grades"]').tap()
     page.fill("#student-course-search", "LIST-25")
+    # select_option alone can succeed even if a stretched summary link intercepts the user's tap.
+    for field in ("student-term", "student-status", "student-course-sort"):
+        control = page.locator("#" + field)
+        expect(control).to_be_visible()
+        receives_taps = control.evaluate("""el => {
+            el.scrollIntoView({block: 'center', behavior: 'instant'});
+            const r = el.getBoundingClientRect();
+            return [0.1, 0.5, 0.9].every(fraction =>
+                el.contains(document.elementFromPoint(r.left + r.width * fraction, r.top + r.height / 2)));
+        }""")
+        if not receives_taps:
+            raise AssertionError(f"Grade filter obscured on touch viewport: {field}")
+    page.locator("#student-term").select_option(label="触屏验证学期")
+    page.locator("#student-course-sort").select_option("name")
+    page.locator("#student-status").select_option("UNPUBLISHED")
+    page.wait_for_url("**/student/grades?status=UNPUBLISHED")
     row = page.locator("table.student-courses tbody tr:visible")
     expect(row).to_have_count(1)
     expect(row).to_contain_text("新课翻页25")
     row.locator("a").first.tap()
     expect(page.locator("#student-course-detail")).to_contain_text("成绩尚未公布")
     expect(page.locator("#detail-score")).to_have_count(0)
+    page.go_back()
+    expect(page.locator("#student-course-search")).to_have_value("LIST-25")
+    expect(page.locator("#student-term")).to_have_value("触屏验证学期")
+    expect(page.locator("#student-course-sort")).to_have_value("name")
+    expect(page.locator("#student-status")).to_have_value("UNPUBLISHED")
+    expect(row).to_have_count(1)
+    expect(row).to_contain_text("新课翻页25")
     page.close()
     if errors:
         raise RuntimeError(str(errors))
     print(
-        "PASS enrollment page 2, joining and checking unpublished grades with touch emulation"
+        "PASS enrollment page 2, grades via navigation, unpublished score, Back preserves filter"
     )
 
 

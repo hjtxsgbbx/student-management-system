@@ -1,0 +1,144 @@
+/* 山河教务 · Campus home, planning and decisions */
+@media screen {
+  .staff .office-filters {margin-block:12px 18px}
+  .staff .office-filters .edu-toolbar,.staff [data-history] .edu-toolbar {
+    display:flex;flex-wrap:wrap;align-items:end;gap:8px 12px
+  }
+  .staff :is(.office-filters,[data-history]) label {
+    display:grid;gap:5px;min-width:0;max-width:100%;font-size:13px
+  }
+  .staff :is(.office-filters,[data-history]) .input {min-width:0;max-width:100%;width:auto}
+  .staff [data-records] {margin-top:12px;overflow-wrap:anywhere}
+  .staff .edu[data-area=home] .shan-overview {
+    overflow:visible;box-shadow:none;background:none;border:0;border-radius:0;margin:0 0 12px
+  }
+  .staff .edu .shan-overview .edu-hero {
+    min-height:clamp(265px,22vw,360px);border:0;border-radius:0;
+    padding:28px 0;background:none;gap:12px;justify-content:center
+  }
+  .staff .edu .edu-hero > .folio-flight-scene {
+    opacity:1;box-shadow:none;mask-image:linear-gradient(transparent,#000 15% 81%,transparent)
+  }
+  .staff .edu .edu-hero .folio-flight-scene::after {
+    background:linear-gradient(90deg,var(--paper) 0% 13%,color-mix(in srgb,var(--paper) 90%,transparent) 24%,transparent 56%)
+  }
+  .staff .edu-hero .folio-flight-scene .peak {left:6%;right:-4%}
+  .staff .edu-hero .folio-flight-scene canvas {mask-image:linear-gradient(90deg,transparent 24%,black 56%)}
+  .staff .edu .edu-hero>span {
+    display:flex;gap:12px;align-items:center;color:var(--accent);letter-spacing:.1em;
+    font-size:14px;font-weight:600
+  }
+  .staff .edu .edu-hero>span::before {content:"";width:28px;height:1px;background:currentColor}
+  .staff .edu .shan-overview .edu-hero h1 {
+    font:650 clamp(40px,4.6vw,76px)/1.32 var(--serif);margin:0 0 10px;text-shadow:none;letter-spacing:.02em
+  }
+  .staff .edu .edu-hero .office-actions {display:flex;gap:24px;align-items:center;flex-wrap:wrap;max-width:none}
+  .staff .edu .office-actions a {font-size:15px;margin:0;min-height:46px;gap:9px;padding:10px 21px;border-radius:5px}
+  .staff .edu .edu-hero .office-actions a+a {
+    background:none;box-shadow:none;color:var(--jade);font-weight:650;padding-inline:0;border:0
+  }
+  .staff .edu .edu-hero .office-actions a+a:hover {color:var(--accent)}
+  .staff .edu .shan-overview .edu-metrics {
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:0;
+    background:none;border-block:1px solid var(--line);border-radius:0
+  }
+  .staff .edu .shan-overview .edu-metrics a {
+    background:none;box-shadow:none;display:grid;grid-template-columns:auto 1fr;align-content:center;
+    min-height:100px;padding:16px clamp(8px,2vw,32px);gap:3px 9px;color:var(--ink-2)
+  }
+  .staff .edu .shan-overview .edu-metrics a:first-child {padding-left:0}
+  .staff .edu .edu-metrics a .glyph {grid-area:1/1;width:18px;height:18px;color:var(--jade);padding:0;background:none}
+  .staff .edu .edu-metrics a span {grid-area:1/2;font-size:14px;letter-spacing:.06em}
+  .staff .edu .edu-metrics a strong {grid-area:2/1/3/3;font:500 clamp(28px,2.7vw,43px) var(--latin);color:var(--ink)}
+  .staff .edu .edu-metrics a:last-child strong,.staff .edu .edu-metrics a:hover strong {color:var(--accent)}
+  .staff .edu .edu-metrics a::after {display:none}
+  .staff .edu .edu-card {box-shadow:none;border-radius:8px}
+  .staff .edu[data-area=home] .edu-card {background:none;padding:10px 0;border:0;border-radius:0}
+  .staff .edu .edu-card h2 {font:650 clamp(19px,1.55vw,25px)/1.45 var(--serif);color:var(--ink)}
+  .staff .edu .edu-card>h2::before {display:none}
+  .staff .edu .edu-card header h2 {margin:0}
+  .staff .edu .office-tasks header {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  .staff .office-tasks header span,.staff .office-scope {color:var(--ink-2);font-size:13px;line-height:1.7}
+  .staff .office-tasks header b {font-size:16px;color:var(--accent)}
+  .staff .edu .office-tasks .edu-picks {margin-top:16px;gap:4px 16px}
+  .staff .edu .office-tasks .edu-picks .edu-jump {padding:14px 2px;gap:11px}
+  .staff .edu .office-tasks .edu-jump .glyph:last-child {margin-left:auto;width:15px}
+  .staff .office-tasks .edu-jump b {font-size:15px}
+  .staff .office-tasks .edu-jump small {color:var(--ink-2);font-size:13px}
+  .staff .office-occupancy {
+    display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:8px;
+    align-items:center;margin:20px 0 12px;padding:16px 0;border-block:1px solid var(--line)
+  }
+  .staff .office-occupancy>div {display:grid;justify-items:center;gap:4px;color:var(--ink-2);font-size:13px}
+  .staff .office-occupancy b {font:500 clamp(22px,2vw,32px) var(--latin);color:var(--ink)}
+  .staff .office-occupancy b small {font:500 15px var(--latin);color:var(--ink-3)}
+  .staff .office-occupancy .office-rate {
+    width:92px;aspect-ratio:1;align-content:center;border-radius:50%;gap:0;
+    background:radial-gradient(closest-side,var(--paper) 85%,transparent 87%),
+      conic-gradient(var(--jade) var(--filled),var(--line) 0)
+  }
+  .staff .office-rate b {font-size:21px;color:var(--jade)}
+  .staff .office-rate span {font-size:11px}
+  .staff .office-scope a {white-space:nowrap}
+  .staff .office-scope svg {vertical-align:middle;width:16px}
+  .staff .edu[data-area=home] .office-group {
+    display:grid;grid-template-columns:138px 1fr;align-items:center;padding-block:12px;
+    border-top:1px solid var(--line);gap:10px
+  }
+  .staff .office-group h3 {font:650 17px var(--serif);color:var(--jade);margin:0}
+  .staff .office-group .edu-all {
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px
+  }
+  .staff .edu .office-group .edu-all .edu-jump {background:none;min-height:44px;padding:8px;gap:10px;border:0}
+  .staff .edu .office-group .edu-all .edu-jump:hover {background:var(--wash)}
+  .staff .agenda .agenda-days button {border-radius:3px;background:none;border-bottom:1px solid var(--line)}
+  .staff .agenda .agenda-days button b {font:500 22px var(--latin)}
+  .staff .agenda .agenda-days button:is(:hover,[aria-pressed=true]) {background:var(--pri-tint);border-color:var(--accent)}
+  .staff .agenda .agenda-days button[aria-pressed=true],.staff .agenda .agenda-days button[aria-pressed=true] b {color:var(--accent)}
+  .staff .edu :is(.rs-panel,.edu-form) .input {border-radius:5px}
+  .staff .edu .rs-record[open] > summary {background:var(--pri-tint);box-shadow:inset 3px 0 var(--jade)}
+  .staff .edu .rs-panel .rs-value {font:600 22px var(--latin);color:var(--jade)}
+  .staff .edu .rs-impact {border-inline-start:3px solid var(--accent);padding-inline:14px}
+  .staff .edu .decision-idle h3 {font:600 22px var(--serif);margin:10px auto}
+  .staff .edu .edu-table-wrap td .edu-toolbar a {min-height:38px;display:inline-flex;align-items:center}
+  .staff .edu :is([data-date],[data-move]):focus-visible {outline:2px solid var(--accent)}
+  .staff .edu :is([data-date],[data-move])[aria-pressed=true] {background:var(--pri-tint);color:var(--jade)}
+}
+@media screen and (min-width:1101px) {
+  .shell.staff .edu[data-area=home] #campus-view {column-gap:4.4vw;row-gap:22px}
+  .staff .edu .edu-grid {gap:26px}
+}
+@media screen and (max-width:790px) {
+  .staff .edu .shan-overview .edu-hero {min-height:226px;padding:22px 0}
+  .staff .edu .edu-hero>span {font-size:12px;letter-spacing:.03em;gap:6px}
+  .staff .edu .edu-hero>span::before {width:14px}
+  .staff .edu .shan-overview .edu-hero h1 {font-size:clamp(28px,7vw,43px);max-width:74%}
+  .staff .edu .edu-hero .office-actions {gap:10px}
+  .staff .edu .edu-hero .office-actions a {font-size:14px;min-height:42px;padding:9px 12px}
+  .staff .edu .edu-hero .office-actions a+a {background:color-mix(in srgb,var(--paper) 90%,transparent);padding-inline:7px;gap:4px}
+  .staff .edu .edu-hero .folio-flight-scene::after {
+    background:linear-gradient(90deg,var(--paper) 6%,color-mix(in srgb,var(--paper) 89%,transparent) 32%,transparent 78%)
+  }
+  .staff .edu-hero .folio-flight-scene .peak {inset:auto -16% 0 auto;width:max(124%,500px);height:92%}
+  .staff .edu .shan-overview .edu-metrics a,.staff .edu .shan-overview .edu-metrics a:first-child {
+    display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;min-height:78px;
+    padding:8px 0;border:0
+  }
+  .staff .edu .edu-metrics a .glyph {display:none}
+  .staff .edu .edu-metrics a span {font-size:clamp(11px,3vw,14px);letter-spacing:0}
+  .staff .edu .edu-metrics a strong {font-size:25px}
+  .staff .edu[data-area=home] .office-group {grid-template-columns:1fr}
+  .staff .office-group .edu-all {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .staff .office-occupancy .office-rate {width:74px}
+  .staff .office-occupancy>div {font-size:12px}
+  .staff .office-rate b {font-size:17px}
+  .staff .office-occupancy b small {font-size:12px}
+  .staff .edu .office-tasks .edu-jump svg:last-child {display:none}
+}
+@media screen and (max-width:430px) {
+  .staff .edu .office-tasks .edu-picks {gap:0 10px}
+  .staff .edu .office-tasks .edu-picks .edu-jump {gap:7px}
+  .staff .office-tasks .edu-jump small {font-size:12px}
+  .staff .office-occupancy {gap:3px}
+  .staff .office-occupancy>div {font-size:11px}
+}

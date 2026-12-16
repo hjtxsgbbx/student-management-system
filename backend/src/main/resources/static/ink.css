@@ -110,11 +110,34 @@
   .edu-notice .letter {scale:.86}
 }
 
+/* Settle paper, text and controls together. Leave the sky and its drag
+   transitions alone. Hover and focus feedback resumes after this paint. */
+:root.changing-light :is(
+  .shell,.body,button,a,input,select,option,textarea,output,summary,.btn,
+  .score-box,#score-summary,.stat-card,.course-card,.library-head dl>div,
+  .edu-jump,.edu-event,.edu-notice,.band-visual tr
+) {
+  transition:none!important;
+}
+
 /* Short, one-shot gestures. Nothing loops while a user is reading. */
 @media screen and (prefers-reduced-motion:no-preference) {
-  :root.changing-light::view-transition-image-pair(root) {isolation:isolate}
-  :root.changing-light::view-transition-old(root),:root.changing-light::view-transition-new(root) {animation:none;mix-blend-mode:normal}
-  :root.changing-light::view-transition-new(root) {animation:light-orbit .65s cubic-bezier(.42,0,.17,1) both}
+  /* Fade the old frame over the live page. Capturing a new root as well
+     makes its controls inert for the duration of the transition. */
+  :root.blending-light.live-light {view-transition-name:none}
+  :root.blending-light::view-transition,
+  :root.blending-light::view-transition-group(root),
+  :root.blending-light::view-transition-image-pair(root),
+  :root.blending-light::view-transition-old(root) {
+    pointer-events:none;
+    animation:none;
+    mix-blend-mode:normal;
+  }
+  :root.blending-light::view-transition-old(root) {
+    animation:light-blend 320ms cubic-bezier(.33,0,.25,1) both;
+  }
+  @keyframes light-blend {from {opacity:1} to {opacity:0}}
+
   html[data-motion=auto] {
     /* Chromium can paint the source's touch rectangle above a newly opened book. */
     :is(.volume-cover,.course-card h3 a,.course-open,.board-queue a,.student-courses .row-link) {
@@ -201,7 +224,6 @@
     .edu[data-area=attempts] .edu-tag,.sc-view [data-preview] .edu-tag {animation:seal-press .32s var(--brush-time)}
   }
 }
-@keyframes light-orbit {from{clip-path:circle(0 at var(--dawn-x) var(--dawn-y))}to{clip-path:circle(145% at var(--dawn-x) var(--dawn-y))}}
 @keyframes ink-drop {0%{clip-path:circle(2px at var(--ink-x) var(--ink-y));opacity:.9}to{clip-path:circle(120% at var(--ink-x) var(--ink-y));opacity:0}}
 @keyframes hang {from{transform:translateY(-102%)}62%{transform:translateY(0) rotate(-4deg)}83%{transform:rotate(2deg)}}
 @keyframes sway {25%{rotate:-8deg}55%{rotate:6deg}80%{rotate:-2deg}}

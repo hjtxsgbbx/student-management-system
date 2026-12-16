@@ -24,7 +24,8 @@ const Learning = (() => {
     app.innerHTML = shell({activeKey:'courses', sideTitle:'我的课程',
       sideHtml:items.map((c,i) => `<a class="side-row" data-course-shortcut="${i}" href="${overviewUrl(c.courseId)}">${CourseArt.thumbnail(c)}<span class="grow" title="${esc(c.name)}">${esc(c.name)}</span></a>`).join(''),
       topTitle:'课程目录',
-      topRight:`<button class="btn" id="new-course">${ICON.plus}新建课程</button>`,
+      topRight:`<button class="btn ghost" id="batch-courses">批量新建</button>
+        <button class="btn" id="new-course">${ICON.plus}新建课程</button>`,
       body:`<div class="library-head">
         ${pageIntro('教学资料库','我的课程')}
         <dl class="catalog-summary">
@@ -37,6 +38,11 @@ const Learning = (() => {
         <p class="library-note">统计包含草稿 · 更新于 ${nowText()}</p>`});
     bindShell();
     ['new-course','new-course-empty'].forEach(id => {const b=document.getElementById(id); if(b) b.onclick=()=>openCreateCourse();});
+    document.getElementById('batch-courses').onclick = () => BulkCourses.open(() => {
+      st.q = '';
+      st.status = 'all';
+      renderCourses();
+    });
     if (!items.length) return;
     const shortcuts=app.querySelectorAll('[data-course-shortcut]');
     shortcuts.forEach((link,i)=>{link.onclick=e=>Volumes.follow(e,link,items[i]);});
@@ -53,12 +59,13 @@ const Learning = (() => {
     });
     // Keep a reference to each item while filtering and sorting the visible cards.
     const positions = new Map(items.map((c,i) => [c.courseId, i]));
+    const section = c => c.sectionCode && c.sectionCode!==c.code ? ' · 班号 '+esc(c.sectionCode) : '';
     const editCover=c=>`${!c.termTitle&&!c.stats.totalStudents?`<button type="button" class="icon-button edit-cover" data-edit-course="${esc(c.courseId)}" title="修改课程" aria-label="修改${esc(c.name)}的课程信息">${glyph('square-pen')}</button>`:''}
       <button type="button" class="icon-button edit-cover" data-edit-cover="${esc(c.courseId)}" title="换封面" aria-label="更换${esc(c.name)}的封面">${glyph('layers')}</button>`;
     function paint() {
       const q=st.q.trim().toLocaleLowerCase();
       filters.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.catalogFilter===st.status)));
-      const selected=items.filter(c => (!q || `${c.name} ${c.code}`.toLocaleLowerCase().includes(q)) && matches(c,st.status));
+      const selected=items.filter(c => (!q || `${c.name} ${c.code} ${c.sectionCode||''}`.toLocaleLowerCase().includes(q)) && matches(c,st.status));
       selected.sort((a,b) => st.sort==='name' ? a.name.localeCompare(b.name,'zh-CN') : st.sort==='members' ? b.stats.totalStudents-a.stats.totalStudents : b.stats.notRecorded-a.stats.notRecorded || b.stats.totalStudents-a.stats.totalStudents);
       document.getElementById('catalog-count').textContent=q || st.status!=='all' ? `显示 ${selected.length} / ${items.length} 门` : '';
       document.querySelectorAll('[data-catalog-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.catalogView===st.view)));
@@ -75,7 +82,7 @@ const Learning = (() => {
         return `<article class="course-card ${badgeClass(c.courseId)}" data-volume="${index}" style="--cloth:${jacket.color}">
           <header>
             ${jacket.print}
-            <p class="course-code mono">${esc(c.code)}</p>
+            <p class="course-code mono">${esc(c.code)}${section(c)}</p>
             <h3${c.name.length>22?' data-long':''}><a href="${overviewUrl(c.courseId)}" title="${esc(c.name)}">${esc(c.name)}</a></h3>
             <span class="binding-status">${esc(c.termTitle||'未归入学期')} · ${c.stats.totalStudents ? stateLabel(c)+' · '+c.stats.totalStudents+' 名成员' : '待加入成员'}</span>
           </header>
@@ -90,7 +97,7 @@ const Learning = (() => {
             ${editCover(c)}<button class="btn text danger" data-catalog-delete="${esc(c.courseId)}" title="删除课程" aria-label="删除 ${esc(c.name)}"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button>
           </footer>
         </article>`;
-      }).join('')}</div>` : `<div class="panel"><table class="course-list"><thead><tr><th></th><th>课程 / 代码</th><th class="num">成员</th><th class="num">待补录</th><th>录入状态</th><th></th></tr></thead><tbody>${selected.map(c=>`<tr data-list-index="${positions.get(c.courseId)}"><td>${CourseArt.thumbnail(c)}</td><td><a class="row-link" href="${overviewUrl(c.courseId)}">${esc(c.name)}</a><div class="muted mono">${esc(c.code)} · ${esc(c.termTitle||'未归入学期')}</div></td><td class="num">${c.stats.totalStudents}</td><td class="num">${c.stats.notRecorded}</td><td><span class="chip ${tone(c)}">${stateLabel(c)}</span></td><td>${editCover(c)}<button class="btn text danger" data-catalog-delete="${esc(c.courseId)}" aria-label="删除 ${esc(c.name)}">删除</button></td></tr>`).join('')}</tbody></table></div>`;
+      }).join('')}</div>` : `<div class="panel"><table class="course-list"><thead><tr><th></th><th>课程 / 代码</th><th class="num">成员</th><th class="num">待补录</th><th>录入状态</th><th></th></tr></thead><tbody>${selected.map(c=>`<tr data-list-index="${positions.get(c.courseId)}"><td>${CourseArt.thumbnail(c)}</td><td><a class="row-link" href="${overviewUrl(c.courseId)}">${esc(c.name)}</a><div class="muted mono">${esc(c.code)}${section(c)} · ${esc(c.termTitle||'未归入学期')}</div></td><td class="num">${c.stats.totalStudents}</td><td class="num">${c.stats.notRecorded}</td><td><span class="chip ${tone(c)}">${stateLabel(c)}</span></td><td>${editCover(c)}<button class="btn text danger" data-catalog-delete="${esc(c.courseId)}" aria-label="删除 ${esc(c.name)}">删除</button></td></tr>`).join('')}</tbody></table></div>`;
     }
     host.onclick=e=>{
       const change=e.target.closest('[data-edit-course]');
@@ -155,7 +162,7 @@ const Learning = (() => {
     const ordered=[...groups].sort((a,b)=>(a.status==='CONFIRMED')-(b.status==='CONFIRMED') || (b.members-b.recorded)-(a.members-a.recorded));
     const next=ordered.find(g=>g.status!=='CONFIRMED');
     app.innerHTML=shell({activeKey:'courses',sideTitle:'课程导航',sideHtml:`<a class="side-row" href="#/teacher/courses">${glyph('chevron-left')}全部课程</a><div class="side-row active">${glyph('book-open')}课程总览</div>${groups.map(g=>`<a class="side-row" href="${sheetUrl(id,g.groupId)}"><span class="grow">${esc(g.className)}</span><span class="meta">${g.members} 人</span></a>`).join('')}`,
-      topTitle:course.name,topMeta:course.code,topRight:next?`<a class="btn" href="${sheetUrl(id,next.groupId)}">${glyph('notebook-pen')}继续录分</a>`:'',
+      topTitle:course.name,topMeta:course.sectionCode && course.sectionCode!==course.code ? course.code+' · 班号 '+course.sectionCode : course.code,topRight:next?`<a class="btn" href="${sheetUrl(id,next.groupId)}">${glyph('notebook-pen')}继续录分</a>`:'',
       body:`<div id="course-overview">${Volumes.heading(course,'课程档案 · '+(course.termTitle||'未归入学期')+' · '+(course.ownerName || Store.me.name))}${workspaceTabs('overview')}
         <dl class="overview-stats"><div><dt>成绩录入进度</dt><dd id="course-recorded">${recorded} / ${members}</dd><small>已录入 / 全课成员</small></div><div><dt>教学班级</dt><dd>${groups.length}</dd><small>按加入时的班级分组</small></div><div><dt>已公布班级</dt><dd>${published} / ${groups.length}</dd><small>学生可查看已公布成绩</small></div></dl>
         <div class="overview-columns"><section><div class="section-head"><h2>班级工作台</h2><span class="muted">${groups.length} 个分组</span></div><div id="course-groups">${ordered.length ? ordered.map(g=>{
@@ -314,11 +321,12 @@ const Learning = (() => {
       if (!id) issues.push('学号为空');
       else if (!member) issues.push('学号不在本班');
       else if (label && label!==member.name) issues.push('姓名应为 '+member.name);
-      if (raw && (!/^(?:\d+(?:\.\d)?|\.\d)$/.test(raw)||Number(raw)>100)) issues.push(`分数 ${raw} 不符合 0—100、最多一位小数`);
-      if (issues.length) errors.push({line,start,end,id,label,raw,reason:issues.join('，')});
+      const reason = raw && ScoreEditor.problem(raw);
+      if (reason) issues.push(`分数 ${raw}，${reason}`);
+      if (issues.length) errors.push({line,start,end,id,label:label||member?.name||'',raw,reason:issues.join('，')});
       else if (!raw) skipped++;
       else if (member.score!=null && Number(member.score)===Number(raw)) unchanged++;
-      else changes.push({...member,line,old:member.score,score:Number(raw)});
+      else changes.push({...member,line,start,end,old:member.score,score:Number(raw)});
     }
     return {changes,errors,skipped,unchanged};
   }
@@ -367,7 +375,7 @@ const Learning = (() => {
     const prev = preview.querySelector('#paste-prev'), next = preview.querySelector('#paste-next');
     const showErrors = offset=>{
       const batch = errors.slice(offset,offset+pageSize);
-      list.innerHTML = batch.map(e=>`<li><button data-paste-line="${e.line}" aria-label="定位第 ${e.line} 行">第 ${e.line} 行</button><span>${esc(e.id||'（空）')} · ${esc(e.reason)}</span></li>`).join('');
+      list.innerHTML = batch.map(e=>`<li><button data-paste-line="${e.line}" aria-label="定位第 ${e.line} 行">第 ${e.line} 行</button><span>${esc(e.id||'（空）')} ${esc(e.label)} · ${esc(e.reason)}</span></li>`).join('');
       list.scrollTop = 0;
       list.querySelectorAll('button').forEach((button,index)=>{
         button.onclick = ()=>{
@@ -464,7 +472,7 @@ const Learning = (() => {
         paintPastePreview(preview,input,data,result);
         preview.scrollIntoView({block:'nearest'});
         if(!result.errors.length&&result.changes.length){
-          snapshot={version:data.version,scores:result.changes.map(r=>({studentId:r.studentId,score:r.score}))};
+          snapshot={data,result};
           save.disabled=false;
         }
       }catch(e){if(alive()&&ticket===attempt)preview.innerHTML=`<div class="notice bad">${esc(e.message)}</div>`;}
@@ -472,7 +480,9 @@ const Learning = (() => {
     };
     save.onclick=async()=>{
       if(!snapshot||saving||!alive())return;
-      const payload=snapshot;snapshot=null;saving=true;save.disabled=true;review.disabled=true;input.disabled=true;cancel.disabled=true;
+      const draft=snapshot;
+      const payload={version:draft.data.version,scores:draft.result.changes.map(r=>({studentId:r.studentId,score:r.score}))};
+      snapshot=null;saving=true;save.disabled=true;review.disabled=true;input.disabled=true;cancel.disabled=true;
       columns.disabled=true;
       preview.setAttribute('aria-busy','true');
       try{
@@ -480,6 +490,17 @@ const Learning = (() => {
         if(!alive())return;d.close();toast(`已暂存 ${payload.scores.length} 项成绩（v${result.version}），尚未公布`);await loadSheet();
       }catch(e){
         if(!alive())return;
+        if(e.error==='INVALID_SCORE' && Array.isArray(e.body.fieldErrors)) {
+          const byId=new Map(draft.result.changes.map(row=>[row.studentId,row]));
+          const errors=e.body.fieldErrors.flatMap(error=>{
+            const row=byId.get(error.studentId);
+            return row ? [{...row,id:row.sno,label:row.name,raw:row.score,reason:error.reason}] : [];
+          });
+          if(errors.length) {
+            paintPastePreview(preview,input,draft.data,{...draft.result,changes:[],errors});
+            return;
+          }
+        }
         const hint=e.error==='STALE_VERSION'?'成绩已在另一窗口更新。粘贴文本仍在，请重新预览并核对最新分数后再暂存。':e.error==='SHEET_LOCKED'?'本班已被另一窗口公布，不能再写入。粘贴文本已保留。':'暂存未能确认成功。文本已保留，请重新预览服务端当前数据后再决定。';
         preview.innerHTML=`<div class="notice bad"><div><strong>${esc(hint)}</strong><p>${esc(e.message)}</p></div></div>`;
       }finally{saving=false;if(d.isConnected){preview.removeAttribute('aria-busy');review.disabled=false;columns.disabled=false;input.disabled=false;cancel.disabled=false;}}

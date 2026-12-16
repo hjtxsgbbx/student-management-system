@@ -8,7 +8,7 @@
                SUM(CASE WHEN s.score &lt; 60 THEN 1 ELSE 0 END) AS below60,
                SUM(CASE WHEN s.score &gt;= 60 AND s.score &lt; 70 THEN 1 ELSE 0 END) AS from60,
                SUM(CASE WHEN s.score &gt;= 70 AND s.score &lt; 85 THEN 1 ELSE 0 END) AS from70,
-               SUM(CASE WHEN s.score &gt;= 85 THEN 1 ELSE 0 END) AS from85, c.cover_key
+               SUM(CASE WHEN s.score &gt;= 85 THEN 1 ELSE 0 END) AS from85, c.cover_key, c.code AS section_code
         FROM course c
         LEFT JOIN campus_offering o ON o.course_id=c.course_id
         LEFT JOIN course_group g ON g.course_id = c.course_id

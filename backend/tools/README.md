@@ -6,6 +6,8 @@
 
 ## 先验证当前源码
 
+[本轮待办复现说明](../../02-交付报告/待办验收-2026-12-16/README.md)集中列出混合压测、概览对照、批量建档、持续写入恢复和数据库及网关切换的命令。先从当前源码打包。不要将中途构建的 JAR 与后续修改的脚本或静态文件混用。
+
 ```powershell
 python -X utf8 tools/run_all_tests.py --static-only
 python -m pip install -r tools/requirements-test.txt
@@ -114,6 +116,7 @@ python -X utf8 tools/verify_peak_recovery.py --jar $jar --output "$dir/peak.md"
 
 | 脚本 | 覆盖范围 |
 |---|---|
+| [measure_staff.py](measure_staff.py) | 在本机隔离样例库用 Edge 比较静态资源响应体、登录页首次内容绘制和看板切换开销。运行 `python -X utf8 tools/measure_staff.py --jar $jar --rounds 4`。如有可信旧包，加 `--baseline 旧包路径` 交替测量。每组先预热一次。 |
 | [shan_audit.py](shan_audit.py) | 用独立样例库检查日景和月夜，覆盖六档视口、三端路由、弹窗、表单校验、断网重试、书册和空状态。按上面的命令打开 `$dir/shan/index.html` 可并排查看日夜截图，`audit.json` 记录全部检查。对比度检测只分析可计算纯色底上的直接文本。 |
 | [check_layout.py](check_layout.py) | 登录、教师、学生和教务共 51 个页面状态。各检查 320、390、768、1280、1366、1440 像素宽度，检查主要容器溢出、脚本与 HTTP 错误。截图默认写到 `target/layout/`，可加 `--output` 指定目录。 |
 | [verify_member_race.py](verify_member_race.py) | 先分别验证两种写入顺序，再对同一学生同时发起移除和暂存，逐轮回读全班成绩。默认 20 轮，省略 `--mysql` 只检查 H2。 |

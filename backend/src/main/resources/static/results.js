@@ -8,6 +8,8 @@
     APPROVED: '已批准', REJECTED: '已驳回', PASSED: '已通过', FAILED: '未通过', NOT_ENROLLED: '待选修'
   };
   const num = value => value == null ? '—' : Number(value).toFixed(1);
+  const courseLabel = g => g.courseName +
+    (g.sectionCode && g.sectionCode !== g.subjectCode ? ' · 班号 ' + g.sectionCode : '');
   const state = g => g.score == null ? (label[g.parts?.examState] || '待补录') : num(g.score);
   const time = value => String(value || '').slice(0, 16).replace('T', ' ');
   const option = (value, text, selected) => `<option value="${value}"${selected ? ' selected' : ''}>${text}</option>`;
@@ -22,7 +24,7 @@
     `<input class="input rs-score" type="number" min="0" max="100" step="${step}" name="${name}"
        aria-label="${title}" value="${value ?? ''}" ${required ? 'required' : ''}>`;
 
-  async function submit(ctx, form, fn) {
+  async function submit(ctx, form, fn, resolved = null) {
     if (form.dataset.busy || !ctx.active()) return;
     form.dataset.busy = 'true';
     const buttons = [...form.querySelectorAll('button')];
@@ -31,7 +33,7 @@
       const message = await fn();
       if (!ctx.active()) return;
       ctx.toast(message);
-      return await ctx.reload();
+      return await ctx.reload(resolved);
     } catch (error) {
       if (ctx.active()) ctx.toast(error.message, true);
     } finally {
@@ -109,7 +111,10 @@
     const admin = role === 'ADMIN', teacher = role === 'TEACHER', student = role === 'STUDENT';
     const questions = byGrade(reviews), allChanges = byGrade(changes);
     const belongs = change => attempts === ['MAKEUP', 'RETAKE'].includes(change.kind);
-    const details = grades.map(g => {
+    const params = new URLSearchParams(location.hash.split('?')[1]);
+    const scope = admin && params.get('termId');
+    const termId = scope === 'unassigned' ? 'legacy' : scope;
+    const details = grades.filter(g => !termId || g.termId === termId).map(g => {
       const review = attempts ? [] : questions.get(key(g)) || [];
       const history = allChanges.get(key(g)) || [];
       const events = history.filter(belongs);
@@ -122,11 +127,13 @@
       return {g, review, history, events, open, pending, options, actionable};
     }).sort((a, b) => Number(!!b.actionable) - Number(!!a.actionable));
     if (!details.length) {
-      root.innerHTML = empty('暂无已公布的成绩记录。');
+      root.innerHTML = empty('暂无已公布的成绩记录。') +
+        (termId ? `<a href="#/campus/${ctx.tab}">查看全部学期</a>` : '');
       return;
     }
     root.innerHTML = `<section class="edu-card rs-panel">
       <h2>${attempts ? '考次与有效成绩' : '成绩复核与变更'}</h2>
+      ${termId ? `<p>${e(details[0].g.termTitle)} · <a href="#/campus/${ctx.tab}">查看全部学期</a></p>` : ''}
       <p>${attempts ? '缺考、缓考不计零分。未通过可补考或重修，缺考、缓考可补考。以最近一次获批的成绩为准。'
         : '复核答复不改变分数。成绩更正与缺分补录由任课教师申请，教务批准后生效。'}</p>
       <div class="edu-toolbar">
@@ -145,6 +152,7 @@
     const decisions = admin ? watchDecisions(ctx, host) : null;
     const search = root.querySelector('input[type=search]');
     const filter = root.querySelector('select');
+    if (admin && params.get('status')==='todo') filter.value='todo';
     function recordHtml({g, review, history, events, open, pending, options}, i) {
       const missed = ['ABSENT', 'DEFERRED'].includes(g.parts?.examState);
       const recorded = history.filter(d => d.status === 'APPROVED').reverse();
@@ -159,14 +167,14 @@
               <label><span>申请分数</span>${scoreField('score', '申请分数', '', true)}</label></div>
             ${editor('reason','变更依据')}${button('提交教务审批')}</form>` : '';
       return `<details class="rs-record" ${admin?'name="decision"':''} data-index="${i}">
-        <summary><span><strong>${e(g.courseName)}</strong>
+        <summary><span><strong>${e(courseLabel(g))}</strong>
         <small>${e(g.subjectCode)} · ${e(g.termTitle)}${student ? '' : ' · ' + e(g.className)}</small></span>
         ${student ? '' : `<span>${e(g.studentName)}<small>${e(g.sno)}</small></span>`}
         ${notice ? `<span class="edu-tag">${notice}</span>` : ''}
         <strong class="rs-value">${state(g)}</strong></summary>
         <div class="rs-detail">
           ${admin?`<button type="button" class="btn ghost" data-back>返回名单</button>
-            <h3>${e(g.studentName)} · ${e(g.courseName)}</h3><small>${e(g.sno)} · ${e(g.className)} · ${e(g.termTitle)}</small>`:''}
+            <h3>${e(g.studentName)} · ${e(courseLabel(g))}</h3><small>${e(g.sno)} · ${e(g.className)} · ${e(g.termTitle)}</small>`:''}
           <p>当前有效成绩　<strong>${state(g)}</strong>　班级成绩册 V${g.version}</p>
           ${student && missed && g.score==null ? '<p class="rs-guide">如需核对考试状态，请将课程代码和学期告知任课教师。分数公布后可在线申请成绩复核。</p>' : ''}
           ${attempts ? `<ol class="rs-trail"><li>首次记录 <b>${original == null ? (missed ? label[g.parts.examState] : '缺分') : num(original)}</b></li>
@@ -204,7 +212,7 @@
       let count = 0;
       records.forEach((record,i) => {
         const {g, events, review, actionable} = details[i];
-        const match = !query || [g.subjectCode, g.courseName, g.studentName, g.className, g.sno]
+        const match = !query || [g.subjectCode, courseLabel(g), g.studentName, g.className, g.sno]
           .some(value => value?.toLowerCase().includes(query));
         const missed = attempts && ['ABSENT', 'DEFERRED'].includes(g.parts?.examState);
         record.hidden = !match || (filter.value === 'todo' && !actionable)
@@ -220,6 +228,13 @@
     }
     rows();
     if (admin) {
+      if (params.get('sheet') && params.get('student')) {
+        const selected=records[details.findIndex(({g})=>g.sheetId===params.get('sheet') && g.studentId===params.get('student'))];
+        if (selected && !selected.hidden) {
+          selected.open=true;
+          selected.scrollIntoView({block:'nearest'});
+        } else toast('该记录已更新，请重新核对。');
+      }
       pendingFilter.onclick = () => {
         filter.value = filter.value === 'todo' ? 'all' : 'todo';
         filter.dispatchEvent(new Event('change', {bubbles:true}));
@@ -282,7 +297,7 @@
             }
             return approve ? '审批通过，成绩已更新' : '申请已驳回';
         }
-      }).then(updated=>{
+      }, action === 'decide' ? g : null).then(updated=>{
         if (admin && updated?.isConnected) {
           const panel = updated.querySelector('.rs-panel');
           if (!panel) return;
@@ -321,7 +336,7 @@
       <div class="edu-toolbar"><h2>分项计分</h2><select class="input" aria-label="选择成绩单">
         <button type="button"><selectedcontent></selectedcontent></button>
         ${[...groups.values()].map(([g]) => option(e(g.sheetId),
-        e(g.courseName + ' · ' + g.termTitle + ' · ' + g.className + (g.status === 'DRAFT' ? ' · 草稿' : ' · 已公布')),
+        e(courseLabel(g) + ' · ' + g.termTitle + ' · ' + g.className + (g.status === 'DRAFT' ? ' · 草稿' : ' · 已公布')),
         g.sheetId === chosen)).join('')}</select></div>
       <div class="rs-sheet"></div></section>`;
     const select = root.querySelector('select');
@@ -400,7 +415,7 @@
         }).finally(recalc);
       });
       publish.addEventListener('click', async () => {
-        if (!await confirmAction('公布“' + g.courseName + '”' + g.className + ' 的 ' + rows.length + ' 人成绩？公布后常规录分将锁定。')) return;
+        if (!await confirmAction('公布“' + courseLabel(g) + '”' + g.className + ' 的 ' + rows.length + ' 人成绩？公布后常规录分将锁定。')) return;
         submit(local, form, async () => {
           await api('POST', '/api/teacher/courses/' + encodeURIComponent(g.courseId)
               + '/scoresheets/' + encodeURIComponent(g.groupId) + '/confirm?version=' + g.version);

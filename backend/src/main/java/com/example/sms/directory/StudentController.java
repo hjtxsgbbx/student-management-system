@@ -1,6 +1,8 @@
 package com.example.sms.directory;
 
 import com.example.sms.auth.AuthContext;
+import com.example.sms.auth.AuthInterceptor;
+import jakarta.servlet.http.HttpServletRequest;
 import com.example.sms.common.ApiException;
 import com.example.sms.directory.dto.CreateStudentRequest;
 import com.example.sms.directory.dto.ImportStudentsRequest;
@@ -35,9 +37,10 @@ public class StudentController {
     }
 
     @PostMapping("/student-accounts/import")
-    public ResponseEntity<Map<String, Object>> importStudents(@RequestBody(required = false) ImportStudentsRequest request) {
+    public ResponseEntity<Map<String, Object>> importStudents(@RequestBody(required = false) ImportStudentsRequest request,
+                                                               HttpServletRequest http) {
         AuthContext.requireDirectoryStaff();
-        Map<String, Object> body = directoryOperations.importStudents(request);
+        Map<String, Object> body = directoryOperations.importStudents(request, AuthInterceptor.extractToken(http));
         return ResponseEntity.status(Boolean.TRUE.equals(body.get("dryRun")) ? HttpStatus.OK : HttpStatus.CREATED)
                 .body(body);
     }

@@ -81,7 +81,7 @@ def main():
         shot(page, "05-课程工作台-成绩录入")
 
         # 6 学生成绩（三态并存）
-        page.click('[data-rail-logout], .nav-item[data-logout]')
+        page.click('[data-logout]')
         page.wait_for_timeout(400)
         login(page, "s2026010101", "123456")
         page.locator('.rail a[href="#/student/grades"]').click()

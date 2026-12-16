@@ -4,11 +4,12 @@ const Insights = (() => {
 
   // A small gap separates the sectors. Keep the numeric legend keyboard accessible.
   function breakdown(host, rows, bands, link) {
-    const total = rows.reduce((sum, row) => sum + row.recorded, 0);
-    if (!total) return;
     const entries = bands.map(([key,label]) => ({
       key, label, count:rows.reduce((sum, row) => sum + row[key], 0)
     }));
+    // Absences and deferrals count towards completion but have no numeric band.
+    const total = entries.reduce((sum, entry) => sum + entry.count, 0);
+    if (!total) return;
     let offset = 0;
     const arcs = entries.map(({count}, i) => {
       const share = percentage(count,total);
@@ -104,7 +105,7 @@ const Insights = (() => {
         const fill = bySize ? percentage(c.members,peak) : percentage(c.members,c.capacity);
         const rate = ratio(c);
         const desc = bySize ? c.members + ' 人' : rate<0 ? '未设置' : (rate*100).toFixed(1)+'%';
-        return `<details><summary><span>${esc(c.name)}<small>${esc(c.term_title || '未归档')} · ${esc(c.teacher_name || '未指派')}</small></span>
+        return `<details><summary><span>${esc(c.name)}<small>${esc(c.term_title || '未归档')} · ${esc(c.teacher_name || '未指派')}${c.section_code ? ' · 班号 '+esc(c.section_code) : ''}</small></span>
           <i class="strip ${rate>=1?'below':''}"><i style="width:${fill}%"></i></i>
           <strong>${desc}</strong></summary>
           <p>${esc(c.subject_code||c.code)} · 已选 ${esc(c.members)} 人 · ${rate<0?'未设置容量':`容量 ${esc(c.capacity)} 人 · ${c.members>c.capacity?'超出 '+(c.members-c.capacity):'剩余 '+(c.capacity-c.members)} 人`}</p></details>`;

@@ -86,6 +86,8 @@
     mask-image:linear-gradient(90deg,transparent,#000 58%);color:var(--deep)
   }
   .chapter-art svg {position:absolute;right:0;top:0;height:100%;width:100%;overflow:visible}
+  /* Move a separate layer so the landscape SVG needs no per-frame layout. */
+  .chapter-art .cranes {position:absolute;inset:0}
   .shell[data-view] .body-inner .page-intro.chapter .eyebrow {
     display:flex;align-items:center;gap:9px;margin:0;color:#ffdc98;font:600 12px/1.4 var(--font);letter-spacing:.16em
   }
@@ -250,11 +252,12 @@
   .shell .side .rail .enterprise-nav-link {border-radius:10px}
   .shell .side .rail .enterprise-nav-link[aria-current] {background:var(--wash);color:var(--jade)}
   .shell .side .rail .enterprise-nav-link:hover {color:var(--pri);background:var(--pri-tint)}
-  .shell .library-head dl>div:has(.metric-link) {position:relative}
+  /* The stretched target must stay inside its own statistic, including on student grades. */
+  .shell :is(.library-head,.study-summary) dl>div {position:relative}
   .shell .metric-link {text-decoration:none;font:inherit;color:inherit;cursor:pointer}
   .shell .library-head dl:has(.metric-link) {padding-block:0}
   .shell .library-head dl:has(.metric-link) > div {display:flex;flex-direction:column;justify-content:center;min-height:76px;gap:5px}
-  .metric-link::after {content:'';position:absolute;inset:0}
+  .shell :is(.library-head,.study-summary) dl>div .metric-link::after {content:'';position:absolute;inset:0}
   .shell .library-head dl>div:has(.metric-link:is(:hover,:focus-visible,[aria-current],[aria-pressed=true])) {background:var(--wash);box-shadow:inset 0 -3px var(--jade)}
   .shell .library-head dl>div:has(.metric-link) dt {text-decoration:underline dotted var(--card-line);text-underline-offset:4px}
   .shell :is(.library-head,.shan-overview,#grade-board .folio-columns>section) {box-shadow:var(--paper-shadow);border-color:var(--line)}

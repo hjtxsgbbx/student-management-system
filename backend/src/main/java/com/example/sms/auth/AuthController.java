@@ -1,9 +1,11 @@
 package com.example.sms.auth;
 
+import com.example.sms.auth.dto.AssistedRecoveryRequest;
 import com.example.sms.auth.dto.ChangePasswordRequest;
 import com.example.sms.auth.dto.LoginRequest;
 import com.example.sms.auth.dto.MeResponse;
 import com.example.sms.auth.dto.RegisterRequest;
+import com.example.sms.common.Role;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -64,6 +66,15 @@ public class AuthController {
         CurrentUser user = AuthContext.require();
         return attempts.check("reauth", user.loginName(), http, response,
                 () -> authService.issueCode(user, request.currentPassword(), AuthInterceptor.extractToken(http)));
+    }
+
+    @PostMapping("/auth/assisted-recovery")
+    public Map<String, Object> assistedRecovery(@RequestBody AssistedRecoveryRequest request, HttpServletRequest http,
+                                                HttpServletResponse response) {
+        CurrentUser operator = AuthContext.require();
+        if (operator.role() != Role.ADMIN) throw AuthContext.forbidden();
+        return attempts.check("reauth", operator.loginName(), http, response,
+                () -> authService.assistedRecovery(operator, request, AuthInterceptor.extractToken(http)));
     }
 
     @PostMapping("/auth/recover")

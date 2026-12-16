@@ -65,9 +65,6 @@ const Chapters = (() => {
           <path d="M268 93 331 37 313 76 320 73 285 111ZM507 86 550 48 538 71 545 68 517 100ZM598 62 625 28 615 49Z" fill="var(--glint)" opacity=".55"/>
           <path d="M241 88h126l-33 3H227M425 64h152l-56 3H447M314 55h99l-50 2H306" fill="var(--glint)" opacity=".68"/>
         </g>
-        <g class="cranes" stroke="currentColor" stroke-linecap="round" fill="none" stroke-width="2">
-          <path d="M342 42q8 0 11 6 2-7 10-9M370 30q5-1 8 3 1-4 6-6M375 54q4 0 7 3 3-5 8-6"/>
-        </g>
         <path d="M-4 99Q76 2 156 100L197 72 223 87 238 78 286 107 301 94 336 120 380 134 410 122 439 130 519 92 539 99 574 79 604 85 642 57V187H-4Z" fill="var(--ridge)"/>
         <path d="M190 112Q278 156 381 148T641 136V210H190Z" fill="var(--lake)"/>
         <g stroke="var(--glint)" stroke-width="1" opacity=".64">
@@ -81,6 +78,12 @@ const Chapters = (() => {
           <path d="M247 123l39 21 49 10 28 13M472 154l35-15 33-3 33-27 37-13M478 191l75-20" stroke="var(--glint)" opacity=".7" stroke-width="1.2" fill="none"/>
         </g>
       </svg>
+      <span class="cranes">
+        <svg viewBox="0 0 640 200" preserveAspectRatio="xMaxYMid slice" focusable="false"
+             stroke="currentColor" stroke-linecap="round" fill="none" stroke-width="2">
+          <path d="M342 42q8 0 11 6 2-7 10-9M370 30q5-1 8 3 1-4 6-6M375 54q4 0 7 3 3-5 8-6"/>
+        </svg>
+      </span>
     </span>`;
   }
   // Tables are replaced independently after edits and filters. Reuse their real

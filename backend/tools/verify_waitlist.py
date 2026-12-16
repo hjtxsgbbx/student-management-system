@@ -59,7 +59,8 @@ def snapshot(db, database):
         SELECT 'ticket' AS record_type,course_id,w.ticket,student_id FROM campus_waitlist w
         WHERE course_id IN (SELECT course_id FROM campus_offering WHERE term_id='fifo')
         ORDER BY w.ticket;
-        SELECT 'notice',recipient,event_key,notice_id,recipient_role,tab_name FROM campus_notice;
+        SELECT 'notice',recipient,event_key,notice_id,recipient_role,tab_name FROM campus_notice
+        WHERE event_key NOT LIKE 'due-%';
     """).stdout.splitlines()
     actual = {course: Roster() for course in CAPACITIES}
     notices = []
@@ -252,6 +253,44 @@ def verify_reopening(db, database, primary, secondary, lines):
                   "本次验证两实例在线时的最终结果，未强制两个调度器同时取票。"
                   "同步竞争另由 H2 的 WaitlistRecheckTest 验证。未模拟真实跨午夜或跨机时钟偏差。"])
     print("PASS two JVMs sharing MySQL: one admission, one notice, two closed windows unchanged", flush=True)
+    verify_reminders(db, database, primary, secondary, today, lines)
+
+
+def verify_reminders(db, database, primary, secondary, today, lines):
+    """Both schedulers see the same exam, queue, and subsequent cancellation."""
+    token = request(primary, "POST", "auth/login", body={"loginName": "s2099010001", "password": "123456"})["token"]
+    db.sql(database, f"""
+        START TRANSACTION;
+        UPDATE campus_offering SET add_closes_on=DATE_ADD('{today}',INTERVAL 1 DAY) WHERE course_id='opens';
+        INSERT INTO campus_room VALUES ('fifo_exam_room','候补测试考场',10);
+        INSERT INTO campus_session(session_id,course_id,room_id,kind,session_date,starts_at,ends_at)
+        VALUES ('fifo_exam','opens','fifo_exam_room','EXAM',DATE_ADD('{today}',INTERVAL 1 DAY),'10:00','11:00');
+        COMMIT;
+    """)
+    read = """
+        SELECT recipient,event_key,seen_at IS NOT NULL FROM campus_notice
+        WHERE event_key IN ('due-add-opens','due-exam-fifo_exam') ORDER BY recipient;
+    """
+
+    def messages():
+        return db.sql(database, read).stdout.splitlines()
+
+    deadline = time.monotonic() + 18
+    while time.monotonic() < deadline and len(messages()) < 2:
+        time.sleep(.25)
+    compare("仅候补者获截止提醒，仅在册者获考试提醒",
+            ["S01\tdue-add-opens\t0", "S04\tdue-exam-fifo_exam\t0"], messages())
+    db.sql(database, "UPDATE campus_notice SET seen_at=NOW() WHERE event_key IN ('due-add-opens','due-exam-fifo_exam')")
+    time.sleep(1.2)
+    compare("多轮扫描不重发已读提醒", ["S01\tdue-add-opens\t1", "S04\tdue-exam-fifo_exam\t1"], messages())
+    request(secondary, "DELETE", "schedule/waitlist/opens", token)
+    time.sleep(1.2)
+    compare("取消候补不影响在册者的已读考试提醒", ["S04\tdue-exam-fifo_exam\t1"], messages())
+    lines.extend(["", "## 双实例站内提醒（T14）", "",
+                  "把上一步教学班的选课截止和考试设在次日。S01 仅收到一条选课截止提醒，S04 仅收到一条考试提醒。"
+                  "标为已读后跨轮扫描，未重复发送。用第一节点签发的会话在第二节点取消候补，"
+                  "S01 的截止提醒消失，S04 的考试提醒保留已读。测试轮询间隔为 500 毫秒，未强制两节点同一时刻执行。"])
+    print("PASS two JVMs: deadline, exam, read state and cancellation", flush=True)
 
 
 def main():
@@ -283,6 +322,7 @@ def main():
 
             def node():
                 return test_server("--spring.profiles.active=mysql", "--app.enrollment.waitlist-interval-millis=500",
+                                   "--app.reminders.interval-millis=500",
                                    env=db.app_env(database, demo=True), jar=jar)
 
             with node() as base:

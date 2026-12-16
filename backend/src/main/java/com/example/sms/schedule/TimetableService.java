@@ -40,7 +40,7 @@ class TimetableService {
     record Batch(String kind, List<Slot> rows, boolean preview) {}
     record Move(Slot slot, int version) {}
     record Search(Slot slot, Integer weeks, String sessionId, int version) {}
-    private record Existing(String courseId, String kind, int version, boolean frozen) {}
+    private record Existing(String courseId, String kind, int version, boolean frozen, Slot slot) {}
     record Clash(int row, String proposed, String other, List<String> reasons) {}
     record Outcome(List<Clash> conflicts, List<String> saved) {}
     private record Candidate(Slot slot, Course course, String label) {}
@@ -117,10 +117,13 @@ class TimetableService {
     private Existing checkMove(String sessionId, Move request) {
         var session = jdbc.query("""
                 SELECT course_id,kind,version,roll_taken,
-                    (SELECT COUNT(*) FROM campus_attendance a WHERE a.session_id=s.session_id)
+                    (SELECT COUNT(*) FROM campus_attendance a WHERE a.session_id=s.session_id),
+                    room_id,session_date,starts_at,ends_at
                 FROM campus_session s WHERE session_id=?
                 """, (rs, i) -> new Existing(rs.getString(1), rs.getString(2), rs.getInt(3),
-                        rs.getBoolean(4) || rs.getInt(5) > 0), sessionId).stream().findFirst()
+                        rs.getBoolean(4) || rs.getInt(5) > 0,
+                        new Slot(rs.getString(1),rs.getString(6),rs.getObject(7,LocalDate.class),
+                                rs.getObject(8,LocalTime.class),rs.getObject(9,LocalTime.class))), sessionId).stream().findFirst()
                 .orElseThrow(() -> ApiException.of(HttpStatus.NOT_FOUND, "NO_SESSION", "安排已不存在"));
         store.managed(session.courseId());
         Slot slot = request.slot;
@@ -141,10 +144,14 @@ class TimetableService {
         List<Clash> conflicts = new ArrayList<>();
         inspect(slot, 1, sessionId, user, conflicts);
         rejectConflicts(conflicts);
+        if (session.slot().equals(slot)) return new Outcome(List.of(), List.of(sessionId));
         jdbc.update("""
                 UPDATE campus_session SET room_id=?,session_date=?,starts_at=?,ends_at=?,version=version+1
                 WHERE session_id=?
                 """, slot.roomId, slot.date, slot.start, slot.end, sessionId);
+        if ("EXAM".equals(session.kind())) {
+            jdbc.update("DELETE FROM campus_notice WHERE recipient_role='STUDENT' AND event_key=?", "due-exam-"+sessionId);
+        }
         // Moving a cohort to a larger room can release seats just like a withdrawal.
         guard.afterRemoval(slot.courseId);
         String tab = "CLASS".equals(session.kind()) ? "timetable" : "exams";

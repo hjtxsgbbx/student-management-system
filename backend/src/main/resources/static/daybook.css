@@ -33,7 +33,7 @@
   }
   .scholar .rail a[aria-current]::after {transform:scaleX(1)}
   .scholar-tools {display:flex;align-items:center;justify-content:end;gap:clamp(5px, .63vw, 14px);white-space:nowrap}
-  .scholar .scholar-tools :is(button,a) {
+  :is(.scholar,.staff) .scholar-tools :is(button,a) {
     display:inline-flex;gap:5px;align-items:center;justify-content:center;
     width:auto;height:auto;min-height:40px;min-width:33px;font-size:14px;margin:0;padding:0 4px;
     background:transparent;color:var(--ink);border:0;box-shadow:none;text-decoration:none;border-radius:5px
@@ -41,9 +41,9 @@
   .scholar-tools :is(.quick-jump,.display-preferences) :is(span,kbd) {display:none}
   .scholar-tools .inbox b {color:var(--accent)}
   .scholar-tools svg {width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-  .scholar .scholar-tools .userbar {border-radius:50%;background:var(--pri-tint);min-height:33px;color:var(--jade);font-weight:650}
+  :is(.scholar,.staff) .scholar-tools .userbar {border-radius:50%;background:var(--pri-tint);min-height:33px;color:var(--jade);font-weight:650}
   .scholar-tools .shan-switch b {font-weight:500}
-  .scholar .scholar-tools :is(a,button):hover {color:var(--accent);background:var(--deep-paper)}
+  :is(.scholar,.staff) .scholar-tools :is(a,button):hover {color:var(--accent);background:var(--deep-paper)}
   .scholar-actions {float:right;position:relative;z-index:2}
   .scholar .body-inner :is(.daybook,.study-title,.service-index) :is(h1,h2) {
     font-family:var(--serif);font-weight:650;color:var(--ink);text-wrap:balance
@@ -74,7 +74,7 @@
 }
 @media screen and (max-width:450px) {
   .shell.scholar {--margin:5.2vw}
-  .scholar .scholar-tools :is(button,a) {min-width:32px;gap:2px;padding-inline:3px}
+  :is(.scholar,.staff) .scholar-tools :is(button,a) {min-width:32px;gap:2px;padding-inline:3px}
   .scholar-tools {gap:2px}
   .scholar-tools svg {width:17px}
 }

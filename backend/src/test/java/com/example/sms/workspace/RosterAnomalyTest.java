@@ -1,0 +1,58 @@
+package com.example.sms.workspace;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.example.sms.ApiTestSupport;
+import org.junit.jupiter.api.Test;
+
+/** Old imports can leave directory references and scores that the current API would reject. */
+class RosterAnomalyTest extends ApiTestSupport {
+    private static final String MEMBERS = "/api/teacher/courses/crs_04/members";
+    private static final String SHEET = "/api/teacher/courses/crs_01/scoresheets/grp_01a";
+
+    @Test void staleClassReferenceDoesNotCreateAnOrphanGroup() throws Exception {
+        String teacher = teacherToken();
+        jdbc.update("UPDATE student SET class_id='missing-class' WHERE student_id='stu_0101'");
+        var result = expect(400, postReq(MEMBERS, teacher, "{\"studentId\":\"stu_0101\"}"));
+        assertThat(result.at("/fieldErrors/0/field").asText()).isEqualTo("studentId");
+        assertThat(result.at("/fieldErrors/0/reason").asText()).contains("班级已被删除");
+        assertThat(ok(getReq(MEMBERS, teacher)).path("members")).isEmpty();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM course_group WHERE course_id='crs_04'", Integer.class)).isZero();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM scoresheet WHERE course_id='crs_04'", Integer.class)).isZero();
+    }
+
+    @Test void existingGroupWithMissingSheetDoesNotExposeOrChangeHistoricalScores() throws Exception {
+        String teacher = teacherToken();
+        jdbc.update("DELETE FROM scoresheet WHERE scoresheet_id='sh_01a'");
+        var before = jdbc.queryForList("SELECT * FROM score WHERE scoresheet_id='sh_01a' ORDER BY student_id");
+        assertThat(before).hasSize(4);
+        expect(404, getReq(SHEET, teacher));
+        expect(404, putReq(SHEET, teacher, """
+                {"version":6,"scores":[{"studentId":"stu_0101","score":70}]}
+                """));
+        expect(404, postReq(SHEET + "/confirm?version=6", teacher, "{}"));
+        assertThat(jdbc.queryForList("SELECT * FROM score WHERE scoresheet_id='sh_01a' ORDER BY student_id"))
+                .isEqualTo(before);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM grade_audit_event", Integer.class)).isZero();
+    }
+
+    @Test void outOfRangeHistoricalScoresAndMissingMarksAreReportedTogetherWithoutPublishing() throws Exception {
+        String teacher = teacherToken();
+        jdbc.update("UPDATE score SET score=-0.1 WHERE scoresheet_id='sh_01a' AND student_id='stu_0103'");
+        jdbc.update("UPDATE score SET score=100.1 WHERE scoresheet_id='sh_01a' AND student_id='stu_0104'");
+        var before = ok(getReq(SHEET, teacher));
+        var denied = expect(409, postReq(SHEET + "/confirm?version=6", teacher, "{}"));
+        assertThat(denied.path("error").asText()).isEqualTo("INCOMPLETE_SHEET");
+        assertThat(denied.path("notRecorded")).hasSize(1);
+        assertThat(denied.at("/notRecorded/0/studentId").asText()).isEqualTo("stu_0101");
+        assertThat(denied.path("invalid")).hasSize(2);
+        assertThat(denied.at("/invalid/0/position").asInt()).isEqualTo(3);
+        assertThat(denied.at("/invalid/0/reason").asText()).contains("低于");
+        assertThat(denied.at("/invalid/1/position").asInt()).isEqualTo(4);
+        assertThat(denied.at("/invalid/1/reason").asText()).contains("超过");
+        assertThat(ok(getReq(SHEET, teacher))).isEqualTo(before);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM grade_audit_event", Integer.class)).isZero();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM campus_notice WHERE event_key='published-sh_01a'",
+                Integer.class)).isZero();
+    }
+}

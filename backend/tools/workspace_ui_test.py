@@ -21,6 +21,111 @@ def test_login_demo_and_password_controls(page):
     expect(page).to_have_url(BASE + '/#/student/today')
 
 
+def test_light_switch_blends_the_page_from_both_controls(page):
+    page.emulate_media(reduced_motion='no-preference')
+    login(page, STUDENT)
+    page.click('.userbar')
+    expect(page.locator('#session-list[data-state=ready]')).to_be_visible()
+    # Inspect the actual root blend, not the sun icon or the animated landscape.
+    def blend(selector, mode):
+        result = page.evaluate("""async selector => {
+            const start = performance.now();
+            document.querySelector(selector).click();
+            let first;
+            while (performance.now() - start < 1800) {
+                await new Promise(requestAnimationFrame);
+                for (const a of document.getAnimations()) {
+                    if (a.effect?.pseudoElement !== '::view-transition-old(root)') continue;
+                    const level = Number(getComputedStyle(document.documentElement, a.effect.pseudoElement).opacity);
+                    if (level <= 0 || level >= 1) continue;
+                    first ??= level;
+                    if (level < first) {
+                        const colors = document.getAnimations().filter(t =>
+                            t instanceof CSSTransition && /color|box-shadow/.test(t.transitionProperty));
+                        return [a.effect.getTiming().duration, document.documentElement.dataset.light, colors.length];
+                    }
+                }
+            }
+            return [0, document.documentElement.dataset.light];
+        }""", selector)
+        assert result[1:] == [mode, 0] and 180 <= result[0] <= 450, result
+        expect(page.locator('html.blending-light')).to_have_count(0)
+    blend('.shan-switch', 'night')
+    page.click('.display-preferences')
+    blend('[data-light-mode=day]', 'day')
+    expect(page.locator('[data-light-mode=day]')).to_have_attribute('aria-pressed', 'true')
+    page.click('#display-done')
+    page.click('.campus-nav')
+    expect(page.locator('.edu[data-area=home]')).to_be_visible()
+    # Slow just this animation so a real second click reliably lands halfway.
+    page.click('.shan-switch')
+    page.wait_for_function("""() => {
+        const a = document.getAnimations().find(a => a.effect?.pseudoElement === '::view-transition-old(root)');
+        if (!a) return false;
+        a.updatePlaybackRate(.1);
+        a.currentTime = a.effect.getTiming().duration * .42;
+        window.firstFade = a;
+        return true;
+    }""", timeout=3000)
+    box = page.locator('.shan-switch').bounding_box()
+    page.mouse.click(box['x'] + box['width']/2, box['y'] + box['height']/2)
+    page.wait_for_function('firstFade.playbackRate < 0', timeout=1500)
+    expect(page.locator('html.blending-light')).to_have_count(0)
+    expect(page.locator('html')).to_have_attribute('data-light', 'day')
+    expect(page.locator('.shan-switch')).to_have_accessible_name('切换到月夜')
+    assert page.evaluate("localStorage.getItem('folio.shan.light')") == 'day'
+
+
+def test_account_light_switch_updates_paper_and_controls_in_one_frame(page):
+    page.set_viewport_size({'width': 1156, 'height': 621})
+    page.emulate_media(reduced_motion='reduce')
+    for account in (STUDENT, TEACHER, ('admin01', '123456')):
+        login(page, account)
+        page.click('.userbar')
+        expect(page.locator('#session-list[data-state=ready]')).to_be_visible()
+        # Read computed styles in the click task. A delayed snapshot or an
+        # inherited color transition would leave the old paper under new text.
+        result = page.evaluate("""() => {
+            const shell = document.querySelector('.shell');
+            const paper = () => getComputedStyle(shell).backgroundColor;
+            const day = paper();
+            const toggle = document.querySelector('.shan-switch');
+            return [1, 2, 3].map(() => {
+                toggle.click();
+                const colors = document.getAnimations().filter(a =>
+                    a instanceof CSSTransition && /color|box-shadow/.test(a.transitionProperty)
+                ).map(a => a.transitionProperty);
+                return [paper() === day, document.documentElement.dataset.light,
+                        toggle.getAttribute('aria-label'), colors];
+            });
+        }""")
+        assert result == [
+            [False, 'night', '切换到日景', []],
+            [True, 'day', '切换到月夜', []],
+            [False, 'night', '切换到日景', []],
+        ]
+        expect(page.locator('html.changing-light')).to_have_count(0)
+        page.click('.display-preferences')
+        assert page.evaluate("""() => {
+            const paper = () => getComputedStyle(document.querySelector('.shell')).backgroundColor;
+            const night = paper();
+            let changes = 0;
+            const count = () => changes++;
+            document.addEventListener('shan:light', count);
+            const states = ['night','day','night','day'].map(mode => {
+                document.querySelector('[data-light-mode='+mode+']').click();
+                return paper() === night;
+            });
+            document.removeEventListener('shan:light', count);
+            return [states, changes, localStorage.getItem('folio.shan.light')];
+        }""") == [[True, False, True, False], 3, 'day']
+        expect(page.locator('html.changing-light')).to_have_count(0)
+        expect(page.locator('[data-light-mode=day]')).to_have_attribute('aria-pressed', 'true')
+        page.click('#display-done')
+        page.click('[data-logout]')
+        expect(page.locator('#loginName')).to_be_visible()
+
+
 def test_board_resume_scoped_and_keyboard_capture(page):
     login(page, TEACHER)
     page.select_option('#board-course', 'crs_01')
@@ -51,19 +156,83 @@ def test_board_resume_scoped_and_keyboard_capture(page):
     expect(page.locator('#next-unfilled')).to_be_disabled()
 
 
+def test_staff_service_permissions_and_attendance_shortcut(page):
+    page.emulate_media(reduced_motion='reduce')
+    common = {'home', 'notices', 'alerts', 'timetable', 'exams', 'enroll',
+              'attendance', 'reviews', 'attempts'}
+    for account, extra in [(TEACHER, {'weights'}), (('admin01', '123456'),
+                            {'staff', 'directory', 'terms', 'handoff', 'transcript'})]:
+        login(page, account)
+        if account == TEACHER:
+            page.locator('.campus-nav').click()
+        toggle = page.locator('.service-toggle')
+        toggle.click()
+        links = page.locator('#staff-services a')
+        paths = links.evaluate_all("a => a.map(link => link.hash)")
+        assert sorted(paths) == sorted('#/campus/' + tab for tab in common | extra)
+        page.locator('#staff-services a[href="#/campus/timetable"]').press('Enter')
+        row = page.locator('[data-list] tbody tr').filter(has_text='JavaWeb 应用开发')
+        lesson = row.locator('a[href*="/attendance?session="]')
+        expect(lesson).to_have_attribute('href', '#/campus/attendance?session=class_01')
+        lesson.click()
+        expect(page.locator('.sc-select select')).to_have_value('class_01')
+        toggle.click()
+        expect(page.locator('#staff-services [aria-current]')).to_have_text('考勤与请假')
+        page.keyboard.press('Escape')
+        expect(toggle).to_be_focused()
+        page.locator('[data-logout]').click()
+        expect(page.locator('#loginName')).to_be_visible()
+
+
+def test_teacher_header_and_empty_course_identify_the_bulk_target(page):
+    login(page, TEACHER)
+    expect(page.get_by_role('button', name='教学概览', exact=True)).to_be_visible()
+    page.goto(BASE + '/#/teacher/courses/crs_04')
+    title = page.locator('.page-intro h1')
+    expect(title).to_be_visible()
+    expect(title).to_have_text('Python 程序设计')
+    expect(page.locator('.page-intro p')).to_contain_text('PY-101')
+    page.click('#bulk-empty')
+    dialog = page.get_by_role('dialog', name='按班批量加入')
+    expect(dialog).to_contain_text('Python 程序设计 · PY-101')
+    dialog.locator('#b-cancel').click()
+    expect(page.locator('#bulk-empty')).to_be_focused()
+
+
+def test_course_shortcut_starts_cover_transition_before_menu_closes(page):
+    page.emulate_media(reduced_motion='no-preference')
+    login(page, TEACHER)
+    page.get_by_role('button', name='我的课程', exact=True).click()
+    expect(page.locator('#catalog-results')).to_be_visible()
+    page.get_by_role('button', name='课程速查').click()
+    link = page.locator('[data-course-shortcut]').first
+    destination = link.get_attribute('href')
+    page.evaluate('''() => {
+        document.addEventListener('click', () => {
+            window.hasFlight = Boolean(document.querySelector('.course-flight'));
+        }, {once:true});
+    }''')
+    link.click()
+    expect(page).to_have_url(BASE + '/' + destination)
+    assert page.evaluate('window.hasFlight')
+    expect(page.locator('.bound-heading')).to_be_visible()
+    expect(page.locator('dialog.staff-popup')).to_have_count(0)
+
+
 def test_mobile_navigation_focus_and_width(page):
     page.set_viewport_size({'width': 360, 'height': 780})
     login(page, TEACHER)
     rail = page.locator('.rail').bounding_box()
     assert rail['y'] >= 680 and rail['width'] >= 350
-    toggle = page.get_by_role('button', name='展开侧栏')
+    toggle = page.get_by_role('button', name='本页目录')
     toggle.click()
     expect(page.locator('#app-sidebar')).to_be_visible()
     page.keyboard.press('Escape')
     expect(toggle).to_be_focused()
     page.locator('.rail [data-nav="#/teacher/classes"]').click()
     expect(page.locator('#stu-search')).to_be_visible()
-    page.get_by_role('button', name='展开侧栏').click()
+    toggle = page.get_by_role('button', name='切换班级')
+    toggle.click()
     page.click('#new-class-side')
     expect(page.get_by_role('dialog', name='新建班级')).to_be_visible()
     page.keyboard.press('Escape')
@@ -103,7 +272,7 @@ def test_class_filter_survives_typing_and_resize(page):
     login(page, TEACHER)
     page.locator('.rail [data-nav="#/teacher/classes"]').click()
     expect(page.locator('#stu-search')).to_be_visible()
-    page.get_by_role('button', name='展开侧栏').click()
+    page.get_by_role('button', name='切换班级').click()
     field = page.get_by_role('textbox', name='搜索班级')
     field.fill('不存在的班名')
     expect(field).to_be_focused()
