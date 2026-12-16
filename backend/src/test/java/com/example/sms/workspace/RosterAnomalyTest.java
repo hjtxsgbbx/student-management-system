@@ -10,6 +10,65 @@ class RosterAnomalyTest extends ApiTestSupport {
     private static final String MEMBERS = "/api/teacher/courses/crs_04/members";
     private static final String SHEET = "/api/teacher/courses/crs_01/scoresheets/grp_01a";
 
+    @Test void sheetAssignedToAnotherCourseIsUnavailableForReadingWritingAndPublication() throws Exception {
+        String teacher = teacherToken();
+        jdbc.update("UPDATE scoresheet SET course_id='crs_04' WHERE scoresheet_id='sh_01a'");
+        expect(404, getReq(SHEET, teacher));
+        expect(404, putReq(SHEET, teacher, """
+                {"version":6,"scores":[{"studentId":"stu_0101","score":75}]}
+                """));
+        expect(404, postReq(SHEET + "/confirm?version=6", teacher, "{}"));
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM grade_audit_event", Integer.class)).isZero();
+    }
+
+    @Test void missingProfileBlocksPublicationUntilTheMemberAndScoreAreRestored() throws Exception {
+        String teacher = teacherToken();
+        jdbc.update("UPDATE student SET student_id='temporarily-missing' WHERE student_id='stu_0101'");
+        assertRosterBlocked(teacher);
+        var draft = ok(getReq(SHEET, teacher));
+        assertThat(draft.path("classTotal").asInt()).isEqualTo(4);
+        assertThat(draft.path("classRecorded").asInt()).isEqualTo(3);
+        assertThat(draft.path("rosterIssue").asText()).isNotBlank();
+
+        jdbc.update("UPDATE student SET student_id='stu_0101' WHERE student_id='temporarily-missing'");
+        assertThat(expect(409, postReq(SHEET + "/confirm?version=6", teacher, "{}")).path("error").asText())
+                .isEqualTo("INCOMPLETE_SHEET");
+        ok(putReq(SHEET, teacher, """
+                {"version":6,"scores":[{"studentId":"stu_0101","score":75}]}
+                """));
+        ok(postReq(SHEET + "/confirm?version=7", teacher, "{}"));
+        expect(409, postReq(SHEET + "/confirm?version=7", teacher, "{}"));
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM campus_notice WHERE event_key='published-sh_01a'",
+                Integer.class)).isEqualTo(4);
+    }
+
+    @Test void anEmptyOrEntirelyUnresolvableRosterCannotBeConfirmed() throws Exception {
+        String teacher = teacherToken();
+        jdbc.update("DELETE FROM student WHERE student_id IN (SELECT student_id FROM course_member WHERE group_id='grp_01a')");
+        assertRosterBlocked(teacher);
+        jdbc.update("DELETE FROM course_member WHERE group_id='grp_01a'");
+        assertRosterBlocked(teacher);
+    }
+
+    @Test void aMemberOfAnotherCourseCannotCountTowardsPublication() throws Exception {
+        String teacher = teacherToken();
+        jdbc.update("UPDATE course_member SET course_id='crs_04' WHERE group_id='grp_01a' AND student_id='stu_0101'");
+        assertRosterBlocked(teacher);
+    }
+
+    private void assertRosterBlocked(String teacher) throws Exception {
+        var before = jdbc.queryForList("SELECT * FROM score WHERE scoresheet_id='sh_01a' ORDER BY student_id");
+        var denied = expect(409, postReq(SHEET + "/confirm?version=6", teacher, "{}"));
+        assertThat(denied.path("error").asText()).isEqualTo("ROSTER_INCOMPLETE");
+        assertThat(jdbc.queryForList("SELECT * FROM score WHERE scoresheet_id='sh_01a' ORDER BY student_id"))
+                .isEqualTo(before);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM scoresheet WHERE scoresheet_id='sh_01a' AND status='DRAFT' AND version=6",
+                Integer.class)).isOne();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM grade_audit_event", Integer.class)).isZero();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM campus_notice WHERE event_key='published-sh_01a'",
+                Integer.class)).isZero();
+    }
+
     @Test void staleClassReferenceDoesNotCreateAnOrphanGroup() throws Exception {
         String teacher = teacherToken();
         jdbc.update("UPDATE student SET class_id='missing-class' WHERE student_id='stu_0101'");

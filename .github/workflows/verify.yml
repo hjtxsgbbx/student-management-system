@@ -91,6 +91,9 @@ jobs:
           python tools/verify_upgrade.py --jar target/verification/student-management-system-1.0.0.jar --output target/verification/mysql-routes.md
           cat target/verification/mysql-routes.md >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Verify grade integrity after an upgrade with missing student profiles
+        run: python tools/verify_grade_integrity.py --jar target/verification/student-management-system-1.0.0.jar
+
       - name: Check the built image, initial teacher and session across restart
         run: python tools/verify_compose.py --image folio-ci:${{ github.sha }}
 

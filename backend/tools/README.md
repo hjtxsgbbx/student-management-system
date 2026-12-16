@@ -58,6 +58,7 @@ python -X utf8 tools/prepare_observation.py --jar $jar --trial-html "$dir/trial.
 python -X utf8 tools/verify_waitlist.py --jar $jar --output "$dir/waitlist.md"
 python -X utf8 tools/verify_mysql.py --jar $jar
 python -X utf8 tools/verify_upgrade.py --jar $jar --output "$dir/mysql-routes.md"
+python -X utf8 tools/verify_grade_integrity.py --jar $jar
 python -X utf8 tools/verify_mysql.py --campus-ui-only --jar $jar
 python -X utf8 tools/verify_member_race.py --mysql --jar $jar
 python -X utf8 tools/verify_touch.py --jar $jar
@@ -66,6 +67,7 @@ python -X utf8 tools/shan_audit.py --jar $jar --output "$dir/shan"
 ```
 
 - [升级回归](verify_upgrade.py)用当前 JAR 和 Flyway target=4 准备旧库，迁至 V7，检查失效请假归档与点名快照，再用教学配置在 MySQL 上逐条回查接口，验证 1,001 门课程和 1,001 条通知的首尾页与搜索。
+- [成绩完整性回归](verify_grade_integrity.py)在一次性 MySQL 的 V4 名册中构造缺档，验证升级前后的[只读排查](../sql/check_grade_rosters.sql)、公布拦截及修复后的通知与学生可见性，并检查漏传分项和主动清空的区别。
 - [接口回查](verify_routes.py)以运行时 MVC 映射为分母，包含 30 组排课排序对照、审批预览权限和批准、驳回后的回查。
 - [试用样本](prepare_observation.py)核验两份 121 人漏分样本和两组跨周排课样本。加 `--serve` 可保留本次回环服务直到在该终端按回车。详见[主持人说明](../../02-交付报告/五维进阶/试用说明.md)和[离线观察表](../../02-交付报告/五维进阶/任务观察.html)。
 - 加 `--trial-html` 只准备排课任务。50 个起点的逐周结果与建议一致后生成独立记录表。现场试用同时加 `--serve`，由主持人打开生成的文件，参见[四轮试用流程](../../02-交付报告/2026-12-16-排课交叉试用记录.md)。浏览器自动化仅测试表单，不会写入真人记录。

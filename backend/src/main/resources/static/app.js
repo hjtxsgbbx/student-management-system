@@ -631,6 +631,7 @@ function renderScoresTab() {
     topRight: ws.locked ? `<button class="btn ghost" id="export-sheet">${glyph('download')}导出成绩 CSV</button>` : `<button class="btn" id="bulk-top">${ICON.plus}批量加入</button>`,
     body: `${pageIntro('课程工作台',d.name,`${d.code} · ${d.memberTotal} 名成员`)}${tabBar}
       ${lockedNotice}
+      ${sheet.rosterIssue ? `<div class="notice warn" role="alert">${esc(sheet.rosterIssue)}</div>` : ''}
       <div class="sheet-tools">
         <select class="input" id="group-select" aria-label="班级分组" style="width:240px">
           ${(d.groups || []).map(g => `<option value="${esc(g.groupId)}" ${g.groupId === ws.groupId ? 'selected' : ''}>${esc(g.className)}</option>`).join('')}
@@ -664,7 +665,7 @@ function renderScoresTab() {
       ? '<span class="chip neutral">原成绩单已锁定</span>'
       : sheet.componentMode ? `<a class="btn primary" href="${weightsLink}">前往分项计分</a>`
       : `<span id="draft-indicator" role="status">已暂存</span><button class="btn ghost" id="ws-save">${glyph('notebook-pen')}暂存草稿</button>
-         <button class="btn" id="ws-confirm">${glyph('file-check-2')}最终确认</button>`
+         <button class="btn" id="ws-confirm" ${sheet.rosterIssue ? 'disabled' : ''}>${glyph('file-check-2')}最终确认</button>`
   });
   bindShell();
   bindSideGroups();

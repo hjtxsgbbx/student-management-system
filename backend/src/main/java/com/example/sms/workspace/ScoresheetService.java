@@ -46,6 +46,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 public class ScoresheetService {
+    private static final String ROSTER_ISSUE = "班级名单为空或与学生档案、课程归属不符，请联系教务核对后再公布";
 
     private static final BigDecimal MIN_SCORE = BigDecimal.ZERO;
     private static final BigDecimal MAX_SCORE = new BigDecimal("100");
@@ -121,7 +122,9 @@ public class ScoresheetService {
         }
         body.put("total", total);
         if (narrowed) body.put("matchedOf", whole.total());
-        body.put("classTotal", whole.total());
+        int members = groupMapper.countMembers(groupId);
+        body.put("classTotal", members);
+        if (members == 0 || members != whole.total()) body.put("rosterIssue", ROSTER_ISSUE);
         body.put("classRecorded", whole.recorded());
         body.put("recorded", progress.recorded());
         if (whole.firstMissing() > 0) {
@@ -244,6 +247,10 @@ public class ScoresheetService {
                     Map.of("yourVersion", reviewedVersion, "currentVersion", sheet.getVersion()));
         }
         List<ScoreRow> all = scoreMapper.findAllByGroup(groupId);
+        // The joined rows are a unique subset of the raw roster. Legacy imports may lack profiles.
+        if (all.isEmpty() || all.size() != groupMapper.countMembers(groupId)) {
+            throw ApiException.of(HttpStatus.CONFLICT, "ROSTER_INCOMPLETE", ROSTER_ISSUE);
+        }
         var exempt = publication.validate(sheet, all);
         List<Map<String, Object>> notRecorded = new ArrayList<>();
         List<Map<String, Object>> invalid = new ArrayList<>();
@@ -375,7 +382,7 @@ public class ScoresheetService {
         // see the winning writer's values too, not an earlier permission-check snapshot.
         Scoresheet sheet = forWrite ? scoresheetMapper.findByGroupIdForUpdate(groupId)
                                     : scoresheetMapper.findByGroupId(groupId);
-        if (sheet == null) {
+        if (sheet == null || !courseId.equals(sheet.getCourseId())) {
             throw ApiException.of(HttpStatus.NOT_FOUND, "NOT_FOUND", "该成绩单不存在");
         }
         return sheet;

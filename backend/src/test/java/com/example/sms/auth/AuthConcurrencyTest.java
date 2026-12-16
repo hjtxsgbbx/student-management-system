@@ -2,11 +2,13 @@ package com.example.sms.auth;
 
 import com.example.sms.ApiTestSupport;
 import com.example.sms.auth.dto.ChangePasswordRequest;
+import com.example.sms.common.ApiException;
 import com.example.sms.common.Role;
 import java.util.Map;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorCompletionService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
@@ -15,6 +17,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,7 +34,62 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 class AuthConcurrencyTest extends ApiTestSupport {
     @Autowired AuthService auth;
+    @Autowired AuthAttempts attempts;
     @Autowired PlatformTransactionManager transactions;
+
+    @Test void successfulLoginsFromOneAddressWaitForCapacityInsteadOfExhaustingTheFailureLimit() throws Exception {
+        var executor = Executors.newFixedThreadPool(32);
+        var ready = new CountDownLatch(32);
+        var release = new CountDownLatch(1);
+        var logins = new ExecutorCompletionService<Boolean>(executor);
+        try {
+            for (int i = 0; i < 32; i++) {
+                String name = "shared-network-" + i;
+                logins.submit(() -> {
+                    var request = new MockHttpServletRequest();
+                    request.setRemoteAddr("192.0.2.19");
+                    ready.countDown();
+                    return attempts.check("login", name, request, new MockHttpServletResponse(), () -> {
+                        try {
+                            return release.await(5, TimeUnit.SECONDS);
+                        } catch (InterruptedException e) {
+                            Thread.currentThread().interrupt();
+                            throw new AssertionError(e);
+                        }
+                    });
+                });
+            }
+            assertThat(ready.await(5, TimeUnit.SECONDS)).isTrue();
+            // Hold password checks open while the other requests arrive on the same network.
+            assertThat(logins.poll(1, TimeUnit.SECONDS)).isNull();
+            release.countDown();
+            for (int i = 0; i < 32; i++) assertThat(logins.poll(5, TimeUnit.SECONDS).get()).isTrue();
+            assertThat(jdbc.queryForObject("SELECT attempts FROM auth_attempt WHERE bucket_hash=?", Integer.class,
+                    TokenStore.digest("login:address:192.0.2.19"))).isZero();
+        } finally {
+            release.countDown();
+            executor.shutdownNow();
+        }
+    }
+
+    @Test void successfulLoginsDoNotRefundOtherAccountsFailuresOrRaiseTheAddressLimit() {
+        var request = new MockHttpServletRequest();
+        request.setRemoteAddr("192.0.2.20");
+        var response = new MockHttpServletResponse();
+        for (int i = 0; i < 30; i++) {
+            String name = "failed-" + i;
+            if (i == 29) {
+                boolean valid = attempts.check("login", "valid", request, response, () -> true);
+                assertThat(valid).isTrue();
+            }
+            assertThatThrownBy(() -> attempts.check("login", name, request, response, () -> {
+                throw new IllegalArgumentException("failed verification");
+            })).isInstanceOf(IllegalArgumentException.class);
+        }
+        assertThatThrownBy(() -> attempts.check("login", "another", request, response, () -> true))
+                .isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.getError()).isEqualTo("RATE_LIMITED"));
+        assertThat(response.getHeader("Retry-After")).isNotBlank();
+    }
 
     @Test void teacherOldCredentialCannotIssueSessionAcrossPasswordCommit() throws Exception {
         assertPasswordChangeSerializesLogin("teacher", "teacher_id", "t_01", TEACHER, Role.TEACHER);

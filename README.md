@@ -86,7 +86,7 @@ python -X utf8 tools/verify_mysql.py --jar target/verification/student-managemen
 | Java 类 | 128 个生产 Java 文件 |
 | Mapper | 11 个 MyBatis XML |
 | 前端代码 | 26 个 CSS + 28 个 JS，山河昼夜图层、书封和图标随应用打包 |
-| 测试 | **329** 个 JUnit 用例定义（含 7 组参数化，展开 349 项），另有接口、浏览器、并发和部署检查 |
+| 测试 | **337** 个 JUnit 用例定义（含 7 组参数化，展开 357 项），另有接口、浏览器、并发和部署检查 |
 
 ## 使用边界
 

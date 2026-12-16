@@ -234,6 +234,12 @@ E5-5 返回当前查询范围的 `total`、已处理人数 `recorded`，全班�
 
 ---
 
+### 成绩公布和分项暂存
+
+在旧库导入前后分别执行[只读名册核查](sql/check_grade_rosters.sql)，逐班核对返回的成绩单。教师工作台的 `classTotal` 包含全部成员，分页的 `total` 只计能正常显示且匹配筛选的记录。空名单、缺档或成员归属错误会显示 `rosterIssue`。服务端在课程和成绩单锁内再次核对，异常时公布返回 409 `ROSTER_INCOMPLETE`，不锁单、不发通知。补回档案后仍需按原规则补齐成绩。已公布的历史异常由教务核实后走补录或更正审批。
+
+提交 `PUT /api/results/weights/{sheetId}` 时，正常考试的正权重分项和已有值的分项均需逐行提交。零分是有效值，零权重也要保留已存成绩。主动清空使用 JSON `null`。缺少必传字段、空字符串或字符串 `"null"` 会导致整批返回 400，不更新分项、总分、版本和审计。缺考、缓考可省略从未录入的分项。
+
 ### 自助选课的锁顺序
 
 普通选课 `POST /api/schedule/enroll/{courseId}` 在 READ COMMITTED 事务里执行。MySQL 8.4 先共享锁定 `campus_mutex` 的单行，再独占锁定目标 `course` 行。其他学生可同时选择另一门课。同一课程的容量、教室上限、名单和票序在该课程行保护下检查。H2 沿用校园独占锁。
@@ -328,7 +334,7 @@ python -X utf8 tools/demo.py
 mvn test
 ```
 
-**329 个用例定义**，分 37 个测试类。DirectoryOperationsTest、AccountRecoveryTest、AssistedRecoveryTest 和 RosterContentionTest 的 7 组参数化展开后共运行 349 项。
+**337 个用例定义**，分 37 个测试类。DirectoryOperationsTest、AccountRecoveryTest、AssistedRecoveryTest 和 RosterContentionTest 的 7 组参数化展开后共运行 357 项。
 
 | 测试类 | 用例 | 覆盖 |
 |---|---|---|
@@ -343,7 +349,7 @@ mvn test
 | `WaitlistRecheckTest` | 9 | 开放日、分批续查、旧票与账号隔离、失败回滚及多实例递补 |
 | `SectionSwitchTest` | 9 | 跨页换班、教师与学分校验、双队列竞争、原名额与请假回滚、原班候补递补 |
 | `PublicationRulesTest` | 4 | 分项权重、舍入、缺考和公布前重新核算 |
-| `ResultsApiTest` | 11 | 复核、更正、原分变化、缓考补考、分项、跨学期预览和成绩单 |
+| `ResultsApiTest` | 13 | 复核、更正、原分变化、缓考补考、分项漏传与显式清空、跨学期预览和成绩单 |
 | `ResultsRaceTest` | 1 | 双人审批的一次生效约束 |
 | `AuthApiTest` | 17 | E1-1／E1-2／E2-1、BR01 角色判定、BR14 退出、X-01 双向越权 |
 | `CoverApiTest` | 3 | 本地语义检索、图案白名单、跨端同步、越权及并发冲突 |
@@ -355,7 +361,7 @@ mvn test
 | `EnrollmentPreviewTest` | 4 | 选课冲突、预计候补和换班风险 |
 | `OfficeQueriesTest` | 3 | 大课表、历史记录日期分页、处理后异常统计 |
 | `ParallelSectionsTest` | 1 | 同教师平行班、名册与课表隔离 |
-| `RosterAnomalyTest` | 3 | 成员与成绩单异常时的回滚 |
+| `RosterAnomalyTest` | 7 | 缺档、空名单、跨课程归属、修复后的公布和异常回滚 |
 | `RosterContentionTest` | 4 | 并发唯一键与重试 |
 | `StudentRemindersTest` | 3 | 提醒范围、改期与去重 |
 | `H2RuntimeIsolationTest` | 1 | 普通 H2 启动后无教学账号与成绩，演示和注册关闭 |
@@ -366,7 +372,7 @@ mvn test
 | `IdGeneratorTest` | 3 | 发号器契约：从种子值递增、四类序号互不干扰、连取 20 次不重复 |
 | `GradebookApiTest` | 6 | 零值与空课程、分段边界、读写归属、CSV 内容、评语版本、学生可见性 |
 | `EnterpriseAuthApiTest` | 20 | Argon2id、会话期限与撤销、账号失效、注册重名、改密与 Unicode/空格口令 |
-| `AuthConcurrencyTest` | 5 | 改密时拒绝旧凭据，恢复码并发核销仅成功一次 |
+| `AuthConcurrencyTest` | 7 | 集中登录与失败限额、改密时拒绝旧凭据、恢复码并发核销仅成功一次 |
 | `ProductionPolicyApiTest` | 3 | 生产关闭注册、统一长度策略、随机初始口令与摘要存储 |
 | `GradeAuditApiTest` | 12 | 暂存/公布/评语追溯、归属和角色隔离、筛选分页、请求 ID 与事务回滚 |
 

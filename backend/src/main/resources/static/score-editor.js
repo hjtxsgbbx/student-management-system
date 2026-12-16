@@ -228,7 +228,8 @@ const ScoreEditor = (() => {
       entry.disabled = !visible;
       indicator.textContent = dirty ? `${dirty} 项未暂存` : '已暂存';
       indicator.classList.toggle('pending', !!dirty);
-      next.disabled = !missing && overall + invalid >= classTotal;
+      next.disabled = !missing && (overall + invalid >= classTotal ||
+        (ws.sheet.rosterIssue && !ws.sheet.firstMissingPage));
       undo.disabled = !dirty;
       save.disabled = !dirty;
     }

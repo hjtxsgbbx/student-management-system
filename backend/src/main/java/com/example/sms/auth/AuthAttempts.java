@@ -5,6 +5,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.Semaphore;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -19,6 +21,8 @@ public class AuthAttempts {
     private static final long WINDOW_MS = 300_000;
     private static final int ACCOUNT_LIMIT = 5;
     private static final int ADDRESS_LIMIT = 30;
+    // Queue before reserving attempts or borrowing a connection. Leave headroom in the default pool of 10.
+    private final Semaphore loginSlots = new Semaphore(8, true);
     private final JdbcTemplate db;
     private final TransactionTemplate transaction;
 
@@ -29,6 +33,27 @@ public class AuthAttempts {
 
     public <T> T check(String operation, String login, HttpServletRequest request, HttpServletResponse response,
                        Supplier<T> verify) {
+        if (!"login".equals(operation)) return checkAttempts(operation, login, request, response, verify);
+        boolean acquired = false;
+        try {
+            acquired = loginSlots.tryAcquire(10, TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        if (!acquired) {
+            response.setHeader("Retry-After", "1");
+            throw ApiException.withDetails(HttpStatus.SERVICE_UNAVAILABLE, "LOGIN_BUSY",
+                    "登录请求较多，请稍后重试", Map.of("retryAfterSeconds", 1));
+        }
+        try {
+            return checkAttempts(operation, login, request, response, verify);
+        } finally {
+            loginSlots.release();
+        }
+    }
+
+    private <T> T checkAttempts(String operation, String login, HttpServletRequest request,
+                                HttpServletResponse response, Supplier<T> verify) {
         String prefix = operation + ":";
         String address = TokenStore.digest(prefix + "address:" + request.getRemoteAddr());
         Reservation slot = transaction.execute(tx -> {

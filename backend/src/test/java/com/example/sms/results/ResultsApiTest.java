@@ -24,6 +24,36 @@ class ResultsApiTest extends ApiTestSupport {
             """;
     private static final String CONFIRM = "/api/teacher/courses/crs_02/scoresheets/grp_02a/confirm";
 
+    @Test void missingRequiredMarkOrBlankTextCannotEraseAnExistingOrdinaryTotal() throws Exception {
+        String teacher = teacherToken(), path = API + "/weights/sh_02a";
+        var original = score("sh_02a", "stu_0104");
+        assertThat(original).isNotNull();
+        for (String replacement : java.util.List.of("", ",\"exam\":\" \"", ",\"exam\":\"null\"")) {
+            expect(400, putReq(path, teacher, DRAFT.replace(",\"exam\":0", replacement)));
+            assertThat(score("sh_02a", "stu_0104")).isEqualByComparingTo(original);
+        }
+        ok(putReq(path, teacher, DRAFT));
+    }
+
+    @Test void omittedSavedComponentsRejectTheWholeDraftIncludingZeroAndZeroWeight() throws Exception {
+        String teacher = teacherToken(), path = API + "/weights/sh_02a";
+        String full = DRAFT.replace("\"practice\":80", "\"practice\":80,\"routine\":77");
+        ok(putReq(path, teacher, full));
+        var before = ok(getReq(API + "/weights", teacher));
+        int events = jdbc.queryForObject("SELECT COUNT(*) FROM grade_audit_event", Integer.class);
+        String update = full.replace("\"version\":2", "\"version\":3").replace(":80,", ":85,");
+        for (String omitted : java.util.List.of(",\"exam\":90", ",\"practice\":85", ",\"routine\":77", ",\"exam\":0")) {
+            var error = expect(400, putReq(path, teacher, update.replace(omitted, "")));
+            assertThat(error.at("/fieldErrors/0/field").asText()).contains(omitted.split("\"")[1]);
+            assertThat(ok(getReq(API + "/weights", teacher))).isEqualTo(before);
+            assertThat(score("sh_02a", "stu_0101")).isEqualByComparingTo("86");
+            assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM grade_audit_event", Integer.class)).isEqualTo(events);
+        }
+        ok(putReq(path, teacher, update.replace("\"exam\":90", "\"exam\":null")));
+        assertThat(score("sh_02a", "stu_0101")).isNull();
+        assertThat(score("sh_02a", "stu_0104")).isEqualByComparingTo("0");
+    }
+
     @Test void changeRequiresACurrentVersionAndAnApplicableReason() throws Exception {
         String teacher = teacherToken();
         String path = API + "/changes";
