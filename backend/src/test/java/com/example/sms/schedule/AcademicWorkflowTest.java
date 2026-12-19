@@ -3,7 +3,6 @@ package com.example.sms.schedule;
 import com.example.sms.ApiTestSupport;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.Map;
-import java.util.stream.StreamSupport;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -156,10 +155,30 @@ class AcademicWorkflowTest extends ApiTestSupport {
         jdbc.update("UPDATE campus_session SET session_date='2030-06-01' WHERE session_id='exam_01'");
         String id=request(student,"\"kind\":\"DEFER\",\"sessionId\":\"exam_01\",\"evidence\":\"校医院证明核验码 A01\"");
         assertThat(ok(getReq(ROOT,peer)).toString()).doesNotContain("A01");
+        String sheet="/api/teacher/courses/crs_01/scoresheets/grp_01a";
+        assertThat(expect(409,postReq(sheet+"/confirm?version=6",teacher,"")).path("error").asText()).isEqualTo("DEFER_PENDING");
         decision(id,admin,1,"APPROVE",409);
         assertThat(decision(id,teacher,1,"APPROVE",200)).isEqualTo("OFFICE");
         decision(id,admin,2,"APPROVE",200);
         assertThat(count("result_component WHERE scoresheet_id='sh_01a' AND student_id='stu_0101' AND exam_state='DEFERRED'")).isOne();
         assertThat(count("score WHERE scoresheet_id='sh_01a' AND student_id='stu_0101' AND score IS NOT NULL")).isZero();
+        expect(409,putReq(sheet,teacher,"""
+                {"version":7,"scores":[{"studentId":"stu_0101","score":98}]}
+                """));
+        ok(postReq(sheet+"/confirm?version=7",teacher,""));
+        String change=ok(postReq("/api/results/changes",teacher,"""
+                {"sheetId":"sh_01a","studentId":"stu_0101","version":8,"kind":"DEFERRED_EXAM","score":76,"reason":"缓考核分"}
+                """)).get("id").asText();
+        String path="/api/results/changes/"+change;
+        var preview=ok(getReq(path+"/impact",admin));
+        ok(postReq(path+"/decision",admin,om.writeValueAsString(Map.of("approve",true,"decision","已核实","preview",preview))));
+        var lines=ok(getReq("/api/results/transcript",student)).get("terms").get(0).get("courses");
+        assertThat(lines).anySatisfy(line->{
+            assertThat(line.path("state").asText()).isEqualTo("DEFERRED_EXAM");
+            assertThat(line.path("attempts").asInt()).isOne();
+            assertThat(line.path("score").asInt()).isEqualTo(76);
+        });
+        assertThat(getReq(sheet+"/export",teacher).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8))
+                .contains("76.0,及格（缓考）");
     }
 }
