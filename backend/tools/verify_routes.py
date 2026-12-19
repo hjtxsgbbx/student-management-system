@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+from urllib import parse
 from urllib.error import HTTPError
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
@@ -149,6 +150,9 @@ def directory(a):
     history = call("GET", "/campus/history?kind=transfers", admin)
     assert any(row["student_id"] == sid and row["reason"] == "核对转班记录" for row in history["rows"])
     call("GET", "/campus/history", teacher, expected=403)
+    call("DELETE", path, teacher, expected=409)
+    params = parse.urlencode({"faculty": "信息学院", "major": "应用开发", "year": 2026})
+    assert call("DELETE", "/campus/programs/" + group + "?" + params, admin)["removed"]
     assert call("DELETE", path, teacher)["deleted"]
     assert all(c["classId"] != group for c in call("GET", "/classes", teacher)["items"])
     assert call("DELETE", "/students/" + batch["accounts"][0]["studentId"], teacher)["deleted"]
@@ -308,12 +312,14 @@ def enrollment(a):
             "addOpensOn": "2020-01-01", "addClosesOn": "2099-06-01", "dropClosesOn": "2099-06-15"}
     assert call("PUT", "/campus/offerings/" + course, admin, edit)["revision"] == 1
     path = "/results/curriculum"
-    assert call("POST", path, admin, {"classId": "cls_01", "courseId": course})["assigned"]
+    assert call("POST", path, admin, {"classId": "cls_01", "courseId": course, "expectedRevision": 1, "expectedCode": "EV-001"})["assigned"]
     assert any(r["code"] == "EV-001" for r in call("GET", path, admin)["required"])
     assert call("POST", path + "/remove", admin, {"classId": "cls_01", "code": "EV-001"})["removed"]
     assert all(r["code"] != "EV-001" for r in call("GET", path, admin)["required"])
     other = a.login("s2026010102")
     enroll, wait = "/schedule/enroll/" + course, "/schedule/waitlist/" + course
+    call("POST", enroll, student, expected=409)
+    enroll += "?expectedRevision=1&expectedTeacherId=t_01&expectedCode=EV-001"
     assert call("POST", enroll, student)["status"] == "ENROLLED"
     assert call("POST", enroll, other)["status"] == "WAITING"
     assert call("POST", wait, teacher)["status"] == "CHECKED"
@@ -342,6 +348,7 @@ def enrollment(a):
     change = target + "?replaceCourseId=" + course + "&expectedSourceTeacherId=t_02&expectedTargetTeacherId=t_01"
     assert call("POST", target, student)["status"] == "ENROLLED"
     waiting, tail = a.login("s2026010104"), a.login("s2026010103")
+    enroll = "/schedule/enroll/" + course + "?expectedRevision=2&expectedTeacherId=t_02&expectedCode=EV-001"
     assert call("POST", enroll, waiting)["status"] == "WAITING"
     assert call("POST", enroll, tail)["status"] == "WAITING"
 
@@ -502,6 +509,33 @@ def report(audit, jar_hash, database="临时 H2 教学库"):
     return "\n".join(lines) + "\n"
 
 
+def academic(a):
+    call, admin, student = a.call, a.admin, a.student
+    term = call("POST", "/campus/terms", admin,
+                {"title": "抽签与学分", "start": "2020-01-01", "end": "2099-12-31"})
+    course = call("POST", "/campus/offerings", admin, dict(
+        term, code="AC-01", name="艺术通识", teacherId="t_01", credits=2, capacity=1))["courseId"]
+    base = "/academic"
+    assert call("PUT", base+"/policies", admin, dict(term, creditLimit=2, version=0))["version"] == 1
+    req = call("POST", base+"/requests", student,
+               dict(term, kind="CREDIT", amount=4, reason="双学位选修"))["id"]
+    review = base + "/requests/" + req + "/decision"
+    decision = {"action": "APPROVE", "version": 1, "note": "已核对"}
+    assert call("POST", review, admin, decision)["status"] == "APPROVED"
+    call("POST", review, admin, decision, 409)
+    assert any(s["approved"] == 4 for s in call("GET", base, student)["credits"])
+    assert call("POST", base+"/lotteries", admin, dict(courseId=course, expectedCode="AC-01",
+                expectedTeacherId="t_01", expectedRevision=0, closesOn="2099-01-01"))["status"] == "OPEN"
+    lottery = base + "/lotteries/" + course
+    other = a.login("s2026010102")
+    for u in [student, other]:
+        assert call("PUT", lottery+"/entry", u, {"join": True})["status"] == "APPLIED"
+    draw = call("POST", lottery+"/draw", admin, {"closeEarly": True})
+    assert draw == {"applicants": 2, "admitted": 1, "waiting": 1}
+    rows = [l for u in (student, other) for l in call("GET", base, u)["lotteries"] if l["course_id"] == course]
+    assert {(r["draw_rank"], r["outcome"]) for r in rows} == {(1, "ENROLLED"), (2, "WAITING")}
+
+
 def exercise(base):
     audit = Audit(base)
     audit.teacher = audit.login("teacher01")
@@ -515,6 +549,7 @@ def exercise(base):
     audit.run("开课、培养要求、递补与交接", enrollment)
     audit.run("跨周排课、调课与点名", timetable)
     audit.run("批量开课、跨学期复制与教务协助恢复", office_tasks)
+    audit.run("学分审批与热门课预选抽签", academic)
     return audit
 
 

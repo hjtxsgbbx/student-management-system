@@ -367,7 +367,9 @@ def test_switch_sections_from_filtered_target_retains_original_seat_on_race(sign
     rival.goto(catalog + target)
     button(competing, "选课").click()
     expect(button(competing, "退课")).to_be_visible()
-    with student.expect_response(f"**/api/schedule/enroll/{target}?replaceCourseId={source}*") as response:
+    with student.expect_response(lambda r: r.request.method == "POST" and
+                                 f"/api/schedule/enroll/{target}?" in r.url and
+                                 f"replaceCourseId={source}" in r.url and "expectedRevision=" in r.url) as response:
         button(row, "确认换班").click()
     assert response.value.status == 409
     expect(student.locator("#toast-host")).to_contain_text("原班")
@@ -412,7 +414,8 @@ def test_student_preview_updates_when_schedule_changes_before_submit(signed_in, 
         {"courseId": course, "date": date, "start": "09:15", "end": "10:00", "roomId": "rm_b"}
         for date in ("2026-12-14", "2027-01-08")
     ]})
-    with student.expect_response(f"**/api/schedule/enroll/{course}") as response:
+    with student.expect_response(lambda r: r.request.method == "POST" and
+                                 f"/api/schedule/enroll/{course}?" in r.url and "expectedRevision=" in r.url) as response:
         button(row, "选课").press("Enter")
     assert response.value.status == 409
     expect(row).to_contain_text("第 16、19 周冲突")

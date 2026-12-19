@@ -17,7 +17,7 @@ public class EnrollmentGuard {
     private final boolean sharedAdmissions;
     private final AcademicRules rules;
 
-    public EnrollmentGuard(JdbcTemplate jdbc, ApplicationEventPublisher events, AcademicRules rules,
+    EnrollmentGuard(JdbcTemplate jdbc, ApplicationEventPublisher events, AcademicRules rules,
                            @Value("${spring.datasource.driver-class-name}") String driver) {
         this.jdbc = jdbc;
         this.rules = rules;

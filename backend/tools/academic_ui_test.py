@@ -14,6 +14,7 @@ def screenshot(page, title):
     path = os.environ.get('SMS_ACADEMIC_SHOTS')
     if path:
         Path(path).mkdir(parents=True, exist_ok=True)
+        expect(page.locator('#toast-host .toast')).to_have_count(0)
         page.screenshot(path=Path(path) / (title + '.png'), full_page=True)
 
 
@@ -44,7 +45,12 @@ def test_academic_journeys(browser, campus_engine):
             return api(admin, 'POST', 'campus/' + path, data)
 
         def desk(page, view):
-            page.goto(base + '/#/campus/requests?view=' + view)
+            url = base + '/#/campus/requests?view=' + view
+            if page.url == url:
+                page.get_by_role('button', name='刷新', exact=True).click()
+                expect(page.locator('.ac-message')).to_have_text('已刷新')
+            else:
+                page.goto(url)
             expect(page.locator('[data-desk="' + view + '"]')).to_be_visible()
             assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
 
@@ -81,8 +87,18 @@ def test_academic_journeys(browser, campus_engine):
             with page.expect_response(lambda r: r.request.method == 'POST' and path in r.url) as response:
                 target.click()
             assert response.value.status == 409
+            notice = page.locator('.ac-offering-change')
+            previous, current = ('WK-A · 课程甲', 'WK-A2 · 课程甲更新') if page == student else ('WK-B · 课程乙', 'WK-B2 · 课程乙更新')
+            expect(notice).to_contain_text(previous)
+            expect(notice).to_contain_text(current)
+            screenshot(page, 'enrollment-changed' if page == student else 'requirement-changed')
         assert not any(r['code'] == 'WK-B2' for r in api(admin, 'GET', 'results/curriculum')['required'])
         assert not api(student, 'GET', 'schedule/enroll?q=WK-A2')['courses'][0]['joined']
+        expect(admin.locator('[name=courseId]')).to_have_value('')
+        admin.locator('[name=courseId]').select_option(b)
+        button(admin, '列为必修').click()
+        expect(admin.locator('.rs-requirements')).to_contain_text('WK-B2')
+        assert sum(r['code'] == 'WK-B2' for r in api(admin, 'GET', 'results/curriculum')['required']) == 1
         expect(row).to_contain_text('课程甲更新')
         button(row, '选课').click()
         expect(button(row, '退课')).to_be_visible()
@@ -117,7 +133,8 @@ def test_academic_journeys(browser, campus_engine):
         for kind, date in [('CLASS', '2031-03-09'), ('EXAM', '2031-05-21')]:
             api(teacher, 'POST', 'schedule/sessions', dict(kind=kind, rows=[dict(session, date=date)]))
         desk(student, 'apply')
-        student.locator('[name=sessionId]').select_option(index=1)
+        student.locator('[name=sessionId]').select_option(label=next(
+            s for s in student.locator('[name=sessionId] option').all_text_contents() if '课程甲更新' in s))
         student.locator('[name=evidence]').fill('校医院备案号 103')
         student.locator('[name=reason]').fill('病假申请延期考试')
         button(student, '提交申请').click()
@@ -125,8 +142,8 @@ def test_academic_journeys(browser, campus_engine):
         decide(teacher, '病假申请延期考试')
         decide(admin, '病假申请延期考试')
         screenshot(admin, 'decisions-desktop')
-        desk(student, 'inbox')
-        expect(student.locator('.ac-request').first).to_contain_text('已通过')
+        button(student, '刷新').click()
+        expect(student.locator('.ac-request').filter(has_text='病假申请延期考试')).to_contain_text('已通过')
         assert any(r['courseId'] == a and r['parts']['examState'] == 'DEFERRED'
                    for r in api(teacher, 'GET', 'results/weights'))
         desk(teacher, 'apply')
@@ -144,3 +161,48 @@ def test_academic_journeys(browser, campus_engine):
         assert any(r['courseId'] == a and r['date'] == '2031-03-10'
                    for r in api(student, 'GET', 'academic')['board']['sessions'])
         assert not errors
+
+
+def test_protected_class_requires_explicit_release(browser, campus_engine):
+    with campus_server(campus_engine) as base, ExitStack() as stack:
+        def session(account):
+            page = browser.new_page(viewport={'width': 1366, 'height': 880})
+            stack.callback(page.close)
+            page.set_default_timeout(12000)
+            page.goto(base + '/#/login')
+            login(page, (account, '123456'))
+            return page
+
+        office = session('admin01')
+        teacher = session('teacher01')
+        klass = teacher.request.post(base+'/api/classes', data={'name': '保护验证班'},
+                                     headers=teacher.evaluate('Store.headers()'))
+        assert klass.status == 201
+        cid = klass.json()['classId']
+        program = office.request.put(base+'/api/campus/programs/'+cid, headers=office.evaluate('Store.headers()'),
+                                     data=dict(faculty='信息学院', major='应用开发', year=2026))
+        assert program.ok
+        office.goto(base+'/#/campus/transcript')
+        office.locator('[name=classId]').select_option(cid)
+        office.locator('[name=courseId]').select_option('crs_02')
+        office.get_by_role('button', name='列为必修').click()
+        expect(office.locator('.rs-requirements')).to_contain_text('WEB-101')
+        teacher.goto(base+'/#/teacher/classes')
+        teacher.locator(f'[data-class="{cid}"]').click()
+        teacher.locator('#del-class').click()
+        teacher.locator('#dc-ok').click()
+        expect(teacher.locator('#dc-err')).to_contain_text('应用开发')
+        expect(teacher.locator('#dc-err')).to_contain_text('必修 1 门')
+        screenshot(teacher, 'class-protection')
+        teacher.locator('#dc-cancel').click()
+        office.get_by_role('button', name='移除要求').click()
+        office.locator('.decision-dialog [value=accept]').click()
+        expect(office.locator('.rs-requirements')).not_to_contain_text('WEB-101')
+        office.get_by_role('button', name='解除专业归属').click()
+        office.locator('.decision-dialog [value=accept]').click()
+        expect(office.get_by_role('button', name='解除专业归属')).to_have_count(0)
+        teacher.locator('#del-class').click()
+        with teacher.expect_response(lambda r: r.request.method == 'DELETE' and r.url.endswith('/classes/'+cid)) as resp:
+            teacher.locator('#dc-ok').click()
+        assert resp.value.status == 200
+        expect(teacher.locator(f'[data-class="{cid}"]')).to_have_count(0)

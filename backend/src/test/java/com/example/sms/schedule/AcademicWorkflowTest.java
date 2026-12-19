@@ -125,6 +125,115 @@ class AcademicWorkflowTest extends ApiTestSupport {
         assertThat(count("campus_notice WHERE tab_name='requests' AND recipient_role='STUDENT'")).isGreaterThanOrEqualTo(2);
     }
 
+    @Test
+    void limitAppliesToTeacherAddsAndCohortOverride() throws Exception {
+        policy();
+        String second="/api/teacher/courses/wf2/members";
+        ok(postReq(JOIN+"wf1",student,""));
+        expect(409,postReq(second,teacher,"{\"studentId\":\"stu_0101\"}"));
+        String override="""
+                {"termId":"winter","classId":"cls_01","creditLimit":4,"version":0}
+                """;
+        expect(403,putReq(ROOT+"/policies",teacher,override));
+        ok(putReq(ROOT+"/policies",admin,override));
+        expect(409,putReq(ROOT+"/policies",admin,override));
+        ok(postReq(second,teacher,"{\"studentId\":\"stu_0101\"}"));
+        assertThat(count("course_member WHERE course_id='wf2'")).isOne();
+    }
+
+    @Test
+    void sameTermSwitchAtLimitDoesNotChargeTwiceAndOtherStudentsKeepTheirCaps() throws Exception {
+        policy();
+        jdbc.update("UPDATE campus_offering SET subject_code='WF-1' WHERE course_id='wf2'");
+        jdbc.update("UPDATE course SET owner_teacher_id='t_02', name='课程1' WHERE course_id='wf2'");
+        ok(postReq(JOIN+"wf1",student,""));
+        ok(postReq(JOIN+"wf1",peer,""));
+        String path=JOIN+"wf2?replaceCourseId=wf1&expectedSourceTeacherId=t_01&expectedTargetTeacherId=t_02";
+        assertThat(ok(postReq(path,student,"")).path("status").asText()).isEqualTo("SWITCHED");
+        assertThat(count("course_member WHERE course_id='wf2' AND student_id='stu_0101'")).isOne();
+        expect(409,postReq(JOIN+"wf3",peer,""));
+    }
+
+    @Test
+    void conflictWaiverIsPersonalAndDoesNotOverrideDuplicateSubject() throws Exception {
+        lesson("wf1","2030-02-14");
+        jdbc.update("UPDATE course SET owner_teacher_id='t_02' WHERE course_id='wf2'");
+        jdbc.update("""
+                INSERT INTO campus_session(session_id,course_id,room_id,kind,session_date,starts_at,ends_at)
+                VALUES ('clash','wf2','rm_b','CLASS','2030-02-14','08:20','09:00')
+                """);
+        for (String u : new String[]{student,peer}) ok(postReq(JOIN+"wf1",u,""));
+        String body="{\"kind\":\"CONFLICT\",\"courseId\":\"wf2\",\"reason\":\"重修\"}";
+        expect(409,postReq(APPLY,student,body));
+        ok(putReq(ROOT+"/policies",admin,"{\"termId\":\"winter\",\"version\":0,\"allowConflict\":true}"));
+        String id=ok(postReq(APPLY,student,body)).get("id").asText();
+        expect(409,postReq(APPLY,student,body));
+        decision(id,admin,1,"APPROVE",200);
+        expect(409,postReq(JOIN+"wf2",peer,""));
+        ok(postReq(JOIN+"wf2",student,""));
+        jdbc.update("UPDATE campus_offering SET subject_code='WF-1' WHERE course_id='wf3'");
+        expect(409,postReq(JOIN+"wf3",student,""));
+    }
+
+    @Test
+    void conflictingReScheduleAndRejectedOrWithdrawnRequestsLeaveNoSideEffects() throws Exception {
+        String source=lesson("wf1","2030-02-20");
+        String data="""
+                "kind":"MOVE","sessionId":"%s","sessionVersion":1,"slot":{"courseId":"wf1","date":"2030-02-21",
+                "roomId":"rm_a","start":"08:00","end":"09:00"}
+                """.formatted(source);
+        String id=request(teacher,data);
+        lesson("wf2","2030-02-21");
+        decision(id,admin,1,"APPROVE",409);
+        assertThat(count("campus_session WHERE course_id='wf1' AND session_date='2030-02-20'")).isOne();
+        assertThat(count("academic_request WHERE status='OFFICE'")).isOne();
+        assertThat(decision(id,admin,1,"REJECT",200)).isEqualTo("REJECTED");
+        String retry=request(teacher,data);
+        decision(retry,student,1,"WITHDRAW",403);
+        assertThat(decision(retry,teacher,1,"WITHDRAW",200)).isEqualTo("WITHDRAWN");
+        decision(retry,admin,1,"APPROVE",409);
+    }
+
+    @Test
+    void lotteryRevalidatesCreditsAndAllowsAppealsAndWithdrawal() throws Exception {
+        policy();
+        String path=ROOT+"/lotteries/wf3";
+        ok(postReq(ROOT+"/lotteries",admin,"""
+                {"courseId":"wf3","expectedCode":"WF-3","expectedRevision":0,"expectedTeacherId":"t_01","closesOn":"2099-01-01"}
+                """));
+        expect(409,postReq("/api/teacher/courses/wf3/members",teacher,"{\"studentId\":\"stu_0101\"}"));
+        for(String u : new String[]{student,student,peer}) ok(putReq(path+"/entry",u,"{\"join\":true}"));
+        ok(putReq(path+"/entry",peer,"{\"join\":false}"));
+        assertThat(count("academic_entry")).isOne();
+        ok(putReq(path+"/entry",peer,"{\"join\":true}"));
+        ok(postReq(JOIN+"wf1",student,""));
+        expect(403,postReq(path+"/draw",peer,"{\"closeEarly\":true}"));
+        ok(postReq(path+"/draw",admin,"{\"closeEarly\":true}"));
+        expect(409,putReq(path+"/entry",peer,"{\"join\":false}"));
+        assertThat(count("academic_entry WHERE student_id='stu_0101' AND outcome='INELIGIBLE'")).isOne();
+        assertThat(count("course_member WHERE course_id='wf3' AND student_id='stu_0102'")).isOne();
+        String id=request(student,"\"kind\":\"APPEAL\",\"courseId\":\"wf3\"");
+        decision(id,admin,1,"REJECT",200);
+        assertThat(count("academic_entry WHERE student_id='stu_0102' AND outcome='ENROLLED'")).isOne();
+    }
+
+    @Test
+    void deferralDeadlineAndRejectionProtectOriginalMarks() throws Exception {
+        jdbc.update("UPDATE campus_session SET session_date='2020-01-01' WHERE session_id='exam_01'");
+        String body="""
+                {"kind":"DEFER","sessionId":"exam_01","reason":"病假","evidence":"证明 303"}
+                """;
+        expect(409,postReq(APPLY,student,body));
+        jdbc.update("UPDATE campus_session SET session_date='2030-01-01' WHERE session_id='exam_01'");
+        expect(409,postReq(APPLY,peer,body));
+        expect(400,postReq(APPLY,student,body.replace("证明 303","")));
+        String id=ok(postReq(APPLY,student,body)).get("id").asText();
+        decision(id,teacher2Token(),1,"APPROVE",403);
+        decision(id,teacher,1,"REJECT",200);
+        assertThat(count("result_component WHERE scoresheet_id='sh_01a' AND student_id='stu_0101'")).isZero();
+        assertThat(count("scoresheet WHERE scoresheet_id='sh_01a' AND version=6")).isOne();
+    }
+
     private String lesson(String course, String day) throws Exception {
         return ok(postReq("/api/schedule/sessions",teacher,"""
                 {"kind":"CLASS","rows":[{"courseId":"%s","date":"%s","roomId":"rm_a","start":"08:00","end":"09:00"}]}

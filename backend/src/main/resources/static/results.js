@@ -3,7 +3,7 @@
   'use strict';
   const base = '/api/results';
   const label = {
-    CORRECTION: '更正', SUPPLEMENT: '补录', MAKEUP: '补考', RETAKE: '重修',
+    CORRECTION: '更正', SUPPLEMENT: '补录', DEFERRED_EXAM:'缓考', MAKEUP: '补考', RETAKE: '重修',
     ABSENT: '缺考', DEFERRED: '缓考', REGULAR: '正考', PENDING: '待审批',
     APPROVED: '已批准', REJECTED: '已驳回', PASSED: '已通过', FAILED: '未通过', NOT_ENROLLED: '待选修'
   };
@@ -31,7 +31,7 @@
     buttons.forEach(b => { b.disabled = true; });
     try {
       const message = await fn();
-      if (!ctx.active()) return;
+      if (message === null || !ctx.active()) return;
       ctx.toast(message);
       return await ctx.reload(resolved);
     } catch (error) {
@@ -110,7 +110,7 @@
     const attempts = ctx.tab === 'attempts';
     const admin = role === 'ADMIN', teacher = role === 'TEACHER', student = role === 'STUDENT';
     const questions = byGrade(reviews), allChanges = byGrade(changes);
-    const belongs = change => attempts === ['MAKEUP', 'RETAKE'].includes(change.kind);
+    const belongs = change => attempts === ['MAKEUP', 'RETAKE', 'DEFERRED_EXAM'].includes(change.kind);
     const params = new URLSearchParams(location.hash.split('?')[1]);
     const scope = admin && params.get('termId');
     const termId = scope === 'unassigned' ? 'legacy' : scope;
@@ -121,7 +121,7 @@
       const open = review.find(r => !r.reply);
       const pending = history.find(r => r.status === 'PENDING');
       const eligible = g.score == null ? ['ABSENT', 'DEFERRED'].includes(g.parts?.examState)
-        ? ['MAKEUP'] : ['SUPPLEMENT'] : g.score < 60 ? ['MAKEUP', 'RETAKE', 'CORRECTION'] : ['CORRECTION'];
+        ? [g.parts.examState === 'DEFERRED' ? 'DEFERRED_EXAM' : 'MAKEUP'] : ['SUPPLEMENT'] : g.score < 60 ? ['MAKEUP', 'RETAKE', 'CORRECTION'] : ['CORRECTION'];
       const options = eligible.filter(kind => belongs({kind}));
       const actionable = (admin && pending && belongs(pending)) || (teacher && (open || options.includes('SUPPLEMENT')));
       return {g, review, history, events, open, pending, options, actionable};
@@ -134,7 +134,7 @@
     root.innerHTML = `<section class="edu-card rs-panel">
       <h2>${attempts ? '考次与有效成绩' : '成绩复核与变更'}</h2>
       ${termId ? `<p>${e(details[0].g.termTitle)} · <a href="#/campus/${ctx.tab}">查看全部学期</a></p>` : ''}
-      <p>${attempts ? '缺考、缓考不计零分。未通过可补考或重修，缺考、缓考可补考。以最近一次获批的成绩为准。'
+      <p>${attempts ? '缺考、缓考不计零分。未通过可补考或重修，缺考可补考。缓考核分按首次考试记载。以最近一次获批的成绩为准。'
         : '复核答复不改变分数。成绩更正与缺分补录由任课教师申请，教务批准后生效。'}</p>
       <div class="edu-toolbar">
         <input type="search" class="input" aria-label="查找成绩" placeholder="${student ? '课程名称、代码' : '课程、班级、学号或姓名'}">
@@ -178,7 +178,7 @@
           <p>当前有效成绩　<strong>${state(g)}</strong>　班级成绩册 V${g.version}</p>
           ${student && missed && g.score==null ? '<p class="rs-guide">如需核对考试状态，请将课程代码和学期告知任课教师。分数公布后可在线申请成绩复核。</p>' : ''}
           ${attempts ? `<ol class="rs-trail"><li>首次记录 <b>${original == null ? (missed ? label[g.parts.examState] : '缺分') : num(original)}</b></li>
-              ${recorded.filter(belongs).map((r, n) => `<li>第 ${n+2} 次 · ${label[r.kind]} <b>${num(r.proposed)}</b></li>`).join('')}</ol>` : ''}
+              ${recorded.filter(belongs).map((r, n) => `<li>第 ${n+(recorded.some(c=>c.kind==="DEFERRED_EXAM")?1:2)} 次 · ${label[r.kind]} <b>${num(r.proposed)}</b></li>`).join('')}</ol>` : ''}
           ${review.map(r => `<div class="rs-entry">
             <small>复核时 ${num(r.original)} 分 · ${e(time(r.requestedAt))}</small><p>${e(r.question)}</p>
             ${r.reply ? `<small>教师答复 · ${e(time(r.repliedAt))}</small><p>${e(r.reply)}</p>`
@@ -428,7 +428,7 @@
   }
 
 
-  async function curriculum(ctx, selected) {
+  async function curriculum(ctx, selected, previous) {
     const {root, api, esc:e} = ctx;
     const data = await api('GET', base + '/curriculum');
     if (!ctx.active()) return;
@@ -446,6 +446,13 @@
       <div class="rs-requirements"></div></section>`;
     const form = root.querySelector('form');
     const cohort = form.elements.classId;
+    if (previous) {
+      const choice = new Option('请重新选择参考开课', '', true, true);
+      choice.disabled = true;
+      form.elements.courseId.prepend(choice);
+      form.elements.courseId.value = '';
+      AcademicUI.showChange(form, previous, data.subjects.find(c => c.courseId === previous.courseId));
+    }
     const list = root.querySelector('.rs-requirements');
     const local = {...ctx, reload:() => curriculum(ctx, cohort.value)};
     function draw() {
@@ -454,21 +461,44 @@
         `<tr><td>${e(c.code)}</td><td>${e(c.name)}</td><td>${num(c.credits)}</td>
         <td><button type="button" class="btn" data-code="${e(c.code)}">移除要求</button></td></tr>`))
         : empty('该班尚未设置必修课程。');
+      const c = data.classes.find(c => c.id === cohort.value);
+      if (c?.major) list.insertAdjacentHTML('beforeend', '<div class="edu-toolbar"><small>' +
+        e(c.faculty + ' · ' + c.major + ' · ' + c.year + ' 级') +
+        '</small><button type="button" class="btn ghost" data-release-program>解除专业归属</button></div>');
     }
     draw();
     cohort.addEventListener('change', draw);
     form.addEventListener('submit', event => {
       event.preventDefault();
       submit(local, form, async () => {
-        await api('POST', base + '/curriculum', Object.fromEntries(new FormData(form)));
+        const input = Object.fromEntries(new FormData(form));
+        const seen = data.subjects.find(c => c.courseId === input.courseId);
+        try {
+          await api('POST', base + '/curriculum', {...input, expectedRevision:seen.revision, expectedCode:seen.code});
+        } catch (error) {
+          if (error.error !== 'OFFERING_CHANGED' || !ctx.active()) throw error;
+          await curriculum(ctx, input.classId, seen);
+          return null;
+        }
         return '已加入班级必修清单';
       });
     });
     list.addEventListener('click', async event => {
+      const id = cohort.value;
+      if (event.target.closest('[data-release-program]')) {
+        const c = data.classes.find(c => c.id === id);
+        if (!await confirmAction('解除 ' + c.name + ' 的专业归属“' + c.major + '”？学生、成绩和必修要求仍会保留。')) return;
+        submit(local, list, async () => {
+          const query = new URLSearchParams({faculty:c.faculty,major:c.major,year:c.year});
+          await api('DELETE','/api/campus/programs/'+encodeURIComponent(id)+'?'+query);
+          return '已解除专业归属';
+        });
+        return;
+      }
       const b = event.target.closest('button[data-code]');
       if (!b || !await confirmAction('将 ' + b.dataset.code + ' 从本班必修清单移除？已有成绩将保留。')) return;
       submit(local, list, async () => {
-        await api('POST', base + '/curriculum/remove', {classId:cohort.value, code:b.dataset.code});
+        await api('POST', base + '/curriculum/remove', {classId:id, code:b.dataset.code});
         return '已移除必修要求';
       });
     });

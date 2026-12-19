@@ -76,9 +76,9 @@ def test_campus_menu_reveals_current_page_and_restores_keyboard_focus(office):
     assert first['y'] < 80 and abs(first['y'] - last['y']) < 2
     assert last['x'] > first['x'] + first['width']
     toggle.click()
-    expect(page.locator('#staff-services a')).to_have_count(14)
+    expect(page.locator('#staff-services a')).to_have_count(15)
     expect(page.locator('#staff-services [aria-current]')).to_have_text('教务概览')
-    for tab in ('reviews', 'attendance', 'transcript', 'notices', 'attempts'):
+    for tab in ('reviews', 'attendance', 'transcript', 'notices', 'attempts', 'requests'):
         link = page.locator(f'.edu-side-link[href="#/campus/{tab}"]')
         link.click()
         expect(page.locator(f'.edu[data-area="{tab}"] .edu-card').first).to_be_visible()

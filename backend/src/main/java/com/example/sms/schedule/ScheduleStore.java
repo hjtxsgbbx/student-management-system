@@ -35,7 +35,8 @@ class ScheduleStore {
                    LocalDate endsOn, String teacher, BigDecimal credits, int capacity,
                    int enrolled, int waiting, Integer roomLimit, boolean joined,
                    Integer position, String blockedReason, String termId, LocalDate addOpensOn,
-                   LocalDate addClosesOn, LocalDate dropClosesOn, int sessionCount, String sectionCode, int revision, String teacherId) {}
+                   LocalDate addClosesOn, LocalDate dropClosesOn, int sessionCount, String sectionCode, int revision, String teacherId,
+                   LocalDate preselectThrough, boolean conflictAllowed, boolean conflictApproved) {}
     record Term(String termId, String title) {}
     record SwitchSource(String courseId, String teacher, LocalDate addOpensOn, LocalDate dropClosesOn,
                         String sourceTeacherId, String targetTeacherId, String sectionCode) {}
@@ -165,7 +166,11 @@ class ScheduleStore {
                      AND w.ticket<=q.ticket AND w.blocked_reason IS NULL) END,
                   q.blocked_reason,o.term_id,o.add_opens_on,COALESCE(o.add_closes_on,t.ends_on),
                   COALESCE(o.drop_closes_on,t.ends_on),
-                  (SELECT COUNT(*) FROM campus_session s WHERE s.course_id=c.course_id), c.code AS section_code,o.revision,c.owner_teacher_id
+                  (SELECT COUNT(*) FROM campus_session s WHERE s.course_id=c.course_id), c.code AS section_code,o.revision,c.owner_teacher_id,
+                  (SELECT l.closes_on FROM academic_lottery l WHERE l.course_id=c.course_id AND l.drawn_at IS NULL),
+                  EXISTS (SELECT 1 FROM academic_policy p WHERE p.term_id=o.term_id AND p.cohort='' AND p.allow_conflict=1),
+                  EXISTS (SELECT 1 FROM academic_request ar WHERE ar.actor_id=? AND ar.course_id=c.course_id
+                          AND ar.session_version=o.revision AND ar.kind='CONFLICT' AND ar.status='APPROVED')
                 """ + OPENINGS + """
                 LEFT JOIN campus_waitlist q ON q.course_id=c.course_id AND q.student_id=?
                 WHERE
@@ -173,13 +178,15 @@ class ScheduleStore {
                 ps -> {
                     ps.setString(1, student);
                     ps.setString(2, student);
-                    for (int i = 0; i < args.length; i++) ps.setObject(3 + i, args[i]);
+                    ps.setString(3, student);
+                    for (int i = 0; i < args.length; i++) ps.setObject(4 + i, args[i]);
                 }, (rs, n) -> new Opening(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4),
                         rs.getObject(5, LocalDate.class), rs.getObject(6, LocalDate.class), rs.getString(7),
                         rs.getBigDecimal(8), rs.getInt(9), rs.getInt(10), rs.getInt(11),
                         rs.getObject(12, Integer.class), rs.getInt(13) > 0, rs.getObject(14, Integer.class), rs.getString(15),
                         rs.getString(16), rs.getObject(17, LocalDate.class), rs.getObject(18, LocalDate.class),
-                        rs.getObject(19, LocalDate.class), rs.getInt(20), rs.getString("section_code"),rs.getInt("revision"),rs.getString("owner_teacher_id")));
+                        rs.getObject(19, LocalDate.class), rs.getInt(20), rs.getString("section_code"),rs.getInt("revision"),rs.getString("owner_teacher_id"),
+                        rs.getObject(24,LocalDate.class),rs.getBoolean(25),rs.getBoolean(26)));
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)

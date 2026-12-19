@@ -113,7 +113,7 @@ window.ScheduleUI = (() => {
     show('spread');
   }
 
-  async function render(ctx) {
+  async function render(ctx, previousOffering) {
     const {root, tab, role, api, esc, active, reload, toast} = ctx;
     const student = role === 'STUDENT';
     const exam = tab === 'exams';
@@ -183,6 +183,16 @@ window.ScheduleUI = (() => {
         ${courses.length ? table(['课程 / 学期','安排','已选 / 名额','候补','操作'], courses.map(enrollmentRow).join('')) :
           empty(query.get('termId')||query.get('q')?'没有符合条件的教学班，请调整学期或关键词。':'暂无学期开课记录')}
         </section>`;
+      if (previousOffering) {
+        let current = course(previousOffering.courseId);
+        if (!current) {
+          // A rename can move the row off the current page or out of the active search.
+          const filtered = await call('GET', '/enroll?q=' + encodeURIComponent(previousOffering.courseId));
+          if (!live()) return;
+          current = filtered.courses.find(c => c.courseId === previousOffering.courseId);
+        }
+        AcademicUI.showChange(find('.edu-card'), previousOffering, current);
+      }
       const form = find('[data-catalog]');
       form.onsubmit = event => {
         event.preventDefault();
@@ -242,10 +252,19 @@ window.ScheduleUI = (() => {
         }
         const id = encodeURIComponent(courseId);
         const path = ['cancel','retry'].includes(action) ? '/waitlist/' : '/enroll/';
-        const suffix = action === 'replace' ? '?'+new URLSearchParams({
-          replaceCourseId:source.courseId, expectedSourceTeacherId:source.sourceTeacherId,
-          expectedTargetTeacherId:source.targetTeacherId
-        }) : '';
+        const seen = course(courseId);
+        const params = new URLSearchParams();
+        if (action === 'join' || action === 'replace') {
+          params.set('expectedRevision', seen.revision);
+          params.set('expectedCode', seen.code);
+          params.set('expectedTeacherId', seen.teacherId);
+        }
+        if (action === 'replace') {
+          params.set('replaceCourseId', source.courseId);
+          params.set('expectedSourceTeacherId', source.sourceTeacherId);
+          params.set('expectedTargetTeacherId', source.targetTeacherId);
+        }
+        const suffix = params.size ? '?' + params : '';
         run(async () => {
           try {
             const result = await call(['withdraw','cancel'].includes(action) ? 'DELETE' : 'POST', path+id+suffix);
@@ -255,6 +274,7 @@ window.ScheduleUI = (() => {
               CHECKED:'已核对候补，递补 '+result.promoted+' 人'}[result.status]);
           } catch (error) {
             if (!['replace','join'].includes(action) || ![404,409].includes(error.status)) throw error;
+            if (live() && error.error === 'OFFERING_CHANGED') return reload({previousOffering:seen});
             if (live()) toast((action==='replace'?'换班':'选课')+'未完成，'+error.message, true);
           }
           await refreshCourse(courseId);
@@ -312,13 +332,17 @@ window.ScheduleUI = (() => {
       const seats = ended ? '学期已结束' : remaining ? '余 ' + remaining + ' 席' : '已满额';
       const source = !c.joined && data.switchSources?.[c.courseId];
       const preview = data.previews?.[c.courseId];
-      const blocked = preview && (preview.blockedReason || preview.conflicts.length);
+      const blocked = preview && (preview.blockedReason || (preview.conflicts.length && !(c.conflictAllowed && c.conflictApproved)));
       const action = (key, label) => `<button type="button" class="btn ${['join','switch'].includes(key)?'primary':'ghost'}" data-enroll="${key}"
         aria-describedby="sc-course-${index} sc-times-${index} sc-queue-${index}">${label}</button>`;
       let control = '';
       if (student) {
-        if (blocked && canAdd) {
+        if (c.preselectThrough) {
+          control = '<a class="btn primary" href="#/campus/requests?view=draw">预选与抽签</a>';
+        } else if (blocked && canAdd) {
           control = action('refresh','重新核对');
+          if (preview.conflicts.length && c.conflictAllowed && !c.conflictApproved)
+            control += '<a href="#/campus/requests?view=apply&conflict='+encodeURIComponent(c.courseId)+'">申请冲突选课</a>';
         } else if (source && canAdd) {
           if (source.addOpensOn && today < source.addOpensOn) control = '<small>原班尚未开放退课</small>';
           else if (today > source.dropClosesOn) control = '<small>原班退课已截止</small>';
@@ -328,6 +352,8 @@ window.ScheduleUI = (() => {
         if (c.position) control += action('cancel','取消候补');
         if (c.blockedReason && !c.joined) control += action('cancel','撤销申请');
       } else if (canAdd && c.waiting > 0) control = action('retry','检查递补');
+      if (!student && ctx.role==='ADMIN' && !c.enrolled && !c.waiting && !ended)
+        control += '<a href="#/campus/requests?view=draw&course='+encodeURIComponent(c.courseId)+'">预选与抽签</a>';
       const status = ended ? '' : early ? esc(c.addOpensOn)+' 开放' :
         c.joined && !canDrop ? '退课已截止' : !canAdd ? '选课已截止' : '';
       const times = c.sessionCount ? `<details data-meetings="${esc(c.courseId)}"><summary>查看 ${c.sessionCount} 场</summary>

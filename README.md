@@ -81,12 +81,12 @@ python -X utf8 tools/verify_mysql.py --jar target/verification/student-managemen
 | 项 | 数量 |
 |---|---|
 | 页面 / 界面 | 教务、教师、学生按身份显示入口，详见[路由与操作](backend/README.md#八-folio-前端可交互) |
-| 接口 | **85** 个控制器映射方法，按 HTTP 方法与路径去重共 [86 项](02-交付报告/待办验收-2026-12-16/H2接口.md)，含批量加入成员的两条路径 |
-| 数据表 | 35 张应用表，含 `id_seq`、`auth_session`、`grade_audit_event`；生产另有 Flyway history |
-| Java 类 | 129 个生产 Java 文件 |
+| 接口 | **93** 个控制器映射方法，按 HTTP 方法与路径去重共 94 项，含批量加入成员的两条路径 |
+| 数据表 | 39 张应用表，含 `id_seq`、`auth_session`、`grade_audit_event`；生产另有 Flyway history |
+| Java 类 | 134 个生产 Java 文件 |
 | Mapper | 11 个 MyBatis XML |
-| 前端代码 | 26 个 CSS + 28 个 JS，山河昼夜图层、书封和图标随应用打包 |
-| 测试 | **344** 个 JUnit 用例定义（含 7 组参数化，展开 364 项），另有接口、浏览器、并发和部署检查 |
+| 前端代码 | 27 个 CSS + 29 个 JS，山河昼夜图层、书封和图标随应用打包 |
+| 测试 | **357** 个 JUnit 用例定义（含 7 组参数化，展开 377 项），另有接口、浏览器、并发和部署检查 |
 
 ## 使用边界
 
@@ -104,4 +104,4 @@ python -X utf8 tools/verify_mysql.py --jar target/verification/student-managemen
 
 ---
 
-生产使用 Flyway V1 至 V7。V5 增加平行班、选退课日期及并发版本。V6 提供账号限流和一次性恢复码。V7 归档已退课且未点名的请假，保留历史点名。已有有效历史的库按顺序执行待应用版本。原始十表库须先核对并显式 baseline 1。生产迁移不导入教学数据。首位教务员或教师分别用离线命令 `init-admin` 和 `init-teacher` 引导，详见[运行手册](02-交付报告/企业部署运行手册.md)。
+生产使用 Flyway V1 至 V8。V8 提供[教务申请、学分限制和预选抽签](docs/academic.md)。V5 增加平行班、选退课日期及并发版本。V6 提供账号限流和一次性恢复码。V7 归档已退课且未点名的请假，保留历史点名。已有有效历史的库按顺序执行待应用版本。原始十表库须先核对并显式 baseline 1。生产迁移不导入教学数据。首位教务员或教师分别用离线命令 `init-admin` 和 `init-teacher` 引导，详见[运行手册](02-交付报告/企业部署运行手册.md)。

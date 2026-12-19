@@ -81,7 +81,7 @@ function toast(msg, bad) {
   const el = document.createElement('div');
   el.className = 'toast' + (bad ? ' bad' : '');
   el.textContent = msg;
-  host.appendChild(el);
+  host.replaceChildren(el);
   setTimeout(() => el.remove(), 2600);
 }
 

@@ -140,11 +140,29 @@ def dump(db, database):
                     *flags, database], env=db.docker_env).stdout
 
 
+def seed_academic(base, admin):
+    student = login(base, "s2026010101")
+    term = request(base, "POST", "campus/terms", admin,
+                   dict(title="恢复核验", start="2020-01-01", end="2099-12-31"))["termId"]
+    course = request(base, "POST", "campus/offerings", admin, dict(
+        termId=term, teacherId="t_01", code="REST-1", name="学业记录恢复", credits=2, capacity=1))["courseId"]
+    request(base, "PUT", "academic/policies", admin, dict(termId=term, version=0, creditLimit=2))
+    application = request(base, "POST", "academic/requests", student, dict(
+        termId=term, kind="CREDIT", amount=4, reason="恢复核验"))["id"]
+    request(base, "POST", f"academic/requests/{application}/decision", admin,
+            dict(version=1, action="APPROVE", note="已核对"))
+    request(base, "POST", "academic/lotteries", admin, dict(courseId=course, expectedCode="REST-1",
+            expectedRevision=0, expectedTeacherId="t_01", closesOn="2099-12-01"))
+    request(base, "PUT", f"academic/lotteries/{course}/entry", student, dict(join=True))
+    request(base, "POST", f"academic/lotteries/{course}/draw", admin, dict(closeEarly=True))
+
+
 def rows_digest(sql):
     rows = sorted(line for line in sql.splitlines() if line.startswith("INSERT INTO "))
     populated = Counter(row.split('`')[1] for row in rows)
     for table in ("course_member", "campus_waitlist", "score", "scoresheet", "result_transcript",
-                  "result_change", "grade_audit_event"):
+                  "result_change", "grade_audit_event", "academic_policy", "academic_request",
+                  "academic_lottery", "academic_entry"):
         require(populated[table] > 0, "Missing recovery fixture for " + table)
     return len(rows), sha256("\n".join(rows).encode()).hexdigest()
 
@@ -175,6 +193,10 @@ def check_recovery(db, backup, jar, latest_score, began):
     require(definitions(backup) == definitions(recovered), "Restored table definitions differ")
     with test_server("--spring.profiles.active=mysql", env=db.app_env(target, demo=True), jar=jar) as base:
         student = login(base, "s2026010101")
+        desk = request(base, "GET", "academic", student)
+        require(any(t["limit"] == 2 and t["approved"] == 4 and t["enrolled"] == 2 for t in desk["credits"])
+                and any(l["subject_code"] == "REST-1" and l["draw_rank"] == 1 and l["outcome"] == "ENROLLED"
+                        for l in desk["lotteries"]), "Academic policy, approval, draw rank or seat lost in recovery")
         transcript = request(base, "GET", "results/transcript", student)
         current = [c["score"] for term in transcript["terms"] for c in term["courses"]
                    if c["subjectCode"] == "DB-201"]
@@ -222,12 +244,13 @@ def main():
                 line = f"| {group+1} | {MODES[mode]} | {rps:.1f} | {p95:.1f} | {locks} |"
                 print(line, flush=True)
                 lines.append(line)
+            seed_academic(base, admin)
         lines.append("")
         for name, records in zip(MODES, results):
             lines.append(f"- {name}的轮次中位数为 {median(r[0] for r in records):.1f} 请求/秒，"
                          f"各轮 P95 的中位数为 {median(r[1] for r in records):.1f} 毫秒。")
         lines.extend(["", restore(db, database, jar, latest_score), "",
-                      "限本机隔离教学库。每次选课从线程开始请求到响应读完计时。登录、建课、退课、回查不计入吞吐。"
+                      "恢复后另核对了学分上限、超限批复、签位和实际录取。限本机隔离教学库。每次选课从线程开始请求到响应读完计时。登录、建课、退课、回查不计入吞吐。"
                       "采样间隔为查询耗时加 200 毫秒，可能漏掉短等待，无法据此推算锁造成的延迟。"
                       "任一非预期响应、超录、递补错误或还原差异均中止，不生成通过报告。"])
     require(sha256(jar.read_bytes()).hexdigest() == digest, "JAR changed during verification")

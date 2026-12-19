@@ -325,7 +325,7 @@ def check_deployment_contracts(problems):
     require(len(statements) == 23 and all(s.startswith(('create table if not exists ', 'insert into campus_mutex '))
                                          for s in statements[2:]), v3_path, 'V3 除角色升级外仅允许新表与互斥行')
     require(mysql_tables == h2_tables and len(mysql_tables) == 39, h2_path,
-            'MySQL/H2 的 35 张表必须具有相同字段、约束及会话/审计索引')
+            'MySQL/H2 的 39 张表必须具有相同字段、约束及会话/审计索引')
     require(hashlib.sha256(v1.encode('utf-8')).hexdigest() == V1_SHA256, v1_path,
             'V1 必须与 git 16c5c41:backend/sql/01-schema.sql 一致（按 LF 校验）')
     require(len(v1_tables) == 10 and set(v2_tables) == {'auth_session', 'grade_audit_event'}, v2_path,
@@ -405,8 +405,9 @@ def check_deployment_contracts(problems):
         require(command in manual, manual_path, '手册缺少实际管理命令 ' + command.strip())
     require('FOLIO_INITIAL_TEACHER_PASSWORD' in manual and '隐藏输入' in manual, manual_path,
             '首位教师引导须说明安全口令输入方式')
-    require('35 张应用表' in manual and '12 张业务表' not in manual, manual_path,
-            '表数口径应为 35 张应用表，Flyway history 另计')
+    require(f'{len(mysql_tables)} 张应用表' in manual and '12 张业务表' not in manual, manual_path,
+            f'表数口径应为 {len(mysql_tables)} 张应用表，Flyway history 另计')
+    require(Path(v8_path).name in manual and 'V1 至 V8' in manual, manual_path, '手册须列出 V8 教务迁移和新库版本范围')
     for obsolete in ('backend/tools/migrate_passwords.py', '父任务负责', '未在 Linux CI 直接调用'):
         require(obsolete not in manual, manual_path, '手册仍引用过期占位 ' + obsolete)
 

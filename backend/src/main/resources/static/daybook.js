@@ -88,7 +88,7 @@ const Daybook = (() => {
     const groups = [
       ['上课', ['timetable','exams','attendance','enroll']],
       ['成绩', ['weights','reviews','attempts','transcript']],
-      ['消息与账号', ['notices','security']]
+      ['办事与消息', ['requests','notices','security']]
     ];
     const entries = new Map(CampusUI.commands('STUDENT').map(c=>[c.to.split('/').pop(),c]));
     entries.set('security',{to:'#/account/security',label:'账号与安全',icon:'lock-keyhole'});

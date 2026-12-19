@@ -66,7 +66,7 @@ python -X utf8 tools/check_layout.py --jar $jar --output "$dir/layout"
 python -X utf8 tools/shan_audit.py --jar $jar --output "$dir/shan"
 ```
 
-- [升级回归](verify_upgrade.py)用当前 JAR 和 Flyway target=4 准备旧库，迁至 V7，检查失效请假归档与点名快照，再用教学配置在 MySQL 上逐条回查接口，验证 1,001 门课程和 1,001 条通知的首尾页与搜索。
+- [升级回归](verify_upgrade.py)用当前 JAR 和 Flyway target=4 准备旧库，迁至 V8，检查失效请假归档与点名快照，再用教学配置在 MySQL 上逐条回查接口，验证 1,001 门课程和 1,001 条通知的首尾页与搜索。
 - [成绩完整性回归](verify_grade_integrity.py)在一次性 MySQL 的 V4 名册中构造缺档，验证升级前后的[只读排查](../sql/check_grade_rosters.sql)、分组失效、移除拦截、修复后的公布与学生可见性，以及跨课程错组、漏传分项和主动清空的区别。
 - [接口回查](verify_routes.py)以运行时 MVC 映射为分母，包含 30 组排课排序对照、审批预览权限和批准、驳回后的回查。
 - [试用样本](prepare_observation.py)核验两份 121 人漏分样本和两组跨周排课样本。加 `--serve` 可保留本次回环服务直到在该终端按回车。详见[主持人说明](../../02-交付报告/五维进阶/试用说明.md)和[离线观察表](../../02-交付报告/五维进阶/任务观察.html)。
@@ -74,7 +74,7 @@ python -X utf8 tools/shan_audit.py --jar $jar --output "$dir/shan"
 - [候补容量对照](verify_waitlist.py)使用独立的 MySQL 容器。先逐次比对 1、3、5 人班的候补票与通知，再让两个独立 JVM 连接同一库，模拟开放日到达。输出仅含合成标识。
 - MySQL 各脚本用 Docker 新建一次性容器、随机回环端口和独立数据库。默认退出时清理。常规回归含生产迁移与教学流程，`--migrations-only` 仅查生产迁移和会话。用 `python -X utf8 tools/verify_mysql.py --campus-only --jar $jar` 可单独检查三端接口、双人审批和并发选课。
 - 选课并发测试从独立连接锁住课程 A，查 `performance_schema.data_locks` 确认 A 的选课请求正在等待，要求同班另一人先完成课程 B 的选课。此时排课写入必须等待。释放锁后复核两个请求均已完成，再检查同一学生的冲突课、顺序相反的两条候补队列和 10 轮最后一席竞争。
-- `--campus-ui-only` 单独运行教务、排课和成绩三组 MySQL 浏览器流程。各套件独立建库、串行运行，使用默认镜像。主脚本与该入口都会核查 pytest 执行结果，跳过、漏跑必需场景和空报告均判失败。
+- `--campus-ui-only` 单独运行教务、排课、成绩和[教务申请](academic_ui_test.py)四组 MySQL 浏览器流程。各套件独立建库、串行运行，使用默认镜像。主脚本与该入口都会核查 pytest 执行结果，跳过、漏跑必需场景和空报告均判失败。
 - [窄屏触控](verify_touch.py)在新的 H2 临时库中用 390 × 844 的触屏浏览器模拟学籍翻页、通知末页已读、选课与查看未公布成绩。它不连接手机。
 - [录分交互](score_editor_ui_test.py)覆盖断网重试、两窗口版本冲突、缺分定位、批量操作和四档宽度。
 - [网络回归](interaction_ui_test.py)分别模拟单个请求超时和看板仍有课表请求时的超时。前者须清空进度，后者须保留进度至课表返回。

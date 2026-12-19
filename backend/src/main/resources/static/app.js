@@ -1653,7 +1653,7 @@ function openDeleteClass(current) {
   mask.innerHTML = `
     <div class="modal">
       <h3>删除班级</h3>
-      <div class="sub">将删除 <b>${esc(current.name)}</b>（${current.studentCount} 名学生）。此操作不可恢复。</div>
+      <div class="sub">将删除 <b>${esc(current.name)}</b>（${current.studentCount} 名学生）。有专业归属或必修要求的班级不能删除。此操作不可恢复。</div>
       <div id="dc-err"></div>
       <div class="actions">
         <button class="btn ghost" id="dc-cancel">取消</button>
@@ -1676,7 +1676,11 @@ function openDeleteClass(current) {
       renderDirectory();
     } catch (e) {
       if (!view.current()) return;
-      if (e.error === 'CLASS_IN_USE') {
+      if (e.error === 'CLASS_CONFIGURED') {
+        const detail = e.body || {};
+        mask.querySelector('#dc-err').textContent = '专业 ' + (detail.major || '未设置') +
+          '，必修 ' + (detail.required || 0) + ' 门。请教务在班级必修清单核对并解除关联后重试。';
+      } else if (e.error === 'CLASS_IN_USE') {
         const r = e.body.relation || {};
         dir.relation = {
           message: e.message,

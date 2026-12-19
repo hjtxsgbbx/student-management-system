@@ -4,7 +4,7 @@ const Staff = (() => {
   'use strict';
   const narrow = matchMedia('(max-width:790px)');
   const groups = [
-    ['概览与消息', ['home','notices','alerts']],
+    ['概览与消息', ['home','requests','notices','alerts']],
     ['人员与课程', ['staff','directory','terms','handoff']],
     ['教学安排', ['timetable','exams','enroll','attendance']],
     ['成绩管理', ['weights','reviews','attempts','transcript']]

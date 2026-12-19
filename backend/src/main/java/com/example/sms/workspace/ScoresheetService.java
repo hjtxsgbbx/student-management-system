@@ -184,6 +184,9 @@ public class ScoresheetService {
             if (inputs.size() != roster.members()) throw GradeRoster.conflict();
         }
 
+        var deferred = publication.deferred(sheet.getScoresheetId(),false);
+        if (inputs.stream().anyMatch(input->input.score()!=null && deferred.contains(input.studentId())))
+            throw ApiException.of(HttpStatus.CONFLICT,"DEFER_APPROVED","已批准缓考，请保留缓考状态，公布后通过缓考核分办理");
         // 先整体校验：只要有一行非法，整次暂存都不生效（不做部分保存）
         List<Map<String, Object>> fieldErrors = new ArrayList<>();
         var seen = new HashSet<String>();

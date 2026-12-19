@@ -1,18 +1,18 @@
 /* Campus routes share the same login, request lifetime and keyboard navigation as the gradebook. */
 const CampusUI = (() => {
   const titles = {
-    home:'教务概览', staff:'教师管理', terms:'学期与开课', handoff:'授课交接',
+    requests:'教务申请', home:'教务概览', staff:'教师管理', terms:'学期与开课', handoff:'授课交接',
     directory:'学籍与专业', alerts:'异常与记录', notices:'站内通知', timetable:'课程表',
     exams:'考试安排', attendance:'考勤与请假', enroll:'选课与候补', weights:'分项成绩',
     reviews:'成绩复核', attempts:'补考与重修', transcript:'学期成绩单'
   };
   const roles = {
-    ADMIN:['home','staff','terms','handoff','directory','alerts','timetable','exams','enroll','attendance','reviews','attempts','transcript','notices'],
-    TEACHER:['home','timetable','attendance','weights','reviews','attempts','exams','enroll','alerts','notices'],
-    STUDENT:['home','timetable','enroll','attendance','exams','weights','reviews','attempts','transcript','notices']
+    ADMIN:['home','staff','terms','handoff','directory','alerts','timetable','exams','enroll','attendance','reviews','attempts','transcript','requests','notices'],
+    TEACHER:['home','timetable','attendance','weights','reviews','attempts','exams','enroll','alerts','requests','notices'],
+    STUDENT:['home','timetable','enroll','attendance','exams','weights','reviews','attempts','transcript','requests','notices']
   };
   const icons = {
-    home:'layout-dashboard',staff:'users-round',terms:'book-open',handoff:'users-round',
+    requests:'clipboard-list',home:'layout-dashboard',staff:'users-round',terms:'book-open',handoff:'users-round',
     directory:'graduation-cap',alerts:'clipboard-list',notices:'file-text',timetable:'calendar-days',
     exams:'notebook-pen',attendance:'users-round',enroll:'book-open',weights:'chart-no-axes-column-increasing',
     reviews:'file-check-2',attempts:'refresh-cw',transcript:'file-text'
@@ -39,7 +39,7 @@ const CampusUI = (() => {
   const schedule = ['attendance','timetable','exams','enroll'];
   const results = ['reviews','attempts','weights','transcript'];
 
-  async function render(tab) {
+  async function render(tab, previousOffering = null) {
     const user = Store.me, role = user.role, admin=role==='ADMIN', tabs=roles[role];
     if (!tabs?.includes(tab)) { navigate('home'); return; }
     app.innerHTML = shell({activeKey:'campus',topTitle:title(tab,role),
@@ -59,7 +59,7 @@ const CampusUI = (() => {
           history.replaceState(history.state, '', '#/campus/'+tab+(params.size ? '?'+params : ''));
         }
       }
-      return render(tab);
+      return render(tab, resolved?.previousOffering);
     };
     const ctx={root,tab,role,user,active,reload,navigate,api:(...args)=>Enterprise.request(view,...args),esc,toast};
     try {
@@ -69,8 +69,12 @@ const CampusUI = (() => {
         Daybook.restore('home');
         return;
       }
+      if (tab==='requests') {
+        await AcademicUI.render(ctx);
+        return active() ? root : null;
+      }
       if (schedule.includes(tab)) {
-        await ScheduleUI.render(ctx);
+        await ScheduleUI.render(ctx, previousOffering);
         return active() ? root : null;
       }
       if (results.includes(tab)) {
@@ -206,10 +210,10 @@ const CampusUI = (() => {
       [['我的课程','enroll',d.courses.length],['课表安排','timetable',d.sessions.filter(x=>x.kind==='CLASS').length],['考试','exams',d.sessions.filter(x=>x.kind==='EXAM').length],['未读通知','notices',unread]];
     const groups=admin ? [
       ['师生与学籍',['staff','directory','handoff','alerts']],
-      ['课程与考务',['terms','timetable','exams','enroll','attendance']],
+      ['课程与考务',['terms','timetable','exams','enroll','attendance','requests']],
       ['成绩与通知',['reviews','attempts','transcript','notices']]
     ] : [
-      ['教学安排',['timetable','attendance','exams','enroll']],
+      ['教学安排',['timetable','attendance','exams','enroll','requests']],
       ['成绩与通知',['weights','reviews','attempts','alerts','notices']]
     ];
     const scoped=admin && new URLSearchParams(location.hash.split('?')[1]).get('termId');

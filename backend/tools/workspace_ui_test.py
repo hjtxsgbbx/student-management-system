@@ -159,7 +159,7 @@ def test_board_resume_scoped_and_keyboard_capture(page):
 def test_staff_service_permissions_and_attendance_shortcut(page):
     page.emulate_media(reduced_motion='reduce')
     common = {'home', 'notices', 'alerts', 'timetable', 'exams', 'enroll',
-              'attendance', 'reviews', 'attempts'}
+              'attendance', 'reviews', 'attempts', 'requests'}
     for account, extra in [(TEACHER, {'weights'}), (('admin01', '123456'),
                             {'staff', 'directory', 'terms', 'handoff', 'transcript'})]:
         login(page, account)

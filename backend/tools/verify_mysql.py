@@ -715,7 +715,7 @@ def verify_demo(db, jar, skip_e2e, workers=1):
 def verify_campus_ui(jar):
     # campus_test_server owns one disposable database container per pytest process.
     env = dict(test_environment(), SMS_TEST_JAR=str(jar), SMS_CAMPUS_DOCKER='1')
-    for name in ('campus', 'schedule', 'results'):
+    for name in ('campus', 'schedule', 'results', 'academic'):
         result = run_pytest(f'tools/{name}_ui_test.py', env=env)
         output = result.stdout + result.stderr
         match = re.search(r'\b[1-9]\d* passed\b', output)

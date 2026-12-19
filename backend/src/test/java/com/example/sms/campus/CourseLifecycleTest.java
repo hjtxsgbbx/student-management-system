@@ -117,7 +117,9 @@ class CourseLifecycleTest extends ApiTestSupport {
         assertThat(jdbc.queryForObject("SELECT code FROM course WHERE course_id=?",String.class,id)).isEqualTo(CODE);
         expect(400,postReq("/api/teacher/courses",teacherToken(),"{\"code\":\"MATH-LONG-2024\",\"name\":\"已占用\"}"));
         ok(postReq(CATALOG,admin,offering(term,"t_02").replace(CODE,"MATH-LONG-2024").replace("Linear Algebra","数学基础")));
-        ok(postReq(ENROLL+id,studentToken(),"{}"));
+        String current = studentToken();
+        expect(409,postReq(ENROLL+id,current,"{}"));
+        ok(postReq(ENROLL+id+"?expectedRevision=1&expectedTeacherId=t_01&expectedCode=MATH-LONG-2024",current,"{}"));
         String next=change.replace("revision\":0","revision\":1");
         expect(409,putReq(path,admin,next.replace("数学基础","教学记录不可改")));
         assertThat(ok(putReq(path,admin,next.replace("2199-10-02","2199-10-05"))).path("revision").asInt()).isEqualTo(2);
@@ -163,7 +165,9 @@ class CourseLifecycleTest extends ApiTestSupport {
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM campus_log WHERE action_name='修改开课'", Integer.class)).isZero();
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM campus_notice WHERE event_key LIKE 'offering-%'", Integer.class)).isZero();
         ok(putReq(path, admin, capacityEdit(0, 2)));
-        assertThat(ok(postReq(ENROLL + id, login("s2026010103"), "{}")).path("status").asText()).isEqualTo("WAITING");
+        String third=login("s2026010103");
+        expect(409,postReq(ENROLL+id,third,"{}"));
+        assertThat(ok(postReq(ENROLL + id+"?expectedRevision=1&expectedTeacherId=t_01&expectedCode="+CODE, third, "{}")).path("status").asText()).isEqualTo("WAITING");
         assertThat(jdbc.queryForList("SELECT student_id FROM course_member WHERE course_id=?", String.class, id))
                 .containsExactlyInAnyOrder("stu_0101", "stu_0102");
     }
