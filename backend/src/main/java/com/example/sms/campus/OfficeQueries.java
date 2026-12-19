@@ -140,7 +140,7 @@ final class OfficeQueries {
                 """+COURSES+" WHERE "+SETUP+scope
                 +" UNION ALL SELECT "+identity+"""
                 'pending','成绩待审批',s.sno,s.name,ss.scoresheet_id,rc.student_id,
-                CASE WHEN rc.kind IN ('MAKEUP','RETAKE') THEN 'attempts' ELSE 'reviews' END
+                CASE WHEN rc.kind IN ('MAKEUP','RETAKE','DEFERRED_EXAM') THEN 'attempts' ELSE 'reviews' END
                 """+pending
                 +" UNION ALL SELECT "+identity+"""
                 'missing','公布后缺分',s.sno,s.name,ss.scoresheet_id,s.student_id,'reviews'

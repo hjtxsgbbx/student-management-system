@@ -66,7 +66,7 @@ class TranscriptService {
         Map<String, List<String>> attempts = new LinkedHashMap<>();
         jdbc.query("""
                 SELECT scoresheet_id,kind FROM result_change
-                WHERE student_id=? AND status='APPROVED' AND kind IN ('MAKEUP','RETAKE')
+                WHERE student_id=? AND status='APPROVED' AND kind IN ('MAKEUP','RETAKE','DEFERRED_EXAM')
                 ORDER BY applied_version
                 """, (rs, i) -> new Attempt(rs.getString(1), rs.getString(2)), studentId)
                 .forEach(a -> attempts.computeIfAbsent(a.sheetId, k -> new ArrayList<>()).add(a.kind));
@@ -78,7 +78,7 @@ class TranscriptService {
             String state = extra.isEmpty() ? (missed ? g.parts().examState() : "REGULAR") : extra.get(extra.size() - 1);
             Term term = terms.computeIfAbsent(g.termId(), k -> new Term(k, g.termTitle(), student, new ArrayList<>()));
             term.courses.add(new Line(g.subjectCode(), g.courseName(), g.credits(), g.score(), points(g.score()),
-                    state, 1 + extra.size(), g.className()));
+                    state, 1 + (int)extra.stream().filter(k->!"DEFERRED_EXAM".equals(k)).count(), g.className()));
         }
         return List.copyOf(terms.values());
     }

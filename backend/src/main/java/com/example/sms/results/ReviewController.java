@@ -127,7 +127,11 @@ public class ReviewController {
         if (body.score == null) throw ValidationEx.field("score", null, "请填写申请分数");
         boolean missed = t.score() == null && ("ABSENT".equals(t.examState()) || "DEFERRED".equals(t.examState()));
         boolean failed = t.score() != null && t.score().compareTo(BigDecimal.valueOf(60)) < 0;
-        boolean allowed = switch (body.kind == null ? "" : body.kind) {
+        // Legacy clients submit MAKEUP for an approved deferral. It is still the first sitting.
+        String kind = missed && "DEFERRED".equals(t.examState()) && "MAKEUP".equals(body.kind)
+                ? "DEFERRED_EXAM" : body.kind;
+        boolean allowed = switch (kind == null ? "" : kind) {
+            case "DEFERRED_EXAM" -> missed && "DEFERRED".equals(t.examState());
             case "CORRECTION" -> t.score() != null && t.score().compareTo(body.score) != 0;
             case "SUPPLEMENT" -> t.score() == null && !missed;
             case "MAKEUP" -> failed || missed;
@@ -141,12 +145,12 @@ public class ReviewController {
                     INSERT INTO result_change(change_id,scoresheet_id,student_id,kind,original_score,proposed_score,
                         reason,requested_by,requested_at,status,open_slot)
                     VALUES(?,?,?,?,?,?,?,?,?,'PENDING',1)
-                    """, id, t.sheetId(), t.studentId(), body.kind, t.score(), body.score, ResultStore.note(body.reason),
+                    """, id, t.sheetId(), t.studentId(), kind, t.score(), body.score, ResultStore.note(body.reason),
                     teacher.userId(), Times.now());
         } catch (DuplicateKeyException ex) {
             throw ResultStore.conflict("已有一项待审批的变更，请等待教务处理");
         }
-        inbox.notify("ADMIN", null, "有成绩变更申请待审批", tab(body.kind), "change:" + id);
+        inbox.notify("ADMIN", null, "有成绩变更申请待审批", tab(kind), "change:" + id);
         return Map.of("id", id);
     }
 
@@ -238,7 +242,7 @@ public class ReviewController {
     }
 
     private static String tab(String kind) {
-        return "MAKEUP".equals(kind) || "RETAKE".equals(kind) ? "attempts" : "reviews";
+        return "DEFERRED_EXAM".equals(kind) || "MAKEUP".equals(kind) || "RETAKE".equals(kind) ? "attempts" : "reviews";
     }
 
     private static void checkVersion(Target t, Integer version) {

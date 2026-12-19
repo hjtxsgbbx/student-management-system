@@ -64,12 +64,27 @@ public class ResultPublication {
         }
     }
 
+    public Set<String> deferred(String sheetId, boolean pending) {
+        return new HashSet<>(jdbc.queryForList("""
+                SELECT r.actor_id FROM academic_request r
+                JOIN course_member m ON m.course_id=r.course_id AND m.student_id=r.actor_id
+                JOIN scoresheet sh ON sh.group_id=m.group_id
+                WHERE sh.scoresheet_id=? AND r.kind='DEFER' AND
+                """ + (pending ? " r.open_key IS NOT NULL" : " r.status='APPROVED'"),String.class,sheetId));
+    }
+
     public Set<String> validate(Scoresheet sheet, List<ScoreRow> all) {
         String id = sheet.getScoresheetId();
         List<Weights> schemes = jdbc.query("""
                 SELECT practice_pct,routine_pct,exam_pct FROM result_scheme WHERE scoresheet_id=?
                 """, (rs, i) -> new Weights(rs.getInt(1), rs.getInt(2), rs.getInt(3)), id);
-        if (schemes.isEmpty()) return Set.of();
+        if (!deferred(id,true).isEmpty()) throw ApiException.of(HttpStatus.CONFLICT,"DEFER_PENDING",
+                "本班有待审核缓考，办结并核对成绩单后再公布");
+        Set<String> approved=deferred(id,false);
+        if (all.stream().anyMatch(row->approved.contains(row.getStudentId()) &&
+                (row.getScore()!=null || !"DEFERRED".equals(row.getExamState()))))
+            throw ApiException.of(HttpStatus.CONFLICT,"DEFER_CHANGED","缓考记录与成绩不一致，无法公布");
+        if (schemes.isEmpty()) return approved;
         Weights weights = schemes.get(0);
         weights.validate();
         Map<String, ComponentRow> components = jdbc.query("""

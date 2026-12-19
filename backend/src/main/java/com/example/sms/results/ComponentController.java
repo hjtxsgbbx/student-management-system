@@ -132,6 +132,12 @@ public class ComponentController {
             ComponentRow saved = input == null ? null : expected.remove(input.studentId);
             if (saved == null) throw rosterChanged();
             ComponentRow row = input.checked(saved, weights);
+            if ("DEFERRED".equals(saved.examState()) && !"DEFERRED".equals(row.examState())
+                    && jdbc.queryForObject("""
+                      SELECT COUNT(*) FROM academic_request WHERE kind='DEFER' AND status='APPROVED'
+                      AND course_id=? AND actor_id=?
+                      """,Integer.class,sheet.course,input.studentId)>0)
+                throw ResultStore.conflict("已批准缓考，不能直接修改考试状态");
             rows.add(row);
             totals.add(new ScoreInput(row.studentId(), row.total(weights)));
         }

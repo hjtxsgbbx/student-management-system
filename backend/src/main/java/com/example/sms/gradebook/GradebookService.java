@@ -26,9 +26,11 @@ public class GradebookService {
     private final ScoresheetMapper sheets;
     private final ScoreMapper scores;
     private final GradeAuditRecorder audit;
+    private final org.springframework.jdbc.core.JdbcTemplate db;
 
     public GradebookService(GradebookMapper book, CourseService courses, ScoresheetMapper sheets,
-                            ScoreMapper scores, GradeAuditRecorder audit) {
+                            ScoreMapper scores, GradeAuditRecorder audit, org.springframework.jdbc.core.JdbcTemplate db) {
+        this.db=db;
         this.book = book;
         this.courses = courses;
         this.sheets = sheets;
@@ -81,13 +83,23 @@ public class GradebookService {
 
     @Transactional(readOnly = true)
     public byte[] export(String teacher, String courseId, String groupId) {
-        publishedSheet(teacher, courseId, groupId);
+        var sheet = publishedSheet(teacher, courseId, groupId);
+        var attempts = new java.util.HashMap<String,String>();
+        db.query("""
+                SELECT student_id,kind FROM result_change WHERE scoresheet_id=? AND status='APPROVED'
+                    AND kind IN ('MAKEUP','RETAKE','DEFERRED_EXAM') ORDER BY applied_version
+                """,rs->{ attempts.put(rs.getString(1),switch (rs.getString(2)) {
+                    case "DEFERRED_EXAM" -> "缓考";
+                    case "MAKEUP" -> "补考";
+                    default -> "重修";
+                }); },sheet.getScoresheetId());
         StringBuilder csv = new StringBuilder("\uFEFF课程编号,分组编号,学号,姓名,已公布分数,状态\r\n");
         for (ScoreRow row : scores.findAllByGroup(groupId)) {
             if (row.getScore() == null && row.getExamState() == null) continue;
             String state = row.getScore() != null
                     ? (row.getScore().intValue() < 60 ? "不及格" : "及格")
                     : ("ABSENT".equals(row.getExamState()) ? "缺考" : "缓考");
+            if (attempts.containsKey(row.getStudentId())) state+="（"+attempts.get(row.getStudentId())+"）";
             csv.append(field(courseId)).append(',').append(field(groupId)).append(',')
                     .append(field(row.getSno())).append(',').append(field(row.getName())).append(',')
                     .append(row.getScore() == null ? "" : row.getScore().toPlainString())
