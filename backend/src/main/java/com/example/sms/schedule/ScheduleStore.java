@@ -35,7 +35,7 @@ class ScheduleStore {
                    LocalDate endsOn, String teacher, BigDecimal credits, int capacity,
                    int enrolled, int waiting, Integer roomLimit, boolean joined,
                    Integer position, String blockedReason, String termId, LocalDate addOpensOn,
-                   LocalDate addClosesOn, LocalDate dropClosesOn, int sessionCount, String sectionCode) {}
+                   LocalDate addClosesOn, LocalDate dropClosesOn, int sessionCount, String sectionCode, int revision, String teacherId) {}
     record Term(String termId, String title) {}
     record SwitchSource(String courseId, String teacher, LocalDate addOpensOn, LocalDate dropClosesOn,
                         String sourceTeacherId, String targetTeacherId, String sectionCode) {}
@@ -165,7 +165,7 @@ class ScheduleStore {
                      AND w.ticket<=q.ticket AND w.blocked_reason IS NULL) END,
                   q.blocked_reason,o.term_id,o.add_opens_on,COALESCE(o.add_closes_on,t.ends_on),
                   COALESCE(o.drop_closes_on,t.ends_on),
-                  (SELECT COUNT(*) FROM campus_session s WHERE s.course_id=c.course_id), c.code AS section_code
+                  (SELECT COUNT(*) FROM campus_session s WHERE s.course_id=c.course_id), c.code AS section_code,o.revision,c.owner_teacher_id
                 """ + OPENINGS + """
                 LEFT JOIN campus_waitlist q ON q.course_id=c.course_id AND q.student_id=?
                 WHERE
@@ -179,7 +179,7 @@ class ScheduleStore {
                         rs.getBigDecimal(8), rs.getInt(9), rs.getInt(10), rs.getInt(11),
                         rs.getObject(12, Integer.class), rs.getInt(13) > 0, rs.getObject(14, Integer.class), rs.getString(15),
                         rs.getString(16), rs.getObject(17, LocalDate.class), rs.getObject(18, LocalDate.class),
-                        rs.getObject(19, LocalDate.class), rs.getInt(20), rs.getString("section_code")));
+                        rs.getObject(19, LocalDate.class), rs.getInt(20), rs.getString("section_code"),rs.getInt("revision"),rs.getString("owner_teacher_id")));
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)

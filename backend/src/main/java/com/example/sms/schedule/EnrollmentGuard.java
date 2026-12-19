@@ -15,10 +15,12 @@ public class EnrollmentGuard {
     private final JdbcTemplate jdbc;
     private final ApplicationEventPublisher events;
     private final boolean sharedAdmissions;
+    private final AcademicRules rules;
 
-    public EnrollmentGuard(JdbcTemplate jdbc, ApplicationEventPublisher events,
+    public EnrollmentGuard(JdbcTemplate jdbc, ApplicationEventPublisher events, AcademicRules rules,
                            @Value("${spring.datasource.driver-class-name}") String driver) {
         this.jdbc = jdbc;
+        this.rules = rules;
         this.events = events;
         this.sharedAdmissions = "com.mysql.cj.jdbc.Driver".equals(driver);
     }
@@ -101,6 +103,7 @@ public class EnrollmentGuard {
         Seats seats = seats(courseId, "");
         if (seats == null) return; // Historical courses have no elective seat limit.
         seats.requireOpen(true);
+        requireOrdinary(courseId);
         if (seats.used + studentIds.size() > seats.limit) {
             throw conflict("COURSE_FULL", "课程或上课、考试教室容量不足，剩余 "
                     + Math.max(0, seats.limit - seats.used) + " 个名额");
@@ -126,7 +129,16 @@ public class EnrollmentGuard {
             JOIN course_member m ON m.course_id=b.course_id
             """;
 
+    void requireOrdinary(String courseId) {
+        if (jdbc.queryForObject("SELECT COUNT(*) FROM academic_lottery WHERE course_id=? AND drawn_at IS NULL",
+                Integer.class,courseId)>0) throw conflict("PRESELECTION","预选中，请通过教务申请参加抽签");
+    }
+
     String clash(String courseId, String studentId) {
+        return rules.check(courseId, studentId, rawClash(courseId,studentId));
+    }
+
+    String rawClash(String courseId, String studentId) {
         return jdbc.queryForObject("""
                 SELECT CASE
                   WHEN EXISTS (
@@ -176,6 +188,8 @@ public class EnrollmentGuard {
 
     /** Synchronous to keep removal and promotion atomic without a bean dependency cycle. */
     public void recordDeparture(String courseId, String studentId) {
+        if (count("SELECT COUNT(*) FROM academic_request WHERE course_id=? AND actor_id=? AND kind='DEFER' AND open_key IS NOT NULL",
+                courseId,studentId)>0) throw conflict("DEFER_PENDING","缓考审批中，请先撤回申请");
         // Old manual additions could leave a ticket behind. Do not promote a departing member back in.
         clearTicket(courseId, studentId);
         jdbc.update("""

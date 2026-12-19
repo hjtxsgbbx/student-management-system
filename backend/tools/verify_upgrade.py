@@ -1,4 +1,4 @@
-"""Upgrade an isolated, populated V4 database, then exercise the running V7 system."""
+"""Upgrade an isolated, populated V4 database, then exercise the running V8 system."""
 import argparse
 from hashlib import sha256
 from pathlib import Path
@@ -34,7 +34,7 @@ def check_archive(db, database):
     archive = db.sql(database, "SELECT session_id,student_id,version,leave_reason FROM campus_leave_archive").stdout.strip()
     require(live == ["prior_leave\tstu_0101\tPENDING", "prior_roll\tformer\tAPPROVED"]
             and archive == "prior_leave\tformer\t2\told request", "Migration lost or retained the wrong leave")
-    print("PASS V4 -> V7, archived orphan leave, active request and historical roll call preserved")
+    print("PASS V4 -> V8, archived orphan leave, active request and historical roll call preserved")
 
 
 def large_lists(db, database, audit):
@@ -95,7 +95,7 @@ def main():
             elapsed = large_lists(db, database, audit)
             summary = report(audit, digest, "隔离的 MySQL 8.4 教学库")
             summary += ("\n## 迁移与大列表\n\n"
-                        "使用当前 JAR 将空库迁至 V4 并写入合成数据，随后升级至 V7。核对离班申请归档、在读申请和已点名快照。"
+                        "使用当前 JAR 将空库迁至 V4 并写入合成数据，随后升级至 V8。核对离班申请归档、在读申请和已点名快照。"
                         "再分别新增 1,001 个教学班和 1,001 条通知。"
                         f"首批 20 门课的本机 HTTP 请求用时 {elapsed * 1000:.1f} 毫秒，"
                         "未嵌入课次。验证目录第 51 页、通知第 41 页、旧通知检索和已读后全局未读数。"

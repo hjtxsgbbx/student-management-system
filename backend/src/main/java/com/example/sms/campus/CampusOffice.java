@@ -214,6 +214,8 @@ public class CampusOffice {
 
     public int editOffering(CurrentUser actor, String courseId, CampusController.OfferingEdit input) {
         guard.lock();
+        if (count("SELECT COUNT(*) FROM academic_lottery WHERE course_id=? AND drawn_at IS NULL",courseId)>0)
+            throw conflict("PRESELECTION","抽签期间不能修改开课信息");
         Section section=section(courseId);
         if (section==null || section.revision()!=input.revision()
                 || count("SELECT COUNT(*) FROM course WHERE course_id=? AND owner_teacher_id=?",
@@ -277,13 +279,25 @@ public class CampusOffice {
         Section section=section(courseId);
         if (section!=null)
             checkSection(section.termId(),course.getCode(),input.to(),course.getName(),section.credits());
+        if (count("SELECT COUNT(*) FROM academic_request WHERE course_id=? AND open_key IS NOT NULL AND kind IN ('MOVE','CANCEL','EXTRA','DEFER')",
+                courseId)>0) throw conflict("APPLICATION_PENDING","请先办结本课的审批再交接");
+        if (count("SELECT COUNT(*) FROM academic_lottery WHERE course_id=? AND drawn_at IS NULL",courseId)>0)
+            throw conflict("PRESELECTION","请先完成抽签再交接");
         guard.checkHandoff(courseId,input.to());
         if (db.update("UPDATE course SET owner_teacher_id=? WHERE course_id=? AND owner_teacher_id=?",
                 input.to(),courseId,input.from())!=1) throw conflict("STALE","课程归属已变化，请刷新");
+        db.update("UPDATE campus_offering SET revision=revision+1 WHERE course_id=?",courseId);
         record(actor,"授课交接",course.getCode()+" · "+before+" → "+after);
         String key="handoff-"+id();
         inbox.notify("TEACHER",input.to(),"已接任《"+course.getName()+"》，请核对课表和班级。","home",key);
         inbox.notify("TEACHER",input.from(),"《"+course.getName()+"》已交接。","home",key);
+    }
+
+    public void release(CurrentUser actor, String classId, String faculty, String major, int year) {
+        guard.lock();
+        if (db.update("DELETE FROM campus_program WHERE class_id=? AND faculty=? AND major=? AND entry_year=?",
+                classId,faculty,major,year)!=1) throw conflict("PROGRAM_CHANGED","专业归属已更新，请刷新");
+        record(actor,"解除班级归属",classId+" · "+faculty+" · "+major+" · "+year);
     }
 
     public void program(CurrentUser actor, String classId, CampusController.Program input) {

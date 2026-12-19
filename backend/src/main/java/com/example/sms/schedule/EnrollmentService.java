@@ -40,12 +40,15 @@ class EnrollmentService {
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Result enroll(String courseId, String replaceCourseId, String expectedSourceTeacherId,
-                         String expectedTargetTeacherId) {
+                         String expectedTargetTeacherId, OfferingSnapshot snapshot) {
         String student = AuthContext.requireStudent().userId();
         // Switching changes both rosters. Take the exclusive campus lock before the normal admission
         // locks so we never upgrade a shared lock, and serialize with grade writers on the target row.
         if (replaceCourseId != null) guard.lock();
         guard.lockAdmission(courseId);
+        if (replaceCourseId == null || snapshot.expectedRevision() != null || snapshot.expectedCode() != null) {
+            snapshot.verify(jdbc, courseId, true);
+        }
         if (replaceCourseId == null) return applyUnderLock(courseId, student);
         var source = store.switchSources(student, List.of(courseId)).get(courseId);
         if (source == null || !source.courseId().equals(replaceCourseId) || store.member(courseId, student)
@@ -68,6 +71,7 @@ class EnrollmentService {
         if (seats == null) throw EnrollmentGuard.noOffering();
         if (seats.joined()) return new Result("ENROLLED", 0);
         seats.requireOpen(false);
+        guard.requireOrdinary(courseId);
         boolean available = seats.used() < seats.limit();
         List<Ticket> waiting = available ? queue(courseId) : List.of();
         if (!waiting.isEmpty()) lockApplicants(waiting, student);
@@ -216,9 +220,9 @@ class EnrollmentService {
         return promoted;
     }
 
-    private record Eligibility(String classId, String reason) {}
+    record Eligibility(String classId, String reason) {}
 
-    private Eligibility check(String courseId, String student) {
+    Eligibility check(String courseId, String student) {
         var row = jdbc.query("""
                 SELECT s.class_id, sh.status FROM student s
                 LEFT JOIN course_group g ON g.class_id=s.class_id AND g.course_id=?

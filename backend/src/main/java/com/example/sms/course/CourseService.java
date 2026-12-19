@@ -145,8 +145,10 @@ public class CourseService {
                        (SELECT COUNT(*) FROM scoresheet WHERE course_id=?) +
                        (SELECT COUNT(*) FROM grade_audit_event WHERE course_id=?) +
                        (SELECT COUNT(*) FROM campus_waitlist WHERE course_id=?) +
-                       (SELECT COUNT(*) FROM campus_session WHERE course_id=?)
-                """, Integer.class, courseId, courseId, courseId, courseId, courseId) > 0)
+                       (SELECT COUNT(*) FROM campus_session WHERE course_id=?) +
+                       (SELECT COUNT(*) FROM academic_lottery WHERE course_id=?) +
+                       (SELECT COUNT(*) FROM academic_request WHERE course_id=? AND open_key IS NOT NULL)
+                """, Integer.class, courseId, courseId, courseId, courseId, courseId,courseId,courseId) > 0)
             throw ApiException.of(HttpStatus.CONFLICT, "COURSE_HISTORY",
                     "课程已有成员、候补、课表或成绩记录，请保留原课程名称和代码");
     }

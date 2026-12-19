@@ -79,8 +79,12 @@ public class ScheduleController {
     EnrollmentService.Result enroll(@PathVariable String courseId,
                                     @RequestParam(required = false) String replaceCourseId,
                                     @RequestParam(required = false) String expectedSourceTeacherId,
-                                    @RequestParam(required = false) String expectedTargetTeacherId) {
-        return enrollment.enroll(courseId, replaceCourseId, expectedSourceTeacherId, expectedTargetTeacherId);
+                                    @RequestParam(required = false) String expectedTargetTeacherId,
+                                    @RequestParam(required = false) Integer expectedRevision,
+                                    @RequestParam(required = false) String expectedCode,
+                                    @RequestParam(required = false) String expectedTeacherId) {
+        return enrollment.enroll(courseId, replaceCourseId, expectedSourceTeacherId, expectedTargetTeacherId,
+                new OfferingSnapshot(expectedRevision,expectedCode,expectedTeacherId));
     }
 
     @DeleteMapping("/enroll/{courseId}")

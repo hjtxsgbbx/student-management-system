@@ -88,6 +88,8 @@ class TimetableService {
         rejectConflicts(conflicts);
         List<String> saved = new ArrayList<>();
         for (Slot slot : batch.rows) {
+            if (user.isTeacher() && "CLASS".equals(batch.kind) && AcademicRules.approvalRequired(jdbc,slot.courseId))
+                throw conflict("APPROVAL_REQUIRED","本学期请通过教务申请办理补课或由教务统一排课");
             String sessionId = id();
             jdbc.update("""
                     INSERT INTO campus_session(session_id,course_id,room_id,kind,session_date,starts_at,ends_at)
@@ -141,6 +143,11 @@ class TimetableService {
         guard.lock();
         Existing session = checkMove(sessionId, request);
         Slot slot = request.slot;
+        if (user.isTeacher() && "CLASS".equals(session.kind()) && AcademicRules.approvalRequired(jdbc,slot.courseId))
+            throw conflict("APPROVAL_REQUIRED","本学期请通过教务申请办理调课");
+        if ("EXAM".equals(session.kind()) && jdbc.queryForObject(
+                "SELECT COUNT(*) FROM academic_request WHERE session_id=? AND kind='DEFER' AND open_key IS NOT NULL",
+                Integer.class,sessionId)>0) throw conflict("DEFER_PENDING","该考试有缓考正在审批，请先处理申请");
         List<Clash> conflicts = new ArrayList<>();
         inspect(slot, 1, sessionId, user, conflicts);
         rejectConflicts(conflicts);

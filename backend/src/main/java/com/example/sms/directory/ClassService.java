@@ -32,9 +32,11 @@ public class ClassService {
     private final SchoolClassMapper classMapper;
     private final StudentMapper studentMapper;
     private final IdGenerator idGenerator;
+    private final org.springframework.jdbc.core.JdbcTemplate db;
 
     public ClassService(SchoolClassMapper classMapper, StudentMapper studentMapper,
-                        IdGenerator idGenerator) {
+                        IdGenerator idGenerator, org.springframework.jdbc.core.JdbcTemplate db) {
+        this.db=db;
         this.classMapper = classMapper;
         this.studentMapper = studentMapper;
         this.idGenerator = idGenerator;
@@ -121,6 +123,16 @@ public class ClassService {
             throw ApiException.withDetails(HttpStatus.CONFLICT, "CLASS_IN_USE", message,
                     Map.of("relation", relation));
         }
+        int required = db.queryForObject("SELECT COUNT(*) FROM result_required WHERE class_id=?", Integer.class, classId);
+        var majors = db.queryForList("SELECT major FROM campus_program WHERE class_id=?", String.class, classId);
+        if (required > 0 || !majors.isEmpty()) {
+            throw ApiException.withDetails(HttpStatus.CONFLICT, "CLASS_CONFIGURED",
+                    "请教务先解除专业归属和必修要求，配置仍保留。",
+                    Map.of("major", majors.isEmpty() ? "" : majors.get(0), "required", required));
+        }
+        if (db.queryForObject("SELECT COUNT(*) FROM academic_policy WHERE cohort=? AND credit_limit IS NOT NULL",
+                Integer.class,classId)>0) throw ApiException.of(HttpStatus.CONFLICT,"CLASS_POLICY","请先在教务申请中取消该班的学分上限");
+        db.update("DELETE FROM academic_policy WHERE cohort=?",classId);
         // 条件删除兜底：预检与删除之间仍可能有人加学生 / 建分组
         int deleted = classMapper.deleteIfUnused(classId);
         if (deleted == 0) {

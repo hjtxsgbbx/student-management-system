@@ -1,0 +1,114 @@
+package com.example.sms.schedule;
+
+import com.example.sms.auth.AuthContext;
+import com.example.sms.campus.PageWindow;
+import com.example.sms.common.Times;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/academic")
+@Transactional(isolation=Isolation.READ_COMMITTED,rollbackFor=Exception.class)
+public class AcademicController {
+    private final JdbcTemplate db;
+    private final EnrollmentGuard guard;
+    private final ScheduleStore store;
+    private final AcademicRules rules;
+    private final AcademicRequests requests;
+    private final CourseLottery lottery;
+
+    AcademicController(JdbcTemplate db, EnrollmentGuard guard, ScheduleStore store, AcademicRules rules,
+                       AcademicRequests requests, CourseLottery lottery) {
+        this.db=db;
+        this.guard=guard;
+        this.store=store;
+        this.rules=rules;
+        this.requests=requests;
+        this.lottery=lottery;
+    }
+
+    @GetMapping
+    @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
+    public Map<String,Object> desk(@RequestParam(defaultValue="1") int page) {
+        var u=AuthContext.require();
+        boolean admin=ScheduleStore.admin(u);
+        var result=new LinkedHashMap<String,Object>();
+        result.put("now",Times.of(Times.now()));
+        result.put("terms",db.queryForList("SELECT term_id,title,ends_on FROM campus_term ORDER BY starts_on DESC,term_id"));
+        if (admin) {
+            result.put("policies",db.queryForList("SELECT * FROM academic_policy ORDER BY term_id,cohort"));
+            result.put("classes",db.queryForList("SELECT class_id,name FROM school_class ORDER BY name"));
+        } else {
+            result.put("board",store.board());
+            if (u.isStudent()) result.put("credits",rules.credits(u.userId(),""));
+        }
+        String filter=admin?"1=1":u.isTeacher()
+                ? "(actor_role='TEACHER' AND actor_id=? OR kind='DEFER' AND teacher_id=?)"
+                : "actor_role='STUDENT' AND actor_id=?";
+        Object[] args=admin?new Object[0]:u.isTeacher()?new Object[]{u.userId(),u.userId()}:new Object[]{u.userId()};
+        int count=db.queryForObject("SELECT COUNT(*) FROM academic_request WHERE "+filter,Integer.class,args);
+        var window=PageWindow.of(page,25,count);
+        result.put("page",window);
+        result.put("requests",db.queryForList("""
+                SELECT request_id,kind,actor_id,actor_role,actor_name,term_id,course_id,summary,reason,evidence,status,
+                       version,teacher_note,teacher_id,decision,reviewed_by,submitted_at,teacher_at,decided_at
+                FROM academic_request WHERE
+                """+filter+" ORDER BY CASE WHEN open_key IS NULL THEN 1 ELSE 0 END,submitted_at DESC,request_id DESC LIMIT 25 OFFSET "
+                +window.offset(),args));
+        result.put("lotteries",db.queryForList("""
+                SELECT l.course_id,l.closes_on,l.drawn_at,c.name,o.subject_code,c.code AS section_code,t.title,
+                       o.capacity,(SELECT COUNT(*) FROM academic_entry e WHERE e.course_id=c.course_id) AS applicants,
+                       a.outcome,a.draw_rank,a.explanation
+                FROM academic_lottery l JOIN course c ON c.course_id=l.course_id
+                JOIN campus_offering o ON o.course_id=c.course_id JOIN campus_term t ON t.term_id=o.term_id
+                LEFT JOIN academic_entry a ON a.course_id=l.course_id AND a.student_id=?
+                WHERE (?='' OR c.owner_teacher_id=?) ORDER BY l.created_at DESC,l.course_id
+                """,u.isStudent()?u.userId():"",u.isTeacher()?u.userId():"",u.userId()));
+        if (admin) result.put("draws",db.queryForList("""
+                SELECT a.course_id,s.name,s.sno,a.student_id,a.draw_rank,a.outcome,a.explanation FROM academic_entry a
+                JOIN student s ON s.student_id=a.student_id WHERE a.draw_rank IS NOT NULL ORDER BY a.course_id,a.draw_rank
+                """));
+        return result;
+    }
+
+    @PutMapping("/policies")
+    public Map<String,Integer> policy(@RequestBody AcademicRules.Policy input) {
+        guard.lock();
+        return Map.of("version",rules.save(input));
+    }
+
+    @PostMapping("/requests")
+    public Map<String,String> apply(@RequestBody AcademicRequests.Application input) throws JsonProcessingException {
+        guard.lock();
+        return requests.apply(input);
+    }
+
+    @PostMapping("/requests/{id}/decision")
+    public Map<String,String> decide(@PathVariable String id,@RequestBody AcademicRequests.Decision input) throws JsonProcessingException {
+        guard.lock();
+        return requests.decide(id,input);
+    }
+
+    @PostMapping("/lotteries")
+    public Map<String,Object> start(@RequestBody CourseLottery.Start input) {
+        guard.lock();
+        return lottery.start(input);
+    }
+
+    @PutMapping("/lotteries/{course}/entry")
+    public Map<String,Object> enter(@PathVariable String course,@RequestBody CourseLottery.Entry input) {
+        guard.lock();
+        return lottery.entry(course,input);
+    }
+
+    @PostMapping("/lotteries/{course}/draw")
+    public Map<String,Object> draw(@PathVariable String course,@RequestBody CourseLottery.Draw input) {
+        guard.lock();
+        return lottery.draw(course,input);
+    }
+}

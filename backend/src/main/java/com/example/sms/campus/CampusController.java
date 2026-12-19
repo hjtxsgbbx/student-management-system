@@ -142,6 +142,13 @@ public class CampusController {
         return Map.of("saved",true);
     }
 
+    @DeleteMapping("/programs/{classId}")
+    public Map<String,Boolean> release(@PathVariable String classId, @RequestParam String faculty,
+                                       @RequestParam String major, @RequestParam int year) {
+        office.release(admin(), classId, faculty, major, year);
+        return Map.of("removed",true);
+    }
+
     record Transfer(@NotBlank @Size(max=32) String classId, @NotBlank @Size(max=32) String expectedClassId,
                     @NotBlank @Size(max=240) String reason) {}
 

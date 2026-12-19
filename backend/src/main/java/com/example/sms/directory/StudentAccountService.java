@@ -199,6 +199,9 @@ public class StudentAccountService {
             throw ApiException.withDetails(HttpStatus.CONFLICT, "STUDENT_IN_COURSE", message,
                     Map.of("relation", relation));
         }
+        if (studentMapper.hasAcademicRecord(studentId)) {
+            throw ApiException.of(HttpStatus.CONFLICT, "ACADEMIC_HISTORY", "存在教务申请或预选记录，不能删除该学生");
+        }
         if (studentMapper.hasWaitlistTicket(studentId)) {
             throw ApiException.of(HttpStatus.CONFLICT, "STUDENT_WAITLISTED",
                     "该学生仍有候补记录，请先在选课页取消候补再删除");

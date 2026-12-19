@@ -98,8 +98,15 @@
         WHERE student_id = #{studentId}
           AND NOT EXISTS (SELECT 1 FROM course_member m WHERE m.student_id = #{studentId})
           AND NOT EXISTS (SELECT 1 FROM campus_waitlist w WHERE w.student_id = #{studentId})
+          AND NOT EXISTS (SELECT 1 FROM academic_entry WHERE student_id = #{studentId})
+          AND NOT EXISTS (SELECT 1 FROM academic_request WHERE actor_role='STUDENT' AND actor_id = #{studentId})
           AND NOT EXISTS (SELECT 1 FROM score sc WHERE sc.student_id = #{studentId} AND sc.score IS NOT NULL)
     </delete>
+
+    <select id="hasAcademicRecord" resultType="boolean">
+        SELECT EXISTS (SELECT 1 FROM academic_entry WHERE student_id = #{studentId})
+            OR EXISTS (SELECT 1 FROM academic_request WHERE actor_role='STUDENT' AND actor_id = #{studentId})
+    </select>
 
     <select id="hasWaitlistTicket" resultType="boolean">
         SELECT EXISTS (SELECT 1 FROM campus_waitlist WHERE student_id = #{studentId})

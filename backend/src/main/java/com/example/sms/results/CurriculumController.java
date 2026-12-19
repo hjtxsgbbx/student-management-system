@@ -1,6 +1,7 @@
 package com.example.sms.results;
 
 import com.example.sms.auth.AuthContext;
+import com.example.sms.schedule.OfferingSnapshot;
 import com.example.sms.common.Times;
 import java.math.BigDecimal;
 import java.util.List;
@@ -32,27 +33,27 @@ public class CurriculumController {
         return actor.userId();
     }
 
-    record Cohort(String id, String name, String major, Integer year) {}
-    record Subject(String courseId, String code, String name, BigDecimal credits, String term) {}
+    record Cohort(String id, String name, String major, Integer year, String faculty) {}
+    record Subject(String courseId, String code, String name, BigDecimal credits, String term, int revision) {}
     record Required(String classId, String code, String name, BigDecimal credits) {}
     record Curriculum(List<Cohort> classes, List<Subject> subjects, List<Required> required) {}
-    record Assignment(String classId, String courseId) {}
+    record Assignment(String classId, String courseId, Integer expectedRevision, String expectedCode) {}
     record Removal(String classId, String code) {}
 
     @GetMapping
     public Curriculum list() {
         admin();
         List<Cohort> classes = jdbc.query("""
-                SELECT c.class_id,c.name,p.major,p.entry_year FROM school_class c
+                SELECT c.class_id,c.name,p.major,p.entry_year,p.faculty FROM school_class c
                 LEFT JOIN campus_program p ON p.class_id=c.class_id ORDER BY c.name
                 """, (rs, i) -> new Cohort(rs.getString(1), rs.getString(2), rs.getString(3),
-                rs.getObject(4, Integer.class)));
+                rs.getObject(4, Integer.class), rs.getString(5)));
         List<Subject> subjects = jdbc.query("""
-                SELECT c.course_id,o.subject_code,c.name,o.credits,t.title FROM campus_offering o
+                SELECT c.course_id,o.subject_code,c.name,o.credits,t.title,o.revision FROM campus_offering o
                 JOIN course c ON o.course_id=c.course_id JOIN campus_term t ON t.term_id=o.term_id
                 ORDER BY t.starts_on DESC,o.subject_code
                 """, (rs, i) -> new Subject(rs.getString(1), rs.getString(2), rs.getString(3),
-                rs.getBigDecimal(4), rs.getString(5)));
+                rs.getBigDecimal(4), rs.getString(5), rs.getInt(6)));
         List<Required> required = jdbc.query("""
                 SELECT class_id,subject_code,course_name,credits FROM result_required ORDER BY class_id,subject_code
                 """, (rs, i) -> new Required(rs.getString(1), rs.getString(2), rs.getString(3), rs.getBigDecimal(4)));
@@ -64,6 +65,10 @@ public class CurriculumController {
     public Map<String, Boolean> assign(@RequestBody Assignment request) {
         String actor = admin();
         store.lock();
+        new OfferingSnapshot(request.expectedRevision,request.expectedCode,null).verify(jdbc,request.courseId,false);
+        if (jdbc.queryForList("SELECT class_id FROM school_class WHERE class_id=? FOR UPDATE", request.classId).isEmpty()) {
+            throw ResultStore.conflict("班级已变化，请刷新");
+        }
         try {
             int count = jdbc.update("""
                     INSERT INTO result_required(class_id,subject_code,course_name,credits,created_by,created_at)
