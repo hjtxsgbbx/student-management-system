@@ -57,12 +57,17 @@ class LessonFlowTest extends ApiTestSupport {
         assertThat(ok(getReq(INDEX, student)).path("classes")).isEmpty();
         assertThat(ok(getReq(INDEX, teacher)).path("classes")).hasSize(1);
         assertThat(edit("DRAFT",0).path("revision").asInt()).isEqualTo(1);
+        JsonNode scheduled = ok(getReq(INDEX,teacher)).at("/classes/0");
+        assertThat(scheduled.path("title").asText()).isEqualTo("完整列出全部学生");
+        assertThat(scheduled.path("end").asText()).startsWith("10:30");
+        assertThat(ok(getReq(INDEX,student)).path("classes")).isEmpty();
         expect(404,getReq(PAGE,student));
         expect(409,putReq(PAGE,teacher,editBody("PUBLISH",0)));
         edit("PUBLISH",1);
         assertThat(ok(getReq(INDEX,student)).at("/classes/0/title").asText()).isEqualTo("完整列出全部学生");
         lesson.put("goal","只给老师看的修订");
         edit("DRAFT",2);
+        assertThat(ok(getReq(INDEX,student)).toString()).doesNotContain("只给老师");
         JsonNode before = ok(getReq(PAGE,student));
         assertThat(before.toString()).doesNotContain("只给老师","没有匹配也保留","要留下每门","\"answer\":\"B\"");
         assertThat(before.at("/material/goal").asText()).isEqualTo("完整列出全部学生");

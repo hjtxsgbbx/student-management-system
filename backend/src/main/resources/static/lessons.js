@@ -35,7 +35,7 @@ const Lessons = (() => {
       assignment:read('assignment'),rubric:read('rubric'),dueDays:read('dueDays')?Number(read('dueDays')):null,questions};
   }
 
-  function editor(doc={}) {
+  function editor(doc={},canRestore=false) {
     const question=(q={},n)=>`<fieldset class="ls-fields"><legend>${n===1?'课前自测':'换一个情境'}</legend>
       ${field('prompt'+n,'问题',500,q.prompt,2)}
       <div class="ls-pair">${field('a'+n,'选项 A',240,q.a)}${field('b'+n,'选项 B',240,q.b)}</div>
@@ -44,7 +44,8 @@ const Lessons = (() => {
       ${field('explanation'+n,'作答后显示的解析',800,q.explanation,3)}
       </fieldset>`;
     return `<form id="lesson-editor" class="edu-card ls-fields">
-      <div class="edu-toolbar"><h2>准备本课</h2>${btn('example','填入示例')}</div>
+      <div class="edu-toolbar"><h2>准备本课</h2>${btn('example','填入示例')}
+        ${canRestore?btn('restore','载入上次发布版'):''}</div>
       ${field('goal','本节课希望学生做到什么',120,doc.goal)}
       ${field('prerequisite','课前需要的基础（选填）',400,doc.prerequisite,2)}
       ${field('catchUp','补选、换班或请假后要补什么（选填）',400,doc.catchUp,2)}
@@ -78,14 +79,14 @@ const Lessons = (() => {
     </section>`;
   }
 
-  function inboxHtml(data,visible) {
+  function inboxHtml(data,visible,notes) {
     const pages=Math.ceil(data.total/10);
     return `<div class="edu-toolbar"><h2>作业批改</h2><span>待批改 ${data.waiting} · 共 ${data.total} 份</span></div>
       ${data.items.map(w=>`<form data-review="${esc(w.workId)}" class="ls-block ls-fields">
         <b>${esc(w.name)} · ${esc(w.sno)}　第 ${w.turn} 稿</b>
         <small>${date(w.submittedAt)}　${stateName[w.decision]}</small>
         <p>${text(w.text)}</p>
-        ${w.decision==='WAITING' && visible?`${field('feedback','给这位同学的反馈',1000,'',3)}
+        ${w.decision==='WAITING' && visible?`${field('feedback','给这位同学的反馈',1000,notes.get(w.workId),3)}
           <div class="edu-toolbar">${btn('return','退回修订')}${btn('accept','通过',true)}</div>`
           :w.feedback?`<p>反馈　${text(w.feedback)}</p>`:''}
       </form>`).join('')||'<p class="muted">暂无正式提交，学生草稿只有本人可见。</p>'}
@@ -118,7 +119,7 @@ const Lessons = (() => {
         ${w.feedback?`<p class="ls-feedback">老师的反馈　${text(w.feedback)}</p>`:''}</div>`).join('')}`;
   }
 
-function studentView(index,row,page) {
+  function studentView(index,row,page) {
     const doc=page.material;
     const seen=index.classes.slice(0,index.classes.indexOf(row)).reverse();
     const previous=seen.find(c=>c.leave || (c.folded && c.replied));
@@ -155,7 +156,7 @@ function studentView(index,row,page) {
         ${sources.length?`<div class="edu-toolbar"><select id="lesson-source" class="input" aria-label="选择要复用的课次">${selection}
             ${sources.map(s=>`<option value="${esc(s.sessionId)}">${esc(when(s))} ${esc(s.title||'草稿')}</option>`).join('')}
           </select>${btn('reuse','复用内容')}</div>`:''}
-        <div id="lesson-prep">${editor(page.draft||page.live||{})}</div>
+        <div id="lesson-prep">${editor(page.draft||page.live||{},!!page.live)}</div>
       </div><div class="ls-stack"><div id="lesson-info">${overview(page)}</div>
         <section class="edu-card ls-fields" id="lesson-inbox" hidden></section>
       </div></div>`;
@@ -171,7 +172,9 @@ function studentView(index,row,page) {
     const find=selector=>root.querySelector(selector);
     const call=(method,path,body)=>Enterprise.request(view,method,'/api/lessons/'+path,body);
     const backLink=`<a class="back-link" href="${back}">${glyph('chevron-left')}${teacher?'返回课程总览':'课程成绩与反馈'}</a>`;
-    let index,row,page,inbox,busy=false;
+    let index,row,page,inbox,busy=false,inboxRequest=0;
+    // Only keep unsent reviews inside this lesson. Submission order can change after each decision.
+    const notes=new Map();
     const path=()=>enc(row.sessionId);
 
     function status(message,error=false) {
@@ -210,24 +213,43 @@ function studentView(index,row,page) {
       };
       if (find('#lesson-query')) find('#lesson-query').oninput=e=>updateOptions(e.target.value);
       root.onsubmit=e=>e.preventDefault();
-      root.oninput=e=>{ if(e.target.form) e.target.form.dataset.edited='true'; };
+      root.oninput=e=>{
+        const form=e.target.form;
+        if (!form) return;
+        const id=form.dataset.review;
+        if (!id) {
+          form.dataset.edited='true';
+          return;
+        }
+        if (e.target.value) notes.set(id,e.target.value);
+        else notes.delete(id);
+        find('#lesson-inbox').toggleAttribute('data-edited',notes.size>0);
+      };
       root.onclick=interact;
     }
 
     function drawInbox() {
       const host=find('#lesson-inbox');
       host.hidden=!page.live?.assignment;
-      if (!host.hidden) host.innerHTML=inboxHtml(inbox,page.published);
+      host.toggleAttribute('data-edited',notes.size>0);
+      if (!host.hidden) host.innerHTML=inboxHtml(inbox,page.published,notes);
     }
 
     async function loadInbox(n) {
-      inbox=await call('GET',path()+'/work?page='+n);
-      drawInbox();
+      const ticket=++inboxRequest;
+      try {
+        const result=await call('GET',path()+'/work?page='+n);
+        if (ticket!==inboxRequest) return;
+        inbox=result;
+        drawInbox();
+      } catch (error) {
+        if (ticket===inboxRequest) throw error;
+      }
     }
 
     function syncRow() {
       if (teacher) {
-        row.title=page.live?.goal||'';
+        row.title=page.live?.goal||page.draft?.goal||'';
         row.published=page.published;
         row.draft=!!page.draft;
         find('#lesson-visibility').textContent=(page.published?'已发布':'未发布')+(page.draft?' · 有草稿':'');
@@ -244,7 +266,7 @@ function studentView(index,row,page) {
         index=await call('GET','course/'+enc(courseId));
         const classes=index.classes;
         row=requested ? classes.find(s=>s.sessionId===requested)
-          : classes.find(s=>s.date>index.today || (s.date===index.today && s.start>=index.now)) || classes.at(-1);
+          : classes.find(s=>s.date>index.today || (s.date===index.today && s.end>index.now)) || classes.at(-1);
         if (!row) {
           const message=teacher?'没有这次排课，请先在课表安排上课时间。':'本课次暂无已发布的学习内容。';
           root.innerHTML=`${backLink}<section class="edu-card ls-fields"><h2>${esc(index.name)}</h2>
@@ -265,7 +287,7 @@ function studentView(index,row,page) {
       }
     }
 
-async function interact(event) {
+    async function interact(event) {
       const button=event.target.closest('button');
       if (!button || button.closest('select') || busy || !view.current()) return;
       const action=button.dataset.do, form=button.closest('form');
@@ -273,17 +295,16 @@ async function interact(event) {
       busy=true;
       const focus=button;
       try {
-        if (['example','reuse'].includes(action) && find('#lesson-editor').hasAttribute('data-edited')
+        if (['example','reuse','restore'].includes(action) && find('#lesson-editor').hasAttribute('data-edited')
             && !await confirmAction('替换尚未保存的备课内容？')) return;
-        if (action==='withdraw' && !await confirmAction('撤回后学生暂时不能访问本课，历史作答和作业会保留。确认撤回？')) return;
-        if (!view.current()) return;
-        if (teacher && ['prev','next','return','accept','publish','withdraw'].includes(action)
-            && [...root.querySelectorAll('[data-review][data-edited]')].some(f=>f!==form)) {
-          return status('请先保存正在填写的作业反馈。',true);
-        }
         if (['publish','withdraw'].includes(action) && find('#lesson-reply[data-edited]')) {
           return status('请先发布正在编辑的回应。',true);
         }
+        if (action==='withdraw') {
+          const warning=notes.size?'未提交的作业反馈将被清除。':'';
+          if (!await confirmAction(warning+'撤回后学生暂时不能访问本课，历史作答和作业会保留。确认撤回？')) return;
+        }
+        if (!view.current()) return;
         root.setAttribute('aria-busy','true');
         root.inert=true;
         status('');
@@ -302,16 +323,16 @@ async function interact(event) {
 
     async function teach(action,form) {
       const stamp={revision:page.revision,sessionVersion:page.sessionVersion};
-      if (action==='example' || action==='reuse') {
-        let source=example;
+      if (['example','reuse','restore'].includes(action)) {
+        let source=action==='restore'?page.live:example;
         if (action==='reuse') {
           const copy=await call('GET',enc(find('#lesson-source').value));
           source=copy.live||copy.draft;
           if (!source) throw new Error('来源课次已变化，请刷新后再试。');
         }
-        find('#lesson-prep').innerHTML=editor(source);
+        find('#lesson-prep').innerHTML=editor(source,!!page.live);
         find('#lesson-editor').dataset.edited='true';
-        return status('内容已填入，请核对补学要求后保存。');
+        return status(action==='restore'?'已载入上次发布版，核对后可重新发布。':'内容已填入，请核对补学要求后保存。');
       }
       if (action==='prev'||action==='next') return loadInbox(inbox.page+(action==='next'?1:-1));
       if (action==='accept'||action==='return') {
@@ -319,6 +340,7 @@ async function interact(event) {
         if (!feedback) throw new Error('请填写给这位学生的反馈。');
         inbox=await call('PUT',path()+'/work/'+enc(form.dataset.review)+'?page='+inbox.page,
           {...stamp,feedback,decision:action==='accept'?'ACCEPTED':'RETURNED'});
+        notes.delete(form.dataset.review);
         drawInbox();
         return status('批改已保存');
       }
@@ -336,12 +358,18 @@ async function interact(event) {
       if (action!=='save') find('#lesson-info').innerHTML=overview(page);
       status({save:'草稿已保存',publish:'本课已发布',reply:'回应已发布',withdraw:'已撤回，记录保留'}[action]);
       if (['publish','withdraw'].includes(action)) {
+        ++inboxRequest;
+        if (action==='publish') find('#lesson-prep').innerHTML=editor(page.live,true);
+        if (action==='withdraw') notes.clear();
+        const host=find('#lesson-inbox');
+        host.hidden=true;
+        host.toggleAttribute('data-edited',notes.size>0);
         if (page.live?.assignment) {
           try { await loadInbox(1); }
           catch(error) {
             if (view.current()) status('本课状态已更新，作业列表读取失败。请刷新核对。',true);
           }
-        } else find('#lesson-inbox').hidden=true;
+        }
       }
     }
 

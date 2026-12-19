@@ -99,7 +99,7 @@ class LessonAccess {
         return new View(course,s,seat,page);
     }
 
-    record Item(String sessionId, int version, LocalDate date, LocalTime start, String room, String title, boolean published,
+    record Item(String sessionId, int version, LocalDate date, LocalTime start, LocalTime end, String room, String title, boolean published,
                 boolean draft, boolean leave, boolean folded, boolean replied, int tried, String work, LocalDate due) {}
     record Index(String courseId, String name, LocalDate today, LocalTime now, String entry,
                  int priorClasses, List<Item> classes) {}
@@ -109,27 +109,29 @@ class LessonAccess {
         Seat seat = seat(course);
         String student = seat==null ? "" : seat.student;
         long version = seat==null ? -1 : seat.version;
+        String material = seat==null ? "COALESCE(p.public_body,p.draft_body)" : "p.public_body";
         String sql = """
                 SELECT s.session_id,s.course_id,s.version,s.session_date,s.starts_at,r.name,
-                       p.public_body,p.is_published,p.draft_body IS NOT NULL AS has_draft,
+                       %s,p.is_published,p.draft_body IS NOT NULL AS has_draft,
                        a.leave_status,st.fold_one,st.fold_two,p.reply,st.tries_one,st.tries_two,
                        (SELECT w.decision FROM lesson_work w WHERE w.session_id=s.session_id
                           AND w.student_id=st.student_id AND w.roster_version=st.roster_version
-                          ORDER BY w.turn_no DESC LIMIT 1)
+                          ORDER BY w.turn_no DESC LIMIT 1),s.ends_at
                 FROM campus_session s JOIN campus_room r ON r.room_id=s.room_id
                 LEFT JOIN lesson_page p ON p.session_id=s.session_id AND p.course_id=s.course_id
                 LEFT JOIN campus_attendance a ON a.session_id=s.session_id AND a.student_id=?
                 LEFT JOIN lesson_study st ON st.session_id=s.session_id AND st.student_id=? AND st.roster_version=?
                 WHERE s.course_id=? AND s.kind='CLASS'
-                """ + (seat==null ? "" : " AND p.is_published=1 ") + " ORDER BY s.session_date,s.starts_at,s.session_id";
+                """.formatted(material) + (seat==null ? "" : " AND p.is_published=1 ") + " ORDER BY s.session_date,s.starts_at,s.session_id";
         var items = db.query(sql,(r,i) -> {
             var slot = session(r);
-            LessonMaterial live = decode(r.getString(7));
+            LessonMaterial doc = decode(r.getString(7));
             boolean published = r.getBoolean(8);
-            return new Item(slot.id,slot.version,slot.date,slot.start,slot.room, live==null ? "" : live.goal(),published,
+            return new Item(slot.id,slot.version,slot.date,slot.start,r.getObject(17,LocalTime.class),slot.room,
+                    doc==null ? "" : doc.goal(),published,
                     seat==null && r.getBoolean(9),"APPROVED".equals(r.getString(10)),r.getBoolean(11)||r.getBoolean(12),
                     published && !r.getString(13).isEmpty(),(r.getInt(14)>0 ? 1:0)+(r.getInt(15)>0 ? 1:0),
-                    r.getString(16),live==null || live.dueDays()==null ? null : slot.date.plusDays(live.dueDays()));
+                    r.getString(16),doc==null || doc.dueDays()==null ? null : slot.date.plusDays(doc.dueDays()));
         },student,student,version,course.id);
         int prior = seat==null ? 0 : db.queryForObject("""
                 SELECT COUNT(*) FROM campus_session WHERE course_id=? AND kind='CLASS'

@@ -198,14 +198,15 @@ const Daybook = (() => {
     let active, lastLesson, lastStatus;
     function bindCourse(current) {
       const course=current && courses.find(c=>c.courseId===current.course_id);
-      if (!course || !lead.isConnected) return;
+      const published=current && Number(current.has_lesson) && !exam(current);
+      if ((!published && !course) || !lead.isConnected) return;
       const action=lead.querySelector('.heroactions .primary');
       const button=document.createElement('button');
       button.className='primary';
       button.type='button';
       button.innerHTML=ICON.book+'翻开课程';
-      button.onclick=()=>Number(current.has_lesson) && !exam(current)
-        ? go(Lessons.url(course.courseId,current.session_id))
+      button.onclick=()=>published
+        ? go(Lessons.url(current.course_id,current.session_id))
         : Volumes.read([course],[button],Store.me,0,[courses.indexOf(course)]);
       const hasFocus=document.activeElement===action;
       action.replaceWith(button);
