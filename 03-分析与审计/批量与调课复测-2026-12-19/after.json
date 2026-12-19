@@ -1,0 +1,130 @@
+{
+  "date": "2026-12-19",
+  "build_sha256": "c4a466a5d10ee636aa48eab462b95cc1ec36fff48c569e8d4f49a9802564f656",
+  "outcomes": {
+    "H2": [
+      {
+        "case": "教师整班加入前教务改课",
+        "preview": [
+          "水彩初阶",
+          6
+        ],
+        "selfEnrollment": 409,
+        "single": 409,
+        "bulk": 409,
+        "error": "OFFERING_CHANGED",
+        "after": [
+          "高等代数",
+          0
+        ],
+        "studentJoined": false,
+        "refreshedAdded": 6,
+        "retryAdded": 0
+      },
+      {
+        "case": "同一班级等人数换人",
+        "preview": [
+          "测试甲"
+        ],
+        "status": 409,
+        "error": "ROSTER_CHANGED",
+        "after": 0,
+        "newPreview": [
+          "测试乙"
+        ],
+        "confirmed": [
+          "测试乙"
+        ]
+      },
+      {
+        "case": "教师准备补课时课程已更名",
+        "seen": "绘画训练",
+        "current": "程序设计",
+        "status": 409,
+        "error": "OFFERING_CHANGED",
+        "requests": 0
+      },
+      {
+        "case": "补课待审批期间调整容量",
+        "approval": 409,
+        "error": "APPLICATION_CHANGED",
+        "oldStatus": "OFFICE",
+        "resubmitted": "APPROVED",
+        "sessions": 1
+      },
+      {
+        "case": "同时间同教室调课",
+        "request": 409,
+        "error": "NO_SCHEDULE_CHANGE",
+        "original": 1,
+        "after": 1,
+        "unchangedNoticeDelta": 0,
+        "roomOnly": "APPROVED",
+        "newVersion": 2,
+        "roomNoticeDelta": 1
+      }
+    ],
+    "MySQL": [
+      {
+        "case": "教师整班加入前教务改课",
+        "preview": [
+          "水彩初阶",
+          6
+        ],
+        "selfEnrollment": 409,
+        "single": 409,
+        "bulk": 409,
+        "error": "OFFERING_CHANGED",
+        "after": [
+          "高等代数",
+          0
+        ],
+        "studentJoined": false,
+        "refreshedAdded": 6,
+        "retryAdded": 0
+      },
+      {
+        "case": "同一班级等人数换人",
+        "preview": [
+          "测试甲"
+        ],
+        "status": 409,
+        "error": "ROSTER_CHANGED",
+        "after": 0,
+        "newPreview": [
+          "测试乙"
+        ],
+        "confirmed": [
+          "测试乙"
+        ]
+      },
+      {
+        "case": "教师准备补课时课程已更名",
+        "seen": "绘画训练",
+        "current": "程序设计",
+        "status": 409,
+        "error": "OFFERING_CHANGED",
+        "requests": 0
+      },
+      {
+        "case": "补课待审批期间调整容量",
+        "approval": 409,
+        "error": "APPLICATION_CHANGED",
+        "oldStatus": "OFFICE",
+        "resubmitted": "APPROVED",
+        "sessions": 1
+      },
+      {
+        "case": "同时间同教室调课",
+        "request": 409,
+        "error": "NO_SCHEDULE_CHANGE",
+        "original": 1,
+        "after": 1,
+        "unchangedNoticeDelta": 0,
+        "roomOnly": "APPROVED",
+        "newVersion": 2,
+        "roomNoticeDelta": 1
+      }
+    ]
+  }
+}

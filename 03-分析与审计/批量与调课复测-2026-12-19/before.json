@@ -1,0 +1,105 @@
+{
+  "date": "2026-12-19",
+  "build_sha256": "7dc992dab5a881a89bdc5e366784a5fe6b26e5369031f6fd21f487a2689790f4",
+  "scope": "本机隔离教学库，模拟多窗口提交，均为接口调用。记录均为复现的问题。",
+  "outcomes": {
+    "H2": [
+      {
+        "case": "教师整班加入前教务改课",
+        "preview": [
+          "水彩初阶",
+          6
+        ],
+        "before": 0,
+        "self_enrollment_status": 409,
+        "teacher_status": 200,
+        "added": 6,
+        "after": [
+          "高等代数",
+          6
+        ],
+        "studentJoined": true,
+        "seenCode": "AR-A2"
+      },
+      {
+        "case": "同一班级等人数换人",
+        "preview": [
+          "测试甲"
+        ],
+        "previewCount": 1,
+        "status": 200,
+        "added": 1,
+        "actual": [
+          "测试乙"
+        ],
+        "originalPresent": false,
+        "replacementPresent": true
+      },
+      {
+        "case": "教师准备补课时课程已更名",
+        "seen": "绘画训练",
+        "http": 200,
+        "submitted": "AR-C2 · 程序设计 → 2031-11-12 08:00–09:00 明德楼 302",
+        "status": "OFFICE"
+      },
+      {
+        "case": "同时间同教室调课",
+        "request": 200,
+        "decision": "APPROVED",
+        "beforeVersion": 1,
+        "afterVersion": 1,
+        "same": true,
+        "studentNoticeDelta": 0
+      }
+    ],
+    "MySQL": [
+      {
+        "case": "教师整班加入前教务改课",
+        "preview": [
+          "水彩初阶",
+          6
+        ],
+        "before": 0,
+        "self_enrollment_status": 409,
+        "teacher_status": 200,
+        "added": 6,
+        "after": [
+          "高等代数",
+          6
+        ],
+        "studentJoined": true,
+        "seenCode": "AR-A2"
+      },
+      {
+        "case": "同一班级等人数换人",
+        "preview": [
+          "测试甲"
+        ],
+        "previewCount": 1,
+        "status": 200,
+        "added": 1,
+        "actual": [
+          "测试乙"
+        ],
+        "originalPresent": false,
+        "replacementPresent": true
+      },
+      {
+        "case": "教师准备补课时课程已更名",
+        "seen": "绘画训练",
+        "http": 200,
+        "submitted": "AR-C2 · 程序设计 → 2031-11-12 08:00–09:00 明德楼 302",
+        "status": "OFFICE"
+      },
+      {
+        "case": "同时间同教室调课",
+        "request": 200,
+        "decision": "APPROVED",
+        "beforeVersion": 1,
+        "afterVersion": 1,
+        "same": true,
+        "studentNoticeDelta": 0
+      }
+    ]
+  }
+}

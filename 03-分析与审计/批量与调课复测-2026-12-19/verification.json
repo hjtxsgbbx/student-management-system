@@ -1,0 +1,80 @@
+{
+  "date": "2026-12-19",
+  "jarSha256": "c4a466a5d10ee636aa48eab462b95cc1ec36fff48c569e8d4f49a9802564f656",
+  "fullSuiteJarSha256": "f002575f4e2444cdc5b48c51f233b9c4e251ae5d2b02e646b8397cd0d8bf0854",
+  "equalApplicationAndDependencyEntries": 400,
+  "fullSuite": {
+    "junit": {
+      "tests": 387,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0,
+      "suites": 40
+    },
+    "smoke": 92,
+    "testTools": 73,
+    "frontendAndInteraction": {
+      "原型 E2E": 11,
+      "成绩册 E2E": 6,
+      "工作区 UX": 21,
+      "录分与响应式布局": 9,
+      "课程深化 UX": 39,
+      "企业 UI": 31,
+      "目录交互": 31,
+      "目录完整流程": 4,
+      "动效 UI": 22,
+      "教学洞察": 63,
+      "导入列映射": 5,
+      "教务中心": 10,
+      "排课考勤选课": 8,
+      "排课交叉试用": 4,
+      "教务成绩": 3,
+      "教务恢复": 1,
+      "批量开课": 3,
+      "教务筛选": 4,
+      "教务申请": 3,
+      "动效时钟": 2,
+      "交互与网络": 16,
+      "慢请求竞态": 6
+    },
+    "frontendTotal": 302,
+    "docs": "passed"
+  },
+  "mysqlAcademicUI": 3,
+  "mysqlScaleAndMigrationJar": {
+    "sha256": "3717f14a2385965029c7b24d9e85b0255f442be4062e5085dc313c92222a3003",
+    "changedSinceScale": [
+      "BOOT-INF/classes/com/example/sms/common/GlobalExceptionHandler.class"
+    ],
+    "mysqlChecks": [
+      "PASS: synthetic environment isolation; external Spring/JVM/auth settings never inherited",
+      "PASS: empty database -> V1+V2+V3+V4+V5+V6+V7+V8, no demo seeds, counters, indexes, production probes",
+      "PASS: malformed PHC rejects preview/execute; all credentials and sessions unchanged",
+      "PASS: old schema refuses auto-baseline -> explicit baseline 1 -> V2+V3+V4+V5+V6+V7+V8; plaintext rejection, offline conversion, restart, revocation, expiry, password change",
+      "PASS: same-class student enrolled in B while A was demonstrably blocked; A resumed",
+      "PASS: exclusive scheduling writer waited for the admission and resumed",
+      "PASS: one student racing overlapping class and exam received exactly one seat",
+      "PASS: opposite student queues preserved FIFO on both courses",
+      "PASS: MySQL double approval + 10 races of four students for one seat with FIFO promotion",
+      "PASS: MySQL campus roles, terms, handoff, notices, roster locks, schedule and grade review",
+      "PASS: concurrency save: ✔ 通过",
+      "PASS: concurrency confirm: ✔ 通过",
+      "PASS: concurrency bulk: ✔ 通过",
+      "PASS: concurrency create: ✔ 通过",
+      "PASS: smoke: 通过 92 项，失败 0 项"
+    ]
+  },
+  "stagedOnly": {
+    "jarSha256": "d4384d8f4ed3b502a72fafba06255b407170f121e75cbc29eebb858b2532f2e0",
+    "junit": {
+      "tests": 65,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0,
+      "suites": 6
+    },
+    "academicUI": 3,
+    "normalizedStaticDifferences": 17,
+    "lineEndingOnly": 45
+  }
+}

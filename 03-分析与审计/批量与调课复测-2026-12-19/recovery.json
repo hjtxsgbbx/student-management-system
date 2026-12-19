@@ -1,0 +1,29 @@
+{
+  "insertFailureHttp": 500,
+  "databasePauseHttp": 503,
+  "error": "SERVICE_UNAVAILABLE",
+  "afterFailure": [
+    0,
+    0,
+    0
+  ],
+  "afterOutage": [
+    0,
+    0,
+    0
+  ],
+  "httpTimeoutMs": 350,
+  "afterJvmRestartAndEightRetries": [
+    6,
+    1,
+    1
+  ],
+  "additionalStudents": 0,
+  "jarSha256": "c4a466a5d10ee636aa48eab462b95cc1ec36fff48c569e8d4f49a9802564f656",
+  "engine": "mysql:8.4.11",
+  "countsOrder": [
+    "members",
+    "groups",
+    "scoresheets"
+  ]
+}
