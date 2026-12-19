@@ -1,0 +1,89 @@
+------ 4f249ba / regression tests before implementation ------
+[ERROR]   AcademicWorkflowTest.creditLimitAndPersonalApprovalAreEnforcedOnWriteAndPromotion:95->policy:88->ApiTestSupport.ok:112 Status expected:<200> but was:<404>
+[ERROR]   AcademicWorkflowTest.deferralRequiresTeacherAndOfficeAndHoldsPublication:157->request:79->ApiTestSupport.ok:112 Status expected:<200> but was:<404>
+[ERROR]   AcademicWorkflowTest.emptyClassKeepsItsProgramAndRequirements:73->ApiTestSupport.expect:117 Response status expected:<409> but was:<200>
+[ERROR]   AcademicWorkflowTest.lotteryCannotBeBypassedAndLeavesOrderedWaitlist:115->ApiTestSupport.ok:112 Status expected:<200> but was:<404>
+[ERROR]   AcademicWorkflowTest.moveCancellationAndExtraClassAreEffectiveOnlyAfterApproval:138->policy:88->ApiTestSupport.ok:112 Status expected:<200> but was:<404>
+[ERROR]   AcademicWorkflowTest.staleCurriculumCannotSubstituteAnotherSubject:58->ApiTestSupport.expect:117 Response status expected:<409> but was:<200>
+[ERROR]   AcademicWorkflowTest.staleEnrollmentCannotBookEvenForAnOldClient:47->ApiTestSupport.expect:117 Response status expected:<409> but was:<200>
+
+------ run_all_tests.py ------
+[OK]  验收工具与环境隔离：73 passed
+[OK]  JUnit：377 个用例 / 失败 0 / 错误 0
+[OK]  黑盒冒烟：通过 92 项，失败 0 项
+[OK]  原型 E2E：11 passed
+[OK]  成绩册 E2E：6 passed
+[OK]  工作区 UX：21 passed
+[OK]  录分与响应式布局：9 passed
+[OK]  课程深化 UX：39 passed
+[OK]  企业 UI：31 passed
+[OK]  目录交互：31 passed
+[OK]  目录完整流程：4 passed
+[OK]  动效 UI：22 passed
+[OK]  教学洞察：63 passed
+[OK]  导入列映射：5 passed
+[OK]  教务中心：10 passed
+[OK]  排课考勤选课：8 passed
+[OK]  排课交叉试用：4 passed
+[OK]  教务成绩：3 passed
+[OK]  教务恢复：1 passed
+[OK]  批量开课：3 passed
+[OK]  教务筛选：4 passed
+[OK]  教务申请：2 passed
+[OK]  动效时钟：2 passed
+[OK]  交互与网络：16 passed
+[OK]  慢请求竞态：6 passed
+[OK]  文档一致性：全部一致
+
+------ verify_routes.py + verify_grade_integrity.py + verify_touch.py ------
+PASS missing profile, restored profile without score, complete roster, duplicate confirmation
+PASS orphaned group, removal denied, no publication side effects, restored missing score
+PASS entirely missing profiles and empty roster
+PASS cross-course component loss prevented, original marks and revision intact
+PASS omitted exam column rejected atomically, explicit clear accepted
+PASS directory with 103 hits: page 3, transfer selected
+PASS notifications 26 hits: last page, open oldest, unread = 25
+PASS enrollment page 2, grades via navigation, unpublished score, Back preserves filter
+
+------ verify_member_race.py --mysql + verify_waitlist.py ------
+PASS H2: 2 ordered cases, 20 races (save first 9, remove first 11)
+PASS MySQL: 2 ordered cases, 20 races (save first 15, remove first 5)
+PASS fifo1: 1 seats, 7 FIFO promotions
+PASS fifo3: 3 seats, 5 FIFO promotions
+PASS fifo5: 5 seats, 3 FIFO promotions
+PASS two JVMs sharing MySQL: one admission, one notice, two closed windows unchanged
+PASS two JVMs: deadline, exam, read state and cancellation
+
+------ verify_upgrade.py ------
+PASS V4 -> V8, archived orphan leave, active request and historical roll call preserved
+PASS 1001 offerings and notices, first 20 courses in 174.4 ms, final pages, read and search
+
+------ verify_mysql.py --skip-e2e ------
+PASS: synthetic environment isolation; external Spring/JVM/auth settings never inherited
+PASS: empty database -> V1+V2+V3+V4+V5+V6+V7+V8, no demo seeds, counters, indexes, production probes
+PASS: malformed PHC rejects preview/execute; all credentials and sessions unchanged
+PASS: old schema refuses auto-baseline -> explicit baseline 1 -> V2+V3+V4+V5+V6+V7+V8; plaintext rejection, offline conversion, restart, revocation, expiry, password change
+PASS: same-class student enrolled in B while A was demonstrably blocked; A resumed
+PASS: exclusive scheduling writer waited for the admission and resumed
+PASS: one student racing overlapping class and exam received exactly one seat
+PASS: opposite student queues preserved FIFO on both courses
+PASS: MySQL double approval + 10 races of four students for one seat with FIFO promotion
+PASS: MySQL campus roles, terms, handoff, notices, roster locks, schedule and grade review
+PASS: concurrency save: ✔ 通过
+PASS: concurrency confirm: ✔ 通过
+PASS: concurrency bulk: ✔ 通过
+PASS: concurrency create: ✔ 通过
+PASS: smoke: 通过 92 项，失败 0 项
+
+------ verify_mysql.py --campus-ui-only ------
+PASS: synthetic environment isolation; external Spring/JVM/auth settings never inherited
+PASS: campus: 10 passed
+PASS: schedule: 8 passed
+PASS: results: 3 passed
+PASS: academic: 2 passed
+
+------ academic_ui_test.py (95a8a0a export) ------
+2 passed in 52.41s
+
+------ JaCoCo 0.8.14 + JUnit ------
+[INFO] Tests run: 377, Failures: 0, Errors: 0, Skipped: 0

@@ -1,0 +1,143 @@
+{
+  "source": "95a8a0a + pre-existing local frontend changes",
+  "jar_sha256": {
+    "final": "e9acbbf33f87c81717b05871f4f6e73f83de5a0d5602d7103d739e0ae5bfc793",
+    "release3": "3f5fa578f22f12c21d68352123f2fecbf07d136b226c040a8bc67a4ea89f2ebd",
+    "final7": "7dc992dab5a881a89bdc5e366784a5fe6b26e5369031f6fd21f487a2689790f4",
+    "review-only/backend/target": "552309bcbd5be5c3a231ee407e558a19bcdc3a577b5b64c89aea2ae8db424d3e"
+  },
+  "comparison": {
+    "final_and_release3_identical_app_files": 345,
+    "final7_only_change": "4 spaces removed on a blank line in static/academic.js",
+    "all_compiled_java_classes_match_coverage_and_export": 248
+  },
+  "exit_codes": {
+    "run_all_tests.py": 0,
+    "academic_ui_test.py (H2)": 0,
+    "academic_ui_test.py (MySQL)": 0,
+    "verify_upgrade.py": 0,
+    "verify_routes.py + verify_grade_integrity.py + verify_touch.py": 0,
+    "verify_peak_recovery.py": 0,
+    "verify_member_race.py --mysql + verify_waitlist.py": 0,
+    "verify_mysql.py --skip-e2e": 0,
+    "academic_ui_test.py (95a8a0a export)": 0,
+    "JaCoCo 0.8.14 + JUnit": 0,
+    "verify_mysql.py --campus-ui-only": 0,
+    "replay.py --mysql": 0
+  },
+  "initial_http": {
+    "creditLimitAndPersonalApprovalAreEnforcedOnWriteAndPromotion": 404,
+    "deferralRequiresTeacherAndOfficeAndHoldsPublication": 404,
+    "emptyClassKeepsItsProgramAndRequirements": 200,
+    "lotteryCannotBeBypassedAndLeavesOrderedWaitlist": 404,
+    "moveCancellationAndExtraClassAreEffectiveOnlyAfterApproval": 404,
+    "staleCurriculumCannotSubstituteAnotherSubject": 200,
+    "staleEnrollmentCannotBookEvenForAnOldClient": 200
+  },
+  "junit": {
+    "tests": 377,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classes": {
+      "com.example.sms.audit.GradeAuditApiTest": 12,
+      "com.example.sms.auth.AccountRecoveryTest": 9,
+      "com.example.sms.auth.AssistedRecoveryTest": 6,
+      "com.example.sms.auth.AuthApiTest": 17,
+      "com.example.sms.auth.AuthConcurrencyTest": 8,
+      "com.example.sms.auth.BrowserSessionTest": 4,
+      "com.example.sms.auth.EnterpriseAuthApiTest": 20,
+      "com.example.sms.auth.ProductionPolicyApiTest": 3,
+      "com.example.sms.campus.CampusApiTest": 8,
+      "com.example.sms.campus.CourseBatchTest": 6,
+      "com.example.sms.campus.CourseLifecycleTest": 13,
+      "com.example.sms.campus.OfficeQueriesTest": 3,
+      "com.example.sms.campus.ParallelSectionsTest": 1,
+      "com.example.sms.campus.PortalPagingTest": 2,
+      "com.example.sms.course.CourseApiTest": 14,
+      "com.example.sms.course.CoverApiTest": 3,
+      "com.example.sms.DeleteGuardMapperTest": 6,
+      "com.example.sms.directory.DirectoryApiTest": 23,
+      "com.example.sms.directory.DirectoryOperationsTest": 45,
+      "com.example.sms.gradebook.GradebookApiTest": 6,
+      "com.example.sms.H2RuntimeIsolationTest": 1,
+      "com.example.sms.IdGeneratorTest": 3,
+      "com.example.sms.results.PublicationRulesTest": 4,
+      "com.example.sms.results.ResultsApiTest": 15,
+      "com.example.sms.results.ResultsRaceTest": 1,
+      "com.example.sms.schedule.AcademicWorkflowTest": 13,
+      "com.example.sms.schedule.EnrollmentPreviewTest": 4,
+      "com.example.sms.schedule.EnrollmentRulesTest": 15,
+      "com.example.sms.schedule.ScheduleApiTest": 24,
+      "com.example.sms.schedule.ScheduleConcurrencyTest": 3,
+      "com.example.sms.schedule.SectionSwitchTest": 9,
+      "com.example.sms.schedule.StudentRemindersTest": 3,
+      "com.example.sms.schedule.WaitlistRecheckTest": 9,
+      "com.example.sms.student.StudentSelfApiTest": 11,
+      "com.example.sms.workspace.RosterAnomalyTest": 11,
+      "com.example.sms.workspace.RosterContentionTest": 7,
+      "com.example.sms.workspace.RosterIntegrityTest": 8,
+      "com.example.sms.workspace.WorkspaceApiTest": 27
+    },
+    "passed_academic_tests": [
+      "staleCurriculumCannotSubstituteAnotherSubject",
+      "moveCancellationAndExtraClassAreEffectiveOnlyAfterApproval",
+      "emptyClassKeepsItsProgramAndRequirements",
+      "deferralRequiresTeacherAndOfficeAndHoldsPublication",
+      "lotteryCannotBeBypassedAndLeavesOrderedWaitlist",
+      "lotteryRevalidatesCreditsAndAllowsAppealsAndWithdrawal",
+      "limitAppliesToTeacherAddsAndCohortOverride",
+      "sameTermSwitchAtLimitDoesNotChargeTwiceAndOtherStudentsKeepTheirCaps",
+      "conflictWaiverIsPersonalAndDoesNotOverrideDuplicateSubject",
+      "conflictingReScheduleAndRejectedOrWithdrawnRequestsLeaveNoSideEffects",
+      "creditLimitAndPersonalApprovalAreEnforcedOnWriteAndPromotion",
+      "deferralDeadlineAndRejectionProtectOriginalMarks",
+      "staleEnrollmentCannotBookEvenForAnOldClient"
+    ]
+  },
+  "jacoco_line_coverage": {
+    "all_java": {
+      "covered": 4204,
+      "total": 4420,
+      "percent": 95.11
+    },
+    "new_java": {
+      "covered": 297,
+      "total": 317,
+      "percent": 93.69
+    }
+  },
+  "tool_tests": 73,
+  "smoke": 92,
+  "browser_and_interaction": {
+    "原型 E2E": 11,
+    "成绩册 E2E": 6,
+    "工作区 UX": 21,
+    "录分与响应式布局": 9,
+    "课程深化 UX": 39,
+    "企业 UI": 31,
+    "目录交互": 31,
+    "目录完整流程": 4,
+    "动效 UI": 22,
+    "教学洞察": 63,
+    "导入列映射": 5,
+    "教务中心": 10,
+    "排课考勤选课": 8,
+    "排课交叉试用": 4,
+    "教务成绩": 3,
+    "教务恢复": 1,
+    "批量开课": 3,
+    "教务筛选": 4,
+    "教务申请": 2,
+    "动效时钟": 2,
+    "交互与网络": 16,
+    "慢请求竞态": 6
+  },
+  "browser_and_interaction_total": 301,
+  "mysql_browser": {
+    "campus": 10,
+    "schedule": 8,
+    "results": 3,
+    "academic": 2
+  }
+}

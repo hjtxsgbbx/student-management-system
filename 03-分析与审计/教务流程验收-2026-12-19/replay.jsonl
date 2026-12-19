@@ -1,0 +1,18 @@
+{"db": "H2", "case": "旧页面选课", "seen": ["QA-A1", "水彩入门"], "revision": 1, "current": ["QA-A2", "高等代数"], "legacyHttp": 409, "staleHttp": 409, "beforeConfirmation": [0, 0], "newNotices": 0, "repeatedConfirmationSeats": 1}
+{"db": "H2", "case": "已有成员后尝试再次改码", "http": 409, "error": "COURSE_HISTORY", "saved": "QA-A2"}
+{"db": "H2", "case": "旧页面列为必修", "seen": "QA-B1", "revision": 1, "legacyHttp": 409, "staleHttp": 409, "beforeConfirmation": [], "newNotices": 0, "afterConfirmation": ["QA-B2"], "repeatHttp": 409}
+{"db": "H2", "case": "空班有专业和必修时删除", "http": 409, "afterMajor": "应用开发", "afterRequired": ["QA-B2"]}
+{"db": "H2", "case": "缓考后审批通过并重复提交", "approval": "APPROVED", "retry": 409, "before": "DEFERRED", "transcript": [76.0, "DEFERRED_EXAM", 1], "effectiveCredits": 3, "teacher": [76.0, null], "csvContainsScore": true, "csvStillDeferred": true, "csvShowsMakeup": false}
+{"db": "H2", "case": "按签位递补", "draw": {"applicants": 3, "waiting": 2, "admitted": 1}, "consecutiveHoldersByRank": [1, 2, 3], "redrawHttp": 409}
+{"db": "H2", "case": "MOVE", "beforeApproval": ["2031-06-02"], "afterApproval": ["2031-06-03"], "studentNoticeDelta": 1, "repeatHttp": 409}
+{"db": "H2", "case": "EXTRA", "beforeApproval": ["2031-06-03"], "afterApproval": ["2031-06-03", "2031-06-04"], "studentNoticeDelta": 1, "repeatHttp": 409}
+{"db": "H2", "case": "CANCEL", "beforeApproval": ["2031-06-03", "2031-06-04"], "afterApproval": ["2031-06-04"], "studentNoticeDelta": 1, "repeatHttp": 409}
+{"db": "MySQL", "case": "旧页面选课", "seen": ["QA-A1", "水彩入门"], "revision": 1, "current": ["QA-A2", "高等代数"], "legacyHttp": 409, "staleHttp": 409, "beforeConfirmation": [0, 0], "newNotices": 0, "repeatedConfirmationSeats": 1}
+{"db": "MySQL", "case": "已有成员后尝试再次改码", "http": 409, "error": "COURSE_HISTORY", "saved": "QA-A2"}
+{"db": "MySQL", "case": "旧页面列为必修", "seen": "QA-B1", "revision": 1, "legacyHttp": 409, "staleHttp": 409, "beforeConfirmation": [], "newNotices": 0, "afterConfirmation": ["QA-B2"], "repeatHttp": 409}
+{"db": "MySQL", "case": "空班有专业和必修时删除", "http": 409, "afterMajor": "应用开发", "afterRequired": ["QA-B2"]}
+{"db": "MySQL", "case": "缓考后审批通过并重复提交", "approval": "APPROVED", "retry": 409, "before": "DEFERRED", "transcript": [76.0, "DEFERRED_EXAM", 1], "effectiveCredits": 3, "teacher": [76.0, null], "csvContainsScore": true, "csvStillDeferred": true, "csvShowsMakeup": false}
+{"db": "MySQL", "case": "按签位递补", "draw": {"admitted": 1, "waiting": 2, "applicants": 3}, "consecutiveHoldersByRank": [1, 2, 3], "redrawHttp": 409}
+{"db": "MySQL", "case": "MOVE", "beforeApproval": ["2031-06-02"], "afterApproval": ["2031-06-03"], "studentNoticeDelta": 1, "repeatHttp": 409}
+{"db": "MySQL", "case": "EXTRA", "beforeApproval": ["2031-06-03"], "afterApproval": ["2031-06-03", "2031-06-04"], "studentNoticeDelta": 1, "repeatHttp": 409}
+{"db": "MySQL", "case": "CANCEL", "beforeApproval": ["2031-06-03", "2031-06-04"], "afterApproval": ["2031-06-04"], "studentNoticeDelta": 1, "repeatHttp": 409}
