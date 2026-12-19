@@ -4,6 +4,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from threading import Barrier
+from urllib.parse import urlencode
 
 from local_test_server import BACKEND, test_server
 from verify_mysql import IMAGE, Sandbox, api, check_jar, require
@@ -28,8 +29,16 @@ def run_races(base, rounds):
         return api(base, 'PUT', SHEET, token=token,
                    body={'version': version, 'scores': [{'studentId': STUDENT, 'score': score}]})
 
-    def remove():
-        return api(base, 'DELETE', COURSE + '/members/' + STUDENT, token=token)
+    def read_roster_version():
+        code, roster = api(base, 'GET', COURSE + '/members', token=token)
+        require(code == 200, 'Cannot read course members')
+        versions = [m['rosterVersion'] for m in roster['members'] if m['studentId'] == STUDENT]
+        require(len(versions) == 1 and versions[0] is not None, 'Missing or ambiguous roster version')
+        return versions[0]
+
+    def remove(roster_version):
+        query = urlencode({'expectedRosterVersion': roster_version})
+        return api(base, 'DELETE', COURSE + '/members/' + STUDENT + '?' + query, token=token)
 
     def simultaneous(barrier, action, *args):
         barrier.wait(timeout=10)
@@ -41,20 +50,23 @@ def run_races(base, rounds):
         for index in range(-2, rounds):
             version, scores = read_sheet()
             require(STUDENT in scores and scores[STUDENT] is None, 'Incorrect initial draft state')
+            # Re-adding a student creates a new seat. Take its snapshot before starting either writer.
+            roster_version = read_roster_version()
             if index == -2:
-                write, deletion = save(version, 88), remove()
+                write, deletion = save(version, 88), remove(roster_version)
             elif index == -1:
-                deletion, write = remove(), save(version, 88)
+                deletion, write = remove(roster_version), save(version, 88)
             else:
                 barrier = Barrier(2)
                 first = pool.submit(simultaneous, barrier, save, version, 88)
-                second = pool.submit(simultaneous, barrier, remove)
+                second = pool.submit(simultaneous, barrier, remove, roster_version)
                 write, deletion = first.result(), second.result()
             current, after = read_sheet()
             if write[0] == 200:
-                require(deletion[0] == 409 and deletion[1]['error'] == 'HAS_DRAFT_SCORE'
-                        and after == {**scores, STUDENT: 88} and current == version + 1,
-                        'Saved draft lost or removal not rejected')
+                require(after == {**scores, STUDENT: 88} and current == version + 1,
+                        'Saved draft, class scores or sheet version changed unexpectedly')
+                require(deletion[0] == 409 and deletion[1]['error'] == 'HAS_DRAFT_SCORE',
+                        'Removal after save must be rejected with HAS_DRAFT_SCORE')
                 require(save(current, None)[0] == 200, 'Cannot reset draft')
                 winner = 'save'
             else:
