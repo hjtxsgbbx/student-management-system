@@ -12,8 +12,8 @@
 |---|---|
 | 技术栈 | Java 17 · Spring Boot 3.5.16 · MyBatis Starter 3.0.5 · MySQL 8（另带 H2 免安装模式） |
 | 覆盖页面 | 教务中心、校园服务、登录、学生注册、教师看板、课程目录与总览、班级与学生目录、课程工作台、学生课程与单课成绩详情、个人成绩单、账号安全、教学历史 |
-| 接口 | **93** 个映射方法，按 HTTP 方法与路径去重共 94 项（§四） |
-| 数据表 | 40 张应用表，含 V8 的 4 张教务业务表与 V9 的选课记录表。生产另计 Flyway history |
+| 接口 | **99** 个映射方法，按 HTTP 方法与路径去重共 100 项（§四） |
+| 数据表 | 43 张应用表，含 V8 的教务业务表、V9 的选课记录与 V10 的课次学习表。生产另计 Flyway history |
 | 前端 | 原生 JS/CSS，免构建；校园图随应用打包，无 CDN 依赖 |
 | 自测 | 见第九节的用例清单、[验证命令](tools/README.md)、[本轮回归](../02-交付报告/全流程回归-2026-12-15/README.md)与[历史并发基线](../02-交付报告/选课并发优化-2026-12-15/README.md) |
 
@@ -53,7 +53,7 @@ mvn spring-boot:run
 
 以上 `<` 为 Bash / cmd 输入重定向；PowerShell 用户可在 `backend/` 启动 `mysql -u root -p --default-character-set=utf8mb4 sms`，再在 mysql 提示符依次执行 `SOURCE sql/01-schema.sql;`、`SOURCE sql/02-data.sql;`、`SOURCE sql/03-indexes-mysql.sql;`。
 
-**已有 MySQL 数据库**。先备份并停止旧服务，已有 Flyway 历史的库先核对历史、只迁移待执行版本。仅原始十表且没有 Flyway 历史的库按[企业部署运行手册](../02-交付报告/企业部署运行手册.md)执行显式 `baseline 1`、`migrate`、离线 `passwords --dry-run` / `--execute`，验证后再启动 `prod`。`01-schema.sql` 仅是完整演示建表脚本，不能替代旧库增量迁移。**不要对已有库重跑种子文件 `02-data.sql`**。生产空库由 Flyway 执行 V1 至 V9，不导入演示账号；首位教务员用 `deploy/database_admin.py init-admin` 创建，口令通过隐藏输入或秘密环境变量提供。
+**已有 MySQL 数据库**。先备份并停止旧服务，已有 Flyway 历史的库先核对历史、只迁移待执行版本。仅原始十表且没有 Flyway 历史的库按[企业部署运行手册](../02-交付报告/企业部署运行手册.md)执行显式 `baseline 1`、`migrate`、离线 `passwords --dry-run` / `--execute`，验证后再启动 `prod`。`01-schema.sql` 仅是完整演示建表脚本，不能替代旧库增量迁移。**不要对已有库重跑种子文件 `02-data.sql`**。生产空库由 Flyway 执行 V1 至 V10，不导入演示账号；首位教务员用 `deploy/database_admin.py init-admin` 创建，口令通过隐藏输入或秘密环境变量提供。
 
 ### 打开方式
 
@@ -93,7 +93,9 @@ python -X utf8 tools/demo.py --jar target/verification/student-management-system
 
 学生页面从 [daybook.js](src/main/resources/static/daybook.js) 进入导航、今日课历、成绩提醒和服务目录。[student-catalog.js](src/main/resources/static/student-catalog.js) 处理书封、成绩列表与筛选。[daybook.css](src/main/resources/static/daybook.css) 定义课历、单册阅读和移动导航。
 
-## 四 接口清单（93 个映射方法，94 项方法与路径组合）
+## 四 接口清单（99 个映射方法，100 项方法与路径组合）
+
+[课次学习的 6 个接口与权限边界](../docs/lessons.md)覆盖课程课次目录、读取和编辑课次、答题与折角、作业列表和批改。
 
 [教务申请与抽签操作](../docs/academic.md)使用以下接口。路径均相对 `/api`。
 
@@ -363,7 +365,7 @@ python -X utf8 tools/demo.py
 mvn test
 ```
 
-**373 个用例定义**，分 41 个测试类。DirectoryOperationsTest、AccountRecoveryTest、AssistedRecoveryTest 和 RosterContentionTest 的 7 组参数化展开后共运行 393 项。
+**382 个用例定义**，分 42 个测试类。DirectoryOperationsTest、AccountRecoveryTest、AssistedRecoveryTest 和 RosterContentionTest 的 7 组参数化展开后共运行 402 项。
 
 | 测试类 | 用例 | 覆盖 |
 |---|---|---|
@@ -374,6 +376,7 @@ mvn test
 | `PortalPagingTest` | 2 | 跨页通知检索、未读计数与学籍查询 |
 | `CampusApiTest` | 8 | 角色隔离、停用、交接、开课、锁定及转班 |
 | `ScheduleApiTest` | 24 | 时段精度与边界、原教室全部起点、批量排课、调课、教室、请假审批、考勤更正与隐私 |
+| `LessonFlowTest` | 9 | 发布撤回、答题、折角、批改、成员变化与学籍衔接 |
 | `RosterHistoryTest` | 6 | 旧确认、重新入课、候补、换班回滚、同次操作与权限核对 |
 | `EnrollmentRulesTest` | 15 | 直接录取、重复请求、票序递补、过期与失效候补、撤销和容量保护 |
 | `ScheduleConcurrencyTest` | 3 | 竞争最后一席、候补顺序、无人操作时自动递补 |
@@ -587,7 +590,7 @@ Q01 和 Q04 的现行口径见[待确认问题清单](../04-规划与待定/待�
 python tools/check_docs.py
 ```
 
-脚本对照源码核验首页总数、JUnit 定义总数、测试类明细与重复项，同时检查项目 Markdown 的本地行内链接与图片、首页资源、双 schema、V1 至 V9、生产配置和离线管理命令。页内锚点和外部网址不在扫描范围。指定 `--contracts-only` 时仅检查部署契约。
+脚本对照源码核验首页总数、JUnit 定义总数、测试类明细与重复项，同时检查项目 Markdown 的本地行内链接与图片、首页资源、双 schema、V1 至 V10、生产配置和离线管理命令。页内锚点和外部网址不在扫描范围。指定 `--contracts-only` 时仅检查部署契约。
 
 ## 目录批量与交互（2026-12-11）
 

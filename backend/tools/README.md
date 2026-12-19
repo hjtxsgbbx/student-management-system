@@ -66,7 +66,7 @@ python -X utf8 tools/check_layout.py --jar $jar --output "$dir/layout"
 python -X utf8 tools/shan_audit.py --jar $jar --output "$dir/shan"
 ```
 
-- [升级回归](verify_upgrade.py)用当前 JAR 和 Flyway target=4 准备旧库，迁至 V9，检查失效请假归档与点名快照，再用教学配置在 MySQL 上逐条回查接口，验证 1,001 门课程和 1,001 条通知的首尾页与搜索。
+- [升级回归](verify_upgrade.py)用当前 JAR 和 Flyway target=4 准备旧库，迁至 V10，检查失效请假归档与点名快照，再用教学配置在 MySQL 上逐条回查接口，验证 1,001 门课程和 1,001 条通知的首尾页与搜索。
 - [成绩完整性回归](verify_grade_integrity.py)在一次性 MySQL 的 V4 名册中构造缺档，验证升级前后的[只读排查](../sql/check_grade_rosters.sql)、分组失效、移除拦截、修复后的公布与学生可见性，以及跨课程错组、漏传分项和主动清空的区别。
 - [接口回查](verify_routes.py)以运行时 MVC 映射为分母，包含 30 组排课排序对照、审批预览权限和批准、驳回后的回查。
 - [试用样本](prepare_observation.py)核验两份 121 人漏分样本和两组跨周排课样本。加 `--serve` 可保留本次回环服务直到在该终端按回车。详见[主持人说明](../../02-交付报告/五维进阶/试用说明.md)和[离线观察表](../../02-交付报告/五维进阶/任务观察.html)。
@@ -137,6 +137,7 @@ python -X utf8 tools/verify_live_restore.py --jar $jar --mysql-bin $mysqlBin --o
 | [measure_staff.py](measure_staff.py) | 在本机隔离样例库用 Edge 比较静态资源响应体、登录页首次内容绘制和看板切换开销。运行 `python -X utf8 tools/measure_staff.py --jar $jar --rounds 4`。如有可信旧包，加 `--baseline 旧包路径` 交替测量。每组先预热一次。 |
 | [shan_audit.py](shan_audit.py) | 用独立样例库检查日景和月夜，覆盖六档视口、三端路由、弹窗、表单校验、断网重试、书册和空状态。按上面的命令打开 `$dir/shan/index.html` 可并排查看日夜截图，`audit.json` 记录全部检查。对比度检测只分析可计算纯色底上的直接文本。 |
 | [check_layout.py](check_layout.py) | 登录、教师、学生和教务共 51 个页面状态。各检查 320、390、768、1280、1366、1440 像素宽度，检查主要容器溢出、脚本与 HTTP 错误。截图默认写到 `target/layout/`，可加 `--output` 指定目录。 |
+| [lessons_ui_test.py](lessons_ui_test.py) | 独立教师、学生会话，从课次发布走到折角、解析、作业重交和反馈回查。H2 与 MySQL 使用同样的浏览器流程。 |
 | [verify_member_race.py](verify_member_race.py) | 先分别验证两种写入顺序，再对同一学生同时发起移除和暂存，逐轮回读全班成绩。默认 20 轮，省略 `--mysql` 只检查 H2。 |
 | [verify_mysql.py](verify_mysql.py) | 校验运行包、迁移、口令、会话和业务流程。加 `--migrations-only` 只运行生产迁移相关场景。 |
 | [check_docs.py](check_docs.py) | 检查 README 计数、逐类测试定义数、Markdown 本地行内链接和图片、首页资源、迁移与部署。可用 `--extra 文件.md` 追加检查。 |

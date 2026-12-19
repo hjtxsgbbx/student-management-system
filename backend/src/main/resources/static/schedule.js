@@ -572,7 +572,8 @@ window.ScheduleUI = (() => {
         const c=course(s.courseId);
         return `<tr><td class="sc-nowrap"><b class="date-slip">${esc(dateText(s.date))}</b>${s.date===today?tag('今天'):''}</td>
           <td class="sc-nowrap">${esc(span(s))}</td>
-          <td>${title(c)}<small>${esc(c.term+' · 班号 '+c.sectionCode)}</small></td>
+          <td>${title(c)}<small>${esc(c.term+' · 班号 '+c.sectionCode)}</small>
+            ${!exam && Store.me.role!=='ADMIN'? `<a href="${Lessons.url(s.courseId,s.sessionId)}">课次学习</a>`:''}</td>
           <td>${esc(c.teacher)}</td>
           <td>${esc(room(s.roomId).name)}${student?'':`<small>${esc(c.enrolled+' 人 / '+room(s.roomId).capacity+' 座')}</small>`}</td>
           ${student?'':`<td><div class="edu-toolbar">${s.rollTaken?tag('已点名'):s.hasLeave?tag('已有请假记录'):`<button type="button" class="btn ghost" data-move="${esc(s.sessionId)}">${exam?'调整':'调课'}</button>`}

@@ -68,7 +68,7 @@ def test_mysql_campus_ui_uses_isolated_pytest_per_module(monkeypatch, tmp_path, 
             mysql.main()
     else:
         assert mysql.main() == 0
-    expected = ["campus", "schedule"] if failed else ["campus", "schedule", "results", "academic"]
+    expected = ["campus", "schedule"] if failed else ["campus", "schedule", "results", "academic", "lessons"]
     assert calls == [jar.resolve(), *(f"tools/{name}_ui_test.py" for name in expected)]
 
 

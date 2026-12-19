@@ -23,7 +23,7 @@ const Daybook = (() => {
   function header(opts) {
     const path = location.hash.split('?')[0];
     const active = path === '#/student/today' ? 'today' :
-      path === '#/student/courses' ? 'courses' :
+      path === '#/student/courses' || path.startsWith('#/lessons/') ? 'courses' :
       path.startsWith('#/student/courses/') ? (state().origin?.key || 'courses') :
       ['#/student/grades','#/student/report'].includes(path) ? 'grades' : 'campus';
     const nav = Store.me.navigation.map(n => `<a class="${n.key==='campus'?'campus-nav':''}" href="#${esc(n.to)}"
@@ -204,7 +204,9 @@ const Daybook = (() => {
       button.className='primary';
       button.type='button';
       button.innerHTML=ICON.book+'翻开课程';
-      button.onclick=()=>Volumes.read([course],[button],Store.me,0,[courses.indexOf(course)]);
+      button.onclick=()=>Number(current.has_lesson) && !exam(current)
+        ? go(Lessons.url(course.courseId,current.session_id))
+        : Volumes.read([course],[button],Store.me,0,[courses.indexOf(course)]);
       const hasFocus=document.activeElement===action;
       action.replaceWith(button);
       if (hasFocus) button.focus({preventScroll:true});

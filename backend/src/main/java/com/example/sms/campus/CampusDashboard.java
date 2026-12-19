@@ -64,7 +64,9 @@ public class CampusDashboard {
                 """+scope+" ORDER BY p.starts_on DESC,c.created_at DESC,c.course_id", args));
         data.put("sessions",db.queryForList("""
                 SELECT se.session_id,se.course_id,se.session_date,se.starts_at,se.ends_at,se.kind,
-                    r.name AS room,r.capacity AS room_capacity,c.name AS course_name
+                    r.name AS room,r.capacity AS room_capacity,c.name AS course_name,
+                    EXISTS(SELECT 1 FROM lesson_page lp WHERE lp.session_id=se.session_id
+                           AND lp.course_id=se.course_id AND lp.is_published=1) AS has_lesson
                 FROM campus_session se JOIN course c ON c.course_id=se.course_id
                 JOIN campus_room r ON r.room_id=se.room_id
                 """+scope+" ORDER BY se.session_date,se.starts_at,se.session_id",args));

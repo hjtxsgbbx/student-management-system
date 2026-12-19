@@ -58,6 +58,7 @@ function bindShell() {
   shell.querySelectorAll('[data-nav]').forEach(btn => { btn.onclick = () => go(btn.dataset.nav); });
   shell.querySelector('[data-logout]').onclick = async () => {
     if (app.querySelector('.score-table') && isDirty() && !await confirmAction('还有未暂存的成绩。放弃修改并退出？')) return;
+    if (Lessons.dirty() && !await confirmAction('还有未保存的学习内容。放弃修改并退出？')) return;
     await logout(Store.headers());
   };
 }
@@ -604,7 +605,7 @@ function isDirty() {
 }
 
 window.addEventListener('beforeunload', event => {
-  if (!app.querySelector('.score-table') || !isDirty()) return;
+  if (!Lessons.dirty() && (!app.querySelector('.score-table') || !isDirty())) return;
   event.preventDefault();
   event.returnValue = '';
 });
@@ -1856,6 +1857,11 @@ async function render() {
     }
   }
 
+  if (Store.token && previous && Lessons.dirty()) {
+    const leave = await confirmAction('学习内容尚未保存。放弃修改并离开？');
+    if (location.hash !== hash) return;
+    if (!leave) { history.replaceState(history.state, '', previous); return; }
+  }
   Daybook.remember();
   Enterprise.startRoute();
   if (!Store.token && !/^#\/(login|register|recover)/.test(hash)) Store.start();
@@ -1899,6 +1905,11 @@ async function renderPage(hash, routeView) {
   if (hash === '#/campus/roster' && me.role === 'ADMIN') { await renderDirectory(); return; }
   if (hash.startsWith('#/campus/')) { await CampusUI.render(hash.split('?')[0].slice(9)); return; }
   if (me.role === 'ADMIN') { go('#/campus/home'); return; }
+  if (hash.startsWith('#/lessons/')) {
+    const id = courseIdFromRoute(hash.slice('#/lessons/'.length).split('?')[0], me.role==='TEACHER'?'#/teacher/courses':'#/student/courses');
+    if (id === null) return;
+    return Lessons.render(id,new URLSearchParams(hash.split('?')[1]||'').get('session'));
+  }
   if (hash.split('?')[0] === '#/teacher/audit') {
     if (me.role !== 'TEACHER') { go('#/student/grades'); return; }
     return Enterprise.audit();

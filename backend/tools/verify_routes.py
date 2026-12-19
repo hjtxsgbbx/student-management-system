@@ -541,11 +541,54 @@ def academic(a):
     assert {(r["draw_rank"], r["outcome"]) for r in rows} == {(1, "ENROLLED"), (2, "WAITING")}
 
 
+def lessons(a):
+    call, teacher, student = a.call, a.teacher, a.student
+    path = '/lessons/class_01'
+    material = dict(goal='写出左连接的结果', example='三位学生中有一位没有选课。', prerequisite='表与外键',
+                    catchUp='入班前的练习可选做', assignment='写出判断过程', rubric='明确应保留哪张表', dueDays=5,
+                    questions=[dict(prompt='学生表在左，如何保留所有学生？', a='内连接', b='左连接',
+                                    answer='B', explanation='保留左表的所有学生。'),
+                               dict(prompt='保留无人选的课程，谁在左？', a='课程表', b='选课表',
+                                    answer='A', explanation='课程表应完整保留。')])
+    edit = dict(revision=0, sessionVersion=1, material=material)
+    assert call('PUT', path, teacher, dict(edit, action='DRAFT'))['revision'] == 1
+    call('GET', path, student, expected=404)
+    edit['revision'] = 1
+    published = call('PUT', path, teacher, dict(edit, action='PUBLISH'))
+    assert published['published'] and published['revision'] == 2
+    index = call('GET', '/lessons/course/crs_01', student)
+    assert any(row['sessionId'] == 'class_01' and row['published'] for row in index['classes'])
+    first = call('GET', path, student)
+    assert all(not q.get('answer') and not q.get('explanation') for q in first['material']['questions'])
+    keys = ('revision', 'sessionVersion', 'rosterVersion', 'progressVersion')
+
+    def respond(state, action, **data):
+        return call('PUT', path + '/study', student, dict({k: state[k] for k in keys}, action=action, **data))
+
+    wrong = respond(first, 'ANSWER', question=1, choice='A')
+    assert wrong['material']['questions'][0]['answer'] == 'B'
+    assert not wrong['material']['questions'][1].get('answer')
+    flagged = respond(wrong, 'FOLD', question=1, folded=True)
+    fixed = respond(flagged, 'ANSWER', question=1, choice='B')
+    assert fixed['answers'][0] == dict(first='A', last='B', folded=True, tries=2)
+    receipt = respond(fixed, 'SUBMIT', text='要完整保留学生表。')
+    work = call('GET', path + '/work', teacher)
+    assert work['waiting'] == 1 and work['items'][0]['workId'] == receipt['work'][0]['workId']
+    review = dict(revision=2, sessionVersion=1, decision='RETURNED', feedback='再写一遍无人选课的例子')
+    call('PUT', path + '/work/' + receipt['work'][0]['workId'], teacher, review)
+    revised = respond(call('GET', path, student), 'SUBMIT', text='没有选课的学生保留，课程列为空。')
+    assert revised['work'][0]['turn'] == 2 and revised['work'][1]['feedback'] == review['feedback']
+    reply = dict(action='REPLY', reply='下节课开头讲左连接', revision=2, sessionVersion=1)
+    call('PUT', path, teacher, reply)
+    assert call('GET', path, student)['reply'] == reply['reply']
+
+
 def exercise(base):
     audit = Audit(base)
     audit.teacher = audit.login("teacher01")
     audit.admin = audit.login("admin01")
     audit.student = audit.login("s2026010101")
+    audit.run("按课次发布、折角、讲解和作业修订", lessons)
     audit.run("注册、会话撤销与改密", identity)
     audit.run("教师停用、建班与转班", directory)
     audit.run("课程封面与成员增删", courses)

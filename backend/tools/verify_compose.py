@@ -91,11 +91,11 @@ def verify(compose, jar, env, failover=False):
                        'sh', query)
 
     require(sql('SELECT GROUP_CONCAT(version ORDER BY installed_rank) '
-                'FROM flyway_schema_history WHERE success=1') == '1,2,3,4,5,6,7,8,9', 'Unexpected migration history')
+                'FROM flyway_schema_history WHERE success=1') == '1,2,3,4,5,6,7,8,9,10', 'Unexpected migration history')
     require(sql('SELECT (SELECT COUNT(*) FROM teacher)+(SELECT COUNT(*) FROM student)'
                 '+(SELECT COUNT(*) FROM campus_admin)+(SELECT COUNT(*) FROM course)') == '0',
             'Unexpected teaching data')
-    print('PASS: probes, UID 10001, JAR, V1–V9, empty school and production auth flags', flush=True)
+    print('PASS: probes, UID 10001, JAR, V1–V10, empty school and production auth flags', flush=True)
 
     # Bootstrap via the same offline command and libraries as the deployed image.
     database = env['MYSQL_DATABASE']

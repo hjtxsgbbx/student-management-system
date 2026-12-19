@@ -1,0 +1,44 @@
+/* Scoped to the lesson workspace. The catalog, calendar and reader keep their own layout. */
+#lessons {max-width:1160px;margin:0 auto;padding:8px 0 36px;line-height:1.65;overflow-wrap:anywhere}
+#lessons :where(h1,h2,h3,p,fieldset,form) {margin:0}
+#lessons :where(h1,h2) {font-family:var(--display);line-height:1.45}
+#lessons h1 {font-size:clamp(23px,2.2vw,32px)}
+#lessons h2 {font-size:20px}
+#lessons h3 {font-size:16px}
+#lessons :where(small,.muted) {font-size:13px;color:var(--muted)}
+#lessons .back-link {margin:0}
+#lessons .section-head {margin:0}
+#lessons select.input:has(selectedcontent) {height:auto;padding-block:8px}
+#lessons select.input selectedcontent {white-space:normal;overflow-wrap:anywhere}
+#lessons .edu-toolbar a {color:var(--pri);text-decoration:underline;text-underline-offset:4px}
+#lessons .ls-fields,#lessons .ls-stack,#lessons.ls-stack,#lessons label {display:grid;min-width:0;grid-template-columns:minmax(0,1fr);align-content:start;gap:14px}
+#lessons .ls-stack,#lessons.ls-stack {gap:18px}
+#lessons label {gap:5px;font-size:14px;font-weight:600}
+#lessons .ls-columns,#lessons .ls-pair {display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start;gap:22px}
+#lessons .ls-pair {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#lessons .input {width:100%;max-width:100%;min-width:0;min-height:42px;font-weight:400}
+#lessons .edu-toolbar .input {width:auto}
+#lessons textarea.input {height:auto;resize:vertical;line-height:1.65;padding-block:10px}
+#lessons .ls-copy {white-space:pre-wrap;overflow-wrap:anywhere}
+#lessons .ls-block,#lessons fieldset {border:0;border-top:1px solid var(--line);padding:15px 0 0;min-width:0}
+#lessons .ls-block p {margin-top:7px}
+#lessons legend {padding:0 14px 0 0;font-weight:700}
+#lessons summary {cursor:pointer;padding-block:6px;color:var(--pri);font-weight:600}
+#lessons .btn {min-height:42px;white-space:normal;line-height:1.5;height:auto}
+#lessons .ls-option {display:flex;align-items:baseline;gap:14px;justify-content:flex-start;text-align:left;padding:11px 14px}
+#lessons .ls-option span {min-width:0;overflow-wrap:anywhere}
+#lessons [aria-pressed=true],#lessons .ls-feedback {color:var(--pri);background:color-mix(in srgb,var(--pri) 7%,var(--card));border-color:var(--pri)}
+#lessons .ls-feedback {padding:10px 14px;border-left:3px solid var(--pri)}
+#lessons .ls-feedback p {color:var(--ink);margin-top:4px}
+#lessons #lesson-status:empty {display:none}
+#lessons #lesson-status:not(.warn) {color:var(--pri)}
+#lessons[aria-busy=true] {cursor:progress}
+@media(max-width:830px) {
+  #lessons .ls-columns {grid-template-columns:minmax(0,1fr);gap:16px}
+}
+@media(max-width:540px) {
+  #lessons .ls-pair {grid-template-columns:minmax(0,1fr)}
+  #lessons .input {font-size:16px}
+  #lessons .edu-toolbar .input {flex-basis:100%}
+  #lessons .section-head {flex-wrap:wrap;align-items:flex-start}
+}
