@@ -38,7 +38,8 @@ class RosterIntegrityTest extends ApiTestSupport {
     @Test
     void batchRetriesSkipExistingStudentsAndKeepOneSheet() throws Exception {
         String bulk = MEMBERS + "/bulk";
-        String body = "{\"classId\":\" cls_01 \"}";
+        var initial = ok(postReq(bulk, teacher, "{\"classId\":\" cls_01 \",\"dryRun\":true}"));
+        String body = "{\"classId\":\" cls_01 \",\"preview\":" + initial.get("preview") + "}";
         assertThat(ok(postReq(bulk, teacher, body)).path("added").asInt()).isEqualTo(6);
         var preview = ok(postReq(bulk, teacher, "{\"classId\":\"cls_01\",\"dryRun\":true}"));
         assertThat(preview.at("/sample/0/action").asText()).isEqualTo("SKIP_ALREADY_MEMBER");

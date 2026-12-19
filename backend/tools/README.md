@@ -107,10 +107,14 @@ python -X utf8 tools/verify_compose.py --image folio-verify:local --failover
 
 ```powershell
 python -X utf8 tools/verify_enrollment_load.py --jar $jar --output "$dir/enrollment.md"
+python -X utf8 tools/verify_enrollment_load.py --jar $jar --large-cohorts --output "$dir/large-cohorts.md"
 python -X utf8 tools/verify_peak_recovery.py --jar $jar --output "$dir/peak.md"
+python -X utf8 tools/verify_bulk_recovery.py --jar $jar --output "$dir/recovery.json"
 ```
 
-[选课负载](verify_enrollment_load.py)比较并发上限 1、8、24。[混合压力](verify_peak_recovery.py)预热 1 轮后测量 15 轮，验证名额、候补顺序、审批、分数版本和审计，再把内存逻辑备份恢复到同一主机上另一个全新 MySQL 容器的空库，比对表定义、数据行和历史成绩单。
+[选课负载](verify_enrollment_load.py)比较并发上限 1、8、24。可选 `--large-cohorts` 在同一临时库分三轮核对 500、1,000、3,000 名学生，最多同时发送 24 个选课请求。[混合压力](verify_peak_recovery.py)预热 1 轮后测量 15 轮，验证名额、候补顺序、审批、分数版本和审计，再把内存逻辑备份恢复到同一主机上另一个全新 MySQL 容器的空库，比对表定义、数据行和历史成绩单。
+
+[整班加入故障复测](verify_bulk_recovery.py)只使用脚本新建的 MySQL 容器和本地服务。需要 Docker 支持暂停容器。脚本用临时约束模拟第四名学生写入失败，暂停数据库模拟短时断连，再延迟写入使客户端在 350 毫秒后超时。重启测试服务后，按同一预览并发重试 8 次并核对实际学生、分组和成绩单。报告中的故障状态码用于记录现场，不能证明生产环境的可用率。
 
 对照两版时分别指定不同的 JAR 和输出路径，保持同一套脚本和 MySQL 镜像。混合压力脚本一次查询同时采样 `campus_mutex`、`course`、`student` 上的等待事务。每次查询后间隔 200 毫秒，较短的等待可能未被采到。各场景用五轮中位数比较，另保留每档单次读数。详见[对照结果](../../02-交付报告/选课并发优化-2026-12-15/README.md)。
 

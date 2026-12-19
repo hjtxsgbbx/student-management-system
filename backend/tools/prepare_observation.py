@@ -22,7 +22,8 @@ def grade_case(audit, teacher, sample, cohort, gap):
                        {"students": part, "classId": group, "dryRun": False}, 201)
         assert len(created["accounts"]) == len(part)
     path = "/teacher/courses/" + course
-    call("POST", path + "/members:bulk", teacher, {"classId": group, "dryRun": False})
+    review = call("POST", path + "/members:bulk", teacher, {"classId": group, "dryRun": True})
+    call("POST", path + "/members:bulk", teacher, {"classId": group, "dryRun": False, "preview": review["preview"]})
     members = call("GET", path + "/members", teacher)
     assert members["memberTotal"] == len(students)
     path += "/scoresheets/" + members["groups"][0]["groupId"]

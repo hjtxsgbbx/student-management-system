@@ -145,9 +145,15 @@ def probe_bulk(token, n):
         return False
     print(f"课程 crs_04 当前成员 {before.get('memberTotal')}，并发 {n} 个请求同时按班加入 cls_01")
 
+    path = EMPTY_COURSE + "/members:bulk"
+    st, reviewed = call("POST", path, token,
+                        {"dryRun": True, "classId": CLASS_ID, "expectedCourseVersion": before["courseVersion"]})
+    if st != 200 or not reviewed.get("preview"):
+        print("预览失败", st, reviewed)
+        return False
+
     def one(i):
-        st, b = call("POST", EMPTY_COURSE + "/members:bulk", token,
-                     {"dryRun": False, "classId": CLASS_ID})
+        st, b = call("POST", path, token, {"dryRun": False, "classId": CLASS_ID, "preview": reviewed["preview"]})
         return st, b.get("error") or "OK"
 
     results = fire(n, one)

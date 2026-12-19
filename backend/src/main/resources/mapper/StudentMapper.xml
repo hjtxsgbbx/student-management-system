@@ -64,12 +64,10 @@
         LIMIT #{limit} OFFSET #{offset}
     </select>
 
-    <select id="findByClass" resultType="com.example.sms.domain.Student">
-        SELECT <include refid="cols"/>
-        FROM student st
-        LEFT JOIN school_class c ON c.class_id = st.class_id
-        WHERE st.class_id = #{classId}
-        ORDER BY st.sno
+    <select id="findByClassForUpdate" resultType="com.example.sms.domain.Student">
+        SELECT student_id, sno, name, class_id FROM student
+        WHERE class_id = #{classId}
+        ORDER BY sno, student_id FOR UPDATE
     </select>
 
     <select id="countInClass" resultType="int">

@@ -214,7 +214,7 @@ def courses(a):
     assert call("DELETE", members + "/" + sid, teacher)["removed"]
     preview = call("POST", members + ":bulk", teacher, {"classId": "cls_02", "dryRun": True})
     assert preview["toAdd"] > 0 and call("GET", members, teacher)["memberTotal"] == 0
-    added = call("POST", members + "/bulk", teacher, {"classId": "cls_02", "dryRun": False})
+    added = call("POST", members + "/bulk", teacher, {"classId": "cls_02", "dryRun": False, "preview": preview["preview"]})
     assert added["added"] == preview["toAdd"] == call("GET", members, teacher)["memberTotal"]
 
 

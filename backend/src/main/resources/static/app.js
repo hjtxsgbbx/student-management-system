@@ -950,6 +950,35 @@ function renderMembersTab() {
   });
 }
 
+// Compare consecutive previews only within the same class and modal. Never persist student names.
+function bulkRoster(previous, current) {
+  const person = s => `<span class="mono">${esc(s.sno)}</span> ${esc(s.name)}`;
+  const changes = [];
+  if (previous) {
+    const old = new Map(previous.roster.map(s => [s.sno, s]));
+    for (const student of current.roster) {
+      const before = old.get(student.sno);
+      old.delete(student.sno);
+      if (!before) changes.push('名单新增　' + person(student));
+      else if (before.name !== student.name || before.action !== student.action) {
+        changes.push(`${person(student)}　${student.action === 'ADD' ? '现需加入' : '已在课程中'}`);
+      }
+    }
+    for (const student of old.values()) changes.push('名单移出　' + person(student));
+    if (previous.className !== current.className) changes.push('原班名　' + esc(previous.className));
+  }
+  const row = s => `<li>${person(s)} · ${s.action === 'ADD' ? '将加入' : '已在课程中'}</li>`;
+  const diff = changes.length ? `<div class="bulk-changes"><strong>与上次预览相比</strong>
+    <ul>${changes.map(item => '<li>' + item + '</li>').join('')}</ul></div>` : '';
+  const all = current.roster.length > current.sample.length ? `<details>
+    <summary>核对全部 ${current.roster.length} 人</summary>
+    <ul class="bulk-roster" tabindex="0" aria-label="完整班级名单">${current.roster.map(row).join('')}</ul>
+    </details>` : '';
+  return `<div class="notice"><div><b>${esc(current.className)}</b> · 全班 ${current.classStudentCount} 人，
+    已在课程 ${current.alreadyMember} 人，本次将加入 <b>${current.toAdd}</b> 人。
+    ${diff}<ul class="bulk-sample">${current.sample.map(row).join('')}</ul>${all}</div></div>`;
+}
+
 async function openBulk() {
   if (isDirty()) { toast('请先暂存当前页的修改，再批量加入成员。', true); return; }
   const pageView = Enterprise.scope(app.firstElementChild);
@@ -977,7 +1006,7 @@ async function openBulk() {
           ${classes.map(c => `<option value="${esc(c.classId)}">${esc(c.name)}（${c.studentCount} 人）</option>`).join('')}
         </select>
       </div>
-      <div id="b-preview" class="muted">选择班级后点「预览」查看将要发生什么。</div>
+      <div id="b-preview" class="muted" aria-live="polite">选择班级后点「预览」查看将要发生什么。</div>
       <div class="actions">
         <button class="btn ghost" id="b-cancel">取消</button>
         <button class="btn ghost" id="b-preview-btn">预览</button>
@@ -986,7 +1015,7 @@ async function openBulk() {
     </div>`;
   mountModal(mask);
   const view = Enterprise.scope(mask);
-  let saving = false, previewId = 0, reviewedClass = null;
+  let saving = false, previewId = 0, review = null, previous = null;
   const close = () => { if (!saving) mask.close(); };
   mask.querySelector('#b-cancel').addEventListener('click', close);
   mask.addEventListener('click', e => { if (e.target === mask) close(); });
@@ -996,47 +1025,64 @@ async function openBulk() {
   const runBtn = mask.querySelector('#b-run');
 
   const previewBtn = mask.querySelector('#b-preview-btn');
+  const courseVersion = ws.data.courseVersion;
+  function showBulkError(error) {
+    review = null;
+    runBtn.disabled = true;
+    previewBox.innerHTML = `<div class="notice bad" role="alert">${esc(error.message)}</div>`;
+    if (error.error === 'OFFERING_CHANGED') {
+      const refresh = document.createElement('button');
+      refresh.type = 'button';
+      refresh.className = 'btn ghost';
+      refresh.textContent = '刷新课程';
+      refresh.onclick = () => {
+        if (!view.current()) return;
+        close();
+        renderWorkspace(ws.courseId);
+      };
+      previewBox.append(refresh);
+    }
+  }
   classSel.onchange = () => {
+    previous = null;
     previewId++;
-    reviewedClass = null;
+    review = null;
     runBtn.disabled = true;
     previewBtn.disabled = false;
     previewBox.textContent = '已更换班级，请重新预览。';
   };
   previewBtn.addEventListener('click', async () => {
     const id = ++previewId, classId = classSel.value;
-    reviewedClass = null;
+    review = null;
     previewBtn.disabled = runBtn.disabled = true;
     previewBox.textContent = '正在核对成员…';
     try {
       const p = await api('POST', `/api/teacher/courses/${encodeURIComponent(ws.courseId)}/members:bulk`,
-        { dryRun: true, classId });
+        { dryRun: true, classId, expectedCourseVersion: courseVersion });
       if (!view.current() || id !== previewId || classSel.value !== classId) return;
-      reviewedClass = classId;
-      const sample = (p.sample || []).map(s =>
-        `<li><span class="mono">${esc(s.sno)}</span> ${esc(s.name)} — ${s.action === 'ADD' ? '将加入' : '已在课程中'}</li>`).join('');
-      previewBox.innerHTML = `
-        <div class="notice" style="margin-bottom:0">
-          <div><b>${esc(p.className)}</b>：该班 ${p.classStudentCount} 人，
-          已在课程 ${p.alreadyMember} 人，本次将加入 <b>${p.toAdd}</b> 人。
-          <ul style="margin:8px 0 0 18px">${sample}</ul></div>
-        </div>`;
+      if (!courseVersion || p.preview?.courseVersion !== courseVersion) {
+        showBulkError({error: 'OFFERING_CHANGED', message: '课程信息已更新，请刷新课程并重新核对。'});
+        return;
+      }
+      previewBox.innerHTML = bulkRoster(previous, p);
+      previous = p;
+      review = { classId, preview: p.preview };
       runBtn.disabled = !(p.toAdd > 0);
     } catch (e) {
       if (!view.current() || id !== previewId) return;
-      previewBox.innerHTML = `<div class="notice bad" style="margin-bottom:0">${esc(e.message)}</div>`;
+      showBulkError(e);
     } finally {
       if (view.current() && id === previewId) previewBtn.disabled = false;
     }
   });
 
   runBtn.addEventListener('click', async () => {
-    if (saving || !reviewedClass || reviewedClass !== classSel.value) return;
+    if (saving || !review || review.classId !== classSel.value) return;
     saving = true;
     classSel.disabled = previewBtn.disabled = runBtn.disabled = mask.querySelector('#b-cancel').disabled = true;
     try {
       const r = await api('POST', `/api/teacher/courses/${encodeURIComponent(ws.courseId)}/members:bulk`,
-        { dryRun: false, classId: reviewedClass });
+        { dryRun: false, classId: review.classId, preview: review.preview });
       if (!view.current()) return;
       saving = false;
       close();
@@ -1046,9 +1092,8 @@ async function openBulk() {
     } catch (e) {
       if (!view.current()) return;
       saving = false;
-      reviewedClass = null;
       classSel.disabled = previewBtn.disabled = mask.querySelector('#b-cancel').disabled = false;
-      previewBox.innerHTML = `<div class="notice bad" style="margin-bottom:0">${esc(e.message)}</div>`;
+      showBulkError(e);
     }
   });
 }

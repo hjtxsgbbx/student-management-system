@@ -1,5 +1,7 @@
 package com.example.sms.common;
 
+import java.sql.SQLException;
+import java.sql.SQLTransientConnectionException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -9,6 +11,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.jdbc.CannotGetJdbcConnectionException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
@@ -75,9 +78,26 @@ public class GlobalExceptionHandler {
                 .body(body(HttpStatus.NOT_FOUND, "NOT_FOUND", "请求的地址不存在"));
     }
 
+    // Drivers and transaction managers wrap connection errors differently. SQLSTATE class 08 is a connection exception.
+    private static boolean databaseUnavailable(Throwable cause) {
+        for (int i = 0; cause != null && i < 16; i++, cause = cause.getCause()) {
+            if (cause instanceof CannotGetJdbcConnectionException || cause instanceof SQLTransientConnectionException)
+                return true;
+            if (cause instanceof SQLException sql && sql.getSQLState() != null && sql.getSQLState().startsWith("08"))
+                return true;
+        }
+        return false;
+    }
+
     /** 兜底：日志留全栈，响应不泄露内部细节。 */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, Object>> handleOther(Exception ex) {
+        if (databaseUnavailable(ex)) {
+            log.warn("database_unavailable", ex);
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                    .body(body(HttpStatus.SERVICE_UNAVAILABLE, "SERVICE_UNAVAILABLE",
+                            "服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。"));
+        }
         log.error("unhandled_error", ex);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(body(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", "服务器内部错误"));

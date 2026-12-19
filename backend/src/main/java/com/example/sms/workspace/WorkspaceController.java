@@ -54,7 +54,7 @@ public class WorkspaceController {
     public Map<String, Object> addOne(@PathVariable String courseId,
                                       @RequestBody SingleMemberRequest request) {
         CurrentUser user = AuthContext.requireTeacher();
-        return memberService.addOne(user.userId(), courseId, request.studentId());
+        return memberService.addOne(user.userId(), courseId, request.studentId(), request.expectedCourseVersion());
     }
 
     /** E5-4：移除成员。 */

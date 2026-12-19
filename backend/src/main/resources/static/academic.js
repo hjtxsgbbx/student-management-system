@@ -190,6 +190,20 @@ const AcademicUI = (() => {
         if (body.amount) body.amount=Number(body.amount);
         if (body.date) {
           const {date,start,end,roomId}=body;
+          if (body.kind==='MOVE' && s && date===s.date && roomId===s.roomId
+              && start===s.start.slice(0,5) && end===s.end.slice(0,5)) {
+            const status=root.querySelector('.ac-message');
+            status.setAttribute('role','alert');
+            status.textContent='新安排与原课表相同，请修改日期、时间或教室。';
+            f.date.focus();
+            return;
+          }
+          if (body.kind==='EXTRA') {
+            const selected=course(body.courseId);
+            if (!selected) return ctx.toast('请刷新并重新选择教学班。',true);
+            body.expectedRevision=selected.revision;
+            body.expectedCode=selected.code;
+          }
           body.slot={courseId:s?.courseId || body.courseId,date,start,end,roomId};
           for (const k of ['date','start','end','roomId']) delete body[k];
         }

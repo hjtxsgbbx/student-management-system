@@ -43,20 +43,28 @@ class AcademicRequests {
     }
 
     record Application(String kind,String termId,String courseId,String sessionId,Integer sessionVersion,
-                       BigDecimal amount,Slot slot,String reason,String evidence) {}
+                       BigDecimal amount,Slot slot,String reason,String evidence,
+                       Integer expectedRevision,String expectedCode) {}
     record Decision(String action,Integer version,String note) {}
     private record Target(String term,String course,String teacher,Integer version,String title,String scope) {}
     private record Pending(String kind,String actor,String role,String term,String course,String session,Integer version,
                            String teacher,BigDecimal amount,String slot,String status,int revision,String summary) {}
-    private record Lesson(String course,String kind,int version,LocalDate date,LocalTime time,boolean frozen) {}
+    private record Lesson(String course,String kind,int version,LocalDate date,LocalTime time,boolean frozen,
+                          LocalTime end,String room) {
+        void requireChange(Slot proposal) {
+            if (new Slot(course,room,date,time,end).equals(proposal))
+                throw conflict("NO_SCHEDULE_CHANGE","新安排与原课表相同，请修改日期、时间或教室。");
+        }
+    }
 
     private Lesson lesson(String session) {
         return db.query("""
                 SELECT s.course_id,s.kind,s.version,s.session_date,s.starts_at,s.roll_taken,
-                  (SELECT COUNT(*) FROM campus_attendance a WHERE a.session_id=s.session_id)
+                  (SELECT COUNT(*) FROM campus_attendance a WHERE a.session_id=s.session_id),s.ends_at,s.room_id
                 FROM campus_session s WHERE s.session_id=?
                 """,(r,n)->new Lesson(r.getString(1),r.getString(2),r.getInt(3),r.getObject(4,LocalDate.class),
-                r.getObject(5,LocalTime.class),r.getBoolean(6)||r.getInt(7)>0),session).stream().findFirst()
+                r.getObject(5,LocalTime.class),r.getBoolean(6)||r.getInt(7)>0,
+                r.getObject(8,LocalTime.class),r.getString(9)),session).stream().findFirst()
                 .orElseThrow(()->conflict("NO_SESSION","课次已不存在，请刷新"));
     }
 
@@ -81,6 +89,10 @@ class AcademicRequests {
                 !AcademicRules.TIME_CONFLICT.equals(guard.clash(course,student))) {
             throw conflict("NO_CONFLICT","仅可为允许例外且有时间冲突的未选课程申请，不能重复申请已通过的例外");
         }
+        return offeringRevision(course);
+    }
+
+    private int offeringRevision(String course) {
         return db.queryForObject("SELECT revision FROM campus_offering WHERE course_id=?",Integer.class,course);
     }
 
@@ -110,12 +122,16 @@ class AcademicRequests {
                     text(a.evidence,"evidence",500);
                 } else {
                     if (!"CLASS".equals(l.kind) || !version.equals(a.sessionVersion) || l.frozen) throw changed();
-                    if ("MOVE".equals(a.kind)) summary+=proposed(course,a.slot);
+                    if ("MOVE".equals(a.kind)) {
+                        summary+=proposed(course,a.slot);
+                        l.requireChange(a.slot);
+                    }
                 }
             }
             case "EXTRA" -> {
                 if (a.slot==null) throw changed();
                 course=a.slot.courseId();
+                if (a.courseId!=null && !a.courseId.equals(course)) throw changed();
                 summary=proposed(course,a.slot);
                 scope=course+"-"+a.slot.date()+"-"+a.slot.start();
             }
@@ -130,13 +146,20 @@ class AcademicRequests {
             default -> throw ValidationEx.field("kind",null,"无效申请类型");
         }
         var c=user.isTeacher()?store.managed(course):store.course(course);
+        if ("EXTRA".equals(a.kind)) {
+            new OfferingSnapshot(a.expectedRevision,a.expectedCode,null).verify(db,course,false);
+            // EXTRA, like CONFLICT, targets an offering. A legacy request can only pass at revision zero.
+            version=a.expectedRevision==null?0:a.expectedRevision;
+        }
         String name=db.queryForObject("SELECT name FROM course WHERE course_id=?",String.class,course);
         return new Target(term(course),course,c.teacherId(),version,c.code()+" · "+name+summary,scope);
     }
 
     private String proposed(String course,Slot slot) {
         if (slot==null || course==null || !course.equals(slot.courseId()) || slot.date()==null || slot.start()==null
-                || slot.end()==null || !slot.start().isBefore(slot.end()) || !slot.date().atTime(slot.start()).isAfter(Times.now()))
+                || slot.end()==null || slot.start().getSecond()!=0 || slot.end().getSecond()!=0
+                || slot.start().getNano()!=0 || slot.end().getNano()!=0
+                || !slot.start().isBefore(slot.end()) || !slot.date().atTime(slot.start()).isAfter(Times.now()))
             throw changed();
         String room=db.queryForList("SELECT name FROM campus_room WHERE room_id=?",String.class,slot.roomId())
                 .stream().findFirst().orElseThrow(AcademicRequests::changed);
@@ -232,10 +255,14 @@ class AcademicRequests {
             }
             case "MOVE","CANCEL","EXTRA" -> {
                 if (!store.course(p.course).teacherId().equals(p.actor)) throw changed();
-                if (p.session!=null) {
-                    var lesson=lesson(p.session);
-                    if (lesson.frozen || lesson.version!=p.version || !lesson.date.atTime(lesson.time).isAfter(Times.now()))
-                        throw changed();
+                Lesson original=null;
+                if ("EXTRA".equals(p.kind)) {
+                    if (offeringRevision(p.course)!=(p.version==null?0:p.version)) throw changed();
+                } else {
+                    original=lesson(p.session);
+                    if (original.frozen || !original.course.equals(p.course) || !"CLASS".equals(original.kind)
+                            || p.version==null || original.version!=p.version
+                            || !original.date.atTime(original.time).isAfter(Times.now())) throw changed();
                 }
                 if ("CANCEL".equals(p.kind)) {
                     db.update("DELETE FROM campus_session WHERE session_id=? AND version=?",p.session,p.version);
@@ -244,6 +271,7 @@ class AcademicRequests {
                     Slot slot=json.readValue(p.slot,Slot.class);
                     proposed(p.course,slot);
                     if ("MOVE".equals(p.kind)) {
+                        original.requireChange(slot);
                         timetable.move(p.session,new TimetableService.Move(slot,p.version));
                         return;
                     }

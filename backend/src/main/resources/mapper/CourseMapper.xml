@@ -55,7 +55,8 @@
     </select>
 
     <select id="findById" resultType="com.example.sms.domain.Course">
-        SELECT c.course_id, COALESCE(o.subject_code, c.code) AS code, c.name, c.owner_teacher_id, c.created_at, c.cover_key
+        SELECT c.course_id, COALESCE(o.subject_code, c.code) AS code, c.name, c.owner_teacher_id, c.created_at,
+               c.cover_key, o.revision AS offering_revision
         FROM course c LEFT JOIN campus_offering o ON o.course_id = c.course_id
         WHERE c.course_id = #{courseId}
     </select>

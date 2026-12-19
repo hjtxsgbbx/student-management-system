@@ -22,10 +22,12 @@ import com.example.sms.mapper.TeacherMapper;
 import com.example.sms.workspace.dto.BulkMemberRequest;
 import com.example.sms.workspace.dto.GroupItem;
 import com.example.sms.workspace.dto.MemberItem;
+import com.example.sms.workspace.dto.MemberPreview;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
@@ -110,6 +112,7 @@ public class MemberService {
 
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("courseId", course.getCourseId());
+        body.put("courseVersion", MemberPreview.courseVersion(course));
         body.put("code", course.getCode());
         body.put("name", course.getName());
         body.put("ownerTeacherId", course.getOwnerTeacherId());
@@ -130,21 +133,25 @@ public class MemberService {
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Map<String, Object> addBulk(String teacherId, String courseId, BulkMemberRequest request) {
         enrollment.lock();
-        courseService.requireOwnedCourse(teacherId, courseId);
+        Course course = courseService.requireOwnedCourseForWrite(teacherId, courseId);
+        String courseVersion = MemberPreview.courseVersion(course);
+        if (request.expectedCourseVersion() != null)
+            MemberPreview.verifyCourse(courseVersion, request.expectedCourseVersion());
 
         String classId = request.classId() == null ? "" : request.classId().trim();
         if (classId.isEmpty()) {
             throw ValidationEx.field("classId", request.classId(), "必须选择班级");
         }
-        SchoolClass clazz = classMapper.findById(classId);
+        SchoolClass clazz = studentMapper.findClassByIdForUpdate(classId);
         if (clazz == null) {
             throw ApiException.of(HttpStatus.NOT_FOUND, "NOT_FOUND", "该班级已被删除");
         }
 
-        List<Student> classStudents = studentMapper.findByClass(classId);
-        List<String> existingIds = memberMapper.findByCourse(courseId).stream()
+        // Lock incoming transfers via the class, and outgoing transfers via the current students.
+        List<Student> classStudents = studentMapper.findByClassForUpdate(classId);
+        var existingIds = memberMapper.findByCourse(courseId).stream()
                 .map(MemberRow::getStudentId)
-                .toList();
+                .collect(Collectors.toSet());
 
         List<Student> toAdd = new ArrayList<>();
         int alreadyMember = 0;
@@ -156,34 +163,38 @@ public class MemberService {
             }
         }
 
+        boolean dryRun = Boolean.TRUE.equals(request.dryRun());
+        var currentPreview = MemberPreview.of(courseVersion, clazz, classStudents, toAdd);
+        if (!dryRun && request.preview() != null) currentPreview.verify(request.preview(), toAdd.isEmpty());
         if (!toAdd.isEmpty()) {
             CourseGroup current = groupMapper.findByCourseAndClass(courseId, classId);
             if (current != null) rejectWhenLockedIfConfigured(current);
             enrollment.checkAdd(courseId, toAdd.stream().map(Student::getStudentId).toList());
         }
-        boolean dryRun = Boolean.TRUE.equals(request.dryRun());
         if (dryRun) {
-            List<Map<String, Object>> sample = new ArrayList<>();
-            for (Student student : classStudents.stream().limit(3).toList()) {
+            List<Map<String, Object>> roster = new ArrayList<>();
+            for (Student student : classStudents) {
                 Map<String, Object> row = new LinkedHashMap<>();
                 row.put("sno", student.getSno());
                 row.put("name", student.getName());
                 row.put("action", existingIds.contains(student.getStudentId())
                         ? "SKIP_ALREADY_MEMBER" : "ADD");
-                sample.add(row);
+                roster.add(row);
             }
             Map<String, Object> body = new LinkedHashMap<>();
             body.put("className", clazz.getName());
             body.put("classStudentCount", classStudents.size());
             body.put("alreadyMember", alreadyMember);
             body.put("toAdd", toAdd.size());
-            body.put("sample", sample);
+            body.put("sample", roster.stream().limit(3).toList());
+            body.put("roster", roster);
+            body.put("preview", currentPreview);
             return body;
         }
 
-        // 先锁课程行：并发给同一门课建分组会撞 uk_group_course_class，
-        // 而 MySQL 的 REPEATABLE READ 让"撞了再查"看不到别人刚提交的行（H2 上暴露不出来）。
-        courseMapper.lockById(courseId);
+        if (request.preview() == null) {
+            throw ApiException.of(HttpStatus.CONFLICT, "PREVIEW_REQUIRED", "请先预览并核对班级名单，再确认加入。");
+        }
         int addedNow = 0;
         if (!toAdd.isEmpty()) {
             CourseGroup group = ensureGroup(courseId, clazz);
@@ -206,15 +217,18 @@ public class MemberService {
 
     /** E5-3：单人加入。已在本课程 → 409 ALREADY_MEMBER。 */
     @Transactional(isolation = Isolation.READ_COMMITTED)
-    public Map<String, Object> addOne(String teacherId, String courseId, String studentId) {
+    public Map<String, Object> addOne(String teacherId, String courseId, String studentId,
+                                      String expectedCourseVersion) {
         enrollment.lock();
-        courseService.requireOwnedCourseForWrite(teacherId, courseId);
+        Course course = courseService.requireOwnedCourseForWrite(teacherId, courseId);
+        if (expectedCourseVersion != null || (course.getOfferingRevision() != null && course.getOfferingRevision() > 0))
+            MemberPreview.verifyCourse(MemberPreview.courseVersion(course), expectedCourseVersion);
 
         String id = studentId == null ? "" : studentId.trim();
         if (id.isEmpty()) {
             throw ValidationEx.field("studentId", studentId, "必须选择学生");
         }
-        Student student = studentMapper.findById(id);
+        Student student = studentMapper.findByIdForUpdate(id);
         if (student == null) {
             throw ApiException.of(HttpStatus.NOT_FOUND, "NOT_FOUND", "该学生已被删除");
         }
@@ -226,7 +240,8 @@ public class MemberService {
             existingInfo.put("sno", student.getSno());
             existingInfo.put("name", student.getName());
             existingInfo.put("joinedClassName", existing.getJoinedClassName());
-            existingInfo.put("currentClassName", student.getClassName());
+            SchoolClass current = student.getClassId() == null ? null : classMapper.findById(student.getClassId());
+            existingInfo.put("currentClassName", current == null ? null : current.getName());
             MemberRow record = memberMapper.findRecord(courseId, id);
             existingInfo.put("score", record == null ? null : record.getScore());
             existingInfo.put("examState", record == null ? null : record.getExamState());

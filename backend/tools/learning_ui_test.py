@@ -358,7 +358,9 @@ def create_course(page, count=6):
             const row=await api('POST','/api/student-accounts',{name:'验收学生'+i,sno,classId:clazz.classId,dryRun:false});
             students.push({studentId:row.studentId,sno:row.sno});
         }
-        await api('POST','/api/teacher/courses/'+course.courseId+'/members:bulk',{classId:clazz.classId,dryRun:false});
+        const bulk='/api/teacher/courses/'+course.courseId+'/members:bulk';
+        const review=await api('POST',bulk,{classId:clazz.classId,dryRun:true});
+        await api('POST',bulk,{classId:clazz.classId,dryRun:false,preview:review.preview});
         const members=await api('GET','/api/teacher/courses/'+course.courseId+'/members');
         const group=members.groups[0].groupId;
         return {course:course.courseId,classId:clazz.classId,group,students,url:'/api/teacher/courses/'+course.courseId+'/scoresheets/'+group};

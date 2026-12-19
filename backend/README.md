@@ -183,7 +183,7 @@ python tools/verify_routes.py --jar target/verification/student-management-syste
 | D1 | POST | `/api/student-accounts/import` | 教师或教务员批量建档，最多 100 人，支持 dryRun 预览与整批提交 | `StudentController.importStudents` |
 | D2 | PATCH | `/api/students/{studentId}/class` | 教师或教务员转班，校验 classId 和 expectedClassId，保留历史成绩与班级快照 | `StudentController.transferStudent` |
 | E5-1 | GET | `/api/teacher/courses/{courseId}/members` | 成员（按加入时班级分组） | `WorkspaceController.members` |
-| E5-2 | POST | `/api/teacher/courses/{courseId}/members:bulk` | 按班批量加入（`dryRun` 预览） | `WorkspaceController.addBulk` |
+| E5-2 | POST | `/api/teacher/courses/{courseId}/members:bulk` | 按班批量加入（`dryRun` 预览，提交必须回传 `preview`） | `WorkspaceController.addBulk` |
 | E5-3 | POST | `/api/teacher/courses/{courseId}/members` | 单人加入 | `WorkspaceController.addOne` |
 | E5-4 | DELETE | `/api/teacher/courses/{courseId}/members/{studentId}` | 按课程、成绩单顺序加锁。有草稿或已锁定时拒绝移除，移除时一并清理空分数行 | `WorkspaceController.removeMember` |
 | E5-5 | GET | `/api/teacher/courses/{courseId}/scoresheets/{groupId}` | 成绩单 | `WorkspaceController.scoresheet` |
@@ -203,6 +203,12 @@ python tools/verify_routes.py --jar target/verification/student-management-syste
 | A6 | GET | `/api/teacher/audit` | 本人课程教学历史，按课程/动作/关键字筛选与分页 | `GradeAuditController.list` |
 
 > `members:bulk` 同时接受 `/members/bulk`，避免个别容器对路径冒号的兼容问题。
+
+成员页读取的 `courseVersion` 用作预览及单人加入的 `expectedCourseVersion`。整班加入先传 `classId` 和 `dryRun: true`，确认时传同一班级、`dryRun: false` 和预览响应里的完整 `preview` 对象。后端锁定课程、班级及学生后复核整份名单和待加入集合，并重新检查人数限制、候补和锁定规则。预览返回前三人样例 `sample` 和全班 `roster`，含学号、姓名、加入状态。同一对话框内重新预览会标出名单变动，切换班级后清空对比。整班已加入时重复确认返回新增 0 人。
+
+缺少预览时返回 409 `PREVIEW_REQUIRED`，名单已变返回 409 `ROSTER_CHANGED`，须重新预览。课程已变返回 409 `OFFERING_CHANGED`，须先刷新课程。已修改过的开课也拒绝未带版本的单人加入。
+
+数据库连接中断时，请求可能返回 503 `SERVICE_UNAVAILABLE`。写操作的响应中断时，结果不确定。连接恢复后应先刷新核对名单或审批记录，避免直接重发。
 >
 > 另有两处**搜索/分页参数**（设计稿在 mock 里体现、契约里未单列）：
 > `?q=` 用于班级学生与成绩单搜索，`?page=&pageSize=` 用于分页。
@@ -349,7 +355,7 @@ python -X utf8 tools/demo.py
 mvn test
 ```
 
-**357 个用例定义**，分 38 个测试类。DirectoryOperationsTest、AccountRecoveryTest、AssistedRecoveryTest 和 RosterContentionTest 的 7 组参数化展开后共运行 377 项。
+**367 个用例定义**，分 40 个测试类。DirectoryOperationsTest、AccountRecoveryTest、AssistedRecoveryTest 和 RosterContentionTest 的 7 组参数化展开后共运行 387 项。
 
 | 测试类 | 用例 | 覆盖 |
 |---|---|---|
@@ -381,6 +387,8 @@ mvn test
 | `RosterContentionTest` | 4 | 并发唯一键与重试 |
 | `StudentRemindersTest` | 3 | 提醒范围、改期与去重 |
 | `H2RuntimeIsolationTest` | 1 | 普通 H2 启动后无教学账号与成绩，演示和注册关闭 |
+| `ServiceAvailabilityTest` | 2 | 数据库连接中断返回 503，其他异常保留原错误分类 |
+| `WriteSnapshotTest` | 8 | 整班预览与名单变更、旧开课、补课审批及无变化调课 |
 | `WorkspaceApiTest` | 27 | E5-1～E5-7、BR08 null≠0、BR10 锁定只读、BR12 并发冲突、批量加入、缺失分数及 HTTP 405/415 |
 | `RosterIntegrityTest` | 8 | 重复加人、锁定名单、空组清理、跨组读取、无效成绩整批拒绝与发号恢复 |
 | `StudentSelfApiTest` | 11 | E6-1／E6-2、BR15 不下发草稿、BR08 0 分计未通过、筛选无匹配 |

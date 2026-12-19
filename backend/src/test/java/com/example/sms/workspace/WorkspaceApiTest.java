@@ -360,8 +360,11 @@ class WorkspaceApiTest extends ApiTestSupport {
     @Test
     @DisplayName("E5-2 批量加入执行：新增 6 跳过 4，且不自动同步后续新增学生")
     void bulkExecute() throws Exception {
-        JsonNode body = ok(postReq(BASE + "/members:bulk", teacherToken(),
-                "{\"dryRun\":false,\"classId\":\"cls_02\"}"));
+        String teacher = teacherToken();
+        String path = BASE + "/members:bulk";
+        var review = ok(postReq(path, teacher, "{\"dryRun\":true,\"classId\":\"cls_02\"}"));
+        JsonNode body = ok(postReq(path, teacher,
+                "{\"dryRun\":false,\"classId\":\"cls_02\",\"preview\":" + review.get("preview") + "}"));
 
         assertThat(body.get("added").asInt()).isEqualTo(6);
         assertThat(body.get("skipped").asInt()).isEqualTo(4);

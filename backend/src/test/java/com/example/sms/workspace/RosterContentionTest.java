@@ -100,7 +100,9 @@ class RosterContentionTest extends ApiTestSupport {
                 String.class)).containsExactly(groupRace ? "sh_06" : "concurrent-sheet");
         assertThat(jdbc.queryForList("SELECT student_id FROM course_member WHERE course_id='crs_04'", String.class))
                 .containsExactly("stu_0101");
-        var retry = ok(postReq(MEMBERS + "/bulk", teacher, "{\"classId\":\"cls_01\"}"));
+        var review = ok(postReq(MEMBERS + "/bulk", teacher, "{\"classId\":\"cls_01\",\"dryRun\":true}"));
+        var retry = ok(postReq(MEMBERS + "/bulk", teacher,
+                "{\"classId\":\"cls_01\",\"preview\":" + review.get("preview") + "}"));
         assertThat(retry.path("added").asInt()).isEqualTo(5);
         assertThat(retry.path("skipped").asInt()).isOne();
         assertThat(retry.path("memberTotalAfter").asInt()).isEqualTo(6);
@@ -131,7 +133,7 @@ class RosterContentionTest extends ApiTestSupport {
     @ValueSource(strings = {"group", "scoresheet"})
     void fiveIdCollisionsRollBackTheWholeAdditionIncludingTheSequence(String sequence) {
         for (int i = 6; i <= 10; i++) reserveLegacyIds(i, sequence.equals("group"), sequence.equals("scoresheet"));
-        assertThatThrownBy(() -> members.addOne("t_01", "crs_04", "stu_0101"))
+        assertThatThrownBy(() -> members.addOne("t_01", "crs_04", "stu_0101", null))
                 .isInstanceOf(DuplicateKeyException.class);
         assertThat(jdbc.queryForList("SELECT next_val FROM id_seq WHERE seq_name IN ('group','scoresheet')",
                 Integer.class)).containsExactly(5, 5);

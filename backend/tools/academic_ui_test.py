@@ -163,6 +163,129 @@ def test_academic_journeys(browser, campus_engine):
         assert not errors
 
 
+def test_teachers_review_changes_before_writing(browser, campus_engine):
+    with campus_server(campus_engine) as base, ExitStack() as stack:
+        errors = []
+        teacher, admin = (browser.new_page(viewport={'width': 1280, 'height': 920}) for _ in range(2))
+        for page, account in ((teacher, 'teacher01'), (admin, 'admin01')):
+            stack.callback(page.close)
+            page.set_default_timeout(12000)
+            page.on('pageerror', lambda error: errors.append(str(error)))
+            page.goto(base + '/#/login')
+            login(page, (account, '123456'))
+
+        def api(page, method, path, body=None):
+            result = page.request.fetch(base + '/api/' + path, method=method, data=body,
+                                        headers=page.evaluate('Store.headers()'))
+            assert result.ok, (path, result.status)
+            return result.json()
+
+        term = api(admin, 'POST', 'campus/terms', dict(title='多人操作', start='2020-01-01', end='2099-12-31'))
+        course = api(admin, 'POST', 'campus/offerings', dict(term, code='RV-1', name='绘画训练',
+                     teacherId='t_01', credits=2, capacity=30))['courseId']
+        path = 'teacher/courses/' + course + '/members'
+
+        def rename(revision, code, name):
+            api(admin, 'PUT', 'campus/offerings/' + course,
+                dict(expectedTeacherId='t_01', revision=revision, code=code, name=name))
+
+        def preview():
+            teacher.locator('#b-preview-btn').click()
+            expect(teacher.locator('#b-run')).to_be_enabled()
+
+        def confirm(status):
+            with teacher.expect_response('**/members:bulk') as response:
+                teacher.locator('#b-run').click()
+            assert response.value.status == status
+
+        teacher.goto(base + '/#/teacher/courses/' + course)
+        teacher.locator('#bulk-empty').click()
+        teacher.locator('#b-class').select_option('cls_01')
+        preview()
+        rename(0, 'RV-2', '程序设计')
+        confirm(409)
+        expect(teacher.locator('#b-run')).to_be_disabled()
+        expect(teacher.locator('#b-preview')).to_contain_text('课程信息已更新')
+        assert api(teacher, 'GET', path)['memberTotal'] == 0
+        screenshot(teacher, 'course-changed')
+        teacher.get_by_role('button', name='刷新课程', exact=True).click()
+        teacher.locator('#bulk-empty').click()
+        expect(teacher.locator('.bulk-course')).to_contain_text('程序设计')
+        teacher.locator('#b-class').select_option('cls_01')
+        preview()
+        for sid, old, new in [('stu_0106', 'cls_01', 'cls_02'), ('stu_0201', 'cls_02', 'cls_01')]:
+            api(admin, 'PATCH', 'students/' + sid + '/class', dict(expectedClassId=old, classId=new))
+        confirm(409)
+        expect(teacher.locator('#b-preview')).to_contain_text('重新预览')
+        expect(teacher.locator('#b-run')).to_be_disabled()
+        assert api(teacher, 'GET', path)['memberTotal'] == 0
+        screenshot(teacher, 'roster-changed')
+        preview()
+        differences = teacher.locator('#b-preview .bulk-changes')
+        expect(differences).to_contain_text('刘洋')
+        expect(differences).to_contain_text('孙悦')
+        teacher.locator('#b-preview summary').click()
+        roster = teacher.locator('#b-preview .bulk-roster')
+        expect(roster.locator('li')).to_have_count(6)
+        expect(roster).to_contain_text('2026010201')
+        expect(roster).not_to_contain_text('2026010106')
+        screenshot(teacher, 'roster-difference')
+        teacher.set_viewport_size({'width': 390, 'height': 844})
+        expect(teacher.locator('#b-run')).to_be_visible()
+        assert teacher.locator('dialog[open]').evaluate('el=>el.scrollWidth<=el.clientWidth+1')
+        screenshot(teacher, 'roster-mobile')
+        confirm(200)
+        teacher.set_viewport_size({'width': 1280, 'height': 920})
+        expect(teacher.locator('#b-run')).to_have_count(0)
+        students = {m['studentId'] for m in api(teacher, 'GET', path)['members']}
+        assert len(students) == 6 and 'stu_0201' in students and 'stu_0106' not in students
+
+        # A second course can still be edited before a class is scheduled.
+        extra = api(admin, 'POST', 'campus/offerings', dict(term, code='RV-3', name='速写',
+                    teacherId='t_01', credits=2, capacity=30))['courseId']
+        slot = dict(courseId=course, date='2035-03-06', roomId='rm_a', start='08:00', end='09:00')
+        session = api(teacher, 'POST', 'schedule/sessions', dict(kind='CLASS', rows=[slot]))['saved'][0]
+        teacher.goto(base + '/#/campus/requests?view=apply')
+        form = teacher.locator('.ac-form')
+        submit = form.get_by_role('button', name='提交申请', exact=True)
+
+        def fill(kind):
+            form.locator('[name=kind]').select_option(kind)
+            if kind == 'MOVE':
+                form.locator('[name=sessionId]').select_option(session)
+            else:
+                form.locator('[name=courseId]').select_option(extra)
+            form.locator('[name=roomId]').select_option('rm_a')
+            for key in ('date', 'start', 'end'):
+                form.locator('[name=' + key + ']').fill(slot[key])
+            form.locator('[name=reason]').fill('班级活动')
+
+        fill('MOVE')
+        submit.click()
+        expect(teacher.locator('.ac-message')).to_contain_text('与原课表相同')
+        expect(form.locator('[name=reason]')).to_have_value('班级活动')
+        assert not api(admin, 'GET', 'academic')['requests']
+        screenshot(teacher, 'unchanged-move')
+        fill('EXTRA')
+        api(admin, 'PUT', 'campus/offerings/' + extra,
+            dict(expectedTeacherId='t_01', revision=0, code='RV-4', name='课程新名称'))
+        with teacher.expect_response('**/academic/requests') as stale:
+            submit.click()
+        assert stale.value.status == 409
+        expect(teacher.locator('.ac-message')).to_contain_text('请刷新')
+        assert not api(admin, 'GET', 'academic')['requests']
+        teacher.locator('.ac-refresh').click()
+        expect(teacher.locator('.ac-message')).to_have_text('已刷新')
+        fill('EXTRA')
+        expect(form.locator('[name=courseId] option:checked')).to_contain_text('课程新名称')
+        with teacher.expect_response('**/academic/requests') as sent:
+            submit.click()
+        assert sent.value.ok
+        expect(teacher.locator('.ac-request').first).to_contain_text('课程新名称')
+        assert len(api(admin, 'GET', 'academic')['requests']) == 1
+        assert not errors
+
+
 def test_protected_class_requires_explicit_release(browser, campus_engine):
     with campus_server(campus_engine) as base, ExitStack() as stack:
         def session(account):

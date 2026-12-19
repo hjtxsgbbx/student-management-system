@@ -37,7 +37,7 @@ public interface StudentMapper {
     int countInClass(@Param("classId") String classId, @Param("q") String q);
 
     /** 该班全部学生（不分页）。批量加入要用全部，不能用「一个很大的 limit」冒充。 */
-    List<Student> findByClass(@Param("classId") String classId);
+    List<Student> findByClassForUpdate(@Param("classId") String classId);
 
     /** Initialize and lock the student counter until the account transaction completes. */
     int ensureStudentIdSequence();
