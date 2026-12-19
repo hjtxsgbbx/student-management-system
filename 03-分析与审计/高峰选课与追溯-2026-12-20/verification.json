@@ -1,0 +1,486 @@
+{
+  "gradeIntegrity": [
+    "PASS missing profile, restored profile without score, complete roster, duplicate confirmation",
+    "PASS orphaned group, removal denied, no publication side effects, restored missing score",
+    "PASS entirely missing profiles and empty roster",
+    "PASS cross-course component loss prevented, original marks and revision intact",
+    "PASS omitted exam column rejected atomically, explicit clear accepted"
+  ],
+  "priorJar": "c4a466a5d10ee636aa48eab462b95cc1ec36fff48c569e8d4f49a9802564f656",
+  "pairedLoadScriptSha256": "8bfdc00bbda462856f6b69afb18be1963bdad71b6b1edfd7c9be33a01dd133cd",
+  "commit": "44736a77a63e4b414159e47c61eb06876e265109",
+  "codeBase": "351fb8446ea7efaa9485774f995452a159aa03b7",
+  "isolatedSourceTree": "0a4164fe0356bc3eb6623e7bb502e924b76205a9",
+  "jarSha256": {
+    "build": "f701c383b3899129eb8710856884ae5a0969355859d50cecfe79bbd3a4ca1f94",
+    "release": "ce524730ff706e9de38da063e44de07c7fccf0d697a55e7c381bc2484a9ad555",
+    "final": "78503037447644abdf5b8ae89292ad3770d86ef244d8ef9bb85fb5860d773da8",
+    "tested": "ae4efafb5320b20e1fe5e7b9f931a7bf258d876ae2b1e7ee69383e27513bfdb2",
+    "staged/backend/target": "fc615d842e9bf7276652b78bf8879116512359887e9a66a9c36637be33b5f7f7"
+  },
+  "checkedAppAndLibFiles": 403,
+  "deltaFinalVsTested": [],
+  "deltaBuildVsTested": [
+    "BOOT-INF/classes/static/index.html",
+    "BOOT-INF/classes/static/staff-campus.css"
+  ],
+  "separateTreeLineEndingsOnly": 46,
+  "deltaSeparateTreeVsTestedAfterNormalizingTextLineEndings": [
+    "BOOT-INF/classes/static/app.js",
+    "BOOT-INF/classes/static/campus-lists.js",
+    "BOOT-INF/classes/static/campus.js",
+    "BOOT-INF/classes/static/chapters.css",
+    "BOOT-INF/classes/static/gradebook.js",
+    "BOOT-INF/classes/static/index.html",
+    "BOOT-INF/classes/static/ink.css",
+    "BOOT-INF/classes/static/ink.js",
+    "BOOT-INF/classes/static/journey.css",
+    "BOOT-INF/classes/static/journey.js",
+    "BOOT-INF/classes/static/learning.js",
+    "BOOT-INF/classes/static/office-filters.js",
+    "BOOT-INF/classes/static/results.js",
+    "BOOT-INF/classes/static/schedule.js",
+    "BOOT-INF/classes/static/student-catalog.js",
+    "BOOT-INF/classes/static/volumes.js",
+    "BOOT-INF/classes/static/workspace.js"
+  ],
+  "junit": {
+    "classes": 41,
+    "tests": 393,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0
+  },
+  "smoke": 92,
+  "ui": {
+    "原型 E2E": 11,
+    "成绩册 E2E": 6,
+    "工作区 UX": 21,
+    "录分与响应式布局": 9,
+    "课程深化 UX": 39,
+    "企业 UI": 31,
+    "目录交互": 31,
+    "目录完整流程": 4,
+    "动效 UI": 22,
+    "教学洞察": 63,
+    "导入列映射": 5,
+    "教务中心": 10,
+    "排课考勤选课": 8,
+    "排课交叉试用": 4,
+    "教务成绩": 3,
+    "教务恢复": 1,
+    "批量开课": 3,
+    "教务筛选": 4,
+    "教务申请": 4,
+    "动效时钟": 2,
+    "交互与网络": 16,
+    "慢请求竞态": 6
+  },
+  "uiCount": 303,
+  "toolsWithSuite": 75,
+  "toolsWithFinalClientRegression": 77,
+  "independentBuild": {
+    "junit": {
+      "classes": 11,
+      "tests": 105,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0
+    },
+    "academicBrowser": 4
+  },
+  "mysqlChecks": [
+    "PASS: synthetic environment isolation; external Spring/JVM/auth settings never inherited",
+    "PASS: empty database -> V1+V2+V3+V4+V5+V6+V7+V8+V9, no demo seeds, counters, indexes, production probes",
+    "PASS: malformed PHC rejects preview/execute; all credentials and sessions unchanged",
+    "PASS: old schema refuses auto-baseline -> explicit baseline 1 -> V2+V3+V4+V5+V6+V7+V8+V9; plaintext rejection, offline conversion, restart, revocation, expiry, password change",
+    "PASS: same-class student enrolled in B while A was demonstrably blocked; A resumed",
+    "PASS: exclusive scheduling writer waited for the admission and resumed",
+    "PASS: one student racing overlapping class and exam received exactly one seat",
+    "PASS: opposite student queues preserved FIFO on both courses",
+    "PASS: MySQL double approval + 10 races of four students for one seat with FIFO promotion",
+    "PASS: MySQL campus roles, terms, handoff, notices, roster locks, schedule and grade review",
+    "PASS: concurrency save: ✔ 通过",
+    "PASS: smoke: 通过 92 项，失败 0 项",
+    "PASS: concurrency confirm: ✔ 通过",
+    "PASS: concurrency bulk: ✔ 通过",
+    "PASS: concurrency create: ✔ 通过",
+    "PASS: prototype: 11 passed",
+    "PASS: gradebook: 6 passed",
+    "PASS: workspace: 21 passed",
+    "PASS: score-editor: 9 passed",
+    "PASS: import-mapping: 5 passed",
+    "PASS: enterprise: 31 passed",
+    "PASS: learning: 39 passed",
+    "PASS: directory: 4 passed",
+    "PASS: atmosphere: 22 passed",
+    "PASS: motion-clock: 2 passed",
+    "PASS: board-studio: 63 passed",
+    "PASS: interaction: 16 passed",
+    "PASS: interaction-race: 6 passed",
+    "PASS: synthetic environment isolation; external Spring/JVM/auth settings never inherited",
+    "PASS: campus: 10 passed",
+    "PASS: schedule: 8 passed",
+    "PASS: results: 3 passed",
+    "PASS: academic: 4 passed"
+  ],
+  "mysqlBrowserTotal": 260,
+  "apiRoutes": {
+    "h2": "94/94",
+    "mysqlV4toV9": "94/94"
+  },
+  "trials": {
+    "baseline": [
+      {
+        "workers": 24,
+        "students": 500,
+        "enrolled": 30,
+        "queued": 470,
+        "perSecond": 64.0,
+        "p50Millis": 364.7,
+        "p95Millis": 435.0,
+        "maxMillis": 589.1
+      },
+      {
+        "workers": 96,
+        "students": 500,
+        "enrolled": 30,
+        "queued": 470,
+        "perSecond": 64.0,
+        "p50Millis": 1430.7,
+        "p95Millis": 1581.0,
+        "maxMillis": 2478.2
+      },
+      {
+        "workers": 192,
+        "students": 500,
+        "enrolled": 30,
+        "queued": 470,
+        "perSecond": 66.5,
+        "p50Millis": 2737.6,
+        "p95Millis": 2919.6,
+        "maxMillis": 4443.6
+      }
+    ],
+    "peak": [
+      {
+        "workers": 24,
+        "students": 500,
+        "enrolled": 30,
+        "queued": 470,
+        "perSecond": 66.4,
+        "p50Millis": 343.3,
+        "p95Millis": 454.8,
+        "maxMillis": 642.6
+      },
+      {
+        "workers": 96,
+        "students": 500,
+        "enrolled": 30,
+        "queued": 470,
+        "perSecond": 71.7,
+        "p50Millis": 1298.6,
+        "p95Millis": 1451.1,
+        "maxMillis": 2046.5
+      },
+      {
+        "workers": 192,
+        "students": 500,
+        "enrolled": 30,
+        "queued": 470,
+        "perSecond": 75.1,
+        "p50Millis": 2434.4,
+        "p95Millis": 2542.5,
+        "maxMillis": 4055.9
+      }
+    ],
+    "finalpeak": [
+      {
+        "workers": 24,
+        "students": 500,
+        "enrolled": 30,
+        "queued": 470,
+        "perSecond": 42.1,
+        "p50Millis": 554.2,
+        "p95Millis": 653.8,
+        "maxMillis": 807.4
+      },
+      {
+        "workers": 96,
+        "students": 500,
+        "enrolled": 30,
+        "queued": 470,
+        "perSecond": 44.4,
+        "p50Millis": 2123.7,
+        "p95Millis": 2266.6,
+        "maxMillis": 3413.5
+      },
+      {
+        "workers": 192,
+        "students": 500,
+        "enrolled": 30,
+        "queued": 470,
+        "perSecond": 43.7,
+        "p50Millis": 4254.7,
+        "p95Millis": 4468.1,
+        "maxMillis": 7049.1
+      }
+    ],
+    "large": [
+      {
+        "workers": 24,
+        "students": 500,
+        "enrolled": 30,
+        "queued": 470,
+        "perSecond": 45.6,
+        "p50Millis": 517.0,
+        "p95Millis": 697.9,
+        "maxMillis": 940.0
+      },
+      {
+        "workers": 24,
+        "students": 1000,
+        "enrolled": 30,
+        "queued": 970,
+        "perSecond": 30.4,
+        "p50Millis": 800.4,
+        "p95Millis": 1139.9,
+        "maxMillis": 1697.6
+      },
+      {
+        "workers": 24,
+        "students": 3000,
+        "enrolled": 30,
+        "queued": 2970,
+        "perSecond": 32.0,
+        "p50Millis": 731.3,
+        "p95Millis": 974.5,
+        "maxMillis": 1381.1
+      }
+    ],
+    "new2": [
+      {
+        "workers": 24,
+        "students": 500,
+        "enrolled": 30,
+        "queued": 470,
+        "perSecond": 66.9,
+        "p50Millis": 338.3,
+        "p95Millis": 468.1,
+        "maxMillis": 691.4
+      },
+      {
+        "workers": 96,
+        "students": 500,
+        "enrolled": 30,
+        "queued": 470,
+        "perSecond": 68.2,
+        "p50Millis": 1332.4,
+        "p95Millis": 1446.8,
+        "maxMillis": 2228.4
+      },
+      {
+        "workers": 192,
+        "students": 500,
+        "enrolled": 30,
+        "queued": 470,
+        "perSecond": 69.3,
+        "p50Millis": 2606.5,
+        "p95Millis": 2740.9,
+        "maxMillis": 4534.9
+      }
+    ],
+    "oldcheck": [
+      {
+        "workers": 24,
+        "students": 500,
+        "enrolled": 30,
+        "queued": 470,
+        "perSecond": 64.9,
+        "p50Millis": 350.5,
+        "p95Millis": 469.8,
+        "maxMillis": 689.1
+      },
+      {
+        "workers": 96,
+        "students": 500,
+        "enrolled": 30,
+        "queued": 470,
+        "perSecond": 66.0,
+        "p50Millis": 1408.7,
+        "p95Millis": 1508.3,
+        "maxMillis": 2158.5
+      },
+      {
+        "workers": 192,
+        "students": 500,
+        "enrolled": 30,
+        "queued": 470,
+        "perSecond": 68.1,
+        "p50Millis": 2659.2,
+        "p95Millis": 2859.9,
+        "maxMillis": 4988.5
+      }
+    ],
+    "newcheck": [
+      {
+        "workers": 24,
+        "students": 500,
+        "enrolled": 30,
+        "queued": 470,
+        "perSecond": 63.7,
+        "p50Millis": 344.3,
+        "p95Millis": 539.5,
+        "maxMillis": 816.7
+      },
+      {
+        "workers": 96,
+        "students": 500,
+        "enrolled": 30,
+        "queued": 470,
+        "perSecond": 71.1,
+        "p50Millis": 1307.7,
+        "p95Millis": 1444.7,
+        "maxMillis": 1943.1
+      },
+      {
+        "workers": 192,
+        "students": 500,
+        "enrolled": 30,
+        "queued": 470,
+        "perSecond": 71.7,
+        "p50Millis": 2570.6,
+        "p95Millis": 2660.0,
+        "maxMillis": 4328.2
+      }
+    ]
+  },
+  "mysqlQuestionsPerRound": {
+    "baseline": [
+      10733,
+      10733,
+      10733
+    ],
+    "peak": [
+      9735,
+      9735,
+      9735
+    ],
+    "finalpeak": [
+      9735,
+      9735,
+      9737
+    ],
+    "new2": [
+      9735,
+      9735,
+      9735
+    ],
+    "oldcheck": [
+      10733,
+      10733,
+      10733
+    ],
+    "newcheck": [
+      9735,
+      9735,
+      9735
+    ]
+  },
+  "negativeControls": [
+    "Old tabs: 6 failed before implementation",
+    "Empty preview after join and withdrawal: expected 409, got 200 before fix",
+    "Long request ID exceeded desktop input width before CSS adjustment"
+  ],
+  "earlierRun": "First large-cohort run ended on client connect with WinError 10055 and is excluded. The new run starts with an empty database, uses HTTP connection reuse, no write retries, and checks each roster event.",
+  "linesWithBlankAndComments": {
+    "application": {
+      "files": 224,
+      "lines": 29558,
+      "nonblank": 27602
+    },
+    "project": {
+      "files": 354,
+      "lines": 55752,
+      "nonblank": 51134
+    },
+    "components": {
+      "tools .py": {
+        "files": 72,
+        "lines": 17401,
+        "nonblank": 15487
+      },
+      "devops": {
+        "files": 10,
+        "lines": 708,
+        "nonblank": 652
+      },
+      "SQL": {
+        "files": 17,
+        "lines": 1911,
+        "nonblank": 1770
+      },
+      "Java": {
+        "files": 136,
+        "lines": 10999,
+        "nonblank": 9737
+      },
+      "mapping+config": {
+        "files": 14,
+        "lines": 1013,
+        "nonblank": 887
+      },
+      "Web .css": {
+        "files": 27,
+        "lines": 5132,
+        "nonblank": 5058
+      },
+      "Web .js": {
+        "files": 29,
+        "lines": 10433,
+        "nonblank": 10080
+      },
+      "Web .html": {
+        "files": 1,
+        "lines": 70,
+        "nonblank": 70
+      },
+      "tests .java": {
+        "files": 42,
+        "lines": 7534,
+        "nonblank": 6854
+      },
+      "tests .yml": {
+        "files": 1,
+        "lines": 9,
+        "nonblank": 9
+      },
+      "tests .sql": {
+        "files": 2,
+        "lines": 181,
+        "nonblank": 169
+      },
+      "tests .json": {
+        "files": 1,
+        "lines": 1,
+        "nonblank": 1
+      },
+      "tools .html": {
+        "files": 2,
+        "lines": 360,
+        "nonblank": 360
+      }
+    }
+  },
+  "prodProfileCompose": {
+    "jarSha256": "78503037447644abdf5b8ae89292ad3770d86ef244d8ef9bb85fb5860d773da8",
+    "imageBuiltFrom": "Verified prebuilt JAR plus runtime stage of backend/Dockerfile",
+    "checks": [
+      "PASS: probes, UID 10001, JAR, V1–V9, empty school and production auth flags",
+      "PASS: shared login rate limit across both nodes",
+      "PASS: HTTPS origin, Secure cookie and CSRF across primary stop",
+      "PASS: same gateway after primary stop, first successful GET 2.03s, standby logout",
+      "PASS: teacher bootstrap, login, restart, session persistence and revocation"
+    ]
+  }
+}
