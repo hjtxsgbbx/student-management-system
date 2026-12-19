@@ -132,10 +132,12 @@ def measure(db, database, base, tokens, index, mode, teacher, admin):
     return SIZE / duration, times[ceil(.95 * SIZE) - 1], hits, count, maxima
 
 
-def dump(db, database):
+def dump(db, database, *, with_position=False):
     # Never accept a URI, credentials, an existing DB or a dump file from the command line.
     flags = ["--single-transaction", "--skip-comments", "--no-tablespaces", "--hex-blob",
              "--set-gtid-purged=OFF", "--order-by-primary", "--skip-extended-insert"]
+    if with_position:
+        flags.append("--source-data=2")
     return db.call(["docker", "exec", "-e", "MYSQL_PWD", db.cid, "mysqldump", "-uroot",
                     *flags, database], env=db.docker_env).stdout
 
@@ -162,7 +164,7 @@ def rows_digest(sql):
     populated = Counter(row.split('`')[1] for row in rows)
     for table in ("course_member", "campus_waitlist", "score", "scoresheet", "result_transcript",
                   "result_change", "grade_audit_event", "academic_policy", "academic_request",
-                  "academic_lottery", "academic_entry"):
+                  "academic_lottery", "academic_entry", "roster_event"):
         require(populated[table] > 0, "Missing recovery fixture for " + table)
     return len(rows), sha256("\n".join(rows).encode()).hexdigest()
 

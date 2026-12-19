@@ -90,6 +90,17 @@ public abstract class ApiTestSupport {
         return mvc.perform(auth(patch(path), token).contentType(MediaType.APPLICATION_JSON).content(body));
     }
 
+    /** Read a fresh student-facing version when intentionally repeating a seat or ticket lifecycle. */
+    protected String currentRoster(String course, String token) throws Exception {
+        var catalog = ok(getReq("/api/schedule/enroll", token));
+        for (var row : catalog.get("courses")) {
+            if (course.equals(row.get("courseId").asText())) {
+                return course + "?expectedRosterVersion=" + row.get("rosterVersion").asText();
+            }
+        }
+        throw new AssertionError("Missing course " + course);
+    }
+
     protected ResultActions deleteReq(String path, String token) throws Exception {
         return mvc.perform(auth(delete(path), token));
     }

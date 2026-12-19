@@ -5,6 +5,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from hashlib import sha256
 from pathlib import Path
+import re
 import socket
 import shutil
 import subprocess
@@ -15,7 +16,7 @@ from time import perf_counter, sleep
 from local_test_server import test_server
 from verify_enrollment_load import seed
 from verify_mysql import BUSINESS_TABLES, IMAGE, Sandbox, check_jar, require
-from verify_peak_recovery import approve, dump, login, request, rows_digest
+from verify_peak_recovery import approve, dump, login, request, rows_digest, seed_academic
 
 
 class WindowsRecovery(Sandbox):
@@ -121,8 +122,97 @@ def write_until_stopped(base, admin, stop, first, times):
         stop.wait(0.025)
 
 
+def snapshot_position(backup):
+    coordinates = re.findall(
+        r"^-- CHANGE REPLICATION SOURCE TO SOURCE_LOG_FILE='(binlog\.\d{6})',\s*SOURCE_LOG_POS=(\d+);$",
+        backup, re.MULTILINE)
+    require(len(coordinates) == 1 and int(coordinates[0][1]) >= 4, "Missing or ambiguous snapshot position")
+    return coordinates[0][0], int(coordinates[0][1])
+
+
+def log_range(start, end, sizes):
+    for name, pos in (start, end):
+        require(re.fullmatch(r"binlog\.\d{6}", name) and 4 <= pos <= sizes.get(name, 0),
+                "Missing binary log or invalid position")
+    require(start < end, "No forward progress in the binary logs")
+    first, last = (int(name.split(".")[1]) for name, _ in (start, end))
+    require(last - first < len(sizes), "Binary log sequence is incomplete")
+    names = [f"binlog.{i:06d}" for i in range(first, last + 1)]
+    require(all(sizes.get(name, 0) > 4 for name in names), "Binary log gap")
+    return names
+
+
+def verify_snapshot(target, database, expected):
+    required = set(target.sql(database, "SHOW TABLES").stdout.split())
+    recovered = target.client("mysqldump", "--single-transaction", "--skip-comments", "--no-tablespaces",
+                              "--hex-blob", "--set-gtid-purged=OFF", "--order-by-primary",
+                              "--skip-extended-insert", database).stdout
+    require(required == BUSINESS_TABLES and rows_digest(recovered) == expected, "Snapshot row or table mismatch")
+
+
+def replay(source, target, database, backup, course, committed, jar):
+    # The source JVM has stopped. Rotate before copying so every file is closed and immutable.
+    require(database == "sms_verify_restore", "Unexpected database")
+    start = snapshot_position(backup)
+    status = source.sql(database, "SHOW BINARY LOG STATUS").stdout.split()
+    end = status[0], int(status[1])
+    expected = rows_digest(dump(source, database))
+    source.sql(database, "FLUSH BINARY LOGS")
+    logs = source.sql(database, "SHOW BINARY LOGS").stdout.splitlines()
+    sizes = {row.split()[0]: int(row.split()[1]) for row in logs}
+    names = log_range(start, end, sizes)
+    require(len(names) >= 2, "Expected at least one log rotation")
+    with tempfile.TemporaryDirectory(prefix="folio-logs-") as tmp:
+        files = []
+        for name in names:
+            source.call(["docker", "cp", f"{source.cid}:/var/lib/mysql/{name}", tmp])
+            item = Path(tmp) / name
+            require(item.is_file() and item.stat().st_size == sizes[name], "Incomplete binary log copy")
+            files.append(str(item))
+        # Decode all segments in order and feed one client. Never echo the decoded rows on error.
+        decoded = target.call([str(target.bin / "mysqlbinlog.exe"), "--no-defaults", "--verify-binlog-checksum",
+                               "--skip-gtids", "--database=" + database, f"--start-position={start[1]}",
+                               f"--stop-position={end[1]}", *files], check=False)
+        require(decoded.returncode == 0 and "BINLOG " in decoded.stdout, "Binary log decoding failed")
+        target.sql(database, "SET autocommit=0;\n" + backup + "\nCOMMIT;")
+        verify_snapshot(target, database, rows_digest(backup))
+        begin = perf_counter()
+        result = target.client("mysql", "--binary-mode", "--default-character-set=utf8mb4", database,
+                               text=decoded.stdout, check=False)
+        require(result.returncode == 0, "Binary log replay failed")
+        elapsed = perf_counter() - begin
+    verify_snapshot(target, database, expected)
+    terms = [f"write{i:06d}" for i in range(committed)]
+    for table, col in (("campus_term", "title"), ("campus_log", "details")):
+        query = f"SELECT {col} FROM {table} WHERE {col} LIKE 'write%' ORDER BY {col}"
+        actual = target.sql(database, query).stdout.splitlines()
+        require([row.split()[0] for row in actual] == terms, "Missing or duplicate writes after replay")
+    with test_server("--spring.profiles.active=mysql", env=target.app_env(database, demo=True), jar=jar) as clone:
+        grades(clone, login(clone, "s2026010101"), 74)
+        rows = request(clone, "GET", "campus/history?kind=roster&q=" + course, login(clone, "admin01"))["rows"]
+        promoted = next(r for r in rows if r["event_type"] == "PROMOTED")
+        require(promoted["student_id"] == "stu_0102" and
+                any(r["event_type"] == "LEFT" and r["student_id"] == "stu_0101" and
+                    r["request_id"] == promoted["request_id"] for r in rows), "Promotion history mismatch")
+        require(target.sql(database, f"SELECT student_id FROM course_member WHERE course_id='{course}';"
+                           f"SELECT student_id FROM campus_waitlist WHERE course_id='{course}'").stdout.split()
+                == ["stu_0102", "stu_0101"], "Recovered promotion or new ticket mismatch")
+    return f"""
+## 回放至停写位置
+
+另起空库，先验证同一快照，再从快照坐标开始，按顺序回放 {len(names)} 个文件至停止源端应用后的位点。回放耗时 {elapsed:.3f} 秒，不含文件准备、导入快照、核验与应用启动。
+
+- 共核对 {committed} 次已确认的学期写入及其教务记录，缺失 0 次，重复 0 次。
+- 全部 {len(BUSINESS_TABLES)} 张业务表、{expected[0]} 行的摘要与停写后源库一致。摘要为 \x60{expected[1]}\x60。
+- 快照后新增的退课、候补转正和重新排队已恢复，同一请求号可以查到两条记录。当前成绩为 74 分，原成绩快照仍为 42 分。
+
+源端日志全部可读且主动停写，此次没有模拟主机断电、异地日志传输延迟或日志永久丢失。
+"""
+
+
 def measure(source, database, base, target, jar):
     teacher, admin, student, course = prepare(base)
+    seed_academic(base, admin)
     approve(base, admin, change_grade(source, database, base, teacher, 73))
     grades(base, student, 73)
     times, first, stop = [], threading.Event(), threading.Event()
@@ -139,19 +229,26 @@ def measure(source, database, base, target, jar):
         try:
             require(first.wait(15), "No live writes")
             start = perf_counter()
-            backup = dump(source, database)
+            backup = dump(source, database, with_position=True)
             saved = perf_counter()
             during = sum(start < t < saved for t in times)
             require(during > 0, "No successful write during the snapshot")
+            snapshot_position(backup)
             manifest = rows_digest(backup)
+            approve(base, admin, change_grade(source, database, base, teacher, 74))
+            source.sql(database, "FLUSH BINARY LOGS")
+            seat = request(base, "GET", "schedule/enroll?q=LIVE-1", student)["courses"][0]
+            require(seat["courseId"] == course and seat["joined"], "Original seat missing")
+            request(base, "DELETE", "schedule/enroll/" + course + "?expectedRosterVersion=" +
+                    seat["rosterVersion"], student)
+            fresh = request(base, "GET", "schedule/enroll?q=LIVE-1", student)["courses"][0]
+            result = request(base, "POST", "schedule/enroll/" + course + "?expectedRosterVersion=" +
+                             fresh["rosterVersion"], student)
+            require(result["status"] == "WAITING", "Expected a new ticket after withdrawal")
             restore = perf_counter()
             target.sql(dest, "SET autocommit=0;\n" + backup + "\nCOMMIT;")
             imported = perf_counter()
-            required = set(target.sql(dest, "SHOW TABLES").stdout.split())
-            recovered = target.client("mysqldump", "--single-transaction", "--skip-comments", "--no-tablespaces",
-                                      "--hex-blob", "--set-gtid-purged=OFF", "--order-by-primary",
-                                      "--skip-extended-insert", dest).stdout
-            require(required == BUSINESS_TABLES and rows_digest(recovered) == manifest, "Snapshot row or table mismatch")
+            verify_snapshot(target, dest, manifest)
             terms = target.sql(dest, "SELECT title FROM campus_term WHERE title LIKE 'write%' ORDER BY title").stdout.split()
             n = len(terms)
             require(n > 0 and terms == [f"write{i:06d}" for i in range(n)], "Gap in restored writes")
@@ -169,11 +266,11 @@ def measure(source, database, base, target, jar):
     committed = int(source.sql(database, "SELECT COUNT(*) FROM campus_term WHERE title LIKE 'write%'").stdout)
     require(committed == len(times) and n < committed, "Invalid reference stream")
     after = sum(t <= saved for t in times)
-    return f"""# T18 持续写入与跨系统恢复
+    return backup, course, committed, f"""# T18 持续写入与跨系统恢复
 
 源端是 Docker Desktop Linux 虚拟机中的 {IMAGE}（实测 {source_version}，{source_os}），目标为 Windows 原生独立 MySQL（实测 {target_version}，{target_os}）。两端服务器 UUID 不同，使用全新数据目录、独立进程、不同操作系统和回环端口。同一物理机，未模拟整机或磁盘故障。
 
-持续经 HTTP 创建合成学期，和审计记录同事务提交。InnoDB 单事务逻辑备份期间仍有 {during} 次写入成功，源端一直写到恢复实例完成业务回查。未回放 binlog。
+持续经 HTTP 创建合成学期，和审计记录同事务提交。InnoDB 单事务逻辑备份期间仍有 {during} 次写入成功，源端一直写到恢复实例完成业务回查。第一轮只恢复快照，第二轮在新库回放二进制日志。
 
 | 检查项 | 结果 |
 |---|---|
@@ -183,7 +280,7 @@ def measure(source, database, base, target, jar):
 | 备份完成时已确认 / 快照包含 | {after} / {n} 次 |
 | 源端停写时已确认 / 仅凭该备份会丢失 | {committed} / {committed-n} 次 |
 | 最后纳入与最后提交的客户端确认时间差 | {times[-1]-times[n-1]:.3f} 秒 |
-| 业务表及数据 | {len(required)} 张表、{manifest[0]} 行，按行排序后 SHA-256 一致 |
+| 业务表及数据 | {len(BUSINESS_TABLES)} 张表、{manifest[0]} 行，按行排序后 SHA-256 一致 |
 | 脱敏核查 | 所有新学期和审计逐项对应，正式与候补名单一致。原成绩快照 42 分，审批后当前成绩 73 分 |
 
 数据行摘要为 `{manifest[1]}`。时间差仅描述本次写入间隔和恢复过程，不能直接用作学校的容灾承诺。
@@ -199,11 +296,20 @@ def main():
     jar = args.jar.resolve(strict=True)
     check_jar(jar)
     digest = sha256(jar.read_bytes()).hexdigest()
-    with Sandbox(IMAGE, False).open() as source, WindowsRecovery(args.mysql_bin).open() as target:
-        database = source.create_database("live")
+    with Sandbox(IMAGE, False).open() as source:
+        # Preserve the original schema name in row events. Both ends are dedicated, newly created servers.
+        database = "sms_verify_restore"
+        source.sql("sms_verify", "CREATE DATABASE sms_verify_restore CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;"
+                   "GRANT ALL PRIVILEGES ON sms_verify_restore.* TO 'sms_test'@'%';")
         seed(source, database)
-        with test_server("--spring.profiles.active=mysql", env=source.app_env(database, demo=True), jar=jar) as base:
-            report = measure(source, database, base, target, jar)
+        require(source.sql(database, "SELECT @@binlog_format").stdout.strip() == "ROW", "ROW logging required")
+        source.sql(database, "FLUSH BINARY LOGS")
+        with WindowsRecovery(args.mysql_bin).open() as target:
+            with test_server("--spring.profiles.active=mysql", env=source.app_env(database, demo=True), jar=jar) as base:
+                backup, course, count, report = measure(source, database, base, target, jar)
+        print("Snapshot recovered. Checking rotated binary logs in a second clean instance.", flush=True)
+        with WindowsRecovery(args.mysql_bin).open() as fresh:
+            report += replay(source, fresh, database, backup, course, count, jar)
     require(sha256(jar.read_bytes()).hexdigest() == digest, "JAR changed during recovery")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(report + f"\n运行时间 {datetime.now(timezone.utc).isoformat(timespec='seconds')}，"

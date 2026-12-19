@@ -5,6 +5,10 @@ import java.math.BigDecimal;
 /** 课程成员行：学生 + 加入时班级 + 当前分数。 */
 public class MemberRow {
 
+    private String rosterVersion;
+    public String getRosterVersion() { return rosterVersion; }
+    public void setRosterVersion(String value) { rosterVersion = value; }
+
     private String studentId;
     private String sno;
     private String name;

@@ -7,5 +7,6 @@ package com.example.sms.workspace.dto;
  * @param hasDraftScore   已有草稿成绩 → 不能直接移除
  */
 public record MemberItem(String studentId, String sno, String name, String groupId,
-                         String joinedClassName, boolean hasDraftScore, String examState, boolean hasComponents) {
+                         String joinedClassName, boolean hasDraftScore, String examState, boolean hasComponents,
+                         String rosterVersion) {
 }

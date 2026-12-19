@@ -15,7 +15,7 @@ from uuid import uuid4
 from verify_enrollment_load import seed
 from verify_live_restore import change_grade, grades, prepare
 from verify_mysql import IMAGE, Sandbox, api, check_jar, require, run
-from verify_peak_recovery import approve, dump, login, request, roster, rows_digest
+from verify_peak_recovery import approve, dump, login, request, roster, rows_digest, seed_academic
 
 
 NGINX = "mirror.gcr.io/library/nginx@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10"
@@ -227,7 +227,14 @@ def business(base, writer, users, course, pending, score, version, revoked):
     after = ({"stu_0102"}, ["stu_0101"])
     require(roster(writer, DB, course) == before, "Pre-switch roster mismatch")
     endpoint = "schedule/enroll/" + course
-    require(request(base, "DELETE", endpoint, first)["status"] == "WITHDRAWN", "Withdrawal failed")
+    def withdraw(token):
+        rows = request(base, "GET", "schedule/enroll?q=LIVE-1", token)["courses"]
+        row = next(r for r in rows if r["courseId"] == course)
+        require(row["joined"], "Current seat missing after switch")
+        url = endpoint + "?expectedRosterVersion=" + row["rosterVersion"]
+        require(request(base, "DELETE", url, token)["status"] == "WITHDRAWN", "Withdrawal failed")
+
+    withdraw(first)
     require(request(base, "POST", endpoint, first)["status"] == "WAITING", "Rejoin failed")
     require(roster(writer, DB, course) == after, "Waitlist promotion failed")
     approve(base, admin, pending)
@@ -238,9 +245,12 @@ def business(base, writer, users, course, pending, score, version, revoked):
         SELECT status FROM result_change WHERE change_id='{pending}';
     """)
     require(proof.split() == [str(version), "1", "APPROVED"], "Approval inconsistency")
-    require(request(base, "DELETE", endpoint, second)["status"] == "WITHDRAWN", "Withdrawal failed")
+    withdraw(second)
     require(request(base, "POST", endpoint, second)["status"] == "WAITING", "Rejoin failed")
     require(roster(writer, DB, course) == before, "Restoring roster failed")
+    changes = request(base, "GET", "campus/history?kind=roster&q=" + course, admin)["rows"]
+    require(any(r["course_id"] == course and r["event_type"] == "PROMOTED" for r in changes),
+            "Promotion not found in history after switch")
 
 
 def measure(create, jar):
@@ -254,6 +264,7 @@ def measure(create, jar):
     print("GTID replica ready", flush=True)
     base, router, ga, entry, config = start_web(create, jar, a)
     teacher, admin, student, course = prepare(base)
+    seed_academic(base, admin)
     users = teacher, admin, student, login(base, "s2026010102")
     revoked = login(base, "s2026010103")
     request(base, "POST", "auth/logout", revoked)
@@ -323,7 +334,7 @@ def report(rows, digest, timestamp=None):
 ## 一致性核对
 
 - 每次切换前由教师提交改分申请。切换后用原管理员会话预览并审批，核验申请已批准、成绩单版本逐次加一、每个申请对应一条审计。学生查询到表中成绩，原成绩快照始终为 42 分。
-- 每轮核对原教师、管理员、两名学生的会话，已注销的另一名学生仍收到 HTTP 401。对一人容量的课程核对正式和候补名单，让两人依次退课再重新加入，确认递补后两人位置交换，再恢复原顺序。
+- 每轮核对原教师、管理员、两名学生的会话，已注销的另一名学生仍收到 HTTP 401。对一人容量的课程核对正式和候补名单，让两人依次退课再重新加入，确认递补后两人位置交换，再恢复原顺序，并回查选课记录。
 - 备用库开启 `super_read_only`，实际尝试建表被 MySQL 以 1290 拒绝。两次提升都在旧主库退出后进行。旧主库恢复时按持久化设置保持只读，确认无独有事务后才可反向复制。每轮等待 GTID 集合一致，再比较两端业务库逐行导出的 SHA-256。
 
 ## 回切和复现
@@ -334,7 +345,7 @@ def report(rows, digest, timestamp=None):
 4. 在仓库根目录执行下列命令。需预先在本机准备 `{IMAGE}`、`{JRE}` 和 `{NGINX}`，并提供与当前工作区资源一致的已构建 JAR。
 
 ```powershell
-python backend/tools/verify_failover.py --jar backend/target/office/student-management-system-1.0.0.jar --output 02-交付报告/待办验收-2026-12-16/故障切换.md
+python backend/tools/verify_failover.py --jar $jar --output backend/target/failover.md
 ```
 
 本次验证了同机独立进程切换和回切。故障注入前已等复制追平，未覆盖复制滞后时的在途写入、跨机断网或整机故障。数据库提升由脚本控制，固定入口、TCP 路由和 JVM 本身仍是单点。该演练没有改变部署样例，也未测量生产环境的恢复目标。

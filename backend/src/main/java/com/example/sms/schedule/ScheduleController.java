@@ -82,19 +82,24 @@ public class ScheduleController {
                                     @RequestParam(required = false) String expectedTargetTeacherId,
                                     @RequestParam(required = false) Integer expectedRevision,
                                     @RequestParam(required = false) String expectedCode,
-                                    @RequestParam(required = false) String expectedTeacherId) {
+                                    @RequestParam(required = false) String expectedTeacherId,
+                                    @RequestParam(required = false) String expectedRosterVersion,
+                                    @RequestParam(required = false) String expectedSourceRosterVersion) {
         return enrollment.enroll(courseId, replaceCourseId, expectedSourceTeacherId, expectedTargetTeacherId,
-                new OfferingSnapshot(expectedRevision,expectedCode,expectedTeacherId));
+                new OfferingSnapshot(expectedRevision,expectedCode,expectedTeacherId), expectedRosterVersion,
+                expectedSourceRosterVersion);
     }
 
     @DeleteMapping("/enroll/{courseId}")
-    EnrollmentService.Result withdraw(@PathVariable String courseId) {
-        return enrollment.withdraw(courseId, false);
+    EnrollmentService.Result withdraw(@PathVariable String courseId,
+                                      @RequestParam(required = false) String expectedRosterVersion) {
+        return enrollment.withdraw(courseId, false, expectedRosterVersion);
     }
 
     @DeleteMapping("/waitlist/{courseId}")
-    EnrollmentService.Result cancel(@PathVariable String courseId) {
-        return enrollment.withdraw(courseId, true);
+    EnrollmentService.Result cancel(@PathVariable String courseId,
+                                    @RequestParam(required = false) String expectedRosterVersion) {
+        return enrollment.withdraw(courseId, true, expectedRosterVersion);
     }
 
     @PostMapping("/waitlist/{courseId}")

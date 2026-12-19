@@ -66,7 +66,7 @@ python -X utf8 tools/check_layout.py --jar $jar --output "$dir/layout"
 python -X utf8 tools/shan_audit.py --jar $jar --output "$dir/shan"
 ```
 
-- [升级回归](verify_upgrade.py)用当前 JAR 和 Flyway target=4 准备旧库，迁至 V8，检查失效请假归档与点名快照，再用教学配置在 MySQL 上逐条回查接口，验证 1,001 门课程和 1,001 条通知的首尾页与搜索。
+- [升级回归](verify_upgrade.py)用当前 JAR 和 Flyway target=4 准备旧库，迁至 V9，检查失效请假归档与点名快照，再用教学配置在 MySQL 上逐条回查接口，验证 1,001 门课程和 1,001 条通知的首尾页与搜索。
 - [成绩完整性回归](verify_grade_integrity.py)在一次性 MySQL 的 V4 名册中构造缺档，验证升级前后的[只读排查](../sql/check_grade_rosters.sql)、分组失效、移除拦截、修复后的公布与学生可见性，以及跨课程错组、漏传分项和主动清空的区别。
 - [接口回查](verify_routes.py)以运行时 MVC 映射为分母，包含 30 组排课排序对照、审批预览权限和批准、驳回后的回查。
 - [试用样本](prepare_observation.py)核验两份 121 人漏分样本和两组跨周排课样本。加 `--serve` 可保留本次回环服务直到在该终端按回车。详见[主持人说明](../../02-交付报告/五维进阶/试用说明.md)和[离线观察表](../../02-交付报告/五维进阶/任务观察.html)。
@@ -107,14 +107,26 @@ python -X utf8 tools/verify_compose.py --image folio-verify:local --failover
 
 ```powershell
 python -X utf8 tools/verify_enrollment_load.py --jar $jar --output "$dir/enrollment.md"
-python -X utf8 tools/verify_enrollment_load.py --jar $jar --large-cohorts --output "$dir/large-cohorts.md"
-python -X utf8 tools/verify_peak_recovery.py --jar $jar --output "$dir/peak.md"
+python -X utf8 tools/verify_enrollment_load.py --jar $jar --peak --output "$dir/peak.md"
+python -X utf8 tools/verify_failover.py --jar $jar --output "$dir/failover.md"
+python -X utf8 tools/verify_enrollment_load.py --jar $jar --large-cohorts --verify-history --output "$dir/large-cohorts.md"
+python -X utf8 tools/verify_peak_recovery.py --jar $jar --output "$dir/mixed.md"
 python -X utf8 tools/verify_bulk_recovery.py --jar $jar --output "$dir/recovery.json"
 ```
 
-[选课负载](verify_enrollment_load.py)比较并发上限 1、8、24。可选 `--large-cohorts` 在同一临时库分三轮核对 500、1,000、3,000 名学生，最多同时发送 24 个选课请求。[混合压力](verify_peak_recovery.py)预热 1 轮后测量 15 轮，验证名额、候补顺序、审批、分数版本和审计，再把内存逻辑备份恢复到同一主机上另一个全新 MySQL 容器的空库，比对表定义、数据行和历史成绩单。
+[选课负载](verify_enrollment_load.py)比较并发上限 1、8、24。`--peak` 固定 500 名学生和 30 个名额，以 24、96、192 三档并发分别验证录取、候补和递补。可选 `--large-cohorts` 在同一临时库分三轮核对 500、1,000、3,000 名学生，最多同时发送 24 个选课请求。大规模分组在各线程内复用 HTTP 连接，不跨账号传递会话 Cookie，不自动重试写入。`--verify-history` 额外使用页面中的版本字段，并逐一核对每个学生的记录、排队顺序和请求号，适用于 V9 及后续版本。
 
-[整班加入故障复测](verify_bulk_recovery.py)只使用脚本新建的 MySQL 容器和本地服务。需要 Docker 支持暂停容器。脚本用临时约束模拟第四名学生写入失败，暂停数据库模拟短时断连，再延迟写入使客户端在 350 毫秒后超时。重启测试服务后，按同一预览并发重试 8 次并核对实际学生、分组和成绩单。报告中的故障状态码用于记录现场，不能证明生产环境的可用率。
+[混合压力](verify_peak_recovery.py)预热 1 轮后测量 15 轮，验证名额、候补顺序、审批、分数版本和审计，再把内存逻辑备份恢复到同一主机上另一个全新 MySQL 容器的空库，比对表定义、数据行和历史成绩单。
+
+[整班加入故障复测](verify_bulk_recovery.py)只使用脚本新建的 MySQL 容器和本地服务。需要 Docker 支持暂停容器。脚本用临时约束分别模拟第四名学生的成员行、事件行写入失败，暂停数据库模拟短时断连，再延迟写入使客户端在 350 毫秒后超时。重启测试服务后，按同一预览并发重试 8 次并核对实际学生、分组、成绩单和同一请求下的 6 条选课记录。报告中的故障状态码用于记录现场，不能证明生产环境的可用率。
+
+[持续写入与日志恢复](verify_live_restore.py)在 Linux MySQL 容器中写入合成数据，在两个临时 Windows 实例中分别验证快照和快照加二进制日志。仅使用本次运行创建的数据库与日志。需要 Windows 原生 MySQL 的 `bin` 目录，其中应包含 `mysqld.exe`、`mysql.exe`、`mysqladmin.exe`、`mysqldump.exe` 和 `mysqlbinlog.exe`。脚本不会读取既有数据库服务的连接信息。
+
+```powershell
+python -X utf8 tools/verify_live_restore.py --jar $jar --mysql-bin $mysqlBin --output "$dir/replay.md"
+```
+
+[主备切换](verify_failover.py)在临时 Docker 网络内启动两台 MySQL、代理、双网关和应用。脚本中断并恢复本次创建的主库及主网关，在每次切换后检查会话、名单、候补递补、成绩和主从数据。需预先准备脚本列出的镜像。这里只能验证同一主机上的故障恢复。
 
 对照两版时分别指定不同的 JAR 和输出路径，保持同一套脚本和 MySQL 镜像。混合压力脚本一次查询同时采样 `campus_mutex`、`course`、`student` 上的等待事务。每次查询后间隔 200 毫秒，较短的等待可能未被采到。各场景用五轮中位数比较，另保留每档单次读数。详见[对照结果](../../02-交付报告/选课并发优化-2026-12-15/README.md)。
 

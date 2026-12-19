@@ -329,3 +329,98 @@ def test_protected_class_requires_explicit_release(browser, campus_engine):
             teacher.locator('#dc-ok').click()
         assert resp.value.status == 200
         expect(teacher.locator(f'[data-class="{cid}"]')).to_have_count(0)
+
+
+def test_roster_history_protects_old_tabs(browser, campus_engine):
+    with campus_server(campus_engine) as base, ExitStack() as stack:
+        errors = []
+
+        def session(account, width=1280):
+            page = browser.new_page(viewport={'width': width, 'height': 920})
+            stack.callback(page.close)
+            page.set_default_timeout(12000)
+            page.on('pageerror', lambda error: errors.append(str(error)))
+            page.goto(base + '/#/login')
+            login(page, (account, '123456'))
+            return page
+
+        def api(page, method, path, body=None):
+            response = page.request.fetch(base + '/api/' + path, method=method, data=body,
+                                          headers=page.evaluate('Store.headers()'))
+            assert response.ok, (path, response.status)
+            return response.json()
+
+        admin, teacher = session('admin01'), session('teacher01')
+        first, second = session('s2026010101', 390), session('s2026010102')
+        term = api(admin, 'POST', 'campus/terms', dict(title='席位核对', start='2020-01-01', end='2099-12-31'))
+        course = api(admin, 'POST', 'campus/offerings', dict(term, code='TAB-1', name='插画实践',
+                     teacherId='t_01', credits=2, capacity=1))['courseId']
+        enroll, queue = 'schedule/enroll/' + course, 'schedule/waitlist/' + course
+        catalog = base + '/#/campus/enroll?q=TAB-1'
+
+        def info(page):
+            return api(page, 'GET', 'schedule/enroll?q=TAB-1')['courses'][0]
+
+        def remove(page, path):
+            version = info(page)['rosterVersion']
+            api(page, 'DELETE', path + '?expectedRosterVersion=' + version)
+
+        def stale(page, button, path):
+            with page.expect_response(lambda r: r.request.method == 'DELETE' and '/api/' + path + '?' in r.url) as req:
+                button.click()
+            assert req.value.status == 409 and req.value.json()['error'] == 'ROSTER_CHANGED'
+            expect(page.locator('#toast-host')).to_contain_text('请刷新核对')
+
+        assert api(first, 'POST', enroll)['status'] == 'ENROLLED'
+        first.goto(catalog)
+        first.locator('[data-enroll=drop]').click()
+        teacher.goto(base + '/#/teacher/courses/' + course)
+        teacher.locator('[data-tab=members]').click()
+        discard = teacher.locator('[data-remove=stu_0101]')
+        expect(discard).to_be_visible()
+        remove(first, enroll)
+        assert api(first, 'POST', enroll)['status'] == 'ENROLLED'
+        stale(first, first.locator('[data-enroll=withdraw]'), enroll)
+        stale(teacher, discard, 'teacher/courses/' + course + '/members/stu_0101')
+        expect(first.locator('[data-enroll=drop]')).to_be_enabled()
+        assert info(first)['joined']
+
+        assert api(second, 'POST', enroll)['status'] == 'WAITING'
+        second.goto(catalog)
+        cancel = second.locator('[data-enroll=cancel]')
+        expect(cancel).to_be_enabled()
+        remove(second, queue)
+        assert api(second, 'POST', enroll)['status'] == 'WAITING'
+        stale(second, cancel, queue)
+        assert info(second)['position'] == 1
+        first.locator('[data-enroll=drop]').click()
+        first.locator('[data-enroll=withdraw]').click()
+        expect(first.locator('[data-enroll=join]')).to_be_visible()
+        assert not info(first)['joined'] and info(second)['joined']
+
+        admin.goto(base + '/#/campus/alerts')
+        history = admin.locator('[data-history=log]')
+        history.locator('[data-record-kind]').select_option('roster')
+        query = history.locator('[name=q]')
+        query.fill(course)
+        query.press('Enter')
+        rows = history.locator('tbody tr')
+        expect(rows).to_have_count(8)
+        promoted = rows.filter(has_text='候补转正').locator('[data-related]')
+        request_id = promoted.get_attribute('data-related')
+        promoted.click()
+        expect(query).to_have_value(request_id)
+        expect(rows).to_have_count(2)
+        expect(rows.filter(has_text='候补转正')).to_contain_text('stu_0102')
+        expect(rows.filter(has_text='退出课程')).to_contain_text('stu_0101')
+        expect(history.locator(f'[data-related="{request_id}"]')).to_have_count(2)
+        assert query.evaluate('field => field.scrollWidth <= field.clientWidth + 1')
+        screenshot(admin, 'roster-history')
+        for width in (390, 320):
+            admin.set_viewport_size({'width': width, 'height': 844})
+            picker = history.locator('[data-record-kind]')
+            expect(picker).to_be_visible()
+            assert picker.evaluate('field => field.clientWidth >= 120')
+            assert admin.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')
+            expect(rows).to_have_count(2)
+        assert not errors

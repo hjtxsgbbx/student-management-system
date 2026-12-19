@@ -1,5 +1,7 @@
 package com.example.sms.workspace;
 
+import com.example.sms.audit.RosterHistory;
+import com.example.sms.audit.RosterHistory.Action;
 import com.example.sms.common.ApiException;
 import com.example.sms.common.IdGenerator;
 import com.example.sms.common.Times;
@@ -13,7 +15,6 @@ import com.example.sms.domain.SchoolClass;
 import com.example.sms.domain.Scoresheet;
 import com.example.sms.domain.Student;
 import com.example.sms.mapper.CourseGroupMapper;
-import com.example.sms.mapper.CourseMapper;
 import com.example.sms.mapper.CourseMemberMapper;
 import com.example.sms.mapper.SchoolClassMapper;
 import com.example.sms.mapper.ScoresheetMapper;
@@ -50,8 +51,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class MemberService {
 
+    private final RosterHistory history;
     private final CourseService courseService;
-    private final CourseMapper courseMapper;
     private final GroupFinder groupFinder;
     private final CourseMemberMapper memberMapper;
     private final CourseGroupMapper groupMapper;
@@ -65,8 +66,7 @@ public class MemberService {
     private final ResultPublication publication;
     private final boolean q04RejectWhenLocked;
 
-    public MemberService(CourseService courseService,
-                         CourseMapper courseMapper,
+    public MemberService(CourseService courseService, RosterHistory history,
                          GroupFinder groupFinder,
                          CourseMemberMapper memberMapper,
                          CourseGroupMapper groupMapper,
@@ -78,8 +78,8 @@ public class MemberService {
                          EnrollmentGuard enrollment, ResultPublication publication,
                          @Value("${app.rules.q04-reject-new-member-when-locked:true}")
                          boolean q04RejectWhenLocked) {
+        this.history = history;
         this.courseService = courseService;
-        this.courseMapper = courseMapper;
         this.groupFinder = groupFinder;
         this.memberMapper = memberMapper;
         this.groupMapper = groupMapper;
@@ -107,7 +107,7 @@ public class MemberService {
         List<MemberItem> members = memberMapper.findByCourse(courseId).stream()
                 .map(row -> new MemberItem(row.getStudentId(), row.getSno(), row.getName(),
                         row.getGroupId(), row.getJoinedClassName(), row.getScore() != null,
-                        row.getExamState(), row.hasComponents()))
+                        row.getExamState(), row.hasComponents(), row.getRosterVersion()))
                 .toList();
 
         Map<String, Object> body = new LinkedHashMap<>();
@@ -149,14 +149,13 @@ public class MemberService {
 
         // Lock incoming transfers via the class, and outgoing transfers via the current students.
         List<Student> classStudents = studentMapper.findByClassForUpdate(classId);
-        var existingIds = memberMapper.findByCourse(courseId).stream()
-                .map(MemberRow::getStudentId)
-                .collect(Collectors.toSet());
+        var seats = memberMapper.classRoster(courseId, classId).stream()
+                .collect(Collectors.toMap(MemberRow::getStudentId, row -> row));
 
         List<Student> toAdd = new ArrayList<>();
         int alreadyMember = 0;
         for (Student student : classStudents) {
-            if (existingIds.contains(student.getStudentId())) {
+            if (seats.get(student.getStudentId()).getGroupId() != null) {
                 alreadyMember++;
             } else {
                 toAdd.add(student);
@@ -164,7 +163,7 @@ public class MemberService {
         }
 
         boolean dryRun = Boolean.TRUE.equals(request.dryRun());
-        var currentPreview = MemberPreview.of(courseVersion, clazz, classStudents, toAdd);
+        var currentPreview = MemberPreview.of(courseVersion, clazz, classStudents, toAdd, seats);
         if (!dryRun && request.preview() != null) currentPreview.verify(request.preview(), toAdd.isEmpty());
         if (!toAdd.isEmpty()) {
             CourseGroup current = groupMapper.findByCourseAndClass(courseId, classId);
@@ -177,7 +176,7 @@ public class MemberService {
                 Map<String, Object> row = new LinkedHashMap<>();
                 row.put("sno", student.getSno());
                 row.put("name", student.getName());
-                row.put("action", existingIds.contains(student.getStudentId())
+                row.put("action", seats.get(student.getStudentId()).getGroupId() != null
                         ? "SKIP_ALREADY_MEMBER" : "ADD");
                 roster.add(row);
             }
@@ -200,7 +199,7 @@ public class MemberService {
             CourseGroup group = ensureGroup(courseId, clazz);
             rejectWhenLockedIfConfigured(group);
             for (Student student : toAdd) {
-                if (insertMemberIfAbsent(courseId, student.getStudentId(), group)) addedNow++;
+                if (insertMemberIfAbsent(courseId, student.getStudentId(), group, Action.JOINED)) addedNow++;
             }
             enrollment.clearJoinedTickets(courseId);
         }
@@ -263,7 +262,7 @@ public class MemberService {
         CourseGroup group = ensureGroup(courseId, clazz);
         rejectWhenLockedIfConfigured(group);
         enrollment.checkAdd(courseId, List.of(id));
-        if (!insertMemberIfAbsent(courseId, student.getStudentId(), group)) {
+        if (!insertMemberIfAbsent(courseId, student.getStudentId(), group, Action.JOINED)) {
             // 并发下另一个请求刚把他加进去：这是"已在课程中"，不是服务器错误
             throw ApiException.of(HttpStatus.CONFLICT, "ALREADY_MEMBER", "该学生已在本人课程中");
         }
@@ -282,7 +281,7 @@ public class MemberService {
     /** EnrollmentService has locked the course and applicant, checked the seat, FIFO order,
      * class and scoresheet. Avoid repeating teacher-facing lookups inside that critical section. */
     @Transactional(propagation = Propagation.MANDATORY)
-    public void admitUnderLock(String courseId, String studentId, String classId) {
+    public void admitUnderLock(String courseId, String studentId, String classId, Action action) {
         CourseGroup group = groupMapper.findByCourseAndClass(courseId, classId);
         if (group == null) {
             SchoolClass clazz = classMapper.findById(classId);
@@ -291,7 +290,7 @@ public class MemberService {
         } else {
             ensureScoresheet(courseId, group);
         }
-        if (!insertMemberIfAbsent(courseId, studentId, group)) {
+        if (!insertMemberIfAbsent(courseId, studentId, group, action)) {
             throw ApiException.of(HttpStatus.CONFLICT, "ALREADY_MEMBER", "该学生已在本课程中");
         }
         enrollment.clearDeadlinesAfterAdmission(courseId,studentId);
@@ -299,9 +298,9 @@ public class MemberService {
 
     /** E5-4：移除成员。两道闸：有草稿成绩 → 先清空并暂存；成绩单已锁定 → 一律拒绝。 */
     @Transactional(isolation = Isolation.READ_COMMITTED)
-    public Map<String, Object> removeMember(String teacherId, String courseId, String studentId) {
+    public Map<String, Object> removeMember(String teacherId, String courseId, String studentId, String expectedVersion) {
         enrollment.lock();
-        departUnderLock(teacherId, courseId, studentId);
+        departUnderLock(teacherId, courseId, studentId, expectedVersion);
         enrollment.afterRemoval(courseId);
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("removed", true);
@@ -312,17 +311,17 @@ public class MemberService {
 
     /** Caller holds the campus lock and publishes the vacancy after settling both rosters. */
     @Transactional(propagation = Propagation.MANDATORY)
-    public void departUnderLock(String teacherId, String courseId, String studentId) {
-        courseService.requireOwnedCourse(teacherId, courseId);
+    public void departUnderLock(String teacherId, String courseId, String studentId, String expectedVersion) {
+        courseService.requireOwnedCourseForWrite(teacherId, courseId);
 
         // Use the same order as membership creation. Once the sheet lock is held,
         // READ_COMMITTED ensures the check sees a draft saved while we waited.
-        courseMapper.lockById(courseId);
         CourseMember member = memberMapper.find(courseId, studentId);
         if (member == null) {
             throw ApiException.of(HttpStatus.NOT_FOUND, "NOT_FOUND", "该成员不在本课程中");
         }
 
+        history.verifyRemoval(courseId, studentId, expectedVersion, false);
         Scoresheet sheet = scoresheetMapper.findByGroupIdForUpdate(member.getGroupId());
         if (sheet == null || !courseId.equals(sheet.getCourseId())) throw GradeRoster.conflict();
         if ("CONFIRMED".equals(sheet.getStatus())) {
@@ -359,6 +358,7 @@ public class MemberService {
             groupMapper.deleteById(member.getGroupId());
         }
 
+        history.record(Action.LEFT, courseId, studentId);
         enrollment.recordDeparture(courseId, member.getStudentId());
     }
 
@@ -472,7 +472,7 @@ public class MemberService {
      * <p>并发下两个请求可能都通过"是否已是成员"的预检，随后一个撞主键。
      * 捕获重复键并当作"已存在"，避免把 500 抛给用户。
      */
-    private boolean insertMemberIfAbsent(String courseId, String studentId, CourseGroup group) {
+    private boolean insertMemberIfAbsent(String courseId, String studentId, CourseGroup group, Action action) {
         CourseMember row = new CourseMember();
         row.setCourseId(courseId);
         row.setStudentId(studentId);
@@ -482,9 +482,10 @@ public class MemberService {
         row.setJoinedAt(Times.now());
         try {
             memberMapper.insert(row);
-            return true;
         } catch (DuplicateKeyException e) {
             return false;
         }
+        history.record(action, courseId, studentId);
+        return true;
     }
 }

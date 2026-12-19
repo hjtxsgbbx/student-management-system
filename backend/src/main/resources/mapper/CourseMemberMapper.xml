@@ -7,6 +7,8 @@
     <sql id="memberCols">
         m.student_id, st.sno, st.name, m.group_id,
         m.joined_class_name, s.score,
+        (SELECT COALESCE(MAX(e.event_id),0) FROM roster_event e
+         WHERE e.course_id=m.course_id AND e.student_id=m.student_id) AS roster_version,
         CASE WHEN s.score IS NULL AND rc.exam_state IN ('ABSENT','DEFERRED') THEN rc.exam_state END AS exam_state,
         CASE WHEN rc.practice_score IS NOT NULL OR rc.routine_score IS NOT NULL OR rc.exam_score IS NOT NULL
                   OR rc.exam_state IN ('ABSENT','DEFERRED') THEN 1 ELSE 0 END AS component_data
@@ -19,6 +21,16 @@
         LEFT JOIN score s ON s.scoresheet_id = sh.scoresheet_id AND s.student_id = m.student_id
         LEFT JOIN result_component rc ON rc.scoresheet_id = sh.scoresheet_id AND rc.student_id = m.student_id
     </sql>
+
+    <!-- 包含已退课者的版本，避免旧预览重新拉回刚退出的学生。 -->
+    <select id="classRoster" resultType="com.example.sms.domain.MemberRow">
+        SELECT st.student_id, m.group_id,
+               (SELECT COALESCE(MAX(e.event_id),0) FROM roster_event e
+                WHERE e.course_id=#{courseId} AND e.student_id=st.student_id) AS roster_version
+        FROM student st
+        LEFT JOIN course_member m ON m.student_id=st.student_id AND m.course_id=#{courseId}
+        WHERE st.class_id=#{classId}
+    </select>
 
     <select id="findRecord" resultType="com.example.sms.domain.MemberRow">
         SELECT <include refid="memberCols"/>

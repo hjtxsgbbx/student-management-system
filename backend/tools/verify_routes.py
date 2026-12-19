@@ -367,6 +367,11 @@ def enrollment(a):
     assert call("PUT", "/campus/offerings/" + parallel, admin, adjust)["revision"] == 1
     call("PUT", "/campus/offerings/" + parallel, admin, dict(adjust, capacity=3), 409)
     assert catalog(other)[parallel]["capacity"] == 2
+    call("POST", change, other, expected=409)
+    now = catalog(other)
+    change += ("&expectedTeacherId=t_01&expectedCode=EV-001&expectedRevision=1"
+               "&expectedRosterVersion=" + now[parallel]["rosterVersion"]
+               + "&expectedSourceRosterVersion=" + now[course]["rosterVersion"])
     assert call("POST", change, other)["status"] == "SWITCHED"
     assert enrolled(other) == enrolled(student) == {parallel} and enrolled(waiting) == {course}
     assert not enrolled(tail) and catalog(tail)[course]["position"] == 1

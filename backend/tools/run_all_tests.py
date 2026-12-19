@@ -135,7 +135,8 @@ def main():
 
     isolation = run_pytest('tools/runner_isolation_test.py', 'tools/runner_acceptance_test.py',
                            'tools/verification_fixture_test.py', 'tools/check_docs_test.py',
-                           'tools/verify_waitlist_test.py')
+                           'tools/verify_waitlist_test.py', 'tools/verify_live_restore_test.py',
+                           'tools/verify_enrollment_load_test.py')
     isolation_output = isolation.stdout + isolation.stderr
     isolation_match = re.search(r'\d+ passed', isolation_output)
     isolation_ok = isolation.returncode == 0 and bool(isolation_match)

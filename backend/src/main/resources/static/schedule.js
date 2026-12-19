@@ -254,12 +254,18 @@ window.ScheduleUI = (() => {
         const path = ['cancel','retry'].includes(action) ? '/waitlist/' : '/enroll/';
         const seen = course(courseId);
         const params = new URLSearchParams();
+        if (['join','replace','withdraw','cancel'].includes(action)) {
+          if (seen?.rosterVersion == null) return run(() => refreshCourse(courseId));
+          params.set('expectedRosterVersion', seen.rosterVersion);
+        }
         if (action === 'join' || action === 'replace') {
           params.set('expectedRevision', seen.revision);
           params.set('expectedCode', seen.code);
           params.set('expectedTeacherId', seen.teacherId);
         }
         if (action === 'replace') {
+          if (source?.rosterVersion == null) return run(() => refreshCourse(courseId));
+          params.set('expectedSourceRosterVersion', source.rosterVersion);
           params.set('replaceCourseId', source.courseId);
           params.set('expectedSourceTeacherId', source.sourceTeacherId);
           params.set('expectedTargetTeacherId', source.targetTeacherId);
@@ -273,6 +279,10 @@ window.ScheduleUI = (() => {
               SWITCHED:'换班成功，已加入 '+sectionLabel(course(courseId)),
               CHECKED:'已核对候补，递补 '+result.promoted+' 人'}[result.status]);
           } catch (error) {
+            if (live() && ['ROSTER_CHANGED','WAITLIST_CHANGED'].includes(error.error)) {
+              toast(error.message, true);
+              return refreshCourse(courseId);
+            }
             if (!['replace','join'].includes(action) || ![404,409].includes(error.status)) throw error;
             if (live() && error.error === 'OFFERING_CHANGED') return reload({previousOffering:seen});
             if (live()) toast((action==='replace'?'换班':'选课')+'未完成，'+error.message, true);

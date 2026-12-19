@@ -236,7 +236,7 @@ class ScheduleApiTest extends ApiTestSupport {
         ok(postReq(path, student, action("LEAVE", "stu_0101", "", "第二次申请", 4)));
         expect(409, postReq(path, teacher, approve));
         ok(postReq(path, teacher, action("REJECT", "stu_0101", "", "", 5)));
-        ok(deleteReq(ENROLL + "sc1", student));
+        ok(deleteReq(ENROLL + currentRoster("sc1", student), student));
         assertThat(ok(getReq(path, teacher)).path("cancelledLeaves")).hasSize(2);
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM campus_notice WHERE tab_name='attendance' AND recipient='t_01'",
                 Integer.class)).isEqualTo(2);
@@ -269,7 +269,7 @@ class ScheduleApiTest extends ApiTestSupport {
         ok(postReq(path, other, action("LEAVE", "stu_0102", "", "保留申请", 1)));
         for (int version : List.of(1, 3, 5)) {
             ok(postReq(path, student, action("LEAVE", "stu_0101", "", "申请" + version, version)));
-            ok(deleteReq(ENROLL + "sc1", student));
+            ok(deleteReq(ENROLL + currentRoster("sc1", student), student));
             ok(postReq(ENROLL + "sc1", student, "{}"));
             expect(409, postReq(path, teacher, action("REJECT", "stu_0101", "", "", version + 1)));
         }

@@ -1,6 +1,6 @@
 # 教务申请、课程预选和开课版本
 
-数据库需执行 [V8__academic.sql](../backend/src/main/resources/db/migration/V8__academic.sql)。已有 Flyway 历史的库按原有部署流程备份、停服、核对后迁移，不要重建已有数据。H2 和全新 MySQL 的完整建表文件已同步。升级后请让已经打开页面的操作人刷新一次。
+数据库需按顺序迁移至 [V8 教务业务表](../backend/src/main/resources/db/migration/V8__academic.sql) 和 [V9 选课记录表](../backend/src/main/resources/db/migration/V9__roster_events.sql)。已有 Flyway 历史的库按原有部署流程备份、停服、核对后迁移，不要重建已有数据。H2 和全新 MySQL 的完整建表文件已同步。升级后请让已经打开页面的操作人刷新一次。
 
 ## 从哪里办理
 

@@ -2,6 +2,8 @@ package com.example.sms.schedule;
 
 import static com.example.sms.schedule.EnrollmentGuard.conflict;
 
+import com.example.sms.audit.RosterHistory;
+import com.example.sms.audit.RosterHistory.Action;
 import com.example.sms.auth.AuthContext;
 import com.example.sms.campus.CampusInbox;
 import com.example.sms.common.ApiException;
@@ -25,9 +27,11 @@ class EnrollmentService {
     private final EnrollmentGuard guard;
     private final JdbcTemplate jdbc;
     private final CampusInbox inbox;
+    private final RosterHistory history;
 
     EnrollmentService(ScheduleStore store, MemberService members, EnrollmentGuard guard,
-                      JdbcTemplate jdbc, CampusInbox inbox) {
+                      JdbcTemplate jdbc, CampusInbox inbox, RosterHistory history) {
+        this.history = history;
         this.store = store;
         this.members = members;
         this.guard = guard;
@@ -40,25 +44,25 @@ class EnrollmentService {
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Result enroll(String courseId, String replaceCourseId, String expectedSourceTeacherId,
-                         String expectedTargetTeacherId, OfferingSnapshot snapshot) {
+                         String expectedTargetTeacherId, OfferingSnapshot snapshot,
+                         String expectedRosterVersion, String expectedSourceRosterVersion) {
         String student = AuthContext.requireStudent().userId();
         // Switching changes both rosters. Take the exclusive campus lock before the normal admission
         // locks so we never upgrade a shared lock, and serialize with grade writers on the target row.
         if (replaceCourseId != null) guard.lock();
         guard.lockAdmission(courseId);
-        if (replaceCourseId == null || snapshot.expectedRevision() != null || snapshot.expectedCode() != null) {
-            snapshot.verify(jdbc, courseId, true);
-        }
-        if (replaceCourseId == null) return applyUnderLock(courseId, student);
+        Seats seats = guard.seats(courseId, student, snapshot, expectedRosterVersion);
+        if (seats == null) throw EnrollmentGuard.noOffering();
+        if (replaceCourseId == null) return applyUnderLock(courseId, student, seats);
         var source = store.switchSources(student, List.of(courseId)).get(courseId);
-        if (source == null || !source.courseId().equals(replaceCourseId) || store.member(courseId, student)
+        if (source == null || !source.courseId().equals(replaceCourseId) || seats.joined()
                 || !source.sourceTeacherId().equals(expectedSourceTeacherId)
                 || !source.targetTeacherId().equals(expectedTargetTeacherId)) {
             throw conflict("SWITCH_CHANGED", "原班、目标班或授课教师已变化，请刷新后重新确认");
         }
-        dropUnderLock(store.course(replaceCourseId), student);
+        dropUnderLock(store.course(replaceCourseId), student, expectedSourceRosterVersion);
         // Only a confirmed seat commits the departure, archived leaves, queue changes and notices.
-        if (!"ENROLLED".equals(applyUnderLock(courseId, student).status())) {
+        if (!"ENROLLED".equals(applyUnderLock(courseId, student, seats).status())) {
             throw conflict("SWITCH_UNAVAILABLE", "目标班已满或有候补优先，原班名额和请假已保留");
         }
         // A student queued for both sections must have their target ticket considered first.
@@ -66,58 +70,63 @@ class EnrollmentService {
         return new Result("SWITCHED", 0);
     }
 
-    private Result applyUnderLock(String courseId, String student) {
-        Seats seats = guard.seats(courseId, student);
-        if (seats == null) throw EnrollmentGuard.noOffering();
+    private Result applyUnderLock(String courseId, String student, Seats seats) {
         if (seats.joined()) return new Result("ENROLLED", 0);
         seats.requireOpen(false);
-        guard.requireOrdinary(courseId);
+        seats.requireOrdinary();
         boolean available = seats.used() < seats.limit();
         List<Ticket> waiting = available ? queue(courseId) : List.of();
         if (!waiting.isEmpty()) lockApplicants(waiting, student);
-        Eligibility applicant = check(courseId, student);
+        Eligibility applicant = check(courseId, student, seats.policy());
         if (applicant.reason != null) throw conflict("ENROLLMENT_BLOCKED", applicant.reason);
         // Re-applying after an unsuccessful promotion creates a fresh ticket at the tail.
         if (seats.blocked()) guard.clearTicket(courseId, student);
         if (available && waiting.isEmpty()) {
             // No older ticket can appear while we own the course row.
-            members.admitUnderLock(courseId, student, applicant.classId);
+            members.admitUnderLock(courseId, student, applicant.classId, Action.JOINED);
             return new Result("ENROLLED", 0);
         }
         if (!seats.queued() || seats.blocked()) {
-            jdbc.update("INSERT INTO campus_waitlist(course_id,student_id,queued_at) VALUES(?,?,?)",
-                    courseId, student, Times.now());
+            queueUnderLock(courseId, student);
         }
         if (!available) return new Result("WAITING", 0);
         promote(courseId, seats, student);
         return new Result(store.member(courseId, student) ? "ENROLLED" : "WAITING", 0);
     }
 
+    void queueUnderLock(String courseId, String student) {
+        jdbc.update("INSERT INTO campus_waitlist(course_id,student_id,queued_at) VALUES(?,?,?)",
+                courseId, student, Times.now());
+        history.record(Action.QUEUED, courseId, student);
+    }
+
     @Transactional(isolation = Isolation.READ_COMMITTED)
-    public Result withdraw(String courseId, boolean waitlist) {
+    public Result withdraw(String courseId, boolean waitlist, String expectedRosterVersion) {
         String student = AuthContext.requireStudent().userId();
         guard.lock();
         var c = store.course(courseId);
         // Cancelling a stale waitlist entry must never withdraw an already promoted student.
         if (waitlist) {
+            history.verifyRemoval(courseId, student, expectedRosterVersion, true);
             if (jdbc.update("DELETE FROM campus_waitlist WHERE course_id=? AND student_id=?", courseId, student) == 0) {
                 throw conflict("WAITLIST_CHANGED", "候补状态已变化，请刷新查看");
             }
             guard.cancelDeadline(courseId,student);
+            history.record(Action.CANCELLED, courseId, student);
             return new Result("CANCELLED", 0);
         }
-        dropUnderLock(c, student);
+        dropUnderLock(c, student, expectedRosterVersion);
         guard.afterRemoval(c.id());
         return new Result("WITHDRAWN", 0);
     }
 
-    private void dropUnderLock(ScheduleStore.Course c, String student) {
+    private void dropUnderLock(ScheduleStore.Course c, String student, String expectedRosterVersion) {
         LocalDate today = LocalDate.now();
         if (today.isAfter(c.ends())) throw conflict("TERM_CLOSED", "学期已结束，不能再退课");
         if (today.isAfter(c.dropCloses())) throw conflict("DROP_CLOSED", "已过退课截止日期");
         if (c.opens() != null && today.isBefore(c.opens())) throw conflict("DROP_NOT_OPEN", "尚未开放自助退课");
         try {
-            members.departUnderLock(c.teacherId(), c.id(), student);
+            members.departUnderLock(c.teacherId(), c.id(), student, expectedRosterVersion);
         } catch (ApiException ex) {
             // The teacher workflow can return an unpublished score in its error details.
             if ("HAS_COMPONENTS".equals(ex.getError())) {
@@ -197,20 +206,23 @@ class EnrollmentService {
             if (entry.outdated()) {
                 jdbc.update("UPDATE campus_waitlist SET blocked_reason=? WHERE ticket=?",
                         "历史候补身份无法核实，请撤销后重新申请", entry.id());
+                history.record(Action.BLOCKED, courseId, student);
                 continue;
             }
             if (store.member(courseId, student)) {
                 jdbc.update("DELETE FROM campus_waitlist WHERE ticket=?", entry.id());
+                history.record(Action.CANCELLED, courseId, student);
                 continue;
             }
-            Eligibility candidate = check(courseId, student);
+            Eligibility candidate = check(courseId, student, seats.policy());
             if (candidate.reason != null) {
                 jdbc.update("UPDATE campus_waitlist SET blocked_reason=? WHERE ticket=?", candidate.reason, entry.id());
+                history.record(Action.BLOCKED, courseId, student);
                 guard.cancelDeadline(courseId,student);
                 inbox.notify("STUDENT", student, "候补未成功，请查看选课页的原因", "enroll", "wait-fail-" + entry.id());
                 continue;
             }
-            members.admitUnderLock(courseId, student, candidate.classId);
+            members.admitUnderLock(courseId, student, candidate.classId, Action.PROMOTED);
             jdbc.update("DELETE FROM campus_waitlist WHERE ticket=?", entry.id());
             if (!student.equals(applicant)) {
                 inbox.notify("STUDENT", student, "候补已转为正式选课，请核对课表", "enroll", "wait-ok-" + entry.id());
@@ -222,7 +234,7 @@ class EnrollmentService {
 
     record Eligibility(String classId, String reason) {}
 
-    Eligibility check(String courseId, String student) {
+    Eligibility check(String courseId, String student, boolean hasPolicy) {
         var row = jdbc.query("""
                 SELECT s.class_id, sh.status FROM student s
                 LEFT JOIN course_group g ON g.class_id=s.class_id AND g.course_id=?
@@ -233,6 +245,8 @@ class EnrollmentService {
                         "CONFIRMED".equals(rs.getString(2)) ? "该班成绩单已确认，不能再自行加入" : null),
                 courseId, student).stream().findFirst().orElse(new Eligibility(null, "请先联系教务确认所在班级"));
         // Run after acquiring the student row, so a parallel admission that just committed is visible.
-        return row.reason == null ? new Eligibility(row.classId, guard.clash(courseId, student)) : row;
+        if (row.reason != null) return row;
+        String clash = hasPolicy ? guard.clash(courseId, student) : guard.rawClash(courseId, student);
+        return new Eligibility(row.classId, clash);
     }
 }

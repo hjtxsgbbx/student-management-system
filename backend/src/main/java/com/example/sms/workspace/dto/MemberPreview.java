@@ -2,6 +2,7 @@ package com.example.sms.workspace.dto;
 
 import com.example.sms.common.ApiException;
 import com.example.sms.domain.Course;
+import com.example.sms.domain.MemberRow;
 import com.example.sms.domain.SchoolClass;
 import com.example.sms.domain.Student;
 import java.nio.charset.StandardCharsets;
@@ -9,6 +10,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Map;
 import org.springframework.http.HttpStatus;
 
 /** Optimistic concurrency markers for the entire ordered roster, including rows outside the sample. */
@@ -20,12 +22,17 @@ public record MemberPreview(String courseVersion, String rosterVersion, String a
         return digest(fields);
     }
 
-    public static MemberPreview of(String version, SchoolClass group, List<Student> students, List<Student> additions) {
+    public static MemberPreview of(String version, SchoolClass group, List<Student> students, List<Student> additions,
+                                   Map<String, MemberRow> seats) {
         var roster = new StringBuilder();
         append(roster, group.getClassId(), group.getName());
         for (var student : students) append(roster, student.getStudentId(), student.getSno(), student.getName());
         var plan = new StringBuilder();
         for (var student : additions) append(plan, student.getStudentId());
+        for (var student : students) {
+            String id = student.getStudentId();
+            append(plan, id, seats.get(id).getRosterVersion());
+        }
         return new MemberPreview(version, digest(roster), digest(plan));
     }
 

@@ -36,10 +36,10 @@ class ScheduleStore {
                    int enrolled, int waiting, Integer roomLimit, boolean joined,
                    Integer position, String blockedReason, String termId, LocalDate addOpensOn,
                    LocalDate addClosesOn, LocalDate dropClosesOn, int sessionCount, String sectionCode, int revision, String teacherId,
-                   LocalDate preselectThrough, boolean conflictAllowed, boolean conflictApproved) {}
+                   LocalDate preselectThrough, boolean conflictAllowed, boolean conflictApproved, String rosterVersion) {}
     record Term(String termId, String title) {}
     record SwitchSource(String courseId, String teacher, LocalDate addOpensOn, LocalDate dropClosesOn,
-                        String sourceTeacherId, String targetTeacherId, String sectionCode) {}
+                        String sourceTeacherId, String targetTeacherId, String sectionCode, String rosterVersion) {}
     record Catalog(LocalDate today, List<Opening> courses, List<Term> terms, int page, int size, int total,
                    Map<String, SwitchSource> switchSources, Map<String, EnrollmentPreviews.Preview> previews) {}
     record Meeting(String kind, LocalDate date, LocalTime start, LocalTime end, String roomName) {}
@@ -120,7 +120,9 @@ class ScheduleStore {
         String ids = String.join(",", Collections.nCopies(targets.size(), "?"));
         jdbc.query("""
                 SELECT dest.course_id,src.course_id,h.name,src.add_opens_on,COALESCE(src.drop_closes_on,t.ends_on),
-                       c.owner_teacher_id,d.owner_teacher_id,c.code AS section_code
+                       c.owner_teacher_id,d.owner_teacher_id,c.code AS section_code,
+                       (SELECT COALESCE(MAX(e.event_id),0) FROM roster_event e
+                        WHERE e.course_id=src.course_id AND e.student_id=m.student_id) AS roster_version
                 FROM campus_offering dest JOIN campus_offering src
                   ON dest.term_id=src.term_id AND UPPER(dest.subject_code)=UPPER(src.subject_code)
                   AND dest.course_id<>src.course_id AND dest.credits=src.credits
@@ -135,7 +137,7 @@ class ScheduleStore {
         }, rs -> {
             sources.put(rs.getString(1), new SwitchSource(rs.getString(2), rs.getString(3),
                     rs.getObject(4, LocalDate.class), rs.getObject(5, LocalDate.class), rs.getString(6), rs.getString(7),
-                    rs.getString("section_code")));
+                    rs.getString("section_code"), rs.getString("roster_version")));
         });
         return sources;
     }
@@ -170,7 +172,9 @@ class ScheduleStore {
                   (SELECT l.closes_on FROM academic_lottery l WHERE l.course_id=c.course_id AND l.drawn_at IS NULL),
                   EXISTS (SELECT 1 FROM academic_policy p WHERE p.term_id=o.term_id AND p.cohort='' AND p.allow_conflict=1),
                   EXISTS (SELECT 1 FROM academic_request ar WHERE ar.actor_id=? AND ar.course_id=c.course_id
-                          AND ar.session_version=o.revision AND ar.kind='CONFLICT' AND ar.status='APPROVED')
+                          AND ar.session_version=o.revision AND ar.kind='CONFLICT' AND ar.status='APPROVED'),
+                  (SELECT COALESCE(MAX(e.event_id),0) FROM roster_event e
+                     WHERE e.course_id=c.course_id AND e.student_id=?) AS roster_version
                 """ + OPENINGS + """
                 LEFT JOIN campus_waitlist q ON q.course_id=c.course_id AND q.student_id=?
                 WHERE
@@ -179,14 +183,15 @@ class ScheduleStore {
                     ps.setString(1, student);
                     ps.setString(2, student);
                     ps.setString(3, student);
-                    for (int i = 0; i < args.length; i++) ps.setObject(4 + i, args[i]);
+                    ps.setString(4, student);
+                    for (int i = 0; i < args.length; i++) ps.setObject(5 + i, args[i]);
                 }, (rs, n) -> new Opening(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4),
                         rs.getObject(5, LocalDate.class), rs.getObject(6, LocalDate.class), rs.getString(7),
                         rs.getBigDecimal(8), rs.getInt(9), rs.getInt(10), rs.getInt(11),
                         rs.getObject(12, Integer.class), rs.getInt(13) > 0, rs.getObject(14, Integer.class), rs.getString(15),
                         rs.getString(16), rs.getObject(17, LocalDate.class), rs.getObject(18, LocalDate.class),
                         rs.getObject(19, LocalDate.class), rs.getInt(20), rs.getString("section_code"),rs.getInt("revision"),rs.getString("owner_teacher_id"),
-                        rs.getObject(24,LocalDate.class),rs.getBoolean(25),rs.getBoolean(26)));
+                        rs.getObject(24,LocalDate.class),rs.getBoolean(25),rs.getBoolean(26),rs.getString("roster_version")));
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)

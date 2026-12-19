@@ -1,5 +1,6 @@
 package com.example.sms.schedule;
 
+import com.example.sms.audit.RosterHistory.Action;
 import com.example.sms.auth.AuthContext;
 import com.example.sms.campus.CampusInbox;
 import com.example.sms.common.Times;
@@ -70,7 +71,7 @@ class CourseLottery {
         }
         var seats=guard.seats(course,student);
         seats.requireOpen(false);
-        var check=enrollment.check(course,student);
+        var check=enrollment.check(course,student,seats.policy());
         if (check.reason()!=null) throw conflict("ENROLLMENT_BLOCKED",check.reason());
         db.update("""
                 INSERT INTO academic_entry(course_id,student_id,applied_at,outcome) VALUES (?,?,?,'APPLIED')
@@ -92,19 +93,19 @@ class CourseLottery {
         Collections.shuffle(ids,random);
         int rank=0, admitted=0, waiting=0;
         for (String student:ids) {
-            var eligibility=enrollment.check(course,student);
+            var eligibility=enrollment.check(course,student,seats.policy());
             String reason=eligibility.reason();
             String outcome,message;
             if (reason!=null) {
                 outcome="INELIGIBLE";
                 message="未通过资格复核，"+reason;
             } else if (admitted<seats.limit()-seats.used()) {
-                members.admitUnderLock(course,student,eligibility.classId());
+                members.admitUnderLock(course,student,eligibility.classId(),Action.DRAWN);
                 admitted++;
                 outcome="ENROLLED";
                 message="已录取";
             } else if (seats.open(LocalDate.now())) {
-                db.update("INSERT INTO campus_waitlist(course_id,student_id,queued_at) VALUES (?,?,?)",course,student,Times.now());
+                enrollment.queueUnderLock(course,student);
                 outcome="WAITING";
                 message="进入候补第 "+(++waiting)+" 位";
             } else {

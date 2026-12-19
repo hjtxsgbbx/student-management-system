@@ -155,16 +155,22 @@ final class OfficeQueries {
     }
 
     Map<String,Object> history(String kind, String query, LocalDate start, LocalDate end, int number, int size) {
-        if (!List.of("log","transfers").contains(kind))
-            throw ValidationEx.field("kind",kind,"请选择操作或转班记录");
+        if (!List.of("log","transfers","roster").contains(kind))
+            throw ValidationEx.field("kind",kind,"请选择操作、名单或转班记录");
         if (start!=null && end!=null && end.isBefore(start))
             throw ValidationEx.field("end",end,"结束日期不能早于开始日期");
         boolean log=kind.equals("log");
-        String date=log?"h.created_at":"h.recorded_at";
-        String from=log?" FROM campus_log h WHERE 1=1":
-                " FROM campus_transfer h LEFT JOIN student s ON s.student_id=h.student_id WHERE 1=1";
+        boolean roster=kind.equals("roster");
+        String date=log || roster?"h.created_at":"h.recorded_at";
+        String from=switch (kind) {
+            case "log" -> " FROM campus_log h WHERE 1=1";
+            case "roster" -> " FROM roster_event h WHERE 1=1";
+            default -> " FROM campus_transfer h LEFT JOIN student s ON s.student_id=h.student_id WHERE 1=1";
+        };
         var args=new MapSqlParameterSource("q",query.strip());
-        if (!query.isBlank()) from+=log?
+        if (!query.isBlank()) from+=roster?
+                " AND LOCATE(LOWER(:q),LOWER(CONCAT_WS(' ',h.actor_id,h.event_type,h.student_id,h.course_id,h.request_id)))>0":
+                log?
                 " AND LOCATE(LOWER(:q),LOWER(CONCAT_WS(' ',h.actor,h.action_name,h.details)))>0":
                 " AND LOCATE(LOWER(:q),LOWER(CONCAT_WS(' ',s.name,s.sno,h.old_class,h.new_class,h.reason,h.actor)))>0";
         if (start!=null) {
@@ -177,8 +183,8 @@ final class OfficeQueries {
         }
         int count=sql.queryForObject("SELECT COUNT(*)"+from,args,Integer.class);
         var result=new LinkedHashMap<String,Object>();
-        result.put("rows",page(result,(log?"SELECT h.*":"SELECT h.*,s.name AS student_name,s.sno")+from,
-                date+" DESC,"+(log?"h.event_id":"h.transfer_id")+" DESC",args,number,size,count));
+        result.put("rows",page(result,(log || roster?"SELECT h.*":"SELECT h.*,s.name AS student_name,s.sno")+from,
+                date+" DESC,"+(log || roster?"h.event_id":"h.transfer_id")+" DESC",args,number,size,count));
         return result;
     }
 }

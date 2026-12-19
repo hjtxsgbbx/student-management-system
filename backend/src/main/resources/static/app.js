@@ -930,13 +930,22 @@ function renderMembersTab() {
   document.querySelectorAll('[data-remove]').forEach(btn => {
     btn.addEventListener('click', async () => {
       try {
-        await api('DELETE',
-          `/api/teacher/courses/${encodeURIComponent(ws.courseId)}/members/${encodeURIComponent(btn.getAttribute('data-remove'))}`);
+        const student = members.find(m => m.studentId === btn.dataset.remove);
+        if (student?.rosterVersion == null) {
+          toast('请核对刷新后的成员名单。', true);
+          return renderWorkspace(ws.courseId);
+        }
+        const path = `/api/teacher/courses/${encodeURIComponent(ws.courseId)}/members/${encodeURIComponent(student.studentId)}`;
+        await api('DELETE', path + '?expectedRosterVersion=' + encodeURIComponent(student.rosterVersion));
         if (!view.current()) return;
         toast('已移除成员');
         await renderWorkspace(ws.courseId);
       } catch (e) {
         if (!view.current()) return;
+        if (e.error === 'ROSTER_CHANGED') {
+          toast(e.message, true);
+          return renderWorkspace(ws.courseId);
+        }
         const msg = document.getElementById('ws-msg');
         if (e.error === 'HAS_DRAFT_SCORE') {
           msg.innerHTML = `<div class="notice warn">${ICON.alert}<div>${esc(e.message)}（当前草稿分：${esc(e.body.existingScore)}）</div></div>`;

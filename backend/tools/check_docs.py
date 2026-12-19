@@ -9,7 +9,7 @@
     1. 总览表：根 README 工程概览、后端 README §一 里那些"就是总数"的行
     2. 测试分类表：每个类的定义数、行数、合计与源码一致
     3. 项目 Markdown 中的本地行内链接与图片
-    4. 部署契约：双 schema、V1–V8、审计 fixture、种子与测试入口的静态一致性
+    4. 部署契约：双 schema、V1–V9、审计 fixture、种子与测试入口的静态一致性
 
 用法（在 backend/ 下）：
     python tools/check_docs.py
@@ -296,6 +296,11 @@ def check_deployment_contracts(problems):
     v7_tables = table_definitions(read(v7_path))
     v8_path = 'backend/src/main/resources/db/migration/V8__academic.sql'
     v8_tables = table_definitions(read(v8_path))
+    v9_path = 'backend/src/main/resources/db/migration/V9__roster_events.sql'
+    v9_tables = table_definitions(read(v9_path))
+    require(set(v9_tables) == {'roster_event'} and
+            all(index in v9_tables['roster_event'] for index in
+                ('idx_roster_scope', 'idx_roster_request', 'idx_roster_time')), v9_path, '选课记录表或索引缺失')
     require(set(v8_tables) == {'academic_policy','academic_request','academic_lottery','academic_entry'},v8_path,'学业申请表缺失')
     require(len(v3_tables) == 20, v3_path, 'V3 须包含 20 张教务表')
     require(set(v6_tables) == {'auth_attempt','account_recovery'}, v6_path, '限流和恢复码表缺失')
@@ -310,7 +315,7 @@ def check_deployment_contracts(problems):
         v3_tables['campus_offering'] = v3_tables['campus_offering'].replace(
             'unique (term_id,subject_code)', ', '.join([*additions,index[1],*checks]))
     added = {k: ddl for k, ddl in mysql_tables.items() if k not in v1_tables and k not in v2_tables}
-    require(added == {**v3_tables, **v6_tables, **v7_tables, **v8_tables}, v5_path, 'V3 至 V8 升级后的表必须与完整 schema 一致')
+    require(added == {**v3_tables, **v6_tables, **v7_tables, **v8_tables, **v9_tables}, v9_path, 'V3 至 V9 升级后的表必须与完整 schema 一致')
     v4_path = 'backend/src/main/resources/db/migration/V4__course_cover.sql'
     cover_ddl = sql_normalized(read(v4_path))
     fields = ('cover_key varchar(64) null', 'cover_revision int not null default 0')
@@ -324,8 +329,8 @@ def check_deployment_contracts(problems):
     statements = [s.strip() for s in upgrade.split(';') if s.strip()]
     require(len(statements) == 23 and all(s.startswith(('create table if not exists ', 'insert into campus_mutex '))
                                          for s in statements[2:]), v3_path, 'V3 除角色升级外仅允许新表与互斥行')
-    require(mysql_tables == h2_tables and len(mysql_tables) == 39, h2_path,
-            'MySQL/H2 的 39 张表必须具有相同字段、约束及会话/审计索引')
+    require(mysql_tables == h2_tables and len(mysql_tables) == 40, h2_path,
+            'MySQL/H2 的 40 张表必须具有相同字段、约束及会话/审计索引')
     require(hashlib.sha256(v1.encode('utf-8')).hexdigest() == V1_SHA256, v1_path,
             'V1 必须与 git 16c5c41:backend/sql/01-schema.sql 一致（按 LF 校验）')
     require(len(v1_tables) == 10 and set(v2_tables) == {'auth_session', 'grade_audit_event'}, v2_path,
@@ -407,7 +412,8 @@ def check_deployment_contracts(problems):
             '首位教师引导须说明安全口令输入方式')
     require(f'{len(mysql_tables)} 张应用表' in manual and '12 张业务表' not in manual, manual_path,
             f'表数口径应为 {len(mysql_tables)} 张应用表，Flyway history 另计')
-    require(Path(v8_path).name in manual and 'V1 至 V8' in manual, manual_path, '手册须列出 V8 教务迁移和新库版本范围')
+    require(all(Path(v).name in manual for v in (v8_path, v9_path)) and 'V1 至 V9' in manual,
+            manual_path, '手册须列出 V8、V9 迁移和新库版本范围')
     for obsolete in ('backend/tools/migrate_passwords.py', '父任务负责', '未在 Linux CI 直接调用'):
         require(obsolete not in manual, manual_path, '手册仍引用过期占位 ' + obsolete)
 
@@ -420,7 +426,7 @@ def check_deployment_contracts(problems):
                 '.github/workflows/verify.yml', f'CI 缺少 {script}.py 验证')
     require('python tools/verify_mysql.py --campus-ui-only' in workflow,
             '.github/workflows/verify.yml', 'CI 缺少三端 MySQL 浏览器验收')
-    print('  已检查首页静态文件、V1 来源、双 schema、V2 至 V8、审计 fixture、种子、生产配置与部署入口')
+    print('  已检查首页静态文件、V1 来源、双 schema、V2 至 V9、审计 fixture、种子、生产配置与部署入口')
 
 def main():
     ap = argparse.ArgumentParser()

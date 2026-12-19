@@ -59,7 +59,7 @@ class StudentRemindersTest extends ApiTestSupport {
         jdbc.update("UPDATE campus_notice SET seen_at=CURRENT_TIMESTAMP WHERE event_key=?","due-add-"+course);
         reminders.run();
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM campus_notice WHERE event_key=? AND seen_at IS NULL",Integer.class,"due-add-"+course)).isZero();
-        ok(deleteReq("/api/schedule/waitlist/"+course,other));
+        ok(deleteReq("/api/schedule/waitlist/"+currentRoster(course,other),other));
         assertThat(count("stu_0102","add")).isZero();
         ok(postReq("/api/results/curriculum",admin,"{\"classId\":\"cls_01\",\"courseId\":\""+course+"\"}"));
         reminders.run();
@@ -68,7 +68,7 @@ class StudentRemindersTest extends ApiTestSupport {
         String id=jdbc.queryForObject("SELECT notice_id FROM campus_notice WHERE recipient='stu_0102' AND event_key=?",String.class,"due-add-"+course);
         ok(postReq("/api/campus/notices/"+id+"/read",other,"{}"));
         ok(postReq("/api/schedule/enroll/"+course,other,"{}"));
-        ok(deleteReq("/api/schedule/waitlist/"+course,other));
+        ok(deleteReq("/api/schedule/waitlist/"+currentRoster(course,other),other));
         reminders.run();
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM campus_notice WHERE notice_id=? AND seen_at IS NOT NULL",Integer.class,id)).isOne();
         jdbc.update("UPDATE student SET class_id='cls_02' WHERE student_id='stu_0102'");

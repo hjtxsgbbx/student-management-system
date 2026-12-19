@@ -81,7 +81,11 @@ const OfficeFilters = (() => {
 
   function history(kind) {
     return `<div data-history="${kind}">
-      <form class="edu-toolbar"><label>查找记录 <input type="search" name="q" maxlength="100" class="input" placeholder="${kind==='log'?'事项、操作人或详情':'姓名、学号、班级或原因'}"></label>
+      <form class="edu-toolbar">
+      ${kind==='log' ? `<label>记录类型 <select class="input" data-record-kind>
+        <option value="log">教务操作</option><option value="roster">选课与候补</option>
+      </select></label>` : ''}
+      <label>查找记录 <input type="search" name="q" maxlength="100" class="input" placeholder="${kind==='log'?'事项、操作人或详情':'姓名、学号、班级或原因'}"></label>
       <label>记录起日 <input type="date" class="input" name="start" max="9999-12-31"></label>
       <label>记录止日 <input type="date" class="input" name="end" max="9999-12-31"></label>
       <button class="btn" type="submit">查询记录</button></form>
@@ -92,16 +96,24 @@ const OfficeFilters = (() => {
     const host=root.querySelector('[data-history]');
     if (!host) return;
     const form=host.querySelector('form'), target=host.querySelector('[data-records]');
-    const kind=host.dataset.history;
+    const selector=form.querySelector('[data-record-kind]');
+    const labels={JOINED:'加入课程',LEFT:'退出课程',QUEUED:'加入候补',CANCELLED:'取消候补',
+      PROMOTED:'候补转正',BLOCKED:'递补受阻',DRAWN:'抽签录取'};
+    const roles={STUDENT:'学生',TEACHER:'教师',ADMIN:'教务',SYSTEM:'系统'};
     let ticket=0, applied=new URLSearchParams();
     async function load(page,params) {
+      const kind=selector?.value || host.dataset.history;
       const id=++ticket;
       target.setAttribute('aria-busy','true');
       try {
         const data=await api('GET','/api/campus/history?kind='+kind+'&page='+page+'&'+params);
         if (id!==ticket || !active()) return;
         applied=params;
-        const rows=kind==='log' ? table(['操作时间','操作人','事项','详情'],data.rows.map(x=>[
+        const rows=kind==='roster' ? table(['操作时间','课程编号','学生编号','变更','触发人','关联请求'],data.rows.map(x=>[
+          stamp(x.created_at),esc(x.course_id),esc(x.student_id),esc(labels[x.event_type] || x.event_type),
+          esc(roles[x.actor_role] || x.actor_role)+' '+esc(x.actor_id),
+          `<button class="btn text" type="button" data-related="${esc(x.request_id)}" title="${esc(x.request_id)}">同次操作 · ${esc(x.request_id.slice(0,8))}</button>`])) :
+          kind==='log' ? table(['操作时间','操作人','事项','详情'],data.rows.map(x=>[
           stamp(x.created_at),esc(x.actor),esc(x.action_name),esc(x.details)])) :
           table(['记录时间','生效日','学生','原班级','新班级','原因','经办人'],data.rows.map(x=>[
             stamp(x.recorded_at),esc(String(x.effective_on).slice(0,10)),esc(x.student_name||'已离校'),esc(x.old_class),esc(x.new_class),esc(x.reason),esc(x.actor)]));
@@ -113,7 +125,19 @@ const OfficeFilters = (() => {
       }
     }
     form.onsubmit=event=>{event.preventDefault();load(1,new URLSearchParams(new FormData(form)));};
+    if (selector) selector.onchange=()=>{
+      form.elements.q.value='';
+      form.elements.q.placeholder=selector.value==='roster'?'课程、学生、触发人或请求编号':'事项、操作人或详情';
+      target.textContent='正在读取记录…';
+      load(1,new URLSearchParams(new FormData(form)));
+    };
     target.onclick=event=>{
+      const related=event.target.closest('[data-related]');
+      if (related) {
+        form.elements.q.value=related.dataset.related;
+        form.requestSubmit();
+        return;
+      }
       const button=event.target.closest('[data-list-page]');
       if (button && !button.disabled) load(Number(button.dataset.listPage),applied);
     };

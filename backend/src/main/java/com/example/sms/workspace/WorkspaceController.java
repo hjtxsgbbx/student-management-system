@@ -60,9 +60,10 @@ public class WorkspaceController {
     /** E5-4：移除成员。 */
     @DeleteMapping("/members/{studentId}")
     public Map<String, Object> removeMember(@PathVariable String courseId,
-                                            @PathVariable String studentId) {
+                                            @PathVariable String studentId,
+                                            @RequestParam(required = false) String expectedRosterVersion) {
         CurrentUser user = AuthContext.requireTeacher();
-        return memberService.removeMember(user.userId(), courseId, studentId);
+        return memberService.removeMember(user.userId(), courseId, studentId, expectedRosterVersion);
     }
 
     /** E5-5：某班级分组的成绩单。 */

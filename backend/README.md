@@ -13,7 +13,7 @@
 | 技术栈 | Java 17 · Spring Boot 3.5.16 · MyBatis Starter 3.0.5 · MySQL 8（另带 H2 免安装模式） |
 | 覆盖页面 | 教务中心、校园服务、登录、学生注册、教师看板、课程目录与总览、班级与学生目录、课程工作台、学生课程与单课成绩详情、个人成绩单、账号安全、教学历史 |
 | 接口 | **93** 个映射方法，按 HTTP 方法与路径去重共 94 项（§四） |
-| 数据表 | 39 张应用表，含 V8 的 4 张教务业务表。生产另计 Flyway history |
+| 数据表 | 40 张应用表，含 V8 的 4 张教务业务表与 V9 的选课记录表。生产另计 Flyway history |
 | 前端 | 原生 JS/CSS，免构建；校园图随应用打包，无 CDN 依赖 |
 | 自测 | 见第九节的用例清单、[验证命令](tools/README.md)、[本轮回归](../02-交付报告/全流程回归-2026-12-15/README.md)与[历史并发基线](../02-交付报告/选课并发优化-2026-12-15/README.md) |
 
@@ -53,7 +53,7 @@ mvn spring-boot:run
 
 以上 `<` 为 Bash / cmd 输入重定向；PowerShell 用户可在 `backend/` 启动 `mysql -u root -p --default-character-set=utf8mb4 sms`，再在 mysql 提示符依次执行 `SOURCE sql/01-schema.sql;`、`SOURCE sql/02-data.sql;`、`SOURCE sql/03-indexes-mysql.sql;`。
 
-**已有 MySQL 数据库**。先备份并停止旧服务，已有 Flyway 历史的库先核对历史、只迁移待执行版本。仅原始十表且没有 Flyway 历史的库按[企业部署运行手册](../02-交付报告/企业部署运行手册.md)执行显式 `baseline 1`、`migrate`、离线 `passwords --dry-run` / `--execute`，验证后再启动 `prod`。`01-schema.sql` 仅是完整演示建表脚本，不能替代旧库增量迁移。**不要对已有库重跑种子文件 `02-data.sql`**。生产空库由 Flyway 执行 V1 至 V8，不导入演示账号；首位教务员用 `deploy/database_admin.py init-admin` 创建，口令通过隐藏输入或秘密环境变量提供。
+**已有 MySQL 数据库**。先备份并停止旧服务，已有 Flyway 历史的库先核对历史、只迁移待执行版本。仅原始十表且没有 Flyway 历史的库按[企业部署运行手册](../02-交付报告/企业部署运行手册.md)执行显式 `baseline 1`、`migrate`、离线 `passwords --dry-run` / `--execute`，验证后再启动 `prod`。`01-schema.sql` 仅是完整演示建表脚本，不能替代旧库增量迁移。**不要对已有库重跑种子文件 `02-data.sql`**。生产空库由 Flyway 执行 V1 至 V9，不导入演示账号；首位教务员用 `deploy/database_admin.py init-admin` 创建，口令通过隐藏输入或秘密环境变量提供。
 
 ### 打开方式
 
@@ -261,6 +261,14 @@ E5-5 返回当前查询范围的 `total`、已处理人数 `recorded`，全班�
 
 提交 `PUT /api/results/weights/{sheetId}` 时，正常考试的正权重分项和已有值的分项均需逐行提交。零分是有效值，零权重也要保留已存成绩。主动清空使用 JSON `null`。缺少必传字段、空字符串或字符串 `"null"` 会导致整批返回 400，不更新分项、总分、版本和审计。缺考、缓考可省略从未录入的分项。
 
+### 选退课确认与追溯
+
+学生从选课列表读取当前教学班的 `rosterVersion`。选课、退课、取消候补提交 `expectedRosterVersion`，换班还要传 `expectedSourceRosterVersion` 和目标班本次看到的开课版本、科目代码、教师编号。教师移除成员同样使用名单中该学生的版本。版本按字符串原样传递，遇到 HTTP 409 和 `ROSTER_CHANGED` 时刷新核对，不自动重试。即使同一人退课又加入、候补取消又排队，旧确认也会失效。整班加入的预览包含每名在班学生的变更版本。
+
+新页面总是带版本。旧客户端仍能直接发起普通选课，省略版本的退课或取消只在该类关系没有退出或替换历史时兼容。已有数据从版本 0 开始，客户端升级前先刷新页面。不要清空 `roster_event`，它同时用来判断确认是否过期。
+
+教务员在「教务操作记录」选择「选课与候补」，可按课程编号、学生编号、触发人编号、操作代码或请求号检索。点「同次操作」核对退课和递补。接口为 `GET /api/campus/history?kind=roster`，仅教务员可用。记录与名单在同一事务写入，失败回滚不产生成功记录。无请求上下文的后台任务由系统身份记录。
+
 ### 自助选课的锁顺序
 
 普通选课 `POST /api/schedule/enroll/{courseId}` 在 READ COMMITTED 事务里执行。MySQL 8.4 先共享锁定 `campus_mutex` 的单行，再独占锁定目标 `course` 行。其他学生可同时选择另一门课。同一课程的容量、教室上限、名单和票序在该课程行保护下检查。H2 沿用校园独占锁。
@@ -355,7 +363,7 @@ python -X utf8 tools/demo.py
 mvn test
 ```
 
-**367 个用例定义**，分 40 个测试类。DirectoryOperationsTest、AccountRecoveryTest、AssistedRecoveryTest 和 RosterContentionTest 的 7 组参数化展开后共运行 387 项。
+**373 个用例定义**，分 41 个测试类。DirectoryOperationsTest、AccountRecoveryTest、AssistedRecoveryTest 和 RosterContentionTest 的 7 组参数化展开后共运行 393 项。
 
 | 测试类 | 用例 | 覆盖 |
 |---|---|---|
@@ -366,6 +374,7 @@ mvn test
 | `PortalPagingTest` | 2 | 跨页通知检索、未读计数与学籍查询 |
 | `CampusApiTest` | 8 | 角色隔离、停用、交接、开课、锁定及转班 |
 | `ScheduleApiTest` | 24 | 时段精度与边界、原教室全部起点、批量排课、调课、教室、请假审批、考勤更正与隐私 |
+| `RosterHistoryTest` | 6 | 旧确认、重新入课、候补、换班回滚、同次操作与权限核对 |
 | `EnrollmentRulesTest` | 15 | 直接录取、重复请求、票序递补、过期与失效候补、撤销和容量保护 |
 | `ScheduleConcurrencyTest` | 3 | 竞争最后一席、候补顺序、无人操作时自动递补 |
 | `WaitlistRecheckTest` | 9 | 开放日、分批续查、旧票与账号隔离、失败回滚及多实例递补 |
@@ -578,7 +587,7 @@ Q01 和 Q04 的现行口径见[待确认问题清单](../04-规划与待定/待�
 python tools/check_docs.py
 ```
 
-脚本对照源码核验首页总数、JUnit 定义总数、测试类明细与重复项，同时检查项目 Markdown 的本地行内链接与图片、首页资源、双 schema、V1 至 V8、生产配置和离线管理命令。页内锚点和外部网址不在扫描范围。指定 `--contracts-only` 时仅检查部署契约。
+脚本对照源码核验首页总数、JUnit 定义总数、测试类明细与重复项，同时检查项目 Markdown 的本地行内链接与图片、首页资源、双 schema、V1 至 V9、生产配置和离线管理命令。页内锚点和外部网址不在扫描范围。指定 `--contracts-only` 时仅检查部署契约。
 
 ## 目录批量与交互（2026-12-11）
 
@@ -597,7 +606,7 @@ python tools/check_docs.py
 
 输入课名先在浏览器匹配关键词，遇到跨学科课程可叠加两个图案。对未知标题，先生成稳定纹样，再由本机 BGE 检索候选。建议初值为首选分数不低于 0.60，且领先次选至少 0.08 才自动应用。分数是向量相似度，仍需按本校选课数据验证。手选或提交后，迟到的建议不会替换已选封面。旧课的 `cover_key` 为空时按原规则显示。新建、沿用开课与修改封面通过版本化的 `v1.主图` 或 `v1.主图.副图` 保存，调色和动效由绘图版本及标准化课名决定。旧课归档不改封面。
 
-模型由 [BAAI/bge-small-zh-v1.5](https://huggingface.co/BAAI/bge-small-zh-v1.5/tree/7999e1d3359715c523056ef9478215996d62a620) 导出，许可见 [NOTICE](src/main/resources/covers/NOTICE.txt)。运行只需 Java，首次检索按需读取本地量化权重，不会向外部传送课名。短标题截取前 32 个词元。可设 `APP_COVERS_SEMANTIC_ENABLED=false` 关闭检索，仍可手选和自动生成通用图案。扩展主题时同步更新 `course-art.js`、`CoverCatalog` 和 `covers/topics.txt`，使用 `python tools/export_cover_encoder.py 模型快照目录` 重新生成本地权重与参考向量，依赖见脚本开头。封面字段始于 V4，当前部署须完成 V8 迁移。
+模型由 [BAAI/bge-small-zh-v1.5](https://huggingface.co/BAAI/bge-small-zh-v1.5/tree/7999e1d3359715c523056ef9478215996d62a620) 导出，许可见 [NOTICE](src/main/resources/covers/NOTICE.txt)。运行只需 Java，首次检索按需读取本地量化权重，不会向外部传送课名。短标题截取前 32 个词元。可设 `APP_COVERS_SEMANTIC_ENABLED=false` 关闭检索，仍可手选和自动生成通用图案。扩展主题时同步更新 `course-art.js`、`CoverCatalog` 和 `covers/topics.txt`，使用 `python tools/export_cover_encoder.py 模型快照目录` 重新生成本地权重与参考向量，依赖见脚本开头。封面字段始于 V4，当前部署须完成 V9 迁移。
 
 成绩册沿用当前账号的课程列表与筛选顺序。翻阅时可用左右键、按钮或横向手势。只剩一门课程时收起翻页工具。成绩为零会显示 `0.0`，未公布和无有效分数的课程只显示状态。打印仍使用独立的成绩单排版。
 
