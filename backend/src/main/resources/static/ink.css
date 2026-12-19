@@ -110,8 +110,10 @@
   .edu-notice .letter {scale:.86}
 }
 
-/* Settle paper, text and controls together. Leave the sky and its drag
-   transitions alone. Hover and focus feedback resumes after this paint. */
+/* Settle paper, text and controls together. Hover and focus feedback
+   resumes after this paint. Dragged skies keep their own transitions. */
+:root.sync-sky .peak::after,
+:root.sync-sky .daybook :is(.weather,.plane.sky),
 :root.changing-light :is(
   .shell,.body,button,a,input,select,option,textarea,output,summary,.btn,
   .score-box,#score-summary,.stat-card,.course-card,.library-head dl>div,
@@ -120,10 +122,11 @@
   transition:none!important;
 }
 
+@property --light-edge {syntax:"<percentage>";inherits:false;initial-value:0%}
+
 /* Short, one-shot gestures. Nothing loops while a user is reading. */
 @media screen and (prefers-reduced-motion:no-preference) {
-  /* Fade the old frame over the live page. Capturing a new root as well
-     makes its controls inert for the duration of the transition. */
+  /* Only capture the old root so controls stay live. */
   :root.blending-light.live-light {view-transition-name:none}
   :root.blending-light::view-transition,
   :root.blending-light::view-transition-group(root),
@@ -134,9 +137,12 @@
     mix-blend-mode:normal;
   }
   :root.blending-light::view-transition-old(root) {
-    animation:light-blend 320ms cubic-bezier(.33,0,.25,1) both;
+    mask-image:radial-gradient(circle farthest-corner at var(--light-origin),
+      transparent calc(var(--light-edge) - 8%), #000 var(--light-edge));
+    animation:light-reveal 680ms cubic-bezier(.36,.12,.34,.96) both;
   }
-  @keyframes light-blend {from {opacity:1} to {opacity:0}}
+  /* Carry the entire soft edge past the farthest corner. */
+  @keyframes light-reveal {from {--light-edge:0%} to {--light-edge:108%}}
 
   html[data-motion=auto] {
     /* Chromium can paint the source's touch rectangle above a newly opened book. */
@@ -324,7 +330,5 @@
   .bound-heading p,.binding-code {color:inherit}
   .binding-art,.binding-seal,.course-flight {display:none}
 }
-
-body:has(> .course-flight) .body-inner>.sk-row {visibility:hidden}
 
 @keyframes course-trace {from{stroke-dashoffset:1} to{stroke-dashoffset:0}}

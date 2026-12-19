@@ -184,8 +184,14 @@ def test_components_distinguish_absence_deferral_and_zero(browser, base_url):
         expect(total).to_have_text("合计 100%")
         assert total.evaluate("e => e.classList.contains('is-balanced')")
         rows = form.locator("tbody tr")
+        # Editing row one must leave the other rows and live weight total alone.
+        teacher.evaluate("""() => {
+            const others = document.querySelectorAll('.rs-draft .edu-toolbar output, .rs-draft tbody tr:not(:first-child) output');
+            window.untouched = [...others].map(el => el.firstChild);
+        }""")
         rows.nth(0).locator("[name=practice]").fill("80")
         rows.nth(0).locator("[name=exam]").fill("90")
+        assert teacher.evaluate("window.untouched.every(node => node?.isConnected)")
         for index, state in [(1, "ABSENT"), (2, "DEFERRED")]:
             rows.nth(index).locator("[name=exam]").fill("")
             rows.nth(index).locator("[name=examState]").select_option(state)

@@ -42,6 +42,7 @@ const CampusUI = (() => {
   async function render(tab, previousOffering = null) {
     const user = Store.me, role = user.role, admin=role==='ADMIN', tabs=roles[role];
     if (!tabs?.includes(tab)) { navigate('home'); return; }
+    const restoreDirectory = OfficeFilters.rememberDirectory(tab);
     app.innerHTML = shell({activeKey:'campus',topTitle:title(tab,role),
       body:`<div class="edu" data-area="${tab}">
         ${tab==='home'?'':pageIntro(admin?'教务中心':'校园服务',title(tab,role))}
@@ -88,6 +89,7 @@ const CampusUI = (() => {
       if (admin && ['home','terms','handoff'].includes(tab)) applyRoomLimits(data);
       root.innerHTML=officePage(ctx,data);
       bindOffice(ctx,data);
+      restoreDirectory?.(root);
     } catch (error) {
       if (!active()) return;
       root.innerHTML=blank(error.message || '暂时无法读取，请重试')+'<button class="btn" id="edu-retry">重新加载</button>';

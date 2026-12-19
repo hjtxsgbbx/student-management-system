@@ -22,7 +22,7 @@ const Learning = (() => {
       <dd class="value">${count}</dd></div>`;
     const empty = emptyState({icon:ICON.book, title:'还没有课程', desc:'先创建课程，再按班加入成员。课程目录会显示每门课的录入进度。', action:'新建课程', actionId:'new-course-empty'});
     app.innerHTML = shell({activeKey:'courses', sideTitle:'我的课程',
-      sideHtml:items.map((c,i) => `<a class="side-row" data-course-shortcut="${i}" href="${overviewUrl(c.courseId)}">${CourseArt.thumbnail(c)}<span class="grow" title="${esc(c.name)}">${esc(c.name)}</span></a>`).join(''),
+      sideHtml:items.map((c,i) => `<a class="side-row" data-course-shortcut="${i}" href="${overviewUrl(c.courseId)}">${items.length<=18?CourseArt.thumbnail(c):''}<span class="grow" title="${esc(c.name)}">${esc(c.name)}</span></a>`).join(''),
       topTitle:'课程目录',
       topRight:`<button class="btn ghost" id="batch-courses">批量新建</button>
         <button class="btn" id="new-course">${ICON.plus}新建课程</button>`,
@@ -41,6 +41,7 @@ const Learning = (() => {
     document.getElementById('batch-courses').onclick = () => BulkCourses.open(() => {
       st.q = '';
       st.status = 'all';
+      st.page = 1;
       renderCourses();
     });
     if (!items.length) return;
@@ -65,9 +66,10 @@ const Learning = (() => {
     function paint() {
       const q=st.q.trim().toLocaleLowerCase();
       filters.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.catalogFilter===st.status)));
-      const selected=items.filter(c => (!q || `${c.name} ${c.code} ${c.sectionCode||''}`.toLocaleLowerCase().includes(q)) && matches(c,st.status));
-      selected.sort((a,b) => st.sort==='name' ? a.name.localeCompare(b.name,'zh-CN') : st.sort==='members' ? b.stats.totalStudents-a.stats.totalStudents : b.stats.notRecorded-a.stats.notRecorded || b.stats.totalStudents-a.stats.totalStudents);
-      document.getElementById('catalog-count').textContent=q || st.status!=='all' ? `显示 ${selected.length} / ${items.length} 门` : '';
+      const results=items.filter(c => (!q || `${c.name} ${c.code} ${c.sectionCode||''}`.toLocaleLowerCase().includes(q)) && matches(c,st.status));
+      results.sort((a,b) => st.sort==='name' ? a.name.localeCompare(b.name,'zh-CN') : st.sort==='members' ? b.stats.totalStudents-a.stats.totalStudents : b.stats.notRecorded-a.stats.notRecorded || b.stats.totalStudents-a.stats.totalStudents);
+      document.getElementById('catalog-count').textContent=q || st.status!=='all' ? `显示 ${results.length} / ${items.length} 门` : '';
+      const selected=pageSlice(host,results,st,18,'课程目录',paint);
       document.querySelectorAll('[data-catalog-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.catalogView===st.view)));
       if (!selected.length) {
         host.innerHTML=emptyState({icon:ICON.search,title:'没有匹配的课程',desc:'试试其他课程名称、代码或状态。全部课程的数据仍保留在上方。',action:'清除条件',actionId:'catalog-clear'});
@@ -109,8 +111,8 @@ const Learning = (() => {
       if(edit) {
         const course=items.find(c=>c.courseId===edit.dataset.editCover);
         CoverPicker.edit(course,()=>{
-          const shortcut=shortcuts[positions.get(course.courseId)];
-          if(shortcut)shortcut.querySelector('.cover-thumb').outerHTML=CourseArt.thumbnail(course);
+          const thumb=shortcuts[positions.get(course.courseId)]?.querySelector('.cover-thumb');
+          if(thumb)thumb.outerHTML=CourseArt.thumbnail(course);
           paint();
           host.querySelectorAll('[data-edit-cover]').forEach(b=>{
             if(b.dataset.editCover===course.courseId)b.focus({preventScroll:true});
@@ -125,6 +127,10 @@ const Learning = (() => {
         confirmDeleteCourse(c.courseId,c.name,c.code);
         return;
       }
+      const link=e.target.closest('a[href]');
+      if(link && !e.defaultPrevented && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey){
+        st.returnPoint={href:link.hash,scroll:host.closest('.body').scrollTop};
+      }
       const row=e.target.closest('[data-list-index]');
       if(row)Volumes.follow(e,row,items[Number(row.dataset.listIndex)]);
       const card=e.target.closest('.course-card');
@@ -133,11 +139,22 @@ const Learning = (() => {
         Volumes.follow(e,card,items[index]);
       }
     };
-    query.oninput=()=>{st.q=query.value;paint();};
-    status.onchange=()=>{st.status=status.value;paint();};
-    sort.onchange=()=>{st.sort=sort.value;Ink.rearrange(host,paint);};
-    document.querySelectorAll('[data-catalog-view]').forEach(b=>b.onclick=()=>{st.view=b.dataset.catalogView;paint();});
+    query.oninput=()=>{st.q=query.value;st.page=1;paint();};
+    status.onchange=()=>{st.status=status.value;st.page=1;paint();};
+    sort.onchange=()=>{st.sort=sort.value;st.page=1;Ink.rearrange(host,paint);};
+    document.querySelectorAll('[data-catalog-view]').forEach(b=>b.onclick=()=>{
+      if(st.view!==b.dataset.catalogView){st.view=b.dataset.catalogView;paint();}
+    });
     paint();
+    const point=st.returnPoint;
+    st.returnPoint=null;
+    if(point){
+      const link=[...host.querySelectorAll('a')].find(a=>a.hash===point.href);
+      if(link){
+        host.closest('.body').scrollTop=point.scroll;
+        link.focus({preventScroll:true});
+      }
+    }
     Volumes.arrive();
   }
 

@@ -465,6 +465,10 @@ async function renderWorkspace(courseId) {
   bindShell();
 
   const view = Enterprise.scope(app.firstElementChild);
+  // A class link already identifies its sheet. Read it alongside the roster,
+  // but only use it if the fresh roster still contains that exact group.
+  const group = ws.groupId;
+  const sheet = ws.tab === 'scores' && group ? requestSheet() : null;
   try {
     const data = await api('GET', `/api/teacher/courses/${encodeURIComponent(courseId)}/members`);
     if (!view.current()) return;
@@ -486,10 +490,15 @@ async function renderWorkspace(courseId) {
     renderWorkspaceEmpty();
     return;
   }
+  if (group && ws.tab === 'scores' && !groups.some(g => g.groupId === group)) {
+    // A stale class link must never open a different editable grade sheet.
+    renderWorkspaceError({message:'该教学班已变更，请从教学班菜单重新选择。', error:'分组已变更'}, true);
+    return;
+  }
   if (!ws.groupId || !groups.some(g => g.groupId === ws.groupId)) {
     ws.groupId = groups[0].groupId;
   }
-  if (ws.tab === 'scores') await loadSheet();
+  if (ws.tab === 'scores') await loadSheet(sheet);
   else renderMembersTab();
 }
 
@@ -510,22 +519,33 @@ function renderWorkspaceEmpty() {
   document.getElementById('bulk-empty').addEventListener('click', () => openBulk());
 }
 
-async function loadSheet() {
+async function requestSheet() {
+  // A member request can fail or supersede this read before it is awaited.
+  try {
+    const params = new URLSearchParams({page:ws.page, pageSize:50, ...ws.classFilter});
+    const data = await api('GET',
+      `/api/teacher/courses/${encodeURIComponent(ws.courseId)}/scoresheets/${encodeURIComponent(ws.groupId)}?${params}`);
+    if (!Array.isArray(data?.scores)) throw new Error('成绩单数据不完整，请重试。');
+    return {data};
+  } catch (error) { return {error}; }
+}
+
+async function loadSheet(pending) {
   const view = Enterprise.scope(app.firstElementChild), ticket = ++sheetRequest;
   const course = ws.courseId, group = ws.groupId, page = ws.page;
   const current = () => view.current() && ticket === sheetRequest && course === ws.courseId && group === ws.groupId && page === ws.page;
-  try {
-    const params = new URLSearchParams({page, pageSize:50, ...ws.classFilter});
-    const data = await api('GET',
-      `/api/teacher/courses/${encodeURIComponent(ws.courseId)}/scoresheets/${encodeURIComponent(group)}?${params}`);
-    if (!current()) return;
-    ws.sheet = data; ws.page = data.page;
-  } catch (e) {
-    if (!current()) return;
+  // The old page stays on screen during a read. Don't accept new edits
+  // that would silently disappear when the incoming page replaces it.
+  const release = app.querySelector('.score-table') ? ScoreEditor.busy() : null;
+  const {data, error} = await (pending || requestSheet());
+  release?.();
+  if (!current()) return;
+  if (error) {
     ws.sheet = null;
-    renderWorkspaceError(e);
+    renderWorkspaceError(error);
     return;
   }
+  ws.sheet = data; ws.page = data.page;
   ws.locked = !!ws.sheet.locked;
   const selected = ws.data.groups.find(g => g.groupId === group);
   if (selected) selected.confirmed = ws.locked;
@@ -535,7 +555,7 @@ async function loadSheet() {
   return true;
 }
 
-function renderWorkspaceError(err) {
+function renderWorkspaceError(err, reloadMembers = false) {
   const d = ws.data;
   app.innerHTML = shell({
     activeKey: 'courses', sideTitle: '教学班', sideHtml: sideGroupsHtml(d.groups),
@@ -544,28 +564,37 @@ function renderWorkspaceError(err) {
   });
   bindShell();
   bindSideGroups();
-  document.getElementById('retry-sheet').addEventListener('click', () => loadSheet());
+  document.getElementById('retry-sheet').addEventListener('click', () => reloadMembers ? renderWorkspace(ws.courseId) : loadSheet());
 }
 
 function sideGroupsHtml(groups) {
   return (groups || []).map(g => `
-    <button class="side-row ${g.groupId === ws.groupId ? 'active' : ''}" data-group="${esc(g.groupId)}">
+    <button class="side-row ${ws.tab === 'scores' && g.groupId === ws.groupId ? 'active' : ''}" data-group="${esc(g.groupId)}">
       <span class="badge ${badgeClass(g.classId)}" style="width:22px;height:22px;flex:0 0 22px;font-size:10px">${esc(shortLabel(g.className))}</span>
       <span class="grow side-copy"><b>${esc(g.className)}</b><small>${g.memberCount} 人 · ${g.confirmed ? '已确认' : '草稿'}</small></span>
     </button>`).join('');
+}
+
+function switchWorkspace(tab, group = ws.groupId) {
+  if (ws.groupId !== group) { ws.page = 1; ws.classFilter = null; }
+  ws.groupId = group;
+  ws.tab = tab;
+  const query = new URLSearchParams();
+  if (tab === 'members') query.set('view', tab);
+  if (group) query.set('group', group);
+  history.replaceState(history.state, '', location.hash.split('?')[0] + '?' + query);
+  return PageMotion.local(tab, () => tab === 'members' ? renderMembersTab() : renderWorkspace(ws.courseId));
 }
 
 function bindSideGroups() {
   document.querySelectorAll('[data-group]').forEach(el => {
     el.addEventListener('click', async () => {
       const id = el.getAttribute('data-group');
-      if (id === ws.groupId) return;
+      if (id === ws.groupId && ws.tab === 'scores' && ws.sheet) return;
       if (isDirty()) {
         if (!await confirmAction('当前成绩单有未暂存的修改，切换分组会丢失。确定切换吗？')) return;
       }
-      ws.groupId = id; ws.page = 1; ws.classFilter = null;
-      ws.tab = 'scores';
-      return PageMotion.local(ws.tab, () => renderWorkspace(ws.courseId));
+      return switchWorkspace('scores', id);
     });
   });
 }
@@ -691,8 +720,7 @@ function bindWorkspaceActions() {
   const sel = document.getElementById('group-select');
   if (sel) sel.addEventListener('change', async () => {
     if (isDirty() && !await confirmAction('当前成绩单有未暂存的修改。要放弃修改并切换分组吗？')) { sel.value=ws.groupId; return; }
-    ws.groupId = sel.value; ws.page = 1; ws.classFilter = null;
-    return PageMotion.local(ws.tab, () => renderWorkspace(ws.courseId));
+    return switchWorkspace('scores', sel.value);
   });
 
   document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', async () => {
@@ -700,8 +728,7 @@ function bindWorkspaceActions() {
     // Overview changes the route; the shared route guard asks once about unsaved scores.
     if (b.dataset.tab === 'overview') { go('#/teacher/courses/' + encodeURIComponent(ws.courseId) + '?view=overview'); return; }
     if (ws.tab === 'scores' && isDirty() && !await confirmAction('当前页有未暂存的修改。要放弃修改并切换吗？')) return;
-    ws.tab = b.getAttribute('data-tab');
-    return PageMotion.local(ws.tab, () => ws.tab === 'members' ? renderMembersTab() : loadSheet());
+    return switchWorkspace(b.dataset.tab);
   }));
 
   if (ws.tab !== 'scores') return;
@@ -825,8 +852,7 @@ async function confirmSheet() {
         const sheetId = ws.sheet.scoresheetId;
         ws.classFilter = null;
         ws.page = target;
-        await loadSheet();
-        if (ws.sheet?.scoresheetId !== sheetId || ws.page !== target || ws.tab !== 'scores') return;
+        if (!await loadSheet() || ws.sheet?.scoresheetId !== sheetId || ws.page !== target || ws.tab !== 'scores') return;
         const field = [...app.querySelectorAll('.score-input')].find(el => el.dataset.student === first.studentId);
         if (field && !field.value.trim()) field.focus();
         else toast('名单或成绩有更新，请重新核对空分。', true);
@@ -846,8 +872,8 @@ function renderMembersTab() {
 
   const tabBar = workspaceTabs('members');
 
-  const groupBlocks = groups.map(g => {
-    const rows = members.filter(m => m.groupId === g.groupId).map(m => `
+  function groupBlock(g, visible) {
+    const rows = visible.map(m => `
       <tr class="row-hover">
         <td class="mono" style="width:130px">${esc(m.sno)}</td>
         <td>${esc(m.name)}</td>
@@ -874,7 +900,7 @@ function renderMembersTab() {
           <tbody>${rows || `<tr><td colspan="5"><div class="empty" style="padding:28px"><p>该分组没有成员</p></div></td></tr>`}</tbody>
         </table>
       </div>`;
-  }).join('');
+  }
 
   app.innerHTML = shell({
     activeKey: 'courses',
@@ -894,7 +920,7 @@ function renderMembersTab() {
         <span id="member-count" role="status"></span>
       </div>` : ''}
       <div id="ws-msg"></div>
-      ${groupBlocks || emptyState({ icon: ICON.users, title: '还没有成员', desc: '按班批量加入后才有分组。' })}`,
+      <div id="member-list"></div>`,
     footLeft: `<span>${d.memberTotal} 名成员</span><span>${d.groupCount} 个分组</span>`,
     footRight: '成员区 · 按加入时班级分组'
   });
@@ -903,59 +929,62 @@ function renderMembersTab() {
   bindWorkspaceActions();
 
   const search = app.querySelector('#member-search');
-  if (search) {
-    const groups = [...app.querySelectorAll('.member-table')].map(table => ({
-      panel:table.closest('.panel'),
-      entries:[...table.querySelectorAll('tbody .row-hover')].map(row => ({
-        row, text:[...row.cells].slice(0,3).map(cell=>cell.textContent).join(' ').toLowerCase()
-      }))
-    }));
-    const count = app.querySelector('#member-count');
-    search.oninput = () => {
-      const term = search.value.trim().toLowerCase();
-      let found = 0;
-      for (const {panel,entries} of groups) {
-        const before = found;
-        for (const {row,text} of entries) {
-          row.hidden = !text.includes(term);
-          if (!row.hidden) found++;
-        }
-        panel.hidden = Boolean(term) && before === found;
-      }
-      count.textContent = found ? `显示 ${found} / ${members.length} 人` : '没有匹配的成员';
-    };
-    search.oninput();
+  const list = app.querySelector('#member-list'), count = app.querySelector('#member-count');
+  const grouped = new Map(groups.map(g => [g.groupId, []]));
+  for (const m of members) grouped.get(m.groupId)?.push(m);
+  const entries = groups.flatMap(g => {
+    const rows = grouped.get(g.groupId);
+    return rows.length ? rows.map(m => ({
+      g, m, text:[m.sno, m.name, m.joinedClassName, g.className].join(' ').toLowerCase()
+    })) : [{g, text:''}];
+  });
+  const state = {page:1};
+  function paintMembers() {
+    const term = search?.value.trim().toLowerCase();
+    const matches = term ? entries.filter(entry => entry.text.includes(term)) : entries;
+    const visible = new Map();
+    for (const {g,m} of pageSlice(list, matches, state, 50, '课程成员', paintMembers)) {
+      if (!visible.has(g)) visible.set(g, []);
+      if (m) visible.get(g).push(m);
+    }
+    list.innerHTML = [...visible].map(([g,rows]) => groupBlock(g, rows)).join('');
+    const found = term ? matches.length : members.length;
+    if (count) count.textContent = found ? `显示 ${found} / ${members.length} 人` : '没有匹配的成员';
   }
+  if (search) search.oninput = () => { state.page = 1; paintMembers(); };
+  paintMembers();
   const view = Enterprise.scope(app.firstElementChild);
-  document.querySelectorAll('[data-remove]').forEach(btn => {
-    btn.addEventListener('click', async () => {
-      try {
-        const student = members.find(m => m.studentId === btn.dataset.remove);
-        if (student?.rosterVersion == null) {
-          toast('请核对刷新后的成员名单。', true);
-          return renderWorkspace(ws.courseId);
-        }
-        const path = `/api/teacher/courses/${encodeURIComponent(ws.courseId)}/members/${encodeURIComponent(student.studentId)}`;
-        await api('DELETE', path + '?expectedRosterVersion=' + encodeURIComponent(student.rosterVersion));
-        if (!view.current()) return;
-        toast('已移除成员');
-        await renderWorkspace(ws.courseId);
-      } catch (e) {
-        if (!view.current()) return;
-        if (e.error === 'ROSTER_CHANGED') {
-          toast(e.message, true);
-          return renderWorkspace(ws.courseId);
-        }
-        const msg = document.getElementById('ws-msg');
-        if (e.error === 'HAS_DRAFT_SCORE') {
-          msg.innerHTML = `<div class="notice warn">${ICON.alert}<div>${esc(e.message)}（当前草稿分：${esc(e.body.existingScore)}）</div></div>`;
-        } else if (e.error === 'SHEET_LOCKED') {
-          msg.innerHTML = `<div class="notice neutral">${ICON.lock}<div>${esc(e.message)}</div></div>`;
-        } else {
-          msg.innerHTML = `<div class="notice bad">${ICON.alert}<div>${esc(e.message)}</div></div>`;
-        }
+  list.addEventListener('click', async event => {
+    const btn = event.target.closest('[data-remove]');
+    if (!btn || btn.disabled || !view.current()) return;
+    btn.disabled = true;
+    try {
+      const student = members.find(m => m.studentId === btn.dataset.remove);
+      if (student?.rosterVersion == null) {
+        toast('请核对刷新后的成员名单。', true);
+        return renderWorkspace(ws.courseId);
       }
-    });
+      const path = `/api/teacher/courses/${encodeURIComponent(ws.courseId)}/members/${encodeURIComponent(student.studentId)}`;
+      await api('DELETE', path + '?expectedRosterVersion=' + encodeURIComponent(student.rosterVersion));
+      if (!view.current()) return;
+      toast('已移除成员');
+      await renderWorkspace(ws.courseId);
+    } catch (e) {
+      if (!view.current()) return;
+      if (e.error === 'ROSTER_CHANGED') {
+        toast(e.message, true);
+        return renderWorkspace(ws.courseId);
+      }
+      btn.disabled = false;
+      const msg = document.getElementById('ws-msg');
+      if (e.error === 'HAS_DRAFT_SCORE') {
+        msg.innerHTML = `<div class="notice warn">${ICON.alert}<div>${esc(e.message)}（当前草稿分：${esc(e.body.existingScore)}）</div></div>`;
+      } else if (e.error === 'SHEET_LOCKED') {
+        msg.innerHTML = `<div class="notice neutral">${ICON.lock}<div>${esc(e.message)}</div></div>`;
+      } else {
+        msg.innerHTML = `<div class="notice bad">${ICON.alert}<div>${esc(e.message)}</div></div>`;
+      }
+    }
   });
 }
 
@@ -1195,10 +1224,10 @@ async function loadStudents() {
     dir.err = e;
   }
   const input = document.activeElement;
-  const focused = input?.id === 'stu-search';
+  const focused = input?.id === 'stu-search' || input?.id === 'class-search';
   const caret = focused ? input.selectionStart : 0;
   paintDirectory();
-  if (focused) { const next=document.getElementById('stu-search'); next?.focus({preventScroll:true}); next?.setSelectionRange(caret,caret); }
+  if (focused) { const next=document.getElementById(input.id); next?.focus({preventScroll:true}); next?.setSelectionRange(caret,caret); }
 }
 
 function classRowHtml(c) {
@@ -1466,6 +1495,12 @@ function bindDirectorySide() {
       dir.q = '';
       dir.page = 1;
       dir.relation = null;
+      // Make the new selection visible immediately. Never leave the old
+      // students or write actions active beneath a newly selected class.
+      dir.data = dir.err = null;
+      paintDirectory();
+      app.querySelectorAll('#rename-class,#import-students,#add-student,#batch-add-side,#new-class-side')
+        .forEach(button => { button.disabled = true; });
       loadStudents();
     });
   });
@@ -1827,13 +1862,8 @@ async function render() {
   clearTimeout(directoryTimer);
   app.querySelectorAll('dialog').forEach(dialog => { if (dialog.open) dialog.close(); dialog.remove(); });
   const routeView = Enterprise.scope();
-  const departure = Volumes.depart();
-  if (departure) {
-    await departure;
-    if (!routeView.current()) return;
-  }
   const paint = () => renderPage(hash, routeView);
-  if (departure) return paint();
+  if (Volumes.opening()) return paint();
   // The router dispatches immediately. Only the transition needs the data-ready
   // promise, so a remount can supersede a pending request on the same URL.
   PageMotion.run(hash, paint, routeView);

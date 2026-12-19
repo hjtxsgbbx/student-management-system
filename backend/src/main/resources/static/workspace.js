@@ -56,6 +56,34 @@ function daylight() {
   return `<button type="button" class="shan-switch" aria-label="切换到${night?'日景':'月夜'}" title="切换到${night?'日景':'月夜'}"><span aria-hidden="true">${night?'☀':'☾'}</span><b>${night?'日景':'月夜'}</b></button>`;
 }
 
+// Bound the number of SVG covers and interactive rows mounted at once.
+// Search, totals and exports always use the full filtered result.
+function pageSlice(host, items, state, size, title, render) {
+  const pages = Math.ceil(items.length/size);
+  const page = state.page = Math.max(1, Math.min(state.page || 1, pages));
+  const old = host.nextElementSibling;
+  if (old?.classList.contains('folio-pages')) old.remove();
+  if (pages <= 1) return items;
+  const nav = document.createElement('nav');
+  nav.className = 'folio-pages';
+  nav.setAttribute('aria-label', title+'分页');
+  nav.innerHTML = `<button class="btn ghost" type="button" data-step="-1" ${page===1?'disabled':''}>上一页</button>
+    <span role="status">第 ${page} / ${pages} 页</span>
+    <button class="btn ghost" type="button" data-step="1" ${page===pages?'disabled':''}>下一页</button>`;
+  nav.onclick = event => {
+    const button = event.target.closest('[data-step]');
+    if (!button || button.disabled) return;
+    state.page = page + Number(button.dataset.step);
+    render();
+    const target = host.querySelector('a') || host;
+    if (target === host) host.tabIndex = -1;
+    target.focus({preventScroll:true});
+    host.scrollIntoView({block:'start'});
+  };
+  host.after(nav);
+  return items.slice((page-1)*size, page*size);
+}
+
 function workspaceTabs(active) {
   return `<div class="workspace-tabs" role="group" aria-label="课程工作台视图">${[['overview','book-open','课程总览'],['scores','notebook-pen','成绩录入'],['members','users-round','成员管理']].map(([key,icon,label]) => `<button type="button" data-tab="${key}" aria-pressed="${key === active}">${glyph(icon)}${label}</button>`).join('')}</div>`;
 }

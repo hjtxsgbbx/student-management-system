@@ -290,3 +290,85 @@ def test_course_edits_and_full_code_across_terms(office, browser, campus_base):
             current.locator('#student-term').select_option(label='代数第二学期')
             expect(rows).to_have_count(1)
             expect(rows).to_contain_text('代数第二学期')
+
+
+def test_offering_directory_filter_keeps_form_drafts_and_focus(office):
+    visit(office, 'terms')
+    title = office.locator('[data-office=term] [name=title]')
+    name = office.locator('[data-office=offering] [name=name]')
+    title.fill('下学期草稿')
+    name.fill('计算机网络')
+    office.get_by_role('button', name='定位到课程目录').click()
+    selector = office.locator('[data-office-term]')
+    selector.select_option('term_autumn')
+    expect(office.locator('.shell[data-route*="termId=term_autumn"] [data-office-term]')).to_be_focused()
+    expect(selector).to_be_in_viewport()
+    expect(title).to_have_value('下学期草稿')
+    expect(name).to_have_value('计算机网络')
+    selector.select_option('unassigned')
+    expect(office.locator('.shell[data-route*="termId=unassigned"] [data-office-term]')).to_be_focused()
+    offering = office.locator('[data-office=offering]')
+    offering.locator('[name=mode]').select_option('archive')
+    reference = offering.locator('[name=ref]').select_option(index=1)[0]
+    offering.locator('[name=capacity]').fill('93')
+    offering.locator('[name=credits]').fill('8')
+    selector.select_option('')
+    expect(office.locator('.shell[data-route="#/campus/terms"] [data-office-term]')).to_be_focused()
+    expect(offering.locator('[name=ref]')).to_have_value(reference)
+    expect(offering.locator('[name=capacity]')).to_have_value('93')
+    expect(offering.locator('[name=credits]')).to_have_value('8')
+
+
+def test_large_timetable_pages_after_date_filter_and_finds_deep_link(office, campus_base):
+    def sessions(route):
+        response = route.fetch()
+        data = response.json()
+        first = next(s for s in data['sessions'] if s['kind'] == 'CLASS')
+        data['sessions'] = [dict(first, sessionId=f's{i}', rollTaken=False, hasLeave=False,
+                                 date='2026-11-20' if i < 55 else '2026-11-21') for i in range(70)]
+        route.fulfill(response=response, json=data)
+
+    office.route('**/api/schedule', sessions)
+    visit(office, 'timetable')
+    rows = office.locator('[data-list] tbody tr')
+    expect(rows).to_have_count(50)
+    office.locator('[data-list-page="2"]').click()
+    expect(rows).to_have_count(20)
+    office.locator('[data-date="2026-11-21"]').click()
+    expect(rows).to_have_count(15)
+    office.locator('[data-date=""]').click()
+    expect(rows).to_have_count(50)
+    office.goto(campus_base + '/#/campus/timetable?session=s54')
+    expect(rows).to_have_count(5)
+    expect(office.locator('[data-move=s54]')).to_be_visible()
+
+
+def test_grade_pages_search_all_records_and_preserve_unsent_changes(browser, campus_base):
+    def many_records(route):
+        response = route.fetch()
+        data = response.json()
+        data.update(grades=[dict(data['grades'][0], studentId=f'student{i}', studentName=f'同学{i}',
+                                 sno=f'800{i:04d}', score=75) for i in range(110)],
+                    reviews=[], changes=[])
+        route.fulfill(response=response, json=data)
+
+    with browser.new_context() as context:
+        page = context.new_page()
+        page.goto(campus_base + '/#/login')
+        login(page, ('teacher01', '123456'))
+        page.route('**/api/results/records', many_records)
+        page.locator('.campus-nav').click()
+        visit(page, 'reviews')
+        rows = page.locator('.rs-record')
+        expect(rows).to_have_count(50)
+        rows.first.locator('summary').click()
+        rows.first.locator('[name=reason]').fill('第一条记录的依据')
+        page.locator('[data-list-page="2"]').click()
+        expect(rows.first).to_contain_text('8000050')
+        page.get_by_label('查找成绩').fill('8000109')
+        expect(rows).to_have_count(1)
+        expect(rows.first).to_contain_text('8000109')
+        page.get_by_label('查找成绩').fill('')
+        rows.first.locator('summary').click()
+        expect(rows.first).to_contain_text('8000000')
+        expect(rows.first.locator('[name=reason]')).to_have_value('第一条记录的依据')

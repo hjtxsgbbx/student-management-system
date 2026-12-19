@@ -457,6 +457,46 @@ def test_cancelled_preview_does_not_populate_reopened_dialog(page):
     expect(page.locator('#paste-save')).to_be_disabled()
 
 
+def test_student_lists_do_not_wait_for_the_inbox(page):
+    login(page, STUDENT)
+    pending = []
+    page.route('**/api/campus/notices?size=1', lambda route: pending.append(route))
+    for index, key in enumerate(('courses', 'grades'), start=1):
+        with page.expect_request('**/api/campus/notices?size=1'):
+            page.click(f'.rail a[href="#/student/{key}"]')
+        expect(page.locator(f'[data-view="{key}"] .student-courses')).to_be_visible()
+        page.fill('#student-course-search', 'DB-201')
+        expect(page.locator('.student-courses tr[data-order]:visible')).to_have_count(1)
+        pending.pop().fulfill(json={'unread': index, 'notices': []})
+        expect(page.locator('.inbox b')).to_have_text(str(index))
+        expect(page.locator('#student-course-search')).to_be_focused()
+
+
+def test_student_course_selection_and_search_preserve_unaffected_rows(page):
+    login(page, STUDENT)
+    page.click('.rail a[href="#/student/courses"]')
+    rows = page.locator('.student-courses [data-choose]')
+    expect(rows).to_have_count(4)
+    page.evaluate("""() => {
+        window.catalogChanges = {moved: 0, labels: 0};
+        const changes = new MutationObserver(records => {
+            for (const change of records) {
+                if (change.type === 'childList') catalogChanges.moved++;
+                if (change.attributeName === 'aria-label') catalogChanges.labels++;
+            }
+        });
+        changes.observe(document.querySelector('.student-courses tbody'),
+                        {childList:true, attributes:true, subtree:true});
+    }""")
+    rows.nth(1).click()
+    expect(rows.nth(1)).to_have_attribute('aria-pressed', 'true')
+    expect(rows.first).to_have_attribute('aria-pressed', 'false')
+    assert page.evaluate('catalogChanges.labels') <= 2
+    page.fill('#student-course-search', 'DB-201')
+    expect(page.locator('.student-courses tbody tr:visible')).to_have_count(1)
+    assert page.evaluate('catalogChanges.moved') == 0
+
+
 def test_student_local_search_and_sort_do_not_refetch(page):
     login(page, STUDENT)
     page.locator('.rail a[href="#/student/courses"]').click()

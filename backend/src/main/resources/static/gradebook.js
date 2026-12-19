@@ -36,6 +36,7 @@ const Gradebook = (() => {
   const boardText = value => String(value ?? '').replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 120);
   const noDispose = () => {};
   let disposeBoard = noDispose;
+  let returnPoint;
 
   function boardQuery() {
     const params = new URLSearchParams(location.hash.split('?')[1] || '');
@@ -97,8 +98,12 @@ const Gradebook = (() => {
     const me = Store.me, token = Store.token;
     if (!me || me.role !== 'TEACHER' || !token) return;
     const state = boardQuery();
+    const resume = returnPoint?.token === token && returnPoint.hash === location.hash ? returnPoint : null;
+    returnPoint = null;
+    state.page = resume?.page || 1;
     let ownedHash = location.hash, alive = true, requestId = 0, rows = [], selected = [], loaded = false;
     const thumbnails = new Map();
+    let visibleRows = [];
     const lifecycle = new AbortController();
     const dispose = () => {
       alive = false; requestId += 1; lifecycle.abort();
@@ -231,7 +236,8 @@ const Gradebook = (() => {
         ? `<span class="board-next-label">${esc(next.courseName)} · ${esc(next.className)} · ${boardStatus(next) === 'missing' ? `还差 ${next.members-next.recorded} 人` : '待确认'}</span><a class="action-link" id="resume-sheet" href="${esc(groupLink(next))}" aria-label="${esc((boardStatus(next) === 'missing' ? '继续录分' : '去确认')+'：'+next.courseName+' · '+next.className)}">${glyph(boardStatus(next) === 'missing' ? 'notebook-pen' : 'file-check-2')}${boardStatus(next) === 'missing' ? '继续录分' : '去确认'}</a>`
         : `<span class="board-next-label">${selected.length ? '当前范围暂无待办' : '调整范围，查看待办'}</span>`;
       showView();
-      find('#queue').innerHTML = selected.length ? `<ul class="folio-queue board-queue">${selected.map((row,index) => {
+      visibleRows = pageSlice(find('#queue'),selected,state,30,'班级进度',paint);
+      find('#queue').innerHTML = selected.length ? `<ul class="folio-queue board-queue">${visibleRows.map((row,index) => {
         const status = boardStatus(row), percent = row.members ? Math.round(row.recorded * 100 / row.members) : 0;
         const bar = row.members ? `<span class="board-progress"><span class="board-progress-copy"><b>${row.recorded} / ${row.members}</b><small>${percent}%</small></span><span class="board-bar" role="progressbar" aria-label="${esc(row.courseName+' · '+row.className+'成绩录入进度')}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}" aria-valuetext="${row.recorded} / ${row.members}，${percent}%"><i style="width:${percent}%"></i></span></span>`
           : '<span class="board-no-members">暂无成员</span>';
@@ -253,7 +259,7 @@ const Gradebook = (() => {
 
     function reset() {
       if (!current()) return;
-      Object.assign(state, {course:'', status:'all', q:''});
+      Object.assign(state, {course:'', status:'all', q:'', page:1});
       find('#board-course').value = '';
       find('#board-status').value = 'all';
       find('#board-search').value = '';
@@ -333,6 +339,7 @@ const Gradebook = (() => {
     for (const [id, key, event] of [['board-course','course','change'], ['board-status','status','change'], ['board-search','q','input'], ['board-sort','sort','change']]) {
       find('#'+id).addEventListener(event, event => {
         if (!current()) return;
+        state.page = 1;
         state[key] = key === 'q' ? boardText(event.target.value) : event.target.value;
         if (loaded) paint();
       });
@@ -340,7 +347,10 @@ const Gradebook = (() => {
     find('#queue').addEventListener('click', event => {
       const entry = event.target.closest('.board-queue a');
       if (!current() || !entry) return;
-      const row = selected[entry.dataset.entry];
+      const row = visibleRows[entry.dataset.entry];
+      if (!event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+        returnPoint = {token,hash:location.hash,page:state.page,scroll:boardRoot.closest('.body').scrollTop,href:entry.hash};
+      }
       Volumes.follow(event, entry, {name:row.courseName, code:row.code, courseId:row.courseId, coverKey:row.coverKey});
     });
     boardRoot.querySelectorAll('[data-mode], [data-board-view]').forEach(button => button.addEventListener('click', () => {
@@ -373,6 +383,13 @@ const Gradebook = (() => {
       target.scrollIntoView({block:'nearest'});
     }; });
     await refresh();
+    if (current() && resume && !boardRoot.contains(document.activeElement)) {
+      const link = [...find('#queue').querySelectorAll('a')].find(a=>a.hash===resume.href);
+      if (link) {
+        boardRoot.closest('.body').scrollTop = resume.scroll;
+        link.focus({preventScroll:true});
+      }
+    }
   }
 
   function studentStrip(items, active) {

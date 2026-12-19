@@ -57,7 +57,8 @@ const Volumes=(()=>{
    layer.className='course-flight';
    layer.setAttribute('aria-hidden','true');
    layer.inert=true;
-   const art=jacketArt(course);
+   const compact=source.matches('.board-queue a');
+   const art=compact ? {color:'var(--jade)',print:''} : jacketArt(course);
    layer.style.setProperty('--cloth',art.color);
    layer.innerHTML=`<div class="binding-art"><div class="binding-hills"></div>${art.print}</div>
      <div class="opening-title"><small>${glyph('book-open')}${esc(course.code)}</small><strong>${esc(course.name)}</strong></div>`;
@@ -76,12 +77,12 @@ const Volumes=(()=>{
      flight=null;
    }
    // A slow request must always leave the normal skeleton or error UI usable.
-   const deadline=setTimeout(finish,750);
+   const deadline=setTimeout(finish,compact?120:220);
    for(const event of ['pointerdown','keydown','wheel','resize','pagehide','visibilitychange','folio:motion']){
      window.addEventListener(event,finish,{capture:true,passive:true,signal:controls.signal});
    }
    matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change',finish,{signal:controls.signal});
-   flight={route,layer,from,label,players,finish,reverse,deadline,awaiting:!reverse};
+   flight={route,layer,from,label,players,finish,reverse,deadline,compact,awaiting:!reverse};
  }
 
  function follow(event,source,course){
@@ -111,21 +112,8 @@ const Volumes=(()=>{
    if(flight)flight.item=item;
  });
 
- // Let the outgoing page recede while retaining the selected cover. Input
- // cancels this short exit immediately, as it does the rest of the movement.
- function depart(){
-   const f=flight;
-   if(!f || f.route!==location.hash)return;
-   const content=app.querySelector('.body-inner');
-   if(!content)return;
-   const exit=content.animate([{opacity:1},{opacity:0}],{duration:125,easing:'ease-in',fill:'forwards'});
-   f.players.push(exit);
-   return new Promise(resolve=>{
-     const done=()=>{clearTimeout(limit);resolve()};
-     const limit=setTimeout(done,160);
-     exit.onfinish=exit.oncancel=done;
-   });
- }
+ // A cover is a visual cue, never a prerequisite for starting the request.
+ const opening=()=>flight?.route===location.hash;
 
  // Called after the real data is mounted. Never guess a destination rectangle
  // from a viewport breakpoint or from the temporary loading skeleton.
@@ -134,6 +122,9 @@ const Volumes=(()=>{
    if(!f || f.moving || f.route!==location.hash || f.awaiting)return;
    const {layer,from,label,players,finish,reverse}=f;
    const body=app.querySelector('.body');
+   // Class rows lead straight to an editable sheet. Keep the cue on the
+   // source row only, never fly a full-size cover across the table.
+   if(f.compact)return finish();
    let target;
    if(reverse){
      const link=Array.from(body.querySelectorAll('.course-card h3 a,.course-list .row-link,.student-courses .row-link')).find(a=>a.hash===f.item.detail);
@@ -155,25 +146,25 @@ const Volumes=(()=>{
    }
    const to=measure(target);
    if(!to.box.width || !to.box.height || to.box.bottom<=0 || to.box.top>=innerHeight)return finish();
-   const ms=reverse?360:480;
+   const ms=reverse?160:210;
    function play(el,frames,start=0,end=1,easing=glide){
      const a=el.animate(frames,{delay:start*ms,duration:(end-start)*ms,fill:'both',easing});
      players.push(a);
      return a;
    }
-   const motion=r=>({transform:`translate3d(${r.left-from.box.left}px,${r.top-from.box.top}px,0)`,
-     width:r.width+'px',height:r.height+'px'});
-   play(layer,[motion(from.box),motion(to.box)],0,.8);
-   // Move type independently of the paper. Resizing the entire label would
-   // stretch the icon and shift the course code above its final baseline.
-   const lettering=r=>({transform:`translate(${r.x-from.x}px,${r.y-from.y}px)`,
-     width:Math.ceil(r.width)+'px',fontSize:r.size+'px'});
-   play(label,[lettering(from),lettering(to)],0,.8);
-   if(target.matches('.page-intro')){
-     play(label.querySelector('small'),[{opacity:1},{opacity:0}],.24,.58);
-     play(layer,[{backgroundColor:layer.style.getPropertyValue('--cloth')},{backgroundColor:'transparent'}],.45,.9);
-     play(label,[{color:'#fff2d4'},{color:getComputedStyle(target.querySelector('h1')).color}],.49,.83);
-   }
+   // Lay out the final cover once. Animate transforms instead of reflowing
+   // the SVG, text and margins on every frame. Counter-scale the title.
+   place(layer,to.box);
+   const sx=from.box.width/to.box.width, sy=from.box.height/to.box.height;
+   const dx=from.box.left-to.box.left, dy=from.box.top-to.box.top;
+   play(layer,[{transform:`translate(${dx}px,${dy}px) scale(${sx},${sy})`},{transform:'none'}],0,.8);
+   Object.assign(label.style,{left:to.x+'px',top:to.y+'px',width:Math.ceil(to.width)+'px',fontSize:to.size+'px'});
+   play(label,Array.from({length:9},(_,i)=>{
+     const t=i/8, x=sx+(1-sx)*t, y=sy+(1-sy)*t;
+     const size=from.size/to.size*(1-t)+t;
+     const left=(from.x*(1-t)+to.x*t)/x-to.x, top=(from.y*(1-t)+to.y*t)/y-to.y;
+     return {transform:`translate(${left}px,${top}px) scale(${size/x},${size/y})`};
+   }),0,.8);
    const picture=layer.querySelector('.binding-art');
    const tint=picture.querySelector('.etch');
    const {motif,binding}=tint.dataset;
@@ -192,15 +183,10 @@ const Volumes=(()=>{
      play(stripe,[{transform:'translateX(95%)',opacity:0},{opacity:.7,offset:.28},{transform:'translateX(-4%)',opacity:0}],.06,.92);
      CourseArt.animate(tint,play);
    }
-   if(target.matches('.page-intro'))play(picture,[{opacity:1},{opacity:0}],.5,.89);
    const other=reverse?target.closest('.course-card')||target:target;
    // The final part of the movement and the live heading occupy the same space.
    play(other,[{opacity:0},{opacity:1}],.72,.83,'ease-in-out');
    const track=play(layer,[{opacity:1},{opacity:0}],.82,1,'ease-in-out');
-   if(!reverse){
-     const groups=body.querySelectorAll('.workspace-tabs,.overview-stats,.overview-columns,.student-detail-grid,.detail-next,.sheet-tools,.sheet-panel,.workflow-note,.back-link');
-     groups.forEach((el,i)=>play(el,[{opacity:0,translate:'0 14px'},{opacity:1,translate:'0 0'}],.2+Math.min(i,3)*.09,1));
-   }
    track.onfinish=track.oncancel=finish;
  }
 
@@ -355,8 +341,7 @@ const Volumes=(()=>{
    <p class="hint">左右拖动书页，或使用方向键翻阅</p></div>`;
  app.append(reader);
  const spread=reader.querySelector('.spread');
- const shown=books.map((_,i)=>i);
- let current=start,drag=null,busy=false;
+ let current=start,drag=null,turningTo=null;
  const left=i=>`<div class="leaf left" aria-hidden="true">${jacket(books[i],numbers[i])}</div>`;
  function right(i){
    const c=books[i], published=c.publishStatus==='PUBLISHED'&&c.score!=null;
@@ -369,7 +354,7 @@ const Volumes=(()=>{
    current=i;spread.innerHTML=left(i)+right(i);
    reader.querySelector('.turn span').textContent=(i+1)+'　 /　 '+books.length;
    reader.classList.toggle('single',books.length===1);
-   busy=false;
+   turningTo=null;
  }
  function openBook(i){
    settle(i);
@@ -377,7 +362,7 @@ const Volumes=(()=>{
    if(canOpen())unfold(spread,source[i]);
  }
 function prepare(dir){
- const next=shown[(shown.indexOf(current)+dir+shown.length)%shown.length];
+ const next=(current+dir+books.length)%books.length;
  const small=matchMedia('(max-width:680px)').matches;
  const turn=document.createElement('div');
  turn.className='flip '+(dir===1?'forward':'backward');
@@ -403,10 +388,10 @@ function prepare(dir){
  return {dir,next,animation,progress:0,seek(t){for(const a of [animation,...shadows])a.currentTime=t}};
 }
 async function finishFlip(state,commit){
- busy=true;
+ turningTo=commit?state.next:current;
  const destination=commit?1:0;
  const from=state.progress;
- const start=performance.now(),length=duration(Math.max(180,Math.abs(destination-from)*380));
+ const start=performance.now(),length=duration(Math.max(90,Math.abs(destination-from)*210));
  await new Promise(resolve=>{
   function frame(now){
    if(!reader.open||quiet()||!state.animation.effect.target.isConnected)return resolve();
@@ -420,12 +405,16 @@ async function finishFlip(state,commit){
  if(reader.open&&state.animation.effect.target.isConnected)settle(commit?state.next:current);
 }
 function flip(dir){
- if(busy||drag||shown.length<2)return;
- if(quiet())return settle((current+dir+shown.length)%shown.length);
+ if(drag||books.length<2)return;
+ // Another click completes the previous turn before advancing. Its
+ // detached leaf cannot overwrite the newer selection in finishFlip.
+ if(turningTo!==null)settle(turningTo);
+ if(quiet())return settle((current+dir+books.length)%books.length);
  finishFlip(prepare(dir),true);
 }
 spread.onpointerdown=e=>{
- if(e.target.closest('a')||busy||drag||e.button!==0||shown.length<2)return;
+ if(e.target.closest('a')||drag||e.button!==0||books.length<2)return;
+ if(turningTo!==null)settle(turningTo);
  spread.setPointerCapture(e.pointerId);
  drag={id:e.pointerId,x:e.clientX,at:performance.now()};
 };
@@ -460,9 +449,9 @@ spread.onpointerup=spread.onpointercancel=spread.onlostpointercapture=release;
  };
  const turns=new AbortController();
  const stopTurn=()=>{
-   if(!drag)return;
+   if(!drag&&turningTo===null)return;
    drag=null;
-   settle(current);
+   settle(turningTo??current);
  };
  document.addEventListener('visibilitychange',stopTurn,{signal:turns.signal});
  document.addEventListener('folio:motion',stopTurn,{signal:turns.signal});
@@ -471,7 +460,7 @@ spread.onpointerup=spread.onpointercancel=spread.onlostpointercapture=release;
  reader.querySelector('.spread').addEventListener('click',e=>{if(e.target.closest('a'))reader.close()});
  openBook(start);
  }
- return {read,cover,jacketArt,follow,heading,arrive,depart};
+ return {read,cover,jacketArt,follow,heading,arrive,opening};
 })();
 
 /* A local preference, shared by the login portal and all three workspaces. */
@@ -479,14 +468,17 @@ const Daylight = (() => {
  const html=document.documentElement;
  const key='folio.shan.light';
  let selected, restoreFrame;
- function apply(mode){
+ function apply(mode,syncSky){
    if(html.dataset.light===mode)return;
    if(html.dataset.light){
      // Keep transitions off through the first paint without forcing layout.
      cancelAnimationFrame(restoreFrame);
      html.classList.add('changing-light');
+     // Keep the sky in sync on the last frame of a reversal, too.
+     // A manual sky drag still settles with its own transitions.
+     html.classList.toggle('sync-sky',syncSky);
      restoreFrame=requestAnimationFrame(()=>{
-       restoreFrame=requestAnimationFrame(()=>html.classList.remove('changing-light'));
+       restoreFrame=requestAnimationFrame(()=>html.classList.remove('changing-light','sync-sky'));
      });
    }
    html.dataset.light=mode;
@@ -499,23 +491,23 @@ const Daylight = (() => {
    document.querySelector('meta[name="theme-color"]')?.setAttribute('content',mode==='night'?'#101f2e':'#f6efdf');
    document.dispatchEvent(new Event('shan:light'));
  }
- function light(value,save=false,animate=false){
+ function light(value,save=false,origin=null){
    const mode=value==='night'?'night':'day';
    if(selected===mode)return;
    // Use the most recent intent even before the browser captures its first frame.
    selected=mode;
    if(save){try{localStorage.setItem(key,mode)}catch(_){/* Session-only when storage is disabled. */}}
-   Ink.blendLight(mode,apply,animate);
+   Ink.blendLight(mode,next=>apply(next,!!origin),origin);
  }
  try{light(localStorage.getItem(key))}catch(_){light('day')}
  window.addEventListener('storage',e=>{if(e.key===key||e.key===null)light(e.newValue)});
- const toggle=(animate=false)=>light(selected==='night'?'day':'night',true,animate);
+ const toggle=origin=>light(selected==='night'?'day':'night',true,origin);
  const commitSky=wasNight=>light(wasNight?'day':'night',true);
  document.addEventListener('click',e=>{
    const button=e.target.closest('.shan-switch');
-   if(button){toggle(true);Ink.switchLight(button)}
+   if(button){toggle(button.querySelector('span'));Ink.switchLight(button)}
    const option=e.target.closest('[data-light-mode]');
-   if(option)light(option.dataset.lightMode,true,true);
+   if(option)light(option.dataset.lightMode,true,option);
  });
  let drag=null;
  document.addEventListener('pointerdown',e=>{
@@ -542,7 +534,7 @@ const Daylight = (() => {
    drag.scene.style.removeProperty('--sky-mix');
    if(e.type==='pointerup'){
      if(drag.amount>=.5)commitSky(drag.night);
-     else if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)toggle(true);
+     else if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)toggle({x:drag.x,y:drag.y});
    }
    drag=null;
  }

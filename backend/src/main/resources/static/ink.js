@@ -14,14 +14,19 @@ const Ink = (() => {
     return player;
   }
 
-  // The old frame fades away. Reverse the same blend on another click so
-  // the browser never has to flash the fully lit or fully dark frame.
+  // Reveal the live page through the old snapshot. A second click reverses
+  // the same expanding circle without flashing either endpoint.
   let blend;
-  function blendLight(mode, apply, animate) {
-    if (!animate || !active() || !document.startViewTransition) {
+  function resetBlend() {
+    blend = null;
+    html.classList.remove('blending-light','live-light');
+    html.style.removeProperty('--light-origin');
+  }
+  function blendLight(mode, apply, origin) {
+    if (!origin || !active() || !document.startViewTransition || !CSS.registerProperty ||
+        !CSS.supports('mask-image', 'radial-gradient(transparent, black)')) {
       blend?.transition.skipTransition();
-      blend = null;
-      html.classList.remove('blending-light','live-light');
+      resetBlend();
       return apply(mode);
     }
     function direction() {
@@ -33,6 +38,10 @@ const Ink = (() => {
       return;
     }
     const state = blend = {target:mode};
+    // Controls (including keyboard activation) use their center. A tap on
+    // the landscape supplies a viewport point directly.
+    const {x, y, width=0, height=0} = origin instanceof Element ? origin.getBoundingClientRect() : origin;
+    html.style.setProperty('--light-origin', `${x + width/2}px ${y + height/2}px`);
     html.classList.add('blending-light');
     const transition = state.transition = document.startViewTransition(() => {
       if (blend !== state) return;
@@ -48,8 +57,7 @@ const Ink = (() => {
     }, () => {}); // Skipping a transition rejects ready.
     const done = () => {
       if (blend !== state) return;
-      blend = null;
-      html.classList.remove('blending-light','live-light');
+      resetBlend();
       apply(state.target); // A reverse finishes on the old frame.
     };
     transition.finished.then(done, done);
@@ -116,8 +124,10 @@ const Ink = (() => {
     const rect = control.getBoundingClientRect();
     control.style.setProperty('--ink-x', (event.clientX-rect.left)+'px');
     control.style.setProperty('--ink-y', (event.clientY-rect.top)+'px');
-    control.classList.remove('ink-tap');
-    void control.offsetWidth;
+    if (control.classList.contains('ink-tap')) {
+      control.classList.remove('ink-tap');
+      void control.offsetWidth;
+    }
     control.classList.add('ink-tap');
   }, {passive:true});
   function finishTap(event) {

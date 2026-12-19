@@ -8,6 +8,16 @@ const CampusLists = (() => {
       <button class="btn ghost" type="button" data-list-page="${page+1}" ${page===last?'disabled':''}>下一页</button></div>`;
   }
 
+  // These endpoints return the full roster. Filter it before taking a page
+  // so a deep link can open the page containing its intended record.
+  function pageWindow(total, page = 1, focus = -1) {
+    const size = 50;
+    if (focus >= 0) page = Math.floor(focus / size) + 1;
+    page = Math.max(1, Math.min(page, Math.ceil(total / size)));
+    const start = (page - 1) * size;
+    return {page, start, end:start + size, controls:total > size ? pager({page, size, total}) : ''};
+  }
+
   function bind(ctx, data, rows) {
     const {root, tab, api, active, role} = ctx;
     const inbox = tab === 'notices';
@@ -60,5 +70,5 @@ const CampusLists = (() => {
       };
     }
   }
-  return {pager,bind};
+  return {pager,pageWindow,bind};
 })();

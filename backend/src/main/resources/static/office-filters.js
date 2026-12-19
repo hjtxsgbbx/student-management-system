@@ -25,6 +25,37 @@ const OfficeFilters = (() => {
       ${params.get('courseId')?'<button type="button" class="btn ghost" data-show-all>查看全部课程</button>':''}
       ${buttons}</div>${data.total>data.size?CampusLists.pager(data):''}</div>`;
   }
+  // The course directory sits below two independent forms. A term filter
+  // changes the hash and remounts the shell, but is not a form submission.
+  function rememberDirectory(tab) {
+    if (tab !== 'terms' || selections().has('courseId')) return;
+    const shell = app.querySelector('.shell[data-page="campus-terms"]');
+    if (!shell || shell.dataset.route === location.hash) return;
+    const term = shell.querySelector('[data-office=term]');
+    const offering = shell.querySelector('[data-office=offering]');
+    if (!term || !offering) return;
+    const values = new FormData(term);
+    const draft = new FormData(offering);
+    const cover = offering.coverSelection.key();
+    return root => {
+      const fields = root.querySelector('[data-office=term]').elements;
+      for (const [name,value] of values) fields.namedItem(name).value = value;
+      const form = root.querySelector('[data-office=offering]');
+      const f = form.elements;
+      f.mode.value = draft.get('mode');
+      f.mode.onchange();
+      if (f.mode.value === 'archive') {
+        f.ref.value = draft.get('ref');
+        f.ref.onchange();
+      }
+      for (const [name,value] of draft) f.namedItem(name).value = value;
+      f.termId.onchange();
+      if (f.mode.value !== 'archive') form.coverSelection.reset(cover);
+      const filter = root.querySelector('[data-office-term]');
+      filter.scrollIntoView({block:'center',behavior:'instant'});
+      filter.focus({preventScroll:true});
+    };
+  }
   function bind({root,tab},d) {
     const controls=root.querySelector('.office-filters');
     if (!controls) return;
@@ -42,7 +73,7 @@ const OfficeFilters = (() => {
     controls.querySelector('select').onchange=()=>show(1);
     controls.onclick=event=>{
       const b=event.target.closest('button');
-      if (b && !b.disabled) show(Number(b.dataset.listPage)||1,b.dataset.kind);
+      if (b && !b.disabled && b.getAttribute('aria-pressed')!=='true') show(Number(b.dataset.listPage)||1,b.dataset.kind);
     };
     const id=selections().get('courseId');
     if (!id || !d.courses.some(c=>c.course_id===id)) return;
@@ -143,5 +174,5 @@ const OfficeFilters = (() => {
     };
     load(1,applied);
   }
-  return {query,controls,bind,tasks,history,bindHistory};
+  return {query,controls,rememberDirectory,bind,tasks,history,bindHistory};
 })();

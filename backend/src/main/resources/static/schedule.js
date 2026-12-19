@@ -530,8 +530,9 @@ window.ScheduleUI = (() => {
     </div>`}
     <div class="sc-warn" role="alert" data-errors></div>`;
     const dates = find('.sc-dates');
-    let weekRows;
-    function showWeek() {
+    const listing = find('[data-list]');
+    let weekRows, dateRows;
+    function showWeek(focus = null) {
       const week = find('[data-week]').value;
       weekRows = visible.filter(s=>!week || weekStart(s.date)===week);
       const days = new Map();
@@ -557,12 +558,17 @@ window.ScheduleUI = (() => {
             style="left:${percent(minutes(s.start)-low)};width:${percent(minutes(s.end)-minutes(s.start))}"></i>`).join('')}</span>
           <small>${sessions.length} 场</small></button>`).join('');
       dates.scrollTop = 0;
-      list('');
+      list(focus?.date || '', focus);
     }
-    function list(date) {
+    function list(date, focus) {
       dates.querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.date === date)));
-      const rows = date ? weekRows.filter(s=>s.date===date) : weekRows;
-      find('[data-list]').innerHTML = rows.length ? table(['日期','时间','课程 / 学期','任课教师',exam?'考场':'教室',...(student ? [] : ['操作'])],rows.map(s=>{
+      dateRows = date ? weekRows.filter(s=>s.date===date) : weekRows;
+      showPage(1, focus ? dateRows.indexOf(focus) : -1);
+    }
+    function showPage(page, index) {
+      const {start, end, controls} = CampusLists.pageWindow(dateRows.length, page, index);
+      const rows = dateRows.slice(start, end);
+      listing.innerHTML = rows.length ? controls + table(['日期','时间','课程 / 学期','任课教师',exam?'考场':'教室',...(student ? [] : ['操作'])],rows.map(s=>{
         const c=course(s.courseId);
         return `<tr><td class="sc-nowrap"><b class="date-slip">${esc(dateText(s.date))}</b>${s.date===today?tag('今天'):''}</td>
           <td class="sc-nowrap">${esc(span(s))}</td>
@@ -573,20 +579,23 @@ window.ScheduleUI = (() => {
             ${exam?'':`<a href="#/campus/attendance?session=${encodeURIComponent(s.sessionId)}">${s.pending?'请假待审 '+esc(s.pending):'考勤'}</a>`}</div></td>`}</tr>`;
       }).join('')) : empty(student?'本周次暂无'+scheduleName+'安排':'暂无'+scheduleName+'安排，可新增单次安排或批量导入');
     }
+    listing.onclick = event => {
+      const button = event.target.closest('[data-list-page]');
+      if (!button || button.disabled) return;
+      showPage(Number(button.dataset.listPage));
+      listing.querySelector('[data-list-page]:enabled')?.focus({preventScroll:true});
+    };
     dates.onclick = event => {
       const button = event.target.closest('[data-date]');
-      if (!button) return;
+      if (!button || button.getAttribute('aria-pressed')==='true') return;
       list(button.dataset.date);
       button.scrollIntoView({block:'nearest', inline:'nearest'});
     };
     const focusSession = visible.find(s=>s.sessionId===sessionId);
     if (focusSession) find('[data-week]').value=weekStart(focusSession.date);
-    showWeek();
-    if (focusSession) {
-      list(focusSession.date);
-      dates.querySelector('button[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
-    }
-    find('[data-week]').addEventListener('change', showWeek);
+    showWeek(focusSession);
+    if (focusSession) dates.querySelector('button[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
+    find('[data-week]').addEventListener('change', () => showWeek());
     if (student) return;
     const editor = find('[data-editor]');
     const errors = find('[data-errors]');

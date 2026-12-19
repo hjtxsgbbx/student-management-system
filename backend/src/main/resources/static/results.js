@@ -201,40 +201,73 @@
           ${action}
         </div></details>`;
     }
-    // Filter in place, keeping each unsent reply and its impact preview with its own record.
-    host.innerHTML = details.map(recordHtml).join('') + empty('未找到符合条件的记录。');
-    const records = [...host.querySelectorAll('details')];
-    if (admin) records.forEach((row,i)=>{ row.dataset.ref=key(details[i].g); });
+    // Only mount a page of forms. Keep visited records by original index so
+    // changing a page or filter never assigns an unsent reply to another row.
+    const records = new Map();
+    const indexes = details.map((_, i) => i);
+    const pager = document.createElement('div');
+    host.parentElement.before(pager);
+    let currentPage;
+    function record(i) {
+      if (!records.has(i)) {
+        const template = document.createElement('template');
+        template.innerHTML = recordHtml(details[i], i);
+        const row = template.content.firstElementChild;
+        if (admin) row.dataset.ref = key(details[i].g);
+        records.set(i, row);
+      }
+      return records.get(i);
+    }
     const pendingFilter = root.querySelector('[data-pending]');
     const body = root.closest('.body');
-    function rows() {
+    function rows(page = 1, focus = -1) {
       const query = search.value.trim().toLowerCase();
-      let count = 0;
-      records.forEach((record,i) => {
+      const matches = indexes.filter(i => {
         const {g, events, review, actionable} = details[i];
         const match = !query || [g.subjectCode, courseLabel(g), g.studentName, g.className, g.sno]
           .some(value => value?.toLowerCase().includes(query));
         const missed = attempts && ['ABSENT', 'DEFERRED'].includes(g.parts?.examState);
-        record.hidden = !match || (filter.value === 'todo' && !actionable)
-          || (filter.value === 'case' && !events.length && !review.length && !missed);
-        if (record.hidden) record.open = false;
-        else count++;
+        return match && (filter.value !== 'todo' || actionable)
+          && (filter.value !== 'case' || events.length || review.length || missed);
       });
-      host.lastElementChild.hidden = count > 0;
+      const count = matches.length;
+      const {start, end, controls, page:number} = CampusLists.pageWindow(count, page, matches.indexOf(focus));
+      currentPage = number;
+      pager.innerHTML = controls;
+      const shown = new Set(matches.slice(start, end));
+      host.querySelectorAll('details[open]').forEach(row => {
+        if (!shown.has(Number(row.dataset.index))) row.open = false;
+      });
+      const visible = indexes.length <= end - start ? indexes : [...shown];
+      host.replaceChildren(...visible.map(i => {
+        const row = record(i);
+        row.hidden = !shown.has(i);
+        return row;
+      }));
+      if (!count) host.insertAdjacentHTML('beforeend',empty('未找到符合条件的记录。'));
       if (admin) {
         pendingFilter.setAttribute('aria-pressed',String(filter.value === 'todo'));
-        root.querySelector('.rs-count span').textContent = `显示 ${count} / ${records.length} 条${count?'':'，请调整筛选'}`;
+        root.querySelector('.rs-count span').textContent = `显示 ${count} / ${indexes.length} 条${count?'':'，请调整筛选'}`;
       }
+      return shown.has(focus) ? records.get(focus) : null;
     }
-    rows();
+    pager.onclick = event => {
+      const button = event.target.closest('[data-list-page]');
+      if (!button || button.disabled) return;
+      rows(Number(button.dataset.listPage));
+      host.scrollTop = 0;
+      pager.querySelector('[data-list-page]:enabled')?.focus({preventScroll:true});
+    };
+    const target = admin && params.get('sheet') && params.get('student');
+    const course = student && params.get('course');
+    const focus = target ? details.findIndex(({g})=>g.sheetId===params.get('sheet') && g.studentId===target)
+      : course ? details.findIndex(d=>d.g.courseId===course) : -1;
+    const selected = rows(1, focus);
+    if (selected) {
+      selected.open = true;
+      selected.scrollIntoView({block:'nearest'});
+    } else if (target) toast('该记录已更新，请重新核对。');
     if (admin) {
-      if (params.get('sheet') && params.get('student')) {
-        const selected=records[details.findIndex(({g})=>g.sheetId===params.get('sheet') && g.studentId===params.get('student'))];
-        if (selected && !selected.hidden) {
-          selected.open=true;
-          selected.scrollIntoView({block:'nearest'});
-        } else toast('该记录已更新，请重新核对。');
-      }
       pendingFilter.onclick = () => {
         filter.value = filter.value === 'todo' ? 'all' : 'todo';
         filter.dispatchEvent(new Event('change', {bubbles:true}));
@@ -257,16 +290,9 @@
           });
         }
       };
-    } else if (student) {
-      const course = new URLSearchParams(location.hash.split('?')[1]).get('course');
-      const selected = course && records[details.findIndex(d => d.g.courseId === course)];
-      if (selected) {
-        selected.open = true;
-        selected.scrollIntoView({block:'nearest'});
-      }
     }
-    search.addEventListener('input', rows);
-    filter.addEventListener('change', rows);
+    search.addEventListener('input', () => rows());
+    filter.addEventListener('change', event => rows(event.detail?.page));
     host.addEventListener('submit', event => {
       event.preventDefault();
       const form = event.target;
@@ -304,7 +330,7 @@
           panel.querySelector('input[type=search]').value = search.value;
           const choice = panel.querySelector('select');
           choice.value = filter.value;
-          choice.dispatchEvent(new Event('change',{bubbles:true}));
+          choice.dispatchEvent(new CustomEvent('change',{bubbles:true, detail:{page:currentPage}}));
           const list = panel.querySelector('.rs-list');
           list.scrollTop = listPosition;
           const entry = [...list.querySelectorAll('details')].find(row=>row.dataset.ref===key(g));
@@ -374,13 +400,16 @@
       const form = host.querySelector('form');
       const publish = form.querySelector('[data-publish]');
       const inputs = [...form.querySelectorAll('.edu-toolbar input')];
-      const fields = [...form.querySelectorAll('tbody tr')];
+      const total = form.querySelector('.edu-toolbar output');
+      const fields = [...form.querySelectorAll('tbody tr')].map(tr => ({
+        state:tr.querySelector('select'), scores:tr.querySelectorAll('input'), projected:tr.querySelector('output')
+      }));
       function read(container) {
         return Object.fromEntries([...container].map(input => [input.name, input.value === '' ? null : Number(input.value)]));
       }
       function snapshot() {
-        return {version:g.version, weights:read(inputs), rows:fields.map((tr, i) => ({
-          studentId:rows[i].studentId, examState:tr.querySelector('select').value, ...read(tr.querySelectorAll('input'))
+        return {version:g.version, weights:read(inputs), rows:fields.map((field, i) => ({
+          studentId:rows[i].studentId, examState:field.state.value, ...read(field.scores)
         }))};
       }
       const initial = JSON.stringify(snapshot());
@@ -388,8 +417,8 @@
         const draft = snapshot();
         const validWeights = inputs.every(input => input.validity.valid);
         const sum = validWeights ? Object.values(draft.weights).reduce((n, w) => n+w, 0) : 0;
-        const total = form.querySelector('output');
-        total.textContent = validWeights ? '合计 ' + sum + '%' : '各项须填 0 至 100 的整数';
+        const summary = validWeights ? '合计 ' + sum + '%' : '各项须填 0 至 100 的整数';
+        if (total.textContent !== summary) total.textContent = summary;
         total.classList.toggle('is-balanced', sum === 100);
         total.style.setProperty('--amount', Math.max(0, Math.min(sum, 100)) + '%');
         inputs.forEach(input => input.style.setProperty('--weight', (input.validity.valid ? input.value : 0) + '%'));
@@ -399,8 +428,10 @@
           const exempt = row.examState !== 'REGULAR';
           if ((missing && !exempt) || (exempt && row.exam != null)) complete = false;
           const weighted = parts.reduce((n,[k]) => n + Math.round(row[k] * 10) * draft.weights[k], 0);
-          fields[i].querySelector('output').textContent = exempt ? label[row.examState]
+          const projected = exempt ? label[row.examState]
             : missing || sum !== 100 ? '待补齐' : num(Math.round(weighted / 100) / 10);
+          // Keep the full-class validation, but leave unchanged outputs alone.
+          if (fields[i].projected.textContent !== projected) fields[i].projected.textContent = projected;
         });
         publish.disabled = !g.weights || !complete || initial !== JSON.stringify(draft);
       }

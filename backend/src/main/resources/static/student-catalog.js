@@ -6,16 +6,18 @@ const StudentCatalog = (() => {
     UNPUBLISHED:'未公布', ABSENT:'缺考', DEFERRED:'缓考'};
   const matches = (c, filter) => filter==='ALL' || c.publishStatus===filter || c.passStatus===filter || c.examState===filter;
   const url = (key,filter) => '#/student/'+key+(filter==='ALL'?'':'?status='+filter);
+  const termOf = c => c.termTitle || '未归入学期';
+  const choiceLabel = (c, selected) => (selected?'翻阅':'选择')+c.name+' · '+termOf(c);
   function row(c,i,reading,number) {
     const published = c.publishStatus==='PUBLISHED' && c.score!=null;
     const grade = published ? fmtScore(c.score,true) : '<span class="dash-score">—</span>';
     const tone = !published?'warn':c.passStatus==='PASSED'?'ok':'bad';
-    const name = `<b>${esc(c.name)}</b><small>${esc(c.code)} · ${esc(c.termTitle||'未归入学期')}</small>`;
+    const name = `<b>${esc(c.name)}</b><small>${esc(c.code)} · ${esc(termOf(c))}</small>`;
     const detail = esc('查看'+c.name+'的课程详情'+(c.termTitle?' · '+c.termTitle:''));
     const href = '#/student/courses/'+encodeURIComponent(c.courseId);
     return `<tr data-order="${i}" data-number="${number}" data-name="${esc(c.name)}"
         style="--cloth:${CourseArt.describe(c).color}">
-      <td>${reading?`<button type="button" data-choose aria-pressed="false">${name}</button>`:
+      <td>${reading?`<button type="button" data-choose aria-pressed="false" aria-label="${esc(choiceLabel(c,false))}">${name}</button>`:
           `<a href="${href}" aria-label="${detail}" class="row-link">${name}</a>`}</td>
       <td class="result-number">${grade}</td>
       <td><span class="chip ${tone}">${esc(c.statusLabel || '未公布')}</span></td>
@@ -30,15 +32,14 @@ const StudentCatalog = (() => {
     if (!lists.has(key)) lists.set(key,{search:'',sort:'original',term:'',selected:null});
     const memory=lists.get(key);
     const layout=body=>shell({activeKey:key,topTitle:title,body});
-    if (!stuCache || stuCache.token!==Store.token || !app.querySelector('[data-page="student-'+key+'"]')) {
+    const reload=!stuCache || stuCache.token!==Store.token || !app.querySelector('[data-page="student-'+key+'"]');
+    if (reload) {
       app.innerHTML=layout(skeletonRows(4));
       bindShell();
       const view=Enterprise.scope(app.firstElementChild);
       try {
-        const [me,data,inbox]=await Promise.all([api('GET','/api/student/me'),api('GET','/api/student/courses'),
-          api('GET','/api/campus/notices?size=1').catch(()=>null)]);
+        const [me,data]=await Promise.all([api('GET','/api/student/me'),api('GET','/api/student/courses')]);
         if (!view.current()) return;
-        if (inbox) Daybook.updateInbox(inbox);
         stuCache={token:Store.token,me,data,fetchedAt:nowText()};
       } catch (error) {
         if (!view.current()) return;
@@ -51,7 +52,6 @@ const StudentCatalog = (() => {
     const {me,data,fetchedAt}=stuCache;
     const all=data.items, items=all.filter(c=>matches(c,active));
     const numbers=new Map(all.map((c,i)=>[c,i]));
-    const termOf=c=>c.termTitle||'未归入学期';
     const terms=[...new Set(all.map(termOf))];
     if (!terms.includes(memory.term)) memory.term='';
     const statuses=Object.keys(labels).map(status=>{
@@ -91,17 +91,19 @@ const StudentCatalog = (() => {
     const book=app.querySelector('#featured-book'), trigger=app.querySelector('#open-volume');
     const rows=Array.from(root.querySelectorAll('tbody tr[data-order]'));
     const course=r=>items[Number(r.dataset.order)];
-    let visible=[], selected;
+    let visible=[], selected, order='original';
+    function mark(r, pressed) {
+      const button=r.querySelector('[data-choose]');
+      button.setAttribute('aria-pressed',String(pressed));
+      button.setAttribute('aria-label',choiceLabel(course(r),pressed));
+    }
     function choose(r,moveFocus=false) {
       if (!book || !r) return;
       if (selected===r && book.firstElementChild) { if (moveFocus) r.querySelector('button').focus(); return; }
+      if (selected) mark(selected,false);
       selected=r;
+      mark(r,true);
       memory.selected=course(r).courseId;
-      for (const row of rows) {
-        const button=row.querySelector('[data-choose]');
-        button.setAttribute('aria-pressed',String(row===r));
-        button.setAttribute('aria-label',(row===r?'翻阅':'选择')+course(row).name+' · '+termOf(course(row)));
-      }
       book.innerHTML=Volumes.cover(course(r),Number(r.dataset.number));
       book.firstElementChild.onclick=()=>read(book.firstElementChild);
       if (moveFocus) r.querySelector('button').focus();
@@ -115,12 +117,16 @@ const StudentCatalog = (() => {
       memory.sort=sort.value;
       memory.term=term?.value||'';
       const text=memory.search.trim().toLocaleLowerCase();
-      rows.sort((a,b)=>memory.sort==='score'?(course(b).score??-1)-(course(a).score??-1):
-        memory.sort==='name'?course(a).name.localeCompare(course(b).name,'zh-CN'):Number(a.dataset.order)-Number(b.dataset.order));
+      if (order!==memory.sort) {
+        order=memory.sort;
+        rows.sort((a,b)=>order==='score'?(course(b).score??-1)-(course(a).score??-1):
+          order==='name'?course(a).name.localeCompare(course(b).name,'zh-CN'):Number(a.dataset.order)-Number(b.dataset.order));
+        for (const r of rows) r.parentNode.append(r);
+      }
       for (const r of rows) {
         const c=course(r);
-        r.hidden=!!(memory.term && termOf(c)!==memory.term) || !(c.name+' '+c.code).toLocaleLowerCase().includes(text);
-        r.parentNode.append(r);
+        const hidden=!!(memory.term && termOf(c)!==memory.term) || !(c.name+' '+c.code).toLocaleLowerCase().includes(text);
+        if (r.hidden!==hidden) r.hidden=hidden;
       }
       visible=rows.filter(r=>!r.hidden);
       find('#student-match-count').textContent=visible.length+' / '+rows.length+' 门';
@@ -167,6 +173,13 @@ const StudentCatalog = (() => {
     paint();
     bindShell();
     Daybook.restore(key);
+    // Bind this optional request to the final mount, not the replaced skeleton.
+    if (reload) {
+      const view=Enterprise.scope(app.firstElementChild);
+      Enterprise.request(view,'GET','/api/campus/notices?size=1').then(inbox=>{
+        if (view.current() && inbox) Daybook.updateInbox(inbox);
+      },()=>{}); // Keep the last known count if notifications are unavailable.
+    }
   }
   return {render};
 })();

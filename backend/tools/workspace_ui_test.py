@@ -21,34 +21,41 @@ def test_login_demo_and_password_controls(page):
     expect(page).to_have_url(BASE + '/#/student/today')
 
 
-def test_light_switch_blends_the_page_from_both_controls(page):
+def test_light_switch_spreads_from_both_controls(page):
     page.emulate_media(reduced_motion='no-preference')
     login(page, STUDENT)
     page.click('.userbar')
     expect(page.locator('#session-list[data-state=ready]')).to_be_visible()
-    # Inspect the actual root blend, not the sun icon or the animated landscape.
+    # The old page must open up around the control, with a moving soft edge.
     def blend(selector, mode):
-        result = page.evaluate("""async selector => {
+        result = page.evaluate(r"""async selector => {
             const start = performance.now();
-            document.querySelector(selector).click();
+            const button = document.querySelector(selector);
+            const rect = (button.querySelector('span') || button).getBoundingClientRect();
+            button.click();
             let first;
             while (performance.now() - start < 1800) {
                 await new Promise(requestAnimationFrame);
                 for (const a of document.getAnimations()) {
                     if (a.effect?.pseudoElement !== '::view-transition-old(root)') continue;
-                    const level = Number(getComputedStyle(document.documentElement, a.effect.pseudoElement).opacity);
-                    if (level <= 0 || level >= 1) continue;
-                    first ??= level;
-                    if (level < first) {
+                    const style = getComputedStyle(document.documentElement, a.effect.pseudoElement);
+                    const origin = style.maskImage.match(/radial-gradient\(circle.*? at ([\d.]+)px ([\d.]+)px/);
+                    if (!origin || Math.abs(origin[1] - rect.x - rect.width/2) > 1 ||
+                        Math.abs(origin[2] - rect.y - rect.height/2) > 1) return [style.maskImage];
+                    const [inner, outer] = style.maskImage.match(/-?[\d.]+%/g).map(parseFloat);
+                    if (!(inner > 0 && inner < outer && outer < 100)) continue;
+                    first ??= outer;
+                    if (outer > first) {
                         const colors = document.getAnimations().filter(t =>
                             t instanceof CSSTransition && /color|box-shadow/.test(t.transitionProperty));
-                        return [a.effect.getTiming().duration, document.documentElement.dataset.light, colors.length];
+                        return [a.effect.getTiming().duration, document.documentElement.dataset.light,
+                                colors.length, style.opacity];
                     }
                 }
             }
             return [0, document.documentElement.dataset.light];
         }""", selector)
-        assert result[1:] == [mode, 0] and 180 <= result[0] <= 450, result
+        assert result[1:] == [mode, 0, '1'] and 450 <= result[0] <= 850, result
         expect(page.locator('html.blending-light')).to_have_count(0)
     blend('.shan-switch', 'night')
     page.click('.display-preferences')
@@ -57,21 +64,32 @@ def test_light_switch_blends_the_page_from_both_controls(page):
     page.click('#display-done')
     page.click('.campus-nav')
     expect(page.locator('.edu[data-area=home]')).to_be_visible()
+
+
+def test_light_switch_reverses_without_a_second_sky_fade(page):
+    page.emulate_media(reduced_motion='no-preference')
+    login(page, TEACHER)
+    expect(page.locator('#grade-board .peak-0')).to_be_visible()
     # Slow just this animation so a real second click reliably lands halfway.
-    page.click('.shan-switch')
+    page.locator('.shan-switch').press('Enter')
     page.wait_for_function("""() => {
         const a = document.getAnimations().find(a => a.effect?.pseudoElement === '::view-transition-old(root)');
         if (!a) return false;
         a.updatePlaybackRate(.1);
         a.currentTime = a.effect.getTiming().duration * .42;
-        window.firstFade = a;
+        window.firstReveal = a;
         return true;
     }""", timeout=3000)
     box = page.locator('.shan-switch').bounding_box()
     page.mouse.click(box['x'] + box['width']/2, box['y'] + box['height']/2)
-    page.wait_for_function('firstFade.playbackRate < 0', timeout=1500)
+    page.wait_for_function('firstReveal.playbackRate < 0', timeout=1500)
     expect(page.locator('html.blending-light')).to_have_count(0)
     expect(page.locator('html')).to_have_attribute('data-light', 'day')
+    # A reversed reveal must not leave the night sky fading over the day page.
+    assert page.locator('#grade-board .peak-0').evaluate(
+        "el => getComputedStyle(el, '::after').opacity"
+    ) == '0'
+    assert not page.evaluate("document.documentElement.style.getPropertyValue('--light-origin')")
     expect(page.locator('.shan-switch')).to_have_accessible_name('切换到月夜')
     assert page.evaluate("localStorage.getItem('folio.shan.light')") == 'day'
 
@@ -124,6 +142,160 @@ def test_account_light_switch_updates_paper_and_controls_in_one_frame(page):
         page.click('#display-done')
         page.click('[data-logout]')
         expect(page.locator('#loginName')).to_be_visible()
+
+
+def test_board_starts_both_reads_before_roster_and_never_shows_a_stale_sheet(page):
+    login(page, TEACHER)
+    held = []
+    page.route('**/crs_01/members', lambda route: held.append(route), times=1)
+    page.evaluate("""() => {
+        window.workspaceReads = [];
+        const fetch = window.fetch;
+        window.fetch = function(path, options) {
+            if (String(path).includes('/courses/crs_01/')) workspaceReads.push(String(path));
+            return fetch.call(this, path, options);
+        };
+        document.addEventListener('folio:route-start', () => {
+            queueMicrotask(() => window.onDispatch = workspaceReads.slice());
+        }, {once:true});
+    }""")
+    with page.expect_request('**/crs_01/members'):
+        page.locator('#queue a[href*="grp_01b"]').click()
+    reads = page.evaluate('onDispatch')
+    assert any('/scoresheets/grp_01b?' in url for url in reads), reads
+    assert any(url.endswith('/members') for url in reads), reads
+    expect(page.locator('.body-inner > .sk-row').first).to_be_visible()
+    expect(page.locator('.score-table, .course-flight')).to_have_count(0)
+    page.go_back()
+    expect(page.locator('#queue a[href*="grp_01b"]')).to_be_focused()
+    page.locator('#queue a[href*="grp_01a"]').click()
+    expect(page.locator('#group-select')).to_have_value('grp_01a')
+    held[0].fulfill(status=503, json={'message':'过期请求'})
+    expect(page.locator('#group-select')).to_have_value('grp_01a')
+    expect(page.locator('#retry-ws')).to_have_count(0)
+
+
+def test_large_teacher_lists_keep_totals_search_and_page_when_returning(page):
+    def expand(route):
+        data = route.fetch().json()
+        key = 'groups' if 'groups' in data else 'items'
+        data[key] = [dict(data[key][0], courseId=f'c{i:03}', groupId=f'g{i:03}',
+                          name=f'课程{i:03}', courseName=f'课程{i:03}') for i in range(65)]
+        route.fulfill(json=data)
+
+    page.route('**/api/teacher/gradebook', expand)
+    page.route('**/api/teacher/courses', expand)
+    login(page, TEACHER)
+    expect(page.locator('#board-count')).to_contain_text('65 / 65')
+    expect(page.locator('#queue a')).to_have_count(30)
+    page.click('.folio-pages [data-step="1"]')
+    link = page.locator('#queue a').first
+    expect(link).to_have_attribute('href', '#/teacher/courses/c030?group=g030')
+    with page.expect_download() as download:
+        page.click('#board-export')
+    assert len(download.value.path().read_text(encoding='utf-8-sig').splitlines()) == 66
+    link.click()
+    expect(page.locator('#retry-ws')).to_be_visible()
+    page.go_back()
+    expect(page.locator('.folio-pages')).to_contain_text('第 2 / 3 页')
+    expect(link).to_be_focused()
+    page.fill('#board-search', '064')
+    expect(page.locator('#queue a')).to_have_count(1)
+    expect(link).to_contain_text('课程064')
+    page.click('[data-nav="#/teacher/courses"]')
+    expect(page.locator('.course-card')).to_have_count(18)
+    page.click('.folio-pages [data-step="1"]')
+    page.click('[data-catalog-view=list]')
+    expect(page.locator('.course-list .row-link').first).to_have_text('课程018')
+    page.fill('#catalog-search', '064')
+    expect(page.locator('.course-list .row-link')).to_have_text('课程064')
+    expect(page.locator('.folio-pages')).to_have_count(0)
+
+
+def test_member_paging_search_and_first_class_link_survive_reload(page):
+    def expand(route):
+        data = route.fetch().json()
+        data['groups'][0]['memberCount'] = 100
+        data['members'] = [dict(data['members'][0], groupId=data['groups'][0]['groupId'],
+                                studentId=f'id{i}', name=f'成员{i:03}') for i in range(100)]
+        route.fulfill(json=dict(data, memberTotal=100))
+
+    login(page, TEACHER)
+    page.route('**/crs_01/members', expand, times=1)
+    page.goto(BASE + '/#/teacher/courses/crs_01?view=members')
+    expect(page.locator('[data-remove]')).to_have_count(50)
+    page.click('.folio-pages [data-step="1"]')
+    expect(page.locator('[data-remove]').first).to_have_attribute('data-remove', 'id50')
+    page.fill('#member-search', '成员003')
+    expect(page.locator('[data-remove]')).to_have_attribute('data-remove', 'id3')
+    expect(page.locator('#member-count')).to_have_text('显示 1 / 100 人')
+    page.click('.context-trigger')
+    first = page.locator('[data-group]').first
+    group = first.get_attribute('data-group')
+    first.click()
+    expect(page.locator('#group-select')).to_have_value(group)
+    other = 'grp_01a' if group == 'grp_01b' else 'grp_01b'
+    page.select_option('#group-select', other)
+    expect(page.locator('.shell')).to_have_attribute('data-route', f'#/teacher/courses/crs_01?group={other}')
+    page.reload()
+    expect(page.locator('#group-select')).to_have_value(other)
+    page.click('[data-tab=members]')
+    page.reload()
+    expect(page.locator('#member-search')).to_be_visible()
+    page.click('[data-tab=scores]')
+    expect(page.locator('#group-select')).to_have_value(other)
+    page.goto(BASE + '/#/teacher/courses/crs_01?group=gone')
+    expect(page.locator('#retry-sheet')).to_be_visible()
+    expect(page.locator('.score-table')).to_have_count(0)
+    page.click('.context-trigger')
+    page.locator('[data-group]').first.click()
+    expect(page.locator('#group-select')).to_have_value(group)
+
+
+def test_pending_sheet_page_protects_edits_and_directory_hides_stale_rows(page):
+    login(page, TEACHER)
+    held = []
+    sheet = '**/crs_01/scoresheets/grp_01b?*'
+
+    def first(route):
+        route.fulfill(json=dict(route.fetch().json(), total=55, pageSize=50))
+
+    page.route(sheet, first, times=1)
+    page.locator('#queue a[href*="grp_01b"]').click()
+    page.wait_for_selector('[data-sheet-page="2"]')
+    page.route(sheet, lambda route: held.append(route), times=1)
+    with page.expect_request(sheet):
+        page.click('[data-sheet-page="2"]')
+    expect(page.locator('.score-input').first).to_be_disabled()
+    expect(page.locator('#focus-entry')).to_be_disabled()
+    expect(page.locator('#ws-save')).to_be_disabled()
+    held.pop().fulfill(status=503, json={'message': '请重试'})
+    page.click('#retry-sheet')
+    expect(page.locator('.score-input').first).to_be_enabled()
+    page.click('.rail [data-nav="#/teacher/classes"]')
+    page.wait_for_selector('#stu-search')
+    students = '**/api/classes/*/students?*'
+    page.route(students, lambda route: held.append(route), times=1)
+    with page.expect_request(students):
+        page.locator('[data-class]:not(.active)').first.click()
+    expect(page.locator('#add-student')).to_be_disabled()
+    expect(page.locator('[data-transfer-student]')).to_have_count(0)
+    held.pop().continue_()
+    expect(page.locator('#add-student')).to_be_enabled()
+
+
+def test_reader_rapid_turns_apply_each_click_and_key(page):
+    login(page, STUDENT)
+    page.click('.rail a[href="#/student/courses"]')
+    page.click('#open-volume')
+    counter = page.locator('.book-reader .turn span')
+    expect(counter).to_have_text('1 / 4')
+    page.locator('.book-reader .next').dblclick()
+    expect(counter).to_have_text('3 / 4')
+    for key in ['ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'ArrowRight']:
+        page.keyboard.press(key)
+    expect(counter).to_have_text('1 / 4')
+    expect(page.locator('.book-reader .flip')).to_have_count(0)
 
 
 def test_board_resume_scoped_and_keyboard_capture(page):

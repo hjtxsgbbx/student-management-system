@@ -1,57 +1,26 @@
-/* The two masks travel together. A slim band of blank paper between their
-   edges keeps letters from different pages from bleeding through each other. */
-@media screen and (prefers-reduced-motion: no-preference) {
-  :root.turning-page {
-    view-transition-name:none;
-    --turn-axis:100deg;
-    --turn-size:260% 100%;
-    --turn-keyframes:release-sheet;
-  }
-  :root[data-unfold=down] {
-    --turn-axis:177deg;
-    --turn-size:100% 260%;
-    --turn-keyframes:lower-sheet;
-  }
-  :root[data-unfold=lift] {
-    --turn-axis:0deg;
-    --turn-size:100% 260%;
-    --turn-keyframes:lift-sheet;
-  }
-  :root[data-unfold=open] {
-    --turn-size:140% 100%;
-    --turn-keyframes:unfold-sheet;
-  }
-  :root.turning-page .body.leaving-sheet { view-transition-name:old-sheet }
-  :root.turning-page::view-transition,
-  :root.turning-page::view-transition-group(old-sheet) {
-    pointer-events:none;
+/* Keep links and form controls stationary while the new content arrives.
+   In particular, repeated searches must not slide every result back in. */
+@media screen and (prefers-reduced-motion:no-preference) {
+  html[data-motion=auto] .shell :is(.body-inner>.panel, .student-detail-grid>section,
+    .course-card, .folio-stats>.metric, .edu-metrics a, .edu-hero,
+    .edu .sc-view .date-slip, .board-toolbar, .intro-line) {
     animation:none;
   }
-  :root.turning-page::view-transition-image-pair(old-sheet) {
-    --soft-edge:transparent 46%, #000 50%;
-    background:var(--content-bg);
+  html[data-motion=auto] :is(.auth-inner, .portal-heading, .page-intro) {
+    animation:folio-ready 155ms ease-out;
   }
-  :root.turning-page::view-transition-old(old-sheet) {
-    --soft-edge:transparent 50%, #000 54%;
-    mix-blend-mode:normal;
+  html[data-motion=auto] .shell .page-intro .chapter-art {
+    animation-duration:240ms;
   }
-  :root.turning-page::view-transition-image-pair(old-sheet),
-  :root.turning-page::view-transition-old(old-sheet) {
-    pointer-events:none;
-    mask-image:linear-gradient(var(--turn-axis), var(--soft-edge));
-    mask-size:var(--turn-size);
-    mask-repeat:no-repeat;
-    animation:var(--turn-keyframes) 320ms cubic-bezier(.37,.09,.2,1) both;
-  }
-  :root[data-unfold=open]::view-transition-image-pair(old-sheet),
-  :root[data-unfold=open]::view-transition-old(old-sheet) {
-    mask-image:linear-gradient(to right, var(--soft-edge)), linear-gradient(to left, var(--soft-edge));
+  html[data-motion=auto] dialog[open]:not(.book-reader),
+  html[data-motion=auto] .modal-mask[open] .modal {
+    animation:folio-ready 120ms ease-out;
   }
 }
-@keyframes release-sheet { from {mask-position:100% 0} to {mask-position:0 0} }
-@keyframes lower-sheet { from {mask-position:0 100%} to {mask-position:0 0} }
-@keyframes lift-sheet { from {mask-position:0 0} to {mask-position:0 100%} }
-@keyframes unfold-sheet {
-  from {mask-position:70% 0,30% 0}
-  to {mask-position:-94% 0,194% 0}
+@keyframes folio-ready {from {opacity:.74} to {opacity:1}}
+
+.folio-pages {
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;
+  gap:8px 14px;margin-block:16px;color:var(--ink-2);font-size:14px
 }
+.folio-pages .btn {min-height:38px;padding-inline:12px}

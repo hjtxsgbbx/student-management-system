@@ -438,7 +438,6 @@
   .shell :is(.directory-table,.member-table) tr.row-hover .btn.danger {color:var(--bad-fg);background:color-mix(in srgb,var(--bad-bg) 50%,var(--card))}
 }
 @media screen and (prefers-reduced-motion:no-preference) {
-  html[data-motion=auto] .shell .body:has(.section-index-links) {scroll-behavior:smooth}
   html[data-motion=auto] .shell .edu-card:has(> h2:focus) {animation:focus-card .9s var(--brush-time)}
   @keyframes focus-card {from {box-shadow:0 0 0 2px var(--jade)}}
   html[data-motion=auto] .chapter-art :is(.near,.far) {transition:translate .52s cubic-bezier(.18,.9,.21,1)}
