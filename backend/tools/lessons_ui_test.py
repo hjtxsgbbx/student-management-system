@@ -133,25 +133,30 @@ def test_lesson_cycle(browser, campus_engine):
         student.locator('[name=work]').fill('第二稿保留全部学生')
         button(student, '提交作业').click()
         expect(student.locator('#lesson-work')).to_contain_text('第 2 稿')
+        # Leave the old document first so its live inbox refresh cannot consume the one-shot route.
+        teacher.goto('about:blank')
         # Simulate an old, empty inbox arriving after a new list and a typed review.
         delayed = []
         teacher.route('**/api/lessons/class_01/work?*', lambda route: delayed.append(route), times=1)
         with teacher.expect_request('**/api/lessons/class_01/work?*'):
-            teacher.reload()
+            teacher.goto(lesson_url)
         button(teacher, '发布本课').click()
         row = teacher.locator('[data-review]').filter(has_text='第二稿保留全部学生')
         expect(row).to_contain_text('第二稿保留全部学生')
         row.locator('[name=feedback]').fill('这次说清楚了')
-        teacher.evaluate("""() => document.addEventListener('folio:requests', e => {
-            if (!e.detail.pending) window.finishedReviews = true;
-        })""")
+        assert teacher.evaluate('Enterprise.hasPending()')
         delayed[0].fulfill(json={'total': 0, 'waiting': 0, 'page': 1, 'items': []})
-        teacher.wait_for_function('window.finishedReviews')
+        teacher.wait_for_function('!Enterprise.hasPending()')
         expect(row.locator('[name=feedback]')).to_have_value('这次说清楚了')
         button(row, '通过').click()
         expect(teacher.locator('#lesson-status')).to_contain_text('批改已保存')
         expect(student.locator('#lesson-work')).to_contain_text('这次说清楚了', timeout=10000)
         expect(student.locator('#lesson-work')).to_contain_text('第一稿')
+        # A later class event remounts the page. Preserve this teacher's save receipt.
+        peer.reload()
+        peer.locator('[data-question="1"] [data-choice=B]').click()
+        expect(teacher.locator('#lesson-summary')).to_contain_text('2 / 8', timeout=10000)
+        expect(teacher.locator('#lesson-status')).to_contain_text('批改已保存')
         button(row, '对比修订').click()
         expect(row.locator('.ls-compare del')).not_to_have_count(0)
         expect(row.locator('.ls-compare')).to_contain_text('换一张表再试一次')

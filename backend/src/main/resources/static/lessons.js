@@ -243,7 +243,7 @@ const Lessons = (() => {
       }).join('');
     }
 
-    function mount() {
+    function mount(receipt='') {
       const versions=teacher?`<span id="lesson-visibility" class="chip">${page.published?'已发布':'未发布'}${page.draft?' · 有草稿':''}</span>`:'';
       root.innerHTML=`<div class="edu-toolbar">${backLink}${teacher?'':'<a href="#/student/growth">学期成长档案</a>'}<a href="#/campus/timetable?session=${path()}">查看课表</a></div>
         <div class="section-head"><h1>${esc(index.name)}</h1>${versions}</div>
@@ -252,7 +252,7 @@ const Lessons = (() => {
           <select id="lesson-select" aria-label="选择课次" class="input"></select>
           ${btn('refresh','刷新')}</div>
         <div id="lesson-live" role="status"></div>
-        <div id="lesson-status" role="status" aria-live="polite"></div>
+        <div id="lesson-status" role="status" aria-live="polite">${esc(receipt)}</div>
         ${teacher?teacherView(index,row,page):studentView(index,row,page)}`;
       updateOptions();
       const select=find('#lesson-select');
@@ -380,6 +380,11 @@ const Lessons = (() => {
           ?await get(enc(chosen.sessionId)+'/work?page='+(inbox?.page||1)):null;
         if (automatic && (generation!==change || before!==page || editing())) return false;
         if (chosen && next.sessionVersion!==chosen.version) throw new Error('课次刚刚调整，请刷新核对。');
+        // A classmate's activity can redraw the summary immediately after a local save.
+        // Keep the receipt for this version without repeating the toast or carrying errors forward.
+        const receipt=automatic && row?.sessionId===chosen?.sessionId &&
+          before?.revision===next?.revision && before?.sessionVersion===next?.sessionVersion &&
+          before?.progressVersion===next?.progressVersion ? find('#lesson-status:not(.warn)')?.textContent : '';
         index=latest;
         row=chosen;
         page=next;
@@ -394,7 +399,7 @@ const Lessons = (() => {
           return true;
         }
         const scroll=window.scrollY;
-        mount();
+        mount(receipt);
         if (freshInbox) { ++inboxRequest; inbox=freshInbox; drawInbox(); }
         else if (teacher && page.live?.assignment) await loadInbox(1);
         applied=latest.stamp;

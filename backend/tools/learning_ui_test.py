@@ -46,8 +46,36 @@ def test_catalog_search_filter_sort_and_view_preserve_focus(page):
     expect(page.locator('#course-overview')).to_be_visible()
 
 
+def hold_opening_clock(page):
+    """Stop the request deadline separately from the Web Animations timeline."""
+    page.clock.install(time="2026-12-14T08:30:00Z")
+    page.clock.pause_at("2026-12-14T08:30:01Z")
+
+
+def test_shan_slow_overview_releases_cover_and_finishes_navigation(page):
+    page.emulate_media(reduced_motion='no-preference')
+    login(page, TEACHER)
+    page.goto(BASE + '/#/teacher/courses')
+    card = page.locator('.course-card').filter(has_text='JavaWeb 应用开发').first
+    expect(card).to_be_visible()
+    hold_opening_clock(page)
+    pending = []
+    gradebook = BASE + '/api/teacher/gradebook'
+    page.route(gradebook, lambda request: pending.append(request), times=1)
+    with page.expect_request(gradebook):
+        card.click()
+    layer = page.locator('.course-flight')
+    expect(layer).to_have_count(1)
+    page.clock.run_for(221)
+    expect(layer).to_have_count(0)
+    pending[0].continue_()
+    expect(page.locator('#course-overview .bound-heading h1')).to_have_text('JavaWeb 应用开发')
+    expect(layer).to_have_count(0)
+
+
 def hold_opening(page):
-    """Inspect the actual animated DOM without depending on the browser's frame rate."""
+    """Inspect the real animation independently of frame rate and server latency."""
+    hold_opening_clock(page)
     page.evaluate("""() => {
         window.openings = 0;
         new MutationObserver(records => {
