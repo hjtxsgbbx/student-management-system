@@ -512,13 +512,18 @@ function renderWorkspaceEmpty() {
     activeKey: 'courses', sideTitle: '课程工作台', sideHtml: '',
     topIcon: ICON.courses, topTitle: d.name,
     topMeta: `${d.code} · 0 名成员`,
-    body: pageIntro('课程工作台', d.name, `${d.code} · 0 名成员`) + emptyState({
+    body: pageIntro('课程工作台', d.name, `${d.code} · 0 名成员`) + workspaceTabs(ws.tab) + emptyState({
       icon: ICON.users, title: '这门课还没有成员',
       desc: '成员由「按班批量加入」建立分组；加入时的班级会作为分组快照保留。',
       action: '按班批量加入', actionId: 'bulk-empty'
     })
   });
   bindShell();
+  app.querySelectorAll('[data-tab]').forEach(button => {
+    button.onclick = () => {
+      if (button.dataset.tab !== ws.tab) go('#/teacher/courses/' + encodeURIComponent(ws.courseId) + '?view=' + button.dataset.tab);
+    };
+  });
   document.getElementById('bulk-empty').addEventListener('click', () => openBulk());
 }
 
@@ -1884,22 +1889,50 @@ function courseIdFromRoute(raw, fallback) {
   }
 }
 
+// On a cancelled hash navigation, return to the existing entry. Replacing the
+// target URL instead would leave two identical entries or overwrite the prior page.
+let activeEntry = null;
+let restoringShell = null;
+function currentEntry() {
+  if (window.navigation?.currentEntry) {
+    const {index,key} = window.navigation.currentEntry;
+    return {index,key};
+  }
+  if (history.state?.folioIndex == null) {
+    history.replaceState({...history.state,folioIndex:(activeEntry?.index ?? 0) + 1}, '');
+  }
+  return {index:history.state.folioIndex};
+}
+
 async function render(options) {
   const hash = location.hash || '#/login';
-  const previous = app.querySelector('.shell')?.dataset.route;
-  if (Store.token && previous && app.querySelector('.score-table') && isDirty()) {
-    const leave = await confirmAction('还有未暂存的成绩。放弃修改并离开？');
-    if (location.hash !== hash) return;
-    if (!leave) {
-      history.replaceState(history.state, '', previous); return;
+  const shell = app.querySelector('.shell');
+  const previous = shell?.dataset.route;
+  if (restoringShell) {
+    const restored = shell === restoringShell && hash === previous;
+    restoringShell = null;
+    if (restored) return;
+  }
+  const entry = currentEntry();
+  if (Store.token && previous) {
+    const prompt = app.querySelector('.score-table') && isDirty() ? '还有未暂存的成绩。放弃修改并离开？'
+      : Lessons.dirty() ? '学习内容尚未保存。放弃修改并离开？' : '';
+    if (prompt) {
+      const leave = await confirmAction(prompt);
+      if (location.hash !== hash || !shell.isConnected) return;
+      if (!leave) {
+        // History can trim old entries, shifting the index of the page we kept.
+        const prior = activeEntry.key ? window.navigation.entries().find(e => e.key === activeEntry.key) : null;
+        const delta = (prior?.index ?? activeEntry.index) - entry.index;
+        if (delta) {
+          restoringShell = shell;
+          history.go(delta);
+        }
+        return;
+      }
     }
   }
-
-  if (Store.token && previous && Lessons.dirty()) {
-    const leave = await confirmAction('学习内容尚未保存。放弃修改并离开？');
-    if (location.hash !== hash) return;
-    if (!leave) { history.replaceState(history.state, '', previous); return; }
-  }
+  activeEntry = entry;
   Daybook.remember();
   Enterprise.startRoute(options?.background===true);
   if (!Store.token && !/^#\/(login|register|recover)/.test(hash)) Store.start();

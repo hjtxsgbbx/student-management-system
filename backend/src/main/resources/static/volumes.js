@@ -330,7 +330,7 @@ const Volumes=(()=>{
    last.onfinish=last.oncancel=finish;
  }
 
- function read(books,source,me,start,numbers){
+ function read(books,source,me,start,numbers,onTurn){
  if (!books[start] || app.querySelector('.book-reader')) return;
  source[start].focus({preventScroll:true});
  const reader=document.createElement('dialog');
@@ -351,6 +351,7 @@ const Volumes=(()=>{
     <div class="folio"><a href="#/student/courses/${encodeURIComponent(c.courseId)}">课程详情</a><span>${volumeLabel(numbers[i])}</span></div></div>`;
  }
  function settle(i){
+   if(i!==current)onTurn?.(i);
    current=i;spread.innerHTML=left(i)+right(i);
    reader.querySelector('.turn span').textContent=(i+1)+'　 /　 '+books.length;
    reader.classList.toggle('single',books.length===1);

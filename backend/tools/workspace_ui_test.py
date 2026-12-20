@@ -309,6 +309,31 @@ def test_reader_rapid_turns_apply_each_click_and_key(page):
         page.keyboard.press(key)
     expect(counter).to_have_text('1 / 4')
     expect(page.locator('.book-reader .flip')).to_have_count(0)
+    page.locator('.book-reader .next').click()
+    expect(counter).to_have_text('2 / 4')
+    page.get_by_role('link', name='课程详情', exact=True).click()
+    page.get_by_role('link', name='返回我的课程').click()
+    expect(page.locator('[data-choose][aria-pressed=true]')).to_contain_text('Web 前端基础')
+    expect(page.locator('#featured-book')).to_contain_text('Web 前端基础')
+    page.click('#open-volume')
+    expect(counter).to_have_text('2 / 4')
+
+
+def test_student_service_and_filtered_grade_return_paths(page):
+    login(page, STUDENT)
+    page.locator('.rail a[href="#/campus/home"]').click()
+    page.click('.svc-search')
+    page.locator('.command-option', has_text='数据库应用').click()
+    page.get_by_role('link', name='返回校园服务').click()
+    expect(page.locator('.svc-search')).to_be_visible()
+    page.locator('.rail a[href="#/student/grades"]').click()
+    page.select_option('#student-status', 'PUBLISHED')
+    for target in ('个人成绩单', '学期成长档案'):
+        expect(page).to_have_url(BASE + '/#/student/grades?status=PUBLISHED')
+        page.get_by_role('link', name=target, exact=True).click()
+        page.get_by_role('link', name='返回我的成绩').click()
+        expect(page.locator('#student-status')).to_have_value('PUBLISHED')
+        expect(page.locator('.student-courses tbody tr')).to_have_count(2)
 
 
 def test_board_resume_scoped_and_keyboard_capture(page):
@@ -382,6 +407,26 @@ def test_teacher_header_and_empty_course_identify_the_bulk_target(page):
     expect(dialog).to_contain_text('Python 程序设计 · PY-101')
     dialog.locator('#b-cancel').click()
     expect(page.locator('#bulk-empty')).to_be_focused()
+    page.click('[data-tab=members]')
+    expect(page.locator('[data-tab=members]')).to_have_attribute('aria-pressed', 'true')
+    expect(page.locator('#bulk-empty')).to_be_visible()
+    page.click('[data-tab=overview]')
+    expect(page.locator('#course-overview')).to_be_visible()
+
+
+def test_teacher_audit_back_and_reset(page):
+    login(page, TEACHER)
+    page.goto(BASE + '/#/teacher/audit')
+    page.fill('#audit-search', '验收无匹配')
+    page.get_by_role('button', name='应用筛选').click()
+    expect(page.locator('.audit-empty')).to_contain_text('没有符合筛选的记录')
+    page.get_by_role('button', name='教学概览', exact=True).click()
+    expect(page.locator('#board-course')).to_be_visible()
+    page.go_back()
+    expect(page.locator('#audit-search')).to_have_value('验收无匹配')
+    expect(page.locator('.audit-empty')).to_contain_text('没有符合筛选的记录')
+    page.click('#audit-reset')
+    expect(page.locator('#audit-search')).to_have_value('')
 
 
 def test_course_shortcut_starts_cover_transition_before_menu_closes(page):

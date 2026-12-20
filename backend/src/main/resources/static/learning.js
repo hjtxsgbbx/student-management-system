@@ -201,7 +201,7 @@ const Learning = (() => {
     const token=Store.token,route=location.hash;
     const origin=Daybook.state().origin;
     const back=origin?.route || '#/student/courses';
-    const backText={today:'返回今日课历',grades:'返回我的成绩'}[origin?.key] || '返回我的课程';
+    const backText={today:'返回今日课历',grades:'返回我的成绩',campus:'返回校园服务'}[origin?.key] || '返回我的课程';
     app.innerHTML=shell({activeKey:'grades',topTitle:'课程成绩详情',body:skeletonRows(3)});
     bindShell();const marker=app.querySelector('.shell');
     const current=()=>marker.isConnected&&Store.token===token&&location.hash===route;

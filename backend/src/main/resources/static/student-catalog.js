@@ -110,7 +110,8 @@ const StudentCatalog = (() => {
     }
     function read(source) {
       if (!selected || app.querySelector('.book-reader')) return;
-      Volumes.read(visible.map(course),visible.map(()=>source),me,visible.indexOf(selected),visible.map(r=>Number(r.dataset.number)));
+      Volumes.read(visible.map(course),visible.map(()=>source),me,visible.indexOf(selected),
+        visible.map(r=>Number(r.dataset.number)),i=>choose(visible[i]));
     }
     function paint() {
       memory.search=query.value;

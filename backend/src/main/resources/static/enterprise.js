@@ -411,9 +411,16 @@ const Enterprise = (() => {
     </article></li>`;
   }
 
+  // Keep search text in this login's memory, not in the URL or browser storage.
+  const auditFilters = new WeakMap();
   function audit() {
     const params = new URLSearchParams(location.hash.split('?')[1] || '');
-    const state = {courseId:params.get('courseId') || '', action:actions[params.get('action')] ? params.get('action') : '', q:params.get('q') || '', page:Math.max(1, Number.parseInt(params.get('page'),10) || 1)};
+    if (!auditFilters.has(Store.me)) auditFilters.set(Store.me,new Map());
+    const entries = auditFilters.get(Store.me);
+    const entry = window.navigation?.currentEntry?.key ?? history.state?.auditEntry ?? entries.size;
+    if (!window.navigation?.currentEntry) history.replaceState({...history.state,auditEntry:entry}, '');
+    const state = entries.get(entry) || {courseId:params.get('courseId') || '', action:actions[params.get('action')] ? params.get('action') : '', q:params.get('q') || '', page:Math.max(1, Number.parseInt(params.get('page'),10) || 1)};
+    entries.set(entry,state);
     app.innerHTML = shell({activeKey:'audit', topTitle:'教学历史',
       body:`<div class="enterprise-page audit-page">
         ${pageIntro('教学追溯', '教学历史', '查看本人课程中的成绩修改、公布与评语记录。每条记录保留当时的变更与操作人。')}

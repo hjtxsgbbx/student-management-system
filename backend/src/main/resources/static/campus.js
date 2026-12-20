@@ -95,8 +95,8 @@ const CampusUI = (() => {
       if (role==='STUDENT') Daybook.updateInbox(data);
       if (admin && ['home','terms','handoff'].includes(tab)) applyRoomLimits(data);
       root.innerHTML=officePage(ctx,data);
-      bindOffice(ctx,data);
-      restoreDirectory?.(root);
+      bindOffice(ctx,data,restoreDirectory?.reference);
+      restoreDirectory?.restore(root);
     } catch (error) {
       if (!active()) return;
       root.innerHTML=blank(error.message || '暂时无法读取，请重试')+'<button class="btn" id="edu-retry">重新加载</button>';
@@ -386,7 +386,7 @@ const CampusUI = (() => {
       card('转班记录',OfficeFilters.history('transfers'));
   }
 
-  function bindOffice(ctx,d) {
+  function bindOffice(ctx,d,reference) {
     const {root,active,api,reload}=ctx;
     if (ctx.tab==='home') {
       bindAgenda(ctx,d.sessions,day(d.today)||nowText().slice(0,10),d.days);
@@ -425,12 +425,16 @@ const CampusUI = (() => {
       const fields=offering.elements;
       const preview=CoverPicker.attach(offering.querySelector('.course-preview'),fields.namedItem('name'),fields.code);
       offering.coverSelection=preview;
+      // Filtering the directory must not remove the source of an in-progress offering.
+      const sources = reference && !d.courses.some(c=>c.course_id===reference.course_id)
+        ? [reference,...d.courses] : d.courses;
+      offering.referenceCourse=()=>sources.find(c=>c.course_id===fields.ref.value);
       function setMode() {
         const mode=fields.mode.value;
         fields.ref.disabled=mode==='new';
         fields.ref.parentElement.hidden=mode==='new';
         fields.ref.innerHTML=mode==='new'?'':'<option value="">请选择</option>'+options(
-          d.courses.filter(c=>mode==='archive'?!c.term_id:c.term_id),'course_id',
+          sources.filter(c=>mode==='archive'?!c.term_id:c.term_id),'course_id',
           c=>[c.subject_code||c.code,c.name,c.term_title,c.teacher_name,c.section_code].filter(Boolean).join(' · '));
         for (const key of ['code','name','teacherId']) {
           fields[key].disabled=mode==='archive';
@@ -446,7 +450,7 @@ const CampusUI = (() => {
           fields[key].max=day(term?.ends_on)||'2200-12-31';
       };
       fields.ref.onchange=()=>{
-        const course=d.courses.find(c=>c.course_id===fields.ref.value);
+        const course=offering.referenceCourse();
         if (!course) return;
         fields.code.value=course.subject_code||course.code;
         fields.namedItem('name').value=course.name;

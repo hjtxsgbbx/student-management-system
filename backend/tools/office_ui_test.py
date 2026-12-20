@@ -68,6 +68,20 @@ def test_term_paging_keeps_global_counts_and_limits_the_directory(office):
     page.locator('.office-filters [data-list-page="2"]').click()
     expect(page.locator('[data-edit-offering]')).to_have_count(1)
     expect(page.locator('[data-edit-offering=P150]')).to_be_visible()
+    form = page.locator('[data-office=offering]')
+    form.locator('[name=mode]').select_option('repeat')
+    form.locator('[name=ref]').select_option('P150')
+    form.locator('[name=capacity]').fill('32')
+    for term in ('unassigned', 'paged'):
+        page.select_option('[data-office-term]', term)
+        expect(page.locator('[data-edit-offering=P150]')).to_have_count(0)
+        expect(page.locator('[data-office-term]')).to_be_focused()
+        expect(form.locator('[name=ref]')).to_have_value('P150')
+        expect(form.locator('[name=code]')).to_have_value('P150')
+        expect(form.locator('[name=capacity]')).to_have_value('32')
+        form.locator('[name=ref]').select_option('P150')
+        expect(form.locator('[name=capacity]')).to_have_value('10')
+        form.locator('[name=capacity]').fill('32')
 
 
 def test_scoped_alerts_open_the_correct_editors_and_clear_after_action(office):

@@ -15,7 +15,7 @@ const AcademicUI = (() => {
   const card = (title,content) => '<section class="edu-card"><h2>'+title+'</h2>'+content+'</section>';
   const empty = msg => '<p class="ac-empty">'+msg+'</p>';
 
-  async function render(ctx, selected, message='', page=1) {
+  async function render(ctx, selected, message='', page=1, refresh=false) {
     const {api,root,esc:e,role,user,active}=ctx;
     const admin=role==='ADMIN', teacher=role==='TEACHER', student=role==='STUDENT';
     const params = new URLSearchParams(location.hash.split('?')[1]);
@@ -74,6 +74,9 @@ const AcademicUI = (() => {
       }
     };
 
+    // Capture edits made while the refresh request was in flight, just before remounting.
+    const editor=refresh && view==='apply' && root.querySelector('.ac-form');
+    const draft=editor ? new FormData(editor) : null;
     root.innerHTML='<div class="ac-desk" data-desk="'+view+'"><nav aria-label="教务申请分区">'+
       Object.entries(tabs).map(([k,v])=>'<a href="#/campus/requests?view='+k+'"'+(view===k?' aria-current="page"':'')+'>'+v+'</a>').join('')+
       '<button class="btn ghost ac-refresh" type="button">刷新</button></nav><div role="status" class="ac-message">'+e(message)+'</div><div class="ac-content"></div></div>';
@@ -82,7 +85,7 @@ const AcademicUI = (() => {
     root.querySelector('.ac-refresh').onclick=()=>{
       if (busy) return;
       busy=true;
-      render(ctx,view,'已刷新',page).catch(err=>{
+      render(ctx,view,'已刷新',page,true).catch(err=>{
         if (active()) ctx.toast(err.message,true);
       }).finally(()=>{busy=false;});
     };
@@ -181,7 +184,18 @@ const AcademicUI = (() => {
         fields.innerHTML=html;
       }
       f.kind.onchange=change;
+      if (draft) f.kind.value=draft.get('kind');
       change();
+      if (draft) {
+        for (const [name,value] of draft) {
+          const input=f.namedItem(name);
+          if (!input) continue;
+          input.value=value;
+          if (input.tagName==='SELECT' && input.value!==value) {
+            root.querySelector('.ac-message').textContent='已刷新，原选项已不可用，请重新选择。';
+          }
+        }
+      }
       form.onsubmit=event=>{
         event.preventDefault();
         const body=Object.fromEntries(new FormData(form));

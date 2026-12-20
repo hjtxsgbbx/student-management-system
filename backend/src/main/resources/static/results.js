@@ -345,7 +345,7 @@
   }
 
   const parts = [['practice','实训'], ['routine','平时'], ['exam','期末']];
-  async function weights(ctx, chosen) {
+  async function renderWeights(ctx, chosen, drafts = new Map()) {
     const {root, api, esc:e} = ctx;
     const grades = await api('GET', base + '/weights');
     if (!ctx.active()) return;
@@ -413,6 +413,17 @@
         }))};
       }
       const initial = JSON.stringify(snapshot());
+      // Drafts live only in this view. Never apply one to a changed roster or version.
+      const saved = drafts.get(g.sheetId);
+      if (saved && saved.initial === initial) {
+        const {draft} = saved;
+        inputs.forEach(input => { input.value = draft.weights[input.name] ?? ''; });
+        fields.forEach((field, i) => {
+          const row = draft.rows[i];
+          field.state.value = row.examState;
+          field.scores.forEach(input => { input.value = row[input.name] ?? ''; });
+        });
+      }
       function recalc() {
         const draft = snapshot();
         const validWeights = inputs.every(input => input.validity.valid);
@@ -433,25 +444,43 @@
           // Keep the full-class validation, but leave unchanged outputs alone.
           if (fields[i].projected.textContent !== projected) fields[i].projected.textContent = projected;
         });
-        publish.disabled = !g.weights || !complete || initial !== JSON.stringify(draft);
+        const changed = initial !== JSON.stringify(draft);
+        if (changed) drafts.set(g.sheetId, {initial, draft});
+        else drafts.delete(g.sheetId);
+        publish.disabled = !g.weights || !complete || changed;
       }
       recalc();
       form.addEventListener('input', recalc);
-      const local = {...ctx, reload:() => window.ResultsUI.render(ctx, g.sheetId)};
+      async function saveSheet(write) {
+        if (form.dataset.busy) return;
+        const reload = () => {
+          drafts.delete(g.sheetId);
+          return renderWeights(ctx, g.sheetId, drafts);
+        };
+        select.disabled = true;
+        form.inert = true;
+        try {
+          await submit({...ctx, reload}, form, write);
+        } finally {
+          select.disabled = false;
+          form.inert = false;
+          if (form.isConnected) recalc();
+        }
+      }
       form.addEventListener('submit', event => {
         event.preventDefault();
-        submit(local, form, async () => {
+        saveSheet(async () => {
           await api('PUT', base + '/weights/' + encodeURIComponent(g.sheetId), snapshot());
           return '已按权重暂存全班成绩';
-        }).finally(recalc);
+        });
       });
       publish.addEventListener('click', async () => {
         if (!await confirmAction('公布“' + courseLabel(g) + '”' + g.className + ' 的 ' + rows.length + ' 人成绩？公布后常规录分将锁定。')) return;
-        submit(local, form, async () => {
+        saveSheet(async () => {
           await api('POST', '/api/teacher/courses/' + encodeURIComponent(g.courseId)
               + '/scoresheets/' + encodeURIComponent(g.groupId) + '/confirm?version=' + g.version);
           return '全班成绩已公布';
-        }).finally(recalc);
+        });
       });
     }
     select.addEventListener('change', renderSheet);
@@ -649,7 +678,7 @@
   window.ResultsUI = {
     async render(ctx, selected, report) {
       if (!ctx.active()) return;
-      if (ctx.tab === 'weights') return weights(ctx, selected);
+      if (ctx.tab === 'weights') return renderWeights(ctx, selected);
       if (ctx.tab === 'transcript') return ctx.role === 'ADMIN' ? curriculum(ctx) : transcript(ctx, report?.term, report?.revision);
       return records(ctx);
     }

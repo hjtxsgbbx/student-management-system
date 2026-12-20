@@ -62,6 +62,10 @@ const Daybook = (() => {
     const route = shell.dataset.route;
     const data = state();
     const key = route.split('?')[0].split('/').pop();
+    const destination = location.hash.split('?')[0];
+    if ((destination==='#/student/report' || destination==='#/student/growth') && route.split('?')[0]!==destination) {
+      data.gradesRoute = key==='grades' ? route : null;
+    }
     if (['courses','grades','today','home'].includes(key)) {
       data.scroll.set(key,shell.querySelector('.body').scrollTop);
       if (location.hash.startsWith('#/student/courses/')) {

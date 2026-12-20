@@ -42,7 +42,7 @@ const Growth = (() => {
       body:`<section class="edu" id="growth">${skeletonRows(3)}</section>`});
     bindShell();
     const root=app.querySelector('#growth'), view=Enterprise.scope(root);
-    const back=`<a class="back-link" href="#/student/grades">${glyph('chevron-left')}返回我的成绩</a>`;
+    const back=`<a class="back-link" href="${esc(Daybook.state().gradesRoute || '#/student/grades')}">${glyph('chevron-left')}返回我的成绩</a>`;
     try {
       const query=term==null?'':'?term='+encodeURIComponent(term);
       const data=await Enterprise.request({...view,background},'GET','/api/lessons/growth/archive'+query);

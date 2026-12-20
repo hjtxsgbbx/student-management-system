@@ -37,7 +37,8 @@ const OfficeFilters = (() => {
     const values = new FormData(term);
     const draft = new FormData(offering);
     const cover = offering.coverSelection.key();
-    return root => {
+    const reference = offering.referenceCourse();
+    function restore(root) {
       const fields = root.querySelector('[data-office=term]').elements;
       for (const [name,value] of values) fields.namedItem(name).value = value;
       const form = root.querySelector('[data-office=offering]');
@@ -54,7 +55,8 @@ const OfficeFilters = (() => {
       const filter = root.querySelector('[data-office-term]');
       filter.scrollIntoView({block:'center',behavior:'instant'});
       filter.focus({preventScroll:true});
-    };
+    }
+    return {reference, restore};
   }
   function bind({root,tab},d) {
     const controls=root.querySelector('.office-filters');
