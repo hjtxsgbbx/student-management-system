@@ -2,6 +2,17 @@
 
 学生从「今日」翻开有学习内容的课，能看到本次课的目标、例子、两道自测、老师回应和选填的文字作业。任课教师从「我的课程」进入课程总览，点「课次学习」。师生也可以在课表点某次上课的「课次学习」。
 
+## 用演示账号走完一节课
+
+按[本机体验](../README.md#本机体验)启动教学库。用普通窗口登录 `teacher01`，用隐私窗口登录 `s2026010101`。同一浏览器的普通标签页会共用登录状态。
+
+1. **教师发布。** 在「我的课程」打开「JavaWeb 应用开发」的课程总览，点「课次学习」，选择 2026 年 12 月 14 日的课。点「填入示例」，展开「课后文字作业」填写任务和评价标准，再点「发布本课」。任务可填「没选课的林山为什么仍在名单里？」，评价标准可填「指出左表和未匹配时课程列的值」。仅保存草稿时学生看不到题目。
+2. **学生作答。** 从课程详情的「课次学习」进入同一课次。示例第 1 题选 A，读完解析后点「折个角，想听讲解」，暂存文字作业后再提交，检查第 1 稿的回执。
+3. **教师回应。** 在「回应全班」填写讲解，展开「第 1 题 · 添加回访题」。例如「要列出从未借出的书，左连接时哪张表放在左边？」选项 A 填「借阅记录」，B 填「图书」，选 B，解析填「需要保留全部图书」。把「几天后开放」改为 0，点「发布回应」。在作业区给第 1 稿写批注，点「退回修订」。
+4. **学生回看。** 答对回访题后点「抚平折角」。按批注改写并提交第 2 稿，点「对比修订」。从「成绩 → 学期成长档案」检查回访和两次交稿记录。
+
+若今天没有这节课，可在两个窗口登录后分别打开 [示例课次](http://127.0.0.1:8080/#/lessons/crs_01?session=class_01)。该链接使用默认端口和教学库编号。换端口时请同步修改地址。[验收截图](../02-交付报告/课次学习验收-2026-12-20/README.md)使用另行填写的示例题，题干和日期可能不同。
+
 ## 教师备课
 
 1. 在课表中先安排一次普通上课。考试不创建学习页。选择课次，可通过日期、教室或目标筛选较长的列表。
@@ -61,8 +72,8 @@
 
 `GET /api/live` 返回当前登录者的 `lessons`、`grades` 和 `calendar` 计数。再次请求时带上这三个参数，三个版本都未变化时进入长轮询。
 
-Flyway [V11](../backend/src/main/resources/db/migration/V11__lesson_reflections.sql) 增加 `lesson_followup`、`lesson_reflection` 和 `learning_signal`。升级不改写旧答案、原作和正式成绩。
-
 Flyway [V10](../backend/src/main/resources/db/migration/V10__lesson_pages.sql) 增加 `lesson_page`、`lesson_study`、`lesson_work` 三张表。新表不写入示例课程或真实学籍。H2、MySQL 完整建表和生产迁移使用相同字段定义。恢复数据库时保持课次、入班事件、进度和作业处于同一时间点。
+
+Flyway [V11](../backend/src/main/resources/db/migration/V11__lesson_reflections.sql) 增加 `lesson_followup`、`lesson_reflection` 和 `learning_signal`。升级不改写旧答案、原作和正式成绩。
 
 [接口测试](../backend/src/test/java/com/example/sms/lessons/LessonFlowTest.java) · [师生浏览器测试](../backend/tools/lessons_ui_test.py) · [打包后全路由验证](../backend/tools/verify_routes.py)

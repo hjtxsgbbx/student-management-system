@@ -1,13 +1,13 @@
 # 学序 Folio 工程导航
 
-[启动与演示账号](../README.md#本机体验) · [业务规则和接口](../backend/README.md) · [测试命令](../backend/tools/README.md) · [验证结果](../02-交付报告/选课并发优化-2026-12-15/README.md) · [生产手册](../02-交付报告/企业部署运行手册.md) · [课程资料](../02-交付报告/课程资料与交付索引.md)
+[启动与演示账号](../README.md#本机体验) · [业务规则和接口](../backend/README.md) · [测试命令](../backend/tools/README.md) · [版本验收](../02-交付报告/课次学习验收-2026-12-20/README.md) · [生产手册](../02-交付报告/企业部署运行手册.md) · [课程资料](../02-交付报告/课程资料与交付索引.md)
 
 项目只有一个 Maven 应用。用 IDE 打开 [backend](../backend/)，启动类是 [SmsApplication](../backend/src/main/java/com/example/sms/SmsApplication.java)。Spring Boot 同时提供网页和 JSON 接口。前端按 [index.html](../backend/src/main/resources/static/index.html) 的顺序加载本地脚本和样式，无需 npm 构建。
 
 ## 日常操作与升级
 
-本轮[待办验收记录](../02-交付报告/待办验收-2026-12-16/README.md)按任务列出自动验证结果、复现方法及尚需人工确认的项目。前次[全流程回归](../02-交付报告/全流程回归-2026-12-15/README.md)保留原环境和对照结果。
-
+- [用演示账号走完一节课](lessons.md#用演示账号走完一节课)从教师发布、学生自测到作业修订、回访、成长档案。文末列出同步机制、权限和接口。
+- [教务申请、学分与预选](academic.md)列出学生、教师和教务员分别能办什么。
 - [教师和教务工作区](../02-交付报告/山河讲堂与山河教务-2026-12-16/README.md)列出新入口、三端验收和性能复测方法。
 - [新课、学期与平行班](courses.md)说明教师创建课程、教务安排学期和学生选课的顺序，含更名保护和截止日规则。
 - [批量开课与录分校验](course-batch.md)说明教师粘贴、自查行号、教务跨学期复制与提交时的再次核对。
@@ -25,6 +25,9 @@
 | 建班、导入、转班 | `directory-tools.js`、`app.js` | [directory](../backend/src/main/java/com/example/sms/directory/) 的 ClassService、DirectoryOperationsService | DirectoryOperationsTest、`directory_flow_test.py` |
 | 课程目录与封面 | `learning.js`、`course-art.js`、`cover-picker.js` | [course](../backend/src/main/java/com/example/sms/course/) 与[本地模型资源](../backend/src/main/resources/covers/) | CourseApiTest、CoverApiTest、`learning_ui_test.py` |
 | 课表、考勤、选课与候补 | `schedule.js` | [schedule](../backend/src/main/java/com/example/sms/schedule/) 的 TimetableService、SlotFinder、AttendanceService、EnrollmentService、EnrollmentGuard | ScheduleApiTest、EnrollmentRulesTest、ScheduleConcurrencyTest、`schedule_ui_test.py`、`verify_mysql.py` |
+| 教务申请、调停补课与预选 | `academic.js` | [schedule](../backend/src/main/java/com/example/sms/schedule/) 的 AcademicController、AcademicRequests、AcademicRules | AcademicWorkflowTest、`academic_ui_test.py` |
+| 课次发布、自测、作业与回访 | `lessons.js`、`revisions.js` | [lessons](../backend/src/main/java/com/example/sms/lessons/) 的 LessonController、LessonAccess、LessonService、LessonStudy、LessonWork、LessonReflection | LessonFlowTest、`lessons_ui_test.py` |
+| 学期成长档案与多端同步 | `growth.js`、`live.js`、`enterprise.js` | [LessonGrowth](../backend/src/main/java/com/example/sms/lessons/LessonGrowth.java) 与 [common](../backend/src/main/java/com/example/sms/common/) 的 LiveController、LiveUpdates | `lessons_ui_test.py`、`gradebook_e2e_test.py` |
 | 成员、成绩暂存与公布 | `app.js`、`score-editor.js` | [workspace](../backend/src/main/java/com/example/sms/workspace/) 的 MemberService、ScoresheetService | WorkspaceApiTest、RosterIntegrityTest、`score_editor_ui_test.py`、`verify_member_race.py` |
 | 看板、评语、导出和教学历史 | `gradebook.js`、`enterprise.js` | [gradebook](../backend/src/main/java/com/example/sms/gradebook/) 和 [audit](../backend/src/main/java/com/example/sms/audit/) | GradebookApiTest、GradeAuditApiTest、`gradebook_e2e_test.py` |
 | 分项、复核、更正与学分 | `results.js` | [results](../backend/src/main/java/com/example/sms/results/) 的 ResultPublication、ReviewController、TranscriptService | ResultsApiTest、ResultsRaceTest、`results_ui_test.py` |
@@ -57,7 +60,7 @@
 | [deploy](../deploy/) 与 [.github](../.github/workflows/verify.yml) | 离线管理、[Compose 示例](../deploy/examples/README.md)与持续集成工作流 |
 | [01-需求与设计](../01-需求与设计/) | 原始附件、页面设计、草图与早期模拟数据 |
 | [02-交付报告](../02-交付报告/) | 实验报告、部署手册、演示与分版本验收。历史数据对应各报告注明的构建 |
-| [03-分析与审计](../03-分析与审计/) | 设计依据、评审、研究与历史审计 |
+| [03-分析与审计](../03-分析与审计/README.md) | 设计依据、评审、研究与历史审计 |
 | [04-规划与待定](../04-规划与待定/) | 教学计划、选题、[待确认规则](../04-规划与待定/待确认问题清单.md) |
 | [docs/superpowers](superpowers/) | 历史设计说明和实施计划 |
 | [vendor](../vendor/) | 设计与演示参考工具，保留原许可，不参与应用打包 |

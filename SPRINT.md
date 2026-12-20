@@ -1,10 +1,12 @@
 # Sprint 计划与任务完成记录｜学序 Folio
 
-第 12 组 · 选课与成绩管理平台 · 2026-12-14 至 2026-12-20 · 更新于 2026-12-16
+第 12 组 · 教务与学习平台 · 2026-12-14 至 2026-12-20 · 更新于 2026-12-20
 
 [产品待办列表](TODO.md) · [排课试用记录表](02-交付报告/2026-12-16-排课交叉试用记录.md) · [12 月 16 日验证记录](02-交付报告/本周验证-2026-12-16/README.md) · [交付索引](02-交付报告/课程资料与交付索引.md)
 
 **本周目标**是核对选课、排课和成绩流程在主线上的交付结果，并用两名排课人员的操作记录检验时段建议。12 月 14 至 15 日已交付的内容按提交回查。12 月 16 日根据课堂反馈调整本周剩余计划。
+
+**12 月 20 日核对。** 12 月 16 日的合入与本周后半段的分支交付分开记录。T21 至 T24 已在 `codex/academic-workflows-1219` 验证，应用版本为 [`c7e5894`](02-交付报告/课次学习验收-2026-12-20/README.md)。[周任务 #1](https://github.com/hjtxsgbbx/student-management-system/issues/1)仍开放。尚缺两人现场记录、组员独立复核与真机结果。
 
 ## 本周任务与分工
 
@@ -23,7 +25,7 @@
 
 ### 本周待办事件
 
-在 [GitHub 待办 #1](https://github.com/hjtxsgbbx/student-management-system/issues/1) 记录进展。暂定 **2026-12-18** 复核 T01 与 T02。负责人演示，复核人按同一输入独立检查。日期为组内建议，按实际进度更新。
+在 [GitHub 待办 #1](https://github.com/hjtxsgbbx/student-management-system/issues/1) 记录进展。T01 与 T02 原定 **2026-12-18** 复核，目前仍缺实际记录。负责人演示，复核人按同一输入独立检查。日期为组内建议，按实际进度更新。
 
 - [x] 整理带来源、优先顺序、变更理由、验收条件与复核日期的[产品待办列表](TODO.md)。
 - [x] 核对[本周主线交付](#本周完成记录)及[交叉试用样本](02-交付报告/2026-12-16-排课交叉试用记录.md)。
@@ -57,6 +59,15 @@
 | 12-16 | T05 [开课容量与预览](docs/courses.md#选退课日期) | [浏览器复查](backend/tools/campus_ui_test.py)含考场小于设定容量、在册人数保护、校正客户端日期偏差。旧版本写入另由接口验证 |
 | 12-16 | T06 [开放日检查](backend/src/main/java/com/example/sms/schedule/WaitlistRecheck.java) | [专项用例](backend/src/test/java/com/example/sms/schedule/WaitlistRecheckTest.java)核对并发、回滚、旧票和日期边界。[双实例 MySQL 记录](02-交付报告/待办验收-2026-12-16/候补与开放日.md)另含截止提醒、已读和取消候补复测 |
 
+### 12 月 19 至 20 日分支交付
+
+| 日期 | 补记任务与应用提交 | 验收入口 |
+|---|---|---|
+| 12-19 | T21 教务申请和预选 [95a8a0a](https://github.com/hjtxsgbbx/student-management-system/commit/95a8a0a) | [教务四组流程与旧页面复测](03-分析与审计/教务流程验收-2026-12-19/README.md) |
+| 12-19 | T22 整班预览与调课 [d4a0029](https://github.com/hjtxsgbbx/student-management-system/commit/d4a0029) | [确认时换人、补课变更与断连重试](03-分析与审计/批量与调课复测-2026-12-19/README.md) |
+| 12-20 | T23 选课追溯 [44736a7](https://github.com/hjtxsgbbx/student-management-system/commit/44736a7) | [旧页保护、集中选课与恢复](03-分析与审计/高峰选课与追溯-2026-12-20/README.md) |
+| 12-20 | T24 课次发布和作业 [90ebfce](https://github.com/hjtxsgbbx/student-management-system/commit/90ebfce)，回访、成长档案和同步 [02e7670](https://github.com/hjtxsgbbx/student-management-system/commit/02e7670)，批改回执修复 [c7e5894](https://github.com/hjtxsgbbx/student-management-system/commit/c7e5894) | [师生演示与验收](02-交付报告/课次学习验收-2026-12-20/README.md) · [分支持续集成](https://github.com/hjtxsgbbx/student-management-system/actions/runs/50593410083) |
+
 ## 团队合作与项目管理
 
 按 12 月 16 日课堂说明，本维度占总评 20%。表中分值为各项权重，实际评分由老师核定。
@@ -67,16 +78,17 @@
 | Sprint 计划与完成记录 15 分 | [本周分工](#本周任务与分工)、[完成记录](#本周完成记录)与[未完成项](#未完成事项与下一步)按编号对应 |
 | 贡献 20 分 | 按 D01 至 D06 中的提交、测试和报告逐项核对。共享账号的作者字段无法区分成员，线下贡献由实际参与人确认 |
 | 协同交付 20 分 | [排课和成绩](https://github.com/hjtxsgbbx/student-management-system/actions/runs/49333834358) → [选课并发](https://github.com/hjtxsgbbx/student-management-system/actions/runs/49460522667) → [全流程回归](https://github.com/hjtxsgbbx/student-management-system/actions/runs/49512733208) → [登录页](https://github.com/hjtxsgbbx/student-management-system/actions/runs/49519267473)。以上四次运行均通过。`56f037c` 的单次运行已取消，后续 `14baa72` 含该改动 |
-| 测试 20 分 | [前期分套件结果](02-交付报告/全流程回归-2026-12-15/regression.md)和[本轮验收](02-交付报告/待办验收-2026-12-16/README.md)保留测试条件。模拟触摸与跨系统恢复均注明环境限制 |
+| 测试 20 分 | [前期分套件结果](02-交付报告/全流程回归-2026-12-15/regression.md)和[12 月 16 日验收](02-交付报告/待办验收-2026-12-16/README.md)保留测试条件。模拟触摸与跨系统恢复均注明环境限制 |
 | 评审 10 分 | 待复核人填写日期、任务号、意见、处理决定与复测链接。当前历史提交按主线记录，尚无对应的 GitHub PR 评审记录 |
 
 ## 未完成事项与下一步
 
-| 事项 | 影响与下一步 | 下次复核 |
+| 事项 | 影响与下一步 | 原定复核日 |
 |---|---|---|
 | T01 | 缺少两名实际排课人员的数据。可先演示预检与建议结果，暂不推断节省的时间或漏检率 | 2026-12-18 |
 | T02 | 黄景太汇总实际产物，鲁平交叉核对主线记录，保留差异和评审意见 | 2026-12-18 |
 | T03 至 T06 | 复核人用同版本独立回放，分别写明任务号、实际参与人、版本、输入、预期和实际、评审意见、处理决定、复测链接和日期。共享账号提交不用于认定个人贡献 | 2026-12-20 |
-| T07 至 T20 | [本轮技术验收](02-交付报告/待办验收-2026-12-16/README.md)已记录自动验证结果。T10 仅在测试环境启用同教师多班，T17 待真机。T18 和 T19 均限同一物理机。 | 2026-12-23 |
+| T07 至 T20 | [12 月 16 日技术验收](02-交付报告/待办验收-2026-12-16/README.md)已记录自动验证结果。T10 仅在测试环境启用同教师多班，T17 待真机。T18 和 T19 均限同一物理机。 | 2026-12-23 |
+| T21 至 T24 | 已有分支提交和自动验证。团队复核时分别记录实际参与人、意见及最终合入版本 | 待安排 |
 
 每周保留当周记录。遇到阻塞写明影响、可用替代路径、修复版本和复测结果。可沿用[周任务模板](.github/ISSUE_TEMPLATE/weekly-task.md)和[合并检查表](.github/PULL_REQUEST_TEMPLATE.md)。
