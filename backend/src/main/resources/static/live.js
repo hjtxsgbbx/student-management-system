@@ -17,15 +17,19 @@ const FolioLive = (() => {
   }
 
   // Recheck the route after waiting for a reader, search box or dialog. Never navigate a new user.
+  function blocked() {
+    return document.hidden || document.querySelector('dialog[open]') ||
+      app.querySelector('input:focus,textarea:focus,select:focus') || Lessons.dirty() ||
+      (app.querySelector('.score-table') && (isDirty() || app.firstElementChild.matches('[aria-busy="true"]')));
+  }
   function refresh(view) {
     if (!view.current()) return;
-    if (document.hidden || document.querySelector('dialog[open]') ||
-        app.querySelector('input:focus,textarea:focus,select:focus') || Lessons.dirty() ||
-        (app.querySelector('.score-table') && isDirty())) {
+    const defer=()=>{
       clearTimeout(retry);
       retry=setTimeout(()=>refresh(view),750);
-      return;
-    }
+    };
+    if (blocked()) return defer();
+    if (app.querySelector('.score-table')) return syncScoreSheet(blocked, defer);
     if (queued) return;
     queued=true;
     queueMicrotask(()=>{

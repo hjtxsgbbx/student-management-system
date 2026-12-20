@@ -534,6 +534,35 @@ def test_new_surfaces_fit_narrow_screens_and_paste_controls_reachable(page,width
     assert page.locator('.paste-dialog').evaluate('e=>e.scrollWidth<=e.clientWidth')
 
 
+def test_late_roster_update_keeps_grade_page_and_search(page):
+    login(page, TEACHER)
+    page.evaluate("window.dispatchEvent(new Event('pagehide'))")
+    fixture = create_course(page, 53)
+    page.goto(BASE + '/#/teacher/courses/' + fixture['course'] + '?group=' + fixture['group'])
+    page.get_by_role('button', name='下一页', exact=True).click()
+    expect(page.locator('.sheet-pages')).to_contain_text('第 2 / 2 页')
+    last = fixture['students'][-1]['sno']
+    page.fill('#score-search', last)
+    page.locator('#score-search').blur()
+    expect(page.locator('tr[data-row]:visible')).to_have_count(1)
+    # Give the page a real change to apply, too. A skipped refresh must fail this test.
+    page.evaluate("""async ({url,students})=>{
+        const sheet=await api('GET',url);
+        await api('PUT',url,{version:sheet.version,scores:[{studentId:students.at(-1).studentId,score:62.5}]});
+    }""", fixture)
+    # Deliver the delayed roster signal only after the teacher has moved on.
+    with page.expect_response(lambda r: r.url.startswith(BASE + fixture['url'] + '?')
+                              and r.request.headers.get('x-folio-background') == '1') as refresh:
+        page.evaluate("window.dispatchEvent(new Event('pageshow'))")
+    assert refresh.value.status == 200
+    expect(page.locator('tr[data-row]:visible input.score-input')).to_have_value('62.5')
+    expect(page.locator('.sheet-pages')).to_contain_text('第 2 / 2 页')
+    expect(page.locator('#score-search')).to_have_value(last)
+    expect(page.locator('tr[data-row]:visible')).to_have_count(1)
+    page.get_by_role('button', name='上一页', exact=True).click()
+    expect(page.locator('.sheet-pages')).to_contain_text('第 1 / 2 页')
+
+
 def test_paste_saves_across_all_pages_without_touching_other_members(page):
     login(page, TEACHER)
     fixture=create_course(page,121)

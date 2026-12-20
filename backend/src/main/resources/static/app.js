@@ -522,11 +522,11 @@ function renderWorkspaceEmpty() {
   document.getElementById('bulk-empty').addEventListener('click', () => openBulk());
 }
 
-async function requestSheet() {
+async function requestSheet(view = Enterprise.scope(app.firstElementChild)) {
   // A member request can fail or supersede this read before it is awaited.
   try {
     const params = new URLSearchParams({page:ws.page, pageSize:50, ...ws.classFilter});
-    const data = await api('GET',
+    const data = await Enterprise.request(view, 'GET',
       `/api/teacher/courses/${encodeURIComponent(ws.courseId)}/scoresheets/${encodeURIComponent(ws.groupId)}?${params}`);
     if (!Array.isArray(data?.scores)) throw new Error('成绩单数据不完整，请重试。');
     return {data};
@@ -548,14 +548,50 @@ async function loadSheet(pending) {
     renderWorkspaceError(error);
     return;
   }
+  applySheet(data);
+  return true;
+}
+
+function applySheet(data) {
   ws.sheet = data; ws.page = data.page;
   ws.locked = !!ws.sheet.locked;
-  const selected = ws.data.groups.find(g => g.groupId === group);
+  const selected = ws.data.groups.find(g => g.groupId === ws.groupId);
   if (selected) selected.confirmed = ws.locked;
   ws.draft = {};
   (ws.sheet.scores || []).forEach(r => { ws.draft[r.studentId] = r.score === null ? '' : String(r.score); });
   renderScoresTab();
-  return true;
+}
+
+// A delayed notification can arrive after pagination or while another edit is starting.
+// Keep the existing table usable until both reads finish, then check ownership again.
+let syncTicket = 0;
+async function syncScoreSheet(blocked, retry) {
+  const ticket = ++syncTicket, read = sheetRequest;
+  const view = {...Enterprise.scope(app.firstElementChild), background:true};
+  const course = ws.courseId, group = ws.groupId;
+  const current = () => ticket === syncTicket && view.current() && read === sheetRequest &&
+      course === ws.courseId && group === ws.groupId && ws.tab === 'scores';
+  try {
+    const [members, sheet] = await Promise.all([
+      Enterprise.request(view, 'GET', `/api/teacher/courses/${encodeURIComponent(course)}/members`),
+      requestSheet(view)
+    ]);
+    if (!current()) return;
+    if (blocked()) return retry();
+    if (sheet.error) throw sheet.error;
+    if (!members.groups.some(g => g.groupId === group)) return render({background:true});
+    if (JSON.stringify(ws.sheet) === JSON.stringify(sheet.data) &&
+        JSON.stringify(ws.data) === JSON.stringify(members)) return;
+    const position = ScoreEditor.position();
+    ws.data = members;
+    applySheet(sheet.data);
+    ScoreEditor.resume(position, []);
+  } catch (err) {
+    if (!current()) return;
+    if (blocked()) return retry();
+    if (err.status === 403 || err.status === 404) return render({background:true});
+    toast('成绩单更新未完成，请刷新核对。', true);
+  }
 }
 
 function renderWorkspaceError(err, reloadMembers = false) {
