@@ -504,5 +504,5 @@ const Enterprise = (() => {
     root.querySelector('.page-intro h1').setAttribute('tabindex','-1'); root.querySelector('.page-intro h1').focus({preventScroll:true});
     loadCourses(); return load();
   }
-  return {startRoute, scope, request, authOptions, passwordLength, security, recover, audit};
+  return {startRoute, scope, request, hasPending:() => pending.size > 0, authOptions, passwordLength, security, recover, audit};
 })();

@@ -140,6 +140,7 @@ def test_review_reply_correction_and_versioned_transcript(browser, base_url):
         expect(admin.locator(".rs-panel select")).to_have_value("todo")
         pending.locator("summary").click()
         expect(pending.locator("[name=decision]")).to_have_value("依据完整")
+        student.evaluate("window.dispatchEvent(new Event('pagehide'))")
         pending.get_by_role("button", name="批准并生效").click()
         expect(pending.locator(".rs-value")).to_have_text("82.5")
         expect(admin.locator(".rs-panel select")).to_have_value("todo")
@@ -151,6 +152,14 @@ def test_review_reply_correction_and_versioned_transcript(browser, base_url):
         expect(report.locator(".score-num").first).to_have_text("82.5")
         expect(report).not_to_contain_text("JAVA2026A")
         student.locator("[data-version]").select_option("1")
+        expect(report.locator(".score-num").first).to_have_text("42.0")
+        # A delayed approval must not switch a historical print or CSV back to current grades.
+        student.locator("[data-version]").blur()
+        with student.expect_response(base_url + "/api/results/transcript") as refreshed:
+            student.evaluate("window.dispatchEvent(new Event('pageshow'))")
+        assert refreshed.value.status == 200
+        expect(student.locator("[data-term]")).to_have_value("term_autumn")
+        expect(student.locator("[data-version]")).to_have_value("1")
         expect(report.locator(".score-num").first).to_have_text("42.0")
         data = export_single_course(student)
         assert data["学号"] == "2026010101" and data["代码"] == "DB-201"

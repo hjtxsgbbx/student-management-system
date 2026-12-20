@@ -43,6 +43,12 @@ const CampusUI = (() => {
     const user = Store.me, role = user.role, admin=role==='ADMIN', tabs=roles[role];
     if (!tabs?.includes(tab)) { navigate('home'); return; }
     const restoreDirectory = OfficeFilters.rememberDirectory(tab);
+    // Keep the chosen term and archive across a live refresh, including the export target.
+    const report = role==='STUDENT' && tab==='transcript' && app.querySelector('[data-area="transcript"]');
+    const selection = report && {
+      term: report.querySelector('[data-term]')?.value,
+      revision: report.querySelector('[data-version]')?.value
+    };
     app.innerHTML = shell({activeKey:'campus',topTitle:title(tab,role),
       body:`<div class="edu" data-area="${tab}">
         ${tab==='home'?'':pageIntro(admin?'教务中心':'校园服务',title(tab,role))}
@@ -80,7 +86,7 @@ const CampusUI = (() => {
       }
       if (results.includes(tab)) {
         const sheet = new URLSearchParams(location.hash.split('?')[1] || '').get('sheet');
-        await ResultsUI.render(ctx, sheet);
+        await ResultsUI.render(ctx, sheet, selection);
         return active() ? root : null;
       }
       const data = await ctx.api('GET','/api/campus/'+(['directory','notices'].includes(tab)?tab:'overview')+(admin?OfficeFilters.query(tab):''));

@@ -552,7 +552,7 @@
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
 
-  async function transcript(ctx, selected) {
+  async function transcript(ctx, selected, archived) {
     const {root, api, esc:e} = ctx;
     const {student, terms, versions, progress:p} = await api('GET', base + '/transcript');
     if (!ctx.active()) return;
@@ -624,12 +624,15 @@
         if (ctx.active() && token === request) ctx.toast(error.message, true);
       }
     }
-    function versionsForTerm() {
+    function versionsForTerm(initial) {
       revision.innerHTML = option('', '当前成绩') + versions.filter(v => v.termId === period.value)
         .map(v => option(v.revision,'存档 V' + v.revision + ' · ' + e(time(v.createdAt)))).join('');
+      if (initial && period.value === selected && Array.from(revision.options).some(o => o.value === initial)) {
+        revision.value = initial;
+      }
       return show();
     }
-    period.addEventListener('change', versionsForTerm);
+    period.addEventListener('change', () => versionsForTerm());
     revision.addEventListener('change', show);
     print.addEventListener('click', () => { if (visible) window.print(); });
     csv.addEventListener('click', () => { if (visible) download(visible, title); });
@@ -640,14 +643,14 @@
         return '成绩单已留档 V' + data.revision;
       });
     });
-    await versionsForTerm();
+    await versionsForTerm(archived);
   }
 
   window.ResultsUI = {
-    async render(ctx, selected) {
+    async render(ctx, selected, report) {
       if (!ctx.active()) return;
       if (ctx.tab === 'weights') return weights(ctx, selected);
-      if (ctx.tab === 'transcript') return ctx.role === 'ADMIN' ? curriculum(ctx) : transcript(ctx);
+      if (ctx.tab === 'transcript') return ctx.role === 'ADMIN' ? curriculum(ctx) : transcript(ctx, report?.term, report?.revision);
       return records(ctx);
     }
   };

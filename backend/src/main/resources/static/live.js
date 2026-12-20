@@ -16,9 +16,9 @@ const FolioLive = (() => {
     if (owner && !document.hidden) timer=setTimeout(poll,ms);
   }
 
-  // Recheck the route after waiting for a reader, search box or dialog. Never navigate a new user.
+  // Route changes cancel requests. Let foreground reads and writes finish before a background refresh.
   function blocked() {
-    return document.hidden || document.querySelector('dialog[open]') ||
+    return document.hidden || Enterprise.hasPending() || document.querySelector('dialog[open]') ||
       app.querySelector('input:focus,textarea:focus,select:focus') || Lessons.dirty() ||
       (app.querySelector('.score-table') && (isDirty() || app.firstElementChild.matches('[aria-busy="true"]')));
   }
@@ -34,7 +34,9 @@ const FolioLive = (() => {
     queued=true;
     queueMicrotask(()=>{
       queued=false;
-      if (view.current()) render({background:true});
+      if (!view.current()) return;
+      if (blocked()) return defer();
+      render({background:true});
     });
   }
 

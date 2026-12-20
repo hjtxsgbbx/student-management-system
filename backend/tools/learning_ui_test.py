@@ -534,6 +534,27 @@ def test_new_surfaces_fit_narrow_screens_and_paste_controls_reachable(page,width
     assert page.locator('.paste-dialog').evaluate('e=>e.scrollWidth<=e.clientWidth')
 
 
+def test_live_dashboard_waits_for_in_flight_grade_requests(page):
+    login(page, TEACHER)
+    page.evaluate("window.dispatchEvent(new Event('pagehide'))")
+    fixture = create_course(page, 2)
+    calendar = page.evaluate("async () => (await api('GET', '/api/live')).calendar")
+    pending = []
+    url = BASE + fixture['url']
+    page.route(url, lambda route: pending.append(route), times=1)
+    with page.expect_request(url):
+        page.evaluate("""url => {
+            window.sheetRead = api('GET', url).then(data => data.scores.length, error => error.name);
+        }""", fixture['url'])
+    # Acknowledgement of the new counter means the change has already been delivered.
+    with page.expect_request(lambda r: '/api/live?' in r.url and r.url.endswith(f'calendar={calendar}')):
+        page.evaluate("window.dispatchEvent(new Event('pageshow'))")
+    with page.expect_response(BASE + '/api/teacher/gradebook') as board:
+        pending[0].continue_()
+        assert page.evaluate('window.sheetRead') == 2
+    assert board.value.status == 200
+
+
 def test_late_roster_update_keeps_grade_page_and_search(page):
     login(page, TEACHER)
     page.evaluate("window.dispatchEvent(new Event('pagehide'))")
