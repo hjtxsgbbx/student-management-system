@@ -102,9 +102,9 @@ class LessonAccess {
     record Item(String sessionId, int version, LocalDate date, LocalTime start, LocalTime end, String room, String title, boolean published,
                 boolean draft, boolean leave, boolean folded, boolean replied, int tried, String work, LocalDate due) {}
     record Index(String courseId, String name, LocalDate today, LocalTime now, String entry,
-                 int priorClasses, List<Item> classes) {}
+                 int priorClasses, List<Item> classes, long stamp) {}
 
-    Index index(String id) {
+    Index index(String id, long stamp) {
         Course course = course(id,false);
         Seat seat = seat(course);
         String student = seat==null ? "" : seat.student;
@@ -139,7 +139,7 @@ class LessonAccess {
                 """,Integer.class,course.id,seat.joined.toLocalDate(),seat.joined.toLocalDate(),seat.joined.toLocalTime());
         LocalDateTime now = Times.now();
         return new Index(course.id,course.name,now.toLocalDate(),now.toLocalTime(),
-                seat==null ? null : seat.entry,prior,items);
+                seat==null ? null : seat.entry,prior,items,stamp);
     }
 
     String encode(Object data) {

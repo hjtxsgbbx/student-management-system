@@ -21,10 +21,11 @@ public class LiveController {
     public LiveController(LiveUpdates updates) { this.updates=updates; }
 
     @GetMapping("/api/live")
-    public Object changes(@RequestParam(required=false) Long lessons,@RequestParam(required=false) Long grades) {
+    public Object changes(@RequestParam(required=false) Long lessons,@RequestParam(required=false) Long grades,
+                          @RequestParam(defaultValue="0") long calendar) {
         var user=AuthContext.require();
         Cursor now=updates.current(user);
-        if (lessons==null || grades==null || lessons!=now.lessons() || grades!=now.grades()) return now;
+        if (lessons==null || grades==null || lessons!=now.lessons() || grades!=now.grades() || calendar!=now.calendar()) return now;
         var result=new DeferredResult<Cursor>(20_000L,now);
         Watch watch=new Watch(new Recipient(user),now,result);
         result.onCompletion(()->waiting.remove(watch));

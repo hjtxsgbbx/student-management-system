@@ -304,11 +304,12 @@ public class ScoresheetService {
 
         audit.published(teacherId, sheet, now);
         String title = courseService.requireOwnedCourse(teacherId, courseId).getName();
-        for (ScoreRow row : all) {
+        for (ScoreRow row : all.stream().sorted(java.util.Comparator.comparing(ScoreRow::getStudentId)).toList()) {
             inbox.notify("STUDENT", row.getStudentId(), "《" + title + "》已完成成绩确认，请查看本人结果。",
                     "transcript", "published-" + sheet.getScoresheetId());
         }
 
+        inbox.gradesPublished(teacherId);
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("status", "CONFIRMED");
         body.put("locked", true);

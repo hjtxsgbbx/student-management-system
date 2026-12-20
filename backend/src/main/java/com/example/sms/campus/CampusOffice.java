@@ -288,6 +288,7 @@ public class CampusOffice {
                 input.to(),courseId,input.from())!=1) throw conflict("STALE","课程归属已变化，请刷新");
         db.update("UPDATE campus_offering SET revision=revision+1 WHERE course_id=?",courseId);
         record(actor,"授课交接",course.getCode()+" · "+before+" → "+after);
+        inbox.teachingTransfer(courseId,input.from(),input.to());
         String key="handoff-"+id();
         inbox.notify("TEACHER",input.to(),"已接任《"+course.getName()+"》，请核对课表和班级。","home",key);
         inbox.notify("TEACHER",input.from(),"《"+course.getName()+"》已交接。","home",key);

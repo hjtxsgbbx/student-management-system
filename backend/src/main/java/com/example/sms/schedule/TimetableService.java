@@ -28,7 +28,11 @@ class TimetableService {
     private final ScheduleStore store;
     private final CampusInbox inbox;
 
-    TimetableService(JdbcTemplate jdbc, EnrollmentGuard guard, ScheduleStore store, CampusInbox inbox) {
+    private final com.example.sms.common.LiveUpdates live;
+
+    TimetableService(JdbcTemplate jdbc, EnrollmentGuard guard, ScheduleStore store, CampusInbox inbox,
+                     com.example.sms.common.LiveUpdates live) {
+        this.live=live;
         this.jdbc = jdbc;
         this.guard = guard;
         this.store = store;
@@ -97,7 +101,12 @@ class TimetableService {
                     """, sessionId, slot.courseId, slot.roomId, batch.kind, slot.date, slot.start, slot.end);
             saved.add(sessionId);
         }
+        batch.rows.stream().map(Slot::courseId).distinct().sorted().forEach(this::changed);
         return new Outcome(List.of(), saved);
+    }
+
+    void changed(String courseId) {
+        live.timetable(courseId);
     }
 
     // Suggestions are a snapshot. Only create/move take the write lock and commit.
@@ -167,6 +176,7 @@ class TimetableService {
                 String.class, slot.courseId)) {
             inbox.notify("STUDENT", student, note, tab, "move-" + sessionId + "-" + session.version() + "-" + student);
         }
+        changed(slot.courseId);
         return new Outcome(List.of(), List.of(sessionId));
     }
 

@@ -34,7 +34,8 @@ public class AuthInterceptor implements AsyncHandlerInterceptor {
         if (request.getHeader("Authorization") == null && request.getHeader("X-Token") == null) {
             request.setAttribute(COOKIE_TOKEN, browser.authenticate(request));
         }
-        boolean passive="/api/live".equals(request.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE));
+        boolean passive="/api/live".equals(request.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE))
+                || ("GET".equals(request.getMethod()) && "1".equals(request.getHeader("X-Folio-Background")));
         CurrentUser user = passive ? tokenStore.inspect(extractToken(request)) : tokenStore.resolve(extractToken(request));
         if (user == null) {
             writeUnauthorized(response);

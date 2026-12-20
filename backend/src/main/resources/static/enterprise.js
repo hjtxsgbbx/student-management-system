@@ -11,7 +11,13 @@ const Enterprise = (() => {
     document.dispatchEvent(new CustomEvent('folio:requests', {detail:{pending:pending.size}}));
   }
 
-  function startRoute() {
+  let backgroundRoute=false;
+  const active=()=>{backgroundRoute=false;};
+  document.addEventListener('pointerdown',active,true);
+  document.addEventListener('keydown',active,true);
+
+  function startRoute(background=false) {
+    backgroundRoute=background;
     routeEpoch += 1;
     document.dispatchEvent(new Event('folio:route-start'));
     pending.forEach(controller => controller.abort());
@@ -39,6 +45,7 @@ const Enterprise = (() => {
   async function request(view, method, path, body, asBlob = false, timeoutMs = 15000) {
     if (!view.current()) throw obsolete;
     const headers = Store.headers();
+    if (method==='GET' && (view.background || backgroundRoute)) headers['X-Folio-Background']='1';
     if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) throw new RangeError('请求超时须为正数');
     const encoded = body === undefined ? undefined : JSON.stringify(body);
     const controller = new AbortController();

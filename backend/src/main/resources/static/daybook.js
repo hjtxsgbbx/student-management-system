@@ -25,7 +25,7 @@ const Daybook = (() => {
     const active = path === '#/student/today' ? 'today' :
       path === '#/student/courses' || path.startsWith('#/lessons/') ? 'courses' :
       path.startsWith('#/student/courses/') ? (state().origin?.key || 'courses') :
-      ['#/student/grades','#/student/report'].includes(path) ? 'grades' : 'campus';
+      ['#/student/grades','#/student/report','#/student/growth'].includes(path) ? 'grades' : 'campus';
     const nav = Store.me.navigation.map(n => `<a class="${n.key==='campus'?'campus-nav':''}" href="#${esc(n.to)}"
       ${active===n.key?'aria-current="page"':''}>${esc(n.label)}</a>`).join('');
     document.title = (opts.topTitle || '今日课历') + ' · 学序 Folio';

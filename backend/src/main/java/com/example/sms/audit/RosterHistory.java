@@ -4,6 +4,7 @@ import com.example.sms.auth.AuthContext;
 import com.example.sms.common.ApiException;
 import com.example.sms.common.RequestIdFilter;
 import com.example.sms.common.Times;
+import com.example.sms.common.LiveUpdates;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -18,7 +19,10 @@ public class RosterHistory {
 
     private final JdbcTemplate db;
 
-    public RosterHistory(JdbcTemplate db) {
+    private final LiveUpdates live;
+
+    public RosterHistory(JdbcTemplate db, LiveUpdates live) {
+        this.live=live;
         this.db = db;
     }
 
@@ -32,6 +36,10 @@ public class RosterHistory {
                 """, request == null ? UUID.randomUUID().toString().replace("-", "") : request,
                 action.name(), actor == null ? "SYSTEM" : actor.role().name(),
                 actor == null ? "scheduler" : actor.userId(), course, student, Times.now());
+        if (action==Action.JOINED || action==Action.LEFT || action==Action.PROMOTED) {
+            live.calendar("STUDENT",student);
+            live.owner(course);
+        }
     }
 
     // Writers hold the campus or course lock. An unversioned legacy deletion is unambiguous only

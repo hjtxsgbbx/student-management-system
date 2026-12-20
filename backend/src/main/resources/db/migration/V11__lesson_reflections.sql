@@ -33,11 +33,11 @@ CREATE TABLE IF NOT EXISTS lesson_reflection (
     CHECK (tries >= 0)
 );
 
--- Only opaque change counters. One row per recipient, updated in the business transaction.
+-- Only opaque change counters. Separate rows per recipient and topic, updated in the business transaction.
 CREATE TABLE IF NOT EXISTS learning_signal (
     recipient_role VARCHAR(16) NOT NULL,
     recipient_id VARCHAR(32) NOT NULL,
-    lessons BIGINT NOT NULL DEFAULT 0,
-    grades BIGINT NOT NULL DEFAULT 0,
-    PRIMARY KEY (recipient_role,recipient_id)
+    topic VARCHAR(12) NOT NULL,
+    revision BIGINT NOT NULL DEFAULT 0,
+    PRIMARY KEY (recipient_id,recipient_role,topic)
 );

@@ -271,6 +271,7 @@ const Lessons = (() => {
           form.dataset.edited='true';
           return;
         }
+        if (e.target.name!=='feedback') return;
         if (e.target.value) notes.set(id,e.target.value);
         else notes.delete(id);
         find('#lesson-inbox').toggleAttribute('data-edited',notes.size>0);
@@ -311,7 +312,12 @@ const Lessons = (() => {
       updateOptions(find('#lesson-query')?.value);
     }
 
-    let loaded=false, syncing=false, waiting=0, timed=false, wake, retry;
+    let loaded=false, syncing=false, waiting=0, applied=0, timed=false, wake, retry, change=0;
+    // A write repaints only the edited panel. A gap means other devices changed a different panel.
+    function appliedWrite(stamp) {
+      if (stamp===applied+1) applied=stamp;
+      else if (stamp>applied) waiting=Math.max(waiting,stamp);
+    }
     function waitUntilDue() {
       clearTimeout(wake);
       if (teacher || !page) return;
@@ -331,14 +337,19 @@ const Lessons = (() => {
     }
     async function sync() {
       if (!view.current() || !loaded || syncing || (!timed && !waiting)) return;
-      if (!timed && page && page.stamp>=waiting) { waiting=0; return; }
+      if (!timed && page && applied>=waiting) {
+        waiting=0;
+        const note=find('#lesson-live');
+        if (note) note.textContent='';
+        return;
+      }
       if (editing()) return defer(dirty()?'有新的学习记录。当前输入已保留，保存或放弃编辑后再同步。':'');
       syncing=true;
-      const observed=waiting;
+      const observed=waiting, generation=change;
       try {
         if (!await start(true)) return defer('');
-        if (observed===waiting) waiting=0;
-        timed=false;
+        if (observed===waiting && applied>=observed) waiting=0;
+        if (generation===change) timed=false;
       } catch(error) {
         if (!view.current()) return;
         if ([403,404].includes(error.status) && !editing()) return go(location.hash);
@@ -346,21 +357,28 @@ const Lessons = (() => {
       } finally {
         syncing=false;
       }
-      if (waiting) defer('');
+      if (waiting || timed) defer('');
     }
-    root.addEventListener('folio:lesson-update',e=>{waiting=e.detail; sync();});
+    root.addEventListener('folio:lesson-update',e=>{
+      waiting=Math.max(waiting,e.detail.stamp);
+      if (e.detail.calendar) { timed=true; change++; }
+      sync();
+    });
     document.addEventListener('folio:route-start',()=>{clearTimeout(wake);clearTimeout(retry);},{once:true});
 
     async function start(automatic=false) {
-      const before=page;
+      const before=page, generation=change;
+      const get=path=>Enterprise.request({...view,background:automatic},'GET','/api/lessons/'+path);
       try {
-        const latest=await call('GET','course/'+enc(courseId));
+        const latest=await get('course/'+enc(courseId));
         const classes=latest.classes;
         const chosen=requested ? classes.find(s=>s.sessionId===requested)
           : classes.find(s=>s.date>latest.today || (s.date===latest.today && s.end>latest.now)) || classes.at(-1);
-        const next=chosen?await call('GET',enc(chosen.sessionId)):null;
-        // A keystroke, write or navigation can overtake either GET.
-        if (automatic && (before!==page || editing())) return false;
+        const next=chosen?await get(enc(chosen.sessionId)):null;
+        // Background refreshes are atomic. A failed or superseded inbox must not blank a working page.
+        const freshInbox=automatic && teacher && next?.live?.assignment
+          ?await get(enc(chosen.sessionId)+'/work?page='+(inbox?.page||1)):null;
+        if (automatic && (generation!==change || before!==page || editing())) return false;
         if (chosen && next.sessionVersion!==chosen.version) throw new Error('课次刚刚调整，请刷新核对。');
         index=latest;
         row=chosen;
@@ -372,11 +390,14 @@ const Lessons = (() => {
             <p>${message}</p><div class="edu-toolbar"><a href="#/campus/timetable">查看课表</a>
             ${classes.length?`<a href="${url(courseId)}">查看其他课次</a>`:''}${btn('refresh','刷新')}</div></section>`;
           root.onclick=interact;
+          applied=latest.stamp;
           return true;
         }
         const scroll=window.scrollY;
         mount();
-        if (teacher && page.live?.assignment) await loadInbox(automatic && inbox?inbox.page:1);
+        if (freshInbox) { ++inboxRequest; inbox=freshInbox; drawInbox(); }
+        else if (teacher && page.live?.assignment) await loadInbox(1);
+        applied=latest.stamp;
         if (automatic && view.current()) window.scrollTo({top:scroll,behavior:'instant'});
         return true;
       } catch(error) {
@@ -394,6 +415,7 @@ const Lessons = (() => {
       const action=button.dataset.do, form=button.closest('form');
       if (action==='refresh') return go(location.hash);
       busy=true;
+      change++;
       const focus=button;
       try {
         if (['example','reuse','restore'].includes(action) && find('#lesson-editor').hasAttribute('data-edited')
@@ -424,6 +446,7 @@ const Lessons = (() => {
         root.inert=false;
         root.removeAttribute('aria-busy');
         if (view.current() && focus.isConnected) focus.focus({preventScroll:true});
+        if (waiting || timed) sync();
       }
     }
 
@@ -446,6 +469,7 @@ const Lessons = (() => {
         if (!feedback) throw new Error('请填写给这位学生的反馈。');
         inbox=await call('PUT',path()+'/work/'+enc(form.dataset.review)+'?page='+inbox.page,
           {...stamp,feedback,decision:action==='accept'?'ACCEPTED':'RETURNED'});
+        appliedWrite(inbox.stamp);
         notes.delete(form.dataset.review);
         drawInbox();
         return status('批改已保存');
@@ -463,6 +487,7 @@ const Lessons = (() => {
         if (!payload.reply && payload.followUps.some(p=>p.challenge) && !page.reply) throw new Error('请先填写给全班的回应。');
       }
       page=await call('PUT',path(),payload);
+      appliedWrite(page.stamp);
       if (form) delete form.dataset.edited;
       syncRow();
       if (action!=='save') find('#lesson-info').innerHTML=overview(page);
@@ -506,6 +531,7 @@ const Lessons = (() => {
         payload.text=find('[name=work]').value;
       }
       page=await call('PUT',path()+'/study',payload);
+      appliedWrite(page.stamp);
       waitUntilDue();
       syncRow();
       if (box) {

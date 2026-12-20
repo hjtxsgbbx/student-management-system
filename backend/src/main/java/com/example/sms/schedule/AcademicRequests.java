@@ -267,6 +267,7 @@ class AcademicRequests {
                 if ("CANCEL".equals(p.kind)) {
                     db.update("DELETE FROM campus_session WHERE session_id=? AND version=?",p.session,p.version);
                     guard.afterRemoval(p.course);
+                    timetable.changed(p.course);
                 } else {
                     Slot slot=json.readValue(p.slot,Slot.class);
                     proposed(p.course,slot);

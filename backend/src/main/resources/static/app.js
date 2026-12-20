@@ -1848,7 +1848,7 @@ function courseIdFromRoute(raw, fallback) {
   }
 }
 
-async function render() {
+async function render(options) {
   const hash = location.hash || '#/login';
   const previous = app.querySelector('.shell')?.dataset.route;
   if (Store.token && previous && app.querySelector('.score-table') && isDirty()) {
@@ -1865,7 +1865,7 @@ async function render() {
     if (!leave) { history.replaceState(history.state, '', previous); return; }
   }
   Daybook.remember();
-  Enterprise.startRoute();
+  Enterprise.startRoute(options?.background===true);
   if (!Store.token && !/^#\/(login|register|recover)/.test(hash)) Store.start();
   clearTimeout(directoryTimer);
   app.querySelectorAll('dialog').forEach(dialog => { if (dialog.open) dialog.close(); dialog.remove(); });

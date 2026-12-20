@@ -3,6 +3,8 @@ package com.example.sms.lessons;
 import com.example.sms.auth.AuthContext;
 import com.example.sms.campus.PageWindow;
 import com.example.sms.common.Times;
+import com.example.sms.common.LiveUpdates;
+import com.example.sms.auth.AuthContext;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
@@ -19,14 +21,16 @@ import static com.example.sms.lessons.LessonMaterial.*;
 class LessonWork {
     private final JdbcTemplate db;
 
-    LessonWork(JdbcTemplate db) {
+    private final LiveUpdates updates;
+    LessonWork(JdbcTemplate db, LiveUpdates updates) {
+        this.updates=updates;
         this.db = db;
     }
 
     record Review(Integer revision, Integer sessionVersion, String decision, String feedback) {}
     record Work(String workId, int turn, String text, OffsetDateTime submittedAt,
                 String decision, String feedback, OffsetDateTime reviewedAt, String name, String sno) {}
-    record Inbox(List<Work> items, int page, int total, int waiting) {}
+    record Inbox(List<Work> items, int page, int total, int waiting, long stamp) {}
 
     private static final String COLUMNS = """
             SELECT w.work_id,w.turn_no,w.body,w.submitted_at,w.decision,w.feedback,w.reviewed_at
@@ -91,7 +95,7 @@ class LessonWork {
                 ORDER BY CASE WHEN w.decision='WAITING' THEN 0 ELSE 1 END,w.submitted_at DESC,w.work_id
                 LIMIT ? OFFSET ?
                 """,(r,i) -> work(r,true),course,v.id(),window.size(),window.offset());
-        return new Inbox(items,window.page(),counts[0],counts[1]);
+        return new Inbox(items,window.page(),counts[0],counts[1],updates.current(AuthContext.require()).lessons());
     }
 
     String review(View v, String workId, Review request) {

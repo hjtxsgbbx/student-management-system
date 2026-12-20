@@ -131,7 +131,7 @@ public class AuthController {
     public MeResponse me(HttpServletRequest request, HttpServletResponse response) {
         browser.identity(request, response);
         var cursor=live.current(AuthContext.require());
-        response.setHeader("X-Folio-Live",cursor.lessons()+","+cursor.grades());
+        response.setHeader("X-Folio-Live",cursor.lessons()+","+cursor.grades()+","+cursor.calendar());
         return authService.me(AuthContext.require());
     }
 

@@ -37,7 +37,7 @@ const Growth = (() => {
       <h2>${esc(e.title)}</h2><ol>${events(e,now)}</ol></article>`;
   }
 
-  async function render(term) {
+  async function render(term,background=false) {
     app.innerHTML=shell({activeKey:'grades',topTitle:'学期成长档案',
       body:`<section class="edu" id="growth">${skeletonRows(3)}</section>`});
     bindShell();
@@ -45,9 +45,12 @@ const Growth = (() => {
     const back=`<a class="back-link" href="#/student/grades">${glyph('chevron-left')}返回我的成绩</a>`;
     try {
       const query=term==null?'':'?term='+encodeURIComponent(term);
-      const data=await Enterprise.request(view,'GET','/api/lessons/growth/archive'+query);
+      const data=await Enterprise.request({...view,background},'GET','/api/lessons/growth/archive'+query);
       const entries=data.entries, now=Date.parse(data.serverTime);
       const options=data.terms.map(t=>`<option value="${esc(t.id)}" ${t.id===data.term?'selected':''}>${esc(t.title)}</option>`);
+      if (options.length && !data.terms.some(t=>t.id===data.term)) {
+        options.unshift('<option disabled selected>所选学期已无记录</option>');
+      }
       const questions=entries.flatMap(e=>e.questions);
       const due=entries.filter(e=>e.questions.some(q=>q.folded && q.opensAt && !q.smoothedAt && Date.parse(q.opensAt)<=now));
       const next=questions.map(q=>Date.parse(q.opensAt)).filter(t=>t>now).sort((a,b)=>a-b)[0];
@@ -62,7 +65,7 @@ const Growth = (() => {
       const select=root.querySelector('select');
       if (select) select.onchange=()=>go('#/student/growth?term='+encodeURIComponent(select.value));
       if (next) {
-        const timer=setTimeout(()=>{if(view.current()) render(term);},Math.min(next-now+300,2147483000));
+        const timer=setTimeout(()=>{if(view.current()) render(term,true);},Math.min(next-now+300,2147483000));
         document.addEventListener('folio:route-start',()=>clearTimeout(timer),{once:true});
       }
     } catch (error) {

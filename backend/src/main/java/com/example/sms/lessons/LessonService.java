@@ -61,7 +61,7 @@ class LessonService {
     }
 
     public Index index(String courseId) {
-        return access.index(courseId);
+        return access.index(courseId,stamp());
     }
 
     public Object detail(String id) {

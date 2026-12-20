@@ -77,7 +77,8 @@ public class GradebookService {
             else if (book.reviseNote(sheet.getScoresheetId(), studentId, text, version) == 0) throw stale();
         } catch (DuplicateKeyException ex) { throw stale(); }
         audit.feedbackChanged(teacher, sheet, studentId, before, text, Times.now());
-        live.grade(studentId);
+        live.grade("STUDENT",studentId);
+        live.grade("TEACHER",teacher);
         return version + 1;
     }
 

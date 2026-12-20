@@ -28,12 +28,21 @@ public class CampusInbox {
             }
             return;
         }
-        if ("STUDENT".equals(role) && "transcript".equals(tab)) live.grade(userId);
+        if ("STUDENT".equals(role) && "transcript".equals(tab)) live.grade(role,userId);
         // Keep the original timestamp and read state when an event is delivered twice.
         db.update("""
                 INSERT INTO campus_notice(notice_id,recipient_role,recipient,summary,tab_name,event_key,sent_at)
                 VALUES (?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE event_key=event_key
                 """, UUID.randomUUID().toString().replace("-", ""), role, userId, text, tab, uniqueEventKey, Times.now());
+    }
+
+    public void teachingTransfer(String course,String before,String after) {
+        live.timetable(course);
+        if (!before.equals(after)) live.calendar("TEACHER",before);
+    }
+
+    public void gradesPublished(String teacher) {
+        live.grade("TEACHER",teacher);
     }
 
     int unread(CurrentUser user) {

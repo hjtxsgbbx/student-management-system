@@ -227,3 +227,97 @@ def test_lesson_cycle(browser, campus_engine):
         archive.get_by_role('link', name='回看这节课').first.click()
         expect(first).to_contain_text('折角已抚平')
         assert not errors, errors
+
+
+def test_second_device_recovers_without_discarding_a_form(browser, campus_engine):
+    """One student account in two cookie jars, plus a separate teacher."""
+    with campus_server(campus_engine) as base, ExitStack() as stack:
+        errors = []
+        lesson = base + '/#/lessons/crs_01?session=class_01'
+
+        def signed(name):
+            page = browser.new_page(reduced_motion='reduce')
+            stack.callback(page.close)
+            page.set_default_timeout(12000)
+            page.on('pageerror', lambda exc: errors.append(str(exc)))
+            page.goto(base + '/#/login')
+            login(page, (name, '123456'))
+            page.goto(lesson)
+            return page
+
+        teacher = signed('teacher01')
+        teacher.locator('[data-do=example]').click()
+        teacher.locator('#lesson-editor summary').click()
+        teacher.locator('[name=assignment]').fill('写下你的解释')
+        teacher.locator('[name=rubric]').fill('请举例')
+        teacher.locator('[data-do=publish]').click()
+        expect(teacher.locator('#lesson-status')).to_contain_text('已发布')
+        first = signed('s2026010101')
+        second = signed('s2026010101')
+        text = second.locator('[name=work]')
+        expect(text).to_be_visible()
+        first.locator('[data-question="1"] [data-choice=B]').click()
+        expect(second.locator('[data-question="1"]')).to_contain_text('答对了', timeout=10000)
+
+        # A response arrives while the second device is editing. A later save must not consume it unseen.
+        text.fill('保留本机正在输入的文字')
+        teacher.locator('[name=reply]').fill('先找出左表')
+        teacher.locator('[data-do=reply]').click()
+        expect(second.locator('#lesson-live')).to_contain_text('当前输入已保留', timeout=10000)
+        expect(text).to_have_value('保留本机正在输入的文字')
+        second.locator('[data-do=draft-work]').click()
+        expect(second.locator('#lessons')).to_contain_text('先找出左表', timeout=10000)
+        expect(first.locator('[name=work]')).to_have_value('保留本机正在输入的文字', timeout=10000)
+
+        # Resume a background tab after missing a change. Keep the old cursor on every failed request.
+        second.evaluate("window.dispatchEvent(new Event('pagehide'))")
+        second.context.set_offline(True)
+        first.locator('[data-question="1"] [data-fold]').click()
+        expect(first.locator('[data-fold]').first).to_have_attribute('aria-pressed', 'true')
+        second.evaluate("window.dispatchEvent(new Event('pageshow'))")
+        expect(second.locator('[data-fold]').first).to_have_attribute('aria-pressed', 'false')
+        second.context.set_offline(False)
+        expect(second.locator('[data-fold]').first).to_have_attribute('aria-pressed', 'true', timeout=10000)
+
+        text.fill('第二台未保存的文字')
+        first.locator('[name=work]').fill('第一台已更新的文字')
+        first.locator('[data-do=draft-work]').click()
+        expect(second.locator('#lesson-live')).to_contain_text('当前输入已保留', timeout=10000)
+        second.locator('[data-do=draft-work]').click()
+        expect(second.locator('#lesson-status')).to_contain_text('进度已变化')
+        expect(text).to_have_value('第二台未保存的文字')
+        second.locator('[data-do=refresh]').click()
+        second.locator('.decision-dialog [value=accept]').click()
+        expect(text).to_have_value('第一台已更新的文字')
+        expect(teacher.locator('#lesson-inbox')).to_contain_text('暂无正式提交')
+        # Three submitted turns, with an in-progress note on the third while the teacher compares it.
+        for turn in (1, 2, 3):
+            first.locator('[name=work]').fill(f'第 {turn} 稿作答')
+            first.locator('[data-do=submit]').click()
+            latest = teacher.locator('[data-review]').filter(has_text=f'第 {turn} 稿作答')
+            expect(latest).to_be_visible(timeout=10000)
+            if turn < 3:
+                latest.locator('[name=feedback]').fill('再想想')
+                latest.locator('[data-do=return]').click()
+                expect(first.locator('[name=work]')).to_be_visible(timeout=10000)
+        latest.locator('[name=feedback]').fill('自己的批注')
+        latest.locator('[data-do=compare]').click()
+        latest.locator('[data-before]').select_option('2')
+        expect(latest.locator('.ls-compare')).to_contain_text('第 1 稿作答')
+        # Publish the same lesson to force a queue redraw. The selector value must not replace the note.
+        teacher.locator('[data-do=publish]').click()
+        expect(teacher.locator('#lesson-status')).to_contain_text('本课已发布')
+        expect(latest.locator('[name=feedback]')).to_have_value('自己的批注')
+        latest.locator('[data-do=accept]').click()
+        expect(second.locator('#lesson-work')).to_contain_text('自己的批注', timeout=10000)
+        moved = teacher.request.put(base + '/api/schedule/sessions/class_01', headers=teacher.evaluate('Store.headers()'),
+                                    data={'version': 1, 'slot': {'courseId': 'crs_01', 'roomId': 'rm_a',
+                                          'date': '2026-12-17', 'start': '09:00', 'end': '10:30'}})
+        assert moved.ok, moved.status
+        expect(first.locator('#lesson-select option:checked')).to_contain_text('2026-12-17', timeout=10000)
+        removed = teacher.request.delete(base + '/api/teacher/courses/crs_01/members/stu_0101?expectedRosterVersion=0',
+                                         headers=teacher.evaluate('Store.headers()'))
+        assert removed.ok, removed.status
+        expect(second.locator('#lesson-work')).to_have_count(0, timeout=10000)
+        expect(second.locator('#lessons')).not_to_contain_text('自己的批注')
+        assert not errors, errors

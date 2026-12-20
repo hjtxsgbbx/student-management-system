@@ -152,10 +152,11 @@ class LessonReflection {
         ensure(v,n);
         var now=Times.now();
         if ("FOLD".equals(request.action())) {
-            db.update("""
+            int changed=db.update("""
                     UPDATE lesson_reflection SET folded_at=? WHERE session_id=? AND student_id=? AND roster_version=?
-                    AND question_no=?
+                    AND question_no=? AND smoothed_at IS NULL
                     """,request.folded()?now:null,v.id(),v.seat().student(),v.seat().version(),n);
+            if (changed!=1) throw conflict("本题已经抚平折角");
         } else {
             db.update("""
                     UPDATE lesson_reflection SET first_at=CASE WHEN ?=1 THEN ? ELSE first_at END,last_at=?

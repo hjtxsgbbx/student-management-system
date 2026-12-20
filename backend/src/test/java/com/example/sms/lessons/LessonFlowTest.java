@@ -87,6 +87,7 @@ class LessonFlowTest extends ApiTestSupport {
         assertThat(done.at("/answers/0/folded").asBoolean()).isFalse();
         assertThat(done.at("/reflections/0/tries").asInt()).isEqualTo(2);
         assertThat(done.at("/reflections/0/smoothedAt").isTextual()).isTrue();
+        expect(409,putReq(PAGE+"/study",student,action(done,"FOLD").put("question",1).put("folded",true).toString()));
         assertThat(ok(getReq(PAGE,student)).at("/answers/0/first").asText()).isEqualTo("A");
         assertThat(jdbc.queryForObject("SELECT version FROM scoresheet WHERE scoresheet_id='sh_01a'",Integer.class)).isEqualTo(6);
         assertThat(ok(getReq(ROOT+"growth/archive",student)).toString()).contains("完整列出全部学生","下节课先讲","smoothedAt");
@@ -139,7 +140,11 @@ class LessonFlowTest extends ApiTestSupport {
     void liveCursorsDistinguishPrivateProgressFromPublicChanges() throws Exception {
         String url="/api/live";
         String other=login("s2026010102");
+        jdbc.update("UPDATE auth_session SET last_seen_at=1 WHERE user_id='stu_0101'");
         JsonNode initial=ok(getReq(url,student));
+        ok(mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(INDEX)
+                .header("Authorization","Bearer "+student).header("X-Folio-Background","1")));
+        assertThat(jdbc.queryForObject("SELECT last_seen_at FROM auth_session WHERE user_id='stu_0101'",Long.class)).isEqualTo(1L);
         edit("DRAFT",0);
         assertThat(ok(getReq(url,student))).isEqualTo(initial);
         edit("PUBLISH",1);
@@ -236,6 +241,7 @@ class LessonFlowTest extends ApiTestSupport {
         edit("PUBLISH",0);
         JsonNode saved = study(action(ok(getReq(PAGE,student)),"SAVE_WORK").put("text","尚未提交的内容"));
         assertThat(ok(getReq(PAGE,student)).path("assignmentDraft").asText()).isEqualTo("尚未提交的内容");
+        assertThat(ok(getReq(ROOT+"growth/archive",student)).path("terms")).isEmpty();
         assertThat(ok(getReq(PAGE+"/work",teacher)).path("items")).isEmpty();
         ObjectNode body=action(saved,"SUBMIT").put("text","初稿");
         JsonNode receipt=study(body);

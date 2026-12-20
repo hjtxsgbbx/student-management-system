@@ -53,7 +53,14 @@ class LessonGrowth {
         String id=AuthContext.requireStudent().userId();
         List<Term> terms=db.query("""
                 SELECT DISTINCT COALESCE(t.term_id,''),COALESCE(t.title,'未归入学期'),t.starts_on
-                """+BASE+" WHERE m.student_id=? ORDER BY t.starts_on DESC,1",
+                """+BASE+"""
+                WHERE m.student_id=? AND (st.tries_one>0 OR st.tries_two>0 OR st.fold_one=1 OR st.fold_two=1
+                  OR EXISTS (SELECT 1 FROM lesson_work w WHERE w.session_id=st.session_id
+                    AND w.student_id=st.student_id AND w.roster_version=st.roster_version)
+                  OR EXISTS (SELECT 1 FROM lesson_reflection r WHERE r.session_id=st.session_id
+                    AND r.student_id=st.student_id AND r.roster_version=st.roster_version AND r.tries>0))
+                ORDER BY t.starts_on DESC,1
+                """,
                 (r,i)->new Term(r.getString(1),r.getString(2)),id);
         String term=requested==null ? (terms.isEmpty()?"":terms.get(0).id) : requested;
         Map<String,Entry> entries=new LinkedHashMap<>();

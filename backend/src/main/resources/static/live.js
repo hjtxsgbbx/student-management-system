@@ -20,7 +20,8 @@ const FolioLive = (() => {
   function refresh(view) {
     if (!view.current()) return;
     if (document.hidden || document.querySelector('dialog[open]') ||
-        app.querySelector('input:focus,textarea:focus,select:focus') || Lessons.dirty()) {
+        app.querySelector('input:focus,textarea:focus,select:focus') || Lessons.dirty() ||
+        (app.querySelector('.score-table') && isDirty())) {
       clearTimeout(retry);
       retry=setTimeout(()=>refresh(view),750);
       return;
@@ -29,27 +30,37 @@ const FolioLive = (() => {
     queued=true;
     queueMicrotask(()=>{
       queued=false;
-      if (view.current()) render();
+      if (view.current()) render({background:true});
     });
   }
 
   function deliver(last, next) {
     const grades=last.grades!==next.grades, lessons=last.lessons!==next.lessons;
-    if (!grades && !lessons) return;
+    const calendar=last.calendar!==next.calendar;
+    if (!grades && !lessons && !calendar) return;
     const route=location.hash.split('?')[0];
     if (grades) {
       stuCache=null;
-      toast('成绩或教师评语有更新，可到「成绩」查看。');
+      if (Store.me?.role==='STUDENT') toast('成绩或教师评语有更新，可到「成绩」查看。');
     }
-    if (lessons && route.startsWith('#/lessons/')) {
-      app.querySelector('#lessons')?.dispatchEvent(new CustomEvent('folio:lesson-update',{detail:next.lessons}));
+    if (calendar) stuCache=null;
+    if ((lessons || calendar) && route.startsWith('#/lessons/')) {
+      app.querySelector('#lessons')?.dispatchEvent(new CustomEvent('folio:lesson-update',{detail:{stamp:next.lessons,calendar}}));
+      return;
+    }
+    if (Store.me?.role==='TEACHER') {
+      if ((grades || calendar) && (route==='#/teacher/dashboard' || app.querySelector('.score-table'))) {
+        refresh(Enterprise.scope());
+      } else if (calendar) toast('课表或授课范围已更新，请核对最新安排。');
       return;
     }
     if (Store.me?.role!=='STUDENT') return;
     if (lessons && route!=='#/student/growth') toast('课次学习有更新，可查看最新内容。');
     const gradesView=/^#\/student\/(grades|report|courses)(\/|$)/.test(route) ||
       ['#/campus/transcript','#/campus/weights'].includes(route);
-    if ((grades && gradesView) || route==='#/student/today' || (lessons && route==='#/student/growth')) {
+    const timetable=['#/campus/timetable','#/campus/exams'].includes(route);
+    if ((grades && gradesView) || (calendar && (timetable || gradesView)) || route==='#/student/today'
+        || ((lessons || calendar) && route==='#/student/growth')) {
       refresh(Enterprise.scope());
     }
   }
@@ -72,7 +83,7 @@ const FolioLive = (() => {
       if (!response.ok) throw new Error('同步暂不可用');
       const next=await response.json();
       if (current!==Store.token || request!==controller) return;
-      if (![next.lessons,next.grades].every(Number.isSafeInteger)) throw new Error('无效的更新版本');
+      if (![next.lessons,next.grades,next.calendar].every(Number.isSafeInteger)) throw new Error('无效的更新版本');
       const last=cursor;
       cursor=next;
       delay=500;
@@ -92,11 +103,11 @@ const FolioLive = (() => {
 
   function start() {
     if (!Store.token || owner===Store.token || Store.me?.role==='ADMIN') return;
-    if (!/^\d+,\d+$/.test(Store.live||'')) return;
+    if (!/^\d+,\d+,\d+$/.test(Store.live||'')) return;
     stop();
     owner=Store.token;
-    const [lessons,grades]=Store.live.split(',').map(Number);
-    cursor={lessons,grades};
+    const [lessons,grades,calendar]=Store.live.split(',').map(Number);
+    cursor={lessons,grades,calendar};
     delay=500;
     schedule(0);
   }
