@@ -1,4 +1,4 @@
-/* Scoped to the lesson workspace. The catalog, calendar and reader keep their own layout. */
+/* Lesson workspace and growth archive. */
 #lessons {max-width:1160px;margin:0 auto;padding:8px 0 36px;line-height:1.65;overflow-wrap:anywhere}
 #lessons :where(h1,h2,h3,p,fieldset,form) {margin:0}
 #lessons :where(h1,h2) {font-family:var(--display);line-height:1.45}
@@ -79,4 +79,137 @@
   #lessons .input {font-size:16px}
   #lessons .edu-toolbar .input {flex-basis:100%}
   #lessons .section-head {flex-wrap:wrap;align-items:flex-start}
+}
+
+/* The lesson question sits on the scroll. Only the illustration can move. */
+@media screen {
+  #lessons.ls-stack {gap:14px;padding-top:0}
+  .shell .body .body-inner:has(> #lessons) {padding-top:18px}
+  #lessons .ls-links,#lessons .ls-jumps,#lessons .ls-switcher nav {
+    display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px;font-size:14px;color:var(--ink-3)
+  }
+  #lessons .ls-links a,#lessons .ls-switcher a,#lessons .ls-jump {
+    display:inline-flex;align-items:center;gap:5px;min-height:36px;
+    color:var(--jade);text-decoration:none;font-size:14px;font-weight:500
+  }
+  #lessons .ls-links a:first-child {margin-right:auto}
+  #lessons .ls-links a:hover,#lessons .ls-switcher a:hover,#lessons .ls-jump:hover {
+    color:var(--accent);text-decoration:underline;text-underline-offset:5px
+  }
+  #lessons .ls-panorama {
+    min-height:clamp(250px,22.5vw,324px);display:grid;align-items:center;
+    position:relative;isolation:isolate;padding:22px 0
+  }
+  #lessons .ls-panorama.ls-compact {min-height:clamp(186px,16vw,228px)}
+  #lessons .ls-panorama.can-pan {touch-action:pan-y pinch-zoom;cursor:grab}
+  #lessons .ls-panorama.can-pan:active {cursor:grabbing;user-select:none}
+  #lessons .ls-title {width:51%;min-width:0;pointer-events:none}
+  #lessons .ls-title p {
+    display:flex;gap:10px 15px;align-items:center;flex-wrap:wrap;
+    font-weight:500;font-size:14px;letter-spacing:.05em;color:var(--accent)
+  }
+  #lessons .ls-title p b {font-weight:600}
+  #lessons .ls-title p b+span::before {content:'';display:inline-block;height:1px;width:28px;background:currentColor;vertical-align:middle;margin-right:15px}
+  #lessons .ls-title h1 {
+    margin-top:15px;font:700 clamp(30px,3vw,44px)/1.44 var(--serif);
+    letter-spacing:.028em;color:var(--ink);text-wrap:pretty
+  }
+  #lessons .ls-title h1.long {font-size:clamp(21px,1.85vw,28px)}
+  #lessons .ls-compact .ls-title h1 {font-size:clamp(25px,2.15vw,34px);margin-top:8px}
+  #lessons .ls-switcher {display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;margin:0;min-width:0}
+  #lessons .ls-switcher nav {gap:14px}
+  #lessons .ls-switcher nav > * {font-weight:500;color:var(--ink)}
+  #lessons .ls-switcher nav > [aria-disabled] {font-weight:400;color:var(--ink-3)}
+  #lessons .ls-switcher nav > :first-child::before {content:'←';padding-right:5px}
+  #lessons .ls-switcher nav > :last-child::after {content:'→';padding-left:5px}
+  #lessons .ls-switcher #lesson-select {flex:1 1 345px;font-size:14px;min-width:0;white-space:nowrap;text-overflow:ellipsis}
+  #lessons .ls-switcher #lesson-query {flex:1 1 168px;font-size:14px}
+  #lessons .ls-jumps {border-bottom:1px solid var(--line);margin-bottom:10px;gap:clamp(15px,2.2vw,34px)}
+  #lessons .ls-jump {background:transparent;border:0;cursor:pointer;padding:0;min-height:41px;letter-spacing:.04em}
+  #lessons :is([tabindex="-1"],[data-question]) {scroll-margin-block:20px}
+  #lessons .ls-reader {grid-template-columns:minmax(0,1.48fr) minmax(0,1fr);gap:26px clamp(32px,4vw,64px)}
+  #lessons .ls-questions {grid-column:1;grid-row:1;gap:20px}
+  #lessons .ls-notes {grid-column:2;grid-row:1;border-left:1px solid var(--line);padding-left:clamp(30px,3.5vw,56px)}
+  #lessons .ls-notes h2 {font:500 15px/1.7 var(--font);letter-spacing:.09em;color:var(--accent)}
+  #lessons .ls-notes h2::before {content:'';display:inline-block;vertical-align:middle;width:26px;height:1px;background:currentColor;margin-right:12px}
+  #lessons .ls-notes .ls-block h3 {font:700 22px var(--serif)}
+  #lessons .ls-reader > :last-child {grid-column:1/-1;border-inline:none;background:none;border-radius:0;box-shadow:none;padding-inline:0}
+  #lessons .ls-reader p {font-size:16px;line-height:1.9}
+  #lessons .ls-reader .muted {font-size:14px}
+  #lessons [data-question] {
+    position:relative;min-width:0;gap:12px;background:none;padding:0 0 25px;
+    border:0;border-bottom:1px solid var(--line);box-shadow:none;border-radius:0
+  }
+  #lessons [data-question] .edu-toolbar {justify-content:space-between;gap:6px;align-items:center;margin:0;padding-right:32px}
+  #lessons [data-question] h3 {font:700 clamp(19px,1.6vw,24px)/1.5 var(--serif);color:var(--ink)}
+  #lessons [data-question] h3::before {
+    content:'';display:inline-block;width:.5em;height:.8em;background:var(--accent);
+    margin-right:.65em;clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%)
+  }
+  #lessons [data-question] [data-fold] {
+    color:var(--ink-3);background:none;padding:4px 0;font-size:14px;border:0
+  }
+  #lessons [data-question] [data-fold]:is(:hover,[aria-pressed=true]) {color:var(--accent)}
+  #lessons .ls-fold {
+    position:absolute;right:0;top:0;pointer-events:none;width:24px;height:24px;opacity:0;
+    clip-path:polygon(0 0,100% 0,100% 100%);background:linear-gradient(45deg,var(--accent) 40%,#dc9e5a);
+    transform-origin:center
+  }
+  #lessons [data-question]:has([data-fold][aria-pressed=true]) .ls-fold {
+    opacity:1;transform:perspective(180px) rotate3d(1,1,0,-180deg)
+  }
+  #lessons .ls-option {
+    width:100%;gap:16px;min-height:52px;padding:12px 16px;align-items:center;font-size:16px;
+    background:color-mix(in srgb,var(--card) 65%,transparent);border:1px solid var(--line);color:var(--ink-2)
+  }
+  #lessons .ls-option b {font:italic 21px Georgia,var(--serif)}
+  #lessons .ls-option:is(:hover,:focus-visible) {border-color:var(--jade)}
+  #lessons .ls-option[aria-pressed=true] {color:var(--pri);border-color:var(--pri);background:var(--pri-tint)}
+  #lessons [data-question]:has(> .ls-retry) > .ls-option[aria-pressed=true],
+  #lessons .ls-revisit:has(> .ls-retry) > .ls-option[aria-pressed=true] {
+    color:var(--bad-fg);border-color:var(--bad-fg);background:var(--bad-bg)
+  }
+  #lessons .ls-feedback {position:relative;padding:14px 16px;line-height:1.8}
+  #lessons .ls-feedback.ls-retry {color:var(--warn-fg);background:var(--warn-bg);border-color:var(--warn-fg)}
+  #lessons .ls-feedback.ls-correct {padding-right:56px;color:var(--ok-fg)}
+  #lessons .ls-stamp {
+    position:absolute;right:9px;top:8px;width:44px;fill:none;stroke:currentColor;stroke-width:2.4;
+    stroke-dasharray:1;stroke-linecap:round;transform:rotate(-11deg)
+  }
+  #lessons .ls-stamp path {stroke-width:4.5}
+  #lessons .ls-stamp > * {stroke-dasharray:1}
+  #lessons #lesson-select selectedcontent .ls-option-goal {display:none}
+}
+@media screen and (max-width:830px) {
+  #lessons .ls-reader {display:flex;flex-direction:column;gap:22px;align-items:stretch}
+  #lessons .ls-notes {border-left:none;padding-left:0;border-block:1px solid var(--line);padding-block:16px}
+  #lessons .ls-reader > :last-child {border:none}
+  #lessons .ls-panorama {min-height:216px}
+  #lessons .ls-title h1 {font-size:clamp(24px,3.6vw,31px)}
+  #lessons .ls-switcher {gap:9px}
+  #lessons .ls-switcher #lesson-select {flex-basis:210px}
+}
+@media screen and (max-width:635px) {
+  .shell .body .body-inner:has(> #lessons) {padding-top:10px}
+  #lessons.ls-stack {gap:10px}
+  #lessons .ls-links {gap:6px 14px}
+  #lessons .ls-links a {font-size:13px}
+  #lessons .ls-panorama,#lessons .ls-panorama.ls-compact {padding:6px 0 0;display:flex;flex-direction:column;align-items:stretch;min-height:0}
+  #lessons .ls-title {width:100%;order:-1}
+  #lessons .ls-title p {gap:6px 10px;font-size:13px}
+  #lessons .ls-title h1 {margin-top:8px;font-size:clamp(24px,6.4vw,32px);line-height:1.36}
+  #lessons .ls-title h1.long {font-size:20px}
+  #lessons .ls-landscape {position:relative;inset:auto;height:clamp(128px,42vw,208px);margin-top:6px}
+  #lessons .ls-compact .ls-landscape {height:clamp(100px,31vw,142px)}
+  #lessons .ls-landscape .river-art {width:163%;inset:0 0 0 auto}
+  #lessons .ls-landscape .river-art::after {background:linear-gradient(180deg,var(--paper),transparent 18% 87%,var(--paper))}
+  #lessons .ls-switcher #lesson-select {flex:1 1 160px;order:3}
+  #lessons .ls-switcher #lesson-query {flex:1 1 137px}
+  #lessons .ls-switcher nav {flex:1 1 100%;justify-content:space-between}
+  #lessons .ls-switcher .btn {order:4}
+  #lessons .ls-jumps {margin-bottom:2px}
+  #lessons .ls-reader p,#lessons .ls-option {font-size:15px}
+  #lessons .ls-option {gap:10px;padding:11px}
+  #lessons .ls-fold {width:18px;height:18px}
+  #lessons [data-question] .edu-toolbar {padding-right:24px}
 }

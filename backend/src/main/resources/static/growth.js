@@ -54,14 +54,17 @@ const Growth = (() => {
       const questions=entries.flatMap(e=>e.questions);
       const due=entries.filter(e=>e.questions.some(q=>q.folded && q.opensAt && !q.smoothedAt && Date.parse(q.opensAt)<=now));
       const next=questions.map(q=>Date.parse(q.opensAt)).filter(t=>t>now).sort((a,b)=>a-b)[0];
-      root.innerHTML=`${back}<div class="edu-toolbar"><h1>学期成长档案</h1>
-        ${options.length?`<select class="input" aria-label="选择学期">${options.join('')}</select>`:''}</div>
+      root.innerHTML=`${back}<header class="growth-title">
+        <div class="ls-landscape" aria-hidden="true"></div>
+        <div class="edu-toolbar"><h1>学期成长档案</h1>
+        ${options.length?`<select class="input" aria-label="选择学期">${options.join('')}</select>`:''}</div></header>
         <p class="muted">只记录你在当前教学班已发布课次中的学习过程，不计入成绩。</p>
         ${entries.length?`<div class="edu-toolbar"><b>学过 ${entries.length} 课 · 抚平 ${questions.filter(q=>q.smoothedAt).length} 个折角 · 修订 ${entries.reduce((n,e)=>n+Math.max(0,e.work.length-1),0)} 稿</b>
           ${due.length?`<a href="${Lessons.url(due[0].courseId,due[0].sessionId)}">去回访 · ${due.length} 节课</a>`:''}</div>
           ${entries.map(e=>story(e,now)).join('')}`:
           `<div class="edu-card"><h2>还没有学习记录</h2><p>做一次自测、折个角，或提交一份作业，都可以从这里回看。</p>
             <a href="#/campus/timetable">去课表找一节课</a></div>`}`;
+      River.mount(root.querySelector('.ls-landscape'), 2, !background);
       const select=root.querySelector('select');
       if (select) select.onchange=()=>go('#/student/growth?term='+encodeURIComponent(select.value));
       if (next) {

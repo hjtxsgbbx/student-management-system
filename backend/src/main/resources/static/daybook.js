@@ -101,10 +101,12 @@ const Daybook = (() => {
     return `<div class="service-index">${intro}${list}</div>`;
   }
 
-  function landscape() {
+  function landscape(host) {
+    if (River.mount(host)) return;
+    // Only request the static fallback when canvas drawing is unavailable.
     const sky = mode => `<div class="weather ${mode}">${['sky','hills','tower','bough'].map((part,i)=>
       `<img class="plane ${part}" alt="" draggable="false" src="art/shan-${i}-${mode}.webp">`).join('')}</div>`;
-    return `<div class="landscape" aria-hidden="true">${sky('day')}${sky('night')}</div>`;
+    host.innerHTML=sky('day')+sky('night');
   }
 
   function daysFrom(today, rows) {
@@ -222,6 +224,7 @@ const Daybook = (() => {
       buttons.forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)));
       if (active!==undefined && active!==i && motion()) {
         stop();
+        River.wake(scene);
         boat.animate([{rotate:'0deg'},{rotate:'5deg'},{rotate:'-2deg'},{rotate:'0deg'}],{duration:430});
       }
       sail.style.left=`calc(${(i+.5)*100/7}% - var(--half-sail))`;
@@ -309,8 +312,9 @@ const Daybook = (() => {
         const data=await Enterprise.request(view,'GET','/api/campus/overview');
         if (!view.current()) return;
         updateInbox(data);
-        scene.innerHTML=`<div class="plate">${landscape()}<div class="lead" aria-live="polite" aria-atomic="true"></div></div>
+        scene.innerHTML=`<div class="plate"><div class="landscape" aria-hidden="true"></div><div class="lead" aria-live="polite" aria-atomic="true"></div></div>
           ${dayStrip(daysFrom(nowText().slice(0,10),data.sessions))}`;
+        landscape(scene.querySelector('.landscape'));
         setCourses=bindCalendar(root,data,items,events.signal);
         bindSky(root,events.signal);
       } catch (error) {

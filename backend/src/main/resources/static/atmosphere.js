@@ -105,6 +105,7 @@
     host.classList.add('folio-atmosphere-host');
     host.dataset.atmosphereKind = kind;
     host.append(wrap);
+    if (typeof River !== 'undefined') River.mount(wrap, kind === 'campus' ? 0 : 1);
     const canvas = wrap.querySelector('.folio-flight-back'), front = wrap.querySelector('.folio-flight-front');
     let ctx = null, foreground = null;
     try { ctx = canvas.getContext?.('2d', {alpha:true}); foreground = front.getContext?.('2d', {alpha:true}); } catch (_) { /* Decorative fallback remains. */ }

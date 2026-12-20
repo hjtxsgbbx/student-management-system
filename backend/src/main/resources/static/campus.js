@@ -72,6 +72,7 @@ const CampusUI = (() => {
     try {
       if (role==='STUDENT' && tab==='home') {
         root.innerHTML=Daybook.services();
+        River.mount(root.querySelector('.study-title'), 2);
         root.querySelector('.svc-search').onclick=()=>app.querySelector('.quick-jump').click();
         Daybook.restore('home');
         return;

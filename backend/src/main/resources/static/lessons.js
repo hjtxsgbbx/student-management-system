@@ -122,6 +122,12 @@ const Lessons = (() => {
       ${pages>1?`<div class="edu-toolbar">${data.page>1?btn('prev','上一页'):''}${data.page} / ${pages}${data.page<pages?btn('next','下一页'):''}</div>`:''}`;
   }
 
+  function resultMark(correct) {
+    return correct ? `<svg class="ls-stamp" viewBox="0 0 60 60" aria-hidden="true">
+      <circle cx="30" cy="30" r="24" pathLength="1"/><path pathLength="1" d="M17 30Q23 32 26 40Q35 23 49 14"/>
+    </svg>` : '';
+  }
+
   function revisitHtml(t,i) {
     if (t.smoothedAt) return `<div class="ls-feedback ls-smooth" role="status">
       <svg viewBox="0 0 36 30" width="34" height="28" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
@@ -135,7 +141,8 @@ const Lessons = (() => {
       <p>${text(q.prompt)}</p>
       ${t.solvedAt?'':['A','B'].map(key=>`<button type="button" class="btn ghost ls-option"
         data-revisit="${key}" aria-pressed="${t.last===key}"><b>${key}</b><span>${esc(key==='A'?q.a:q.b)}</span></button>`).join('')}
-      ${t.tries?`<div class="ls-feedback" role="status"><b>${t.solvedAt?'答对了':'再试一次'} · 第 ${t.tries} 次选 ${t.last}</b>
+      ${t.tries?`<div class="ls-feedback ${t.solvedAt?'ls-correct':'ls-retry'}" role="status">
+        ${resultMark(t.solvedAt)}<b>${t.solvedAt?'答对了':'再试一次'} · 第 ${t.tries} 次选 ${t.last}</b>
         <p>${text(q.explanation)}</p></div>`:''}
       ${t.solvedAt?'<button class="btn primary" type="button" data-smooth>抚平折角</button>':''}</div>`;
   }
@@ -144,11 +151,13 @@ const Lessons = (() => {
     const q=page.material.questions[i], a=page.answers[i], t=page.reflections[i];
     const option=key=>`<button type="button" class="btn ghost ls-option" data-choice="${key}" aria-pressed="${a.last===key}">
         <b>${key}</b><span>${esc(key==='A'?q.a:q.b)}</span></button>`;
-    return `<div class="edu-toolbar"><h3>${i?'换一个情境':'先试一题'}</h3>
+    const correct=a.tries && q.answer===a.last;
+    return `<span class="ls-fold" aria-hidden="true"></span>
+      <div class="edu-toolbar"><h3>${i?'换一个情境':'先试一题'}</h3>
       ${t.smoothedAt?'':`<button class="btn text" data-fold aria-pressed="${a.folded}" type="button">${a.folded?'已折角 · 取消':'折个角，想听讲解'}</button>`}</div>
       <p>${text(q.prompt)}</p>${option('A')}${option('B')}
-      ${a.tries?`<div class="ls-feedback" role="status">
-        <b>${q.answer===a.last?'答对了':'再试一次'}　·　首次选 ${a.first}，本次选 ${a.last}</b>
+      ${a.tries?`<div class="ls-feedback ${correct?'ls-correct':'ls-retry'}" role="status">
+        ${resultMark(correct)}<b>${correct?'答对了':'再试一次'}　·　首次选 ${a.first}，本次选 ${a.last}</b>
         <p>${text(q.explanation)}</p></div>`:''}
       ${a.folded||t.smoothedAt?revisitHtml(t,i):''}`;
   }
@@ -177,8 +186,12 @@ const Lessons = (() => {
     const late=index.priorClasses>0?`入班前已有 ${index.priorClasses} 次排课。`:'';
     const recovery=entry || late || row.leave || previous?.leave;
     const guide=doc.catchUp || (recovery?'老师还没说明是否需要补交，请向任课老师确认。':'');
-    return `<div class="ls-columns"><div class="ls-stack">
-      <section class="edu-card ls-fields"><h2>${esc(doc.goal)}</h2>
+    return `<div class="ls-columns ls-reader">
+      <div class="ls-stack ls-questions" id="lesson-questions" tabindex="-1">
+        ${[0,1].map(i=>`<section class="edu-card ls-fields" data-question="${i+1}">${questionHtml(page,i)}</section>`).join('')}
+        <p class="muted">自测不计入成绩。折角可以取消，老师看到的是全班汇总。</p>
+      </div>
+      <aside class="ls-fields ls-notes" id="lesson-material" tabindex="-1"><h2>页边笔记</h2>
         ${entry||late?`<p>${entry}${late}</p>`:''}
         ${row.leave?'<p>这节课已批准请假，材料可以随时回看。</p>':''}
         ${doc.prerequisite?`<p><b>课前基础</b>　${text(doc.prerequisite)}</p>`:''}
@@ -186,11 +199,8 @@ const Lessons = (() => {
         ${previous?`<a href="${url(index.courseId,previous.sessionId)}">${previous.leave?'回看请假那一课':'看看老师对上次折角的回应'} · ${esc(previous.title)}</a>`:''}
         <div class="ls-block"><h3>课堂材料</h3><p>${text(doc.example)}</p></div>
         ${page.reply?`<div class="ls-feedback"><b>老师回应</b><p>${text(page.reply)}</p></div>`:''}
-      </section>
-      <p class="muted">自测不计入成绩。折角可以取消，老师看到的是全班汇总。</p>
-      ${[0,1].map(i=>`<section class="edu-card ls-fields" data-question="${i+1}">${questionHtml(page,i)}</section>`).join('')}
-      </div>
-      ${doc.assignment?`<section class="edu-card ls-fields" id="lesson-work">${workHtml(page,row.due)}</section>`
+      </aside>
+      ${doc.assignment?`<section class="edu-card ls-fields" id="lesson-work" tabindex="-1">${workHtml(page,row.due)}</section>`
         :`<aside class="edu-card ls-fields"><h2>学习记录</h2><div id="lesson-record">${record(page)}</div></aside>`}
     </div>`;
   }
@@ -239,22 +249,55 @@ const Lessons = (() => {
       find('#lesson-select').innerHTML=selection+list.map(s=>{
         const label=teacher ? [s.published?'已发布':'未发布',s.draft?'有草稿':'']
           : [s.tried?`已尝试 ${s.tried}/2`:'',s.folded?'已折角':'',s.replied?'有回应':'',stateName[s.work]||'',s.due&&!s.work?'建议 '+s.due+' 提交':''];
-        return `<option value="${esc(s.sessionId)}" ${s===row?'selected':''}>${esc([when(s),s.title,...label].filter(Boolean).join(' · '))}</option>`;
+        const topic=s.title ? `<span class="ls-option-goal"> · ${esc(s.title)}</span>` : '';
+        const details=label.filter(Boolean).map(value=>' · '+esc(value)).join('');
+        return `<option value="${esc(s.sessionId)}" ${s===row?'selected':''}>${esc(when(s))}${topic}${details}</option>`;
       }).join('');
     }
 
-    function mount(receipt='') {
+    function lessonHeading(position) {
+      const goal=teacher ? page.live?.goal||page.draft?.goal : page.material.goal;
+      const title=goal||index.name;
+      // Keep the introductory phrase on its own line for short question titles.
+      const split=title.indexOf('，')+1;
+      const heading=split && split<=9 && title.length<=22 && title.length-split>=4
+        ? esc(title.slice(0,split))+'<br>'+esc(title.slice(split)) : esc(title);
+      return `<p>${goal?`<b>${esc(index.name)}</b>`:''}<span>第 ${String(position+1).padStart(2,'0')} 课</span></p>
+        <h1 class="${title.length>28?'long':''}">${heading}</h1>`;
+    }
+
+    function shortcuts() {
+      const targets=teacher ? [['prep','备课'],['info','全班回应'],...(page.live?.assignment?[['inbox','作业批改']]:[])]
+        : [['questions','自测'],['material','课堂材料'],...(page.material.assignment?[['work','课后作业']]:[])];
+      return targets.map(([key,label])=>`<button class="ls-jump" type="button" data-panel="${key}">${label}</button>`).join('');
+    }
+
+    function mount(receipt='',automatic=false) {
+      const position=index.classes.indexOf(row);
+      const adjacent=(delta,label)=> {
+        const to=index.classes[position+delta];
+        if (!to) return `<span aria-disabled="true">${label}</span>`;
+        return `<a href="${url(courseId,to.sessionId)}">${label}</a>`;
+      };
       const versions=teacher?`<span id="lesson-visibility" class="chip">${page.published?'已发布':'未发布'}${page.draft?' · 有草稿':''}</span>`:'';
-      root.innerHTML=`<div class="edu-toolbar">${backLink}${teacher?'':'<a href="#/student/growth">学期成长档案</a>'}<a href="#/campus/timetable?session=${path()}">查看课表</a></div>
-        <div class="section-head"><h1>${esc(index.name)}</h1>${versions}</div>
-        <div class="edu-toolbar">
+      root.innerHTML=`<div class="ls-links">${backLink}${teacher?versions:'<a href="#/student/growth">学期成长档案</a>'}<a href="#/campus/timetable?session=${path()}">查看课表</a></div>
+        <header class="ls-panorama${teacher?' ls-compact':''}">
+          <div class="ls-landscape" aria-hidden="true"></div>
+          <div class="ls-title">${lessonHeading(position)}</div>
+        </header>
+        <div class="edu-toolbar ls-switcher">
+          ${index.classes.length>1?`<nav aria-label="相邻课次">${adjacent(-1,'上一课')}${adjacent(1,'下一课')}</nav>`:''}
           ${index.classes.length>3?'<input type="search" class="input" aria-label="搜索课次" id="lesson-query" placeholder="按日期、教室或目标筛选">':''}
           <select id="lesson-select" aria-label="选择课次" class="input"></select>
           ${btn('refresh','刷新')}</div>
+        <nav class="ls-jumps" aria-label="本课内容">${shortcuts()}</nav>
         <div id="lesson-live" role="status"></div>
         <div id="lesson-status" role="status" aria-live="polite">${esc(receipt)}</div>
         ${teacher?teacherView(index,row,page):studentView(index,row,page)}`;
       updateOptions();
+      River.lesson(root,position,index.classes.length,delta=>{
+        if (view.current() && !busy) go(url(index.courseId,index.classes[position+delta].sessionId));
+      },!automatic);
       const select=find('#lesson-select');
       select.onchange=()=>{
         const next=select.value;
@@ -303,6 +346,8 @@ const Lessons = (() => {
         row.title=page.live?.goal||page.draft?.goal||'';
         row.published=page.published;
         row.draft=!!page.draft;
+        find('.ls-title').innerHTML=lessonHeading(index.classes.indexOf(row));
+        find('.ls-jumps').innerHTML=shortcuts();
         find('#lesson-visibility').textContent=(page.published?'已发布':'未发布')+(page.draft?' · 有草稿':'');
       } else {
         row.tried=page.answers.filter(a=>a.tries>0).length;
@@ -399,7 +444,7 @@ const Lessons = (() => {
           return true;
         }
         const scroll=window.scrollY;
-        mount(receipt);
+        mount(receipt,automatic);
         if (freshInbox) { ++inboxRequest; inbox=freshInbox; drawInbox(); }
         else if (teacher && page.live?.assignment) await loadInbox(1);
         applied=latest.stamp;
@@ -418,6 +463,14 @@ const Lessons = (() => {
       const button=event.target.closest('button');
       if (!button || button.closest('select') || busy || !view.current()) return;
       const action=button.dataset.do, form=button.closest('form');
+      if (button.dataset.panel) {
+        const panel=find('#lesson-'+button.dataset.panel);
+        if (!panel || panel.hidden) return;
+        panel.tabIndex=-1;
+        panel.focus({preventScroll:true});
+        panel.scrollIntoView({block:'start'});
+        return;
+      }
       if (action==='refresh') return go(location.hash);
       busy=true;
       change++;
@@ -541,6 +594,7 @@ const Lessons = (() => {
       syncRow();
       if (box) {
         box.innerHTML=questionHtml(page,payload.question-1);
+        River.responded(root,box,payload.action,page.answers[payload.question-1].folded);
         if (find('#lesson-record')) find('#lesson-record').innerHTML=record(page);
         const target=payload.action==='REVISIT'?'[data-smooth],[data-revisit="'+payload.choice+'"]'
           :payload.action==='SMOOTH'?'.ls-smooth':payload.choice?'[data-choice="'+payload.choice+'"]':'[data-fold]';
@@ -548,7 +602,7 @@ const Lessons = (() => {
         root.inert=false;
         if (payload.action==='SMOOTH' && next) {
           next.tabIndex=-1;
-          if (!matchMedia('(prefers-reduced-motion: reduce)').matches) next.classList.add('ls-unfold');
+          if (document.documentElement.dataset.motion==='auto' && !matchMedia('(prefers-reduced-motion: reduce)').matches) next.classList.add('ls-unfold');
         }
         next?.focus({preventScroll:true});
         if (payload.action==='FOLD') status(payload.folded?'已折角，老师可查看汇总':'已取消折角');

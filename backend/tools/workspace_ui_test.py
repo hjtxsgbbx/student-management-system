@@ -19,6 +19,20 @@ def test_login_demo_and_password_controls(page):
     assert role == 'STUDENT'
     expect(page.locator('.rail [aria-current=page]')).to_have_text('今日')
     expect(page).to_have_url(BASE + '/#/student/today')
+    expect(page.locator('.daybook .river-art .river-boat')).to_be_visible()
+    expect(page.locator('.daybook .weather')).to_have_count(0)
+
+
+def test_today_keeps_day_selection_without_canvas(page):
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    page.add_init_script('HTMLCanvasElement.prototype.getContext = () => null')
+    login(page, STUDENT)
+    expect(page.locator('.landscape .weather.day .plane')).to_have_count(4)
+    expect(page.locator('.landscape .river-art')).to_have_count(0)
+    page.locator('[data-day="2"]').click()
+    expect(page.locator('[data-day="2"]')).to_have_attribute('aria-pressed', 'true')
+    assert not errors, errors
 
 
 def test_light_switch_spreads_from_both_controls(page):
@@ -69,7 +83,8 @@ def test_light_switch_spreads_from_both_controls(page):
 def test_light_switch_reverses_without_a_second_sky_fade(page):
     page.emulate_media(reduced_motion='no-preference')
     login(page, TEACHER)
-    expect(page.locator('#grade-board .peak-0')).to_be_visible()
+    sun = page.locator('#grade-board .river-sun')
+    expect(sun).to_be_visible()
     # Slow just this animation so a real second click reliably lands halfway.
     page.locator('.shan-switch').press('Enter')
     page.wait_for_function("""() => {
@@ -86,9 +101,7 @@ def test_light_switch_reverses_without_a_second_sky_fade(page):
     expect(page.locator('html.blending-light')).to_have_count(0)
     expect(page.locator('html')).to_have_attribute('data-light', 'day')
     # A reversed reveal must not leave the night sky fading over the day page.
-    assert page.locator('#grade-board .peak-0').evaluate(
-        "el => getComputedStyle(el, '::after').opacity"
-    ) == '0'
+    assert sun.evaluate("el => getComputedStyle(el, '::after').opacity") == '0'
     assert not page.evaluate("document.documentElement.style.getPropertyValue('--light-origin')")
     expect(page.locator('.shan-switch')).to_have_accessible_name('切换到月夜')
     assert page.evaluate("localStorage.getItem('folio.shan.light')") == 'day'

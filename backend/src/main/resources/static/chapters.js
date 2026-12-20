@@ -65,7 +65,7 @@ const Chapters = (() => {
           <path d="M268 93 331 37 313 76 320 73 285 111ZM507 86 550 48 538 71 545 68 517 100ZM598 62 625 28 615 49Z" fill="var(--glint)" opacity=".55"/>
           <path d="M241 88h126l-33 3H227M425 64h152l-56 3H447M314 55h99l-50 2H306" fill="var(--glint)" opacity=".68"/>
         </g>
-        <path d="M-4 99Q76 2 156 100L197 72 223 87 238 78 286 107 301 94 336 120 380 134 410 122 439 130 519 92 539 99 574 79 604 85 642 57V187H-4Z" fill="var(--ridge)"/>
+        <path class="ridge" d="M-4 99Q76 2 156 100L197 72 223 87 238 78 286 107 301 94 336 120 380 134 410 122 439 130 519 92 539 99 574 79 604 85 642 57V187H-4Z" fill="var(--ridge)"/>
         <path d="M190 112Q278 156 381 148T641 136V210H190Z" fill="var(--lake)"/>
         <g stroke="var(--glint)" stroke-width="1" opacity=".64">
           ${repeat(32,i=>`<path d="M${270+(i*27)%230} ${151+i*19%48}h${8+i*21%45}"/>`)}
@@ -118,6 +118,7 @@ const Chapters = (() => {
     });
     const art = shell.querySelector('.chapter-art');
     if (!art) return;
+    River.open(art, true);
     const host = art.parentElement;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
     host.addEventListener('pointermove', event => {

@@ -22,6 +22,7 @@ const PageMotion = (() => {
 
   function page(hash) {
     const [path, query] = hash.split('?');
+    if (path.startsWith('#/lessons/')) return 'lesson';
     if (path.startsWith('#/student/courses/')) return 'detail';
     if (path.startsWith('#/teacher/courses/')) {
       const view = new URLSearchParams(query).get('view');
@@ -61,6 +62,10 @@ const PageMotion = (() => {
     reviews: '.rs-panel > .edu-toolbar, .rs-record',
     attempts: '.rs-record, .rs-panel tbody tr',
     transcript: '.rs-metrics > *, .rs-requirements',
+    requests: '.edu[data-area="requests"] .edu-card',
+    growth: '#growth article',
+    lesson: '#lessons .ls-switcher, #lessons .ls-columns > *',
+    recover: '.auth-inner form',
     register: '.auth-inner form',
     login: '.auth-inner form'
   };

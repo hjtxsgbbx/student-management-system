@@ -189,6 +189,7 @@ const Learning = (() => {
         <aside class="workflow-note">${glyph('list-checks')}<div><strong>从录入到反馈，每一步都有边界。</strong><p>暂存只保存草稿；确认公布会锁定本班分数。公布后仍可写评语，并导出本班成绩。</p></div></aside></div>`,
       footLeft:`${groups.length} 个班级 · ${members} 名成员`,footRight:'本课程数据 · '+nowText()});
     bindShell();
+    River.mount(app.querySelector('#course-overview .binding-hills'), 0);
     document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{if(b.dataset.tab!=='overview')go(courseUrl(id)+'?view='+b.dataset.tab);});
     const add=document.getElementById('overview-add');if(add)add.onclick=()=>go(courseUrl(id));
     const chart=document.getElementById('course-distribution');
@@ -222,7 +223,9 @@ const Learning = (() => {
         <div class="detail-next"><div>${glyph('file-text')}<span>查看所有已公布成绩与教师反馈</span></div>
           ${pub?'<a href="#/campus/reviews?course='+encodeURIComponent(c.courseId)+'">申请复核</a>':''}
           ${marked||pub&&!passed?'<a href="#/campus/attempts?course='+encodeURIComponent(c.courseId)+'">补考与重修</a>':''}<a class="btn ghost" href="${Lessons.url(id)}">课次学习</a><a class="btn ghost" href="#/student/report">个人成绩单 </a></div></article>`,footLeft:pub?'仅本人已公布成绩':marked?'已公布考试状态':'成绩未公布 · 不展示草稿',footRight:'我的学业记录'});
-    bindShell();document.getElementById('refresh-detail').onclick=()=>studentDetail(id);
+    bindShell();
+    River.mount(app.querySelector('#student-course-detail .binding-hills'), 1);
+    document.getElementById('refresh-detail').onclick=()=>studentDetail(id);
   }
 
   const pasteHeaders = {

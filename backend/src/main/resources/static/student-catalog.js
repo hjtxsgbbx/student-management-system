@@ -172,6 +172,7 @@ const StudentCatalog = (() => {
     if (trigger) trigger.onclick=()=>read(trigger);
     paint();
     bindShell();
+    River.mount(find('.study-title'), reading ? 0 : 1);
     Daybook.restore(key);
     // Bind this optional request to the final mount, not the replaced skeleton.
     if (reload) {
