@@ -35,7 +35,11 @@ public class AuthController {
     private final BrowserSession browser;
     private final AuthAttempts attempts;
 
-    public AuthController(AuthService authService, BrowserSession browser, AuthAttempts attempts) {
+    private final com.example.sms.common.LiveUpdates live;
+
+    public AuthController(AuthService authService, BrowserSession browser, AuthAttempts attempts,
+                          com.example.sms.common.LiveUpdates live) {
+        this.live = live;
         this.authService = authService;
         this.browser = browser;
         this.attempts = attempts;
@@ -126,6 +130,8 @@ public class AuthController {
     @GetMapping("/me")
     public MeResponse me(HttpServletRequest request, HttpServletResponse response) {
         browser.identity(request, response);
+        var cursor=live.current(AuthContext.require());
+        response.setHeader("X-Folio-Live",cursor.lessons()+","+cursor.grades());
         return authService.me(AuthContext.require());
     }
 

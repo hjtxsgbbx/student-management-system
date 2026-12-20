@@ -142,7 +142,7 @@ class LessonAccess {
                 seat==null ? null : seat.entry,prior,items);
     }
 
-    String encode(LessonMaterial data) {
+    String encode(Object data) {
         if (data==null) return null;
         try {
             return json.writeValueAsString(data);
@@ -151,10 +151,14 @@ class LessonAccess {
         }
     }
 
-    private LessonMaterial decode(String data) {
+    LessonMaterial decode(String data) {
+        return decode(data,LessonMaterial.class);
+    }
+
+    <T> T decode(String data, Class<T> type) {
         if (data==null) return null;
         try {
-            return json.readValue(data,LessonMaterial.class);
+            return json.readValue(data,type);
         } catch (JsonProcessingException ex) {
             throw new IllegalStateException("Cannot read lesson", ex);
         }

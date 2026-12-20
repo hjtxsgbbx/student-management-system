@@ -544,6 +544,7 @@ def academic(a):
 def lessons(a):
     call, teacher, student = a.call, a.teacher, a.student
     path = '/lessons/class_01'
+    baseline = call('GET', '/live', student)
     material = dict(goal='写出左连接的结果', example='三位学生中有一位没有选课。', prerequisite='表与外键',
                     catchUp='入班前的练习可选做', assignment='写出判断过程', rubric='明确应保留哪张表', dueDays=5,
                     questions=[dict(prompt='学生表在左，如何保留所有学生？', a='内连接', b='左连接',
@@ -578,9 +579,23 @@ def lessons(a):
     call('PUT', path + '/work/' + receipt['work'][0]['workId'], teacher, review)
     revised = respond(call('GET', path, student), 'SUBMIT', text='没有选课的学生保留，课程列为空。')
     assert revised['work'][0]['turn'] == 2 and revised['work'][1]['feedback'] == review['feedback']
-    reply = dict(action='REPLY', reply='下节课开头讲左连接', revision=2, sessionVersion=1)
+    history = call('GET', path + '/work/' + revised['work'][0]['workId'], teacher)
+    assert [w['turn'] for w in history] == [2, 1] and history[1]['feedback'] == review['feedback']
+    check = dict(prompt='没借过书的读者也得在名单里，哪张表放左边？', a='读者表', b='借阅记录表',
+                 answer='A', explanation='从全部读者出发。')
+    reply = dict(action='REPLY', reply='下节课开头讲左连接', revision=2, sessionVersion=1,
+                 followUps=[dict(question=1, days=0, challenge=check)])
     call('PUT', path, teacher, reply)
-    assert call('GET', path, student)['reply'] == reply['reply']
+    ready = call('GET', path, student)
+    assert ready['reply'] == reply['reply'] and not ready['reflections'][0]['challenge'].get('answer')
+    version = ready['reflections'][0]['version']
+    solved = respond(ready, 'REVISIT', question=1, followVersion=version, choice='A')
+    smooth = respond(solved, 'SMOOTH', question=1, followVersion=version)
+    assert not smooth['answers'][0]['folded'] and smooth['reflections'][0]['smoothedAt']
+    entries = call('GET', '/lessons/growth/archive', student)['entries']
+    saved = next(x for x in entries if x['sessionId'] == 'class_01')
+    assert saved['questions'][0]['smoothedAt'] and len(saved['work']) == 2
+    assert call('GET', '/live', student)['lessons'] > baseline['lessons']
 
 
 def exercise(base):

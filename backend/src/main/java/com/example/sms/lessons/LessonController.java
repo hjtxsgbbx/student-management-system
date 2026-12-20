@@ -17,6 +17,11 @@ public class LessonController {
         this.service = service;
     }
 
+    @GetMapping("/growth/archive")
+    LessonGrowth.Archive growth(@RequestParam(required=false) String term) {
+        return service.growth(term);
+    }
+
     @GetMapping("/course/{courseId}")
     LessonAccess.Index index(@PathVariable String courseId) {
         return service.index(courseId);
@@ -40,6 +45,11 @@ public class LessonController {
     @GetMapping("/{sessionId}/work")
     LessonWork.Inbox work(@PathVariable String sessionId, @RequestParam(defaultValue="1") int page) {
         return service.inbox(sessionId,page);
+    }
+
+    @GetMapping("/{sessionId}/work/{workId}")
+    java.util.List<LessonWork.Work> history(@PathVariable String sessionId, @PathVariable String workId) {
+        return service.history(sessionId,workId);
     }
 
     @PutMapping("/{sessionId}/work/{workId}")

@@ -3,6 +3,7 @@ package com.example.sms.campus;
 import com.example.sms.auth.CurrentUser;
 import com.example.sms.common.ApiException;
 import com.example.sms.common.Times;
+import com.example.sms.common.LiveUpdates;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -15,7 +16,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class CampusInbox {
     private final JdbcTemplate db;
 
-    public CampusInbox(JdbcTemplate db) { this.db = db; }
+    private final LiveUpdates live;
+
+    public CampusInbox(JdbcTemplate db, LiveUpdates live) { this.db = db; this.live = live; }
 
     @Transactional
     public void notify(String role, String userId, String text, String tab, String uniqueEventKey) {
@@ -25,6 +28,7 @@ public class CampusInbox {
             }
             return;
         }
+        if ("STUDENT".equals(role) && "transcript".equals(tab)) live.grade(userId);
         // Keep the original timestamp and read state when an event is delivered twice.
         db.update("""
                 INSERT INTO campus_notice(notice_id,recipient_role,recipient,summary,tab_name,event_key,sent_at)

@@ -6,6 +6,8 @@
 
 const app = document.getElementById('app');
 function resetClientSession() {
+  FolioLive.stop();
+  Store.live=null;
   Enterprise.startRoute();
   Store.reset();
   Store.routeState = null;
@@ -1901,6 +1903,7 @@ async function renderPage(hash, routeView) {
 
   if (!routeView.current()) return;
   const me = Store.me;
+  FolioLive.start();
   if (hash === '#/account/security') { return Enterprise.security(); }
   if (hash === '#/campus/roster' && me.role === 'ADMIN') { await renderDirectory(); return; }
   if (hash.startsWith('#/campus/')) { await CampusUI.render(hash.split('?')[0].slice(9)); return; }
@@ -1946,6 +1949,10 @@ async function renderPage(hash, routeView) {
     const id = courseIdFromRoute(hash.split('/')[3].split('?')[0], '#/student/grades');
     if (id !== null) return Learning.studentDetail(id);
     return;
+  }
+  if (hash.split('?')[0] === '#/student/growth') {
+    if (me.role !== 'STUDENT') { go('#/teacher/dashboard'); return; }
+    return Growth.render(new URLSearchParams(hash.split('?')[1]||'').get('term'));
   }
   if (hash === '#/student/report') {
     if (me.role !== 'STUDENT') { go('#/teacher/dashboard'); return; }

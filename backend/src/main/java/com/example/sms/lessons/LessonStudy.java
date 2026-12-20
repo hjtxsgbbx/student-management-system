@@ -13,12 +13,15 @@ import static com.example.sms.lessons.LessonMaterial.*;
 class LessonStudy {
     private final JdbcTemplate db;
 
-    LessonStudy(JdbcTemplate db) {
+    private final LessonReflection reflection;
+
+    LessonStudy(JdbcTemplate db, LessonReflection reflection) {
         this.db = db;
+        this.reflection = reflection;
     }
 
     record Action(Integer revision, Integer sessionVersion, String rosterVersion, Integer progressVersion,
-                  String action, Integer question, String choice, Boolean folded, String text) {}
+                  String action, Integer question, String choice, Boolean folded, String text, Integer followVersion) {}
 
     record Answer(String first, String last, int tries, boolean folded) {
         Answer() { this(null,null,0,false); }
@@ -63,6 +66,14 @@ class LessonStudy {
                 else if (Objects.equals(request.question,2)) two = two.respond(request);
                 else throw invalid("请选择本节课的一道题");
             }
+            case "REVISIT","SMOOTH" -> {
+                if (!Objects.equals(request.question,1) && !Objects.equals(request.question,2)) throw invalid("请选择回访题");
+                reflection.revisit(v,state,request);
+                if ("SMOOTH".equals(request.action)) {
+                    if (request.question==1) one=new Answer(one.first,one.last,one.tries,false);
+                    else two=new Answer(two.first,two.last,two.tries,false);
+                }
+            }
             case "SAVE_WORK","SUBMIT" -> {
                 if (v.page().live().assignment().isBlank()) throw invalid("本课未布置作业");
                 draft = "SUBMIT".equals(request.action) ? "" : clean(request.text,"作业草稿",4000,false);
@@ -84,6 +95,9 @@ class LessonStudy {
                     """,one.first,one.last,one.tries,one.folded?1:0,two.first,two.last,two.tries,two.folded?1:0,
                     draft,v.id(),seat.student(),seat.version(),state.version);
             if (changed!=1) throw conflict("学习记录已更新，请刷新后重试");
+        }
+        if ("ANSWER".equals(request.action) || "FOLD".equals(request.action)) {
+            reflection.record(v,request,state.answers().get(request.question-1).tries==0);
         }
     }
 

@@ -1,6 +1,9 @@
 package com.example.sms.lessons;
 
 import com.example.sms.auth.AuthContext;
+import com.example.sms.common.LiveUpdates;
+import com.example.sms.common.Times;
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Objects;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -19,19 +22,43 @@ class LessonService {
     private final LessonStudy study;
     private final LessonWork work;
 
-    LessonService(JdbcTemplate db, LessonAccess access, LessonStudy study, LessonWork work) {
+    private final LessonReflection reflection;
+    private final LessonGrowth archive;
+    private final LiveUpdates updates;
+
+    LessonService(JdbcTemplate db, LessonAccess access, LessonStudy study, LessonWork work,
+                  LessonReflection reflection, LessonGrowth archive, LiveUpdates updates) {
+        this.reflection=reflection;
+        this.archive=archive;
+        this.updates=updates;
         this.db = db;
         this.access = access;
         this.study = study;
         this.work = work;
     }
 
-    record Edit(Integer revision, Integer sessionVersion, String action, LessonMaterial material, String reply) {}
+    record Edit(Integer revision, Integer sessionVersion, String action, LessonMaterial material, String reply,
+                List<LessonReflection.Setting> followUps) {}
     record TeacherPage(int revision, int sessionVersion, boolean published, LessonMaterial draft,
-                       LessonMaterial live, String reply, List<LessonStudy.Summary> summary) {}
+                       LessonMaterial live, String reply, List<LessonStudy.Summary> summary,
+                       List<LessonReflection.Plan> followUps, long stamp) {}
     record StudentPage(int revision, int sessionVersion, String rosterVersion, int progressVersion,
                        LessonMaterial material, List<LessonStudy.Answer> answers, String reply,
-                       String assignmentDraft, List<LessonWork.Work> work) {}
+                       String assignmentDraft, List<LessonWork.Work> work, List<LessonReflection.Track> reflections,
+                       OffsetDateTime serverTime, long stamp) {}
+
+    public LessonGrowth.Archive growth(String term) {
+        return archive.read(term);
+    }
+
+    public List<LessonWork.Work> history(String sessionId,String workId) {
+        AuthContext.requireTeacher();
+        return work.history(access.view(sessionId,false),workId);
+    }
+
+    private long stamp() {
+        return updates.current(AuthContext.require()).lessons();
+    }
 
     public Index index(String courseId) {
         return access.index(courseId);
@@ -45,14 +72,15 @@ class LessonService {
     private TeacherPage teacherPage(View v) {
         Page p = v.page();
         return new TeacherPage(p.revision(),v.session().version(),p.visible(),p.draft(),p.live(),
-                p.reply(),study.summary(v));
+                p.reply(),study.summary(v),reflection.plans(v.id()),stamp());
     }
 
     private StudentPage studentPage(View v) {
         var state = study.read(v);
+        var now = Times.of(Times.now());
         return new StudentPage(v.page().publication(),v.session().version(),Long.toString(v.seat().version()),
                 state.version(),v.page().live().forStudent(state.answers()),state.answers(),v.page().reply(),
-                state.draft(),work.mine(v));
+                state.draft(),work.mine(v),reflection.mine(v,state,now),now,stamp());
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
@@ -75,7 +103,10 @@ class LessonService {
                             "SELECT COUNT(*) FROM lesson_study WHERE session_id=?",Integer.class,v.id())>0) {
                         throw conflict("已有学习记录，不能改换原题、选项、答案或作业要求。可调整解析，或复用到其他课次");
                     }
-                    if (live!=null && !live.sameTasks(draft)) reply="";
+                    if (live!=null && !live.sameTasks(draft)) {
+                        reply="";
+                        db.update("DELETE FROM lesson_followup WHERE session_id=?",v.id());
+                    }
                     live = draft;
                     draft = null;
                     visible = true;
@@ -89,6 +120,7 @@ class LessonService {
             case "REPLY" -> {
                 if (!visible) throw conflict("请先发布本节课");
                 reply = clean(request.reply,"给全班的回应",600,false);
+                reflection.publish(v,reply,request.followUps,revision);
             }
             default -> throw invalid("不支持的备课操作");
         }
@@ -105,6 +137,8 @@ class LessonService {
                     """,revision,publication,visible?1:0,access.encode(draft),access.encode(live),reply,v.id(),old.revision());
             if (changed!=1) throw conflict("另一页已经更新了本课，请刷新核对");
         }
+        if (!"DRAFT".equals(request.action)) updates.published(v.course().id());
+        updates.lesson("TEACHER",v.course().owner());
         return teacherPage(new View(v.course(),v.session(),null,new Page(revision,publication,visible,draft,live,reply)));
     }
 
@@ -116,6 +150,8 @@ class LessonService {
         if ("SAVE_WORK".equals(request.action()) || "SUBMIT".equals(request.action())) work.ensureEditable(v);
         study.apply(v,request);
         if (submission!=null) work.submit(v,submission);
+        updates.lesson("STUDENT",v.seat().student());
+        if (!"SAVE_WORK".equals(request.action())) updates.lesson("TEACHER",v.course().owner());
         return studentPage(v);
     }
 
@@ -128,7 +164,9 @@ class LessonService {
     public LessonWork.Inbox review(String id, String workId, int page, LessonWork.Review request) {
         AuthContext.requireTeacher();
         View v = access.view(id,true);
-        work.review(v,workId,request);
+        String student=work.review(v,workId,request);
+        updates.lesson("STUDENT",student);
+        updates.lesson("TEACHER",v.course().owner());
         return work.inbox(v,page);
     }
 }

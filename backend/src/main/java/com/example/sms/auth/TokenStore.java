@@ -72,7 +72,19 @@ public class TokenStore {
         int touched = jdbc.update("UPDATE auth_session SET last_seen_at=GREATEST(last_seen_at,?), expires_at=LEAST(absolute_expires_at,GREATEST(expires_at,?)) WHERE token_hash=? AND expires_at>? AND absolute_expires_at>?",
                 now, now + idleMillis, hash, now, now);
         if (touched == 0) return null;
-        List<Map<String, Object>> rows = jdbc.queryForList("SELECT user_id,role FROM auth_session WHERE token_hash=?", hash);
+        return account(token,hash,now);
+    }
+
+    /** Background updates must not extend a browser's idle timeout. */
+    @Transactional
+    public CurrentUser inspect(String token) {
+        return validToken(token)?account(token,digest(token),System.currentTimeMillis()):null;
+    }
+
+    private CurrentUser account(String token,String hash,long now) {
+        List<Map<String, Object>> rows = jdbc.queryForList(
+                "SELECT user_id,role FROM auth_session WHERE token_hash=? AND expires_at>? AND absolute_expires_at>?",
+                hash,now,now);
         if (rows.isEmpty()) return null;
         String id = (String) rows.get(0).get("user_id");
         if (Role.ADMIN.name().equals(rows.get(0).get("role"))) {

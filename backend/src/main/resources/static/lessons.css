@@ -33,6 +33,44 @@
 #lessons #lesson-status:empty {display:none}
 #lessons #lesson-status:not(.warn) {color:var(--pri)}
 #lessons[aria-busy=true] {cursor:progress}
+#lesson-live:empty {display:none}
+#lesson-live:not(:empty) {color:var(--pri);font-size:14px}
+#lessons .ls-smooth {display:flex;align-items:center;gap:10px}
+#lessons .ls-smooth svg {flex:none}
+#lessons .ls-corner {opacity:0;transform-origin:24px 19px}
+@media (prefers-reduced-motion:no-preference) {
+  #lessons .ls-unfold .ls-corner {animation:folio-unfold .65s ease-out}
+  #lessons .ls-unfold .ls-check {animation:folio-check .32s .32s both;stroke-dasharray:22}
+}
+@keyframes folio-unfold {
+  0% {transform:rotate3d(1,-1,0,0deg);opacity:1}
+  72% {transform:rotate3d(1,-1,0,166deg);opacity:.85}
+  100% {transform:rotate3d(1,-1,0,180deg);opacity:0}
+}
+@keyframes folio-check {from {stroke-dashoffset:22} to {stroke-dashoffset:0}}
+#lessons .ls-compare {margin-top:14px;container-type:inline-size}
+#lessons .ls-history {min-width:0}
+#lessons .ls-compare select.input {min-width:8em;width:auto}
+#lessons .ls-drafts {display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px}
+#lessons .ls-drafts del {color:inherit;background:color-mix(in srgb,#c75135 18%,transparent)}
+#lessons .ls-drafts ins {color:inherit;background:color-mix(in srgb,#159c80 20%,transparent)}
+@container (max-width:420px) {
+  #lessons .ls-drafts {grid-template-columns:minmax(0,1fr)}
+}
+#growth {max-width:900px;margin:0 auto;display:grid;gap:18px;line-height:1.65;overflow-wrap:anywhere;padding-bottom:40px}
+#growth :where(h1,h2,p,ol) {margin:0}
+#growth h1,#growth h2 {font-family:var(--display)}
+#growth h2 {font-size:21px;margin-block:12px}
+#growth small,#growth time {font-size:13px;color:var(--muted)}
+#growth a {color:var(--pri);text-decoration:underline;text-underline-offset:4px}
+#growth .input {max-width:100%;width:auto;min-width:0}
+#growth .ls-copy {white-space:pre-wrap}
+#growth ol {list-style:none;padding:0}
+#growth li {display:grid;grid-template-columns:115px minmax(0,1fr);gap:10px;padding-block:12px;border-top:1px solid var(--line)}
+@media(max-width:540px) {
+  #growth li {grid-template-columns:minmax(0,1fr);gap:3px}
+  #growth .edu-card {max-width:100%;min-width:0}
+}
 @media(max-width:830px) {
   #lessons .ls-columns {grid-template-columns:minmax(0,1fr);gap:16px}
 }

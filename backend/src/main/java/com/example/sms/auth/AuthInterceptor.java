@@ -6,7 +6,8 @@ import java.nio.charset.StandardCharsets;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
-import org.springframework.web.servlet.HandlerInterceptor;
+import org.springframework.web.servlet.AsyncHandlerInterceptor;
+import org.springframework.web.servlet.HandlerMapping;
 
 /**
  * 认证拦截器：每个受保护接口都先过这里。
@@ -15,7 +16,7 @@ import org.springframework.web.servlet.HandlerInterceptor;
  * 越权由各 Service 判断角色与归属后返回 403 FORBIDDEN。
  */
 @Component
-public class AuthInterceptor implements HandlerInterceptor {
+public class AuthInterceptor implements AsyncHandlerInterceptor {
 
     private final TokenStore tokenStore;
     private final BrowserSession browser;
@@ -33,13 +34,19 @@ public class AuthInterceptor implements HandlerInterceptor {
         if (request.getHeader("Authorization") == null && request.getHeader("X-Token") == null) {
             request.setAttribute(COOKIE_TOKEN, browser.authenticate(request));
         }
-        CurrentUser user = tokenStore.resolve(extractToken(request));
+        boolean passive="/api/live".equals(request.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE));
+        CurrentUser user = passive ? tokenStore.inspect(extractToken(request)) : tokenStore.resolve(extractToken(request));
         if (user == null) {
             writeUnauthorized(response);
             return false;
         }
         AuthContext.set(user);
         return true;
+    }
+
+    @Override
+    public void afterConcurrentHandlingStarted(HttpServletRequest request, HttpServletResponse response, Object handler) {
+        AuthContext.clear();
     }
 
     @Override

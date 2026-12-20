@@ -52,6 +52,108 @@ class LessonFlowTest extends ApiTestSupport {
         return ok(putReq(PAGE+"/study", student, body.toString()));
     }
 
+    private String withChallenge(int revision, int days) throws Exception {
+        var body=(ObjectNode)om.readTree(editBody("REPLY",revision));
+        var task=body.putArray("followUps").addObject().put("question",1).put("days",days);
+        task.putObject("challenge").put("prompt","空书架要不要留下？").put("a","留下").put("b","不留")
+                .put("answer","A").put("explanation","空书架也要展示");
+        return body.toString();
+    }
+
+    private ObjectNode revisit(JsonNode page,String choice) {
+        return action(page,"REVISIT").put("question",1).put("choice",choice)
+                .put("followVersion",page.at("/reflections/0/version").asInt());
+    }
+
+    @Test
+    void aFoldNeedsAnIndependentCorrectAttemptBeforeSmoothing() throws Exception {
+        edit("PUBLISH",0);
+        JsonNode start=ok(getReq(PAGE,student));
+        JsonNode wrong=study(action(start,"ANSWER").put("question",1).put("choice","A"));
+        study(action(wrong,"FOLD").put("question",1).put("folded",true));
+        ok(putReq(PAGE,teacher,withChallenge(1,0)));
+        JsonNode available=ok(getReq(PAGE,student));
+        assertThat(available.toString()).contains("空书架要不要留下").doesNotContain("空书架也要展示");
+        assertThat(ok(getReq(PAGE,login("s2026010102"))).toString()).doesNotContain("空书架");
+        ObjectNode first=revisit(available,"B");
+        JsonNode failed=study(first);
+        expect(409,putReq(PAGE+"/study",student,first.toString()));
+        assertThat(failed.toString()).contains("空书架也要展示");
+        expect(409,putReq(PAGE+"/study",student,revisit(failed,"A").put("action","SMOOTH").toString()));
+        expect(409,putReq(PAGE,teacher,withChallenge(2,0).replace("空书架要不要留下","新问题")));
+        JsonNode fixed=study(revisit(failed,"A"));
+        assertThat(fixed.at("/answers/0/folded").asBoolean()).isTrue();
+        JsonNode done=study(revisit(fixed,"A").put("action","SMOOTH"));
+        assertThat(done.at("/answers/0/folded").asBoolean()).isFalse();
+        assertThat(done.at("/reflections/0/tries").asInt()).isEqualTo(2);
+        assertThat(done.at("/reflections/0/smoothedAt").isTextual()).isTrue();
+        assertThat(ok(getReq(PAGE,student)).at("/answers/0/first").asText()).isEqualTo("A");
+        assertThat(jdbc.queryForObject("SELECT version FROM scoresheet WHERE scoresheet_id='sh_01a'",Integer.class)).isEqualTo(6);
+        assertThat(ok(getReq(ROOT+"growth/archive",student)).toString()).contains("完整列出全部学生","下节课先讲","smoothedAt");
+    }
+
+    @Test
+    void postponedQuestionsAreHiddenAndOlderChallengesCannotBeSubmitted() throws Exception {
+        edit("PUBLISH",0);
+        study(action(ok(getReq(PAGE,student)),"FOLD").put("question",1).put("folded",true));
+        ok(putReq(PAGE,teacher,withChallenge(1,2)));
+        JsonNode locked=ok(getReq(PAGE,student));
+        assertThat(locked.at("/reflections/0/opensAt").isTextual()).isTrue();
+        assertThat(locked.toString()).doesNotContain("空书架");
+        expect(409,putReq(PAGE+"/study",student,revisit(locked,"A").toString()));
+        ok(putReq(PAGE,teacher,withChallenge(2,0)));
+        JsonNode live=ok(getReq(PAGE,student));
+        expect(409,putReq(PAGE+"/study",student,revisit(locked,"A").toString()));
+        assertThat(live.toString()).contains("空书架要不要留下");
+        ok(putReq(PAGE,teacher,editBody("REPLY",3).replace("下节课先讲没有选课的同学","")));
+        expect(409,putReq(PAGE+"/study",student,revisit(live,"A").toString()));
+        assertThat(ok(getReq(PAGE,student)).toString()).doesNotContain("空书架");
+    }
+
+    @Test
+    void growthFollowsTheTermAndCurrentEnrollmentWithoutLeakingDrafts() throws Exception {
+        String url=ROOT+"growth/archive";
+        expect(403,getReq(url,teacher));
+        edit("PUBLISH",0);
+        JsonNode s=study(action(ok(getReq(PAGE,student)),"ANSWER").put("question",1).put("choice","A"));
+        s=study(action(s,"ANSWER").put("question",1).put("choice","B"));
+        study(action(s,"SAVE_WORK").put("text","私密草稿"));
+        JsonNode archive=ok(getReq(url,student));
+        assertThat(archive.at("/terms/0/id").asText()).isEqualTo("term_autumn");
+        assertThat(archive.at("/entries/0/questions/0/first").asText()).isEqualTo("A");
+        assertThat(archive.at("/entries/0/questions/0/correct").asBoolean()).isTrue();
+        assertThat(archive.at("/entries/0/questions/0/firstAt").isTextual()).isTrue();
+        assertThat(archive.toString()).doesNotContain("私密草稿","要留下每门","没有匹配也保留");
+        assertThat(ok(getReq(url+"?term=other",student)).path("entries")).isEmpty();
+        assertThat(ok(getReq(url,login("s2026010102"))).path("entries")).isEmpty();
+        edit("WITHDRAW",1);
+        assertThat(ok(getReq(url,student)).path("entries")).isEmpty();
+        edit("PUBLISH",2);
+        ok(deleteReq("/api/teacher/courses/crs_01/members/stu_0101?expectedRosterVersion=0",teacher));
+        assertThat(ok(getReq(url,student)).path("entries")).isEmpty();
+        ok(postReq("/api/teacher/courses/crs_01/members",teacher,"{\"studentId\":\"stu_0101\"}"));
+        assertThat(ok(getReq(url,student)).path("entries")).isEmpty();
+    }
+
+    @Test
+    void liveCursorsDistinguishPrivateProgressFromPublicChanges() throws Exception {
+        String url="/api/live";
+        String other=login("s2026010102");
+        JsonNode initial=ok(getReq(url,student));
+        edit("DRAFT",0);
+        assertThat(ok(getReq(url,student))).isEqualTo(initial);
+        edit("PUBLISH",1);
+        JsonNode published=ok(getReq(url,student));
+        assertThat(published.path("lessons")).isNotEqualTo(initial.path("lessons"));
+        JsonNode peer=ok(getReq(url,other));
+        study(action(ok(getReq(PAGE,student)),"SAVE_WORK").put("text","不能推送正文"));
+        assertThat(ok(getReq(url,other))).isEqualTo(peer);
+        JsonNode own=ok(getReq(url,student));
+        assertThat(own).isNotEqualTo(published);
+        assertThat(own.toString()).doesNotContain("不能推送正文","stu_0101");
+        assertThat(own.path("grades")).isEqualTo(initial.path("grades"));
+    }
+
     @Test
     void revisionsProtectPublicationAndKeepDraftsAndSolutionsPrivate() throws Exception {
         assertThat(ok(getReq(INDEX, student)).path("classes")).isEmpty();
@@ -153,6 +255,12 @@ class LessonFlowTest extends ApiTestSupport {
         JsonNode revised=study(action(mine,"SUBMIT").put("text","修订稿"));
         assertThat(revised.at("/work/0/turn").asInt()).isEqualTo(2);
         assertThat(revised.at("/work/1/text").asText()).isEqualTo("初稿");
+        String history=PAGE+"/work/"+revised.at("/work/0/workId").asText();
+        assertThat(ok(getReq(history,teacher))).hasSize(2);
+        assertThat(ok(getReq(reviewPath,teacher))).hasSize(1);
+        expect(403,getReq(history,teacher2Token()));
+        expect(403,getReq(history,student));
+        assertThat(ok(getReq(ROOT+"growth/archive",student)).at("/entries/0/work/0/turn").asInt()).isEqualTo(2);
         assertThat(ok(getReq(PAGE,login("s2026010102"))).toString()).doesNotContain("修订稿","请指出左表");
     }
 

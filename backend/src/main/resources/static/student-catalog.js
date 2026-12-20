@@ -80,7 +80,7 @@ const StudentCatalog = (() => {
         <div class="study-title"><div><p class="study-kicker">${esc(heading)}</p><h1>${title}</h1></div>
           <span id="student-match-count" role="status"></span></div>
         ${reading?(all.length?'<div class="study-links"><a href="#/campus/enroll">选课与候补</a></div>':''):`<div class="study-links"><a href="#/campus/transcript">学期成绩单</a><a href="#/student/report">个人成绩单</a>
-          <a href="#/campus/weights">分项成绩</a><a href="#/campus/reviews">成绩复核</a><a href="#/campus/attempts">补考与重修</a></div>
+          <a href="#/student/growth">学期成长档案</a><a href="#/campus/weights">分项成绩</a><a href="#/campus/reviews">成绩复核</a><a href="#/campus/attempts">补考与重修</a></div>
           ${Gradebook.studentStrip(all,active)}`}
         ${tools}${table}
         <div id="student-search-empty" hidden>${emptyState({icon:ICON.search,title:'没有匹配的课程',desc:'试试其他学期、名称或课程代码。',action:'清除搜索',actionId:'student-clear-search'})}</div>

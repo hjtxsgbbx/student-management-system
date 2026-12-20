@@ -72,6 +72,7 @@ const Enterprise = (() => {
         const proof = response.headers.get('X-CSRF-Token');
         if (!proof) throw new Error('无法验证当前会话，请重新登录。');
         Store.csrf = proof;
+        Store.live = response.headers.get('X-Folio-Live');
       }
       return data;
     } catch (error) {

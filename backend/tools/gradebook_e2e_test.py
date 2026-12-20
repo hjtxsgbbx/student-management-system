@@ -122,8 +122,8 @@ def test_publish_feedback_refresh_and_print_same_student(page, browser):
         page.get_by_label('给学生的评语').fill('接下来练习事务回滚。')
         page.get_by_role('button', name='保存评语').click()
         expect(page.locator('dialog')).to_have_count(0)
-        pupil.click('#refresh-grades')
-        expect(course).to_contain_text('78.0')
+        # The other browser learns of a publication without a manual reload.
+        expect(course).to_contain_text('78.0', timeout=10000)
         pupil.get_by_role('link', name='个人成绩单').click()
         expect(pupil.locator('#transcript tr').filter(has_text='JavaWeb 应用开发')).to_contain_text('接下来练习事务回滚。')
         assert pupil.pdf(prefer_css_page_size=True).startswith(b'%PDF-')

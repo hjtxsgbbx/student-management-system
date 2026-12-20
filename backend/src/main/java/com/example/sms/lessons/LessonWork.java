@@ -50,6 +50,18 @@ class LessonWork {
                 """,(r,i) -> work(r,false),v.id(),v.seat().student(),v.seat().version());
     }
 
+    List<Work> history(View v, String workId) {
+        // The selected submission identifies the learner, the admission and the latest permitted turn.
+        var items=db.query(COLUMNS + ",s.name,s.sno " + ACTIVE + """
+                AND EXISTS (SELECT 1 FROM lesson_work chosen WHERE chosen.work_id=?
+                    AND chosen.session_id=w.session_id AND chosen.student_id=w.student_id
+                    AND chosen.roster_version=w.roster_version AND chosen.turn_no>=w.turn_no)
+                ORDER BY w.turn_no DESC
+                """,(r,i) -> work(r,true),v.course().id(),v.id(),workId);
+        if (items.isEmpty()) throw missing();
+        return items;
+    }
+
     void ensureEditable(View v) {
         var states = db.queryForList("""
                 SELECT decision FROM lesson_work WHERE session_id=? AND student_id=? AND roster_version=?
@@ -82,19 +94,20 @@ class LessonWork {
         return new Inbox(items,window.page(),counts[0],counts[1]);
     }
 
-    void review(View v, String workId, Review request) {
+    String review(View v, String workId, Review request) {
         v.check(request.revision,request.sessionVersion);
         if (!v.page().visible()) throw conflict("请先恢复发布再批改");
         if (!"ACCEPTED".equals(request.decision) && !"RETURNED".equals(request.decision)) {
             throw invalid("请确认通过或退回修订");
         }
         String feedback = clean(request.feedback,"反馈",1000,true);
-        if (db.queryForObject("SELECT COUNT(*) " + ACTIVE + " AND w.work_id=?",
-                Integer.class,v.course().id(),v.id(),workId)!=1) throw missing();
+        String student=db.queryForList("SELECT w.student_id " + ACTIVE + " AND w.work_id=?",
+                String.class,v.course().id(),v.id(),workId).stream().findFirst().orElseThrow(LessonMaterial::missing);
         int changed = db.update("""
                 UPDATE lesson_work SET decision=?,feedback=?,reviewed_at=?,reviewer_id=?
                 WHERE work_id=? AND session_id=? AND decision='WAITING'
                 """,request.decision,feedback,Times.now(),AuthContext.requireTeacher().userId(),workId,v.id());
         if (changed!=1) throw conflict("这次提交已有反馈，请刷新核对");
+        return student;
     }
 }

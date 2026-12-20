@@ -15,12 +15,14 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
+import com.example.sms.common.LiveUpdates;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class GradebookService {
+    private final LiveUpdates live;
     private final GradebookMapper book;
     private final CourseService courses;
     private final ScoresheetMapper sheets;
@@ -29,8 +31,9 @@ public class GradebookService {
     private final org.springframework.jdbc.core.JdbcTemplate db;
 
     public GradebookService(GradebookMapper book, CourseService courses, ScoresheetMapper sheets,
-                            ScoreMapper scores, GradeAuditRecorder audit, org.springframework.jdbc.core.JdbcTemplate db) {
+                            ScoreMapper scores, GradeAuditRecorder audit, org.springframework.jdbc.core.JdbcTemplate db, LiveUpdates live) {
         this.db=db;
+        this.live=live;
         this.book = book;
         this.courses = courses;
         this.sheets = sheets;
@@ -74,6 +77,7 @@ public class GradebookService {
             else if (book.reviseNote(sheet.getScoresheetId(), studentId, text, version) == 0) throw stale();
         } catch (DuplicateKeyException ex) { throw stale(); }
         audit.feedbackChanged(teacher, sheet, studentId, before, text, Times.now());
+        live.grade(studentId);
         return version + 1;
     }
 

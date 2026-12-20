@@ -61,6 +61,33 @@ const Lessons = (() => {
     </form>`;
   }
 
+  function planHtml(page,n) {
+    const plan=page.followUps.find(p=>p.question===n);
+    const q=plan?.challenge;
+    return `<details data-plan="${n}"><summary>第 ${n} 题 · ${q?'已设置回访':'添加回访题（选填）'}</summary>
+      <div class="ls-fields"><p class="muted">回应后，折角的同学会收到一道新题。有人作答后，题目与开放时间锁定。</p>
+        ${field('nextPrompt'+n,'回访问题',500,q?.prompt,2)}
+        <div class="ls-pair">${field('nextA'+n,'选项 A',240,q?.a)}${field('nextB'+n,'选项 B',240,q?.b)}</div>
+        <label>正确选项<select class="input" name="nextAnswer${n}"><option value="">请选择</option>
+          <option ${q?.answer==='A'?'selected':''}>A</option><option ${q?.answer==='B'?'selected':''}>B</option></select></label>
+        ${field('nextExplanation'+n,'作答后显示的回访解析',800,q?.explanation,3)}
+        <label>几天后开放（0 表示立即）<input class="input" name="nextDays${n}" type="number" value="${plan?.days??2}"
+          min="0" max="30" step="1" required></label>
+        ${plan?.opensAt?`<small>开放时间　${date(plan.opensAt)}</small>`:''}
+      </div></details>`;
+  }
+
+  function readPlans(form) {
+    const values=new FormData(form);
+    return [1,2].map(n=>{
+      const read=k=>values.get('next'+k+n).trim();
+      const challenge={prompt:read('Prompt'),a:read('A'),b:read('B'),answer:read('Answer'),explanation:read('Explanation')};
+      const days=read('Days');
+      if (!days || !form.elements['nextDays'+n].validity.valid) throw new Error('回访开放天数应为 0 至 30 的整数。');
+      return {question:n,days:Number(days),challenge:Object.values(challenge).some(Boolean)?challenge:null};
+    });
+  }
+
   function overview(page) {
     const count=n=>n==null?'样本较少':n+' 人';
     return `<section class="edu-card ls-fields" id="lesson-summary">
@@ -74,6 +101,7 @@ const Lessons = (() => {
         :'<p class="muted">发布后，在这里看大家希望再听哪一步。</p>'}
       ${page.published?`<form id="lesson-reply" class="ls-fields">
         ${field('reply','回应全班（清空后发布可撤回回应）',600,page.reply,3)}
+        ${planHtml(page,1)}${planHtml(page,2)}
         <div class="edu-toolbar">${btn('reply','发布回应',true)}${btn('withdraw','撤回本课')}</div>
       </form>`:''}
     </section>`;
@@ -86,6 +114,7 @@ const Lessons = (() => {
         <b>${esc(w.name)} · ${esc(w.sno)}　第 ${w.turn} 稿</b>
         <small>${date(w.submittedAt)}　${stateName[w.decision]}</small>
         <p>${text(w.text)}</p>
+        ${w.turn>1?Revisions.controls():''}
         ${w.decision==='WAITING' && visible?`${field('feedback','给这位同学的反馈',1000,notes.get(w.workId),3)}
           <div class="edu-toolbar">${btn('return','退回修订')}${btn('accept','通过',true)}</div>`
           :w.feedback?`<p>反馈　${text(w.feedback)}</p>`:''}
@@ -93,16 +122,35 @@ const Lessons = (() => {
       ${pages>1?`<div class="edu-toolbar">${data.page>1?btn('prev','上一页'):''}${data.page} / ${pages}${data.page<pages?btn('next','下一页'):''}</div>`:''}`;
   }
 
+  function revisitHtml(t,i) {
+    if (t.smoothedAt) return `<div class="ls-feedback ls-smooth" role="status">
+      <svg viewBox="0 0 36 30" width="34" height="28" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <path d="M4 3h27v23H4zM10 11h12m-12 5h8"/><path class="ls-corner" d="M17 26L31 12H17Z" fill="var(--card)"/>
+        <path class="ls-check" d="m20 19 4 4 9-11"/></svg>
+      折角已抚平 · ${date(t.smoothedAt)}</div>`;
+    if (!t.opensAt) return '';
+    if (!t.challenge) return `<p class="muted">老师留了一道新题，${date(t.opensAt)} 开放回访。</p>`;
+    const q=t.challenge;
+    return `<div class="ls-block ls-fields ls-revisit"><h3>折角回访 · 第 ${i+1} 题</h3>
+      <p>${text(q.prompt)}</p>
+      ${t.solvedAt?'':['A','B'].map(key=>`<button type="button" class="btn ghost ls-option"
+        data-revisit="${key}" aria-pressed="${t.last===key}"><b>${key}</b><span>${esc(key==='A'?q.a:q.b)}</span></button>`).join('')}
+      ${t.tries?`<div class="ls-feedback" role="status"><b>${t.solvedAt?'答对了':'再试一次'} · 第 ${t.tries} 次选 ${t.last}</b>
+        <p>${text(q.explanation)}</p></div>`:''}
+      ${t.solvedAt?'<button class="btn primary" type="button" data-smooth>抚平折角</button>':''}</div>`;
+  }
+
   function questionHtml(page,i) {
-    const q=page.material.questions[i], a=page.answers[i];
+    const q=page.material.questions[i], a=page.answers[i], t=page.reflections[i];
     const option=key=>`<button type="button" class="btn ghost ls-option" data-choice="${key}" aria-pressed="${a.last===key}">
         <b>${key}</b><span>${esc(key==='A'?q.a:q.b)}</span></button>`;
     return `<div class="edu-toolbar"><h3>${i?'换一个情境':'先试一题'}</h3>
-      <button class="btn text" data-fold aria-pressed="${a.folded}" type="button">${a.folded?'已折角 · 取消':'折个角，想听讲解'}</button></div>
+      ${t.smoothedAt?'':`<button class="btn text" data-fold aria-pressed="${a.folded}" type="button">${a.folded?'已折角 · 取消':'折个角，想听讲解'}</button>`}</div>
       <p>${text(q.prompt)}</p>${option('A')}${option('B')}
       ${a.tries?`<div class="ls-feedback" role="status">
         <b>${q.answer===a.last?'答对了':'再试一次'}　·　首次选 ${a.first}，本次选 ${a.last}</b>
-        <p>${text(q.explanation)}</p></div>`:''}`;
+        <p>${text(q.explanation)}</p></div>`:''}
+      ${a.folded||t.smoothedAt?revisitHtml(t,i):''}`;
   }
 
   function workHtml(page,due) {
@@ -114,6 +162,7 @@ const Lessons = (() => {
         ${field('work',current?'修订作业':'我的作业',4000,page.assignmentDraft,5)}
         <small>暂存仅自己可见。提交后老师可看到姓名、学号和正文。</small>
         <div class="edu-toolbar">${btn('draft-work','暂存作业')}${btn('submit','提交作业',true)}</div></form>`:''}
+      ${page.work.length>1?Revisions.controls():''}
       ${page.work.map(w=>`<div class="ls-block"><strong>第 ${w.turn} 稿 · ${stateName[w.decision]}</strong>
         <small>　${date(w.submittedAt)} 已收</small><p>${text(w.text)}</p>
         ${w.feedback?`<p class="ls-feedback">老师的反馈　${text(w.feedback)}</p>`:''}</div>`).join('')}`;
@@ -196,12 +245,13 @@ const Lessons = (() => {
 
     function mount() {
       const versions=teacher?`<span id="lesson-visibility" class="chip">${page.published?'已发布':'未发布'}${page.draft?' · 有草稿':''}</span>`:'';
-      root.innerHTML=`<div class="edu-toolbar">${backLink}<a href="#/campus/timetable?session=${path()}">查看课表</a></div>
+      root.innerHTML=`<div class="edu-toolbar">${backLink}${teacher?'':'<a href="#/student/growth">学期成长档案</a>'}<a href="#/campus/timetable?session=${path()}">查看课表</a></div>
         <div class="section-head"><h1>${esc(index.name)}</h1>${versions}</div>
         <div class="edu-toolbar">
           ${index.classes.length>3?'<input type="search" class="input" aria-label="搜索课次" id="lesson-query" placeholder="按日期、教室或目标筛选">':''}
           <select id="lesson-select" aria-label="选择课次" class="input"></select>
           ${btn('refresh','刷新')}</div>
+        <div id="lesson-live" role="status"></div>
         <div id="lesson-status" role="status" aria-live="polite"></div>
         ${teacher?teacherView(index,row,page):studentView(index,row,page)}`;
       updateOptions();
@@ -261,26 +311,77 @@ const Lessons = (() => {
       updateOptions(find('#lesson-query')?.value);
     }
 
-    async function start() {
+    let loaded=false, syncing=false, waiting=0, timed=false, wake, retry;
+    function waitUntilDue() {
+      clearTimeout(wake);
+      if (teacher || !page) return;
+      const next=page.reflections.filter(t=>t.opensAt && !t.challenge)
+        .map(t=>Date.parse(t.opensAt)-Date.parse(page.serverTime)).sort((a,b)=>a-b)[0];
+      if (next!=null) wake=setTimeout(()=>{timed=true; sync();},Math.min(Math.max(500,next+200),2147483000));
+    }
+    function defer(reason) {
+      const note=find('#lesson-live');
+      if (note && reason) note.textContent=reason;
+      clearTimeout(retry);
+      retry=setTimeout(sync,reason?2500:500);
+    }
+    function editing() {
+      return busy || dirty() || document.querySelector('dialog[open]') ||
+        find('input:focus,textarea:focus,select:focus');
+    }
+    async function sync() {
+      if (!view.current() || !loaded || syncing || (!timed && !waiting)) return;
+      if (!timed && page && page.stamp>=waiting) { waiting=0; return; }
+      if (editing()) return defer(dirty()?'有新的学习记录。当前输入已保留，保存或放弃编辑后再同步。':'');
+      syncing=true;
+      const observed=waiting;
       try {
-        index=await call('GET','course/'+enc(courseId));
-        const classes=index.classes;
-        row=requested ? classes.find(s=>s.sessionId===requested)
-          : classes.find(s=>s.date>index.today || (s.date===index.today && s.end>index.now)) || classes.at(-1);
+        if (!await start(true)) return defer('');
+        if (observed===waiting) waiting=0;
+        timed=false;
+      } catch(error) {
+        if (!view.current()) return;
+        if ([403,404].includes(error.status) && !editing()) return go(location.hash);
+        return defer('同步暂时中断，将自动重试。');
+      } finally {
+        syncing=false;
+      }
+      if (waiting) defer('');
+    }
+    root.addEventListener('folio:lesson-update',e=>{waiting=e.detail; sync();});
+    document.addEventListener('folio:route-start',()=>{clearTimeout(wake);clearTimeout(retry);},{once:true});
+
+    async function start(automatic=false) {
+      const before=page;
+      try {
+        const latest=await call('GET','course/'+enc(courseId));
+        const classes=latest.classes;
+        const chosen=requested ? classes.find(s=>s.sessionId===requested)
+          : classes.find(s=>s.date>latest.today || (s.date===latest.today && s.end>latest.now)) || classes.at(-1);
+        const next=chosen?await call('GET',enc(chosen.sessionId)):null;
+        // A keystroke, write or navigation can overtake either GET.
+        if (automatic && (before!==page || editing())) return false;
+        if (chosen && next.sessionVersion!==chosen.version) throw new Error('课次刚刚调整，请刷新核对。');
+        index=latest;
+        row=chosen;
+        page=next;
+        waitUntilDue();
         if (!row) {
           const message=teacher?'没有这次排课，请先在课表安排上课时间。':'本课次暂无已发布的学习内容。';
           root.innerHTML=`${backLink}<section class="edu-card ls-fields"><h2>${esc(index.name)}</h2>
             <p>${message}</p><div class="edu-toolbar"><a href="#/campus/timetable">查看课表</a>
             ${classes.length?`<a href="${url(courseId)}">查看其他课次</a>`:''}${btn('refresh','刷新')}</div></section>`;
           root.onclick=interact;
-          return;
+          return true;
         }
-        page=await call('GET',path());
-        if (page.sessionVersion!==row.version) throw new Error('课次刚刚调整，请刷新核对。');
+        const scroll=window.scrollY;
         mount();
-        if (teacher && page.live?.assignment) await loadInbox(1);
+        if (teacher && page.live?.assignment) await loadInbox(automatic && inbox?inbox.page:1);
+        if (automatic && view.current()) window.scrollTo({top:scroll,behavior:'instant'});
+        return true;
       } catch(error) {
         if (!view.current()) return;
+        if (automatic) throw error;
         if (find('#lesson-status')) return status('读取作业失败。'+error.message,true);
         root.innerHTML=backLink+errorState(error,'retry-lessons');
         find('#retry-lessons').onclick=()=>render(courseId,requested);
@@ -308,7 +409,12 @@ const Lessons = (() => {
         root.setAttribute('aria-busy','true');
         root.inert=true;
         status('');
-        if (teacher) await teach(action,form);
+        if (action==='compare') {
+          if (!Revisions.close(button)) {
+            const versions=teacher?await call('GET',path()+'/work/'+enc(form.dataset.review)):page.work;
+            Revisions.show(button,versions);
+          }
+        } else if (teacher) await teach(action,form);
         else await learn(button,action);
       } catch(error) {
         if (!view.current()) return;
@@ -351,7 +457,11 @@ const Lessons = (() => {
         if (!form.checkValidity()) throw new Error('请检查建议提交天数，应为 0 至 365 的整数。');
         payload.material=readMaterial(form);
       }
-      if (action==='reply') payload.reply=form.elements.reply.value.trim();
+      if (action==='reply') {
+        payload.reply=form.elements.reply.value.trim();
+        payload.followUps=readPlans(form);
+        if (!payload.reply && payload.followUps.some(p=>p.challenge) && !page.reply) throw new Error('请先填写给全班的回应。');
+      }
       page=await call('PUT',path(),payload);
       if (form) delete form.dataset.edited;
       syncRow();
@@ -379,7 +489,11 @@ const Lessons = (() => {
         rosterVersion:page.rosterVersion,progressVersion:page.progressVersion};
       if (box) {
         payload.question=Number(box.dataset.question);
-        if (button.hasAttribute('data-fold')) {
+        if (button.hasAttribute('data-smooth') || button.hasAttribute('data-revisit')) {
+          payload.action=button.hasAttribute('data-smooth')?'SMOOTH':'REVISIT';
+          payload.choice=button.dataset.revisit;
+          payload.followVersion=page.reflections[payload.question-1].version;
+        } else if (button.hasAttribute('data-fold')) {
           payload.action='FOLD';
           payload.folded=!page.answers[payload.question-1].folded;
         } else {
@@ -392,15 +506,23 @@ const Lessons = (() => {
         payload.text=find('[name=work]').value;
       }
       page=await call('PUT',path()+'/study',payload);
+      waitUntilDue();
       syncRow();
       if (box) {
         box.innerHTML=questionHtml(page,payload.question-1);
         if (find('#lesson-record')) find('#lesson-record').innerHTML=record(page);
-        const next=box.querySelector(payload.choice?'[data-choice="'+payload.choice+'"]':'[data-fold]');
+        const target=payload.action==='REVISIT'?'[data-smooth],[data-revisit="'+payload.choice+'"]'
+          :payload.action==='SMOOTH'?'.ls-smooth':payload.choice?'[data-choice="'+payload.choice+'"]':'[data-fold]';
+        const next=box.querySelector(target);
         root.inert=false;
-        next.focus({preventScroll:true});
-        if (payload.choice) box.querySelector('.ls-feedback').scrollIntoView({block:'nearest'});
-        else status(payload.folded?'已折角，老师可查看汇总':'已取消折角');
+        if (payload.action==='SMOOTH' && next) {
+          next.tabIndex=-1;
+          if (!matchMedia('(prefers-reduced-motion: reduce)').matches) next.classList.add('ls-unfold');
+        }
+        next?.focus({preventScroll:true});
+        if (payload.action==='FOLD') status(payload.folded?'已折角，老师可查看汇总':'已取消折角');
+        else (payload.action==='REVISIT'?box.querySelector('.ls-revisit .ls-feedback'):box.querySelector('.ls-feedback'))
+          ?.scrollIntoView({block:'nearest'});
       } else {
         find('#lesson-work').innerHTML=workHtml(page,row.due);
         status(action==='submit'?'作业已提交，已生成回执':'作业已暂存');
@@ -408,6 +530,8 @@ const Lessons = (() => {
     }
 
     await start();
+    loaded=true;
+    sync();
   }
 
   return {url,render,dirty};
