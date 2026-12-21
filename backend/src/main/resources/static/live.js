@@ -47,7 +47,7 @@ const FolioLive = (() => {
     const route=location.hash.split('?')[0];
     if (grades) {
       stuCache=null;
-      if (Store.me?.role==='STUDENT') toast('成绩或教师评语有更新，可到「成绩」查看。');
+      if (Store.me?.role==='STUDENT') toast('成绩或教师评语有更新，可到「成绩」查看。', false, true);
     }
     if (calendar) stuCache=null;
     if ((lessons || calendar) && route.startsWith('#/lessons/')) {
@@ -57,11 +57,11 @@ const FolioLive = (() => {
     if (Store.me?.role==='TEACHER') {
       if ((grades || calendar) && (route==='#/teacher/dashboard' || app.querySelector('.score-table'))) {
         refresh(Enterprise.scope());
-      } else if (calendar) toast('课表或授课范围已更新，请核对最新安排。');
+      } else if (calendar) toast('课表或授课范围已更新，请核对最新安排。', false, true);
       return;
     }
     if (Store.me?.role!=='STUDENT') return;
-    if (lessons && route!=='#/student/growth') toast('课次学习有更新，可查看最新内容。');
+    if (lessons && route!=='#/student/growth') toast('课次学习有更新，可查看最新内容。', false, true);
     const gradesView=/^#\/student\/(grades|report|courses)(\/|$)/.test(route) ||
       ['#/campus/transcript','#/campus/weights'].includes(route);
     const timetable=['#/campus/timetable','#/campus/exams'].includes(route);

@@ -179,7 +179,14 @@
     position:relative;padding:3px 9px;border-radius:4px;
     color:var(--ink);background:var(--card)
   }
-  .shell .study-title.river-host .svc-search {background:var(--card)}
+  .shell .service-index .study-title.river-host {
+    display:grid;grid-template-columns:minmax(0,1fr) auto min(44%,490px)
+  }
+  .shell .service-index .study-title.river-host > div:not(.river-art) {max-width:100%;overflow-wrap:anywhere}
+  .shell .service-index .study-title.river-host > .river-art {
+    position:relative;inset:auto;width:auto;align-self:stretch;grid-area:1/3
+  }
+  .shell .service-index .svc-search {justify-self:start}
   #app .shell #transcript > header.river-host {background:none}
   .shell #transcript > header .river-art {--paper:var(--card);right:7%}
   .shell .binding-art .binding-hills.river-host {
@@ -192,6 +199,10 @@
   .shell .binding-hills .river-sun {opacity:.45}
   .shell .binding-hills .river-art .river-boat {opacity:.75}
 }
+@media screen and (max-width:920px) {
+  .shell .service-index .study-title.river-host {grid-template-columns:minmax(0,1fr) 43%;row-gap:4px}
+  .shell .service-index .study-title.river-host > .river-art {grid-area:1/2/3/3}
+}
 @media screen and (max-width:790px) {
   .shell .study-title.river-host {min-height:85px}
   .shell .study-title > .river-art {width:min(92%,344px)}
@@ -203,5 +214,5 @@
 @media screen and (max-width:480px) {
   .shell .reading-desk .study-title.river-host {min-height:56px}
   .shell .reading-desk .study-title .river-art {width:65%}
-  .shell .service-index .study-title.river-host {align-items:flex-start;flex-direction:column;gap:9px}
+  .shell .service-index .study-title.river-host {column-gap:6px}
 }

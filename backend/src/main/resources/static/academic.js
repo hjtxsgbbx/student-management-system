@@ -14,6 +14,13 @@ const AcademicUI = (() => {
   const memo = (name,title) => label(title,'<textarea class="input" rows="2" maxlength="500" required name="'+name+'"></textarea>');
   const card = (title,content) => '<section class="edu-card"><h2>'+title+'</h2>'+content+'</section>';
   const empty = msg => '<p class="ac-empty">'+msg+'</p>';
+  // Each route gets a new root. Drafts survive desk updates, never a sign-out or route change.
+  const drafts=new WeakMap();
+  function dirty() {
+    const root=document.getElementById('campus-view');
+    return !!(drafts.get(root)?.size || root?.querySelector('.ac-form[data-edited]'));
+  }
+  const busy=()=>!!document.querySelector('#campus-view .ac-desk[aria-busy="true"]');
 
   async function render(ctx, selected, message='', page=1, refresh=false) {
     const {api,root,esc:e,role,user,active}=ctx;
@@ -24,13 +31,17 @@ const AcademicUI = (() => {
     const view = Object.hasOwn(tabs,asked)?asked:'inbox';
     const data=await api('GET',base+'?page='+page);
     if (!active()) return;
+    const notes=drafts.get(root) || new Map();
+    drafts.set(root,notes);
     const board=data.board || {};
     const courses=board.courses || [];
     const course=id=>courses.find(c=>c.courseId===id);
-    const option=(key,text,on=false)=>'<option value="'+e(String(key))+'"'+(on?' selected':'')+'>'+e(String(text))+'</option>';
+    const option=(key,text,on=false,disabled=false)=>'<option value="'+e(String(key))+'"'+(on?' selected':'')+
+      (disabled?' disabled':'')+'>'+e(String(text))+'</option>';
     const select=(key,title,items)=>label(title,'<select name="'+key+'" class="input"'+(key==='classId'?'':' required')+'>'+items+'</select>');
     const placeholder=caption=>option('',caption);
-    const today=shortDate(data.now);
+    const today=data.today || shortDate(data.now);
+    const localTime=(data.localTime || String(data.now || '').slice(11,19)).slice(0,8);
     const terms=data.terms.map(t=>option(t.term_id,t.title)).join('');
     const courseName=c=>c.code+' · '+c.name+' · '+c.sectionCode+' · '+c.term;
 
@@ -39,24 +50,36 @@ const AcademicUI = (() => {
         const mine=role===r.actor_role && user.userId===r.actor_id;
         const pending=['OFFICE','TEACHER'].includes(r.status);
         const approve=(admin && r.status==='OFFICE') || (teacher && r.status==='TEACHER' && !mine);
+        const saved=notes.get(r.request_id);
+        if (saved && (!approve || saved.version!==r.version)) notes.delete(r.request_id);
+        const identity=approve ? (r.actor_sno?' · 学号 '+r.actor_sno:' · 编号 '+r.actor_id) : '';
+        const opening=r.course_id?' · 开课编号 '+r.course_id:'';
         const actions = approve ? memo('note',r.kind==='APPEAL'?'复核结论及处理说明':'办理意见')+
           '<div class="ac-actions">'+button('驳回','value="REJECT"','ghost')+button('通过','value="APPROVE"')+'</div>' :
           mine && pending ? button('撤回申请','value="WITHDRAW"','ghost') : '';
         const item=document.createElement('article');
         item.className='ac-request';
         item.innerHTML='<header><strong>'+kinds[r.kind]+' · '+e(r.summary)+'</strong><span class="edu-tag'+(pending?' warm':'')+'">'+states[r.status]+'</span></header>'+
-          '<small>'+e(r.actor_name)+' · '+e(shortDate(r.submitted_at))+'</small><p>'+e(r.reason)+'</p>'+
+          '<small>'+e(r.actor_name+identity+opening)+' · '+e(shortDate(r.submitted_at))+'</small><p>'+e(r.reason)+'</p>'+
           (r.evidence?'<p>材料凭据　'+e(r.evidence)+'</p>':'')+
           (r.teacher_note?'<p>教师意见　'+e(r.teacher_note)+'</p>':'')+
           (r.decision?'<p>办理结果　'+e(r.decision)+'</p>':'')+
           (actions?'<form>'+actions+'</form>':'');
         const form=item.querySelector('form');
+        if (approve) {
+          const note=form.elements.note;
+          note.value=notes.get(r.request_id)?.text || '';
+          note.oninput=()=>{
+            if (note.value) notes.set(r.request_id,{version:r.version,text:note.value});
+            else notes.delete(r.request_id);
+          };
+        }
         if (form) form.onsubmit=event=>{
           event.preventDefault();
           const action=event.submitter?.value;
           if (!action) return;
           send(form,'POST','/requests/'+r.request_id+'/decision',
-            {action,version:r.version,note:form.elements.note?.value},'办理结果已保存','inbox');
+            {action,version:r.version,note:form.elements.note?.value},'办理结果已保存','inbox',r.request_id);
         };
         return item;
       });
@@ -68,8 +91,8 @@ const AcademicUI = (() => {
         controls.className='ac-actions';
         controls.innerHTML=button('上一页',p.page===1?'disabled':'','ghost')+'<span>'+p.page+' / '+Math.ceil(p.total/p.size)+'</span>'+
           button('下一页',p.page*p.size>=p.total?'disabled':'','ghost');
-        controls.firstChild.onclick=()=>render(ctx,'inbox','',p.page-1);
-        controls.lastChild.onclick=()=>render(ctx,'inbox','',p.page+1);
+        controls.firstChild.onclick=()=>reload(p.page-1);
+        controls.lastChild.onclick=()=>reload(p.page+1);
         target.firstChild.append(controls);
       }
     };
@@ -81,30 +104,24 @@ const AcademicUI = (() => {
       Object.entries(tabs).map(([k,v])=>'<a href="#/campus/requests?view='+k+'"'+(view===k?' aria-current="page"':'')+'>'+v+'</a>').join('')+
       '<button class="btn ghost ac-refresh" type="button">刷新</button></nav><div role="status" class="ac-message">'+e(message)+'</div><div class="ac-content"></div></div>';
     const target=root.querySelector('.ac-content');
-    let busy=false;
-    root.querySelector('.ac-refresh').onclick=()=>{
-      if (busy) return;
-      busy=true;
-      render(ctx,view,'已刷新',page,true).catch(err=>{
-        if (active()) ctx.toast(err.message,true);
-      }).finally(()=>{busy=false;});
-    };
-    async function send(form,method,path,body,done,next=view) {
-      if (busy || !active()) return;
-      busy=true;
+    const desk=root.querySelector('.ac-desk');
+    const currentPage=data.page.page;
+    root.querySelector('.ac-refresh').onclick=()=>reload(currentPage,true);
+    function reload(number,refresh=false) {
+      return run(()=>render(ctx,view,refresh?'已刷新':'',number,refresh));
+    }
+    async function run(task,form,progress) {
+      if (!active() || desk.hasAttribute('aria-busy')) return;
+      desk.setAttribute('aria-busy','true');
       const status=root.querySelector('.ac-message');
-      status.textContent='正在提交…';
-      const buttons=[...form.querySelectorAll('button')];
-      buttons.forEach(b=>b.disabled=true);
+      status.setAttribute('role','status');
+      status.textContent=progress || (form?'正在提交…':'正在读取…');
+      const controls=[...desk.querySelectorAll('button:enabled')];
+      if (form) controls.push(...form.querySelectorAll('input:enabled, select:enabled, textarea:enabled'));
+      controls.forEach(c=>c.disabled=true);
       try {
-        await api(method,base+path,body);
-        if (!active()) return;
-        if (next!==view) {
-          ctx.toast(done);
-          ctx.navigate('requests?view='+next);
-        } else {
-          await render(ctx,next,done);
-        }
+        await task();
+        return true;
       } catch (err) {
         if (active()) {
           status.textContent=err.message;
@@ -112,8 +129,28 @@ const AcademicUI = (() => {
           ctx.toast(err.message,true);
         }
       } finally {
-        busy=false;
-        buttons.forEach(b=>b.disabled=false);
+        desk.removeAttribute('aria-busy');
+        controls.forEach(c=>c.disabled=false);
+      }
+    }
+    async function send(form,method,path,body,done,next=view,requestId=null) {
+      const saved=await run(async ()=>{
+        await api(method,base+path,body);
+        if (!active()) return;
+        if (requestId) notes.delete(requestId);
+        delete form.dataset.edited;
+        if (next===view) {
+          try {
+            await render(ctx,next,done,currentPage);
+          } catch (err) {
+            if (requestId && active()) form.replaceWith(done+'，请刷新查看最新状态。');
+            throw err;
+          }
+        }
+      },form);
+      if (saved && active() && next!==view) {
+        ctx.toast(done);
+        ctx.navigate('requests?view='+next);
       }
     }
 
@@ -147,19 +184,29 @@ const AcademicUI = (() => {
 
     function apply() {
       const conflict=params.get('conflict');
+      const replacing=conflict && params.get('replaceCourseId');
       const options=teacher?['MOVE','CANCEL','EXTRA']:['DEFER','CREDIT','CONFLICT','APPEAL'];
       target.innerHTML=card('填写申请','<form class="ac-form">'+
         select('kind','申请事项',options.map(k=>option(k,kinds[k],k==='CONFLICT' && !!conflict)).join(''))+
         '<div data-fields></div>'+memo('reason','申请理由')+button('提交申请')+'</form>');
       const form=target.querySelector('form'), f=form.elements, fields=form.querySelector('[data-fields]');
-      const upcoming=kind=>board.sessions.filter(s=>s.kind===kind && s.date>=today && !s.rollTaken && !s.hasLeave);
-      const sessionOptions=kind=>placeholder('请选择场次')+upcoming(kind).map(s=>option(s.sessionId,
-        courseName(course(s.courseId))+' · '+s.date+' '+s.start.slice(0,5))).join('');
+      if (editor && editor.hasAttribute('data-edited')) form.dataset.edited='true';
+      form.oninput=event=>{
+        if (event.target!==f.kind) form.dataset.edited='true';
+      };
+      const upcoming=kind=>board.sessions.filter(s=>s.kind===kind && !s.rollTaken && !s.hasLeave &&
+        (s.date>today || (s.date===today && s.start.slice(0,8)>localTime)));
+      const sessionOptions=kind=>placeholder('请选择场次')+upcoming(kind).map(s=>{
+        const blocked=f.kind.value==='CANCEL' && s.hasArchivedLeave;
+        return option(s.sessionId,courseName(course(s.courseId))+' · '+s.date+' '+s.start.slice(0,5)+
+          (blocked?' · 已有请假归档，不能停课':''),false,blocked);
+      }).join('');
       function change() {
         const kind=f.kind.value;
         let html='';
         if (kind==='CREDIT') {
-          const credits=data.credits.filter(c=>c.limit!=null);
+          const credits=data.credits.filter(c=>c.limit!=null && data.terms.some(t=>
+            t.term_id===c.termId && (!t.ends_on || shortDate(t.ends_on)>=today)));
           html=select('termId','学期',placeholder('请选择设有上限的学期')+credits.map(c=>option(c.termId,
             data.terms.find(t=>t.term_id===c.termId).title+' · 已选 '+c.enrolled+' / 上限 '+Math.max(c.limit,c.approved||0))).join(''))+
             field('amount','申请后的总学分上限','number','required min="0.01" max="999" step="0.01"');
@@ -168,14 +215,18 @@ const AcademicUI = (() => {
             field('evidence','材料凭据','text','required maxlength="500" placeholder="填写证明编号或已提交材料的查验说明"')+
             '<small>请在开考前提交。任课教师初审、教务终审后自动回写缓考。请勿填写病历等敏感信息。</small>';
         } else if (kind==='CONFLICT') {
-          html=field('courseId','目标开课编号','text','maxlength="32" required value="'+e(conflict || '')+'"')+
-            '<small>仅用于允许例外且确有时间冲突的课程。批准后须在选课截止前返回选课页确认。</small>';
+          html=field('courseId','目标开课编号','text','maxlength="32" required value="'+e(conflict || '')+'"'+(replacing?' readonly':''))+
+            (replacing?'<small>换班申请 · 原班 '+e(replacing)+'。审批通过后仍须在选课页确认换班。</small>':
+              '<small>仅用于允许例外且确有时间冲突的课程。批准后须在选课截止前返回选课页确认。</small>');
         } else if (kind==='APPEAL') {
           html=select('courseId','本人抽签记录',placeholder('选择已抽签课程')+
-            data.lotteries.filter(l=>l.draw_rank).map(l=>option(l.course_id,l.subject_code+' · '+l.name+' · 第 '+l.draw_rank+' 位')).join(''));
+            data.lotteries.filter(l=>l.draw_rank).map(l=>option(l.course_id,
+              l.subject_code+' · '+l.name+' · 班号 '+l.section_code+' · '+l.title+' · 第 '+l.draw_rank+' 位')).join(''));
         } else {
           html=kind==='EXTRA'?select('courseId','教学班',placeholder('选择教学班')+courses.map(c=>option(c.courseId,courseName(c))).join('')):
             select('sessionId','原课次',sessionOptions('CLASS'));
+          if (kind==='CANCEL' && upcoming('CLASS').some(s=>s.hasArchivedLeave))
+            html+='<small>已有请假归档的课次须保留，不能停课，可申请调课。</small>';
           if (kind!=='CANCEL') html+='<div class="ac-grid">'+field('date','新日期','date','min="'+today+'" required')+
             select('roomId','教室',board.rooms.map(r=>option(r.roomId,r.name+' · '+r.capacity+' 席')).join(''))+
             field('start','开始','time')+field('end','结束','time')+'</div>';
@@ -191,14 +242,51 @@ const AcademicUI = (() => {
           const input=f.namedItem(name);
           if (!input) continue;
           input.value=value;
-          if (input.tagName==='SELECT' && input.value!==value) {
+          if (input.tagName==='SELECT' && (input.value!==value || input.selectedOptions[0]?.disabled)) {
+            input.value='';
             root.querySelector('.ac-message').textContent='已刷新，原选项已不可用，请重新选择。';
           }
         }
       }
-      form.onsubmit=event=>{
+      async function reviewConflict(body) {
+        body.courseId=body.courseId.trim();
+        if (!refresh && body.courseId===conflict && params.has('expectedRevision') && params.get('expectedCode')) {
+          body.expectedRevision=Number(params.get('expectedRevision'));
+          body.expectedCode=params.get('expectedCode');
+          if (replacing) {
+            body.replaceCourseId=replacing;
+            body.expectedSourceRosterVersion=params.get('expectedSourceRosterVersion');
+          }
+          return true;
+        }
+        // A typed ID or a refreshed application has no reviewed offering snapshot.
+        let accepted=false;
+        const checked=await run(async()=>{
+          if (!body.courseId) throw new Error('请填写目标开课编号。');
+          const catalog=await api('GET','/api/schedule/enroll?courseId='+encodeURIComponent(body.courseId));
+          if (!active()) return;
+          const current=catalog.courses.find(c=>c.courseId===body.courseId);
+          if (!current || current.joined) throw new Error('未找到可申请的教学班，请返回选课页重新选择。');
+          const source=catalog.switchSources?.[current.courseId];
+          if (replacing && source?.courseId!==replacing) throw new Error('原班已变化，请返回选课页重新选择。');
+          body.expectedRevision=current.revision;
+          body.expectedCode=current.code;
+          if (source) {
+            body.replaceCourseId=source.courseId;
+            body.expectedSourceRosterVersion=source.rosterVersion;
+          }
+          const origin=source?'从 '+source.sectionCode+' 换至 ':'';
+          accepted=await confirmAction('确认申请冲突选课？'+origin+courseName(current)+' · '+current.teacher);
+        },form,'正在核对教学班…');
+        if (checked && !accepted && active()) {
+          root.querySelector('.ac-message').textContent='已取消核对，申请尚未提交。';
+        }
+        return checked && accepted;
+      }
+      form.onsubmit=async event=>{
         event.preventDefault();
         const body=Object.fromEntries(new FormData(form));
+        if (body.kind==='CONFLICT' && !await reviewConflict(body)) return;
         const s=board.sessions.find(s=>s.sessionId===body.sessionId);
         if (s) body.sessionVersion=s.version;
         if (body.amount) body.amount=Number(body.amount);
@@ -233,22 +321,28 @@ const AcademicUI = (() => {
       for (const l of data.lotteries) {
         const item=document.createElement('article');
         item.className='ac-draw';
-        const drawn=!!l.drawn_at, open=!drawn && today<=shortDate(l.closes_on);
-        const state=states[l.outcome] || (drawn?'已抽签':open?'预选中':'待抽签');
+        const drawn=!!l.drawn_at;
+        const upcoming=!drawn && !l.expired && l.add_opens_on && today<shortDate(l.add_opens_on);
+        const open=l.can_enter ?? (!drawn && !l.expired && !upcoming && today<=shortDate(l.closes_on));
+        const state=l.expired?'学期已结束，未抽签':upcoming?'尚未开放':
+          states[l.outcome] || (drawn?'已抽签':open?'预选中':'待抽签');
         const entries=admin?data.draws.filter(d=>d.course_id===l.course_id):[];
         item.innerHTML='<header><strong>'+e(l.subject_code+' · '+l.name)+'</strong><span class="edu-tag">'+state+'</span></header>'+
-          '<small>'+e(l.title+' · '+l.section_code)+'　'+e(shortDate(l.closes_on))+' 截止</small>'+
+          '<small>'+e(l.title+' · '+l.section_code)+'　'+(l.add_opens_on?e(shortDate(l.add_opens_on))+' 开放 · ':'')+
+          e(shortDate(l.closes_on))+' 截止</small>'+
           '<p>已申请 '+l.applicants+' 人 · 计划 '+l.capacity+' 席'+(l.draw_rank?' · 我的签位 '+l.draw_rank:'')+'</p>'+
           (l.explanation?'<p>'+e(l.explanation)+'</p>':'')+
           (entries.length?'<details><summary>查看签位与录取明细</summary><ol>'+entries.map(d=>
             '<li>'+e(d.sno+' '+d.name)+' · '+states[d.outcome]+(d.explanation?' · '+e(d.explanation):'')+'</li>').join('')+'</ol></details>':'')+
           '<div class="ac-actions"></div>';
         const actions=item.querySelector('.ac-actions');
-        if (student && open) {
+        if (student && upcoming) {
+          actions.innerHTML=button('参加预选','disabled');
+        } else if (student && open) {
           const join=l.outcome!=='APPLIED';
           actions.innerHTML=button(join?'参加预选':'撤销预选','',join?'primary':'ghost');
           actions.firstChild.onclick=()=>send(item,'PUT','/lotteries/'+l.course_id+'/entry',{join},join?'已参加预选':'已撤销预选');
-        } else if (admin && !drawn) {
+        } else if (admin && !drawn && !upcoming && !l.expired) {
           function prompt() {
             actions.innerHTML=button('截止并抽签');
             actions.firstChild.onclick=()=>{
@@ -272,8 +366,7 @@ const AcademicUI = (() => {
         const token=++sequence;
         const catalog=await api('GET','/api/schedule/enroll?'+new URLSearchParams({q,page,size:50}));
         if (!active() || !start.isConnected || sequence!==token) return;
-        const available=catalog.courses.filter(c=>!c.enrolled && !c.waiting && c.addClosesOn>=today &&
-          !data.lotteries.some(l=>l.course_id===c.courseId));
+        const available=catalog.courses.filter(c=>c.canStartLottery);
         const zone=start.querySelector('[data-options]');
         zone.innerHTML=(available.length?'<form class="ac-form"><div class="ac-grid">'+
           select('courseId','空教学班',placeholder('选择教学班')+available.map(c=>option(c.courseId,courseName(c),id===c.courseId)).join(''))+
@@ -320,5 +413,5 @@ const AcademicUI = (() => {
     alert.focus();
   }
 
-  return {render, showChange};
+  return {render, showChange, dirty, busy};
 })();

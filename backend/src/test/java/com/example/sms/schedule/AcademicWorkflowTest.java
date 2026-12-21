@@ -2,6 +2,8 @@ package com.example.sms.schedule;
 
 import com.example.sms.ApiTestSupport;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.time.LocalDate;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -94,9 +96,15 @@ class AcademicWorkflowTest extends ApiTestSupport {
         policy();
         ok(postReq(JOIN+"wf1",student,""));
         expect(409,postReq(JOIN+"wf2",student,""));
+        jdbc.update("UPDATE campus_term SET ends_on=? WHERE term_id='winter'",LocalDate.now().minusDays(1));
+        expect(409,postReq(APPLY,student,"""
+                {"kind":"CREDIT","termId":"winter","amount":4,"reason":"增加学分额度"}
+                """));
+        jdbc.update("UPDATE campus_term SET ends_on=? WHERE term_id='winter'",LocalDate.now());
         String id=request(student,"\"kind\":\"CREDIT\",\"termId\":\"winter\",\"amount\":4");
         decision(id,peer,1,"APPROVE",403);
         assertThat(decision(id,admin,1,"APPROVE",200)).isEqualTo("APPROVED");
+        jdbc.update("UPDATE campus_term SET ends_on='2099-12-31' WHERE term_id='winter'");
         decision(id,admin,1,"APPROVE",409);
         ok(postReq(JOIN+"wf2",student,""));
         expect(409,postReq(JOIN+"wf3",student,""));
@@ -117,12 +125,130 @@ class AcademicWorkflowTest extends ApiTestSupport {
         expect(409,postReq(JOIN+"wf3",student,""));
         for(String who : new String[]{student,peer}) ok(putReq(lottery+"/entry",who,"{\"join\":true}"));
         assertThat(count("course_member WHERE course_id='wf3'")).isZero();
+        int teacherBefore=calendar("t_01");
+        var before=Map.of("stu_0101",calendar("stu_0101"),"stu_0102",calendar("stu_0102"));
         expect(409,postReq(lottery+"/draw",admin,"{}"));
         ok(postReq(lottery+"/draw",admin,"{\"closeEarly\":true}"));
         expect(409,postReq(lottery+"/draw",admin,"{\"closeEarly\":true}"));
         assertThat(count("course_member WHERE course_id='wf3'")).isOne();
         assertThat(count("campus_waitlist WHERE course_id='wf3'")).isOne();
+        assertThat(calendar("t_01")).isEqualTo(teacherBefore+1);
+        String admitted=jdbc.queryForObject("SELECT student_id FROM course_member WHERE course_id='wf3'",String.class);
+        before.forEach((id,revision)->assertThat(calendar(id)).isEqualTo(revision+(id.equals(admitted)?1:0)));
         assertThat(count("campus_notice WHERE tab_name='requests' AND recipient_role='STUDENT'")).isGreaterThanOrEqualTo(2);
+    }
+
+    private int calendar(String id) {
+        return jdbc.queryForObject("""
+                SELECT COALESCE(MAX(revision),0) FROM learning_signal WHERE topic='calendar' AND recipient_id=?
+                """,Integer.class,id);
+    }
+
+    private void startLottery() throws Exception {
+        ok(postReq(ROOT+"/lotteries",admin,"""
+                {"courseId":"wf3","expectedCode":"WF-3","expectedRevision":0,"expectedTeacherId":"t_01","closesOn":"2099-01-01"}
+                """));
+    }
+
+    @Test
+    void blockedTicketsAndCompletedDrawsPreventStartingAnotherLotteryOnAnEmptyRoster() throws Exception {
+        String catalog="/api/schedule/enroll?q=WF-3";
+        String flag="/courses/0/canStartLottery";
+        var initial = ok(getReq(catalog,admin));
+        assertThat(initial.at(flag).asBoolean()).isTrue();
+        LocalDate today = LocalDate.parse(initial.path("today").asText());
+        String close = "UPDATE campus_offering SET add_closes_on=? WHERE course_id='wf3'";
+        jdbc.update(close, today.minusDays(1));
+        assertThat(ok(getReq(catalog,admin)).at(flag).asBoolean(true)).isFalse();
+        jdbc.update(close, today);
+        var deadline = ok(getReq(catalog,admin));
+        assertThat(deadline.at(flag).asBoolean()).isEqualTo(deadline.path("today").asText().equals(today.toString()));
+        jdbc.update("UPDATE campus_offering SET add_closes_on=NULL WHERE course_id='wf3'");
+        assertThat(ok(getReq(catalog,student)).at(flag).asBoolean(true)).isFalse();
+        jdbc.update("""
+                INSERT INTO campus_waitlist(course_id,student_id,queued_at,blocked_reason)
+                VALUES ('wf3','stu_0101',CURRENT_TIMESTAMP,'学分超限')
+                """);
+        var blocked=ok(getReq(catalog,admin)).at("/courses/0");
+        assertThat(blocked.path("waiting").asInt(-1)).isZero();
+        assertThat(blocked.path("canStartLottery").asBoolean(true)).isFalse();
+        expect(409,postReq(ROOT+"/lotteries",admin,"""
+                {"courseId":"wf3","expectedCode":"WF-3","expectedRevision":0,"expectedTeacherId":"t_01","closesOn":"2099-01-01"}
+                """));
+        jdbc.update("DELETE FROM campus_waitlist WHERE course_id='wf3'");
+        startLottery();
+        assertThat(ok(getReq(catalog,admin)).at(flag).asBoolean(true)).isFalse();
+        ok(postReq(ROOT+"/lotteries/wf3/draw",admin,"{\"closeEarly\":true}"));
+        assertThat(ok(getReq(catalog,admin)).at(flag).asBoolean(true)).isFalse();
+    }
+
+    @Test
+    void sameRankAppealsIdentifyParallelSectionsForStudentsAndReviewers() throws Exception {
+        var sections=Map.of("wf1","WF-1","wf2","WF-2");
+        jdbc.update("UPDATE campus_offering SET subject_code='WF-1' WHERE course_id='wf2'");
+        jdbc.update("UPDATE course SET name='课程1' WHERE course_id='wf2'");
+        for (String id : sections.keySet()) {
+            ok(postReq(ROOT+"/lotteries",admin,"""
+                    {"courseId":"%s","expectedCode":"WF-1","expectedRevision":0,"expectedTeacherId":"t_01","closesOn":"2099-01-01"}
+                    """.formatted(id)));
+            ok(putReq(ROOT+"/lotteries/"+id+"/entry",student,"{\"join\":true}"));
+        }
+        for (String id : sections.keySet()) {
+            ok(postReq(ROOT+"/lotteries/"+id+"/draw",admin,"{\"closeEarly\":true}"));
+            request(student,"\"kind\":\"APPEAL\",\"courseId\":\""+id+"\"");
+        }
+        var lotteries=ok(getReq(ROOT,student)).path("lotteries");
+        assertThat(lotteries.size()).isEqualTo(2);
+        for (JsonNode lottery : lotteries) {
+            assertThat(lottery.path("draw_rank").asInt()).isOne();
+            assertThat(lottery.path("section_code").asText()).isEqualTo(sections.get(lottery.get("course_id").asText()));
+        }
+        var requests=ok(getReq(ROOT,admin)).path("requests");
+        assertThat(requests.size()).isEqualTo(2);
+        for (JsonNode appeal : requests) {
+            String section=sections.get(appeal.get("course_id").asText());
+            assertThat(appeal.path("summary").asText()).contains("班号 "+section,"教务验收","第 1 位");
+        }
+    }
+
+    @Test
+    void futurePreselectionShowsOpeningAndCannotBeEnteredOrDrawnEarly() throws Exception {
+        LocalDate tomorrow=LocalDate.now().plusDays(1);
+        jdbc.update("UPDATE campus_offering SET add_opens_on=? WHERE course_id='wf3'",tomorrow);
+        startLottery();
+        var desk=ok(getReq(ROOT,student));
+        assertThat(desk.path("today").asText()).isEqualTo(tomorrow.minusDays(1).toString());
+        assertThat(desk.path("localTime").asText()).matches("[0-9]{2}:[0-9]{2}.*");
+        var lottery=desk.at("/lotteries/0");
+        assertThat(lottery.path("add_opens_on").asText()).startsWith(tomorrow.toString());
+        assertThat(lottery.path("can_enter").asBoolean(true)).isFalse();
+        String path=ROOT+"/lotteries/wf3";
+        expect(409,putReq(path+"/entry",student,"{\"join\":true}"));
+        expect(409,postReq(path+"/draw",admin,"{\"closeEarly\":true}"));
+        jdbc.update("UPDATE campus_offering SET add_opens_on=? WHERE course_id='wf3'", LocalDate.now());
+        assertThat(ok(getReq(ROOT,student)).at("/lotteries/0/can_enter").asBoolean()).isTrue();
+        ok(putReq(path+"/entry",student,"{\"join\":true}"));
+    }
+
+    @Test
+    void undrawnLotteryReleasesHandoffOnlyAfterTermAndPreservesApplications() throws Exception {
+        startLottery();
+        String path=ROOT+"/lotteries/wf3";
+        ok(putReq(path+"/entry",student,"{\"join\":true}"));
+        jdbc.update("UPDATE academic_lottery SET closes_on=? WHERE course_id='wf3'",LocalDate.now().minusDays(2));
+        String handoff="/api/campus/courses/wf3/handoff";
+        String transfer="{\"from\":\"t_01\",\"to\":\"t_02\"}";
+        jdbc.update("UPDATE campus_term SET ends_on=? WHERE term_id='winter'",LocalDate.now());
+        expect(409,postReq(handoff,admin,transfer));
+        jdbc.update("UPDATE campus_term SET ends_on=? WHERE term_id='winter'",LocalDate.now().minusDays(1));
+        var lottery=ok(getReq(ROOT,admin)).at("/lotteries/0");
+        assertThat(lottery.path("expired").asBoolean()).isTrue();
+        assertThat(lottery.path("can_enter").asBoolean(true)).isFalse();
+        expect(409,postReq(path+"/draw",admin,"{\"closeEarly\":true}"));
+        ok(postReq(handoff,admin,transfer));
+        assertThat(count("academic_entry WHERE course_id='wf3' AND outcome='APPLIED' AND draw_rank IS NULL")).isOne();
+        assertThat(count("academic_lottery WHERE course_id='wf3' AND drawn_at IS NULL")).isOne();
+        assertThat(count("course_member WHERE course_id='wf3'")).isZero();
     }
 
     @Test
@@ -173,6 +299,76 @@ class AcademicWorkflowTest extends ApiTestSupport {
         ok(postReq(JOIN+"wf2",student,""));
         jdbc.update("UPDATE campus_offering SET subject_code='WF-1' WHERE course_id='wf3'");
         expect(409,postReq(JOIN+"wf3",student,""));
+    }
+
+    private String prepareSwitchConflict() throws Exception {
+        jdbc.update("UPDATE campus_offering SET subject_code='WF-1' WHERE course_id='wf2'");
+        jdbc.update("UPDATE course SET owner_teacher_id='t_02',name='课程1' WHERE course_id='wf2'");
+        jdbc.update("""
+                INSERT INTO campus_session(session_id,course_id,room_id,kind,session_date,starts_at,ends_at)
+                VALUES ('origin','wf1','rm_a','CLASS','2030-02-14','08:00','09:00'),
+                       ('target','wf2','rm_b','CLASS','2030-02-14','08:30','09:30'),
+                       ('other','wf3','rm_a','CLASS','2030-02-14','09:00','10:00')
+                """);
+        ok(putReq(ROOT+"/policies",admin,"""
+                {"termId":"winter","creditLimit":4,"version":0,"allowConflict":true}
+                """));
+        ok(postReq(JOIN+"wf1",student,""));
+        ok(postReq(JOIN+"wf3",student,""));
+        var catalog=ok(getReq("/api/schedule/enroll?q=WF-2",student));
+        assertThat(catalog.at("/previews/wf2/conflicts")).hasSize(1);
+        return """
+                {"kind":"CONFLICT","courseId":"wf2","replaceCourseId":"wf1","expectedSourceRosterVersion":"%s","reason":"换班"}
+                """.formatted(catalog.at("/switchSources/wf2/rosterVersion").asText());
+    }
+
+    @Test
+    void switchWaiverChecksBothSnapshotsBeforeCreatingARequest() throws Exception {
+        String legacy=prepareSwitchConflict();
+        var body=(ObjectNode)om.readTree(legacy);
+        var missing=body.deepCopy();
+        missing.remove("expectedSourceRosterVersion");
+        assertThat(expect(409,postReq(APPLY,student,missing.toString())).path("error").asText())
+                .isEqualTo("SWITCH_CHANGED");
+        var stale=body.deepCopy().put("expectedSourceRosterVersion","stale");
+        assertThat(expect(409,postReq(APPLY,student,stale.toString())).path("error").asText())
+                .isEqualTo("SWITCH_CHANGED");
+        body.put("expectedRevision",0).put("expectedCode","WF-1");
+        jdbc.update("UPDATE campus_offering SET revision=revision+1 WHERE course_id='wf2'");
+        for (String invalid : new String[]{legacy,body.toString(),body.deepCopy().put("expectedRevision",1)
+                .put("expectedCode","WF-2").toString()}) {
+            assertThat(expect(409,postReq(APPLY,student,invalid)).path("error").asText()).isEqualTo("OFFERING_CHANGED");
+        }
+        assertThat(count("academic_request")).isZero();
+        ok(postReq(APPLY,student,body.put("expectedRevision",1).toString()));
+        assertThat(count("academic_request WHERE course_id='wf2' AND session_version=1")).isOne();
+    }
+
+    @Test
+    void parallelConflictWaiverCountsCreditsOnceAndKeepsOrdinaryDuplicateBlocked() throws Exception {
+        String body=prepareSwitchConflict();
+        expect(409,postReq(APPLY,student,body.replace("wf1","wf3")));
+        String id=ok(postReq(APPLY,student,body)).get("id").asText();
+        decision(id,admin,1,"APPROVE",200);
+        expect(409,postReq(JOIN+"wf2",student,""));
+        assertThat(count("course_member WHERE course_id='wf1'")).isOne();
+        String change=JOIN+"wf2?replaceCourseId=wf1&expectedSourceTeacherId=t_01&expectedTargetTeacherId=t_02";
+        jdbc.update("UPDATE campus_offering SET add_closes_on=? WHERE course_id='wf2'",LocalDate.now());
+        assertThat(ok(postReq(change,student,"")).path("status").asText()).isEqualTo("SWITCHED");
+        assertThat(count("course_member WHERE course_id='wf1'")).isZero();
+    }
+
+    @Test
+    void parallelWaiverRequiresThirdPartyConflictAndSameMembershipAtApproval() throws Exception {
+        String body=prepareSwitchConflict();
+        String id=ok(postReq(APPLY,student,body)).get("id").asText();
+        jdbc.update("UPDATE campus_session SET session_date='2030-02-15' WHERE session_id='other'");
+        decision(id,admin,1,"APPROVE",409);
+        jdbc.update("UPDATE campus_session SET session_date='2030-02-14' WHERE session_id='other'");
+        ok(deleteReq(JOIN+"wf1",student));
+        ok(postReq(JOIN+"wf1",student,""));
+        decision(id,admin,1,"APPROVE",409);
+        assertThat(count("academic_request WHERE status='APPROVED'")).isZero();
     }
 
     @Test
@@ -259,11 +455,34 @@ class AcademicWorkflowTest extends ApiTestSupport {
     }
 
     @Test
+    void archivedLeavePreventsCancellationAtSubmissionAndAfterPendingApproval() throws Exception {
+        String session=lesson("wf1","2030-01-02");
+        ok(postReq(JOIN+"wf1",student,""));
+        String body=om.writeValueAsString(Map.of("kind","CANCEL","sessionId",session,"sessionVersion",1,"reason","停课"));
+        String id=ok(postReq(APPLY,teacher,body)).path("id").asText();
+        ok(postReq("/api/schedule/attendance/"+session,student,"""
+                {"action":"LEAVE","studentId":"stu_0101","reason":"参加竞赛","version":1,"sessionVersion":1}
+                """));
+        ok(deleteReq(JOIN+"wf1",student));
+        var lesson=ok(getReq(ROOT,teacher)).at("/board/sessions").findParents("sessionId").stream()
+                .filter(s->session.equals(s.path("sessionId").asText())).findFirst().orElseThrow();
+        assertThat(lesson.path("hasArchivedLeave").asBoolean()).isTrue();
+        assertThat(lesson.path("hasLeave").asBoolean()).isFalse();
+        decision(id,admin,1,"APPROVE",409);
+        decision(id,admin,1,"REJECT",200);
+        assertThat(expect(409,postReq(APPLY,teacher,body)).path("error").asText()).isEqualTo("LEAVE_ARCHIVED");
+        assertThat(count("campus_leave_archive WHERE session_id='"+session+"'")).isOne();
+        assertThat(count("campus_session WHERE course_id='wf1'")).isOne();
+    }
+
+    @Test
     void deferralRequiresTeacherAndOfficeAndHoldsPublication() throws Exception {
         jdbc.update("UPDATE campus_term SET ends_on='2099-12-31' WHERE term_id='term_autumn'");
         jdbc.update("UPDATE campus_session SET session_date='2030-06-01' WHERE session_id='exam_01'");
         String id=request(student,"\"kind\":\"DEFER\",\"sessionId\":\"exam_01\",\"evidence\":\"校医院证明核验码 A01\"");
         assertThat(ok(getReq(ROOT,peer)).toString()).doesNotContain("A01");
+        assertThat(ok(getReq(ROOT,teacher)).at("/requests/0/actor_sno").asText()).isEqualTo("2026010101");
+        assertThat(ok(getReq(ROOT,peer)).path("requests")).isEmpty();
         String sheet="/api/teacher/courses/crs_01/scoresheets/grp_01a";
         assertThat(expect(409,postReq(sheet+"/confirm?version=6",teacher,"")).path("error").asText()).isEqualTo("DEFER_PENDING");
         decision(id,admin,1,"APPROVE",409);

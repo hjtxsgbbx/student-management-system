@@ -87,6 +87,8 @@ class CourseLottery {
             throw conflict("STILL_OPEN","预选仍开放，请确认提前截止后再抽签");
         var seats=guard.seats(course,"");
         if (LocalDate.now().isAfter(seats.ends())) throw conflict("TERM_CLOSED","学期已结束");
+        if (seats.opens()!=null && LocalDate.now().isBefore(seats.opens()))
+            throw conflict("ADD_NOT_OPEN","预选将于 "+seats.opens()+" 开放，尚不能抽签");
         var ids=new ArrayList<>(db.queryForList("""
                 SELECT student_id FROM academic_entry WHERE course_id=? AND outcome='APPLIED' ORDER BY student_id
                 """,String.class,course));

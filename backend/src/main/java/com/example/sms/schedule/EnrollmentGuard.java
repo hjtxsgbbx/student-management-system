@@ -154,21 +154,26 @@ public class EnrollmentGuard {
     }
 
     String rawClash(String courseId, String studentId) {
+        return rawClash(courseId,studentId,"");
+    }
+
+    // A verified switch removes only the original section. All other subjects and sessions still count.
+    String rawClash(String courseId, String studentId, String replacing) {
         return jdbc.queryForObject("""
                 SELECT CASE
                   WHEN EXISTS (
                     SELECT 1 FROM campus_offering a
                     JOIN campus_offering b ON a.term_id=b.term_id AND UPPER(a.subject_code)=UPPER(b.subject_code)
                     JOIN course_member m ON m.course_id=b.course_id
-                    WHERE a.course_id=? AND b.course_id<>a.course_id AND m.student_id=?
+                    WHERE a.course_id=? AND b.course_id<>a.course_id AND m.student_id=? AND b.course_id<>?
                   ) THEN '同一学期已选同代码课程'
                   WHEN EXISTS (
                     SELECT 1
                 """ + STUDENT_OVERLAPS + """
-                    WHERE a.course_id=? AND m.student_id=?
+                    WHERE a.course_id=? AND m.student_id=? AND b.course_id<>?
                   ) THEN '与已选课程的上课或考试时间冲突'
                 END
-                """, String.class, courseId, studentId, courseId, studentId);
+                """, String.class, courseId, studentId, replacing, courseId, studentId, replacing);
     }
 
     public void clearTicket(String courseId, String studentId) {

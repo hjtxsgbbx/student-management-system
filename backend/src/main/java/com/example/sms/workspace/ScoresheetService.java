@@ -139,18 +139,18 @@ public class ScoresheetService {
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Map<String, Object> saveDraft(String teacherId, String courseId, String groupId,
                                          SaveScoresRequest request) {
-        return save(teacherId, courseId, groupId, request, false);
+        return save(teacherId, courseId, groupId, request, null);
     }
 
     /** Called only inside the transaction that replaces both the scheme and its components. */
     @Transactional(propagation = Propagation.MANDATORY)
     public Map<String, Object> saveComponentTotals(String teacherId, String courseId, String groupId,
-                                                   SaveScoresRequest request) {
-        return save(teacherId, courseId, groupId, request, true);
+                                                   SaveScoresRequest request, Runnable saveComponents) {
+        return save(teacherId, courseId, groupId, request, java.util.Objects.requireNonNull(saveComponents));
     }
 
     private Map<String, Object> save(String teacherId, String courseId, String groupId,
-                                      SaveScoresRequest request, boolean fromComponents) {
+                                      SaveScoresRequest request, Runnable saveComponents) {
         Scoresheet sheet = requireSheet(teacherId, courseId, groupId, true);
         rejectLocked(sheet);
 
@@ -174,11 +174,11 @@ public class ScoresheetService {
         if (yourVersion == null || !yourVersion.equals(sheet.getVersion())) {
             throw staleVersion(sheet, yourVersion, inputs, latestById);
         }
-        if (!fromComponents && publication.usesComponents(sheet.getScoresheetId())) {
+        if (saveComponents == null && publication.usesComponents(sheet.getScoresheetId())) {
             throw ApiException.of(HttpStatus.CONFLICT, "COMPONENTS_REQUIRED",
                     "本班按分项计分，请在分项计分中更新成绩或考试状态");
         }
-        if (fromComponents) {
+        if (saveComponents != null) {
             GradeRoster roster = scoresheetMapper.inspectRoster(sheet);
             roster.requireComplete();
             if (inputs.size() != roster.members()) throw GradeRoster.conflict();
@@ -229,6 +229,9 @@ public class ScoresheetService {
         }
 
         audit.scoreChanges(teacherId, sheet, latestById, inputs, now);
+        // The roster and revision must pass validation before writing components.
+        // Save exam states before computing the missing count for the response.
+        if (saveComponents != null) saveComponents.run();
 
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("version", sheet.getVersion() + 1);
@@ -250,7 +253,7 @@ public class ScoresheetService {
         }
         if (!reviewedVersion.equals(sheet.getVersion())) {
             throw ApiException.withDetails(HttpStatus.CONFLICT, "STALE_VERSION",
-                    "核对期间成绩已更新，请重新检查后再公布",
+                    "核对期间成绩或名单已更新，请重新检查后再公布",
                     Map.of("yourVersion", reviewedVersion, "currentVersion", sheet.getVersion()));
         }
         GradeRoster roster = scoresheetMapper.inspectRoster(sheet);

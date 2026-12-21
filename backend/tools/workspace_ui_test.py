@@ -23,6 +23,23 @@ def test_login_demo_and_password_controls(page):
     expect(page.locator('.daybook .weather')).to_have_count(0)
 
 
+def test_login_keeps_submitted_identity_until_the_request_finishes(page):
+    page.goto(BASE + '/#/login')
+    page.click('#fill-teacher')
+    held = []
+    page.route('**/api/auth/login', lambda route: held.append(route), times=1)
+    with page.expect_request('**/api/auth/login'):
+        page.click('#login-btn')
+    expect(page.locator('#fill-student')).to_be_disabled()
+    expect(page.locator('#loginName')).not_to_be_editable()
+    expect(page.locator('#password')).not_to_be_editable()
+    held.pop().fulfill(status=503, json={'message': '请稍后重试'})
+    expect(page.locator('#loginName')).to_be_editable()
+    expect(page.locator('#password')).to_be_editable()
+    page.click('#fill-student')
+    expect(page.locator('#loginName')).to_have_value(STUDENT[0])
+
+
 def test_today_keeps_day_selection_without_canvas(page):
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
@@ -484,6 +501,18 @@ def test_dirty_navigation_and_cancelled_publication(page):
     expect(page).to_have_url(BASE + '/#/teacher/courses/crs_01?group=grp_01b')
     expect(page.locator('#draft-indicator')).to_contain_text('未暂存')
     expect(field).to_have_value('73.5')
+    # The initial site entry can have no hash, even though it renders the login view.
+    page.evaluate("location.hash = ''")
+    page.click('.decision-dialog [value=cancel]')
+    expect(page).to_have_url(BASE + '/#/teacher/courses/crs_01?group=grp_01b')
+    expect(field).to_have_value('73.5')
+    # Back from the discard prompt already returns to this exact editor.
+    page.locator('.rail [data-nav="#/teacher/dashboard"]').click()
+    expect(page.locator('.decision-dialog[open]')).to_be_visible()
+    page.go_back()
+    expect(page).to_have_url(BASE + '/#/teacher/courses/crs_01?group=grp_01b')
+    expect(page.locator('.decision-dialog[open]')).to_have_count(0)
+    expect(field).to_have_value('73.5')
     field.fill(before)
     requests = []
     page.on('request', lambda r: requests.append(r.url) if r.url.split('?', 1)[0].endswith('/confirm') else None)
@@ -497,13 +526,61 @@ def test_dirty_navigation_and_cancelled_publication(page):
     assert not requests
 
 
+def test_cancelled_leave_after_slow_save_keeps_editor_usable(page):
+    login(page, TEACHER)
+    url = BASE + '/#/teacher/courses/crs_01?group=grp_01b'
+    page.goto(url)
+    held = []
+    field = page.locator('input.score-input').first
+    field.fill('72.5')
+    path = '**/crs_01/scoresheets/grp_01b'
+    page.fill('#score-search', '不匹配的学号')
+    expect(page.locator('#score-reset')).to_be_visible()
+    page.route(path, lambda route: held.append(route), times=1)
+    with page.expect_request(path):
+        page.click('#ws-save')
+    expect(page.locator('#score-reset')).to_be_disabled()
+    expect(page.locator('#ws-save')).to_be_disabled()
+    page.locator('.rail [data-nav="#/teacher/dashboard"]').click()
+    cancel = page.locator('.decision-dialog [value=cancel]')
+    expect(cancel).to_be_visible()
+    held.pop().fulfill(status=503, json={'message': '暂存失败'})
+    expect(page.locator('#ws-msg')).to_contain_text('核实暂存结果')
+    cancel.click()
+    expect(page).to_have_url(url)
+    page.click('#score-reset')
+    expect(field).to_have_value('72.5')
+    expect(field).to_be_editable()
+    expect(page.locator('#ws-save')).to_be_enabled()
+
+    # A PUT receipt alone must not attach a fresh version to the old rows.
+    version = page.evaluate('ws.sheet.version')
+    read_back = path + '?*'
+    page.route(path, lambda route: route.fulfill(json={'version': version + 1}), times=1)
+    page.route(read_back, lambda route: held.append(route), times=1)
+    with page.expect_request(read_back):
+        page.click('#ws-save')
+    page.locator('.rail [data-nav="#/teacher/dashboard"]').click()
+    expect(cancel).to_be_visible()
+    held.pop().continue_()
+    expect(page.locator('#ws-msg')).to_contain_text('核实暂存结果')
+    cancel.click()
+    expect(page).to_have_url(url)
+    expect(field).to_have_value('72.5')
+    page.route(path, lambda route: route.fulfill(status=503, json={'message': '测试终止写入'}), times=1)
+    with page.expect_request(path) as retry:
+        page.click('#ws-save')
+    assert retry.value.post_data_json['version'] == version
+    expect(page.locator('#ws-msg')).to_contain_text('暂存失败')
+
+
 def test_class_filter_survives_typing_and_resize(page):
     page.set_viewport_size({'width': 390, 'height': 844})
     login(page, TEACHER)
     page.locator('.rail [data-nav="#/teacher/classes"]').click()
     expect(page.locator('#stu-search')).to_be_visible()
     page.get_by_role('button', name='切换班级').click()
-    field = page.get_by_role('textbox', name='搜索班级')
+    field = page.get_by_role('searchbox', name='搜索班级')
     field.fill('不存在的班名')
     expect(field).to_be_focused()
     expect(page.get_by_text('没有匹配的班级')).to_be_visible()

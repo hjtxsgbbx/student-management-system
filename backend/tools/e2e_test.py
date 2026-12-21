@@ -15,6 +15,7 @@
 """
 import os
 import time
+from uuid import uuid4
 
 import pytest
 from playwright.sync_api import sync_playwright, expect
@@ -23,6 +24,31 @@ BASE = os.environ.get("SMS_BASE_URL", "http://127.0.0.1:8080")
 
 TEACHER = ("teacher01", "123456")
 STUDENT = ("s2026010101", "123456")
+
+
+def hold_request(page, action, pattern="**/api/teacher/courses"):
+    """A request event may arrive before its route handler has run."""
+    marker = "__sms_held_" + uuid4().hex
+    held = None
+
+    def intercept(route):
+        nonlocal held
+        if held is not None:
+            route.fallback()
+            return
+        held = route
+        page.evaluate("key => { window[key] = true; }", marker)
+
+    # Keep interception active when another request is held concurrently.
+    page.route(pattern, intercept)
+    try:
+        with page.expect_request(pattern) as requested:
+            action()
+        page.wait_for_function("key => window[key] === true", arg=marker)
+        assert held is not None and held.request == requested.value
+        return held
+    finally:
+        page.evaluate("key => { delete window[key]; }", marker)
 
 
 @pytest.fixture(scope="session")

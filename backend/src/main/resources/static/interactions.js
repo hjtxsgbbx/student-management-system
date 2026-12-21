@@ -5,28 +5,41 @@ const Interactions = (() => {
   let activePanel = null;
   let pendingShortcut = null;
   const mac = /Mac|iPhone|iPad/.test(navigator.platform);
+  const modifierKey = key => mac ? '⌘' + key : 'Ctrl+' + key;
   const shortcuts = [
     ['#focus-entry','逐个录分','notebook-pen','Alt + E'],
-    ['#next-unfilled','下一项空分','list-end','Alt + N'],
+    ['#next-unfilled','定位漏分','list-end','Alt + N','下一项空分'],
     ['#paste-scores','粘贴录分','clipboard-list'],
     ['#open-volume','翻阅成绩','book-open'],
-    ['#resume-sheet','继续录分','notebook-pen'],
+    ['#resume-sheet',null,'notebook-pen'],
     ['#board-refresh','刷新教学数据','refresh-cw'],
     ['#new-course','新建课程','plus'],
     ['#add-student','添加学生','user-round'],
     ['#import-students','批量导入学生','upload'],
     ['[data-new]','新增安排','calendar-days'],
-    ['#only-unread','切换未读通知筛选','file-text'],
+    ['#only-unread','只看未读','file-text',null,'切换未读通知筛选'],
     ['.course-compare summary','展开或收起单科对比','chart-no-axes-column-increasing']
   ];
+  function usable(element) {
+    return element?.isConnected && !element.matches(':disabled') &&
+      !element.closest('[hidden],[inert],[aria-disabled="true"]') &&
+      element.getClientRects().length && getComputedStyle(element).visibility === 'visible';
+  }
+  function target(selector) {
+    return [...app.querySelectorAll(selector)].find(usable);
+  }
   function searchField() {
-    return [...document.querySelectorAll('.shell .body input[type=search]')].find(el=>el.getClientRects().length && !el.disabled);
+    return target('#stu-search') || target('.shell .body input[type=search]');
   }
   function actions() {
-    const items = shortcuts.filter(([selector])=>app.querySelector(selector+':not(:disabled)'))
-      .map(([selector,label,icon,key])=>({selector,label,icon,key,hint:'本页操作'}));
+    const items = [];
+    for (const [selector,label,icon,key,alias] of shortcuts) {
+      const button = target(selector);
+      if (button) items.push({selector,button,label:label || button.textContent.trim(),icon,key,alias,hint:'本页操作'});
+    }
     const links = app.querySelectorAll('.section-index-links button, .workspace-tabs button:not([aria-pressed=true]), .edu-picks a');
     for (const button of links) {
+      if (!usable(button)) continue;
       const label = (button.querySelector('b') || button).textContent.trim();
       items.push({label,button,icon:'rows-3',hint:button.matches('a')?'常用操作':'页内导航'});
     }
@@ -38,7 +51,7 @@ const Interactions = (() => {
       const field = searchField();
       field?.focus();
       field?.select();
-    } else app.querySelector(selector+':not(:disabled)')?.click();
+    } else target(selector)?.click();
   }
 
   function updateStatus() {
@@ -55,7 +68,7 @@ const Interactions = (() => {
   window.addEventListener('online', () => { offline = false; updateStatus(); });
 
   function controls() {
-    return `<button type="button" class="quick-jump" aria-label="快捷跳转" title="快捷跳转（Ctrl / ⌘ + K）">${glyph('search')}<span>搜索与操作</span><kbd>${mac?'⌘ K':'Ctrl K'}</kbd></button>${daylight()}${DisplayPreferences.control()}`;
+    return `<button type="button" class="quick-jump" aria-label="快捷跳转" aria-keyshortcuts="${mac?'Meta':'Control'}+K" title="快捷跳转（${modifierKey('K')}）">${glyph('search')}<span>搜索与操作</span><kbd>${modifierKey('K')}</kbd></button>${daylight()}${DisplayPreferences.control()}`;
   }
   function feedback() {
     return '<div class="request-progress" role="progressbar" aria-label="正在与服务器同步" hidden></div><div id="connection-banner" class="connection-banner" role="status" hidden></div>';
@@ -87,7 +100,8 @@ const Interactions = (() => {
       {label:'今日课历', hint:'下一节与近期安排', to:'#/student/today', icon:'calendar-days'},
       {label:'我的课程', hint:'查看课程目录与书封', to:'#/student/courses', icon:'book-open'},
       {label:'我的成绩', hint:'本人课程与公布状态', to:'#/student/grades', icon:'book-open'},
-      {label:'成绩单', hint:'查看与打印已公布成绩', to:'#/student/report', icon:'file-text'},
+      {label:'个人成绩单', hint:'查看与打印已公布成绩', to:'#/student/report', icon:'file-text'},
+      {label:'学期成长档案', hint:'查看学期学习记录', to:'#/student/growth', icon:'graduation-cap'},
       {label:'账号与安全', hint:'口令、设备与会话', to:'#/account/security', icon:'lock-keyhole'}
     ];
   }
@@ -100,6 +114,8 @@ const Interactions = (() => {
 
   function open() {
     if (!Store.token || !Store.me || document.querySelector('dialog[open]')) return;
+    // close() clears open synchronously, but its cleanup event runs later.
+    document.querySelector('dialog.command-panel:not([open])')?.remove();
     const mask = document.createElement('dialog');
     mask.className = 'modal-mask command-panel';
     mask.innerHTML = `<div class="modal"><header class="command-heading"><h3>快捷跳转</h3><button type="button" class="icon-button" id="command-cancel" aria-label="关闭快捷跳转">${glyph('x')}</button></header>
@@ -113,7 +129,16 @@ const Interactions = (() => {
     activePanel = mask;
     const view = Enterprise.scope(mask), input = mask.querySelector('input'), results = mask.querySelector('#command-results');
     const destinations = [...pages(), ...CampusUI.commands(Store.me.role)];
-    let courses = [], filtered = [], selected = 0, local = false;
+    // 教务主导航与服务目录可使用不同名称，同一目标只列一次。
+    for (const link of app.querySelectorAll('.rail a.staff-link[aria-label]')) {
+      const item = destinations.find(page => page.to === link.hash);
+      const label = link.getAttribute('aria-label');
+      if (item && item.label !== label) {
+        item.hint = item.label + ' · ' + item.hint;
+        item.label = label;
+      }
+    }
+    let courses = [], pageActions = [], filtered = [], selected = 0, local = false;
     const scopes = mask.querySelectorAll('.command-scopes button');
     scopes.forEach((b,i)=>b.onclick=()=>{
       local = Boolean(i);
@@ -132,11 +157,18 @@ const Interactions = (() => {
       const item = filtered[index];
       if (!item || !view.current()) return;
       if (item.selector || item.button) {
+        // The dashboard can replace an action with the same ID for another class.
+        const button = item.selector === 'search' ? searchField() : item.button;
+        if (!usable(button)) {
+          paint();
+          mask.querySelector('#command-load').textContent = '本页操作已更新，请重新选择。';
+          return;
+        }
         mask.addEventListener('close', () => {
           if (view.token !== Store.token || view.route !== location.hash) return;
-          if (item.button) {
-            if (item.button.isConnected) item.button.click();
-          } else perform(item.selector);
+          if (item.selector === 'search') perform('search');
+          else if (usable(button)) button.click();
+          else toast('此操作已不可用，请重新选择。',true);
         },{once:true});
         mask.close();
       } else { mask.close(); go(item.to); }
@@ -145,8 +177,11 @@ const Interactions = (() => {
       const id = item => item?.to || item?.selector || item?.button;
       const chosen = preserveSelection ? id(filtered[selected]) : null;
       const query = input.value.trim().toLocaleLowerCase();
-      const available = local ? actions() : [...destinations, ...actions(), ...courses];
-      filtered = available.filter(item => `${item.label} ${item.hint}`.toLocaleLowerCase().includes(query)).slice(0,30);
+      // An asynchronous course list must not silently rebind an existing
+      // shortcut to a different class after the dashboard refreshes.
+      if (!preserveSelection) pageActions = actions();
+      const available = local ? pageActions : [...destinations, ...pageActions, ...courses];
+      filtered = available.filter(item => `${item.label} ${item.hint} ${item.alias || ''}`.toLocaleLowerCase().includes(query)).slice(0,30);
       results.innerHTML = filtered.length ? filtered.map((item,i) => `<div id="command-option-${i}" class="command-option" role="option" aria-selected="${i === 0}" data-index="${i}">${glyph(item.icon)}<div><strong>${esc(item.label)}</strong><span>${esc(item.hint)}</span></div>${item.key?`<kbd>${item.key}</kbd>`:''}</div>`).join('') : `<p class="command-empty">${local?'没有匹配的本页操作':'没有匹配的页面或课程，试试课程代码。'}</p>`;
       select(chosen ? Math.max(0, filtered.findIndex(item => id(item) === chosen)) : 0);
     }
@@ -158,7 +193,7 @@ const Interactions = (() => {
     results.onclick = event => { const row = event.target.closest('[data-index]'); if (row) choose(Number(row.dataset.index)); };
     input.oninput = () => paint();
     input.onkeydown = event => {
-      if (event.isComposing) return;
+      if (event.isComposing || event.keyCode === 229) return;
       if (['ArrowDown','ArrowUp','Enter'].includes(event.key)) {
         event.preventDefault();
         if (event.key === 'Enter') choose(selected);
@@ -181,7 +216,7 @@ const Interactions = (() => {
     });
   }
   window.addEventListener('keydown', event => {
-    if (event.defaultPrevented || event.isComposing) return;
+    if (event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
     if (Store.token && !event.ctrlKey && !event.metaKey && !event.shiftKey && !document.querySelector('dialog[open]')) {
       const key = event.key.toLowerCase();
       if (!event.altKey && key==='/' && !event.target.closest?.('input,textarea,select,[contenteditable]') && searchField()) {
@@ -189,7 +224,7 @@ const Interactions = (() => {
       }
       if (event.altKey && ['e','n'].includes(key)) {
         const selector = key==='e' ? '#focus-entry' : '#next-unfilled';
-        if (app.querySelector(selector+':enabled')) { event.preventDefault(); perform(selector); return; }
+        if (target(selector)) { event.preventDefault(); perform(selector); return; }
       }
     }
     if (!(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== 'k') return;
@@ -202,5 +237,5 @@ const Interactions = (() => {
     }
     if (activePanel?.open) activePanel.close(); else open();
   });
-  return {controls, feedback, bind};
+  return {controls, feedback, bind, modifierKey};
 })();

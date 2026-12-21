@@ -137,9 +137,26 @@ def test_academic_journeys(browser, campus_engine):
         session = dict(courseId=a, date='2031-03-09', start='09:00', end='10:00', roomId='rm_a')
         for kind, date in [('CLASS', '2031-03-09'), ('EXAM', '2031-05-21')]:
             api(teacher, 'POST', 'schedule/sessions', dict(kind=kind, rows=[dict(session, date=date)]))
+
+        def same_day(route):
+            response = route.fetch()
+            data = response.json()
+            assert data["today"] and data["localTime"]
+            data.update(today="2031-03-08", localTime="12:00:00")
+            sessions = data["board"]["sessions"]
+            exam = next(s for s in sessions if s["courseId"] == a and s["kind"] == "EXAM")
+            for hour in (9, 12, 13):
+                sessions.append(dict(exam, date=data["today"], sessionId=f"probe{hour:02d}",
+                                     start=f"{hour:02d}:00:00", end=f"{hour + 1:02d}:00:00"))
+            route.fulfill(response=response, json=data)
+
+        student.route("**/api/academic?page=*", same_day, times=1)
         desk(student, 'apply')
+        expect(student.locator('[name=sessionId] option[value^="probe"]')).to_have_count(1)
+        expect(student.locator('[name=sessionId] option[value="probe13"]')).to_have_count(1)
         student.locator('[name=sessionId]').select_option(label=next(
-            s for s in student.locator('[name=sessionId] option').all_text_contents() if '课程甲更新' in s))
+            s for s in student.locator('[name=sessionId] option').all_text_contents()
+            if '课程甲更新' in s and '2031-05-21' in s))
         student.locator('[name=evidence]').fill('校医院备案号 103')
         student.locator('[name=reason]').fill('病假申请延期考试')
         button(student, '提交申请').click()
@@ -378,6 +395,9 @@ def test_roster_history_protects_old_tabs(browser, campus_engine):
                 button.click()
             assert req.value.status == 409 and req.value.json()['error'] == 'ROSTER_CHANGED'
             expect(page.locator('#toast-host')).to_contain_text('请刷新核对')
+            page.evaluate("toast('成绩单同步失败', true, true); toast('课表已更新', false, true)")
+            expect(page.locator('#toast-host')).to_contain_text('请刷新核对')
+            expect(page.locator('#toast-host .toast.bad')).to_have_text('成绩单同步失败')
 
         assert api(first, 'POST', enroll)['status'] == 'ENROLLED'
         first.goto(catalog)

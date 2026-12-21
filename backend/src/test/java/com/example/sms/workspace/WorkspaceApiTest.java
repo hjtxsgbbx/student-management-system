@@ -253,6 +253,35 @@ class WorkspaceApiTest extends ApiTestSupport {
         assertThat(ok(postReq(SHEET + "/confirm?version=7", token, "{}")).path("locked").asBoolean()).isTrue();
     }
 
+    @Test void publicationMustRecheckRosterWhenOnlyUnscoredStudentLeaves() throws Exception {
+        String teacher = teacherToken();
+        var reviewed = ok(getReq(SHEET, teacher));
+        assertThat(reviewed.path("classTotal").asInt()).isEqualTo(4);
+        ok(deleteReq(BASE + "/members/stu_0101", teacher));
+        var stale = expect(409, postReq(SHEET + "/confirm?version=" + reviewed.get("version"), teacher, "{}"));
+        assertThat(stale.path("error").asText()).isEqualTo("STALE_VERSION");
+        var fresh = ok(getReq(SHEET, teacher));
+        assertThat(fresh.path("classTotal").asInt()).isEqualTo(3);
+        assertThat(fresh.path("locked").asBoolean()).isFalse();
+        assertThat(ok(postReq(SHEET + "/confirm?version=" + fresh.get("version"), teacher, "{}"))
+                .path("locked").asBoolean()).isTrue();
+    }
+
+    @Test void admissionAndReplacementInvalidatePriorReviewEvenAtTheSameHeadcount() throws Exception {
+        String teacher = teacherToken();
+        var before = ok(getReq(SHEET, teacher));
+        ok(deleteReq(BASE + "/members/stu_0101", teacher));
+        var afterRemoval = ok(getReq(SHEET, teacher));
+        ok(postReq(BASE + "/members", teacher, "{\"studentId\":\"stu_0105\"}"));
+        var after = ok(getReq(SHEET, teacher));
+        assertThat(after.get("classTotal")).isEqualTo(before.get("classTotal"));
+        assertThat(after.get("version").asInt()).isGreaterThan(afterRemoval.get("version").asInt());
+        for (var old : java.util.List.of(before, afterRemoval)) {
+            var error = expect(409, postReq(SHEET + "/confirm?version=" + old.get("version"), teacher, "{}"));
+            assertThat(error.path("error").asText()).isEqualTo("STALE_VERSION");
+        }
+    }
+
     @Test void unversionedPublicationCannotExposeANewerRevision() throws Exception {
         String token = teacherToken();
         ok(putReq(SHEET, token, "{\"version\":6,\"scores\":[{\"studentId\":\"stu_0101\",\"score\":85}]}"));
@@ -370,6 +399,9 @@ class WorkspaceApiTest extends ApiTestSupport {
         assertThat(body.get("skipped").asInt()).isEqualTo(4);
         assertThat(body.get("memberTotalAfter").asInt()).isEqualTo(14);
         assertThat(body.get("autoSyncNewStudents").asBoolean()).isFalse();
+        var updated = ok(getReq(BASE + "/scoresheets/grp_01b", teacher));
+        assertThat(updated.get("version").asInt()).isEqualTo(4);
+        assertThat(ok(getReq(SHEET, teacher)).get("version").asInt()).isEqualTo(6);
     }
 
     @Test

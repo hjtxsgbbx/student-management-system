@@ -36,7 +36,7 @@ public class RosterHistory {
                 """, request == null ? UUID.randomUUID().toString().replace("-", "") : request,
                 action.name(), actor == null ? "SYSTEM" : actor.role().name(),
                 actor == null ? "scheduler" : actor.userId(), course, student, Times.now());
-        if (action==Action.JOINED || action==Action.LEFT || action==Action.PROMOTED) {
+        if (action==Action.JOINED || action==Action.LEFT || action==Action.PROMOTED || action==Action.DRAWN) {
             live.calendar("STUDENT",student);
             live.owner(course);
         }

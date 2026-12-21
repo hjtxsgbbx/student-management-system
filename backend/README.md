@@ -367,11 +367,11 @@ python -X utf8 tools/demo.py
 mvn test
 ```
 
-**386 个用例定义**，分 42 个测试类。DirectoryOperationsTest、AccountRecoveryTest、AssistedRecoveryTest 和 RosterContentionTest 的 7 组参数化展开后共运行 406 项。
+**397 个用例定义**，分 42 个测试类。DirectoryOperationsTest、AccountRecoveryTest、AssistedRecoveryTest 和 RosterContentionTest 的 7 组参数化展开后共运行 417 项。
 
 | 测试类 | 用例 | 覆盖 |
 |---|---|---|
-| `AcademicWorkflowTest` | 13 | 开课版本、关联删除、缓考、学分、预选抽签与调停补课 |
+| `AcademicWorkflowTest` | 21 | 开课版本、关联删除、缓考、学分、换班冲突、预选时段、录取通知与调停补课 |
 | `AccountRecoveryTest` | 7 | 恢复码轮换、一次性消费、限流与会话撤销 |
 | `BrowserSessionTest` | 4 | 浏览器 Cookie、CSRF 与非浏览器凭据兼容 |
 | `CourseLifecycleTest` | 13 | 教师改课、授课交接、跨学期代码、调额、平行班与历史保护 |
@@ -385,7 +385,7 @@ mvn test
 | `WaitlistRecheckTest` | 9 | 开放日、分批续查、旧票与账号隔离、失败回滚及多实例递补 |
 | `SectionSwitchTest` | 9 | 跨页换班、教师与学分校验、双队列竞争、原名额与请假回滚、原班候补递补 |
 | `PublicationRulesTest` | 4 | 分项权重、舍入、缺考和公布前重新核算 |
-| `ResultsApiTest` | 15 | 复核、更正、原分变化、缓考补考、分项漏传与显式清空、异常名册保护、跨学期预览和成绩单 |
+| `ResultsApiTest` | 16 | 复核、更正、原分变化、缓考补考、分项漏传与显式清空、缺考统计、异常名册保护、跨学期预览和成绩单 |
 | `ResultsRaceTest` | 1 | 双人审批的一次生效约束 |
 | `AuthApiTest` | 17 | E1-1／E1-2／E2-1、BR01 角色判定、BR14 退出、X-01 双向越权 |
 | `CoverApiTest` | 3 | 本地语义检索、图案白名单、跨端同步、越权及并发冲突 |
@@ -403,7 +403,7 @@ mvn test
 | `H2RuntimeIsolationTest` | 1 | 普通 H2 启动后无教学账号与成绩，演示和注册关闭 |
 | `ServiceAvailabilityTest` | 2 | 数据库连接中断返回 503，其他异常保留原错误分类 |
 | `WriteSnapshotTest` | 8 | 整班预览与名单变更、旧开课、补课审批及无变化调课 |
-| `WorkspaceApiTest` | 27 | E5-1～E5-7、BR08 null≠0、BR10 锁定只读、BR12 并发冲突、批量加入、缺失分数及 HTTP 405/415 |
+| `WorkspaceApiTest` | 29 | E5-1～E5-7、BR08 null≠0、BR10 锁定只读、BR12 并发冲突、名单版本、批量加入、缺失分数及 HTTP 405/415 |
 | `RosterIntegrityTest` | 8 | 重复加人、锁定名单、空组清理、跨组读取、无效成绩整批拒绝与发号恢复 |
 | `StudentSelfApiTest` | 11 | E6-1／E6-2、BR15 不下发草稿、BR08 0 分计未通过、筛选无匹配 |
 | `DeleteGuardMapperTest` | 6 | 删除闸门**在 SQL 里**是否真的拦得住（有成员 / 有学生 / 有成绩时影响 0 行；不存在的 ID 不抛异常） |
@@ -443,9 +443,9 @@ python -m pip install -r tools/requirements-test.txt
 python -m pytest tools/e2e_test.py -v
 ```
 
-录分与视口回归共 **9 条**，覆盖缺分定位、两窗口冲突、旧版公布、网络中断、改班后预览失效和四档宽度。原型套件共 **11 条**，另有 **6 条**成绩册 E2E 和 **10 条**工作区 UX 测试。
+录分与视口回归共 **9 条**，覆盖缺分定位、两窗口冲突、旧版公布、网络中断、改班后预览失效和四档宽度。原型套件共 **11 条**，另有 **6 条**成绩册 E2E 和 **26 条**工作区 UX 测试。
 
-课程深化测试共 **37 条**，覆盖课程检索与封面、开卷过程中用鼠标或触控进入详情、表格校验、预览取消与编辑、103 人跨页暂存、版本冲突、公布竞态、成员变化、学生详情保密和窄屏布局等场景。可在独立种子上单跑 `python -m pytest -q tools/learning_ui_test.py`，推荐使用总入口自动隔离。
+课程深化测试共 **42 条**，覆盖课程检索与封面、开卷过程中用鼠标或触控进入详情、表格校验、预览取消与编辑、103 人跨页暂存、版本冲突、公布竞态、成员变化、学生详情保密和窄屏布局等场景。可在独立种子上单跑 `python -m pytest -q tools/learning_ui_test.py`，推荐使用总入口自动隔离。
 
 | 用例 | 验什么 |
 |---|---|
@@ -463,11 +463,13 @@ python -m pytest tools/e2e_test.py -v
 
 **单跑原型套件前重启专用 H2 演示服务**。演示流程会锁定 crs_01 的 1 班成绩单，注册流程也会消耗一次性样本。单独运行 pytest 时，已锁定的成绩单会使该用例跳过。总验收将跳过视为失败。
 
-企业 UI 另有 **30 条**用例，覆盖师生导航、改密、会话撤销、审计筛选、生产选项失败默认关闭、旧请求/401 和跨标签登录切换隔离。
+企业 UI 另有 **31 条**用例，覆盖师生导航、改密、会话撤销、审计筛选、生产选项失败默认关闭、旧请求/401 和跨标签登录切换隔离。
 
 ### 9.4 并发探针
 
 [早期鲁棒性复核](../02-交付报告/鲁棒性复核/README.md)增加了移除成员与保存成绩同时提交的场景。运行 `python -X utf8 tools/verify_member_race.py --jar target/verification/student-management-system-1.0.0.jar --mysql` 可在 H2 和一次性 MySQL 容器中复现，省略 `--mysql` 只跑 H2。
+
+已存在的草稿成绩单在成员加入或退出时会更新版本。若录分或公布前名单发生变化，即使人数相同，使用旧版本提交也会返回 409 `STALE_VERSION`。请重新读取最新名单并核对。新班首批加入仍从版本 1 开始，移走最后一名成员时会删除空分组和成绩单。
 
 以下命令会写入目标服务，请单独启动教学实例后再执行。
 

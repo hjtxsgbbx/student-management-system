@@ -49,6 +49,29 @@ function shell(opts) {
   return Store.me?.role === 'STUDENT' ? Daybook.header(opts) : Staff.header(opts);
 }
 
+function campusWriting() {
+  return ResultsUI.busy() || AcademicUI.busy() ||
+    !!document.querySelector('dialog[open]:is([data-account-write],[data-writing]), #app > [data-sheet-write]');
+}
+
+function protectSheetWrite() {
+  const root = app.firstElementChild;
+  root.setAttribute('data-sheet-write', '');
+  return () => root.removeAttribute('data-sheet-write');
+}
+
+function waitForCampusWrite() {
+  if (!Store.token || !campusWriting()) return false;
+  toast(document.querySelector('dialog[open][data-account-write]')
+    ? '请先核对建档结果并关闭弹窗。' : '正在提交并核对结果，请稍后再离开。');
+  return true;
+}
+
+// Keep the request's original hash until its write and read-back are complete.
+window.navigation?.addEventListener('navigate', event => {
+  if (!restoringShell && event.hashChange && event.cancelable && waitForCampusWrite()) event.preventDefault();
+});
+
 function bindShell() {
   Volumes.arrive();
   const shell = app.querySelector('.shell');
@@ -59,8 +82,11 @@ function bindShell() {
   shell.querySelector('.skip-link').onclick = e => { e.preventDefault(); shell.querySelector('main').focus(); };
   shell.querySelectorAll('[data-nav]').forEach(btn => { btn.onclick = () => go(btn.dataset.nav); });
   shell.querySelector('[data-logout]').onclick = async () => {
+    if (waitForCampusWrite()) return;
     if (app.querySelector('.score-table') && isDirty() && !await confirmAction('还有未暂存的成绩。放弃修改并退出？')) return;
     if (Lessons.dirty() && !await confirmAction('还有未保存的学习内容。放弃修改并退出？')) return;
+    if (ResultsUI.dirty() && !await confirmAction('还有未保存的成绩或复核内容。放弃修改并退出？')) return;
+    if (AcademicUI.dirty() && !await confirmAction('还有未提交的申请或办理意见。放弃修改并退出？')) return;
     await logout(Store.headers());
   };
 }
@@ -199,6 +225,7 @@ async function demoChoices(root, view) {
   }
   root.querySelector('#auth-options').prepend(section);
   const buttons = section.querySelectorAll('button');
+  for (const button of buttons) button.disabled = root.querySelector('#login-btn').disabled;
   for (const button of buttons) button.onclick = () => {
     const name = root.querySelector('#loginName'), password = root.querySelector('#password');
     name.value = accounts[button.id.slice(5)];
@@ -222,6 +249,10 @@ function renderLogin() {
   const root = app.firstElementChild, view = Enterprise.scope(root);
   const nameEl = root.querySelector('#loginName'), passEl = root.querySelector('#password');
   const btn = root.querySelector('#login-btn'), errBox = root.querySelector('#login-err');
+  function lockIdentity(busy) {
+    btn.disabled = nameEl.readOnly = passEl.readOnly = busy;
+    root.querySelectorAll('.demo-roles button').forEach(button => { button.disabled = busy; });
+  }
   function fieldErr(msg) { return `<div class="login-err">${ICON.alert}<div>${esc(msg)}</div></div>`; }
   if (state.securityNotice || state.expired) errBox.innerHTML = fieldErr(state.securityNotice || '登录已过期，请重新登录');
   if (state.retryLogout) {
@@ -241,14 +272,14 @@ function renderLogin() {
       el.classList.add('invalid'); el.setAttribute('aria-invalid','true');
       errBox.innerHTML = fieldErr(!loginName ? '登录名不能为空' : '口令不能为空'); el.focus(); return;
     }
-    btn.disabled = true; btn.textContent = '登录中…';
+    lockIdentity(true); btn.textContent = '登录中…';
     try {
       const result = await api('POST', '/api/auth/login', {loginName, password});
       if (!view.current()) return;
       await completeAuthentication(result, view);
     } catch (error) {
       if (!view.current()) return;
-      btn.disabled = false; btn.innerHTML = `<span>登录</span>`;
+      lockIdentity(false); btn.innerHTML = `<span>登录</span>`;
       if (error.error === 'BAD_CREDENTIALS') {
         passEl.value = ''; passEl.classList.add('invalid'); passEl.setAttribute('aria-invalid','true');
         errBox.innerHTML = fieldErr('登录名或口令不正确'); passEl.focus();
@@ -340,7 +371,7 @@ function openCreateCourse(course = null) {
 
   const close = () => mask.close();
   mask.querySelector('#c-cancel').addEventListener('click', close);
-  mask.addEventListener('click', e => { if (e.target === mask) close(); });
+  mask.addEventListener('click', e => { if (e.target === mask) mask.querySelector('#c-cancel').click(); });
 
   const codeEl = mask.querySelector('#c-code');
   const nameEl = mask.querySelector('#c-name');
@@ -371,7 +402,7 @@ function openCreateCourse(course = null) {
     nameErr.style.display = 'none';
     codeEl.classList.remove('invalid');
     nameEl.classList.remove('invalid');
-    submit.disabled = true;
+    const restore = lockModalWrite(mask);
     try {
       const body = {code: codeEl.value.trim(), name: nameEl.value.trim()};
       if (course) {
@@ -386,7 +417,6 @@ function openCreateCourse(course = null) {
       renderCourses();
     } catch (e) {
       if (!view.current()) return;
-      submit.disabled = false;
       const errs = (e.body && e.body.fieldErrors) || [];
       if (errs.length === 0) { toast(e.message, true); return; }
       // 字段级错误回到字段上，弹窗不关闭
@@ -401,9 +431,37 @@ function openCreateCourse(course = null) {
           nameErr.textContent = fe.reason;
         }
       });
+    } finally {
+      restore();
     }
   });
   codeEl.focus();
+}
+
+function lockModalWrite(mask) {
+  const enabled = [...mask.querySelectorAll('button:enabled, input:enabled, select:enabled')];
+  enabled.forEach(control => { control.disabled = true; });
+  mask.setAttribute('data-writing', '');
+  return () => {
+    mask.removeAttribute('data-writing');
+    enabled.forEach(control => { control.disabled = false; });
+  };
+}
+
+function bindDeleteDialog(mask, remove) {
+  mountModal(mask);
+  const cancel = mask.querySelector('[id$="-cancel"]');
+  cancel.onclick = () => mask.close();
+  mask.addEventListener('click', e => { if (e.target === mask) cancel.click(); });
+  mask.querySelector('[id$="-ok"]').onclick = async () => {
+    if (!mask.open || mask.hasAttribute('data-writing')) return;
+    const restore = lockModalWrite(mask);
+    try {
+      await remove();
+    } finally {
+      restore();
+    }
+  };
 }
 
 function confirmDeleteCourse(courseId, name, code) {
@@ -419,13 +477,9 @@ function confirmDeleteCourse(courseId, name, code) {
         <button class="btn" id="d-ok">确认删除</button>
       </div>
     </div>`;
-  mountModal(mask);
   const view = Enterprise.scope(mask);
   const close = () => mask.close();
-  mask.querySelector('#d-cancel').addEventListener('click', close);
-  mask.addEventListener('click', e => { if (e.target === mask) close(); });
-
-  mask.querySelector('#d-ok').addEventListener('click', async () => {
+  bindDeleteDialog(mask, async () => {
     try {
       await api('DELETE', '/api/teacher/courses/' + encodeURIComponent(courseId));
       if (!view.current()) return;
@@ -490,6 +544,15 @@ async function renderWorkspace(courseId) {
 
   const groups = ws.data.groups || [];
   if (groups.length === 0) {
+    if (group) {
+      // Removing the last member deletes the group. A later admission creates a new ID.
+      ws.groupId = null;
+      ws.page = 1;
+      const [path, query] = location.hash.split('?');
+      const params = new URLSearchParams(query);
+      params.delete('group');
+      history.replaceState(history.state, '', path + (params.size ? '?' + params : ''));
+    }
     renderWorkspaceEmpty();
     return;
   }
@@ -595,7 +658,7 @@ async function syncScoreSheet(blocked, retry) {
     if (!current()) return;
     if (blocked()) return retry();
     if (err.status === 403 || err.status === 404) return render({background:true});
-    toast('成绩单更新未完成，请刷新核对。', true);
+    toast('成绩单更新未完成，请刷新核对。', true, true);
   }
 }
 
@@ -648,7 +711,7 @@ function isDirty() {
 }
 
 window.addEventListener('beforeunload', event => {
-  if (!Lessons.dirty() && (!app.querySelector('.score-table') || !isDirty())) return;
+  if (!campusWriting() && !leavePrompt()) return;
   event.preventDefault();
   event.returnValue = '';
 });
@@ -664,7 +727,7 @@ function renderScoresTab() {
     const invalid = !empty && !ScoreEditor.valid(val);
     const hasValue = r.score != null;
 
-    const cell = ScoreEditor.readOnly()
+    const cell = ScoreEditor.readOnly() || ScoreEditor.examLabel(r.examState)
       ? (hasValue
           ? `<div class="score-box">${esc(fmtScore(r.score))}</div>`
           : `<div class="score-box score-blank">${r.examState ? '—' : '未录入'}</div>`)
@@ -732,7 +795,7 @@ function renderScoresTab() {
       </div>
       ${sheet.total > sheet.pageSize ? `<nav class="sheet-pages" aria-label="成绩单分页"><button class="btn ghost" data-sheet-page="${sheet.page-1}" ${sheet.page<=1?'disabled':''}>上一页</button><span>第 ${sheet.page} / ${Math.ceil(sheet.total/sheet.pageSize)} 页</span><button class="btn ghost" data-sheet-page="${sheet.page+1}" ${sheet.page*sheet.pageSize>=sheet.total?'disabled':''}>下一页</button></nav>` : ''}
       <div id="ws-msg" role="status" style="margin-top:14px"></div>
-      ${ScoreEditor.readOnly() ? '' : '<p class="score-hint" id="score-hint">填写 0–100 分，最多一位小数。留空表示未录入。<span>Enter 下一行 · Shift + Enter 上一行 · Ctrl / ⌘ + S 暂存</span></p>'}`,
+      ${ScoreEditor.readOnly() ? '' : `<p class="score-hint" id="score-hint">填写 0–100 分，最多一位小数。留空表示未录入。<span>Enter 下一行 · Shift + Enter 上一行 · ${Interactions.modifierKey('S')} 暂存</span></p>`}`,
     footLeft: `<span>全班 ${sheet.classTotal ?? sheet.total} 人</span><span>${ws.locked ? '成绩已公布' : '暂存后学生仍不可见'}</span>`,
     footRight: ws.locked
       ? '<span class="chip neutral">原成绩单已锁定</span>'
@@ -793,6 +856,7 @@ function reviewPublication() {
 }
 
 async function saveDraft(version = ws.sheet.version) {
+  if (app.firstElementChild?.hasAttribute('aria-busy')) return;
   const msg = document.getElementById('ws-msg'), view = Enterprise.scope(app.firstElementChild);
   msg.innerHTML = '';
   const bad = (ws.sheet.scores || []).filter(r => {
@@ -822,13 +886,12 @@ async function saveDraft(version = ws.sheet.version) {
     if (!Number.isInteger(res?.version) || res.version !== version + 1) {
       throw new Error('未能核实保存结果，请重新核对成绩。');
     }
-    ws.sheet.version = res.version;
+    // Only applySheet can install a version together with the rows it describes.
+    // A cancelled navigation during read-back must leave the old version intact.
     toast('已暂存草稿（v' + res.version + '）');
     if (await loadSheet()) ScoreEditor.resume(position, submitted);
   } catch (e) {
     if (!view.current() || !msg.isConnected) return;
-    restore();
-    saveBtn.innerHTML = label;
     if (e.error === 'STALE_VERSION' && Array.isArray(e.body.latestValues)) {
       ScoreEditor.conflict(msg, e.body, submitted);
       return;
@@ -844,6 +907,15 @@ async function saveDraft(version = ws.sheet.version) {
     msg.innerHTML = `<div class="notice bad">${ICON.alert}<div>暂存失败：${esc(e.message)}<br>
       <span class="muted">输入仍保留在页面上。</span></div></div>`;
     msg.scrollIntoView({block:'nearest'});
+  } finally {
+    // A cancelled departure can keep this editor mounted even if the hash briefly changed.
+    if (saveBtn.isConnected) {
+      restore();
+      saveBtn.innerHTML = label;
+      if (!view.current() && msg.isConnected) {
+        msg.textContent = '切换页面期间无法核实暂存结果。输入已保留，请先核对最新版本。';
+      }
+    }
   }
 }
 
@@ -853,6 +925,7 @@ async function confirmSheet() {
   msg.innerHTML = '';
   const restore = ScoreEditor.busy();
   const btn = document.getElementById('ws-confirm'), label = btn.innerHTML;
+  const releaseWrite = protectSheetWrite();
   btn.textContent = '确认中…';
   try {
     const result = await api('POST',
@@ -862,9 +935,11 @@ async function confirmSheet() {
     toast('已最终确认，整班转为只读');
     await loadSheet();
   } catch (e) {
+    if (btn.isConnected) {
+      restore();
+      btn.innerHTML = label;
+    }
     if (!view.current() || !msg.isConnected) return;
-    restore();
-    btn.innerHTML = label;
     if (e.error === 'STALE_VERSION' || e.error === 'SHEET_LOCKED') {
       msg.innerHTML = `<div class="notice warn">${esc(e.message)} <button class="btn ghost" id="reload-review">重新核对</button></div>`;
       document.getElementById('reload-review').onclick = async () => {
@@ -906,6 +981,8 @@ async function confirmSheet() {
     }
     msg.innerHTML = `<div class="notice bad">${ICON.alert}<div>${esc(e.message)}</div></div>`;
     msg.scrollIntoView({block:'nearest'});
+  } finally {
+    releaseWrite();
   }
 }
 
@@ -1161,6 +1238,7 @@ async function openBulk() {
   runBtn.addEventListener('click', async () => {
     if (saving || !review || review.classId !== classSel.value) return;
     saving = true;
+    mask.setAttribute('data-writing', '');
     classSel.disabled = previewBtn.disabled = runBtn.disabled = mask.querySelector('#b-cancel').disabled = true;
     try {
       const r = await api('POST', `/api/teacher/courses/${encodeURIComponent(ws.courseId)}/members:bulk`,
@@ -1169,13 +1247,16 @@ async function openBulk() {
       saving = false;
       close();
       toast(`已加入 ${r.added} 人，跳过 ${r.skipped} 人`);
-      ws.groupId = null;
+      // Keep the selected group and the deep link in agreement after a roster update.
+      ws.page = 1;
       await renderWorkspace(ws.courseId);
     } catch (e) {
       if (!view.current()) return;
       saving = false;
       classSel.disabled = previewBtn.disabled = mask.querySelector('#b-cancel').disabled = false;
       showBulkError(e);
+    } finally {
+      mask.removeAttribute('data-writing');
     }
   });
 }
@@ -1248,6 +1329,7 @@ async function renderDirectory() {
 
 async function loadStudents() {
   clearTimeout(directoryTimer);
+  const previousRelation = dir.relation;
   const ticket = ++directoryRequest, view = Enterprise.scope(app.firstElementChild), classId = dir.classId;
   const current = () => ticket === directoryRequest && view.current() && classId === dir.classId;
   const qs = new URLSearchParams();
@@ -1259,19 +1341,18 @@ async function loadStudents() {
       `/api/classes/${encodeURIComponent(dir.classId)}/students?` + qs.toString());
     if (!current()) return;
     dir.data = response;
+    dir.page = response.page;
     dir.err = null;
     // 数据可能已变（新增/删除学生），上一轮删除被拒的关联数不再可信
-    dir.relation = null;
+    if (dir.relation === previousRelation) dir.relation = null;
   } catch (e) {
     if (!current()) return;
     dir.data = null;
     dir.err = e;
   }
-  const input = document.activeElement;
-  const focused = input?.id === 'stu-search' || input?.id === 'class-search';
-  const caret = focused ? input.selectionStart : 0;
-  paintDirectory();
-  if (focused) { const next=document.getElementById(input.id); next?.focus({preventScroll:true}); next?.setSelectionRange(caret,caret); }
+  // 查询和翻页只刷新名单，保留正在输入的搜索框和已打开的目录弹窗。
+  if (app.querySelector('#student-list')) paintStudentList(dir.classes.find(c => c.classId === classId));
+  else paintDirectory();
 }
 
 function classRowHtml(c) {
@@ -1289,7 +1370,7 @@ function paintDirectory() {
 
   const sideHtml = `
     <div>
-      <input class="input" id="class-search" aria-label="搜索班级" placeholder="搜索班级" value="${esc(dir.classFilter)}">
+      <input class="input" type="search" id="class-search" aria-label="搜索班级" placeholder="搜索班级" value="${esc(dir.classFilter)}">
     </div>
     <div class="class-strip">${dir.classes.map(classRowHtml).join('')}</div>
     <p class="muted" data-no-class role="status" ${dir.classFilter && !shown.length ? '' : 'hidden'}>没有匹配的班级</p>
@@ -1327,16 +1408,13 @@ function paintDirectory() {
 
   const current = dir.classes.find(c => c.classId === dir.classId) || dir.classes[0];
   const totalStudents = dir.classes.reduce((n, c) => n + c.studentCount, 0);
-  const d = dir.data;
-
-  let bodyHtml;
-  if (dir.err) {
-    bodyHtml = errorState(dir.err, 'retry-students');
-  } else if (!d) {
-    bodyHtml = skeletonRows(4);
-  } else {
-    bodyHtml = studentsBodyHtml(d, current);
-  }
+  const bodyHtml = `
+    <div class="directory-tools">
+      <label class="input-wrap">${ICON.search}<input class="input" type="search" id="stu-search" aria-label="搜索学生" aria-keyshortcuts="/" placeholder="按学号或姓名搜索" value="${esc(dir.q)}"></label>
+      <div class="grow"></div>
+      <span class="muted" id="student-count" role="status"></span>
+    </div>
+    <div id="student-list"></div>`;
 
   app.innerHTML = shell({
     activeKey: 'directory',
@@ -1357,58 +1435,76 @@ function paintDirectory() {
   bindShell();
   bindDirectorySide();
 
-  const rs = document.getElementById('retry-students');
-  if (rs) rs.addEventListener('click', () => loadStudents());
-
   document.getElementById('import-students')?.addEventListener('click', () => DirectoryTools.openImport(current));
-  app.querySelectorAll('[data-transfer-student]').forEach(button => {
-    button.onclick = () => {
-      const student = (dir.data?.items || []).find(item => item.studentId === button.dataset.transferStudent);
-      if (student) DirectoryTools.openTransfer(student, current);
-    };
-  });
 
   const addBtn = document.getElementById('add-student');
   if (addBtn) addBtn.addEventListener('click', () => openStudentModal(current.classId, current.name));
 
-  const addEmpty = document.getElementById('add-student-empty');
-  if (addEmpty) addEmpty.addEventListener('click', () => openStudentModal(current.classId, current.name));
-
   const rnBtn = document.getElementById('rename-class');
   if (rnBtn) rnBtn.addEventListener('click', () => openClassModal('rename', current));
 
-  const delClassBtn = document.getElementById('del-class');
-  if (delClassBtn) delClassBtn.addEventListener('click', () => {
-    openDeleteClass(current);
-  });
-
   const searchEl = document.getElementById('stu-search');
-  if (searchEl) {
-    const searchView = Enterprise.scope(searchEl);
-    searchEl.addEventListener('input', () => {
-      // 旧响应可能在下一次搜索发出前到达，立即作废，避免重绘吞掉新输入。
-      directoryRequest += 1;
-      clearTimeout(directoryTimer);
-      const v = searchEl.value;
-      directoryTimer = setTimeout(() => {
-        if (!searchView.current()) return;
-        dir.q = v.trim();
-        dir.page = 1;
-        loadStudents();
-      }, 320);
-    });
-    // 回车立即搜，不等防抖
-    searchEl.addEventListener('keydown', e => {
-      if (e.key === 'Enter') {
-        dir.q = searchEl.value.trim();
-        dir.page = 1;
-        loadStudents();
-      }
-    });
+  const searchView = Enterprise.scope(searchEl);
+  function search() {
+    if (!searchView.current()) return;
+    dir.q = searchEl.value.trim();
+    dir.page = 1;
+    loadStudents();
   }
+  function queueSearch(e) {
+    if (!searchView.current()) return;
+    directoryRequest += 1;
+    clearTimeout(directoryTimer);
+    if (e.isComposing) return;
+    // 防抖期间保留新关键词，避免旧列表的翻页或重试取消新查询。
+    dir.q = searchEl.value.trim();
+    dir.page = 1;
+    app.querySelectorAll('#page-prev,#page-next,#retry-students').forEach(button => { button.disabled = true; });
+    directoryTimer = setTimeout(search, 320);
+  }
+  searchEl.addEventListener('input', queueSearch);
+  searchEl.addEventListener('compositionend', queueSearch);
+  searchEl.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229 && !e.repeat) search();
+  });
+  paintStudentList(current);
+}
+
+function paintStudentList(current) {
+  const list = document.getElementById('student-list');
+  const loading = !dir.data && !dir.err;
+  app.querySelectorAll('#rename-class,#import-students,#add-student,#batch-add-side,#new-class-side,#stu-search')
+    .forEach(control => { control.disabled = loading; });
+  const count = document.getElementById('student-count');
+  count.textContent = '';
+  if (loading) {
+    list.innerHTML = skeletonRows(4);
+    return;
+  }
+  if (dir.err) {
+    list.innerHTML = errorState(dir.err, 'retry-students');
+    list.querySelector('#retry-students').onclick = () => loadStudents();
+    return;
+  }
+  const d = dir.data;
+  const pages = Math.max(1, Math.ceil(d.total / d.pageSize));
+  const countLine = dir.q
+    ? `匹配 ${d.total} 条 · 本班共 ${d.matchedOf} 名学生`
+    : `共 ${d.total} 名学生 · 第 ${d.page} / ${pages} 页`;
+  count.textContent = countLine;
+  list.innerHTML = studentsBodyHtml(d, current, pages, countLine);
+  list.querySelectorAll('[data-transfer-student]').forEach(button => {
+    button.onclick = () => {
+      const student = d.items.find(item => item.studentId === button.dataset.transferStudent);
+      if (student) DirectoryTools.openTransfer(student, current);
+    };
+  });
+  list.querySelector('#add-student-empty')?.addEventListener('click', () => openStudentModal(current.classId, current.name));
+  list.querySelector('#del-class').onclick = () => openDeleteClass(current);
 
   const clearQ = document.getElementById('clear-q');
   if (clearQ) clearQ.addEventListener('click', () => {
+    document.getElementById('stu-search').value = '';
     dir.q = '';
     dir.page = 1;
     loadStudents();
@@ -1416,12 +1512,12 @@ function paintDirectory() {
 
   const prev = document.getElementById('page-prev');
   if (prev) prev.addEventListener('click', () => {
-    dir.page = Math.max(1, dir.page - 1);
+    dir.page = Math.max(1, d.page - 1);
     loadStudents();
   });
   const next = document.getElementById('page-next');
   if (next) next.addEventListener('click', () => {
-    dir.page = dir.page + 1;
+    dir.page = d.page + 1;
     loadStudents();
   });
 
@@ -1434,21 +1530,8 @@ function paintDirectory() {
   });
 }
 
-function studentsBodyHtml(d, current) {
+function studentsBodyHtml(d, current, pages, countLine) {
   const items = d.items || [];
-  const pages = Math.max(1, Math.ceil(d.total / d.pageSize));
-
-  // 搜索态要报「匹配 N 条 · 本班共 M 名」，不能把命中数说成班里人数
-  const countLine = dir.q
-    ? `匹配 ${d.total} 条 · 本班共 ${d.matchedOf} 名学生`
-    : `共 ${d.total} 名学生 · 第 ${d.page} / ${pages} 页`;
-
-  const toolbar = `
-    <div class="directory-tools">
-      <label class="input-wrap">${ICON.search}<input class="input" id="stu-search" aria-label="搜索学生" placeholder="按学号或姓名搜索" value="${esc(dir.q)}"></label>
-      <div class="grow"></div>
-      <span class="muted">${countLine}</span>
-    </div>`;
 
   // 三态：搜索无匹配 ≠ 该班没有学生
   let tableHtml;
@@ -1495,6 +1578,10 @@ function studentsBodyHtml(d, current) {
       </div>`;
   }
 
+  return `<div class="panel">${tableHtml}</div>${classDetailsHtml(current)}`;
+}
+
+function classDetailsHtml(current) {
   // 班级信息 + BR06 口径（删除被拒后才拿得到关联数）
   const rel = dir.relation;
   const relationHtml = rel
@@ -1510,8 +1597,6 @@ function studentsBodyHtml(d, current) {
            有学生或历史课程引用的班级不能删除。</div></div>`);
 
   return `
-    ${toolbar}
-    <div class="panel">${tableHtml}</div>
     <div class="class-details">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
         <h3 style="margin:0;font-size:14px">班级信息</h3>
@@ -1543,8 +1628,6 @@ function bindDirectorySide() {
       // students or write actions active beneath a newly selected class.
       dir.data = dir.err = null;
       paintDirectory();
-      app.querySelectorAll('#rename-class,#import-students,#add-student,#batch-add-side,#new-class-side')
-        .forEach(button => { button.disabled = true; });
       loadStudents();
     });
   });
@@ -1592,11 +1675,13 @@ function openClassModal(mode, current) {
   const nameEl = mask.querySelector('#cls-name');
   const errEl = mask.querySelector('#cls-err');
   const okBtn = mask.querySelector('#cls-ok');
+  const cancelBtn = mask.querySelector('#cls-cancel');
 
-  mask.querySelector('#cls-cancel').addEventListener('click', close);
-  mask.addEventListener('click', e => { if (e.target === mask) close(); });
+  cancelBtn.addEventListener('click', close);
+  mask.addEventListener('click', e => { if (e.target === mask) cancelBtn.click(); });
 
   async function submit() {
+    if (okBtn.disabled || !mask.open || !view.current()) return;
     errEl.style.display = 'none';
     nameEl.classList.remove('invalid');
     const name = nameEl.value.trim();
@@ -1606,37 +1691,40 @@ function openClassModal(mode, current) {
       errEl.textContent = '班级名称不能为空';
       return;
     }
-    okBtn.disabled = true;
+    okBtn.disabled = cancelBtn.disabled = nameEl.readOnly = true;
+    mask.setAttribute('data-writing', '');
     try {
       if (isCreate) {
-        const created = await api('POST', '/api/classes', { name });
+        const created = await Enterprise.request(view, 'POST', '/api/classes', { name });
         if (!view.current()) return;
-      close();
+        close();
         toast('班级已创建');
         // 新建后直接选中它，省得老师再去找
         dir.classId = created.classId;
+        dir.classFilter = '';
         dir.q = '';
         dir.page = 1;
         dir.relation = null;
         renderDirectory();
       } else {
-        await api('PATCH', '/api/classes/' + encodeURIComponent(current.classId), { name });
+        await Enterprise.request(view, 'PATCH', '/api/classes/' + encodeURIComponent(current.classId), { name });
         if (!view.current()) return;
-      close();
+        close();
         toast('已重命名');
+        if (!name.includes(dir.classFilter)) dir.classFilter = '';
         renderDirectory();
       }
     } catch (e) {
       if (!view.current()) return;
-      okBtn.disabled = false;
+      okBtn.disabled = cancelBtn.disabled = nameEl.readOnly = false;
+      mask.removeAttribute('data-writing');
       // 名称冲突与「目标已消失」必须是两种提示
       if (e.error === 'NAME_TAKEN' || e.error === 'VALIDATION_FAILED') {
         nameEl.classList.add('invalid');
         errEl.style.display = 'block';
         errEl.textContent = e.message;
       } else if (e.error === 'NOT_FOUND') {
-        if (!view.current()) return;
-      close();
+        close();
         toast('该班级已被删除，请刷新', true);
         renderDirectory();
       } else {
@@ -1647,7 +1735,12 @@ function openClassModal(mode, current) {
   }
 
   okBtn.addEventListener('click', submit);
-  nameEl.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+  nameEl.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229 && !e.repeat) {
+      e.preventDefault();
+      submit();
+    }
+  });
   nameEl.focus();
   nameEl.select();
 }
@@ -1675,7 +1768,7 @@ function openStudentModal(classId, className) {
         <div style="font-size:12.5px;font-weight:600;color:var(--ink-2);margin-bottom:2px">初始口令</div>
         <div class="muted" style="padding:8px 0">由系统生成，创建成功后一次性显示</div>
       </div>
-      <div id="stu-result"></div>
+      <div id="stu-result" role="status"></div>
       <div class="actions">
         <button class="btn ghost" id="stu-cancel">取消</button>
         <button class="btn ghost" id="stu-preview">预览账号</button>
@@ -1692,26 +1785,51 @@ function openStudentModal(classId, className) {
   const resultBox = mask.querySelector('#stu-result');
   const createBtn = mask.querySelector('#stu-create');
   const previewBtn = mask.querySelector('#stu-preview');
+  const closeBtn = mask.querySelector('#stu-cancel');
 
-  let done = false;
+  let phase = 'editing', revision = 0;
+  function setPhase(next) {
+    phase = next;
+    const locked = phase !== 'editing';
+    mask.toggleAttribute('data-account-write', locked);
+    snoEl.readOnly = nameEl.readOnly = locked;
+    createBtn.disabled = previewBtn.disabled = locked;
+    closeBtn.disabled = phase === 'saving';
+    createBtn.textContent = phase === 'saving' ? '正在创建…' : '创建';
+    if (phase === 'done') {
+      createBtn.hidden = previewBtn.hidden = true;
+      closeBtn.classList.remove('ghost');
+      closeBtn.textContent = '完成';
+      closeBtn.focus();
+    }
+  }
   function close() {
-    const refresh = done && view.current();
+    if (phase === 'saving' || !mask.open) return;
+    const refresh = phase === 'done' && view.current();
     mask.close();
     if (refresh) renderDirectory();
   }
-  mask.querySelector('#stu-cancel').addEventListener('click', close);
+  closeBtn.addEventListener('click', close);
   mask.addEventListener('click', e => { if (e.target === mask) close(); });
 
   function body(dryRun) {
     return { name: nameEl.value.trim(), sno: snoEl.value.trim(), classId, dryRun };
   }
 
-  function showErr(e) {
+  function invalidatePreview() {
+    if (phase !== 'editing') return;
+    revision++;
+    previewBtn.disabled = false;
+    resultBox.replaceChildren();
     snoErr.style.display = 'none';
     nameErr.style.display = 'none';
     snoEl.classList.remove('invalid');
     nameEl.classList.remove('invalid');
+  }
+  snoEl.addEventListener('input', invalidatePreview);
+  nameEl.addEventListener('input', invalidatePreview);
 
+  function showErr(e) {
     if (e.error === 'SNO_TAKEN') {
       const c = e.body.conflictWith || {};
       snoEl.classList.add('invalid');
@@ -1725,33 +1843,43 @@ function openStudentModal(classId, className) {
         if (fe.field === 'sno') { snoEl.classList.add('invalid'); snoErr.style.display = 'block'; snoErr.textContent = fe.reason; }
         if (fe.field === 'name') { nameEl.classList.add('invalid'); nameErr.style.display = 'block'; nameErr.textContent = fe.reason; }
       });
-      if (fes.length === 0) resultBox.innerHTML = `<div class="notice bad" style="margin-bottom:0">${esc(e.message)}</div>`;
-      return;
+      if (fes.some(fe => fe.field === 'sno' || fe.field === 'name')) return;
     }
     resultBox.innerHTML = `<div class="notice bad" style="margin-bottom:0">${esc(e.message)}</div>`;
   }
 
   previewBtn.addEventListener('click', async () => {
-    resultBox.innerHTML = '';
+    if (phase !== 'editing' || previewBtn.disabled || !mask.open) return;
+    invalidatePreview();
+    const ticket = revision;
+    const current = () => view.current() && mask.open && phase === 'editing' && ticket === revision;
+    previewBtn.disabled = true;
     try {
-      const r = await api('POST', '/api/student-accounts', body(true));
-      if (!view.current()) return;
+      const r = await Enterprise.request({...view, current}, 'POST', '/api/student-accounts', body(true));
+      if (!current()) return;
       resultBox.innerHTML = `<div class="notice">
         ${ICON.clock}<div>预览：将使用登录名 <b class="mono">${esc(r.preview.loginName)}</b>，
         口令创建成功后才显示。预览不落库。</div></div>`;
     } catch (e) {
-      if (!view.current()) return;
+      if (!current()) return;
       showErr(e);
+    } finally {
+      if (current()) previewBtn.disabled = false;
     }
   });
 
   createBtn.addEventListener('click', async () => {
-    resultBox.innerHTML = '';
-    createBtn.disabled = true;
+    if (phase !== 'editing' || !mask.open || !view.current()) return;
+    invalidatePreview();
+    setPhase('saving');
     try {
-      const r = await api('POST', '/api/student-accounts', body(false));
-      if (!view.current()) return;
-      done = true;
+      const r = await Enterprise.request(view, 'POST', '/api/student-accounts', body(false));
+      if (!view.current() || !mask.open) return;
+      setPhase('done');
+      if (!r?.account?.loginName || !r.account.initialPassword) {
+        showErr({message:'创建响应缺少账号或口令。请关闭后核对目录，勿重复创建。'});
+        return;
+      }
       // 一次性凭据：只在这次结果里显示
       resultBox.innerHTML = `
         <div class="notice ok">
@@ -1761,16 +1889,12 @@ function openStudentModal(classId, className) {
             最终登录名：<b class="mono">${esc(r.account.loginName)}</b><br>
             初始口令：<b class="mono">${esc(r.account.initialPassword)}</b>
           </div>
-          <div class="muted" style="margin-top:6px">关闭后不再显示；忘记时向教师重新取得同一个凭据，不重建账号。</div>
+          <div class="muted" style="margin-top:6px">请保存登录名和初始口令，关闭后不再显示。</div>
           </div>
         </div>`;
-      createBtn.textContent = '完成';
-      createBtn.disabled = false;
-      createBtn.onclick = close;
-      previewBtn.disabled = true;
     } catch (e) {
-      if (!view.current()) return;
-      createBtn.disabled = false;
+      if (!view.current() || !mask.open) return;
+      setPhase(e.body?.uncertain ? 'done' : 'editing');
       showErr(e);
     }
   });
@@ -1793,13 +1917,9 @@ function openDeleteClass(current) {
         <button class="btn" id="dc-ok">确认删除</button>
       </div>
     </div>`;
-  mountModal(mask);
   const view = Enterprise.scope(mask);
   const close = () => mask.close();
-  mask.querySelector('#dc-cancel').addEventListener('click', close);
-  mask.addEventListener('click', e => { if (e.target === mask) close(); });
-
-  mask.querySelector('#dc-ok').addEventListener('click', async () => {
+  bindDeleteDialog(mask, async () => {
     try {
       await api('DELETE', '/api/classes/' + encodeURIComponent(current.classId));
       if (!view.current()) return;
@@ -1821,9 +1941,12 @@ function openDeleteClass(current) {
           historyCourseGroupRefs: r.historyCourseGroupRefs,
           hasScoreSheet: r.hasScoreSheet
         };
-        if (!view.current()) return;
-      close();
-        paintDirectory();
+        close();
+        const details = app.querySelector('#student-list .class-details');
+        if (details) {
+          details.outerHTML = classDetailsHtml(current);
+          app.querySelector('#del-class').onclick = () => openDeleteClass(current);
+        }
         toast('删除被拒绝：班级仍被引用', true);
       } else {
         mask.querySelector('#dc-err').innerHTML =
@@ -1846,13 +1969,9 @@ function openDeleteStudent(studentId, name, sno) {
         <button class="btn" id="ds-ok">确认删除</button>
       </div>
     </div>`;
-  mountModal(mask);
   const view = Enterprise.scope(mask);
   const close = () => mask.close();
-  mask.querySelector('#ds-cancel').addEventListener('click', close);
-  mask.addEventListener('click', e => { if (e.target === mask) close(); });
-
-  mask.querySelector('#ds-ok').addEventListener('click', async () => {
+  bindDeleteDialog(mask, async () => {
     try {
       await api('DELETE', '/api/students/' + encodeURIComponent(studentId));
       if (!view.current()) return;
@@ -1893,6 +2012,7 @@ function courseIdFromRoute(raw, fallback) {
 // target URL instead would leave two identical entries or overwrite the prior page.
 let activeEntry = null;
 let restoringShell = null;
+let pendingLeave = null;
 function currentEntry() {
   if (window.navigation?.currentEntry) {
     const {index,key} = window.navigation.currentEntry;
@@ -1904,8 +2024,67 @@ function currentEntry() {
   return {index:history.state.folioIndex};
 }
 
+function restoreHistory(shell, entry) {
+  // History can trim old entries, shifting the index of the page we kept.
+  const prior = activeEntry.key ? window.navigation.entries().find(e => e.key === activeEntry.key) : null;
+  const delta = (prior?.index ?? activeEntry.index) - entry.index;
+  if (delta) {
+    restoringShell = shell;
+    history.go(delta);
+  }
+}
+
+function leavePrompt() {
+  return app.querySelector('.score-table') && isDirty() ? '还有未暂存的成绩。放弃修改并离开？'
+    : Lessons.dirty() ? '学习内容尚未保存。放弃修改并离开？'
+    : AcademicUI.dirty() ? '还有未提交的申请或办理意见。放弃修改并离开？'
+    : ResultsUI.dirty() ? '还有未保存的成绩或复核内容。放弃修改并离开？' : '';
+}
+
+// A hash can change before navigation is accepted. A pending preview or
+// write belongs to the original view until it is restored or replaced.
+function waitForProtectedRoute(view) {
+  const shell = app.querySelector('.shell');
+  if (view.token !== Store.token || view.route !== shell?.dataset.route) return;
+  // The score editor reports an interrupted draft save immediately. Only the
+  // results forms keep their pending previews while a discard is undecided.
+  if (!campusWriting() && !ResultsUI.dirty()) return;
+  return new Promise(resolve => {
+    const finish = () => {
+      window.removeEventListener('hashchange', check);
+      document.removeEventListener('folio:route-start', finish);
+      clearTimeout(timer);
+      resolve();
+    };
+    const check = () => {
+      if (view.route === location.hash || !shell.isConnected) finish();
+    };
+    // If the browser ignores a traversal, keep the original view and its
+    // receipt together. Never restore an old URL after a session or view change.
+    let timer = setTimeout(function recover() {
+      if (shell.isConnected && view.token === Store.token && view.route === shell.dataset.route &&
+          view.route !== location.hash) {
+        // Never decide on behalf of someone still reading the discard prompt.
+        if (pendingLeave?.shell === shell) {
+          timer = setTimeout(recover, 5000);
+          return;
+        }
+        if (campusWriting() || restoringShell === shell) {
+          history.replaceState(history.state, '', view.route);
+          activeEntry = currentEntry();
+          restoringShell = null;
+        }
+      }
+      finish();
+    }, 5000);
+    window.addEventListener('hashchange', check);
+    document.addEventListener('folio:route-start', finish, {once:true});
+  });
+}
+
 async function render(options) {
-  const hash = location.hash || '#/login';
+  const requestedHash = location.hash;
+  const hash = requestedHash || '#/login';
   const shell = app.querySelector('.shell');
   const previous = shell?.dataset.route;
   if (restoringShell) {
@@ -1914,20 +2093,33 @@ async function render(options) {
     if (restored) return;
   }
   const entry = currentEntry();
+  if (pendingLeave) {
+    const prior = pendingLeave;
+    pendingLeave = null;
+    prior.dialog?.close();
+    // Back can return directly to the mounted editor before the user has
+    // answered the discard prompt. Keep its DOM and invalidate the old answer.
+    if (shell === prior.shell && requestedHash === previous) {
+      activeEntry = entry;
+      return;
+    }
+  }
   if (Store.token && previous) {
-    const prompt = app.querySelector('.score-table') && isDirty() ? '还有未暂存的成绩。放弃修改并离开？'
-      : Lessons.dirty() ? '学习内容尚未保存。放弃修改并离开？' : '';
+    if (waitForCampusWrite()) {
+      if (hash !== previous) restoreHistory(shell, entry);
+      return;
+    }
+    const prompt = leavePrompt();
     if (prompt) {
-      const leave = await confirmAction(prompt);
-      if (location.hash !== hash || !shell.isConnected) return;
+      const answer = confirmAction(prompt);
+      const check = {shell, dialog:document.querySelector('.decision-dialog[open]')};
+      pendingLeave = check;
+      const leave = await answer;
+      if (pendingLeave !== check) return;
+      pendingLeave = null;
+      if (location.hash !== requestedHash || !shell.isConnected) return;
       if (!leave) {
-        // History can trim old entries, shifting the index of the page we kept.
-        const prior = activeEntry.key ? window.navigation.entries().find(e => e.key === activeEntry.key) : null;
-        const delta = (prior?.index ?? activeEntry.index) - entry.index;
-        if (delta) {
-          restoringShell = shell;
-          history.go(delta);
-        }
+        restoreHistory(shell, entry);
         return;
       }
     }

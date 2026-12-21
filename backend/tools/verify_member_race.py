@@ -23,7 +23,11 @@ def run_races(base, rounds):
     def read_sheet():
         code, sheet = api(base, 'GET', SHEET + '?pageSize=50', token=token)
         require(code == 200, 'Cannot read scoresheet')
-        return sheet['version'], {r['studentId']: r['score'] for r in sheet['scores']}
+        scores = {r['studentId']: r['score'] for r in sheet['scores']}
+        require(not sheet.get('rosterIssue') and
+                len(scores) == len(sheet['scores']) == sheet['classTotal'] == sheet['total'],
+                'Incomplete scoresheet or detached grade after a roster change')
+        return sheet['version'], scores
 
     def save(version, score):
         return api(base, 'PUT', SHEET, token=token,
@@ -70,11 +74,16 @@ def run_races(base, rounds):
                 require(save(current, None)[0] == 200, 'Cannot reset draft')
                 winner = 'save'
             else:
-                require(deletion[0] == 200 and write[0] == 400 and write[1]['error'] == 'INVALID_SCORE'
+                require(deletion[0] == 200 and current == version + 1
+                        and write[0] == 409 and write[1]['error'] == 'STALE_VERSION'
                         and after == {k: v for k, v in scores.items() if k != STUDENT},
                         f'Unexpected race result: save={write[0]}, remove={deletion[0]}')
                 code, _ = api(base, 'POST', COURSE + '/members', token=token, body={'studentId': STUDENT})
                 require(code in (200, 201), 'Cannot restore student')
+                stale = remove(roster_version)
+                require(stale[0] == 409 and stale[1]['error'] == 'ROSTER_CHANGED',
+                        'An obsolete seat must not remove the re-admitted student')
+                require(read_sheet() == (current + 1, scores), 'Unexpected scores or version after re-admission')
                 winner = 'remove'
             require(read_sheet()[1] == scores, 'Unexpected scores after restoring membership')
             if index >= 0:

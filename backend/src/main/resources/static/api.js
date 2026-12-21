@@ -76,13 +76,25 @@ function shortLabel(name) {
   return s.slice(0, 1);
 }
 
-function toast(msg, bad) {
+function toast(msg, bad, background = false) {
   const host = document.getElementById('toast-host');
+  const current = host.firstElementChild;
+  if (background && current) {
+    // Keep the user's write receipt visible for its full lifetime. A session
+    // reset removes the element along with any queued background notice.
+    if (bad || !current.nextNotice?.bad) current.nextNotice = {msg, bad};
+    return;
+  }
   const el = document.createElement('div');
   el.className = 'toast' + (bad ? ' bad' : '');
   el.textContent = msg;
+  if (current?.nextNotice) el.nextNotice = current.nextNotice;
   host.replaceChildren(el);
-  setTimeout(() => el.remove(), 2600);
+  setTimeout(() => {
+    if (!el.isConnected) return;
+    el.remove();
+    if (el.nextNotice) toast(el.nextNotice.msg, el.nextNotice.bad);
+  }, 2600);
 }
 
 function nowText() {

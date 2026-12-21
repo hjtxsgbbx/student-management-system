@@ -387,6 +387,9 @@
   .svc-search kbd {font:12px var(--font);color:var(--sub)}
   .scholar .detail-next {gap:15px;flex-wrap:wrap}
 }
+@media screen and (max-width:700px), screen and (pointer:coarse) {
+  .scholar .svc-search kbd {display:none}
+}
 @media screen and (max-width:1060px) {
   .reading-desk {grid-template-columns:minmax(0,33%) minmax(0,1fr);gap:5%}
   #featured-book {width:95%}

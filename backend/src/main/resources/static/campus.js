@@ -39,7 +39,7 @@ const CampusUI = (() => {
   const schedule = ['attendance','timetable','exams','enroll'];
   const results = ['reviews','attempts','weights','transcript'];
 
-  async function render(tab, previousOffering = null) {
+  async function render(tab, previousOffering = null, recordSnapshot) {
     const user = Store.me, role = user.role, admin=role==='ADMIN', tabs=roles[role];
     if (!tabs?.includes(tab)) { navigate('home'); return; }
     const restoreDirectory = OfficeFilters.rememberDirectory(tab);
@@ -57,7 +57,7 @@ const CampusUI = (() => {
     const root = app.querySelector('#campus-view');
     const view = Enterprise.scope(root);
     const active = () => view.current();
-    const reload = (resolved = null) => {
+    const reload = (resolved = null, verifiedRecords) => {
       if (!active()) return;
       if (resolved) {
         const params = new URLSearchParams(location.hash.split('?')[1]);
@@ -66,7 +66,7 @@ const CampusUI = (() => {
           history.replaceState(history.state, '', '#/campus/'+tab+(params.size ? '?'+params : ''));
         }
       }
-      return render(tab, resolved?.previousOffering);
+      return render(tab, resolved?.previousOffering, verifiedRecords);
     };
     const ctx={root,tab,role,user,active,reload,navigate,api:(...args)=>Enterprise.request(view,...args),esc,toast};
     try {
@@ -87,7 +87,7 @@ const CampusUI = (() => {
       }
       if (results.includes(tab)) {
         const sheet = new URLSearchParams(location.hash.split('?')[1] || '').get('sheet');
-        await ResultsUI.render(ctx, sheet, selection);
+        await ResultsUI.render(ctx, sheet, selection, recordSnapshot);
         return active() ? root : null;
       }
       const data = await ctx.api('GET','/api/campus/'+(['directory','notices'].includes(tab)?tab:'overview')+(admin?OfficeFilters.query(tab):''));

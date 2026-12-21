@@ -44,13 +44,19 @@ class AcademicRequests {
 
     record Application(String kind,String termId,String courseId,String sessionId,Integer sessionVersion,
                        BigDecimal amount,Slot slot,String reason,String evidence,
-                       Integer expectedRevision,String expectedCode) {}
+                       Integer expectedRevision,String expectedCode,String replaceCourseId,String expectedSourceRosterVersion) {}
     record Decision(String action,Integer version,String note) {}
-    private record Target(String term,String course,String teacher,Integer version,String title,String scope) {}
+    private record SwitchProposal(String courseId,String rosterVersion,String teacherId,int revision) {}
+    private record Target(String term,String course,String teacher,Integer version,String title,String scope,SwitchProposal source) {}
     private record Pending(String kind,String actor,String role,String term,String course,String session,Integer version,
                            String teacher,BigDecimal amount,String slot,String status,int revision,String summary) {}
     private record Lesson(String course,String kind,int version,LocalDate date,LocalTime time,boolean frozen,
-                          LocalTime end,String room) {
+                          LocalTime end,String room,boolean archivedLeave) {
+        void requireCancellable() {
+            if (archivedLeave)
+                throw conflict("LEAVE_ARCHIVED","该课次有已归档的请假记录，须保留原课次，不能停课。可申请调课。");
+        }
+
         void requireChange(Slot proposal) {
             if (new Slot(course,room,date,time,end).equals(proposal))
                 throw conflict("NO_SCHEDULE_CHANGE","新安排与原课表相同，请修改日期、时间或教室。");
@@ -60,11 +66,12 @@ class AcademicRequests {
     private Lesson lesson(String session) {
         return db.query("""
                 SELECT s.course_id,s.kind,s.version,s.session_date,s.starts_at,s.roll_taken,
-                  (SELECT COUNT(*) FROM campus_attendance a WHERE a.session_id=s.session_id),s.ends_at,s.room_id
+                  (SELECT COUNT(*) FROM campus_attendance a WHERE a.session_id=s.session_id),s.ends_at,s.room_id,
+                  EXISTS (SELECT 1 FROM campus_leave_archive v WHERE v.session_id=s.session_id)
                 FROM campus_session s WHERE s.session_id=?
                 """,(r,n)->new Lesson(r.getString(1),r.getString(2),r.getInt(3),r.getObject(4,LocalDate.class),
                 r.getObject(5,LocalTime.class),r.getBoolean(6)||r.getInt(7)>0,
-                r.getObject(8,LocalTime.class),r.getString(9)),session).stream().findFirst()
+                r.getObject(8,LocalTime.class),r.getString(9),r.getBoolean(10)),session).stream().findFirst()
                 .orElseThrow(()->conflict("NO_SESSION","课次已不存在，请刷新"));
     }
 
@@ -75,18 +82,29 @@ class AcademicRequests {
     private void validateCredit(String student,String term,BigDecimal amount) {
         var balance=rules.current(student,term);
         if (!AcademicRules.validAmount(amount) || balance.effective()==null || amount.compareTo(balance.effective())<=0
-                || db.queryForObject("SELECT COUNT(*) FROM campus_term WHERE term_id=? AND ends_on>=CURRENT_DATE",
-                        Integer.class,term)==0) {
+                || db.queryForObject("SELECT COUNT(*) FROM campus_term WHERE term_id=? AND ends_on>=?",
+                        Integer.class,term,LocalDate.now())==0) {
             throw conflict("CREDIT_LIMIT","请为未结束且设有上限的学期填写更高的总学分上限，最多 999 学分");
         }
     }
 
-    private int conflictBasis(String student,String course) {
+    private SwitchProposal switchProposal(String student,String course,String replacing) {
+        if (replacing==null) return null;
+        var source=store.switchSources(student,List.of(course)).get(course);
+        LocalDate today=LocalDate.now();
+        if (source==null || !source.courseId().equals(replacing) || today.isAfter(source.dropClosesOn())
+                || source.addOpensOn()!=null && today.isBefore(source.addOpensOn()))
+            throw conflict("SWITCH_CHANGED","原班已变化或不在退课期，请返回选课页重新核对");
+        return new SwitchProposal(replacing,source.rosterVersion(),source.sourceTeacherId(),offeringRevision(replacing));
+    }
+
+    private int conflictBasis(String student,String course,SwitchProposal source) {
         var seats=guard.seats(course,student);
         seats.requireOpen(false);
-        if (!rules.current(student,term(course)).allowConflict() ||
-                !AcademicRules.TIME_CONFLICT.equals(guard.rawClash(course,student)) ||
-                !AcademicRules.TIME_CONFLICT.equals(guard.clash(course,student))) {
+        String raw=guard.rawClash(course,student,source==null?"":source.courseId);
+        if (seats.joined() || !rules.current(student,term(course)).allowConflict() ||
+                !AcademicRules.TIME_CONFLICT.equals(raw) ||
+                !AcademicRules.TIME_CONFLICT.equals(rules.check(course,student,raw,source!=null))) {
             throw conflict("NO_CONFLICT","仅可为允许例外且有时间冲突的未选课程申请，不能重复申请已通过的例外");
         }
         return offeringRevision(course);
@@ -101,14 +119,17 @@ class AcademicRequests {
         if ("CREDIT".equals(a.kind)) {
             validateCredit(actor,a.termId,a.amount);
             String name=db.queryForObject("SELECT title FROM campus_term WHERE term_id=?",String.class,a.termId);
-            return new Target(a.termId,null,null,null,name+" · 申请上限 "+a.amount.stripTrailingZeros().toPlainString()+" 学分",a.termId);
+            return new Target(a.termId,null,null,null,name+" · 申请上限 "+a.amount.stripTrailingZeros().toPlainString()+" 学分",a.termId,null);
         }
         String course=a.courseId;
         Integer version=null;
+        Lesson original=null;
+        SwitchProposal source=null;
         String summary="", scope=course;
         switch (a.kind) {
             case "MOVE","CANCEL","DEFER" -> {
                 var l=lesson(a.sessionId);
+                original=l;
                 course=l.course;
                 version=l.version;
                 scope=a.sessionId;
@@ -136,23 +157,37 @@ class AcademicRequests {
                 scope=course+"-"+a.slot.date()+"-"+a.slot.start();
             }
             case "APPEAL" -> {
-                if (db.queryForObject("SELECT COUNT(*) FROM academic_entry WHERE student_id=? AND course_id=? AND draw_rank IS NOT NULL",
-                        Integer.class,actor,course)==0) throw conflict("NO_DRAW","请先确认本人抽签结果");
+                summary=db.query("""
+                        SELECT c.code,t.title,e.draw_rank FROM academic_entry e
+                        JOIN course c ON c.course_id=e.course_id
+                        JOIN campus_offering o ON o.course_id=e.course_id
+                        JOIN campus_term t ON t.term_id=o.term_id
+                        WHERE e.student_id=? AND e.course_id=? AND e.draw_rank IS NOT NULL
+                        """,(r,n)->" · 班号 "+r.getString(1)+" · "+r.getString(2)+" · 第 "+r.getInt(3)+" 位",
+                        actor,course).stream().findFirst().orElseThrow(()->conflict("NO_DRAW","请先确认本人抽签结果"));
             }
             case "CONFLICT" -> {
                 store.course(course);
-                version=conflictBasis(actor,course);
+                new OfferingSnapshot(a.expectedRevision,a.expectedCode,null).verify(db,course,false);
+                source=switchProposal(actor,course,a.replaceCourseId);
+                if (source!=null) {
+                    if (!source.rosterVersion.equals(a.expectedSourceRosterVersion))
+                        throw conflict("SWITCH_CHANGED","原班选课记录已变化，请返回选课页重新核对");
+                    summary=" · 换班 "+source.courseId+" → "+course;
+                }
+                version=conflictBasis(actor,course,source);
             }
             default -> throw ValidationEx.field("kind",null,"无效申请类型");
         }
         var c=user.isTeacher()?store.managed(course):store.course(course);
+        if ("CANCEL".equals(a.kind)) original.requireCancellable();
         if ("EXTRA".equals(a.kind)) {
             new OfferingSnapshot(a.expectedRevision,a.expectedCode,null).verify(db,course,false);
             // EXTRA, like CONFLICT, targets an offering. A legacy request can only pass at revision zero.
             version=a.expectedRevision==null?0:a.expectedRevision;
         }
         String name=db.queryForObject("SELECT name FROM course WHERE course_id=?",String.class,course);
-        return new Target(term(course),course,c.teacherId(),version,c.code()+" · "+name+summary,scope);
+        return new Target(term(course),course,c.teacherId(),version,c.code()+" · "+name+summary,scope,source);
     }
 
     private String proposed(String course,Slot slot) {
@@ -184,13 +219,15 @@ class AcademicRequests {
         if (db.queryForObject("SELECT COUNT(*) FROM academic_request WHERE open_key=?",Integer.class,key)>0)
             throw conflict("ALREADY_APPLIED","已有相同申请待处理，请勿重复提交");
         String id=ScheduleStore.id();
+        // The proposal JSON holds the reviewed switch for CONFLICT and a time slot for MOVE/EXTRA.
+        Object proposal=t.source!=null?t.source:staff && !"CANCEL".equals(kind)?a.slot:null;
         db.update("""
                 INSERT INTO academic_request(request_id,kind,actor_id,actor_role,actor_name,term_id,course_id,
                   session_id,session_version,teacher_id,amount,proposed_slot,summary,reason,evidence,status,version,open_key,submitted_at)
                 VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?)
                 """,id,kind,u.userId(),u.role().name(),u.name(),t.term,t.course,
                 Set.of("MOVE","CANCEL","DEFER").contains(kind)?a.sessionId:null,t.version,t.teacher,
-                "CREDIT".equals(kind)?a.amount:null,staff && !"CANCEL".equals(kind)?json.writeValueAsString(a.slot):null,
+                "CREDIT".equals(kind)?a.amount:null,proposal==null?null:json.writeValueAsString(proposal),
                 t.title,text(a.reason,"reason",500),defer?a.evidence.strip():null,status,key,Times.now());
         inbox.notify(defer?"TEACHER":"ADMIN",defer?t.teacher:null,"有新的教务申请待核对","requests","apply-"+id);
         return Map.of("id",id,"status",status);
@@ -240,7 +277,10 @@ class AcademicRequests {
         switch (p.kind) {
             case "CREDIT" -> validateCredit(p.actor,p.term,p.amount);
             case "CONFLICT" -> {
-                if (conflictBasis(p.actor,p.course)!=p.version) throw changed();
+                var source=p.slot==null?null:json.readValue(p.slot,SwitchProposal.class);
+                if (source!=null && !source.equals(switchProposal(p.actor,p.course,source.courseId)))
+                    throw conflict("SWITCH_CHANGED","原班或选课记录已变化，请重新申请");
+                if (conflictBasis(p.actor,p.course,source)!=p.version) throw changed();
             }
             case "APPEAL" -> { /* A review conclusion never silently reorders a completed lottery. */ }
             case "DEFER" -> {
@@ -265,7 +305,9 @@ class AcademicRequests {
                             || !original.date.atTime(original.time).isAfter(Times.now())) throw changed();
                 }
                 if ("CANCEL".equals(p.kind)) {
-                    db.update("DELETE FROM campus_session WHERE session_id=? AND version=?",p.session,p.version);
+                    original.requireCancellable();
+                    if (db.update("DELETE FROM campus_session WHERE session_id=? AND version=?",p.session,p.version)!=1)
+                        throw changed();
                     guard.afterRemoval(p.course);
                     timetable.changed(p.course);
                 } else {

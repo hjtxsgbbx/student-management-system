@@ -464,6 +464,10 @@ def timetable(a):
     call("PUT", path + "/" + ids[0], teacher, {"version": 1, "slot": dict(chosen, date="2026-12-08")})
     rows = call("GET", "/schedule", student)["sessions"]
     assert {r["date"] for r in rows if r["sessionId"] in ids} == {"2026-12-08", "2026-12-14"}
+    exact = call("GET", "/schedule/enroll?courseId=crs_01", student)
+    assert exact["total"] == 1 and [row["courseId"] for row in exact["courses"]] == ["crs_01"]
+    wrong_case = call("GET", "/schedule/enroll?courseId=CRS_01", student)
+    assert wrong_case["total"] == 0 and not wrong_case["courses"] and not wrong_case["previews"]
     details = call("GET", "/schedule/enroll/crs_01/sessions", student)
     assert {r["date"] for r in details if r["roomName"] == room["name"] and r["kind"] == "CLASS"} == {
         "2026-12-08", "2026-12-14"}

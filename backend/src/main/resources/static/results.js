@@ -2,6 +2,10 @@
 (() => {
   'use strict';
   const base = '/api/results';
+  // The URL may already point at the next route when the leave guard runs.
+  // Keep drafts scoped to the still-mounted view, including hidden sheets and pages.
+  const dirtyChecks = new WeakMap();
+  const writes = new WeakMap();
   const label = {
     CORRECTION: '更正', SUPPLEMENT: '补录', DEFERRED_EXAM:'缓考', MAKEUP: '补考', RETAKE: '重修',
     ABSENT: '缺考', DEFERRED: '缓考', REGULAR: '正考', PENDING: '待审批',
@@ -27,7 +31,9 @@
   async function submit(ctx, form, fn, resolved = null) {
     if (form.dataset.busy || !ctx.active()) return;
     form.dataset.busy = 'true';
+    writes.set(ctx.root, (writes.get(ctx.root) || 0) + 1);
     const buttons = [...form.querySelectorAll('button')];
+    const disabled = buttons.map(b => b.disabled);
     buttons.forEach(b => { b.disabled = true; });
     try {
       const message = await fn();
@@ -37,8 +43,9 @@
     } catch (error) {
       if (ctx.active()) ctx.toast(error.message, true);
     } finally {
+      writes.set(ctx.root, writes.get(ctx.root) - 1);
       delete form.dataset.busy;
-      buttons.forEach(b => { b.disabled = false; });
+      buttons.forEach((b,i) => { b.disabled = disabled[i]; });
     }
   }
 
@@ -51,6 +58,11 @@
       groups.get(id).push(item);
     });
     return groups;
+  }
+
+  function hasInput(form) {
+    return [...form.querySelectorAll('input, textarea, select')].some(field =>
+      field.tagName === 'SELECT' ? field.selectedIndex > 0 : field.value !== field.defaultValue || field.validity.badInput);
   }
 
   function impactPanel(preview, esc) {
@@ -69,63 +81,93 @@
       <small>${message}。同代码只计一次，优先采用最近一次通过的开课。</small>`;
   }
 
-  function watchDecisions(ctx, host) {
+  function watchDecisions(ctx, host, mergeRecords) {
     const previews = new WeakMap();
-    async function load(form) {
-      const panel = form.querySelector('.rs-impact');
-      if (panel.hasAttribute('aria-busy') || form.dataset.busy) return;
-      const approve = form.querySelector('[value=approve]');
-      approve.disabled = true;
+    const reads = new WeakMap();
+    function invalidate(form) {
+      reads.delete(form);
       previews.delete(form);
+      form.querySelector('[value=approve]').disabled = true;
+      form.querySelector('.rs-impact').removeAttribute('aria-busy');
+    }
+    async function load(form) {
+      if (form.dataset.busy) return;
+      // Each opening must own its preview, even when a previous read is in flight.
+      invalidate(form);
+      const ticket = {};
+      reads.set(form, ticket);
+      const current = () => reads.get(form) === ticket && ctx.active() && form.isConnected && !form.dataset.busy;
+      const panel = form.querySelector('.rs-impact');
+      const approve = form.querySelector('[value=approve]');
       panel.setAttribute('aria-busy','true');
       panel.textContent = '正在核对同代码课程的学分…';
       try {
         const preview = await ctx.api('GET',base+'/changes/'+encodeURIComponent(form.dataset.id)+'/impact');
-        if (!ctx.active() || !form.isConnected || form.dataset.busy) return;
+        if (!current()) return;
         panel.innerHTML = impactPanel(preview,ctx.esc);
+        // A decision for another student can advance this sheet while the
+        // reviewer keeps a draft. Display the version just reviewed.
+        form.closest('.rs-record').querySelector('[data-sheet-version]').textContent = 'V' + preview.version;
         previews.set(form,preview);
         approve.disabled = false;
       } catch (error) {
-        if (ctx.active() && form.isConnected) {
+        if (current() && error.status === 409) {
+          try {
+            const fresh = await ctx.api('GET',base+'/records');
+            if (current()) mergeRecords(fresh);
+          } catch (readError) {
+            error = new Error(error.message + '。未能刷新审批记录。' + readError.message);
+          }
+        }
+        if (current()) {
           panel.innerHTML = `<span>${ctx.esc(error.message || '暂时无法核对学分')}</span>
             <button type="button" class="btn ghost">重试预览</button>`;
           panel.querySelector('button').onclick = ()=>load(form);
         }
       } finally {
-        panel.removeAttribute('aria-busy');
+        if (reads.get(form) === ticket) {
+          reads.delete(form);
+          panel.removeAttribute('aria-busy');
+        }
       }
     }
     host.addEventListener('toggle',event=>{
-      if (!event.target.open) return;
       const form = event.target.querySelector('[data-action=decide]');
-      if (form) load(form);
+      if (!form) return;
+      if (event.target.open) load(form);
+      else invalidate(form);
     },true);
-    return {previews,load};
+    return {previews,load,invalidate};
   }
 
-  async function records(ctx) {
+  async function records(ctx, snapshot) {
     const {root, esc: e, role, api} = ctx;
-    const {grades, reviews, changes} = await api('GET', base + '/records');
+    const {grades, reviews, changes} = snapshot ?? await api('GET', base + '/records');
     if (!ctx.active()) return;
     const attempts = ctx.tab === 'attempts';
     const admin = role === 'ADMIN', teacher = role === 'TEACHER', student = role === 'STUDENT';
     const questions = byGrade(reviews), allChanges = byGrade(changes);
     const belongs = change => attempts === ['MAKEUP', 'RETAKE', 'DEFERRED_EXAM'].includes(change.kind);
+    const pendingHere = pending => pending && belongs(pending);
     const params = new URLSearchParams(location.hash.split('?')[1]);
     const scope = admin && params.get('termId');
     const termId = scope === 'unassigned' ? 'legacy' : scope;
-    const details = grades.filter(g => !termId || g.termId === termId).map(g => {
-      const review = attempts ? [] : questions.get(key(g)) || [];
-      const history = allChanges.get(key(g)) || [];
+    function describe(g, review, history) {
+      if (attempts) review = [];
       const events = history.filter(belongs);
       const open = review.find(r => !r.reply);
       const pending = history.find(r => r.status === 'PENDING');
       const eligible = g.score == null ? ['ABSENT', 'DEFERRED'].includes(g.parts?.examState)
         ? [g.parts.examState === 'DEFERRED' ? 'DEFERRED_EXAM' : 'MAKEUP'] : ['SUPPLEMENT'] : g.score < 60 ? ['MAKEUP', 'RETAKE', 'CORRECTION'] : ['CORRECTION'];
       const options = eligible.filter(kind => belongs({kind}));
-      const actionable = (admin && pending && belongs(pending)) || (teacher && (open || options.includes('SUPPLEMENT')));
-      return {g, review, history, events, open, pending, options, actionable};
-    }).sort((a, b) => Number(!!b.actionable) - Number(!!a.actionable));
+      const actionable = (admin && pendingHere(pending)) || (teacher && (open || (options.includes('SUPPLEMENT') && !pending)));
+      const hasCase = events.length > 0 || review.length > 0 ||
+        (attempts && ['ABSENT', 'DEFERRED'].includes(g.parts?.examState));
+      return {g, review, history, events, open, pending, options, actionable, hasCase};
+    }
+    const details = grades.filter(g => !termId || g.termId === termId)
+      .map(g => describe(g, questions.get(key(g)) || [], allChanges.get(key(g)) || []))
+      .sort((a, b) => Number(!!b.actionable) - Number(!!a.actionable));
     if (!details.length) {
       root.innerHTML = empty('暂无已公布的成绩记录。') +
         (termId ? `<a href="#/campus/${ctx.tab}">查看全部学期</a>` : '');
@@ -149,7 +191,7 @@
         ${admin?`<div class="decision-idle">${glyph('file-check-2')}<h3>选择一条成绩记录</h3><p>核对变更依据、学分与审批历史</p></div>`:''}
       </div></section>`;
     const host = root.querySelector('.rs-list');
-    const decisions = admin ? watchDecisions(ctx, host) : null;
+    const decisions = admin ? watchDecisions(ctx, host, mergeRecords) : null;
     const search = root.querySelector('input[type=search]');
     const filter = root.querySelector('select');
     if (admin && params.get('status')==='todo') filter.value='todo';
@@ -157,7 +199,7 @@
       const missed = ['ABSENT', 'DEFERRED'].includes(g.parts?.examState);
       const recorded = history.filter(d => d.status === 'APPROVED').reverse();
       const original = recorded.length ? recorded[0].original : g.score;
-      const notice = pending && belongs(pending) ? '待审批' : open ? '待答复'
+      const notice = pendingHere(pending) ? '待审批' : admin && events.length ? label[events[0].status] : open ? '待答复'
         : review.length ? '已答复' : events.length ? label[events[0].status] : '';
       const action = student && !attempts && !open && g.score != null
         ? `<form class="edu-form" data-action="ask">${editor('question','请说明需要复核的项目')}${button('提交复核')}</form>`
@@ -175,7 +217,7 @@
         <div class="rs-detail">
           ${admin?`<button type="button" class="btn ghost" data-back>返回名单</button>
             <h3>${e(g.studentName)} · ${e(courseLabel(g))}</h3><small>${e(g.sno)} · ${e(g.className)} · ${e(g.termTitle)}</small>`:''}
-          <p>当前有效成绩　<strong>${state(g)}</strong>　班级成绩册 V${g.version}</p>
+          <p>当前有效成绩　<strong>${state(g)}</strong>　班级成绩册 <span data-sheet-version>V${g.version}</span></p>
           ${student && missed && g.score==null ? '<p class="rs-guide">如需核对考试状态，请将课程代码和学期告知任课教师。分数公布后可在线申请成绩复核。</p>' : ''}
           ${attempts ? `<ol class="rs-trail"><li>首次记录 <b>${original == null ? (missed ? label[g.parts.examState] : '缺分') : num(original)}</b></li>
               ${recorded.filter(belongs).map((r, n) => `<li>第 ${n+(recorded.some(c=>c.kind==="DEFERRED_EXAM")?1:2)} 次 · ${label[r.kind]} <b>${num(r.proposed)}</b></li>`).join('')}</ol>` : ''}
@@ -196,6 +238,9 @@
                   ${editor('decision','审批意见')}<div class="edu-toolbar">
                   <button class="btn primary" type="submit" value="approve" disabled>批准并生效</button>
                   <button class="btn ghost" type="submit" value="reject">驳回</button></div></form>` : ''}
+            ${retained.has(d.id) ? `<div role="alert">这份申请已处理。以下意见仅在本页保留，请与批复核对。
+              <p>${e(retained.get(d.id))}</p>
+              <button type="button" class="btn ghost" data-clear-note="${e(d.id)}">丢弃这份意见</button></div>` : ''}
             </div>`).join('')}
           ${pending && !belongs(pending) ? '<p>这条成绩已有其他变更待审批。</p>' : ''}
           ${action}
@@ -204,6 +249,10 @@
     // Only mount a page of forms. Keep visited records by original index so
     // changing a page or filter never assigns an unsent reply to another row.
     const records = new Map();
+    const retained = new Map();
+    const hasDrafts = () => retained.size > 0 || [...records.values()].some(row =>
+      [...row.querySelectorAll('form[data-action]')].some(hasInput));
+    dirtyChecks.set(root, hasDrafts);
     const indexes = details.map((_, i) => i);
     const pager = document.createElement('div');
     host.parentElement.before(pager);
@@ -219,16 +268,18 @@
       return records.get(i);
     }
     const pendingFilter = root.querySelector('[data-pending]');
+    function updatePendingCount() {
+      pendingFilter.querySelector('b').textContent = details.filter(d => d.actionable).length;
+    }
     const body = root.closest('.body');
     function rows(page = 1, focus = -1) {
       const query = search.value.trim().toLowerCase();
       const matches = indexes.filter(i => {
-        const {g, events, review, actionable} = details[i];
+        const {g, hasCase, actionable} = details[i];
         const match = !query || [g.subjectCode, courseLabel(g), g.studentName, g.className, g.sno]
           .some(value => value?.toLowerCase().includes(query));
-        const missed = attempts && ['ABSENT', 'DEFERRED'].includes(g.parts?.examState);
         return match && (filter.value !== 'todo' || actionable)
-          && (filter.value !== 'case' || events.length || review.length || missed);
+          && (filter.value !== 'case' || hasCase);
       });
       const count = matches.length;
       const {start, end, controls, page:number} = CampusLists.pageWindow(count, page, matches.indexOf(focus));
@@ -246,6 +297,7 @@
       }));
       if (!count) host.insertAdjacentHTML('beforeend',empty('未找到符合条件的记录。'));
       if (admin) {
+        updatePendingCount();
         pendingFilter.setAttribute('aria-pressed',String(filter.value === 'todo'));
         root.querySelector('.rs-count span').textContent = `显示 ${count} / ${indexes.length} 条${count?'':'，请调整筛选'}`;
       }
@@ -258,16 +310,26 @@
       host.scrollTop = 0;
       pager.querySelector('[data-list-page]:enabled')?.focus({preventScroll:true});
     };
-    const target = admin && params.get('sheet') && params.get('student');
+    const linkedStudent = admin && params.get('sheet') && params.get('student');
+    // Keep the current URL while other drafts own this view. The next full
+    // read must retire the original deep link even if another row finishes last.
+    let resolvedTarget = null;
     const course = student && params.get('course');
-    const focus = target ? details.findIndex(({g})=>g.sheetId===params.get('sheet') && g.studentId===target)
+    const focus = linkedStudent ? details.findIndex(({g})=>g.sheetId===params.get('sheet') && g.studentId===linkedStudent)
       : course ? details.findIndex(d=>d.g.courseId===course) : -1;
     const selected = rows(1, focus);
     if (selected) {
       selected.open = true;
       selected.scrollIntoView({block:'nearest'});
-    } else if (target) toast('该记录已更新，请重新核对。');
+    } else if (linkedStudent) toast('该记录已更新，请重新核对。');
     if (admin) {
+      host.addEventListener('click', async event => {
+        const clear = event.target.closest('[data-clear-note]');
+        if (!clear || !await confirmAction('确认丢弃这份未提交的审批意见？')) return;
+        if (!ctx.active() || !clear.isConnected) return;
+        retained.delete(clear.dataset.clearNote);
+        clear.closest('[role=alert]').remove();
+      });
       pendingFilter.onclick = () => {
         filter.value = filter.value === 'todo' ? 'all' : 'todo';
         filter.dispatchEvent(new Event('change', {bubbles:true}));
@@ -293,10 +355,149 @@
     }
     search.addEventListener('input', () => rows());
     filter.addEventListener('change', event => rows(event.detail?.page));
+
+    // A request or reply may be newer even at the same grade version. These
+    // histories only grow, and a decision or reply cannot be taken back.
+    function progress(item) {
+      return [item.g.version, item.history.length, item.history.filter(c => c.status !== 'PENDING').length,
+        item.review.length, item.review.filter(r => r.reply).length];
+    }
+    function advanced(item, next) {
+      const before = progress(item), after = progress(next);
+      return after.every((n,i) => n >= before[i]) && after.some((n,i) => n > before[i]);
+    }
+    const deferred = new WeakMap();
+    const uncertain = new WeakMap();
+    // Mirror ResultStore.note's String.strip(). Java preserves non-breaking
+    // spaces and strips the four control separators that JS trim() retains.
+    function storedNote(text) {
+      const space = /[\t-\r\u001c-\u0020\u1680\u2000-\u2006\u2008-\u200a\u2028\u2029\u205f\u3000]/;
+      let start = 0, end = text.length;
+      while (start < end && space.test(text[start])) start++;
+      while (end > start && space.test(text[end - 1])) end--;
+      return text.slice(start, end);
+    }
+    function confirmedAttempt(form, changes) {
+      const attempt = uncertain.get(form);
+      return attempt && form.elements.decision.value === attempt.note &&
+        changes.find(d => d.id === form.dataset.id && d.decidedBy === ctx.user.userId &&
+          d.status === attempt.status && d.decision === storedNote(attempt.note));
+    }
+    function snapshotOf(items) {
+      return {grades:items.map(item => item.g), reviews:items.flatMap(item => item.review),
+        changes:items.flatMap(item => item.history)};
+    }
+    const awaitingRead = () => details.some(d => pendingHere(d.pending) && !d.actionable);
+    function snapshotForReload(fresh, form) {
+      // Another decision may have finished while this verification was in flight.
+      // Include newer observations, including the one deferred for the busy form.
+      const latest = new Map(details.map(item => [key(item.g), item]));
+      const waiting = deferred.get(form)?.next;
+      if (waiting) latest.set(key(waiting.g), waiting);
+      const replies = byGrade(fresh.reviews), changes = byGrade(fresh.changes);
+      for (const grade of fresh.grades) {
+        const ref = key(grade);
+        const next = describe(grade, replies.get(ref) || [], changes.get(ref) || []);
+        const current = latest.get(ref);
+        if (!current || advanced(current, next)) latest.set(ref, next);
+      }
+      return snapshotOf([...latest.values()]);
+    }
+    function mergeRecords(fresh) {
+      if (!ctx.active() || !root.contains(host)) return;
+      const editing = host.querySelector('textarea[name=decision]:focus');
+      const selection = editing && [editing.selectionStart, editing.selectionEnd, editing.selectionDirection];
+      const grades = new Map(fresh.grades.map(g => [key(g), g]));
+      const replies = byGrade(fresh.reviews);
+      const history = byGrade(fresh.changes);
+      let changed = false;
+      details.forEach((item, index) => {
+        const ref = key(item.g);
+        const grade = grades.get(ref);
+        if (!grade) return;
+        grades.delete(ref);
+        const next = describe(grade, replies.get(ref) || [], history.get(ref) || []);
+        if (!advanced(item, next)) return;
+        const sameRequest = item.pending?.id === next.pending?.id;
+        const previous = records.get(index);
+        const form = previous?.querySelector('[data-action=decide]');
+        if (form?.dataset.busy) {
+          // Keep the newest observation until this POST returns. A conflict
+          // must not leave an already resolved request on the pending list.
+          const waiting = deferred.get(form);
+          if (!waiting || advanced(waiting.next, next)) deferred.set(form, {next, fresh});
+          return;
+        }
+        // A successful POST removes its form before the read-back. Only a
+        // snapshot that includes the decision can supersede that pending read.
+        if (sameRequest && pendingHere(item.pending) && !item.actionable) return;
+        if (form && !sameRequest && hasInput(form) && !confirmedAttempt(form, next.history)) {
+          retained.set(form.dataset.id, form.elements.decision.value);
+          ctx.toast('申请已处理，本页意见保留在原记录中。');
+        }
+        details[index] = next;
+        changed = true;
+        records.delete(index);
+        if (!previous) return;
+        const updated = record(index);
+        if (form && sameRequest) {
+          decisions.invalidate(form);
+          updated.querySelector('[data-action=decide]').replaceWith(form);
+        }
+        updated.open = previous.open;
+        if (previous.isConnected) previous.replaceWith(updated);
+      });
+      // A teacher can publish another class while the desk has unsent notes.
+      for (const [ref, grade] of grades) {
+        if (termId && grade.termId !== termId) continue;
+        indexes.push(details.length);
+        details.push(describe(grade, replies.get(ref) || [], history.get(ref) || []));
+        changed = true;
+      }
+      if (!changed) return;
+      const editingRow = editing?.closest('details');
+      rows(currentPage, editingRow ? Number(editingRow.dataset.index) : -1);
+      if (editing?.isConnected) {
+        editing.focus({preventScroll:true});
+        editing.setSelectionRange(...selection);
+      }
+    }
+
+    async function refreshDecision(row, id, approved, snapshot) {
+      const i = Number(row.dataset.index);
+      const ref = key(details[i].g);
+      const retry = row.querySelector('[data-recheck]');
+      if (retry) retry.disabled = true;
+      try {
+        const fresh = snapshot ?? await api('GET', base + '/records');
+        if (!ctx.active()) return;
+        const same = item => key(item) === ref;
+        const grade = fresh.grades.find(same);
+        const changes = fresh.changes.filter(same);
+        if (!grade || !changes.some(d => d.id === id && d.status !== 'PENDING')) {
+          throw new Error('暂时无法核实审批记录。');
+        }
+        // Another read may already have replaced this row. Other records in
+        // this response can still contain decisions made in the meantime.
+        mergeRecords(fresh);
+        if (approved) records.get(i)?.querySelector('.rs-value').classList.add('approved-score');
+      } catch (error) {
+        if (!root.isConnected || records.get(i) !== row) return;
+        row.querySelector('.rs-value').textContent = '待核对';
+        const detail = row.querySelector('.rs-detail');
+        detail.replaceChildren(detail.querySelector('[data-back]'));
+        detail.insertAdjacentHTML('beforeend', `<p role="alert">审批已提交，读取结果失败。请重新核对，勿重复提交。</p>
+          <button type="button" class="btn" data-recheck>重新核对结果</button>`);
+        detail.querySelector('[data-recheck]').onclick = () => refreshDecision(row, id, approved);
+      }
+    }
+
     host.addEventListener('submit', event => {
       event.preventDefault();
       const form = event.target;
-      const {g} = details[Number(form.closest('details').dataset.index)];
+      const row = form.closest('details');
+      const item = details[Number(row.dataset.index)];
+      const {g} = item;
       const {action, id} = form.dataset;
       const data = Object.fromEntries(new FormData(form));
       const target = {sheetId:g.sheetId, studentId:g.studentId, version:g.version};
@@ -304,12 +505,63 @@
       if (action === 'decide') {
         if (!event.submitter) return;
         if (approve) {
-          if (!decisions.previews.has(form)) return;
+          if (!decisions.previews.has(form)) {
+            ctx.toast('请重新核对审批预览后再批准。', true);
+            decisions.load(form);
+            return;
+          }
           data.preview = decisions.previews.get(form);
         }
+        decisions.invalidate(form);
       }
       const listPosition = host.scrollTop;
-      submit(ctx, form, async () => {
+      let verifiedRecords;
+      const reload = resolved => {
+        form.reset();
+        if (linkedStudent && resolved?.sheetId === params.get('sheet') && resolved.studentId === linkedStudent) {
+          resolvedTarget = resolved;
+        }
+        const drafts = hasDrafts();
+        const nextRow = host.querySelector('details[open]');
+        // A reviewer can already be typing in the next record even if the
+        // first input event has not fired yet.
+        const keepDesk = admin && ((nextRow && nextRow !== row) || document.activeElement === search ||
+          writes.get(root) > 1 || (verifiedRecords && awaitingRead()));
+        if (!drafts && !keepDesk) {
+          const snapshot = verifiedRecords && snapshotForReload(verifiedRecords, form);
+          return ctx.reload(resolvedTarget || resolved, snapshot);
+        }
+        // A second form may be open on this record or on another cached page.
+        // Leave its inputs and reviewed grade version intact until the next full read.
+        const status = {ask:'待答复', reply:'已答复', propose:'待审批', decide:approve ? '已批准' : '已驳回'}[action];
+        const note = document.createElement('p');
+        note.textContent = status + ' · ' + (data.reply || data.question || data.decision || (num(data.score) + ' 分 · ' + data.reason));
+        form.replaceWith(note);
+        const summary = row.querySelector('summary');
+        let badge = summary.querySelector('.edu-tag');
+        if (!badge) {
+          badge = document.createElement('span');
+          badge.className = 'edu-tag';
+          summary.querySelector('.rs-value').before(badge);
+        }
+        badge.textContent = action !== 'decide' && pendingHere(item.pending) ? '待审批' : status;
+        item.hasCase = true;
+        if (action === 'reply') item.actionable = item.options.includes('SUPPLEMENT') && !item.pending;
+        if (action === 'propose') {
+          item.pending = {kind:data.kind};
+          item.actionable = !!row.querySelector('[data-action=reply]');
+        }
+        if (action === 'decide') {
+          item.actionable = false;
+          updatePendingCount();
+          if (drafts) ctx.toast('已保留其他未提交的审批意见。');
+          return refreshDecision(row, id, approve, verifiedRecords);
+        }
+        if (filter.value === 'todo') rows(currentPage);
+        ctx.toast('已保留其他未提交的输入。全部提交后将刷新记录。');
+      };
+      form.inert = true;
+      submit({...ctx, reload}, form, async () => {
         switch (action) {
           case 'ask': await api('POST', base + '/reviews', {...target, ...data}); return '复核申请已提交';
           case 'reply': await api('POST', base + '/reviews/' + id + '/reply', data); return '答复已发送';
@@ -318,12 +570,48 @@
             try {
               await api('POST', base + '/changes/' + id + '/decision', {...data, approve});
             } catch (error) {
-              decisions.previews.delete(form);
+              // A timeout or upstream failure can arrive after the decision was committed.
+              const lost = error.name === 'AbortError' || error.body?.uncertain ||
+                error.status === 408 || error.status >= 500;
+              if (lost) uncertain.set(form, {status:approve ? 'APPROVED' : 'REJECTED', note:data.decision});
+              if ((lost || error.status === 409) && ctx.active()) {
+                try {
+                  const fresh = await api('GET', base + '/records');
+                  const confirmed = confirmedAttempt(form, fresh.changes);
+                  if (confirmed && (confirmed.status === 'APPROVED') === approve) {
+                    // This read already has the complete record set for either refresh path.
+                    verifiedRecords = fresh;
+                    return approve ? '已核实审批通过，成绩已更新' : '已核实申请已驳回';
+                  }
+                  mergeRecords(fresh);
+                } catch (readError) {
+                  if (!lost) throw new Error(error.message + '。未能刷新审批记录，请重新核对。' + readError.message);
+                  error = new Error(error.message + '。未能核实审批结果。' + readError.message);
+                }
+              }
+              if (lost) {
+                const panel = form.querySelector('.rs-impact');
+                panel.innerHTML = '<p role="alert">审批结果尚未核实。请重新核对预览，若申请已处理，请刷新查看结果。</p>' +
+                  '<button type="button" class="btn ghost">重新核对预览</button>';
+                panel.querySelector('button').onclick = () => decisions.load(form);
+              }
               throw error;
             }
             return approve ? '审批通过，成绩已更新' : '申请已驳回';
         }
-      }, action === 'decide' ? g : null).then(updated=>{
+      }, action === 'decide' ? g : null).then(async updated=>{
+        form.inert = false;
+        const waiting = deferred.get(form);
+        if (waiting) {
+          deferred.delete(form);
+          mergeRecords(waiting.fresh);
+        }
+        // Overlapping decisions can both update in place. Retire the resolved
+        // deep link once the last read settles without disturbing another editor.
+        if (resolvedTarget && ctx.active() && !writes.get(root) && !awaitingRead() &&
+            !hasDrafts() && !host.querySelector('details[open]') && document.activeElement !== search) {
+          updated = await ctx.reload(resolvedTarget, snapshotOf(details));
+        }
         if (admin && updated?.isConnected) {
           const panel = updated.querySelector('.rs-panel');
           if (!panel) return;
@@ -336,42 +624,116 @@
           const entry = [...list.querySelectorAll('details')].find(row=>row.dataset.ref===key(g));
           if (approve && entry && !entry.hidden) entry.querySelector('.rs-value').classList.add('approved-score');
         }
-        if (action==='decide' && form.isConnected && ctx.active() && !decisions.previews.has(form)) {
+        if (action==='decide' && !decisions.previews.has(form)) {
           form.querySelector('[value=approve]').disabled=true;
-          decisions.load(form);
+          if (ctx.active() && form.isConnected && !form.querySelector('.rs-impact [role=alert]')) decisions.load(form);
         }
       });
     });
   }
 
   const parts = [['practice','实训'], ['routine','平时'], ['exam','期末']];
-  async function renderWeights(ctx, chosen, drafts = new Map()) {
-    const {root, api, esc:e} = ctx;
-    const grades = await api('GET', base + '/weights');
+  function weightsOf(g) {
+    const {practice, routine, exam} = g.weights || {practice:0, routine:0, exam:100};
+    return {practice, routine, exam};
+  }
+  function componentSnapshot(rows) {
+    const g = rows[0];
+    return {version:g.version, weights:weightsOf(g), rows:rows.map(r => ({
+      studentId:r.studentId, examState:r.parts?.examState || 'REGULAR',
+      practice:r.parts?.practice ?? null, routine:r.parts?.routine ?? null, exam:(r.parts ? r.parts.exam : r.score) ?? null
+    }))};
+  }
+
+  function comparison(snapshot, roster, esc) {
+    return table(['学生','考试状态', ...parts.map(([k,t]) => t + ' ' + esc(snapshot.weights[k] ?? '—') + '%')],
+      snapshot.rows.map((r,i) => `<tr><td>${esc(roster[i].studentName)}<small>${esc(roster[i].sno)}</small></td>
+        <td>${label[r.examState]}</td>${parts.map(([k]) => `<td>${esc(r[k] ?? '—')}</td>`).join('')}</tr>`));
+  }
+
+  async function renderWeights(ctx, chosen, drafts = new Map(), savedId = null) {
+    const grades = await ctx.api('GET', base + '/weights');
     if (!ctx.active()) return;
+    if (savedId != null) drafts.delete(savedId);
+    drawWeights(ctx, grades, chosen, drafts);
+  }
+
+  function drawWeights(ctx, grades, chosen, drafts) {
+    const {root, api, esc:e} = ctx;
     const groups = new Map();
     grades.forEach(g => {
       if (!groups.has(g.sheetId)) groups.set(g.sheetId, []);
       groups.get(g.sheetId).push(g);
     });
-    if (!groups.size) {
-      root.innerHTML = empty(ctx.role === 'TEACHER' ? '请先为课程添加学生。' : '暂无已公布的成绩。');
+    // A removed class must still have a route to its discard action. Never match
+    // a draft to a different roster, even when its sheet version did not change.
+    for (const [id, saved] of drafts) {
+      const rows = groups.get(id);
+      if (!rows || rows[0].status !== 'DRAFT' ||
+          saved.initial !== JSON.stringify(componentSnapshot(rows)) ||
+          saved.roster.some((r,i) => r.sno !== rows[i].sno)) saved.conflict = true;
+    }
+    const missingTarget = chosen != null && !groups.has(chosen) && !drafts.has(chosen);
+    const unavailable = '指定的成绩单不存在或已无权查看。';
+    // A number input can contain unfinished text (such as "1e") while its
+    // value is empty. It cannot be restored from the numeric draft snapshot.
+    const unfinished = () => [...root.querySelectorAll('.rs-draft input:invalid')]
+      .find(input => input.validity.badInput);
+    dirtyChecks.set(root, () => drafts.size > 0 || !!unfinished());
+    if (!groups.size && !drafts.size) {
+      root.innerHTML = empty(missingTarget ? unavailable : ctx.role === 'TEACHER' ? '请先为课程添加学生。' : '暂无已公布的成绩。');
       return;
     }
     root.innerHTML = `<section class="edu-card rs-panel">
       <div class="edu-toolbar"><h2>分项计分</h2><select class="input" aria-label="选择成绩单">
         <button type="button"><selectedcontent></selectedcontent></button>
-        ${[...groups.values()].map(([g]) => option(e(g.sheetId),
-        e(courseLabel(g) + ' · ' + g.termTitle + ' · ' + g.className + (g.status === 'DRAFT' ? ' · 草稿' : ' · 已公布')),
-        g.sheetId === chosen)).join('')}</select></div>
+        ${missingTarget ? '<option value="" selected disabled>请重新选择成绩单</option>' : ''}
+        ${[...new Set([...groups.keys(), ...drafts.keys()])].map(id => {
+          const saved = drafts.get(id);
+          const g = (groups.get(id) || saved.roster)[0];
+          const status = !groups.has(id) ? '不可用' : g.status === 'DRAFT' ? '草稿' : '已公布';
+          return option(e(id), e([courseLabel(g),g.termTitle,g.className,status].join(' · ')) +
+            (saved?.conflict ? ' · 本地草稿待核对' : ''), id === chosen);
+        }).join('')}</select></div>
+      ${[...drafts.values()].some(d => d.conflict) ? '<p role="alert">有本地草稿待核对，请在成绩单列表中选择查看。</p>' : ''}
       <div class="rs-sheet"></div></section>`;
     const select = root.querySelector('select');
     const host = root.querySelector('.rs-sheet');
+    let displayed = select.value;
     function renderSheet() {
-      const rows = groups.get(select.value);
+      const invalid = unfinished();
+      if (invalid) {
+        select.value = displayed;
+        invalid.reportValidity();
+        return;
+      }
+      const id = select.value;
+      displayed = id;
+      const rows = groups.get(id);
+      const saved = drafts.get(id);
+      if (saved?.conflict) {
+        const reason = !rows ? unavailable : rows[0].status === 'DRAFT' ? '成绩单版本或名单已变化。' : '成绩已公布。';
+        host.innerHTML = `<section data-draft-conflict>
+          <p role="alert">${reason}本地草稿仅保留在本页，不能暂存或公布。</p>
+          <h3>本地草稿 · 原版本 ${saved.draft.version}</h3>
+          ${rows ? comparison(saved.draft, saved.roster, e) + `<h3>服务器记录 · 版本 ${rows[0].version}</h3>` +
+            comparison(componentSnapshot(rows), rows, e) : '<p>当前无法核对学生明细。</p>'}
+          <button class="btn" type="button" data-discard>放弃本地草稿</button></section>`;
+        host.querySelector('[data-discard]').onclick = async () => {
+          if (!await confirmAction('确认放弃这份本地草稿？未暂存的分项将无法恢复。')) return;
+          if (!ctx.active() || select.value !== id) return;
+          drafts.delete(id);
+          drawWeights(ctx, grades, id, drafts);
+        };
+        return;
+      }
+      if (!rows) {
+        host.innerHTML = `<p role="alert">${unavailable}请重新选择成绩单并核对课程与班级。</p>`;
+        return;
+      }
       const g = rows[0];
       const editable = g.status === 'DRAFT' && ctx.role === 'TEACHER';
-      const weights = g.weights || {practice:0, routine:0, exam:100};
+      const weights = weightsOf(g);
       if (!editable) {
         host.innerHTML = `<p>${g.weights ? '公布时分项方案 · 版本 ' + g.schemeVersion : '单项总分制'}
          　获批变更后的有效成绩另列。</p>` + table(['学生', ...parts.map(([k,t]) => t + ' ' + weights[k] + '%'), '正考状态', '有效成绩'],
@@ -412,10 +774,8 @@
           studentId:rows[i].studentId, examState:field.state.value, ...read(field.scores)
         }))};
       }
-      const initial = JSON.stringify(snapshot());
-      // Drafts live only in this view. Never apply one to a changed roster or version.
-      const saved = drafts.get(g.sheetId);
-      if (saved && saved.initial === initial) {
+      const initial = JSON.stringify(componentSnapshot(rows));
+      if (saved) {
         const {draft} = saved;
         inputs.forEach(input => { input.value = draft.weights[input.name] ?? ''; });
         fields.forEach((field, i) => {
@@ -445,22 +805,26 @@
           if (fields[i].projected.textContent !== projected) fields[i].projected.textContent = projected;
         });
         const changed = initial !== JSON.stringify(draft);
-        if (changed) drafts.set(g.sheetId, {initial, draft});
+        if (changed) drafts.set(g.sheetId, {initial, draft, roster:rows});
         else drafts.delete(g.sheetId);
-        publish.disabled = !g.weights || !complete || changed;
+        publish.disabled = !g.weights || !complete || changed || !!unfinished();
       }
       recalc();
       form.addEventListener('input', recalc);
       async function saveSheet(write) {
         if (form.dataset.busy) return;
-        const reload = () => {
-          drafts.delete(g.sheetId);
-          return renderWeights(ctx, g.sheetId, drafts);
-        };
+        const reload = () => renderWeights(ctx, id, drafts, id);
         select.disabled = true;
         form.inert = true;
         try {
-          await submit({...ctx, reload}, form, write);
+          await submit({...ctx, reload}, form, async () => {
+            try {
+              return await write();
+            } catch (error) {
+              if ([403,404,409].includes(error.status) && ctx.active()) await renderWeights(ctx, id, drafts);
+              throw error;
+            }
+          });
         } finally {
           select.disabled = false;
           form.inert = false;
@@ -585,7 +949,12 @@
     const {root, api, esc:e} = ctx;
     const {student, terms, versions, progress:p} = await api('GET', base + '/transcript');
     if (!ctx.active()) return;
-    const current = terms.find(t => t.termId === selected) || terms[0];
+    const activeTerms = new Map(terms.map(t => [t.termId, t]));
+    const periods = new Map(terms.map(t => [t.termId, t.title]));
+    for (const {termId} of versions) {
+      if (!periods.has(termId)) periods.set(termId, (termId === 'legacy' ? '历史课程' : termId) + '（仅存档）');
+    }
+    const current = periods.has(selected) ? selected : periods.keys().next().value;
     const exceptions = p.subjects.filter(c=>['ABSENT','DEFERRED'].includes(c.status));
     root.innerHTML = `<section class="edu-card rs-panel">
       <h2>学习进度</h2>
@@ -610,7 +979,7 @@
       </details></section>
       ${!current ? empty('暂无已公布的学期成绩。') : `<section class="edu-card rs-panel">
       <div class="edu-toolbar"><select class="input" aria-label="成绩单学期" data-term>
-        ${terms.map(t => option(e(t.termId),e(t.title),t === current)).join('')}</select>
+        ${[...periods].map(([id, title]) => option(e(id),e(title),id === current)).join('')}</select>
         <select class="input" aria-label="成绩单版本" data-version></select>
         <button class="btn" data-save>保存当前版本</button>
         <button class="btn" data-export>导出 CSV</button><button class="btn primary" data-print>打印成绩单</button>
@@ -630,12 +999,12 @@
       const id = period.value;
       const rev = revision.value;
       print.disabled = csv.disabled = true;
-      save.disabled = !!rev;
+      save.disabled = !!rev || !activeTerms.has(id);
       visible = null;
       paper.replaceChildren();
       try {
         const term = rev ? await api('GET', base + '/transcript/' + encodeURIComponent(id) + '/' + rev)
-          : terms.find(t => t.termId === id);
+          : activeTerms.get(id);
         if (!ctx.active() || token !== request) return;
         title = rev ? '存档 V' + rev : '当前成绩';
         visible = term;
@@ -654,7 +1023,7 @@
       }
     }
     function versionsForTerm(initial) {
-      revision.innerHTML = option('', '当前成绩') + versions.filter(v => v.termId === period.value)
+      revision.innerHTML = (activeTerms.has(period.value) ? option('', '当前成绩') : '') + versions.filter(v => v.termId === period.value)
         .map(v => option(v.revision,'存档 V' + v.revision + ' · ' + e(time(v.createdAt)))).join('');
       if (initial && period.value === selected && Array.from(revision.options).some(o => o.value === initial)) {
         revision.value = initial;
@@ -667,6 +1036,7 @@
     csv.addEventListener('click', () => { if (visible) download(visible, title); });
     save.addEventListener('click', () => {
       const id = period.value;
+      if (!activeTerms.has(id) || revision.value) return;
       submit({...ctx, reload:() => transcript(ctx,id)}, save.parentElement, async () => {
         const data = await api('POST', base + '/transcript/' + encodeURIComponent(id));
         return '成绩单已留档 V' + data.revision;
@@ -676,11 +1046,13 @@
   }
 
   window.ResultsUI = {
-    async render(ctx, selected, report) {
+    dirty: () => dirtyChecks.get(document.getElementById('campus-view'))?.() ?? false,
+    busy: () => !!writes.get(document.getElementById('campus-view')),
+    async render(ctx, selected, report, snapshot) {
       if (!ctx.active()) return;
       if (ctx.tab === 'weights') return renderWeights(ctx, selected);
       if (ctx.tab === 'transcript') return ctx.role === 'ADMIN' ? curriculum(ctx) : transcript(ctx, report?.term, report?.revision);
-      return records(ctx);
+      return records(ctx, snapshot);
     }
   };
 })();

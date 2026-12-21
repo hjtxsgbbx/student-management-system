@@ -143,8 +143,11 @@ public class ComponentController {
         }
         if (!expected.isEmpty()) throw rosterChanged();
 
-        // Saving the derived totals through the existing path preserves optimistic locking and the audit trail.
-        var saved = sheets.saveComponentTotals(teacher, sheet.course, sheet.group, new SaveScoresRequest(body.version, totals));
+        return sheets.saveComponentTotals(teacher, sheet.course, sheet.group, new SaveScoresRequest(body.version, totals),
+                () -> saveComponents(sheet, teacher, weights, rows));
+    }
+
+    private void saveComponents(Sheet sheet, String teacher, Weights weights, List<ComponentRow> rows) {
         jdbc.update("DELETE FROM result_scheme WHERE scoresheet_id=?", sheet.id);
         jdbc.update("""
                 INSERT INTO result_scheme(scoresheet_id,practice_pct,routine_pct,exam_pct,revision,saved_by,saved_at)
@@ -156,7 +159,6 @@ public class ComponentController {
                 ON DUPLICATE KEY UPDATE exam_state=?,practice_score=?,routine_score=?,exam_score=?
                 """, rows.stream().map(row -> new Object[]{sheet.id, row.studentId(), row.examState(),
                 row.practice(), row.routine(), row.exam(), row.examState(), row.practice(), row.routine(), row.exam()}).toList());
-        return saved;
     }
 
     private RuntimeException rosterChanged() {

@@ -24,6 +24,20 @@ class ResultsApiTest extends ApiTestSupport {
             """;
     private static final String CONFIRM = "/api/teacher/courses/crs_02/scoresheets/grp_02a/confirm";
 
+    @Test void componentSaveReportsCurrentCountsWhenAbsenceIsAddedOrRemoved() throws Exception {
+        String teacher = teacherToken();
+        String absent = DRAFT.replace("\"examState\":\"ABSENT\"", "\"examState\":\"ABSENT\",\"practice\":80,\"exam\":null");
+        String missing = absent.replace("ABSENT", "REGULAR");
+        int version = 2;
+        for (String draft : java.util.List.of(missing, absent, missing)) {
+            var saved = ok(putReq(API + "/weights/sh_02a", teacher,
+                    draft.replace("\"version\":2", "\"version\":" + version++)));
+            var current = ok(getReq("/api/teacher/courses?q=WEB-101", teacher)).at("/items/0/stats");
+            assertThat(current.get("notRecorded").asInt()).isEqualTo(draft.equals(missing) ? 1 : 0);
+            assertThat(saved.get("courseStats")).isEqualTo(current);
+        }
+    }
+
     @Test void mismatchedCourseCannotDropHiddenStudentComponentsWhenTheVisibleRowsAreSaved() throws Exception {
         assertStoredComponentsSurvive("UPDATE course_member SET course_id='crs_04' WHERE course_id='crs_02' AND student_id='stu_0104'");
     }

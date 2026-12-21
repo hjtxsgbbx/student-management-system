@@ -53,6 +53,11 @@ def server_env(source, verification_fixture):
     return {k: v for k, v in source.items() if k.upper() not in blocked and not k.upper().startswith(prefixes)}
 
 
+def _open_log_reader(path, flags):
+    # A Windows delete-on-close file requires all handles to share deletion.
+    return os.open(path, flags | getattr(os, "O_TEMPORARY", 0))
+
+
 @contextmanager
 def test_server(*args, env=None, jar=JAR, verification_fixture=False):
     # Let Tomcat bind port 0; probing a free port first leaves a race. Only use
@@ -64,13 +69,13 @@ def test_server(*args, env=None, jar=JAR, verification_fixture=False):
         if args:
             raise ValueError('Verification mode disallows custom server arguments')
         args = fixture_args()
-    with tempfile.NamedTemporaryFile(prefix='sms-test-', suffix='.log', dir=jar.parent,
-                                     delete=False) as output:
-        path = Path(output.name)
+    # Let the OS remove the log when the final handle closes, including on
+    # Windows where JVM termination can precede release of inherited handles.
+    with tempfile.NamedTemporaryFile(prefix='sms-test-', suffix='.log', dir=jar.parent) as output, \
+            open(output.name, 'rb', opener=_open_log_reader) as log:
         proc = subprocess.Popen(['java', *TEST_JVM_OPTIONS, '-jar', str(jar), *args, '--server.address=127.0.0.1', '--server.port=0'],
                                 cwd=BACKEND, env=env, stdout=output, stderr=subprocess.STDOUT)
-    try:
-        with path.open('rb') as log:
+        try:
             buf = b''
             for _ in range(300):
                 buf += log.read()
@@ -82,15 +87,14 @@ def test_server(*args, env=None, jar=JAR, verification_fixture=False):
                     return
                 time.sleep(0.25)
             raise TimeoutError('JVM 未在 75 秒内报告监听端口')
-    finally:
-        if proc.poll() is None:
-            proc.terminate()
-            try:
-                proc.wait(timeout=15)
-            except subprocess.TimeoutExpired:
-                proc.kill()
-                proc.wait()
-        path.unlink(missing_ok=True)
+        finally:
+            if proc.poll() is None:
+                proc.terminate()
+                try:
+                    proc.wait(timeout=15)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait()
 
 
 def client_env(base):

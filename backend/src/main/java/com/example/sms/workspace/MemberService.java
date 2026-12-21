@@ -198,6 +198,7 @@ public class MemberService {
         if (!toAdd.isEmpty()) {
             CourseGroup group = ensureGroup(courseId, clazz);
             rejectWhenLockedIfConfigured(group);
+            scoresheetMapper.advanceRosterVersion(group.getGroupId());
             for (Student student : toAdd) {
                 if (insertMemberIfAbsent(courseId, student.getStudentId(), group, Action.JOINED)) addedNow++;
             }
@@ -262,6 +263,7 @@ public class MemberService {
         CourseGroup group = ensureGroup(courseId, clazz);
         rejectWhenLockedIfConfigured(group);
         enrollment.checkAdd(courseId, List.of(id));
+        scoresheetMapper.advanceRosterVersion(group.getGroupId());
         if (!insertMemberIfAbsent(courseId, student.getStudentId(), group, Action.JOINED)) {
             // 并发下另一个请求刚把他加进去：这是"已在课程中"，不是服务器错误
             throw ApiException.of(HttpStatus.CONFLICT, "ALREADY_MEMBER", "该学生已在本人课程中");
@@ -290,6 +292,7 @@ public class MemberService {
         } else {
             ensureScoresheet(courseId, group);
         }
+        scoresheetMapper.advanceRosterVersion(group.getGroupId());
         if (!insertMemberIfAbsent(courseId, studentId, group, action)) {
             throw ApiException.of(HttpStatus.CONFLICT, "ALREADY_MEMBER", "该学生已在本课程中");
         }
@@ -356,6 +359,8 @@ public class MemberService {
         if (groupMapper.countMembers(member.getGroupId()) == 0) {
             scoresheetMapper.deleteByGroupId(member.getGroupId());
             groupMapper.deleteById(member.getGroupId());
+        } else if (scoresheetMapper.advanceRosterVersion(member.getGroupId()) != 1) {
+            throw GradeRoster.conflict();
         }
 
         history.record(Action.LEFT, courseId, studentId);

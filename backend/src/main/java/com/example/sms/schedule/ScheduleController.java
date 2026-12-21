@@ -35,9 +35,10 @@ public class ScheduleController {
     @GetMapping("/enroll")
     ScheduleStore.Catalog catalog(@RequestParam(defaultValue = "") String termId,
                                   @RequestParam(defaultValue = "") String q,
+                                  @RequestParam(defaultValue = "") String courseId,
                                   @RequestParam(defaultValue = "1") int page,
                                   @RequestParam(defaultValue = "20") int size) {
-        return store.catalog(termId.strip(), q.strip(), page, size);
+        return store.catalog(termId.strip(), q.strip(), courseId.strip(), page, size);
     }
 
     @GetMapping("/enroll/{courseId}/sessions")

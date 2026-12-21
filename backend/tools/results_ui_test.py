@@ -11,7 +11,7 @@ from contextlib import contextmanager
 import pytest
 from playwright.sync_api import expect, sync_playwright
 
-from e2e_test import submit_login
+from e2e_test import hold_request, submit_login
 from local_test_server import JAR, assert_runtime_fixture_free
 from campus_test_server import campus_engine, campus_server  # noqa: F401
 
@@ -51,7 +51,14 @@ def signed_in(browser, base_url, login):
 
 def visit(page, base, tab):
     page.goto(base + "/#/campus/" + tab)
-    expect(page.locator(f'[data-area="{tab}"] .rs-panel').first).to_be_visible()
+    area = tab.split("?", 1)[0]
+    expect(page.locator(f'[data-area="{area}"] .rs-panel').first).to_be_visible()
+
+
+def post(page, base, path, **body):
+    result = page.request.post(base + "/api/" + path, data=body, headers=page.evaluate("Store.headers()"))
+    assert result.ok, (path, result.status, result.text())
+    return result.json()
 
 
 def assert_responsive(page):
@@ -89,31 +96,57 @@ def test_review_reply_correction_and_versioned_transcript(browser, base_url):
             signed_in(browser, base_url, "teacher01") as teacher, \
             signed_in(browser, base_url, "admin01") as admin:
         visit(student, base_url, "reviews")
+        second = record(student, "PY-301")
+        second.locator("[name=question]").fill("另一门课程的复核草稿")
         first = record(student, "DB-201")
         expect(first.locator(".rs-value")).to_have_text("42.0")
         first.locator("[name=question]").fill("请复核实训成绩")
         first.get_by_role("button", name="提交复核").click()
         expect(first.locator("summary")).to_contain_text("待答复")
         expect(first.locator("[name=question]")).to_have_count(0)
+        progress = student.get_by_label("筛选处理进度")
+        progress.select_option("case")
+        expect(first).to_be_visible()
+        expect(second).not_to_be_visible()
+        progress.select_option("all")
+        expect(second.locator("[name=question]")).to_have_value("另一门课程的复核草稿")
+        second.locator("summary").click()
+        second.locator("[name=question]").fill("")
 
         visit(teacher, base_url, "reviews")
         case = record(teacher, "DB-201", "2026010101")
         expect(case).to_contain_text("请复核实训成绩")
+        case.locator("[name=score]").fill("82.5")
+        case.locator("[name=reason]").fill("补入实训记录")
         case.locator("[name=reply]").fill("已核对实训，申请更正")
         case.get_by_role("button", name="答复学生").click()
         expect(case.locator("summary")).to_contain_text("已答复")
-        case.locator("summary").click()
+        expect(case.locator("[name=reply]")).to_have_count(0)
         expect(case.locator(".rs-value")).to_have_text("42.0")
-        case.locator("[name=score]").fill("82.5")
-        case.locator("[name=reason]").fill("补入实训记录")
+        expect(case.locator("[name=score]")).to_have_value("82.5")
+        expect(case.locator("[name=reason]")).to_have_value("补入实训记录")
+        assert teacher.evaluate("ResultsUI.dirty()")
         case.get_by_role("button", name="提交教务审批").click()
         expect(case.locator("summary")).to_contain_text("待审批")
+        assert not teacher.evaluate("ResultsUI.dirty()")
 
         student.reload()
         answered = record(student, "DB-201")
         expect(answered).to_contain_text("已核对实训，申请更正")
         expect(answered.locator(".rs-value")).to_have_text("42.0")
         expect(answered).not_to_contain_text("82.5")
+        answered.locator("[name=question]").fill("更正审批完成了吗")
+        answered.get_by_role("button", name="提交复核").click()
+        expect(answered.locator("summary")).to_contain_text("待答复")
+        teacher.reload()
+        other = record(teacher, "DB-201", "2026010105")
+        other.locator("[name=reason]").fill("保留另一位同学的草稿")
+        case = record(teacher, "DB-201", "2026010101")
+        case.locator("[name=reply]").fill("已提交，正在审批")
+        case.get_by_role("button", name="答复学生").click()
+        expect(case.locator("[name=reply]")).to_have_count(0)
+        expect(case.locator("summary")).to_contain_text("待审批")
+        expect(other.locator("[name=reason]")).to_have_value("保留另一位同学的草稿")
         visit(admin, base_url, "reviews")
         admin.locator("[data-pending]").click()
         expect(admin.locator("[data-pending]")).to_have_attribute("aria-pressed", "true")
@@ -170,6 +203,486 @@ def test_review_reply_correction_and_versioned_transcript(browser, base_url):
         expect(report).to_be_visible()
         expect(student.locator(".rs-metrics")).to_be_hidden()
         expect(student.locator("[data-export]")).to_be_hidden()
+
+
+def test_decision_refreshes_only_submitted_record_and_survives_navigation(browser, base_url):
+    with signed_in(browser, base_url, "teacher01") as teacher, \
+            signed_in(browser, base_url, "admin01") as admin:
+        for student, score in [("stu_0101", 83), ("stu_0105", 91)]:
+            post(teacher, base_url, "results/changes", sheetId="sh_03a", studentId=student,
+                 version=5, kind="CORRECTION", score=score, reason="补入实训记录")
+        link = base_url + "/#/campus/reviews?termId=term_autumn&status=todo&sheet=sh_03a&student=stu_0101&courseId=crs_03"
+        admin.goto(link)
+        expect(admin.locator(".rs-record[open] summary")).to_contain_text("2026010101")
+        admin.locator("[data-pending]").click()
+        expect(admin.locator(".rs-panel select")).to_have_value("all")
+        other = admin.locator(".rs-record").filter(has_text="DB-201").filter(has_text="2026010105")
+        change_id = other.locator("[data-action=decide]").get_attribute("data-id")
+        impact = base_url + f"/api/results/changes/{change_id}/impact"
+        reading = hold_request(admin, other.locator("summary").click, impact)
+        other.locator("[name=decision]").fill("另一条意见待核实")
+        admin.locator('.rail [data-nav="#/campus/home"]').click()
+        leave = admin.locator(".decision-dialog[open]")
+        expect(leave).to_contain_text("放弃修改并离开")
+        with admin.expect_response(impact) as original:
+            reading.continue_()
+        v5 = original.value.json()
+        assert v5["version"] == 5
+        leave.get_by_role("button", name="取消").click()
+        expect(admin).to_have_url(link)
+        expect(other.locator(".rs-impact-title")).to_contain_text("V5 至 V6")
+        expect(other.locator("[value=approve]")).to_be_enabled()
+        expect(other.locator("[name=decision]")).to_have_value("另一条意见待核实")
+        decision = record(admin, "DB-201", "2026010101")
+        decision.locator("[name=decision]").fill("已核实材料")
+        approve = decision.locator("[value=approve]")
+        admin.route("**/api/results/changes/*/decision", lambda route: route.abort(), times=1)
+        approve.click()
+        expect(decision.locator("[role=alert]")).to_contain_text("审批结果尚未核实")
+        expect(approve).to_be_disabled()
+        decision.get_by_role("button", name="重新核对预览").click()
+        expect(approve).to_be_enabled()
+        pending = hold_request(admin, approve.click, "**/api/results/changes/*/decision")
+        assert admin.evaluate("ResultsUI.busy()")
+        admin.locator('.rail [data-nav="#/campus/home"]').click()
+        expect(admin).to_have_url(link)
+        expect(admin.locator(".decision-dialog[open]")).to_have_count(0)
+        pending.continue_()
+        expect(decision.locator(".rs-value")).to_have_text("83.0")
+        expect(decision).to_contain_text("班级成绩册 V6")
+        expect(decision.locator(".rs-entry > strong")).to_contain_text("已批准")
+        expect(decision.locator(".rs-entry")).to_contain_text("生效版本 6")
+        expect(decision).to_contain_text("已核实材料")
+        expect(approve).to_have_count(0)
+        expect(admin.locator("[data-pending] b")).to_have_text("1")
+        assert admin.evaluate("ResultsUI.dirty() && !ResultsUI.busy()")
+        expect(other.locator("[name=decision]")).to_have_value("另一条意见待核实")
+        expect(other.locator(".rs-impact-title")).to_contain_text("V5 至 V6")
+        # Read-only rows on the same sheet share the new sheet version.
+        sibling = record(admin, "DB-201", "2026010106")
+        expect(sibling.locator("[data-sheet-version]")).to_have_text("V6")
+        expect(sibling.locator(".rs-value")).to_have_text("77.0")
+        expect(decision.locator(".rs-entry")).to_contain_text("生效版本 6")
+        # Simulate a V5 read that arrives after a newer open has already read V6.
+        late = hold_request(admin, other.locator("summary").click, impact)
+        expect(other.locator("[value=approve]")).to_be_disabled()
+        other.locator("summary").click()
+        expect(other).not_to_have_attribute("open", "")
+        other.locator("summary").click()
+        expect(other.locator(".rs-impact-title")).to_contain_text("V6 至 V7")
+        late.fulfill(json=v5)
+        admin.wait_for_function("!Enterprise.hasPending()")
+        expect(other.locator(".rs-impact-title")).to_contain_text("V6 至 V7")
+        expect(other.locator("[value=approve]")).to_be_enabled()
+        expect(other.locator("[data-sheet-version]")).to_have_text("V6")
+        expect(other.locator("[name=decision]")).to_have_value("另一条意见待核实")
+        other.locator("[value=reject]").click()
+        expect(other.locator("summary")).to_contain_text("已驳回")
+        expect(admin).to_have_url(base_url + "/#/campus/reviews?termId=term_autumn&status=todo")
+        expect(admin.get_by_text("该记录已更新，请重新核对。")).to_have_count(0)
+        assert not admin.evaluate("ResultsUI.dirty()")
+
+
+def test_received_preview_conflict_survives_a_long_discard_prompt(browser, base_url):
+    with signed_in(browser, base_url, "teacher01") as teacher, \
+            signed_in(browser, base_url, "admin01") as admin:
+        post(teacher, base_url, "results/changes", sheetId="sh_03a", studentId="stu_0101",
+             version=5, kind="CORRECTION", score=83, reason="复核实训记录")
+        visit(admin, base_url, "reviews")
+        admin.clock.install()
+        # Synchronize with the page reading the body, not the driver's network events.
+        admin.evaluate("""() => {
+          const read = Response.prototype.text;
+          Response.prototype.text = async function() {
+            const body = await read.call(this);
+            if (this.status === 409 && this.url.endsWith('/impact')) {
+              Response.prototype.text = read;
+              window.previewConflictRead = true;
+            }
+            return body;
+          };
+        }""")
+        case = admin.locator(".rs-record").filter(has_text="DB-201").filter(has_text="2026010101")
+        pattern = "**/api/results/changes/*/impact"
+        reading = hold_request(admin, case.locator("summary").click, pattern)
+        case.locator("[name=decision]").fill("保留当前意见")
+        admin.locator('.rail [data-nav="#/campus/home"]').click()
+        leave = admin.locator(".decision-dialog[open]")
+        expect(leave).to_contain_text("放弃修改并离开")
+        message = "该申请已审批，请刷新后查看结果"
+        with admin.expect_response(pattern) as response:
+            reading.fulfill(status=409, json={"error": "RESULT_CONFLICT", "message": message})
+        assert response.value.json()["message"] == message
+        admin.wait_for_function("window.previewConflictRead === true")
+        # Time spent reading a dialog must not turn a received conflict into a timeout.
+        admin.clock.fast_forward(16_000)
+        leave.get_by_role("button", name="取消").click()
+        expect(case.locator(".rs-impact")).to_contain_text(message)
+        expect(case.locator("[value=approve]")).to_be_disabled()
+        expect(case.locator("[name=decision]")).to_have_value("保留当前意见")
+
+
+def test_reopened_request_is_counted_during_partial_refresh(browser, base_url):
+    with signed_in(browser, base_url, "teacher01") as teacher, \
+            signed_in(browser, base_url, "admin01") as admin:
+        def propose(student, score):
+            return post(teacher, base_url, "results/changes", sheetId="sh_03a", studentId=student,
+                        version=5, kind="CORRECTION", score=score, reason="复核实训记录")["id"]
+
+        propose("stu_0101", 83)
+        propose("stu_0105", 91)
+        visit(admin, base_url, "reviews")
+        other = record(admin, "DB-201", "2026010105")
+        other.locator("[name=decision]").fill("保留意见")
+        case = record(admin, "DB-201", "2026010101")
+        case.locator("[name=decision]").fill("需要补充依据")
+        read = hold_request(admin, case.locator("[value=reject]").click, "**/api/results/records")
+        expect(admin.locator("[data-pending] b")).to_have_text("1")
+        propose("stu_0101", 84)
+        third = propose("stu_0106", 88)
+        read.continue_()
+        expect(admin.locator("[data-pending] b")).to_have_text("3")
+        admin.locator("[data-pending]").click()
+        expect(admin.locator(".rs-record:visible")).to_have_count(3)
+        expect(case.locator("summary")).to_contain_text("待审批")
+        expect(other.locator("[name=decision]")).to_have_value("保留意见")
+        # Another desk resolves two requests before this rejection. A later
+        # request for the same student must not inherit the earlier opinion.
+        earlier = other.locator("[data-action=decide]").get_attribute("data-id")
+        post(admin, base_url, f"results/changes/{earlier}/decision", approve=False, decision="异地已办")
+        propose("stu_0105", 93)
+        post(admin, base_url, f"results/changes/{third}/decision", approve=True, decision="另一窗口核准")
+        if not case.evaluate("row => row.open"):
+            case.locator("summary").click()
+        case.locator("[name=decision]").fill("仍需补充")
+        case.locator("[value=reject]").click()
+        expect(admin.locator("[data-pending] b")).to_have_text("1")
+        admin.locator("[data-pending]").click()
+        sibling = record(admin, "DB-201", "2026010106")
+        expect(sibling.locator(".rs-value")).to_have_text("88.0")
+        expect(sibling.locator(".rs-entry")).to_contain_text("另一窗口核准")
+        other.locator("summary").click()
+        expect(other.locator("[name=decision]")).to_have_value("")
+        expect(other.locator("[role=alert]")).to_contain_text("保留意见")
+        assert admin.evaluate("ResultsUI.dirty()")
+        other.locator("[data-clear-note]").click()
+        admin.click(".decision-dialog [value=accept]")
+        expect(other.locator("[data-clear-note]")).to_have_count(0)
+        assert not admin.evaluate("ResultsUI.dirty()")
+
+
+def test_older_decision_read_cannot_rewind_a_later_approval(browser, base_url):
+    with signed_in(browser, base_url, "teacher01") as teacher, \
+            signed_in(browser, base_url, "admin01") as admin:
+        for student, score in [("stu_0101", 83), ("stu_0105", 91), ("stu_0106", 88)]:
+            post(teacher, base_url, "results/changes", sheetId="sh_03a", studentId=student,
+                 version=5, kind="CORRECTION", score=score, reason="复核实训记录")
+        visit(admin, base_url, "reviews")
+        draft = record(admin, "DB-201", "2026010105")
+        draft.locator("[name=decision]").fill("尚待核对")
+        first = record(admin, "DB-201", "2026010101")
+        first.locator("[name=decision]").fill("核准第一份")
+        held = hold_request(admin, first.locator("[value=approve]").click, "**/api/results/records")
+        earlier = held.fetch()
+        assert earlier.ok
+        second = record(admin, "DB-201", "2026010106")
+        second.locator("[name=decision]").fill("核准第二份")
+        later = hold_request(admin, second.locator("[value=approve]").click, "**/api/results/records")
+        draft.locator("summary").click()
+        opinion = draft.locator("[name=decision]")
+        opinion.focus()
+        opinion.press("End")
+        later.continue_()
+        expect(second.locator("[data-sheet-version]")).to_have_text("V7")
+        expect(opinion).to_be_focused()
+        admin.keyboard.insert_text("材料")
+        held.fulfill(response=earlier)
+        admin.wait_for_function("!ResultsUI.busy() && !Enterprise.hasPending()")
+        expect(first.locator("[data-sheet-version]")).to_have_text("V7")
+        expect(first.locator(".rs-entry")).to_contain_text("生效版本 6")
+        expect(first.locator(".rs-value")).to_have_text("83.0")
+        expect(second.locator(".rs-entry")).to_contain_text("生效版本 7")
+        expect(opinion).to_have_value("尚待核对材料")
+        expect(admin.locator("[data-pending] b")).to_have_text("1")
+
+
+@pytest.mark.parametrize("read_order", ["newest_first", "oldest_first"])
+def test_late_gateway_read_cannot_reopen_a_completed_decision(browser, base_url, read_order):
+    with signed_in(browser, base_url, "teacher01") as teacher, \
+            signed_in(browser, base_url, "admin01") as admin:
+        for student, score in [("stu_0101", 83), ("stu_0105", 91)]:
+            post(teacher, base_url, "results/changes", sheetId="sh_03a", studentId=student,
+                 version=5, kind="CORRECTION", score=score, reason="复核实训记录")
+        visit(admin, base_url, "reviews?sheet=sh_03a&student=stu_0101")
+        admin.locator("[data-pending]").click()
+        first = admin.locator(".rs-record[open]")
+        expect(first.locator("summary")).to_contain_text("2026010101")
+        first.locator("[name=decision]").fill("第一条驳回")
+        sent = hold_request(admin, first.locator("[value=reject]").click, "**/api/results/changes/*/decision")
+        assert sent.fetch().ok
+        held = hold_request(admin, lambda: sent.fulfill(status=504, body="Gateway Timeout"),
+                            "**/api/results/records")
+        earlier = held.fetch()
+        assert earlier.ok
+        second = record(admin, "DB-201", "2026010105")
+        second.locator("[name=decision]").fill("第二条驳回")
+        later = hold_request(admin, second.locator("[value=reject]").click, "**/api/results/records")
+        expect(admin.locator("[data-pending] b")).to_have_text("1")
+        if read_order == "newest_first":
+            later.continue_()
+            expect(second).not_to_be_visible()
+            held.fulfill(response=earlier)
+        else:
+            second.locator("summary").click()
+            held.fulfill(response=earlier)
+            expect(admin.locator("[data-pending] b")).to_have_text("0")
+            later.continue_()
+        admin.wait_for_function("!ResultsUI.busy() && !Enterprise.hasPending()")
+        expect(admin).to_have_url(base_url + "/#/campus/reviews")
+        expect(admin.locator("[data-pending] b")).to_have_text("0")
+        expect(admin.locator(".rs-record:visible")).to_have_count(0)
+        admin.locator("[data-pending]").click()
+        expect(second.locator(".rs-entry")).to_contain_text("第二条驳回")
+        assert not admin.evaluate("ResultsUI.dirty()")
+
+
+def test_overlapping_reads_merge_new_answers_and_external_decisions(browser, base_url):
+    with signed_in(browser, base_url, "s2026010101") as student, \
+            signed_in(browser, base_url, "teacher01") as teacher, \
+            signed_in(browser, base_url, "admin01") as admin:
+        question = post(student, base_url, "results/reviews", sheetId="sh_03a", studentId="stu_0101",
+                        version=5, question="请核对期末成绩")["id"]
+        for student_id, score in [("stu_0101", 83), ("stu_0105", 91), ("stu_0106", 88)]:
+            post(teacher, base_url, "results/changes", sheetId="sh_03a", studentId=student_id,
+                 version=5, kind="CORRECTION", score=score, reason="复核实训记录")
+        visit(admin, base_url, "reviews")
+        draft = record(admin, "DB-201", "2026010105")
+        draft.locator("[name=decision]").fill("尚待核对")
+        change = draft.locator("[data-action=decide]").get_attribute("data-id")
+
+        def reject(sno):
+            case = record(admin, "DB-201", sno)
+            case.locator("[name=decision]").fill("需补充材料")
+            return case, hold_request(admin, case.locator("[value=reject]").click, "**/api/results/records")
+
+        first, earlier = reject("2026010101")
+        second, later = reject("2026010106")
+        earlier.continue_()
+        expect(second.locator(".rs-entry")).to_contain_text("批复")
+        expect(first).to_contain_text("等待教师答复")
+        # Both submitted rows have been replaced. The second response still
+        # carries new information about an application and an independent reply.
+        post(teacher, base_url, f"results/reviews/{question}/reply", reply="已核对试卷")
+        post(admin, base_url, f"results/changes/{change}/decision", approve=False, decision="另一窗口驳回")
+        later.continue_()
+        admin.wait_for_function("!ResultsUI.busy() && !Enterprise.hasPending()")
+        expect(admin.locator("[data-pending] b")).to_have_text("0")
+        expect(first).to_contain_text("已核对试卷")
+        expect(first).not_to_contain_text("等待教师答复")
+        expect(draft.locator("[role=alert]")).to_contain_text("尚待核对")
+        expect(draft.locator("[data-action=decide]")).to_have_count(0)
+
+
+def test_busy_decision_conflict_and_newly_published_sheet_are_reconciled(browser, base_url):
+    with signed_in(browser, base_url, "teacher01") as teacher, \
+            signed_in(browser, base_url, "admin01") as admin:
+        for student_id, score in [("stu_0101", 83), ("stu_0105", 91)]:
+            post(teacher, base_url, "results/changes", sheetId="sh_03a", studentId=student_id,
+                 version=5, kind="CORRECTION", score=score, reason="核对分数")
+        visit(admin, base_url, "reviews")
+        other = record(admin, "DB-201", "2026010105")
+        other.locator("[name=decision]").fill("本页意见")
+        change = other.locator("[data-action=decide]").get_attribute("data-id")
+        first = record(admin, "DB-201", "2026010101")
+        first.locator("[name=decision]").fill("核查第一份")
+        refresh = hold_request(admin, first.locator("[value=reject]").click, "**/api/results/records")
+        other.locator("summary").click()
+        expect(other.locator("[value=approve]")).to_be_enabled()
+        post(admin, base_url, f"results/changes/{change}/decision", approve=False, decision="另一窗口驳回")
+        pending = hold_request(admin, other.locator("[value=reject]").click, "**/api/results/changes/*/decision")
+        conflict = pending.fetch()
+        assert conflict.status == 409
+
+        path = "teacher/courses/crs_01/scoresheets/grp_01a"
+        saved = teacher.request.put(base_url + "/api/" + path, headers=teacher.evaluate("Store.headers()"),
+                                    data={"version": 6, "scores": [{"studentId": "stu_0101", "score": 78}]})
+        assert saved.ok, saved.text()
+        post(teacher, base_url, path + "/confirm?version=7")
+        post(teacher, base_url, "results/changes", sheetId="sh_01a", studentId="stu_0101",
+             version=8, kind="CORRECTION", score=79, reason="新成绩册的更正")
+        refresh.continue_()
+        expect(first.locator(".rs-entry")).to_contain_text("批复")
+        pending.fulfill(response=conflict)
+        admin.wait_for_function("!ResultsUI.busy() && !Enterprise.hasPending()")
+        expect(other.locator("[role=alert]")).to_contain_text("本页意见")
+        expect(other.locator("[data-action=decide]")).to_have_count(0)
+        expect(admin.locator("[data-pending] b")).to_have_text("1")
+        admin.locator("[data-pending]").click()
+        expect(admin.locator(".rs-record:visible")).to_contain_text("新成绩册的更正")
+
+
+@pytest.mark.parametrize("failure", ["disconnect", "gateway"])
+def test_empty_next_opinion_and_lost_decision_receipt(browser, base_url, failure):
+    with signed_in(browser, base_url, "teacher01") as teacher, \
+            signed_in(browser, base_url, "admin01") as admin:
+        for student_id, score in [("stu_0101", 83), ("stu_0105", 91)]:
+            post(teacher, base_url, "results/changes", sheetId="sh_03a", studentId=student_id,
+                 version=5, kind="CORRECTION", score=score, reason="复核实训记录")
+        visit(admin, base_url, "reviews?sheet=sh_03a&student=stu_0105" if failure == "gateway" else "reviews")
+        first = record(admin, "DB-201", "2026010101")
+        first.locator("[name=decision]").fill("核准第一份")
+        path = "**/api/results/changes/*/decision"
+        sending = hold_request(admin, first.locator("[value=approve]").click, path)
+        second = record(admin, "DB-201", "2026010105")
+        opinion = second.locator("[name=decision]")
+        opinion.focus()
+        records_url = "**/api/results/records"
+        if failure == "gateway":
+            # Only the first verification read after each decision is available.
+            opinion.fill("另一份草稿")
+            assert sending.fetch().ok
+            admin.route(records_url, lambda r: r.abort())
+            admin.route(records_url, lambda r: r.continue_(), times=1)
+            sending.fulfill(status=504, content_type="text/plain", body="Gateway Timeout")
+        else:
+            sending.continue_()
+        expect(first.locator(".rs-value")).to_have_text("83.0")
+        expect(opinion).to_be_focused()
+        if failure == "gateway":
+            expect(opinion).to_have_value("另一份草稿")
+            opinion.fill("")
+        # Java strips the outer ideographic space, but keeps the non-breaking one.
+        note = "核查后驳回\u00a0\u3000"
+        admin.keyboard.insert_text(note)
+        expect(opinion).to_have_value(note)
+
+        # The server committed, but the browser lost the POST receipt.
+        reject = second.locator("[value=reject]")
+        lost = hold_request(admin, reject.click, path)
+        assert lost.fetch().ok
+        if failure == "gateway":
+            admin.route(records_url, lambda r: r.continue_(), times=1)
+            lost.fulfill(status=502, content_type="text/plain", body="Bad Gateway")
+            expect(admin).to_have_url(base_url + "/#/campus/reviews")
+        else:
+            # Lose the verification read as well. Retrying must reconcile the 409.
+            admin.route(records_url, lambda r: r.abort(), times=1)
+            lost.abort()
+            expect(second.locator("[role=alert]")).to_contain_text("审批结果尚未核实")
+            reject.click()
+        expect(second.locator(".rs-entry")).to_contain_text("批复　核查后驳回")
+        assert "核查后驳回\u00a0" in second.locator(".rs-entry").text_content()
+        expect(second.locator("[data-action=decide], [data-clear-note]")).to_have_count(0)
+        expect(admin.locator("[data-pending] b")).to_have_text("0")
+        assert not admin.evaluate("ResultsUI.dirty()")
+
+
+def test_component_conflict_keeps_original_roster_and_marks_until_discard(browser, base_url):
+    with signed_in(browser, base_url, "teacher01") as teacher:
+        visit(teacher, base_url, "weights")
+        picker = teacher.get_by_label("选择成绩单")
+        picker.select_option("sh_01a")
+        form = teacher.locator(".rs-draft")
+        form.locator(".edu-toolbar [name=practice]").fill("25")
+        form.locator(".edu-toolbar [name=exam]").fill("75")
+        row = form.locator("tbody tr").first
+        row.locator("[name=practice]").fill("70")
+        row.locator("[name=exam]").fill("88")
+        picker.select_option("sh_02a")
+        row.locator("[name=exam]").fill("81")
+        picker.select_option("sh_01b")
+        other = teacher.context.new_page()
+        visit(other, base_url, "weights")
+        other.get_by_label("选择成绩单").select_option("sh_01a")
+        other.locator(".rs-draft tbody tr").first.locator("[name=exam]").fill("93")
+        other.get_by_role("button", name="暂存全班分项").click()
+        expect(other.locator(".rs-draft")).to_contain_text("已存版本 7")
+        removed = other.request.delete(
+            base_url + "/api/teacher/courses/crs_02/members/stu_0101?expectedRosterVersion=0",
+            headers=other.evaluate("Store.headers()"))
+        assert removed.ok, removed.text()
+        row.locator("[name=exam]").fill("85")
+        teacher.get_by_role("button", name="暂存全班分项").click()
+        expect(form).to_contain_text("已存版本 4")
+        picker.select_option("sh_01a")
+        conflict = teacher.locator("[data-draft-conflict]")
+        expect(conflict).to_contain_text("原版本 6")
+        expect(conflict).to_contain_text("服务器记录 · 版本 7")
+        local = conflict.locator("table").first
+        expect(local).to_contain_text("实训 25%")
+        expect(local.locator("tbody tr").first).to_contain_text("2026010101")
+        expect(local.locator("tbody tr").first.locator("td").last).to_have_text("88")
+        expect(conflict.locator("table").last.locator("tbody tr").first.locator("td").last).to_have_text("93")
+        expect(teacher.locator(".rs-draft, [data-publish]")).to_have_count(0)
+        assert teacher.evaluate("ResultsUI.dirty()")
+        conflict.locator("[data-discard]").click()
+        teacher.click('.decision-dialog [value=cancel]')
+        assert teacher.evaluate("ResultsUI.dirty()")
+        picker.select_option("sh_01b")
+        picker.select_option("sh_01a")
+        conflict.locator("[data-discard]").click()
+        teacher.click('.decision-dialog [value=accept]')
+        expect(row.locator("[name=exam]")).to_have_value("93")
+        assert teacher.evaluate("ResultsUI.dirty()")
+        picker.select_option("sh_02a")
+        expect(local.locator("tbody tr")).to_have_count(4)
+        expect(local.locator("tbody tr").first).to_contain_text("2026010101")
+        expect(local.locator("tbody tr").first.locator("td").last).to_have_text("81")
+        server = conflict.locator("table").last
+        expect(server.locator("tbody tr")).to_have_count(3)
+        expect(server.locator("tbody tr").first).to_contain_text("2026010102")
+        conflict.locator("[data-discard]").click()
+        teacher.click('.decision-dialog [value=accept]')
+        expect(row).to_contain_text("2026010102")
+        expect(row.locator("[name=exam]")).to_have_value("0")
+        assert not teacher.evaluate("ResultsUI.dirty()")
+
+
+def test_invalid_component_target_requires_reselection_and_dirty_guard(browser, base_url):
+    with signed_in(browser, base_url, "teacher01") as teacher:
+        url = base_url + "/#/campus/weights?sheet=retired_test_sheet"
+        teacher.goto(url)
+        picker = teacher.get_by_label("选择成绩单")
+        expect(picker).to_have_value("")
+        expect(teacher.locator(".rs-sheet [role=alert]")).to_contain_text("请重新选择成绩单")
+        expect(teacher.locator(".rs-draft, [data-publish]")).to_have_count(0)
+        picker.select_option("sh_01a")
+        field = teacher.locator(".rs-draft tbody tr").first.locator("[name=exam]")
+        field.fill("89")
+        picker.select_option("sh_01b")
+        assert teacher.evaluate("!window.dispatchEvent(new Event('beforeunload', {cancelable:true}))")
+        teacher.locator('.rail [data-nav="#/teacher/dashboard"]').click()
+        teacher.click('.decision-dialog [value=cancel]')
+        expect(teacher).to_have_url(url)
+        teacher.locator('[data-logout]').click()
+        teacher.click('.decision-dialog [value=cancel]')
+        picker.select_option("sh_01a")
+        expect(field).to_have_value("89")
+        field.fill("")
+        assert not teacher.evaluate("ResultsUI.dirty()")
+        field.fill("88")
+        teacher.get_by_role("button", name="暂存全班分项").click()
+        expect(teacher.locator(".rs-draft")).to_contain_text("已存版本 7")
+        assert not teacher.evaluate("ResultsUI.dirty()")
+        assert teacher.evaluate("window.dispatchEvent(new Event('beforeunload', {cancelable:true}))")
+        # A partial number has an empty value even when its text is not empty.
+        # A zero-weight optional score must still block publishing and switching.
+        publish = teacher.locator("[data-publish]")
+        practice = teacher.locator(".rs-draft tbody tr").first.locator("[name=practice]")
+        expect(publish).to_be_enabled()
+        practice.press_sequentially("1e")
+        assert practice.evaluate("input => input.validity.badInput && input.value === ''")
+        expect(publish).to_be_disabled()
+        assert teacher.evaluate("ResultsUI.dirty()")
+        picker.select_option("sh_01b")
+        expect(picker).to_have_value("sh_01a")
+        assert practice.evaluate("input => input.validity.badInput")
+        practice.press("Control+a")
+        practice.press("Backspace")
+        expect(publish).to_be_enabled()
+        assert not teacher.evaluate("ResultsUI.dirty()")
+        picker.select_option("sh_01b")
+        expect(picker).to_have_value("sh_01b")
 
 
 def test_components_distinguish_absence_deferral_and_zero(browser, base_url):
@@ -232,6 +745,8 @@ def test_components_distinguish_absence_deferral_and_zero(browser, base_url):
         picker.select_option("sh_02a")
         expect(form.locator("[data-publish]")).to_be_enabled()
         teacher.goto(base_url + "/#/teacher/courses/crs_02?group=grp_02a")
+        # Saving sh_02a did not discard the still-dirty sh_01a.
+        teacher.click('.decision-dialog [value=accept]')
         expect(teacher.locator(".record-state")).to_have_text(["已录入", "缺考", "缓考", "不及格"])
         expect(teacher.locator(".score-input, #ws-save, #paste-scores")).to_have_count(0)
         teacher.get_by_role("link", name="编辑分项").click()
@@ -327,6 +842,93 @@ def test_components_distinguish_absence_deferral_and_zero(browser, base_url):
         student.locator("[data-version]").select_option("1")
         expect(student.locator(".rs-print")).to_contain_text("缺考")
         assert export_single_course(student) == {**original, "版本": "存档 V1"}
+
+
+def test_archived_transcript_stays_available_after_last_legacy_course_moves(browser, base_url):
+    with signed_in(browser, base_url, "s2026010101") as student, \
+            signed_in(browser, base_url, "admin01") as admin:
+        visit(student, base_url, "transcript")
+        period = student.locator("[data-term]")
+        version = student.locator("[data-version]")
+        period.select_option("legacy")
+        original = export_single_course(student)
+        assert original["代码"] == "PY-301"
+        student.locator("[data-save]").click()
+        expect(version.locator('option[value="1"]')).to_have_count(1)
+        post(admin, base_url, "campus/offerings", existingId="crs_05", termId="term_autumn",
+             teacherId="t_02", code="PY-301", name="Python 程序设计（提高）", credits=2, capacity=80)
+        student.reload()
+        expect(period.locator('option[value="legacy"]')).to_contain_text("仅存档")
+        period.select_option("legacy")
+        expect(version.locator("option")).to_have_count(1)
+        expect(version).to_have_value("1")
+        expect(student.locator("[data-save]")).to_be_disabled()
+        expect(student.locator(".rs-print")).to_contain_text("存档 V1")
+        assert export_single_course(student) == {**original, "版本": "存档 V1"}
+        student.emulate_media(media="print")
+        expect(student.locator(".rs-print")).to_be_visible()
+        expect(student.locator(".rs-print")).to_contain_text("PY-301")
+
+
+def test_half_tenth_mean_agrees_in_editor_and_overview_regardless_of_order(browser, base_url):
+    with signed_in(browser, base_url, "teacher01") as teacher:
+        values = ["70", "70.2", "71.6", "80"]
+        for scores in (values, values[::-1]):
+            teacher.goto(base_url + "/#/teacher/courses/crs_02?group=grp_02a")
+            for index, score in enumerate(scores):
+                teacher.locator(".score-input").nth(index).fill(score)
+            expect(teacher.locator("#sheet-average")).to_have_text("73.0")
+            teacher.locator("#ws-save").click()
+            expect(teacher.locator("#draft-indicator")).to_have_text("已暂存")
+            expect(teacher.locator("#sheet-average")).to_have_text("73.0")
+            teacher.locator('[data-tab="overview"]').click()
+            expect(teacher.locator("#course-distribution .chart-numbers strong").first).to_have_text("73.0")
+
+
+def test_approved_deferral_is_skipped_in_regular_grade_entry(browser, base_url):
+    with signed_in(browser, base_url, "teacher01") as teacher, \
+            signed_in(browser, base_url, "s2026010102") as student, \
+            signed_in(browser, base_url, "admin01") as admin:
+        term = post(admin, base_url, "campus/terms", title="缓考录分验收", start="2020-01-01", end="2099-12-31")
+        course = post(admin, base_url, "campus/offerings", termId=term["termId"], teacherId="t_01",
+                      name="缓考录分验收", code="EX-100", credits=2, capacity=30)["courseId"]
+        bulk = f"teacher/courses/{course}/members:bulk"
+        preview = post(teacher, base_url, bulk, classId="cls_01", dryRun=True)
+        post(teacher, base_url, bulk, classId="cls_01", dryRun=False, preview=preview["preview"])
+        slot = dict(courseId=course, date="2098-03-12", roomId="rm_a", start="08:00", end="09:00")
+        exam = post(teacher, base_url, "schedule/sessions", kind="EXAM", rows=[slot])["saved"][0]
+        request = post(student, base_url, "academic/requests", kind="DEFER", sessionId=exam,
+                       reason="另行安排考试", evidence="校医院凭据")
+        for version, actor in enumerate((teacher, admin), 1):
+            post(actor, base_url, f"academic/requests/{request['id']}/decision",
+                 action="APPROVE", version=version, note="已核实")
+
+        teacher.goto(base_url + f"/#/teacher/courses/{course}")
+        rows = teacher.locator(".score-table tr[data-row]")
+        expect(rows.nth(1)).to_contain_text("缓考")
+        expect(rows.nth(1).locator(".score-input")).to_have_count(0)
+        teacher.select_option("#score-filter", "DEFERRED")
+        expect(teacher.locator("#focus-entry")).to_be_disabled()
+        teacher.select_option("#score-filter", "all")
+        teacher.click("#focus-entry")
+        expect(teacher.locator(".rapid-current")).to_contain_text("2026010101")
+        teacher.fill("#rapid-value", "86")
+        teacher.click("#rapid-next")
+        expect(teacher.locator(".rapid-current")).to_contain_text("2026010103")
+        teacher.fill("#rapid-value", "75")
+        teacher.click("#rapid-apply")
+        expect(rows.nth(2).locator(".score-input")).to_have_value("75")
+        with teacher.expect_response(lambda r: r.request.method == "PUT" and "/scoresheets/" in r.url) as saved:
+            teacher.click("#ws-save")
+        assert saved.value.ok
+        assert saved.value.request.post_data_json["scores"] == [
+            {"studentId": "stu_0101", "score": 86}, {"studentId": "stu_0103", "score": 75}]
+        expect(teacher.locator("#draft-indicator")).to_have_text("已暂存")
+        teacher.click("#paste-scores")
+        teacher.fill("#paste-data", "学号\t成绩\n2026010102\t88\n2026010104\t80")
+        teacher.click("#paste-review")
+        expect(teacher.locator("#paste-preview")).to_contain_text("已批准缓考")
+        expect(teacher.locator("#paste-save")).to_be_disabled()
 
 
 def test_required_course_is_visible_before_enrollment(browser, base_url):

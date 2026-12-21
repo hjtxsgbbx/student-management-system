@@ -97,7 +97,7 @@ const Daybook = (() => {
     const entries = new Map(CampusUI.commands('STUDENT').map(c=>[c.to.split('/').pop(),c]));
     entries.set('security',{to:'#/account/security',label:'账号与安全',icon:'lock-keyhole'});
     const intro = `<div class="study-title"><div><p class="study-kicker">${esc(Store.me.name)}　/　${esc(Store.me.department || '学生')}</p><h1>校园服务</h1></div>
-      <button type="button" class="svc-search">${ICON.search}搜索服务与课程 <kbd>Ctrl / ⌘ K</kbd></button></div>`;
+      <button type="button" class="svc-search" aria-haspopup="dialog">${ICON.search}搜索服务与课程 <kbd>${Interactions.modifierKey('K')}</kbd></button></div>`;
     const list = groups.map(([heading,keys])=>`<section class="svc-group"><h2>${heading}</h2><div>${keys.map(k=>{
       const c=entries.get(k);
       return `<a class="edu-side-link" href="${c.to}">${glyph(c.icon)}<span>${esc(c.label)}</span></a>`;

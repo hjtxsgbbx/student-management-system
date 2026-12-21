@@ -49,6 +49,12 @@
                 #{confirmedAt}, #{confirmedBy})
     </insert>
 
+    <update id="advanceRosterVersion">
+        UPDATE scoresheet SET version = version + 1
+        WHERE group_id = #{groupId} AND status = 'DRAFT'
+          AND EXISTS (SELECT 1 FROM course_member WHERE group_id = #{groupId})
+    </update>
+
     <!-- 乐观锁闸门（BR12）：WHERE 里带上期望版本，只有抢到的那个请求能改成功 -->
     <update id="increaseVersionIfMatch">
         UPDATE scoresheet

@@ -3,6 +3,7 @@ package com.example.sms.schedule;
 import com.example.sms.auth.AuthContext;
 import com.example.sms.common.ValidationEx;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
@@ -71,6 +72,10 @@ class AcademicRules {
 
     // Called after the student row lock, including on graduation from a waitlist.
     String check(String course, String student, String clash) {
+        return check(course,student,clash,false);
+    }
+
+    String check(String course, String student, String clash, boolean equalCreditSwitch) {
         if (clash!=null && !clash.equals(TIME_CONFLICT)) return clash;
         return db.query("""
                 SELECT o.term_id,o.credits FROM campus_offering o
@@ -79,14 +84,15 @@ class AcademicRules {
             if (!rs.next()) return clash;
             var balance=current(student,rs.getString(1));
             BigDecimal cap=balance.effective();
-            if (cap!=null && balance.enrolled.add(rs.getBigDecimal(2)).compareTo(cap)>0)
+            BigDecimal projected=equalCreditSwitch?balance.enrolled:balance.enrolled.add(rs.getBigDecimal(2));
+            if (cap!=null && projected.compareTo(cap)>0)
                 return "超过学期学分上限 "+cap.stripTrailingZeros().toPlainString()+"，请在教务申请中办理超限审批";
             if (clash!=null && balance.allowConflict && db.queryForObject("""
                     SELECT COUNT(*) FROM academic_request r JOIN campus_offering o ON o.course_id=r.course_id
                     JOIN campus_term t ON t.term_id=o.term_id
                     WHERE r.kind='CONFLICT' AND r.actor_id=? AND r.course_id=? AND r.status='APPROVED'
-                      AND r.session_version=o.revision AND CURRENT_DATE<=COALESCE(o.add_closes_on,t.ends_on)
-                    """,Integer.class,student,course)>0) return null;
+                      AND r.session_version=o.revision AND ?<=COALESCE(o.add_closes_on,t.ends_on)
+                    """,Integer.class,student,course,LocalDate.now())>0) return null;
             return clash;
         },course);
     }

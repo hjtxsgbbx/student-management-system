@@ -1,8 +1,10 @@
 """Interaction and transport resilience checks against an isolated test JVM."""
+import re
 from uuid import uuid4
 
+import pytest
 from playwright.sync_api import expect
-from e2e_test import BASE, STUDENT, TEACHER, browser as browser, login, page as page
+from e2e_test import BASE, STUDENT, TEACHER, browser as browser, hold_request as _hold_request, login, page as page
 
 
 def _login_for_network_probe(page):
@@ -106,6 +108,185 @@ def test_student_palette_excludes_teacher_routes(page):
     expect(dialog).not_to_contain_text("班级目录")
     expect(dialog).not_to_contain_text("教学历史")
     expect(dialog).to_contain_text("成绩单")
+
+
+@pytest.mark.parametrize("platform, shortcut, key", [
+    ("Win32", "Ctrl+K", "Control+k"), ("MacIntel", "⌘K", "Meta+k"),
+])
+def test_service_search_platform_hint_and_layout(page, platform, shortcut, key):
+    page.add_init_script("Object.defineProperty(navigator, 'platform', {value:'" + platform + "'})")
+    login(page, STUDENT)
+    page.goto(BASE + "/#/campus/home")
+    button = page.locator(".svc-search")
+    expect(button.locator("kbd")).to_have_text(shortcut)
+    expect(page.locator(".quick-jump")).to_have_attribute("title", f"快捷跳转（{shortcut}）")
+    page.keyboard.press(key)
+    expect(page.locator("#command-query")).to_be_focused()
+    page.keyboard.press("Escape")
+    for width in (1280, 375):
+        page.set_viewport_size({"width": width, "height": 812})
+        expect(button).to_be_visible()
+        if width == 375:
+            expect(button.locator("kbd")).to_be_hidden()
+        else:
+            expect(button.locator("kbd")).to_be_visible()
+        assert button.evaluate("""button => {
+          const box = button.getBoundingClientRect();
+          const art = button.parentElement.querySelector('.river-art').getBoundingClientRect();
+          return art.width > 0 && art.height > 0 && box.right <= art.left && art.right <= innerWidth;
+        }""")
+        button.click()
+        expect(page.locator("#command-query")).to_be_focused()
+        page.keyboard.press("Escape")
+
+
+@pytest.mark.parametrize("account, commands", [
+    (STUDENT, [("个人成绩单", "student/report"), ("学期成长档案", "student/growth")]),
+    (("admin01", "123456"), [("排课中心", "campus/timetable"), ("成绩审批", "campus/reviews")]),
+])
+def test_command_palette_uses_full_navigation_names(page, account, commands):
+    login(page, account)
+    # Reopening in the same task must not leave duplicate IDs until the native close event.
+    assert page.evaluate("""() => {
+      const key = () => document.dispatchEvent(new KeyboardEvent('keydown', {key:'k', ctrlKey:true, bubbles:true}));
+      key();
+      document.querySelector('#command-cancel').click();
+      key();
+      const count = document.querySelectorAll('#command-query').length;
+      document.querySelector('dialog[open] #command-cancel').click();
+      return count;
+    }""") == 1
+    for name, path in commands:
+        page.keyboard.press("Control+k")
+        query = page.locator("#command-query")
+        query.fill(name)
+        expect(page.locator(".command-option strong").first).to_have_text(name)
+        query.press("Enter")
+        expect(page).to_have_url(BASE + "/#/" + path)
+        expect(page.locator(".shell")).to_have_attribute("data-route", "#/" + path)
+
+
+def test_empty_catalog_hides_read_command_until_filters_are_cleared(page):
+    login(page, STUDENT)
+    page.goto(BASE + "/#/student/courses")
+    page.fill("#student-course-search", "不可能命中的课程" + uuid4().hex)
+    expect(page.locator("#open-volume")).to_be_disabled()
+    page.keyboard.press("Control+k")
+    query = page.locator("#command-query")
+    query.fill("翻阅成绩")
+    expect(page.locator(".command-empty")).to_be_visible()
+    query.press("Enter")
+    expect(query).to_be_focused()
+    page.keyboard.press("Escape")
+    page.click("#student-clear-search")
+    expect(page.locator("#open-volume")).to_be_enabled()
+    page.keyboard.press("Control+k")
+    query.fill("翻阅成绩")
+    query.press("Enter")
+    expect(page.locator(".book-reader")).to_be_visible()
+
+
+def test_palette_tracks_current_dashboard_and_grade_actions(page):
+    page.route("**/api/teacher/gradebook", lambda route: route.fulfill(json={"groups": [{
+        "courseId": "crs_01", "groupId": "grp_01a", "courseName": "录分课程", "className": "测试班",
+        "members": 1, "recorded": 1, "status": "DRAFT"
+    }]}))
+    login(page, TEACHER)
+    expect(page.locator("#resume-sheet")).to_have_text("去确认")
+    page.keyboard.press("Control+k")
+    query = page.locator("#command-query")
+    query.fill("去确认")
+    expect(page.locator(".command-option strong")).to_have_text("去确认")
+    query.press("Enter")
+    expect(page).to_have_url(BASE + "/#/teacher/courses/crs_01?group=grp_01a")
+    page.goto(BASE + "/#/teacher/courses/crs_01?group=grp_01b")
+    expect(page.locator("#next-unfilled")).to_be_enabled()
+    page.keyboard.press("Control+k")
+    query.fill("定位漏分")
+    expect(page.locator(".command-option strong")).to_have_text("定位漏分")
+    query.press("Enter")
+    expect(page.locator(".score-input:focus")).to_have_value("")
+
+
+@pytest.mark.parametrize("late_courses", [False, True])
+def test_palette_does_not_follow_another_class_after_board_refresh(page, late_courses):
+    first = {"courseId": "crs_01", "groupId": "grp_01a", "courseName": "录分课程",
+             "className": "甲班", "members": 2, "recorded": 2, "status": "DRAFT"}
+    path = "**/api/teacher/gradebook"
+    page.route(path, lambda route: route.fulfill(json={"groups": [first]}), times=1)
+    login(page, TEACHER)
+    expect(page.locator("#resume-sheet")).to_have_text("去确认")
+    held = _hold_request(page, page.locator("#board-refresh").click, path)
+    if late_courses:
+        courses = _hold_request(page, lambda: page.keyboard.press("Control+k"))
+    else:
+        page.keyboard.press("Control+k")
+        expect(page.locator("#command-load")).to_contain_text("页面与课程")
+    query = page.locator("#command-query")
+    query.fill("去确认")
+    expect(page.locator(".command-option strong")).to_have_text("去确认")
+    replacement = {**first, "groupId": "grp_01b", "className": "乙班", "recorded": 2 if late_courses else 1}
+    held.fulfill(json={"groups": [replacement]})
+    expect(page.locator("#resume-sheet")).to_have_attribute("href", re.compile("grp_01b"))
+    expect(page.locator("#resume-sheet")).to_have_text("去确认" if late_courses else "继续录分")
+    if late_courses:
+        courses.continue_()
+        expect(page.locator("#command-load")).to_contain_text("页面与课程")
+    query.press("Enter")
+    expect(page.locator("#command-load")).to_contain_text("请重新选择")
+    expect(query).to_be_focused()
+    expect(page.locator(".command-option")).to_have_count(1 if late_courses else 0)
+
+
+def test_directory_search_response_keeps_new_student_dialog_and_focus(page):
+    login(page, TEACHER)
+    page.goto(BASE + "/#/teacher/classes")
+    search = page.locator("#stu-search")
+    expect(search).to_be_visible()
+    page.locator("#main-content").focus()
+    page.keyboard.press("/")
+    expect(search).to_be_focused()
+
+    def finish_composition():
+        search.evaluate("""input => {
+          input.value = '2026010101';
+          input.dispatchEvent(new InputEvent('input', {isComposing:true, bubbles:true}));
+          input.dispatchEvent(new CompositionEvent('compositionend', {bubbles:true}));
+        }""")
+
+    pending = _hold_request(page, finish_composition, "**/students?q=2026010101&*")
+    page.click("#add-student")
+    page.fill("#stu-sno", "9000001")
+    page.fill("#stu-name", "尚未提交")
+    pending.fallback()
+    expect(page.locator(".directory-table tbody tr")).to_have_count(1)
+    expect(page.locator("#stu-name")).to_be_focused()
+    expect(page.locator("#stu-name")).to_have_value("尚未提交")
+    expect(page.locator("#stu-sno")).to_have_value("9000001")
+    page.keyboard.press("Escape")
+    expect(search).to_have_value("2026010101")
+    page.keyboard.press("Control+k")
+    page.fill("#command-query", "搜索当前列表")
+    page.keyboard.press("Enter")
+    expect(search).to_be_focused()
+
+
+def test_preview_after_student_edit_cannot_restore_stale_data(page):
+    login(page, TEACHER)
+    page.goto(BASE + "/#/teacher/classes")
+    page.click("#add-student")
+    page.fill("#stu-sno", "9000001")
+    page.fill("#stu-name", "预览测试")
+    preview = _hold_request(page, page.locator("#stu-preview").click, "**/api/student-accounts")
+    page.fill("#stu-sno", "9000002")
+    preview.fulfill(json={"preview": {"loginName": "old-login"}})
+    expect(page.locator(".request-progress")).to_be_hidden()
+    expect(page.locator("#stu-result")).to_be_empty()
+    expect(page.locator("#stu-preview")).to_be_enabled()
+    page.click("#stu-preview")
+    expect(page.locator("#stu-result")).to_contain_text("s9000002")
+    page.fill("#stu-name", "已修改")
+    expect(page.locator("#stu-result")).to_be_empty()
 
 
 def test_motion_preference_and_small_viewport(page):
@@ -218,32 +399,6 @@ def test_request_progress_does_not_claim_completion(page):
     panel.fallback()
     expect(page.locator("#command-load")).to_contain_text("页面与课程")
     expect(progress).to_be_hidden()
-
-
-def _hold_request(page, action, pattern="**/api/teacher/courses"):
-    """Wait for this action's request and its route callback before releasing it."""
-    marker = "__sms_course_held_" + uuid4().hex
-    held = None
-
-    def intercept(route):
-        nonlocal held
-        if held is not None:
-            route.fallback()
-            return
-        held = route
-        page.evaluate("key => { window[key] = true; }", marker)
-
-    # Keep interception active while multiple page/panel requests are held.
-    page.route(pattern, intercept)
-    try:
-        with page.expect_request(pattern) as requested:
-            action()
-        # A request event can precede route dispatch. Wait for the callback receipt.
-        page.wait_for_function("key => window[key] === true", arg=marker)
-        assert held is not None and held.request == requested.value
-        return held
-    finally:
-        page.evaluate("key => { delete window[key]; }", marker)
 
 
 def test_course_response_preserves_keyboard_selection(page):

@@ -122,11 +122,21 @@ function confirmAction(message) {
   return new Promise(resolve => {
     const cancel = () => dialog.close();
     document.addEventListener('folio:route-start', cancel);
-    dialog.onclose = () => {
+    function finish(accepted) {
+      dialog.onclose = null;
       document.removeEventListener('folio:route-start', cancel);
       dialog.remove();
-      resolve(dialog.returnValue === 'accept' && owner?.isConnected && route === location.hash);
+      resolve(accepted && owner?.isConnected && route === location.hash);
+    }
+    // The close event runs on a later frame. A quick forward traversal can
+    // change the hash before then, undoing an explicit discard on the back path.
+    dialog.onsubmit = event => {
+      event.preventDefault();
+      const accepted = event.submitter?.value === 'accept';
+      dialog.close();
+      finish(accepted);
     };
+    dialog.onclose = () => finish(false);
     dialog.showModal();
   });
 }

@@ -6,6 +6,11 @@ const Gradebook = (() => {
   const ratio = (n, d) => d ? Math.round(n * 100 / d) + '%' : '—';
   const uniqueCourses = rows => [...new Map(rows.map(r => [r.courseId, r.courseName]))];
   const fmt = n => Number(n).toFixed(1);
+  // Scores have one decimal place. Sum integer tenths and round the mean just once.
+  const tenths = value => Math.round(Number(value) * 10);
+  const mean = (totalTenths, count) => count ? fmt(Math.round(totalTenths / count) / 10) : '—';
+  const average = (rows, key, count = rows.length) =>
+    mean(rows.reduce((n, row) => n + tenths(row[key]), 0), count);
   const stat = (icon,label,value,detail) => `<div class="metric"><dt>${glyph(icon)}${label}</dt><dd>${value}</dd><small>${detail}</small></div>`;
   const completion = (label, value, detail, amount, size, id = '') => {
     const percent = size ? Math.round(amount*100/size) : 0;
@@ -16,7 +21,7 @@ const Gradebook = (() => {
     // Progress includes absence and deferral. Only numeric scores are in the four bands.
     const denom = bands.reduce((n,[key]) => n + total(sample,key), 0);
     if (!denom) return `<div class="folio-blank">${glyph('chart-no-axes-column-increasing')}<p>${mode === 'published' ? '暂无已公布分数' : '暂无已录入分数'}</p></div>`;
-    return `<div class="chart-numbers"><div><span>平均分</span><strong>${fmt(total(sample,'points') / denom)}</strong></div><div><span>及格率</span><strong>${ratio(denom-total(sample,'below60'),denom)}</strong></div></div>
+    return `<div class="chart-numbers"><div><span>平均分</span><strong>${average(sample,'points',denom)}</strong></div><div><span>及格率</span><strong>${ratio(denom-total(sample,'below60'),denom)}</strong></div></div>
       <table class="band-table"><caption class="sr-only">${denom} 项有效分数，各分数段的人次和占比</caption><thead><tr><th scope="col">分数段</th><th scope="col">占比</th><th scope="col" class="num">人次</th></tr></thead><tbody>${bands.map(([key,label],i) => {
       const n = total(sample,key), share = ratio(n,denom);
       return `<tr><th scope="row">${label}</th><td><div class="bar-value"><span class="bar-track" aria-hidden="true"><i class="bar-fill band-${i}" style="width:${share}"></i></span><span>${share}</span></div></td><td class="num" id="band-${key}">${n}</td></tr>`;
@@ -400,7 +405,7 @@ const Gradebook = (() => {
         <div class="metric"><dt><a class="metric-link" href="#/student/grades" aria-label="查看全部在读课程，共 ${items.length} 门">在读课程</a></dt><dd>${items.length}</dd></div>
         <div class="metric"><dt><a class="metric-link" href="${active==='PUBLISHED'?'#/student/grades':'#/student/grades?status=PUBLISHED'}"
           ${active==='PUBLISHED'?'aria-current="true"':''} aria-label="${active==='PUBLISHED'?'清除已公布筛选':'查看已公布课程'}，共 ${pub.length} 门">已公布</a></dt><dd>${pub.length}</dd></div>
-        <div class="metric" title="已公布成绩按课程等权计算"><dt><a class="metric-link" href="#/student/report" aria-label="已公布均分，查看各科分数与评语">已公布均分</a></dt><dd>${graded.length ? fmt(total(graded,'score')/graded.length) : '—'}</dd></div>
+        <div class="metric" title="已公布成绩按课程等权计算"><dt><a class="metric-link" href="#/student/report" aria-label="已公布均分，查看各科分数与评语">已公布均分</a></dt><dd>${average(graded,'score')}</dd></div>
       </dl>${Insights.student(items)}</section>`;
   }
 
@@ -461,5 +466,5 @@ const Gradebook = (() => {
       } catch(e) { if (d.isConnected) { error.textContent=e.message; save.disabled = e.error === 'STALE_FEEDBACK'; reload.hidden = !save.disabled; } }
     }; d.showModal(); text.focus();
   }
-  return {board,studentStrip,transcript,exportSheet,noteEditor,distribution};
+  return {board,studentStrip,transcript,exportSheet,noteEditor,distribution,tenths,mean};
 })();

@@ -138,3 +138,63 @@ def test_score_errors_name_the_member_and_select_the_source_line_or_cell(page, b
     expect(page.locator('#ws-msg')).to_contain_text('一位小数')
     page.locator('#ws-msg button', has_text='王强').click()
     expect(page.locator('input[data-student=stu_0103]')).to_be_focused()
+
+
+def test_bulk_add_keeps_the_selected_sheet_and_deep_link(page, batch_base):
+    login(page, TEACHER)
+    url = batch_base + '/#/teacher/courses/crs_01?group=grp_01b'
+    page.goto(url)
+    page.click('#bulk-top')
+    page.select_option('#b-class', 'cls_02')
+    page.click('#b-preview-btn')
+    expect(page.locator('#b-run')).to_be_enabled()
+    with page.expect_response('**/crs_01/members') as refresh:
+        page.click('#b-run')
+    assert refresh.value.ok
+    expect(page.locator('#group-select')).to_have_value('grp_01b')
+    expect(page.locator('.score-input')).to_have_count(10)
+    expect(page).to_have_url(url)
+
+
+def test_first_bulk_after_last_group_disappears_drops_stale_link(page, batch_base):
+    login(page, TEACHER)
+    url = batch_base + '/#/teacher/courses/crs_04'
+    page.goto(url + '?group=retired_group')
+    expect(page.locator('#bulk-empty')).to_be_visible()
+    expect(page).to_have_url(url)
+    page.click('#bulk-empty')
+    page.select_option('#b-class', 'cls_01')
+    page.click('#b-preview-btn')
+    page.click('#b-run')
+    expect(page.locator('.score-input')).to_have_count(6)
+    expect(page).to_have_url(url)
+    page.reload()
+    expect(page.locator('.score-input')).to_have_count(6)
+
+
+def test_removed_member_during_paste_marks_original_line(page, batch_base):
+    login(page, TEACHER)
+    page.goto(batch_base + '/#/teacher/courses/crs_01?group=grp_01a')
+    page.click('#paste-scores')
+    data = page.locator('#paste-data')
+    data.fill('学号,成绩\n2026010102,70.5\n2026010101,83')
+    page.click('#paste-review')
+    expect(page.locator('#paste-save')).to_be_enabled()
+    headers = page.evaluate('Store.headers()')
+    members = batch_base + '/api/teacher/courses/crs_01/members'
+    roster = page.request.get(members, headers=headers).json()['members']
+    seat = next(r for r in roster if r['studentId'] == 'stu_0101')
+    assert page.request.delete(members + '/stu_0101', headers=headers,
+                               params={'expectedRosterVersion': seat['rosterVersion']}).ok
+    try:
+        with page.expect_response('**/scoresheets/grp_01a') as write:
+            page.click('#paste-save')
+        assert write.value.status == 409 and write.value.json()['error'] == 'STALE_VERSION'
+        issue = page.locator('.paste-issues li')
+        expect(issue).to_have_count(1)
+        expect(issue).to_contain_text('不在本成绩单中')
+        issue.get_by_role('button').click()
+        assert data.evaluate('e=>e.value.slice(e.selectionStart,e.selectionEnd)') == '2026010101,83'
+        expect(page.locator('#paste-save')).to_be_disabled()
+    finally:
+        assert page.request.post(members, headers=headers, data={'studentId': 'stu_0101'}).ok

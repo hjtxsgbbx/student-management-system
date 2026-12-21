@@ -132,8 +132,7 @@ const DirectoryTools = (() => {
       if (disposed) return;
       disposed = true;
       observer.disconnect();
-      window.removeEventListener('hashchange', abandon);
-      window.removeEventListener('storage', abandon);
+      window.removeEventListener('storage', checkOwner);
       document.removeEventListener('folio:route-start', abandon);
       disposers.forEach(callback => callback());
       disposers.clear();
@@ -145,10 +144,14 @@ const DirectoryTools = (() => {
       if (mask.open) mask.close();
       dispose();
     }
-    const observer = new MutationObserver(abandon);
+    // A vetoed Back can change the hash for one frame. Only the router can
+    // confirm a departure. Still discard credentials on logout or unmount.
+    function checkOwner() {
+      if (owner.token !== Store.token || !mask.isConnected) abandon();
+    }
+    const observer = new MutationObserver(checkOwner);
     observer.observe(host, {childList:true});
-    window.addEventListener('hashchange', abandon);
-    window.addEventListener('storage', abandon);
+    window.addEventListener('storage', checkOwner);
     document.addEventListener('folio:route-start', abandon);
     mask.addEventListener('close', dispose, {once:true});
     return {
@@ -233,6 +236,7 @@ const DirectoryTools = (() => {
 
     function controls() {
       const writing = phase === 'creating', locked = writing || done;
+      mask.toggleAttribute('data-account-write', locked);
       text.disabled = locked;
       file.disabled = locked;
       templateButton.disabled = writing;
@@ -479,6 +483,7 @@ const DirectoryTools = (() => {
       confirmButton.disabled = busy || finished || conflict || !selected || selected.classId === source.classId || !source.classId || !person.studentId;
       confirmButton.textContent = busy ? '正在转班…' : '确认转班';
       mask.setAttribute('aria-busy', String(busy));
+      mask.toggleAttribute('data-writing', busy);
     }
     select.addEventListener('change', () => {
       if (!dialog.current() || busy) return;

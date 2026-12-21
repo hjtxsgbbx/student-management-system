@@ -241,11 +241,26 @@ def test_test_server_uses_bounded_heap_and_serial_gc(monkeypatch, tmp_path, expl
     with server.test_server("--spring.profiles.active=h2", jar=tmp_path / "unused.jar",
                             env=supplied if explicit_env else None) as base:
         assert base == "http://127.0.0.1:12345"
+    assert not list(tmp_path.glob("sms-test-*.log"))
     command, env = launches[0]
     assert command[:6] == ["java", "-Xms32m", "-Xmx512m", "-XX:+UseSerialGC",
                            "-jar", str(tmp_path / "unused.jar")]
     assert not (blocked & env.keys())
     assert env["SPRING_DATASOURCE_URL"] == supplied["SPRING_DATASOURCE_URL"]
+
+
+def test_server_log_is_cleaned_even_if_java_cannot_launch(monkeypatch, tmp_path):
+    import local_test_server as server
+
+    def fail(*args, **kwargs):
+        raise FileNotFoundError("java missing")
+
+    monkeypatch.setattr(server.subprocess, "Popen", fail)
+    with pytest.raises(FileNotFoundError, match="java missing"):
+        with server.test_server(jar=tmp_path / "unused.jar"):
+            pytest.fail("The server should not start")
+    assert not list(tmp_path.glob("sms-test-*.log"))
+
 
 @pytest.fixture()
 def reviewed_static_jar(tmp_path, monkeypatch):

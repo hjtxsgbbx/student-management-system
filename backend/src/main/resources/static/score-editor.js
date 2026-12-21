@@ -42,6 +42,7 @@ const ScoreEditor = (() => {
     message.querySelector('[data-score-error]')?.click();
   }
   const changed = row => {
+    if (examLabel(row.examState)) return false;
     const value = text(ws.draft[row.studentId]);
     if (!value) return row.score != null;
     return !valid(value) || row.score == null || Number(value) !== Number(row.score);
@@ -88,7 +89,8 @@ const ScoreEditor = (() => {
       <select class="input" id="score-filter" aria-label="本页成绩筛选">
         <option value="all">全部成绩</option>
         <option value="missing">未录入</option>
-        ${readOnly() ? '<option value="ABSENT">缺考</option><option value="DEFERRED">缓考</option>'
+        <option value="DEFERRED">缓考</option>
+        ${readOnly() ? '<option value="ABSENT">缺考</option>'
           : '<option value="edited">有修改</option><option value="invalid">格式有误</option>'}
         ${ranges.map(([key,label])=>`<option value="${key}">${label} 分</option>`).join('')}
       </select>
@@ -127,8 +129,9 @@ const ScoreEditor = (() => {
   function bind() {
     const root = app.firstElementChild;
     const find = selector => root.querySelector(selector);
-    const fields = [...root.querySelectorAll('.score-input')];
     const rows = [...root.querySelectorAll('.score-table tbody tr[data-row]')];
+    // Even on an editable sheet, an approved deferral has no input of its own.
+    const fields = rows.map(row => row.querySelector('.score-input'));
     for (const row of rows) {
       const detail = row.querySelector('.expand-score');
       detail.onclick = () => detail.setAttribute('aria-expanded', String(detail.getAttribute('aria-expanded') !== 'true'));
@@ -161,14 +164,14 @@ const ScoreEditor = (() => {
 
     function paint(keepFocus = false) {
       const query = search.value.trim().toLowerCase();
-      let visible = 0, missing = 0, invalid = 0, dirty = 0, sum = 0;
+      let visible = 0, missing = 0, invalid = 0, dirty = 0, totalTenths = 0;
       const histogram = ranges.map(() => 0);
       records.forEach((record, index) => {
         const row = rows[index], field = fields[index];
         const value = text(field ? field.value : record.score);
         const empty = !value, bad = !empty && !valid(value);
         const bin = empty || bad ? -1 : ranges.findLastIndex(range => Number(value) >= range[3]);
-        if (bin >= 0) { histogram[bin]++; sum += Number(value); }
+        if (bin >= 0) { histogram[bin]++; totalTenths += Gradebook.tenths(value); }
         const low = bin === 0;
         const edited = Boolean(field) && changed(record);
         const marked = empty && examLabel(record.examState);
@@ -205,7 +208,7 @@ const ScoreEditor = (() => {
       find('.sheet-completion').style.setProperty('--filled', classTotal ? overall*100/classTotal+'%' : '0%');
       const failed = histogram[0];
       const graded = histogram.reduce((a,b) => a+b, 0);
-      find('#sheet-average').textContent = graded ? (sum/graded).toFixed(1) : '—';
+      find('#sheet-average').textContent = Gradebook.mean(totalTenths, graded);
       find('#sheet-rate').textContent = graded ? ((graded-failed)*100/graded).toFixed(1)+'%' : '—';
       find('#sheet-sample').textContent = `有效成绩 ${graded} 人`
         + (done > graded ? ` · 缺考或缓考 ${done-graded} 人不计入分数统计` : ' · 点击柱形筛选');
@@ -225,7 +228,7 @@ const ScoreEditor = (() => {
       find('#score-summary').textContent = `本页已录 ${done} / ${records.length} · 未录入 ${missing} · 低于 60 分 ${failed}`
         + (invalid ? ` · 格式有误 ${invalid}` : '');
       if (!save) return;
-      entry.disabled = !visible;
+      entry.disabled = !fields.some((field, i) => field && !rows[i].hidden);
       indicator.textContent = dirty ? `${dirty} 项未暂存` : '已暂存';
       indicator.classList.toggle('pending', !!dirty);
       next.disabled = !missing && (overall + invalid >= classTotal ||
@@ -266,7 +269,7 @@ const ScoreEditor = (() => {
     paint();
     if (!save) return;
     entry.onclick = () => {
-      const selection = records.flatMap((record,i) => rows[i].hidden ? [] : [{record,field:fields[i]}]);
+      const selection = records.flatMap((record,i) => rows[i].hidden || !fields[i] ? [] : [{record,field:fields[i]}]);
       if (!selection.length || root.hasAttribute('aria-busy')) return;
       rapidEntry(selection, fields[lastField], changes => {
         if (!root.isConnected || root.hasAttribute('aria-busy')) return;
@@ -278,15 +281,17 @@ const ScoreEditor = (() => {
     };
     undo.onclick = async () => {
       if (!isDirty() || !await confirmAction('撤销本页所有未暂存的修改？')) return;
-      records.forEach((row, i) => { ws.draft[row.studentId] = fields[i].value = text(row.score); });
+      records.forEach((row, i) => {
+        if (fields[i]) ws.draft[row.studentId] = fields[i].value = text(row.score);
+      });
       message.replaceChildren();
       clear();
-      fields[0]?.focus();
+      fields.find(Boolean)?.focus();
     };
     next.onclick = async () => {
       for (let step = 1; step <= fields.length; step++) {
         const i = (lastField + step) % fields.length;
-        if (!fields[i].value.trim() && !records[i].examState) {
+        if (fields[i] && !fields[i].value.trim() && !records[i].examState) {
           clear();
           fields[i].focus();
           return;
@@ -300,19 +305,20 @@ const ScoreEditor = (() => {
       ws.page = ws.sheet.firstMissingPage;
       if (await loadSheet()) {
         const first = ws.sheet.scores.findIndex(r => r.score == null && !r.examState);
-        const field = app.querySelectorAll('.score-input')[first];
+        const field = app.querySelectorAll('.score-table tbody tr[data-row]')[first]?.querySelector('.score-input');
         if (field) field.focus();
         else toast('成绩已更新，请重新核对全班进度');
       }
     };
     fields.forEach((field, index) => {
+      if (!field) return;
       field.onfocus = () => { lastField = index; };
       field.onkeydown = event => {
         if (event.key !== 'Enter' || event.isComposing) return;
         event.preventDefault();
         const delta = event.shiftKey ? -1 : 1;
         for (let i = index + delta; i >= 0 && i < fields.length; i += delta) {
-          if (!rows[i].hidden) { fields[i].focus(); fields[i].select(); break; }
+          if (fields[i] && !rows[i].hidden) { fields[i].focus(); fields[i].select(); break; }
         }
       };
       field.oninput = () => {
@@ -429,7 +435,7 @@ const ScoreEditor = (() => {
   function busy() {
     const root = app.firstElementChild;
     root.setAttribute('aria-busy', 'true');
-    const controls = [...root.querySelectorAll('.score-input, [data-tally], [data-range], .sheet-pages button, .score-review button, .score-review select, .score-review input, #ws-save, #ws-confirm, #paste-scores, #bulk-top, #bulk-btn, #group-select, #toggle-analysis, [data-tab], [data-group], #next-unfilled')].filter(el => !el.disabled);
+    const controls = [...root.querySelectorAll('.score-input, [data-tally], [data-range], .sheet-pages button, .score-review button, .score-review select, .score-review input, #score-reset, #ws-save, #ws-confirm, #paste-scores, #bulk-top, #bulk-btn, #group-select, #toggle-analysis, [data-tab], [data-group], #next-unfilled')].filter(el => !el.disabled);
     controls.forEach(el => { el.disabled = true; });
     return () => {
       root.removeAttribute('aria-busy');

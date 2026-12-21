@@ -341,6 +341,7 @@ const Learning = (() => {
       if (!id) issues.push('学号为空');
       else if (!member) issues.push('学号不在本班');
       else if (label && label!==member.name) issues.push('姓名应为 '+member.name);
+      if (raw && member?.examState === 'DEFERRED') issues.push('已批准缓考，请留空成绩，公布后通过缓考核分办理');
       const reason = raw && ScoreEditor.problem(raw);
       if (reason) issues.push(`分数 ${raw}，${reason}`);
       if (issues.length) errors.push({line,start,end,id,label:label||member?.name||'',raw,reason:issues.join('，')});
@@ -417,25 +418,18 @@ const Learning = (() => {
     const first=await api('GET',url+'?page=1&pageSize=100');
     if(first.locked)throw new Error('本班成绩已公布，不能再导入分数。');
     const pageCount=Math.ceil(first.total/first.pageSize);
-    const readPass=async()=>{
+    const readPass=async(firstPage)=>{
       const rows=[];
       for(let page=1;page<=pageCount;page++){
-        const chunk=await api('GET',url+`?page=${page}&pageSize=100`);
+        const chunk=page===1 && firstPage ? firstPage : await api('GET',url+`?page=${page}&pageSize=100`);
         if(chunk.version!==first.version||chunk.total!==first.total||chunk.locked||chunk.page!==page||chunk.pageSize!==first.pageSize)
-          throw new Error('班级数据在读取过程中发生了变化，请重新预览。');
+          throw new Error('成绩或班级成员在读取期间发生了变化，请重新预览。');
         rows.push(...chunk.scores);
       }
       return rows;
     };
-    // Membership writes do not advance the scoresheet version. A second identity
-    // pass catches same-count remove/add races that version+total alone miss.
-    const rows=[...first.scores];
-    for(let page=2;page<=pageCount;page++){
-      const chunk=await api('GET',url+`?page=${page}&pageSize=100`);
-      if(chunk.version!==first.version||chunk.total!==first.total||chunk.locked||chunk.page!==page||chunk.pageSize!==first.pageSize)
-        throw new Error('班级数据在读取过程中发生了变化，请重新预览。');
-      rows.push(...chunk.scores);
-    }
+    // Recheck identities as well as version and totals across all pages.
+    const rows=await readPass(first);
     if(rows.length!==first.total||new Set(rows.map(r=>r.studentId)).size!==first.total)throw new Error('未能完整读取本班成员，请重新预览。');
     const verified=await readPass();
     const identity=row=>`${row.studentId}\u0000${row.sno}\u0000${row.name}`;
@@ -504,15 +498,23 @@ const Learning = (() => {
       const payload={version:draft.data.version,scores:draft.result.changes.map(r=>({studentId:r.studentId,score:r.score}))};
       snapshot=null;saving=true;save.disabled=true;review.disabled=true;input.disabled=true;cancel.disabled=true;
       columns.disabled=true;
+      const releaseWrite=protectSheetWrite();
       preview.setAttribute('aria-busy','true');
       try{
         const result=await api('PUT',url,payload);
         if(!alive())return;d.close();toast(`已暂存 ${payload.scores.length} 项成绩（v${result.version}），尚未公布`);await loadSheet();
       }catch(e){
         if(!alive())return;
-        if(e.error==='INVALID_SCORE' && Array.isArray(e.body.fieldErrors)) {
+        let issues=e.error==='INVALID_SCORE' ? e.body.fieldErrors : null;
+        if(e.error==='STALE_VERSION' && Array.isArray(e.body.latestValues)) {
+          const members=new Set(e.body.latestValues.map(row=>row.studentId));
+          issues=draft.result.changes.filter(row=>!members.has(row.studentId)).map(row=>({
+            studentId:row.studentId,reason:'该学生已不在本成绩单中，请核对名单后重新预览'
+          }));
+        }
+        if(Array.isArray(issues)) {
           const byId=new Map(draft.result.changes.map(row=>[row.studentId,row]));
-          const errors=e.body.fieldErrors.flatMap(error=>{
+          const errors=issues.flatMap(error=>{
             const row=byId.get(error.studentId);
             return row ? [{...row,id:row.sno,label:row.name,raw:row.score,reason:error.reason}] : [];
           });
@@ -523,7 +525,11 @@ const Learning = (() => {
         }
         const hint=e.error==='STALE_VERSION'?'成绩已在另一窗口更新。粘贴文本仍在，请重新预览并核对最新分数后再暂存。':e.error==='SHEET_LOCKED'?'本班已被另一窗口公布，不能再写入。粘贴文本已保留。':'暂存未能确认成功。文本已保留，请重新预览服务端当前数据后再决定。';
         preview.innerHTML=`<div class="notice bad"><div><strong>${esc(hint)}</strong><p>${esc(e.message)}</p></div></div>`;
-      }finally{saving=false;if(d.isConnected){preview.removeAttribute('aria-busy');review.disabled=false;columns.disabled=false;input.disabled=false;cancel.disabled=false;}}
+      }finally{
+        releaseWrite();
+        saving=false;
+        if(d.isConnected){preview.removeAttribute('aria-busy');review.disabled=false;columns.disabled=false;input.disabled=false;cancel.disabled=false;}
+      }
     };
     input.focus();
   }

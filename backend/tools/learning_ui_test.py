@@ -3,7 +3,7 @@ from uuid import uuid4
 
 import pytest
 from playwright.sync_api import expect
-from e2e_test import BASE, STUDENT, TEACHER, browser as browser, login, page as page
+from e2e_test import BASE, STUDENT, TEACHER, browser as browser, hold_request, login, page as page
 
 
 def test_catalog_search_filter_sort_and_view_preserve_focus(page):
@@ -612,7 +612,27 @@ def test_late_roster_update_keeps_grade_page_and_search(page):
     expect(page.locator('.sheet-pages')).to_contain_text('第 1 / 2 页')
 
 
+def back_during_sheet_write(page, selector, url):
+    previous = page.url
+    held = hold_request(page, page.locator(selector).click, url)
+    page.evaluate("""() => {
+      const traversals = window.traversals = [];
+      function record() {
+        traversals.push(location.hash);
+        if (traversals.length === 2) window.removeEventListener('hashchange', record);
+      }
+      window.addEventListener('hashchange', record);
+      history.back();
+    }""")
+    page.wait_for_function('traversals.length === 2')
+    start, restored = page.evaluate("traversals")
+    assert start != restored and previous.endswith(restored) and restored.startswith('#/teacher/courses/')
+    expect(page).to_have_url(previous)
+    held.continue_()
+
+
 def test_paste_saves_across_all_pages_without_touching_other_members(page):
+    page.add_init_script("Object.defineProperty(window, 'navigation', {value: undefined})")
     login(page, TEACHER)
     fixture=create_course(page,121)
     # Keep one unrelated saved value to prove that import is a partial update.
@@ -629,7 +649,7 @@ def test_paste_saves_across_all_pages_without_touching_other_members(page):
     expect(page.locator('#paste-preview')).to_contain_text('本班共 121 人')
     expect(page.locator('#paste-save')).to_be_enabled()
     assert calls
-    page.click('#paste-save')
+    back_during_sheet_write(page, '#paste-save', BASE + fixture['url'])
     expect(page.get_by_role('dialog')).to_have_count(0)
     # Closing the dialog starts an asynchronous re-render. Verify the committed value
     # in the new grid before making requests bound to that grid's lifetime.
@@ -711,7 +731,7 @@ def test_paste_saves_across_all_pages_without_touching_other_members(page):
     expect(page.locator('[data-tally="all"] strong')).to_have_text('21 / 21')
     expect(page.locator('#ws-save')).to_be_disabled()
     page.click('#ws-confirm')
-    page.click('#publish-now')
+    back_during_sheet_write(page, '#publish-now', BASE + fixture['url'] + '/confirm?version=*')
     expect(page.locator('.notice.neutral')).to_contain_text('原成绩单已锁定')
     page.reload()
     expect(page.locator('.score-table.is-locked')).to_be_visible()

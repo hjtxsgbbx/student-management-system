@@ -109,8 +109,9 @@ const StudentCatalog = (() => {
       if (moveFocus) r.querySelector('button').focus();
     }
     function read(source) {
-      if (!selected || app.querySelector('.book-reader')) return;
-      Volumes.read(visible.map(course),visible.map(()=>source),me,visible.indexOf(selected),
+      const index=visible.indexOf(selected);
+      if (index<0 || app.querySelector('.book-reader')) return;
+      Volumes.read(visible.map(course),visible.map(()=>source),me,index,
         visible.map(r=>Number(r.dataset.number)),i=>choose(visible[i]));
     }
     function paint() {
@@ -133,6 +134,7 @@ const StudentCatalog = (() => {
       find('#student-match-count').textContent=visible.length+' / '+rows.length+' 门';
       find('#student-search-empty').hidden=!!visible.length || !rows.length;
       if (book) {
+        trigger.disabled=!visible.length;
         book.parentNode.hidden=!visible.length;
         root.parentNode.classList.toggle('no-books',!visible.length);
         choose(visible.find(r=>course(r).courseId===memory.selected)||visible[0]);

@@ -20,6 +20,9 @@ public interface ScoresheetMapper {
 
     int insert(Scoresheet row);
 
+    /** 成员变更与成绩共用公布版本。新建空组的首批成员仍使用初始版本。 */
+    int advanceRosterVersion(@Param("groupId") String groupId);
+
     /**
      * 乐观锁闸门（BR12）：只有版本号仍是 expectedVersion 时才 +1。
      *

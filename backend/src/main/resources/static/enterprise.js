@@ -55,13 +55,20 @@ const Enterprise = (() => {
     pending.add(controller);
     notifyRequests();
     try {
-      const response = await fetch(path, {method, headers, credentials:'same-origin', signal:controller.signal, body:encoded});
-      if (response.ok && asBlob) {
-        const blob = await response.blob();
-        if (!view.current()) throw obsolete;
-        return blob;
+      let response, text;
+      try {
+        response = await fetch(path, {method, headers, credentials:'same-origin', signal:controller.signal, body:encoded});
+        if (response.ok && asBlob) {
+          const blob = await response.blob();
+          if (!view.current()) throw obsolete;
+          return blob;
+        }
+        text = await response.text();
+      } finally {
+        // A discard prompt can outlast the timeout. Only measure network I/O.
+        clearTimeout(timer);
       }
-      const text = await response.text();
+      if (view.route !== location.hash) await waitForProtectedRoute(view);
       if (!view.current()) throw obsolete;
       let data = null;
       try { data = text ? JSON.parse(text) : null; }
@@ -83,6 +90,7 @@ const Enterprise = (() => {
       }
       return data;
     } catch (error) {
+      if (error !== obsolete && view.route !== location.hash) await waitForProtectedRoute(view);
       if (!view.current()) throw obsolete;
       if (timedOut || error instanceof TypeError) {
         const code = timedOut ? 'REQUEST_TIMEOUT' : 'NETWORK_ERROR';
@@ -92,7 +100,6 @@ const Enterprise = (() => {
       }
       throw error;
     } finally {
-      clearTimeout(timer);
       pending.delete(controller);
       notifyRequests();
     }

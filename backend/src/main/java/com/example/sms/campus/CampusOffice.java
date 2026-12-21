@@ -212,9 +212,18 @@ public class CampusOffice {
                 .stream().findFirst().orElse(null);
     }
 
+    // Undrawn applications remain historical evidence once the term ends. No draw is possible then.
+    private boolean pendingLottery(String courseId) {
+        return count("""
+                SELECT COUNT(*) FROM academic_lottery l JOIN campus_offering o ON o.course_id=l.course_id
+                JOIN campus_term t ON t.term_id=o.term_id
+                WHERE l.course_id=? AND l.drawn_at IS NULL AND t.ends_on>=?
+                """,courseId,LocalDate.now())>0;
+    }
+
     public int editOffering(CurrentUser actor, String courseId, CampusController.OfferingEdit input) {
         guard.lock();
-        if (count("SELECT COUNT(*) FROM academic_lottery WHERE course_id=? AND drawn_at IS NULL",courseId)>0)
+        if (pendingLottery(courseId))
             throw conflict("PRESELECTION","抽签期间不能修改开课信息");
         Section section=section(courseId);
         if (section==null || section.revision()!=input.revision()
@@ -281,7 +290,7 @@ public class CampusOffice {
             checkSection(section.termId(),course.getCode(),input.to(),course.getName(),section.credits());
         if (count("SELECT COUNT(*) FROM academic_request WHERE course_id=? AND open_key IS NOT NULL AND kind IN ('MOVE','CANCEL','EXTRA','DEFER')",
                 courseId)>0) throw conflict("APPLICATION_PENDING","请先办结本课的审批再交接");
-        if (count("SELECT COUNT(*) FROM academic_lottery WHERE course_id=? AND drawn_at IS NULL",courseId)>0)
+        if (pendingLottery(courseId))
             throw conflict("PRESELECTION","请先完成抽签再交接");
         guard.checkHandoff(courseId,input.to());
         if (db.update("UPDATE course SET owner_teacher_id=? WHERE course_id=? AND owner_teacher_id=?",

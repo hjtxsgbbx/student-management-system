@@ -278,7 +278,9 @@ def test_filtered_catalog_lazy_times_and_leave_archive(signed_in, schedule_base)
 
     term = seed("campus/terms", {"title": "选课窗口验收", "start": "2020-01-01", "end": "2099-12-31"})
     common = {"termId": term["termId"], "credits": 2, "capacity": 5, "teacherId": "t_01"}
-    seed("campus/offerings", dict(common, code="LAB-01", name="材料实训", addOpensOn="2098-01-01"))
+    future = seed("campus/offerings", dict(common, code="LAB-01", name="材料实训", addOpensOn="2098-01-01"))
+    seed("academic/lotteries", dict(courseId=future["courseId"], expectedCode="LAB-01",
+                                   expectedRevision=0, expectedTeacherId="t_01", closesOn="2098-01-05"))
     course = seed("campus/offerings", dict(common, code="LAB-02", name="遥感实训"))["courseId"]
     lesson = seed("schedule/sessions", {"kind": "CLASS", "rows": [
         {"courseId": course, "date": "2030-06-19", "start": "09:00", "end": "10:00", "roomId": "rm_a"}
@@ -291,6 +293,13 @@ def test_filtered_catalog_lazy_times_and_leave_archive(signed_in, schedule_base)
     form.locator("[name=termId]").select_option(term["termId"])
     expect(student.locator("tr[data-course]")).to_contain_text("2098-01-01 开放")
     expect(student.locator("[data-enroll=join]")).to_have_count(0)
+    student.get_by_role("link", name="预选与抽签", exact=True).click()
+    draw = student.locator(".ac-draw").filter(has_text="材料实训")
+    expect(draw).to_contain_text("2098-01-01 开放")
+    expect(draw).to_contain_text("尚未开放")
+    expect(button(draw, "参加预选")).to_be_disabled()
+    student.go_back()
+    expect(form.locator("[name=termId]")).to_have_value(term["termId"])
     button(student, "下一页").click()
     row = student.locator(f'tr[data-course="{course}"]')
     expect(row).to_be_visible()
@@ -326,7 +335,18 @@ def test_filtered_catalog_lazy_times_and_leave_archive(signed_in, schedule_base)
     expect(teacher.locator("[data-roster] form[data-student]")).to_have_count(0)
     archive.locator("summary").click()
     expect(archive).to_contain_text("校外调研")
+    teacher.goto(schedule_base + "/#/campus/requests?view=apply")
+    teacher.locator("[name=kind]").select_option("CANCEL")
+    option = teacher.locator(f'[name=sessionId] option[value="{lesson}"]')
+    # Playwright 1.58 can retarget disabled checks inside a label to its select.
+    expect(option).to_have_js_property("disabled", True)
+    expect(option).to_contain_text("请假归档")
+    teacher.locator("[name=kind]").select_option("MOVE")
+    expect(option).to_have_js_property("disabled", False)
+    teacher.locator("[name=sessionId]").select_option(lesson)
+    expect(teacher.locator("[name=sessionId]")).to_have_value(lesson)
     teacher.goto(schedule_base + "/#/campus/timetable?session=" + lesson)
+    button(teacher.locator(".decision-dialog[open]"), "确认").click()
     teacher.locator(f'[data-move="{lesson}"]').click()
     editor = teacher.locator(".sc-editor")
     editor.locator("[name=date]").fill("2030-06-20")
@@ -391,6 +411,170 @@ def test_switch_sections_from_filtered_target_retains_original_seat_on_race(sign
     student.goto(catalog + source)
     expect(original).to_contain_text(target)
     expect(button(original, "退课")).to_have_count(0)
+
+
+def test_revised_lottery_course_accepts_versioned_conflict_request(signed_in, schedule_base):
+    admin, student = signed_in("admin01"), signed_in("s2026010103")
+
+    def api(page, method, path, **data):
+        response = page.request.fetch(schedule_base + "/api/" + path, method=method, data=data or None,
+                                      headers=page.evaluate("Store.headers()"))
+        assert response.ok, (path, response.status, response.text())
+        return response.json()
+
+    term = api(admin, "POST", "campus/terms", title="抽签冲突验收", start="2020-01-01", end="2099-12-31")
+    api(admin, "PUT", "academic/policies", **term, version=0, allowConflict=True)
+    for code, teacher, room in (("LOT-A", "t_01", "rm_a"), ("LOT-B", "t_02", "rm_b")):
+        course = api(admin, "POST", "campus/offerings", **term, code=code, name="绘画" + code,
+                     teacherId=teacher, credits=2, capacity=10)["courseId"]
+        if code == "LOT-B":
+            api(admin, "PUT", "campus/offerings/" + course, revision=0, expectedTeacherId=teacher,
+                code=code, name="绘画选修")
+        slot = dict(courseId=course, date="2036-04-09", start="10:00", end="11:00", roomId=room)
+        api(admin, "POST", "schedule/sessions", kind="CLASS", rows=[slot])
+        if code == "LOT-A":
+            original = course
+            api(student, "POST", "schedule/enroll/" + course)
+    api(admin, "POST", "academic/lotteries", courseId=course, expectedTeacherId="t_02",
+        expectedCode="LOT-B", expectedRevision=1, closesOn="2098-01-05")
+    student.goto(schedule_base + "/#/campus/enroll?q=" + course)
+    row = student.locator(f'tr[data-course="{course}"]')
+    expect(row.get_by_role("link", name="预选与抽签")).to_be_visible()
+    row.get_by_role("link", name="申请冲突选课").click()
+    student.locator(".ac-form [name=reason]").fill("预选时段冲突")
+    with student.expect_response("**/api/academic/requests") as sent:
+        button(student.locator(".ac-form"), "提交申请").click()
+    assert sent.value.ok and sent.value.request.post_data_json["expectedRevision"] == 1
+    expect(student.locator(".ac-request").filter(has_text="预选时段冲突")).to_contain_text("开课编号 " + course)
+    api(admin, "POST", "academic/requests/" + sent.value.json()["id"] + "/decision",
+        action="APPROVE", version=1, note="已核对课表")
+    api(student, "PUT", "academic/lotteries/" + course + "/entry", join=True)
+
+    manual = signed_in("s2026010104")
+    api(manual, "POST", "schedule/enroll/" + original)
+    manual.goto(schedule_base + "/#/campus/requests?view=apply")
+    form = manual.locator(".ac-form")
+    form.locator("[name=kind]").select_option("CONFLICT")
+    form.locator("[name=courseId]").fill(course)
+    form.locator("[name=reason]").fill("手填开课编号")
+    button(form, "提交申请").click()
+    decision = manual.locator(".decision-dialog")
+    expect(decision).to_contain_text("绘画选修")
+    button(decision, "取消").click()
+    expect(manual.locator(".ac-message")).to_contain_text("申请尚未提交")
+    expect(form.locator("[name=reason]")).to_have_value("手填开课编号")
+    button(form, "提交申请").click()
+    expect(decision).to_contain_text("绘画选修")
+    with manual.expect_response("**/api/academic/requests") as sent:
+        button(decision, "确认").click()
+    assert sent.value.ok and sent.value.request.post_data_json["expectedRevision"] == 1
+
+
+def test_conflict_waiver_from_parallel_section_keeps_source_until_switch(signed_in, schedule_base):
+    admin, student = signed_in("admin01"), signed_in("s2026010102")
+
+    def api(page, method, path, data=None):
+        response = page.request.fetch(schedule_base + "/api/" + path, method=method, data=data,
+                                      headers=page.evaluate("Store.headers()"))
+        assert response.ok, (path, response.status)
+        return response.json()
+
+    term = api(admin, "POST", "campus/terms", dict(title="冲突换班验收", start="2020-01-01", end="2099-12-31"))
+    api(admin, "PUT", "academic/policies", dict(term, version=0, allowConflict=True, creditLimit=4))
+
+    def create(code, name, teacher):
+        return api(admin, "POST", "campus/offerings",
+                   dict(term, code=code, name=name, teacherId=teacher, credits=2, capacity=10))["courseId"]
+
+    source = create("WAIVE-1", "颜色基础", "t_01")
+    target = create("WAIVE-1", "颜色基础", "t_02")
+    other = create("WAIVE-2", "构成基础", "t_01")
+    for course, room in ((target, "rm_b"), (other, "rm_a")):
+        slot = dict(courseId=course, date="2035-04-11", start="10:00", end="11:00", roomId=room)
+        api(admin, "POST", "schedule/sessions", dict(kind="CLASS", rows=[slot]))
+    for course in (source, other):
+        api(student, "POST", "schedule/enroll/" + course)
+
+    url = schedule_base + "/#/campus/enroll?q=" + target
+    student.goto(url)
+    row = student.locator(f'tr[data-course="{target}"]')
+    row.get_by_role("link", name="申请冲突选课").click()
+    form = student.locator(".ac-form")
+    expect(form.locator("[name=courseId]")).to_have_value(target)
+    expect(form).to_contain_text(source)
+    form.locator("[name=reason]").fill("实训课换班冲突")
+    with student.expect_response("**/api/academic/requests") as sent:
+        button(form, "提交申请").click()
+    assert sent.value.ok
+    proposal = sent.value.request.post_data_json
+    assert proposal["expectedRevision"] == 0 and proposal["expectedCode"] == "WAIVE-1"
+    assert proposal["replaceCourseId"] == source and proposal["expectedSourceRosterVersion"]
+    expect(student.locator(".ac-request").filter(has_text="实训课换班冲突")).to_contain_text("待教务审核")
+    api(admin, "POST", "academic/requests/" + sent.value.json()["id"] + "/decision",
+        dict(action="APPROVE", version=1, note="已核对课表"))
+    student.goto(url)
+    expect(row).to_contain_text(source)
+    button(row, "换到此班").click()
+    button(row, "确认换班").click()
+    expect(button(row, "退课")).to_be_visible()
+    assert not api(student, "GET", "schedule/enroll?q=" + source)["courses"][0]["joined"]
+
+
+def test_review_notes_survive_slow_decision_refresh_and_paging(signed_in, schedule_base):
+    admin = signed_in("admin01")
+
+    def application(key, sno):
+        return dict(request_id=key, version=1, status="OFFICE", kind="CREDIT", actor_role="STUDENT",
+                    actor_id="student-" + key, actor_name="同名学生", actor_sno=sno, summary="学分上限",
+                    submitted_at="2026-12-01", reason="补修")
+
+    first = application("a", "2026010101")
+    second = application("b", "2026010102")
+
+    def desk(route):
+        page = int(route.request.url.split("page=")[-1])
+        records = [first, second] if page == 1 else [application("c", "2026010103")]
+        route.fulfill(json=dict(terms=[], requests=records, page=dict(page=page, size=2, total=3)))
+
+    pending = []
+    decision = "**/api/academic/requests/a/decision"
+    admin.route("**/api/academic?page=*", desk)
+    admin.route(decision, lambda route: pending.append(route))
+    admin.goto(schedule_base + "/#/campus/requests?view=inbox")
+    rows = admin.locator(".ac-request")
+    a = rows.filter(has_text="学号 2026010101")
+    b = rows.filter(has_text="学号 2026010102")
+    note = b.locator("[name=note]")
+    a.locator("[name=note]").fill("已核对第一份")
+    note.fill("第二份待补充")
+    button(admin, "下一页").click()
+    expect(rows).to_have_count(1)
+    expect(rows).to_contain_text("2026010103")
+    assert admin.evaluate("AcademicUI.dirty()")
+    button(admin, "上一页").click()
+    expect(note).to_have_value("第二份待补充")
+    expect(a.locator("[name=note]")).to_have_value("已核对第一份")
+    with admin.expect_request(decision) as sent:
+        button(a, "通过").click()
+    assert sent.value.method == "POST"
+    assert sent.value.post_data_json == {"action": "APPROVE", "version": 1, "note": "已核对第一份"}
+    expect(button(b, "驳回")).to_be_disabled()
+    expect(button(admin, "刷新")).to_be_disabled()
+    assert admin.evaluate("AcademicUI.busy()")
+    note.fill("等待期间补充的意见")
+    first.update(status="APPROVED", version=2, decision=sent.value.post_data_json["note"])
+    pending[0].fulfill(json=dict(status="APPROVED"))
+    expect(rows.filter(has_text="已通过")).to_contain_text("已核对第一份")
+    expect(button(b, "驳回")).to_be_enabled()
+    expect(note).to_have_value("等待期间补充的意见")
+    assert admin.evaluate("AcademicUI.dirty() && !AcademicUI.busy()")
+    button(admin, "刷新").click()
+    expect(admin.locator(".ac-message")).to_have_text("已刷新")
+    expect(note).to_have_value("等待期间补充的意见")
+    second.update(version=2)
+    button(admin, "刷新").click()
+    expect(note).to_have_value("")
+    assert not admin.evaluate("AcademicUI.dirty()")
 
 
 def test_student_preview_updates_when_schedule_changes_before_submit(signed_in, schedule_base):

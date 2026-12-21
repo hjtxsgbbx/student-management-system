@@ -47,7 +47,15 @@ class EnrollmentPreviewTest extends ApiTestSupport {
         lesson("span", "2026-12-14", "09:30", "10:45");
         lesson("span", "2026-12-15", "13:00", "14:00"); // touches but does not overlap
         lesson("span", "2027-01-08", "08:30", "09:30");
-        var result = catalog("span", studentToken());
+        open("span-more", "AAA");
+        var student = studentToken();
+        var first = catalog("span", student);
+        assertThat(first.at("/courses/0/courseId").asText()).isEqualTo("span-more");
+        String exact = CATALOG + "?size=1&courseId=span";
+        var result = ok(getReq(exact, student));
+        assertThat(result.path("total").asInt()).isOne();
+        assertThat(ok(getReq(exact, teacherToken())).path("total").asInt(-1)).isZero();
+        assertThat(ok(getReq(CATALOG + "?courseId=SPAN", student)).path("total").asInt(-1)).isZero();
         assertThat(result.at("/courses/0/sectionCode").asText()).isEqualTo("section-span");
         assertThat(result.path("previews").size()).isOne();
         var conflicts = result.at("/previews/span/conflicts");
@@ -60,9 +68,11 @@ class EnrollmentPreviewTest extends ApiTestSupport {
         assertThat(conflicts.at("/1/week").asInt()).isEqualTo(19);
         assertThat(conflicts.at("/1/otherKind").asText()).isEqualTo("EXAM");
         assertThat(conflicts.at("/1/otherCode").asText()).isEqualTo("JAVA2026A");
-        assertThat(catalog("span", login("s2026010301")).at("/previews/span/conflicts")).isEmpty();
-        assertThat(catalog("span", teacher2Token()).path("previews")).isEmpty();
-        assertThat(catalog("span", login("admin01")).path("previews")).isEmpty();
+        var other = ok(getReq(exact, login("s2026010301"))).at("/previews/span/conflicts");
+        assertThat(other.isArray()).isTrue();
+        assertThat(other).isEmpty();
+        assertThat(ok(getReq(exact, teacher2Token())).path("previews")).isEmpty();
+        assertThat(ok(getReq(exact, login("admin01"))).path("previews")).isEmpty();
     }
 
     @Test
