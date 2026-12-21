@@ -1,0 +1,38 @@
+T25  成绩审批回读，2026-12-21
+版本 56fa0887ebd0e1d3d50a109cc4640db8cf21ada8  /  Windows + Edge + 独立 H2
+复测包 SHA-256  48fd2f36c1f60cd8e155e6ffed747751fa96c2455e7c1b79db1e2cc382ac0f38
+
+一、修复前的四次失败摘录
+取自本地候选构建。每次只保留用例名与断言，端口与样例标识已匿名化。
+测试在修复过程中逐步加严，同名用例在不同轮次验证的条件不同。
+
+第 1 次
+E   AssertionError: Locator expected to have count '0'
+E   Actual value: 1
+FAILED tools/results_ui_test.py::test_empty_next_opinion_and_lost_decision_receipt[gateway]
+
+第 2 次
+E   AssertionError: Locator expected to have text '83.0'
+E   Actual value: 待核对
+FAILED tools/results_ui_test.py::test_empty_next_opinion_and_lost_decision_receipt[gateway]
+
+第 3 次
+E   AssertionError: Locator expected to have text '0'
+E   Actual value: 1
+FAILED tools/results_ui_test.py::test_late_gateway_read_cannot_reopen_a_completed_decision
+
+第 4 次
+E   AssertionError: Page URL expected to be 'http://localhost/#/campus/reviews'
+E   Actual value: http://localhost/#/campus/reviews?sheet=SHEET&student=STUDENT
+FAILED tools/results_ui_test.py::test_late_gateway_read_cannot_reopen_a_completed_decision[oldest_first]
+
+二、修复后从 18 项中单独重跑以下 4 项
+每个测试前启动一个独立应用实例。耗时包含测试环境准备和清理。
+开始时间 2026-12-21T15:07:36.614007+08:00    总用时 53.921 秒
+PASS  test_late_gateway_read_cannot_reopen_a_completed_decision[newest_first]    14.708 s
+PASS  test_late_gateway_read_cannot_reopen_a_completed_decision[oldest_first]    12.664 s
+PASS  test_empty_next_opinion_and_lost_decision_receipt[disconnect]    13.244 s
+PASS  test_empty_next_opinion_and_lost_decision_receipt[gateway]    13.068 s
+
+三、同一提交的 GitHub 完整验证
+https://github.com/hjtxsgbbx/student-management-system/actions/runs/50740651986

@@ -62,10 +62,13 @@
 
 ## T02 组内复核
 
-复核人按[本周分工](../../SPRINT.md#本周任务与分工)独立执行后，在[同一条周任务](https://github.com/hjtxsgbbx/student-management-system/issues/1)下提交实际记录。每次复核保留一条，修复后追加复测结果。以下为填写格式。
+12 月 21 日按提交时间补齐已有复核记录。下表标明核查方式。复核人按[原分工](../../SPRINT.md#本周任务与分工)独立执行后，请在[同一条周任务](https://github.com/hjtxsgbbx/student-management-system/issues/1)下补充本人的结果，保留原意见和后续处理。
 
-| 任务与实际参与人 | 日期、版本和产物链接 | 复现步骤与脱敏输入 | 预期、实际与差异 | 复核人及意见 | 处理决定与复测 |
+| 任务与核查来源 | 日期、版本和产物链接 | 复现步骤与脱敏输入 | 预期、实际与差异 | 复查结论 | 处理决定与复测 |
 |---|---|---|---|---|---|
-| 待现场填写 | — | — | — | — | — |
+| T02 历史提交核对，代理 D | 12 月 16 日，[09ffc88](https://github.com/hjtxsgbbx/student-management-system/commit/09ffc88) | 从主线逐一追溯 D01 至 D06 | 10 个提交全部可查 | 共享账号无法单独确定每人贡献 | [保留核查数据](../待办验收-2026-12-16/代理复测.json)，个人贡献另行确认 |
+| T04 至 T06，自动化专项 | 12 月 16 日，[143b688](https://github.com/hjtxsgbbx/student-management-system/commit/143b688) | 重放换班、调额、开放日递补 | 换班 9 项、开课生命周期 13 项、候补复查 9 项通过 | 双实例只录取一次并只发一条通知 | [专项结果](../待办验收-2026-12-16/代理放行.md)归档，保留现场复核任务 |
+| T17，代理 C | 12 月 16 日，[73a6929](https://github.com/hjtxsgbbx/student-management-system/commit/73a6929) | 在 360 和 390 像素宽度点击成绩筛选 | 原本误打开报告，修复后可正常选择 | 卡片链接覆盖下方筛选控件 | 限制点击范围，[六组触摸模拟](../待办验收-2026-12-16/代理放行.md)通过，仍需真机 |
+| T25，独立技术复查与浏览器回归 | 12 月 21 日，[56fa088](https://github.com/hjtxsgbbx/student-management-system/commit/56fa088) | 两份申请生效后交换核实回包顺序 | 旧版重新出现 1 条待办，修复后为 0 | 整页更新须保留较新批复 | [四项复测通过](../团队协作/复测摘录.txt)，[分支验证](https://github.com/hjtxsgbbx/student-management-system/actions/runs/50740651986)通过 |
 
 参见[操作规则与接口](../../docs/courses.md)、[复测命令](../../backend/tools/README.md)和[上一版负载及恢复边界](../全流程回归-2026-12-15/README.md)。

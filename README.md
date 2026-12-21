@@ -4,6 +4,8 @@
 
 [本机体验](#本机体验) · [师生演示](docs/lessons.md#用演示账号走完一节课) · [版本验收与截图](02-交付报告/课次学习验收-2026-12-20/README.md) · [工程导航](docs/README.md) · [部署手册](02-交付报告/企业部署运行手册.md) · [课程交付索引](02-交付报告/课程资料与交付索引.md)
 
+[第 12 组协作记录](02-交付报告/团队协作/README.md) · [开发时间线与交接表](02-交付报告/团队协作/第12组交接表.xlsx) · [本周交接任务](SPRINT.md#12-月-21-日至-27-日) · [产品待办](TODO.md) · [分支验收结果](https://github.com/hjtxsgbbx/student-management-system/actions/runs/50740651986)
+
 ## 三个角色怎么用
 
 | 工作区 | 常用操作 | 详细说明 |
@@ -102,6 +104,6 @@ python -X utf8 tools/verify_mysql.py --jar target/verification/student-managemen
 
 ## 第 12 组交付记录
 
-[产品待办](TODO.md) · [Sprint 计划与完成记录](SPRINT.md) · [周任务 #1](https://github.com/hjtxsgbbx/student-management-system/issues/1) · [排课交叉试用表](02-交付报告/2026-12-16-排课交叉试用记录.md) · [期末演示](02-交付报告/期末演示.md)
+[五人分工与原始材料](02-交付报告/团队协作/README.md#哪些贡献有原始记录) · [周任务 #1](https://github.com/hjtxsgbbx/student-management-system/issues/1) · [排课交叉试用表](02-交付报告/2026-12-16-排课交叉试用记录.md) · [期末演示](02-交付报告/期末演示.md)
 
-截至 2026 年 12 月 20 日，自动验收和专项复测见[交付索引](02-交付报告/课程资料与交付索引.md)。两名排课人员的现场试用、手机真机操作和组员独立复核仍待记录。
+12 月 21 日，[成绩审批故障复测](02-交付报告/团队协作/复测摘录.txt)四项通过。版本记录和历史验收见[交付索引](02-交付报告/课程资料与交付索引.md)。组员独立复核、两人现场试排、真机操作和主线合并分别跟踪。
