@@ -345,7 +345,9 @@
   .shell .body-inner > .page-intro.chapter:has(p) p {max-width:94%;text-shadow:0 1px 2px #0009}
   .shell .body-inner .chapter.page-intro {padding-right:36%}
   .shell .body-inner .chapter.page-intro .eyebrow {margin-bottom:1px}
-  .shell .body-inner .chapter.page-intro .eyebrow a {padding:4px 8px 4px 0}
+  .shell .body-inner .chapter.page-intro .eyebrow a {
+    display:inline-flex;align-items:center;min-height:40px;padding-right:8px;margin-top:-10px
+  }
   .shell #grade-board .board-toolbar {gap:9px;padding:12px}
   .shell #grade-board .board-field label {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
   .shell #grade-board .board-range {gap:4px;flex-wrap:wrap}
@@ -402,6 +404,9 @@
     background:var(--wash);border-radius:12px 12px 0 0;padding-block:11px;margin-bottom:4px;color:var(--jade);font-weight:650
   }
   .shell .edu .edu-table-wrap .stackable td :is(.btn,.input,.sc-nowrap,.edu-toolbar) {min-width:0;max-width:100%;white-space:normal}
+  .shell .edu .edu-table-wrap .stackable td > a:not(.btn) {
+    display:inline-flex;align-items:center;min-height:42px;vertical-align:middle
+  }
   .shell .edu .edu-table-wrap .stackable td:has(> form,> details,> .edu-toolbar,> input,> select,> textarea) {padding-left:12px}
   .shell .edu .edu-table-wrap .stackable td:has(> form,> details,> .edu-toolbar,> input,> select,> textarea)::before {
     position:static;max-width:none;margin-bottom:4px

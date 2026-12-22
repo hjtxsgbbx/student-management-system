@@ -119,9 +119,14 @@ const Interactions = (() => {
     const mask = document.createElement('dialog');
     mask.className = 'modal-mask command-panel';
     mask.innerHTML = `<div class="modal"><header class="command-heading"><h3>快捷跳转</h3><button type="button" class="icon-button" id="command-cancel" aria-label="关闭快捷跳转">${glyph('x')}</button></header>
-      <label class="command-search">${glyph('search')}<input id="command-query" autocomplete="off" placeholder="搜索操作、页面或课程…" aria-label="搜索页面或课程" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="command-results"></label>
+      <div class="command-search">${glyph('search')}<input id="command-query" autocomplete="off" placeholder="搜索操作、页面或课程…" aria-label="搜索页面或课程" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="command-results"><button type="button" id="command-clear" aria-label="清空搜索" hidden>${glyph('x')}</button></div>
       <div class="command-scopes"><button type="button" aria-pressed="true">全部</button><button type="button" aria-pressed="false">本页操作</button></div>
       <div id="command-results" class="command-results" role="listbox" aria-label="可跳转页面"></div>
+      <div class="command-pages" hidden>
+        <button type="button" aria-label="上一页结果">上一页</button>
+        <span role="status"></span>
+        <button type="button" aria-label="下一页结果">下一页</button>
+      </div>
       <p id="command-load" class="command-load" role="status">正在读取课程…</p>
       <footer class="command-help"><span><kbd>↑</kbd><kbd>↓</kbd> 选择 <kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span></footer></div>`;
     // The page may finish loading and replace #app while the panel is open.
@@ -139,17 +144,41 @@ const Interactions = (() => {
       }
     }
     let courses = [], pageActions = [], filtered = [], selected = 0, local = false;
+    const pageSize = 30;
+    const pager = mask.querySelector('.command-pages');
+    const [previous, next] = pager.querySelectorAll('button');
+    const clear = mask.querySelector('#command-clear');
+    clear.onclick = () => { input.value = ''; paint(); input.focus(); };
+    previous.onclick = () => { select(pageStart() - pageSize); input.focus(); };
+    next.onclick = () => { select(pageStart() + pageSize); input.focus(); };
     const scopes = mask.querySelectorAll('.command-scopes button');
     scopes.forEach((b,i)=>b.onclick=()=>{
       local = Boolean(i);
       scopes.forEach(btn=>btn.setAttribute('aria-pressed',String(btn===b)));
       paint(); input.focus();
     });
-    function select(index) {
+    function pageStart() { return Math.floor(selected / pageSize) * pageSize; }
+    function renderPage() {
+      const start = pageStart(), end = Math.min(start + pageSize, filtered.length);
+      pager.hidden = filtered.length <= pageSize;
+      previous.disabled = start === 0;
+      next.disabled = end === filtered.length;
+      pager.querySelector('span').textContent = pager.hidden ? '' : `${start + 1}–${end} / 共 ${filtered.length} 项`;
+      results.innerHTML = filtered.length ? filtered.slice(start, end).map((item,i) => `
+        <div id="command-option-${start+i}" class="command-option" role="option" data-index="${start+i}"
+          aria-posinset="${start+i+1}" aria-setsize="${filtered.length}" aria-selected="false">
+          ${glyph(item.icon)}<div><strong>${esc(item.label)}</strong><span>${esc(item.hint)}</span></div>
+          ${item.key ? `<kbd>${item.key}</kbd>` : ''}
+        </div>`).join('') : `<p class="command-empty">${local?'没有匹配的本页操作':'没有匹配的页面或课程，试试课程代码。'}</p>`;
+    }
+    function select(index, refresh = false) {
+      const oldStart = pageStart();
+      selected = filtered.length ? (index + filtered.length) % filtered.length : 0;
+      if (refresh || pageStart() !== oldStart) renderPage();
       if (!filtered.length) { input.removeAttribute('aria-activedescendant'); return; }
-      selected = (index + filtered.length) % filtered.length;
-      results.querySelectorAll('[role="option"]').forEach((row,i) => row.setAttribute('aria-selected', String(i === selected)));
-      const row = results.children[selected];
+      results.querySelector('[aria-selected=true]')?.setAttribute('aria-selected','false');
+      const row = results.children[selected - pageStart()];
+      row.setAttribute('aria-selected','true');
       input.setAttribute('aria-activedescendant', row.id);
       row.scrollIntoView({block:'nearest'});
     }
@@ -181,9 +210,9 @@ const Interactions = (() => {
       // shortcut to a different class after the dashboard refreshes.
       if (!preserveSelection) pageActions = actions();
       const available = local ? pageActions : [...destinations, ...pageActions, ...courses];
-      filtered = available.filter(item => `${item.label} ${item.hint} ${item.alias || ''}`.toLocaleLowerCase().includes(query)).slice(0,30);
-      results.innerHTML = filtered.length ? filtered.map((item,i) => `<div id="command-option-${i}" class="command-option" role="option" aria-selected="${i === 0}" data-index="${i}">${glyph(item.icon)}<div><strong>${esc(item.label)}</strong><span>${esc(item.hint)}</span></div>${item.key?`<kbd>${item.key}</kbd>`:''}</div>`).join('') : `<p class="command-empty">${local?'没有匹配的本页操作':'没有匹配的页面或课程，试试课程代码。'}</p>`;
-      select(chosen ? Math.max(0, filtered.findIndex(item => id(item) === chosen)) : 0);
+      clear.hidden = !input.value;
+      filtered = available.filter(item => `${item.label} ${item.hint} ${item.alias || ''}`.toLocaleLowerCase().includes(query));
+      select(chosen ? Math.max(0, filtered.findIndex(item => id(item) === chosen)) : 0, true);
     }
     mask.querySelector('#command-cancel').onclick = () => mask.close();
     mask.addEventListener('close', () => {

@@ -398,9 +398,12 @@ def defer_fetch(page, fragment):
     page.evaluate("""fragment => {
         window.__nativeFetch = window.fetch;
         window.__deferred = [];
-        window.fetch = (url, options) => String(url).includes(fragment)
-          ? new Promise(resolve => window.__deferred.push(resolve))
-          : window.__nativeFetch(url, options);
+        window.__requests = [];
+        window.fetch = (url, options) => {
+          if (!String(url).includes(fragment)) return window.__nativeFetch(url, options);
+          window.__requests.push([options.method, options.headers['X-CSRF-Token']]);
+          return new Promise(resolve => window.__deferred.push(resolve));
+        };
     }""", fragment)
 
 
@@ -456,7 +459,21 @@ def test_client_logout_finishes_after_navigation(client_page, static_base_url, s
     finish_deferred(page, payload={"loggedOut": True}, status=status)
     expect(page.locator("#login-form")).to_be_visible()
     if status == 503:
-        expect(page.get_by_role("button", name="重试退出")).to_be_visible()
+        retry = page.get_by_role("button", name="重试退出")
+        expect(retry).to_be_visible()
+        page.fill("#loginName", "new-user")
+        page.click("#login-btn")
+        expect(page.locator("#login-err")).to_contain_text("口令不能为空")
+        expect(retry).to_be_visible()
+        retry.click()
+        page.wait_for_function("window.__deferred.length === 2")
+        assert page.evaluate("window.__requests") == [["POST", "TEACHER-proof"]] * 2
+        expect(retry).to_be_disabled()
+        expect(page.locator("#login-btn")).to_be_disabled()
+        expect(page.locator("#loginName")).not_to_be_editable()
+        expect(page.locator("#password")).not_to_be_editable()
+        finish_deferred(page, index=1, payload={"loggedOut": True})
+        expect(retry).to_have_count(0)
     assert page.evaluate("Store.token") is None
     assert page.evaluate("Store.me") is None
 

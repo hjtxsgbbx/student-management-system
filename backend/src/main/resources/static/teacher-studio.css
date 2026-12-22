@@ -235,5 +235,9 @@
   .staff[data-role=TEACHER] .body-inner .library-head {gap:8px}
   .staff[data-role=TEACHER] .body-inner .catalog-toolbar {gap:6px}
   .staff[data-role=TEACHER] .body-inner .workspace-tabs button {letter-spacing:0}
+  .staff[data-role=TEACHER] .workspace-tabs + .notice.neutral {padding-inline:10px;gap:6px}
+  .staff[data-role=TEACHER] .workspace-tabs + .notice a {
+    display:inline-flex;align-items:center;min-height:40px;white-space:nowrap;vertical-align:middle
+  }
   .shell.staff[data-view=courses] .body-inner:has(.sheet-grid)>.page-intro.chapter {min-height:50px}
 }

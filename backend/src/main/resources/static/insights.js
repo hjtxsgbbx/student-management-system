@@ -62,11 +62,13 @@ const Insights = (() => {
     buttons.forEach((button,i) => {
       const row = button.closest('tr');
       const arc = graph.querySelector(`[data-sector="${i}"]`);
-      button.onfocus = () => highlight(i);
+      // Scrolling the class list into view can move a different row under the pointer.
+      // Keep the chart and class breakdown on the same band until it is deselected.
+      button.onfocus = () => { if (chosen < 0) highlight(i); };
       button.onblur = () => highlight(chosen);
       for (const node of [row,arc].filter(Boolean)) {
         node.onclick = () => toggle(i);
-        node.onpointerenter = e => { if(e.pointerType==='mouse') highlight(i); };
+        node.onpointerenter = e => { if (chosen < 0 && e.pointerType==='mouse') highlight(i); };
         node.onpointerleave = () => highlight(chosen);
       }
     });

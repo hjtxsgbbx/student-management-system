@@ -15,9 +15,16 @@ kbd {font:11px var(--mono);border:1px solid var(--line);border-radius:3px;paddin
 .command-heading h3 {margin:0;font:600 18px var(--display)}
 .command-search {display:flex;align-items:center;gap:10px;margin:6px 20px 12px;border:1px solid var(--card-line);border-radius:5px;padding:9px 12px;background:var(--content-bg)}
 .command-search .glyph {width:19px;height:19px;color:var(--pri)}
-.command-search input {border:0;background:transparent;outline:0;min-width:0;width:100%;font-size:16px}
+.command-search input {border:0;background:transparent;min-width:0;width:100%;font-size:16px}
+.command-search input:focus-visible {outline:none}
 .command-search:focus-within {outline:2px solid var(--pri);outline-offset:2px}
+#command-clear:not([hidden]) {display:grid;place-items:center;flex:none;width:38px;height:38px;margin:-8px -8px -8px 0;border-radius:6px}
+.command-pages:not([hidden]) {display:flex;align-items:center;justify-content:space-between;gap:6px;padding:2px 16px;border-top:1px solid var(--line);font-size:12px;font-variant-numeric:tabular-nums}
+.command-pages button {min-height:40px;padding:0 8px;border-radius:6px;color:var(--pri);font-weight:600}
+.command-pages button:disabled {color:var(--ink-3);font-weight:400}
+.command-pages button:enabled:hover,#command-clear:hover {background:var(--pri-tint)}
 .command-results {max-height:min(380px,50dvh);overflow:auto;padding:0 10px 8px}
+.command-panel:has(.command-pages:not([hidden])) .command-results {max-height:clamp(104px,100dvh - 364px,380px)}
 .command-option {display:flex;gap:12px;align-items:center;padding:11px 12px;border-radius:5px;cursor:pointer;min-width:0}
 .command-option>div {flex:1;min-width:0}
 .command-option strong,.command-option span {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

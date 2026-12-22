@@ -219,11 +219,16 @@ async function demoChoices(root, view) {
   if (!view.current() || !['teacher','student','password'].every(key => typeof accounts?.[key] === 'string')) return;
   const section = document.createElement('section');
   section.className = 'demo-roles';
-  section.innerHTML = '<h3>演示账号 · 选择身份填写</h3><div><button type="button" id="fill-teacher" aria-pressed="false">' + ICON.book + '教师</button><button type="button" id="fill-student" aria-pressed="false">' + glyph('graduation-cap') + '学生</button></div>';
+  section.setAttribute('aria-labelledby', 'demo-heading');
+  section.innerHTML = '<h3 id="demo-heading">演示账号<span>选择身份自动填写</span></h3><div><button type="button" id="fill-teacher" aria-pressed="false">' + ICON.book + '教师</button><button type="button" id="fill-student" aria-pressed="false">' + glyph('graduation-cap') + '学生</button></div>';
   if (typeof accounts.admin === 'string') {
     section.querySelector('div').insertAdjacentHTML('beforeend','<button type="button" id="fill-admin" aria-pressed="false">' + glyph('layout-dashboard') + '教务</button>');
   }
-  root.querySelector('#auth-options').prepend(section);
+  const form = root.querySelector('#login-form');
+  // Late demo data must not put an autofill button under a user's next tap.
+  if (form.matches(':focus-within') || form.querySelector('input:not(:placeholder-shown)')) {
+    root.querySelector('#auth-options').prepend(section);
+  } else form.before(section);
   const buttons = section.querySelectorAll('button');
   for (const button of buttons) button.disabled = root.querySelector('#login-btn').disabled;
   for (const button of buttons) button.onclick = () => {
@@ -241,25 +246,36 @@ function renderLogin() {
   if (Store.token) resetClientSession();
   Store.routeState = null;
   app.innerHTML = authLayout(`<h2>登录工作区</h2><p class="auth-sub">使用教务、教师或学生账号登录。</p>
+    <div id="logout-notice" role="status"></div>
     <form id="login-form" novalidate><div id="login-err" role="alert"></div>
       <div class="field"><label for="loginName">登录名</label><div class="input-wrap">${glyph('user-round')}<input class="input" id="loginName" autocomplete="username" placeholder="输入登录名"></div></div>
-      <div class="field"><label for="password">口令</label><div class="input-wrap">${glyph('key-round')}<input class="input" id="password" type="password" autocomplete="current-password" placeholder="输入口令"><button type="button" class="icon-button" id="eye" aria-label="显示口令" title="显示口令">${glyph('eye')}</button></div></div>
+      <div class="field password-field">
+        <label for="password">口令</label>
+        <div class="input-wrap">${glyph('key-round')}<input class="input" id="password" type="password" autocomplete="current-password" placeholder="输入口令"><button type="button" class="icon-button" id="eye" aria-label="显示口令" title="显示口令">${glyph('eye')}</button></div>
+        <a href="#/recover" title="使用恢复码找回口令">忘记口令？</a>
+      </div>
       <button class="btn submit" type="submit" id="login-btn"><span>登录</span></button>
-    </form><p class="auth-foot"><a href="#/recover">忘记口令？使用恢复码</a></p><div id="auth-options"></div>`);
+    </form><div id="auth-options"></div>`);
   const root = app.firstElementChild, view = Enterprise.scope(root);
   const nameEl = root.querySelector('#loginName'), passEl = root.querySelector('#password');
   const btn = root.querySelector('#login-btn'), errBox = root.querySelector('#login-err');
+  const logoutNotice = root.querySelector('#logout-notice');
   function lockIdentity(busy) {
     btn.disabled = nameEl.readOnly = passEl.readOnly = busy;
     root.querySelectorAll('.demo-roles button').forEach(button => { button.disabled = busy; });
+    const retry = logoutNotice.querySelector('button');
+    if (retry) retry.disabled = busy;
   }
   function fieldErr(msg) { return `<div class="login-err">${ICON.alert}<div>${esc(msg)}</div></div>`; }
-  if (state.securityNotice || state.expired) errBox.innerHTML = fieldErr(state.securityNotice || '登录已过期，请重新登录');
   if (state.retryLogout) {
+    // Editing credentials must not dismiss a still-unconfirmed sign-out.
+    logoutNotice.innerHTML = fieldErr(state.securityNotice);
     const retry = document.createElement('button');
     retry.type = 'button'; retry.className = 'btn ghost'; retry.textContent = '重试退出';
-    retry.onclick = () => { retry.disabled = true; logout(state.retryLogout); };
-    errBox.append(retry);
+    retry.onclick = () => { lockIdentity(true); logout(state.retryLogout); };
+    logoutNotice.append(retry);
+  } else if (state.securityNotice || state.expired) {
+    errBox.innerHTML = fieldErr(state.securityNotice || '登录已过期，请重新登录');
   }
   root.querySelector('#login-form').onsubmit = async event => {
     event.preventDefault();
@@ -282,6 +298,7 @@ function renderLogin() {
       lockIdentity(false); btn.innerHTML = `<span>登录</span>`;
       if (error.error === 'BAD_CREDENTIALS') {
         passEl.value = ''; passEl.classList.add('invalid'); passEl.setAttribute('aria-invalid','true');
+        root.querySelectorAll('.demo-roles button').forEach(button => button.setAttribute('aria-pressed','false'));
         errBox.innerHTML = fieldErr('登录名或口令不正确'); passEl.focus();
       } else errBox.innerHTML = fieldErr(error.message || '登录失败，请重试。');
     }
@@ -2035,7 +2052,8 @@ function restoreHistory(shell, entry) {
 }
 
 function leavePrompt() {
-  return app.querySelector('.score-table') && isDirty() ? '还有未暂存的成绩。放弃修改并离开？'
+  return Gradebook.noteDirty() ? '评语还未保存。放弃修改并离开？'
+    : app.querySelector('.score-table') && isDirty() ? '还有未暂存的成绩。放弃修改并离开？'
     : Lessons.dirty() ? '学习内容尚未保存。放弃修改并离开？'
     : AcademicUI.dirty() ? '还有未提交的申请或办理意见。放弃修改并离开？'
     : ResultsUI.dirty() ? '还有未保存的成绩或复核内容。放弃修改并离开？' : '';

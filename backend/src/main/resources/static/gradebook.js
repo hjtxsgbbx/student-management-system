@@ -441,8 +441,14 @@ const Gradebook = (() => {
   function noteEditor(row, course, group, refresh) {
     const d = document.createElement('dialog'); d.className='note-dialog'; d.setAttribute('aria-labelledby','note-title');
     d.innerHTML=`<form><span class="folio-kicker">已公布成绩 · ${esc(row.sno)}</span><h2 id="note-title">${esc(row.name)}的评语</h2><label for="note-text">给学生的评语</label><textarea id="note-text" required maxlength="240" rows="5">${esc(row.feedback || '')}</textarea><p class="note-hint">仅该学生可见；修改评语不改变分数。</p><p id="note-error" role="alert"></p><div class="actions"><button type="button" class="btn ghost" data-close>取消</button><button class="btn" type="submit">保存评语</button></div></form>`;
-    app.append(d); d.addEventListener('close', () => d.remove(), {once:true}); d.querySelector('[data-close]').onclick=() => d.close();
+    app.append(d); d.addEventListener('close', () => d.remove(), {once:true});
     const form=d.querySelector('form'), save=form.querySelector('[type=submit]'), text=form.querySelector('textarea');
+    const cancel = form.querySelector('[data-close]');
+    cancel.onclick = async () => {
+      if (!noteDirty() || await confirmAction('评语还未保存。放弃修改？')) d.close();
+    };
+    d.oncancel = event => { event.preventDefault(); cancel.click(); };
+    save.setAttribute('aria-live', 'polite');
     const error = d.querySelector('#note-error'), sheetUrl = `/api/teacher/courses/${encodeURIComponent(course)}/scoresheets/${encodeURIComponent(group)}`;
     const reload = document.createElement('button');
     reload.type = 'button'; reload.className = 'btn ghost'; reload.textContent = '查看最新评语'; reload.hidden = true;
@@ -460,11 +466,42 @@ const Gradebook = (() => {
       } catch (e) { error.textContent = e.message; }
       finally { reload.disabled = false; }
     };
-    form.onsubmit=async ev => { ev.preventDefault(); if(save.disabled) return; save.disabled=true;
-      try { await api('PUT',sheetUrl + '/feedback/' + encodeURIComponent(row.studentId),{note:text.value, version});
-        if(d.isConnected){ d.close(); toast('评语已保存'); await refresh(); }
-      } catch(e) { if (d.isConnected) { error.textContent=e.message; save.disabled = e.error === 'STALE_FEEDBACK'; reload.hidden = !save.disabled; } }
-    }; d.showModal(); text.focus();
+    form.onsubmit = async event => {
+      event.preventDefault();
+      if (save.disabled) return;
+      d.setAttribute('data-writing', '');
+      text.readOnly = cancel.disabled = save.disabled = true;
+      error.textContent = '';
+      save.textContent = '保存中…';
+      try {
+        await api('PUT', sheetUrl + '/feedback/' + encodeURIComponent(row.studentId), {note:text.value, version});
+      } catch (e) {
+        if (!d.isConnected) return;
+        d.removeAttribute('data-writing');
+        text.readOnly = cancel.disabled = false;
+        save.textContent = '保存评语';
+        save.disabled = e.error === 'STALE_FEEDBACK';
+        reload.hidden = !save.disabled;
+        error.textContent = e.message;
+        text.focus();
+        return;
+      }
+      if (!d.isConnected) return;
+      d.close();
+      toast('评语已保存');
+      const position = ScoreEditor.position();
+      if (await refresh()) {
+        ScoreEditor.resume(position, []);
+        const opener = [...app.querySelectorAll('[data-note]')].find(b => b.dataset.note === row.studentId);
+        const target = opener?.getClientRects().length ? opener : opener?.closest('tr').querySelector('.expand-score');
+        target?.focus({preventScroll:true});
+      }
+    };
+    d.showModal(); text.focus();
   }
-  return {board,studentStrip,transcript,exportSheet,noteEditor,distribution,tenths,mean};
+  function noteDirty() {
+    const note = app.querySelector('.note-dialog[open] #note-text');
+    return !!note && note.value !== note.defaultValue;
+  }
+  return {board,studentStrip,transcript,exportSheet,noteEditor,noteDirty,distribution,tenths,mean};
 })();

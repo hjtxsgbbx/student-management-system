@@ -170,6 +170,7 @@ class ScheduleStore {
 
     private List<Opening> openings(CurrentUser user, LocalDate today, String scope, Object[] args) {
         String student = user.isStudent() ? user.userId() : "";
+        // Use the term table's spelling for the credit lookup. MySQL can accept a differently cased FK.
         return jdbc.query("""
                 SELECT c.course_id,o.subject_code,c.name,t.title,t.starts_on,t.ends_on,h.name,o.credits,o.capacity,
                   (SELECT COUNT(*) FROM course_member m WHERE m.course_id=c.course_id),
@@ -180,7 +181,7 @@ class ScheduleStore {
                   CASE WHEN q.ticket IS NOT NULL AND q.blocked_reason IS NULL THEN
                     (SELECT COUNT(*) FROM campus_waitlist w WHERE w.course_id=c.course_id
                      AND w.ticket<=q.ticket AND w.blocked_reason IS NULL) END,
-                  q.blocked_reason,o.term_id,o.add_opens_on,COALESCE(o.add_closes_on,t.ends_on),
+                  q.blocked_reason,t.term_id,o.add_opens_on,COALESCE(o.add_closes_on,t.ends_on),
                   COALESCE(o.drop_closes_on,t.ends_on),
                   (SELECT COUNT(*) FROM campus_session s WHERE s.course_id=c.course_id), c.code AS section_code,o.revision,c.owner_teacher_id,
                   (SELECT l.closes_on FROM academic_lottery l WHERE l.course_id=c.course_id AND l.drawn_at IS NULL

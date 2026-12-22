@@ -167,3 +167,11 @@
   .sc-dates .time-scale b:nth-child(2) {display:none}
   .sc-dates strong {padding-left:4px;font-weight:550}
 }
+@media screen and (max-width:790px) {
+  .sc-view .time-scale button {min-height:40px}
+  .sc-view summary {padding-block:9px;min-height:44px}
+  .sc-view details.edu-card > summary {margin-block:-9px}
+  .shell .edu .sc-view .edu-table-wrap td .edu-toolbar a {
+    display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:42px
+  }
+}

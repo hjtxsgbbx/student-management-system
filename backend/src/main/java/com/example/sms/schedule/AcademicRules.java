@@ -4,8 +4,11 @@ import com.example.sms.auth.AuthContext;
 import com.example.sms.common.ValidationEx;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Component;
 
 import static com.example.sms.schedule.EnrollmentGuard.conflict;
@@ -13,12 +16,23 @@ import static com.example.sms.schedule.EnrollmentGuard.conflict;
 @Component
 class AcademicRules {
     private final JdbcTemplate db;
-    AcademicRules(JdbcTemplate db) { this.db = db; }
+    private final NamedParameterJdbcTemplate named;
+
+    AcademicRules(JdbcTemplate db, NamedParameterJdbcTemplate named) {
+        this.db = db;
+        this.named = named;
+    }
 
     record Policy(String termId, String classId, BigDecimal creditLimit, boolean allowConflict,
                   boolean requireApproval, Integer version) {}
     record Credits(String termId, BigDecimal enrolled, BigDecimal limit, BigDecimal approved, boolean allowConflict) {
         BigDecimal effective() { return limit == null || approved == null ? limit : limit.max(approved); }
+
+        String blockReason(BigDecimal additional) {
+            BigDecimal cap = effective();
+            if (cap == null || enrolled.add(additional).compareTo(cap) <= 0) return null;
+            return "超过学期学分上限 "+cap.stripTrailingZeros().toPlainString()+"，请在教务申请中办理超限审批";
+        }
     }
 
     int save(Policy policy) {
@@ -50,7 +64,13 @@ class AcademicRules {
     }
 
     List<Credits> credits(String student, String term) {
-        return db.query("""
+        return creditsForTerms(student, "".equals(term) ? List.of() : Collections.singletonList(term));
+    }
+
+    // Read all terms for the academic desk, or just the terms on one enrollment page.
+    List<Credits> creditsForTerms(String student, List<String> terms) {
+        String filter = terms.isEmpty() ? "" : " AND t.term_id IN (:terms)";
+        return named.query("""
                 SELECT t.term_id,
                   COALESCE((SELECT SUM(o.credits) FROM campus_offering o JOIN course_member m ON m.course_id=o.course_id
                     WHERE m.student_id=s.student_id AND o.term_id=t.term_id),0),
@@ -61,9 +81,10 @@ class AcademicRules {
                 FROM campus_term t CROSS JOIN student s
                 LEFT JOIN academic_policy p ON p.term_id=t.term_id AND p.cohort=''
                 LEFT JOIN academic_policy c ON c.term_id=t.term_id AND c.cohort=s.class_id
-                WHERE s.student_id=? AND (?='' OR t.term_id=?) ORDER BY t.starts_on DESC
-                """,(rs,i)->new Credits(rs.getString(1),rs.getBigDecimal(2),rs.getBigDecimal(3),rs.getBigDecimal(4),
-                        rs.getBoolean(5)),student,term,term);
+                WHERE s.student_id=:student
+                """ + filter + " ORDER BY t.starts_on DESC", Map.of("student",student,"terms",terms),
+                (rs,i)->new Credits(rs.getString(1),rs.getBigDecimal(2),rs.getBigDecimal(3),rs.getBigDecimal(4),
+                        rs.getBoolean(5)));
     }
 
     Credits current(String student,String term) {
@@ -83,10 +104,8 @@ class AcademicRules {
                 """, rs->{
             if (!rs.next()) return clash;
             var balance=current(student,rs.getString(1));
-            BigDecimal cap=balance.effective();
-            BigDecimal projected=equalCreditSwitch?balance.enrolled:balance.enrolled.add(rs.getBigDecimal(2));
-            if (cap!=null && projected.compareTo(cap)>0)
-                return "超过学期学分上限 "+cap.stripTrailingZeros().toPlainString()+"，请在教务申请中办理超限审批";
+            String block=balance.blockReason(equalCreditSwitch ? BigDecimal.ZERO : rs.getBigDecimal(2));
+            if (block!=null) return block;
             if (clash!=null && balance.allowConflict && db.queryForObject("""
                     SELECT COUNT(*) FROM academic_request r JOIN campus_offering o ON o.course_id=r.course_id
                     JOIN campus_term t ON t.term_id=o.term_id

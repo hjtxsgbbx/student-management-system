@@ -47,6 +47,18 @@ def seed(base):
         )
 
 
+def check_target(control):
+    """A multiline link can have a large bounding box with a dead centre."""
+    expect(control).to_be_visible()
+    if not control.evaluate("""el => {
+        el.scrollIntoView({block: 'center', behavior: 'instant'});
+        const r = el.getBoundingClientRect();
+        return r.width >= 40 && r.height >= 40 &&
+            el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+    }"""):
+        raise AssertionError(f"Small or obscured touch target: {control}")
+
+
 def exercise(base, browser):
     errors = []
 
@@ -67,6 +79,14 @@ def exercise(base, browser):
         return page
 
     page = visit("admin", "directory")
+    page.set_viewport_size(dict(width=320, height=568))
+    page.locator(".rail .service-toggle").tap()
+    attendance = page.locator('#staff-services a[href="#/campus/attendance"]')
+    expect(attendance).to_be_in_viewport(ratio=1)
+    attendance.tap()
+    expect(page.locator('.edu[data-area="attendance"]')).to_be_visible()
+    page.set_viewport_size(dict(width=390, height=844))
+    page.goto(base + "/#/campus/directory")
     page.fill("#edu-search [name=query]", "209912")
     page.locator("#edu-search button").tap()
     expect(page.locator("#list-content [role=status]")).to_contain_text("共 103 条")
@@ -91,6 +111,16 @@ def exercise(base, browser):
     page.locator("#only-unread").tap()
     expect(page.locator("#list-content [role=status]")).to_contain_text("共 25 条")
     print("PASS notifications 26 hits: last page, open oldest, unread = 25", flush=True)
+    page.set_viewport_size(dict(width=320, height=568))
+    page.goto(base + "/#/teacher/courses/crs_03?group=grp_03a")
+    check_target(page.locator('.notice a[href="#/campus/reviews"]'))
+    page.goto(base + "/#/campus/timetable")
+    check_target(page.locator('.sc-view [data-list] td > a').first)
+    check_target(page.locator('.sc-view .edu-card > summary').first)
+    roll_call = page.locator('.sc-view a[href^="#/campus/attendance?"]').first
+    check_target(roll_call)
+    roll_call.tap()
+    expect(page.locator('.edu[data-area="attendance"]')).to_be_visible()
     page.close()
     page = visit("student", "enroll")
     page.fill("[data-catalog] [name=q]", "LIST-")
@@ -127,7 +157,10 @@ def exercise(base, browser):
     row = page.locator("table.student-courses tbody tr:visible")
     expect(row).to_have_count(1)
     expect(row).to_contain_text("新课翻页25")
+    page.set_viewport_size(dict(width=320, height=568))
+    check_target(row.locator(".row-link"))
     row.locator("a").first.tap()
+    check_target(page.locator("#student-course-detail .back-link"))
     expect(page.locator("#student-course-detail")).to_contain_text("成绩尚未公布")
     expect(page.locator("#detail-score")).to_have_count(0)
     page.go_back()

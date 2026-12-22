@@ -91,10 +91,18 @@ class AcademicWorkflowTest extends ApiTestSupport {
                 """));
     }
 
+    private JsonNode preview(String course) throws Exception {
+        return ok(getReq("/api/schedule/enroll?courseId="+course,student)).path("previews").path(course);
+    }
+
     @Test
     void creditLimitAndPersonalApprovalAreEnforcedOnWriteAndPromotion() throws Exception {
         policy();
         ok(postReq(JOIN+"wf1",student,""));
+        ok(postReq(JOIN+"wf3",peer,""));
+        var blocked=preview("wf3");
+        assertThat(blocked.path("blockedReason").asText()).contains("学分上限 2");
+        assertThat(blocked.path("estimatedPosition").isNull()).isTrue();
         expect(409,postReq(JOIN+"wf2",student,""));
         jdbc.update("UPDATE campus_term SET ends_on=? WHERE term_id='winter'",LocalDate.now().minusDays(1));
         expect(409,postReq(APPLY,student,"""
@@ -106,10 +114,11 @@ class AcademicWorkflowTest extends ApiTestSupport {
         assertThat(decision(id,admin,1,"APPROVE",200)).isEqualTo("APPROVED");
         jdbc.update("UPDATE campus_term SET ends_on='2099-12-31' WHERE term_id='winter'");
         decision(id,admin,1,"APPROVE",409);
+        assertThat(preview("wf3").path("estimatedPosition").asInt()).isOne();
         ok(postReq(JOIN+"wf2",student,""));
+        assertThat(preview("wf3").path("blockedReason").asText()).contains("学分上限 4");
         expect(409,postReq(JOIN+"wf3",student,""));
         ok(deleteReq(JOIN+"wf2",student));
-        ok(postReq(JOIN+"wf3",peer,""));
         assertThat(ok(postReq(JOIN+"wf3",student,"")).get("status").asText()).isEqualTo("WAITING");
         ok(postReq(JOIN+"wf2",student,""));
         ok(deleteReq(JOIN+"wf3",peer));
@@ -263,6 +272,7 @@ class AcademicWorkflowTest extends ApiTestSupport {
         expect(403,putReq(ROOT+"/policies",teacher,override));
         ok(putReq(ROOT+"/policies",admin,override));
         expect(409,putReq(ROOT+"/policies",admin,override));
+        assertThat(preview("wf2").path("blockedReason").isNull()).isTrue();
         ok(postReq(second,teacher,"{\"studentId\":\"stu_0101\"}"));
         assertThat(count("course_member WHERE course_id='wf2'")).isOne();
     }
@@ -274,6 +284,16 @@ class AcademicWorkflowTest extends ApiTestSupport {
         jdbc.update("UPDATE course SET owner_teacher_id='t_02', name='课程1' WHERE course_id='wf2'");
         ok(postReq(JOIN+"wf1",student,""));
         ok(postReq(JOIN+"wf1",peer,""));
+        jdbc.update("""
+                INSERT INTO campus_session(session_id,course_id,room_id,kind,session_date,starts_at,ends_at)
+                VALUES ('parallel-exam','wf1','rm_a','EXAM','2099-01-10','08:00','09:00')
+                """);
+        String defer=request(student,"\"kind\":\"DEFER\",\"sessionId\":\"parallel-exam\",\"evidence\":\"证明 A01\"");
+        assertThat(preview("wf2").path("blockedReason").asText()).contains("缓考");
+        assertThat(ok(getReq("/api/schedule/enroll?courseId=wf2",peer))
+                .at("/previews/wf2/blockedReason").isNull()).isTrue();
+        decision(defer,student,1,"WITHDRAW",200);
+        assertThat(preview("wf2").path("blockedReason").isNull()).isTrue();
         String path=JOIN+"wf2?replaceCourseId=wf1&expectedSourceTeacherId=t_01&expectedTargetTeacherId=t_02";
         assertThat(ok(postReq(path,student,"")).path("status").asText()).isEqualTo("SWITCHED");
         assertThat(count("course_member WHERE course_id='wf2' AND student_id='stu_0101'")).isOne();
@@ -292,9 +312,15 @@ class AcademicWorkflowTest extends ApiTestSupport {
         String body="{\"kind\":\"CONFLICT\",\"courseId\":\"wf2\",\"reason\":\"重修\"}";
         expect(409,postReq(APPLY,student,body));
         ok(putReq(ROOT+"/policies",admin,"{\"termId\":\"winter\",\"version\":0,\"allowConflict\":true}"));
+        jdbc.update("UPDATE campus_offering SET capacity=1 WHERE course_id='wf2'");
+        String occupant=login("s2026010103");
+        ok(postReq(JOIN+"wf2",occupant,""));
+        assertThat(preview("wf2").path("estimatedPosition").isNull()).isTrue();
         String id=ok(postReq(APPLY,student,body)).get("id").asText();
         expect(409,postReq(APPLY,student,body));
         decision(id,admin,1,"APPROVE",200);
+        assertThat(preview("wf2").path("estimatedPosition").asInt()).isOne();
+        ok(deleteReq(JOIN+"wf2",occupant));
         expect(409,postReq(JOIN+"wf2",peer,""));
         ok(postReq(JOIN+"wf2",student,""));
         jdbc.update("UPDATE campus_offering SET subject_code='WF-1' WHERE course_id='wf3'");
@@ -479,7 +505,14 @@ class AcademicWorkflowTest extends ApiTestSupport {
     void deferralRequiresTeacherAndOfficeAndHoldsPublication() throws Exception {
         jdbc.update("UPDATE campus_term SET ends_on='2099-12-31' WHERE term_id='term_autumn'");
         jdbc.update("UPDATE campus_session SET session_date='2030-06-01' WHERE session_id='exam_01'");
+        String suggestion="""
+                {"sessionId":"exam_01","version":1,"weeks":1,"slot":{"courseId":"crs_01",
+                 "date":"2030-06-02","roomId":"rm_a","start":"09:00","end":"11:00"}}
+                """;
+        ok(postReq("/api/schedule/suggestions",teacher,suggestion));
         String id=request(student,"\"kind\":\"DEFER\",\"sessionId\":\"exam_01\",\"evidence\":\"校医院证明核验码 A01\"");
+        assertThat(expect(409,postReq("/api/schedule/suggestions",teacher,suggestion))
+                .path("error").asText()).isEqualTo("DEFER_PENDING");
         assertThat(ok(getReq(ROOT,peer)).toString()).doesNotContain("A01");
         assertThat(ok(getReq(ROOT,teacher)).at("/requests/0/actor_sno").asText()).isEqualTo("2026010101");
         assertThat(ok(getReq(ROOT,peer)).path("requests")).isEmpty();

@@ -186,6 +186,7 @@ class AcademicRequests {
             // EXTRA, like CONFLICT, targets an offering. A legacy request can only pass at revision zero.
             version=a.expectedRevision==null?0:a.expectedRevision;
         }
+        if ("MOVE".equals(a.kind) || "EXTRA".equals(a.kind)) a.slot.requireWithinTerm(c,"新日期");
         String name=db.queryForObject("SELECT name FROM course WHERE course_id=?",String.class,course);
         return new Target(term(course),course,c.teacherId(),version,c.code()+" · "+name+summary,scope,source);
     }

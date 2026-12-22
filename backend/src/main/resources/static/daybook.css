@@ -417,7 +417,12 @@
   .scholar .student-courses td b,.scholar .student-courses td:last-child .row-link {font-size:14px}
   .scholar .student-courses td small,.scholar .student-courses td .chip {font-size:12px}
   .scholar .student-courses td:nth-child(3) {width:48px}
-  .scholar .student-courses td:nth-child(4) {width:35px}
+  .scholar .student-courses td:nth-child(4) {width:44px}
+  .scholar .student-courses td:last-child .row-link {min-width:40px;justify-content:center}
+  .scholar #student-course-detail .back-link {min-height:40px;margin-bottom:10px}
+  .scholar .report-actions a,.scholar .detail-next > a:not(.btn) {
+    display:inline-flex;align-items:center;min-height:42px
+  }
   .scholar .student-courses [data-choose][aria-pressed=true] small::after {
     content:" · 翻阅";display:inline-block;letter-spacing:0;font-weight:600;color:var(--jade)
   }

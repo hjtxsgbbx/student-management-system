@@ -40,7 +40,13 @@ class TimetableService {
     }
 
     record RoomInput(String name, Integer capacity) {}
-    record Slot(String courseId, String roomId, LocalDate date, LocalTime start, LocalTime end) {}
+    record Slot(String courseId, String roomId, LocalDate date, LocalTime start, LocalTime end) {
+        void requireWithinTerm(Course course, String label) {
+            if (date.isBefore(course.starts()) || date.isAfter(course.ends())) {
+                throw ValidationEx.field("date", date, label + "超出开课学期 " + course.starts() + " 至 " + course.ends());
+            }
+        }
+    }
     record Batch(String kind, List<Slot> rows, boolean preview) {}
     record Move(Slot slot, int version) {}
     record Search(Slot slot, Integer weeks, String sessionId, int version) {}
@@ -143,6 +149,9 @@ class TimetableService {
         }
         if (session.version() != request.version) throw conflict("STALE_SESSION", "安排已更新，请刷新后再调整");
         if (session.frozen()) throw conflict("ATTENDANCE_EXISTS", "本课次已有考勤或请假记录，不能调整");
+        if ("EXAM".equals(session.kind()) && jdbc.queryForObject(
+                "SELECT COUNT(*) FROM academic_request WHERE session_id=? AND kind='DEFER' AND open_key IS NOT NULL",
+                Integer.class,sessionId)>0) throw conflict("DEFER_PENDING","该考试有缓考正在审批，请先处理申请");
         return session;
     }
 
@@ -154,9 +163,6 @@ class TimetableService {
         Slot slot = request.slot;
         if (user.isTeacher() && "CLASS".equals(session.kind()) && AcademicRules.approvalRequired(jdbc,slot.courseId))
             throw conflict("APPROVAL_REQUIRED","本学期请通过教务申请办理调课");
-        if ("EXAM".equals(session.kind()) && jdbc.queryForObject(
-                "SELECT COUNT(*) FROM academic_request WHERE session_id=? AND kind='DEFER' AND open_key IS NOT NULL",
-                Integer.class,sessionId)>0) throw conflict("DEFER_PENDING","该考试有缓考正在审批，请先处理申请");
         List<Clash> conflicts = new ArrayList<>();
         inspect(slot, 1, sessionId, user, conflicts);
         rejectConflicts(conflicts);
@@ -187,9 +193,7 @@ class TimetableService {
             throw ValidationEx.field("rows", row, "第 " + row + " 行请提供有效日期和起止时间，精确到分钟");
         }
         Course course = store.managed(slot.courseId);
-        if (slot.date.isBefore(course.starts()) || slot.date.isAfter(course.ends())) {
-            throw ValidationEx.field("date", slot.date, "第 " + row + " 行超出开课学期 " + course.starts() + " 至 " + course.ends());
-        }
+        slot.requireWithinTerm(course, "第 " + row + " 行");
         return course;
     }
 

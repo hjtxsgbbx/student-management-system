@@ -224,6 +224,10 @@ const Lessons = (() => {
   async function render(courseId,requested) {
     const teacher=Store.me.role==='TEACHER';
     const back=teacher?'#/teacher/courses/'+enc(courseId)+'?view=overview':'#/student/courses/'+enc(courseId);
+    // A manual refresh goes through the router's unsaved-work prompt before reaching here.
+    const sameLesson=app.querySelector('.shell')?.dataset.route===location.hash;
+    const initialQuery=sameLesson ? app.querySelector('#lesson-query')?.value : undefined;
+    const initialSource=sameLesson ? app.querySelector('#lesson-source')?.value : undefined;
     app.innerHTML=shell({activeKey:'courses',topTitle:'课次学习',
       body:`<div id="lessons" class="edu ls-stack">${skeletonRows(3)}</div>`});
     bindShell();
@@ -273,6 +277,9 @@ const Lessons = (() => {
     }
 
     function mount(receipt='',automatic=false) {
+      // Live updates rebuild the controls after focus leaves them. Keep selections by session ID.
+      const query=find('#lesson-query')?.value ?? initialQuery ?? '';
+      const previousSource=find('#lesson-source')?.value ?? initialSource;
       const position=index.classes.indexOf(row);
       const adjacent=(delta,label)=> {
         const to=index.classes[position+delta];
@@ -294,7 +301,20 @@ const Lessons = (() => {
         <div id="lesson-live" role="status"></div>
         <div id="lesson-status" role="status" aria-live="polite">${esc(receipt)}</div>
         ${teacher?teacherView(index,row,page):studentView(index,row,page)}`;
-      updateOptions();
+      const search=find('#lesson-query'), source=find('#lesson-source');
+      if (search) {
+        search.value=query;
+        search.oninput=e=>updateOptions(e.target.value);
+      }
+      updateOptions(search?.value);
+      if (source && previousSource!==undefined) {
+        source.value=previousSource;
+        if (!source.value) {
+          const prompt=new Option('原课次已不可复用，请重新选择','',true,true);
+          prompt.disabled=true;
+          source.add(prompt,0);
+        }
+      }
       River.lesson(root,position,index.classes.length,delta=>{
         if (view.current() && !busy) go(url(index.courseId,index.classes[position+delta].sessionId));
       },!automatic);
@@ -304,7 +324,6 @@ const Lessons = (() => {
         select.value=row.sessionId;
         go(url(index.courseId,next));
       };
-      if (find('#lesson-query')) find('#lesson-query').oninput=e=>updateOptions(e.target.value);
       root.onsubmit=e=>e.preventDefault();
       root.oninput=e=>{
         const form=e.target.form;
@@ -476,6 +495,7 @@ const Lessons = (() => {
       change++;
       const focus=button;
       try {
+        if (action==='reuse' && !find('#lesson-source').value) return status('请先选择要复用的课次。',true);
         if (['example','reuse','restore'].includes(action) && find('#lesson-editor').hasAttribute('data-edited')
             && !await confirmAction('替换尚未保存的备课内容？')) return;
         if (['publish','withdraw'].includes(action) && find('#lesson-reply[data-edited]')) {

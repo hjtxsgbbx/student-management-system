@@ -146,6 +146,7 @@ class WriteSnapshotTest extends ApiTestSupport {
         ObjectNode inconsistent = (ObjectNode) om.readTree(extra("WS-X",1));
         expect(409,postReq(REQUEST,teacher,inconsistent.put("courseId","ws2").toString()));
         expect(409,postReq(REQUEST,teacher,"{\"kind\":\"EXTRA\",\"reason\":\"旧请求\",\"slot\":"+SLOT+"}"));
+        expect(400,postReq(REQUEST,teacher,extra("WS-X",1).replace("2035-03-06","2100-01-01")));
         assertThat(count("academic_request")).isZero();
         assertThat(count("campus_notice")).isEqualTo(notes);
         var req=ok(postReq(REQUEST,teacher,extra("WS-X",1)));
@@ -173,6 +174,7 @@ class WriteSnapshotTest extends ApiTestSupport {
                 "{\"kind\":\"CLASS\",\"rows\":["+SLOT+"]}")).at("/saved/0").asText();
         int notes=count("campus_notice");
         expect(409,postReq(REQUEST,teacher,move(session,SLOT)));
+        expect(400,postReq(REQUEST,teacher,move(session,SLOT.replace("2035-03-06","2100-01-01"))));
         assertThat(count("academic_request")).isZero();
         assertThat(count("campus_notice")).isEqualTo(notes);
         String valid=SLOT.replace("rm_a","rm_b");

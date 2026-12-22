@@ -435,7 +435,7 @@ const ScoreEditor = (() => {
   function busy() {
     const root = app.firstElementChild;
     root.setAttribute('aria-busy', 'true');
-    const controls = [...root.querySelectorAll('.score-input, [data-tally], [data-range], .sheet-pages button, .score-review button, .score-review select, .score-review input, #score-reset, #ws-save, #ws-confirm, #paste-scores, #bulk-top, #bulk-btn, #group-select, #toggle-analysis, [data-tab], [data-group], #next-unfilled')].filter(el => !el.disabled);
+    const controls = [...root.querySelectorAll('.score-input, [data-note], [data-tally], [data-range], .sheet-pages button, .score-review button, .score-review select, .score-review input, #score-reset, #ws-save, #ws-confirm, #paste-scores, #bulk-top, #bulk-btn, #group-select, #toggle-analysis, [data-tab], [data-group], #next-unfilled')].filter(el => !el.disabled);
     controls.forEach(el => { el.disabled = true; });
     return () => {
       root.removeAttribute('aria-busy');

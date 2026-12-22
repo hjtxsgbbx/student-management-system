@@ -627,8 +627,18 @@ def verify_campus(db, jar):
         term = call(admin, 'campus/terms', {'title': '春季学期', 'start': '2027-02-01', 'end': '2027-06-30'})
         opening = {'teacherId': 't_01', 'termId': term['termId'], 'code': 'DB-201',
                    'name': '数据库应用', 'capacity': 45, 'credits': 3}
-        call(admin, 'campus/offerings', opening)
+        course_id = call(admin, 'campus/offerings', opening)['courseId']
         call(admin, 'campus/offerings', opening, 409)
+        # MySQL accepts this legacy spelling through the case-insensitive foreign key.
+        changed = db.sql(database, """
+            UPDATE campus_offering SET term_id=UPPER(term_id)
+            WHERE subject_code='DB-201' AND term_id=(SELECT term_id FROM campus_term WHERE title='春季学期');
+            SELECT ROW_COUNT();
+        """)
+        require(changed.stdout.strip() == '1', 'Expected one mixed-case offering for the catalog check')
+        catalog = call(learner, 'schedule/enroll?courseId=' + course_id)
+        require(len(catalog['courses']) == 1 and catalog['courses'][0]['termId'] == term['termId'],
+                'Enrollment catalog did not return the canonical term ID')
         call(admin, 'campus/courses/crs_01/handoff', {'from': 't_01', 'to': 't_02'})
         call(owner, 'teacher/courses/crs_01/scoresheets/grp_01a', expected=403)
         notice = call(next_owner, 'campus/overview')['notices'][0]

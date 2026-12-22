@@ -50,8 +50,8 @@ th {font-size:13px;font-weight:500;letter-spacing:normal;color:var(--ink-3)}
 .row-link {text-decoration:none;font-weight:650}
 .row-link:hover {text-decoration:underline}
 .btn {border-radius:7px;min-height:39px;line-height:1.4;font-weight:600;letter-spacing:.05px}
-.btn:not(.ghost):not(.text):not(.danger) {background:var(--seal);box-shadow:0 2px 3px #31201210}
-.btn:not(.ghost):not(.text):not(.danger):hover {background:var(--seal-deep)}
+.btn:not(.ghost):not(.text):not(.danger,:disabled) {background:var(--seal);box-shadow:0 2px 3px #31201210}
+.btn:not(.ghost):not(.text):not(.danger,:disabled):hover {background:var(--seal-deep)}
 .btn.ghost {border-color:var(--card-line);background:var(--card);color:var(--pri)}
 .btn.ghost:hover {background:var(--panel);border-color:var(--card-line)}
 .btn.text {box-shadow:none;min-height:34px}
@@ -101,12 +101,49 @@ textarea.input {padding:11px 12px;line-height:1.8}
 .auth-preferences {position:absolute;right:25px;top:22px;font-size:12px;color:var(--ink-3);z-index:5}
 .login-right {position:relative}
 .auth-inner {padding-block:24px}
-.auth-inner::before {margin-bottom:25px}
 .auth-inner .auth-foot {border-top:1px solid var(--line);padding-top:20px;margin-top:24px;line-height:1.8}
 .auth-inner .field {margin-bottom:20px}
 .auth-inner .input-wrap {border-radius:8px}
 .auth-inner .submit {margin-top:8px}
 .login-err {border-radius:8px;line-height:1.75}
+@media (max-width:790px) {
+  .login-card .login-right {padding-inline:20px}
+  .login-card .auth-inner:has(#login-form) {padding-block:12px 0}
+  .login-card .demo-roles {margin-bottom:18px}
+  .login-card .demo-roles>div {gap:6px}
+  .login-card .demo-roles button {padding-inline:5px}
+  .login-card .auth-inner .auth-sub {margin-bottom:18px}
+}
+@media (min-width:601px) and (max-width:790px) {
+  .login-card {display:flex;flex-direction:column}
+  .login-card .login-left.folio-atmosphere-host {min-height:clamp(172px,26dvh,238px);padding:24px 6%;justify-content:space-between}
+  .login-card .login-left.folio-atmosphere-host .portal-heading h1 {font-size:clamp(32px,5vw,40px)}
+  .login-card .login-right {flex:1}
+}
+@media (max-width:600px) {
+  .login-card .login-right:has(#login-form) {padding-block:16px 20px}
+  .login-card .login-right:has(#login-form) .shan-tools {top:22px;right:max(18px, (100% - 396px)/2)}
+  .login-card #login-form .field {margin-bottom:16px}
+  .login-card .auth-inner:has(#login-form) h2 {font-size:clamp(23px,6.6vw,28px);padding-right:148px;margin-bottom:12px}
+  .login-card #auth-options .auth-foot {margin-top:18px;padding-top:14px}
+}
+@media (max-width:600px) and (max-height:740px) {
+  .login-card .login-left.folio-atmosphere-host {min-height:clamp(118px,21dvh,154px);padding-block:13px}
+  .login-card .auth-inner:has(#login-form) .auth-sub {margin-bottom:12px;font-size:13px}
+  .login-card #login-form .field,.login-card .demo-roles {margin-bottom:12px}
+  .login-card #login-form .submit {margin-top:2px}
+}
+@media (max-width:350px) {
+  .login-card .login-right:has(#login-form) .shan-tools {gap:3px;right:12px}
+  .login-card .shan-switch {padding-inline:8px}
+}
+@media (min-width:601px) and (max-height:810px) {
+  .login-card .auth-inner {padding-block:8px}
+  .login-card .auth-inner .field {margin-bottom:14px}
+  .login-card .auth-inner .auth-sub {margin-bottom:18px}
+  .login-card .auth-inner .auth-foot {margin-top:16px;padding-top:12px}
+  .login-card .login-right {padding-block:68px 22px}
+}
 /* Student reading desk: course results, private feedback, and printable record. */
 .shell[data-view=grades] .student-strip {border-bottom:1px solid var(--line);margin-bottom:25px;padding-bottom:6px}
 .student-strip .page-intro {border:0;padding-bottom:12px}.student-strip .page-intro::before {display:none}
@@ -194,7 +231,7 @@ html[data-page-hidden=true] *,html[data-page-hidden=true] *::before,html[data-pa
  .student-course-tools .input-wrap {width:100%}.student-strip .folio-stats {gap:9px}
  .student-detail-grid .grade-ticket {padding:23px}.ticket-score strong {font-size:68px}.feedback-sheet {padding:20px}.detail-next>div {font-size:12px}.detail-next .btn {width:100%;justify-content:center}.detail-facts {font-size:12px}
  .transcript {padding:19px 13px}.transcript th,.transcript td {padding:11px 5px;font-size:11px}.transcript th:first-child {width:31%}.transcript .score-num {font-size:15px}.transcript header p {padding-right:45px;font-size:11px}.transcript header::after {width:28px;height:28px;font-size:23px}.transcript small {font-size:9px;overflow-wrap:anywhere}.report-actions {gap:10px}.report-actions .btn {font-size:12px}
- .auth-inner {padding-block:20px 0}.login-right {padding-top:45px}.auth-preferences {top:9px;right:14px;min-height:33px}.auth-inner::before {display:none}.auth-inner .field {margin-bottom:18px}
+ .auth-inner {padding-block:20px 0}.login-right {padding-top:45px}.auth-preferences {top:9px;right:14px;min-height:33px}.auth-inner .field {margin-bottom:18px}
  .modal,.note-dialog {padding:20px}.modal .actions {padding-top:16px}.modal h3 {font-size:22px}.empty {padding:32px 15px}.empty h3 {font-size:20px}.empty p {font-size:12px}
 }
 @media (forced-colors:active) {

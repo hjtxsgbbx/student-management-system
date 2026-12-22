@@ -1,7 +1,50 @@
 """学序工作区交互验收。在独立的 H2 或 MySQL 实例上运行。"""
 from playwright.sync_api import expect
 
-from e2e_test import BASE, STUDENT, TEACHER, browser, login, page, submit_login  # noqa: F401
+from e2e_test import BASE, STUDENT, TEACHER, browser as browser, hold_request, login, page as page, submit_login
+
+
+def test_compact_login_keeps_demo_and_submit_in_view(page):
+    page.set_viewport_size({"width": 360, "height": 640})
+    page.goto(BASE + '/#/login')
+    expect(page.locator('#fill-admin')).to_be_visible()
+    for width, height in [(360, 640), (320, 568), (390, 844), (1280, 720)]:
+        page.set_viewport_size({"width": width, "height": height})
+        for selector in ('#fill-teacher', '#fill-student', '#fill-admin', '#login-btn'):
+            expect(page.locator(selector)).to_be_in_viewport(ratio=1)
+        assert page.locator('#login-btn').evaluate("""button => {
+            const label = button.querySelector('span').getBoundingClientRect();
+            const box = button.getBoundingClientRect();
+            return Math.abs(label.left + label.right - box.left - box.right) < 3;
+        }""")
+    page.locator('#loginName').press('Tab')
+    expect(page.locator('#password')).to_be_focused()
+    page.click('#fill-admin')
+    expect(page.locator('#login-btn')).to_be_focused()
+    page.fill('#loginName', 'other')
+    expect(page.locator('.demo-roles [aria-pressed=true]')).to_have_count(0)
+
+
+def test_late_demo_choices_preserve_mobile_input_and_failed_login_clears_selection(page):
+    page.emulate_media(reduced_motion='reduce')
+    page.set_viewport_size({"width": 320, "height": 568})
+    pending = hold_request(page, lambda: page.goto(BASE + '/#/login'), '**/demo-accounts.json')
+    name = page.locator('#loginName')
+    name.fill('user')
+    y = name.bounding_box()['y']
+    pending.continue_()
+    expect(page.locator('#fill-admin')).to_be_visible()
+    expect(name).to_have_value('user')
+    expect(name).to_be_focused()
+    assert abs(name.bounding_box()['y'] - y) < 1
+    page.route('**/api/auth/login', lambda route: route.fulfill(status=401, json={'error': 'BAD_CREDENTIALS'}))
+    page.click('#fill-admin')
+    expect(page.locator('#fill-admin')).to_have_attribute('aria-pressed', 'true')
+    page.click('#login-btn')
+    expect(page.locator('#login-err')).to_contain_text('登录名或口令不正确')
+    expect(page.locator('#password')).to_have_value('')
+    expect(page.locator('#password')).to_be_focused()
+    expect(page.locator('.demo-roles [aria-pressed=true]')).to_have_count(0)
 
 
 def test_login_demo_and_password_controls(page):

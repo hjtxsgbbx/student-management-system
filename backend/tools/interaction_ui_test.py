@@ -386,6 +386,36 @@ def test_command_palette_course_lookup_and_existing_dialog_guard(page):
     expect(page.get_by_role("dialog", name="快捷跳转")).to_have_count(0)
 
 
+def test_command_palette_reaches_course_beyond_first_30_matches(page):
+    login(page, TEACHER)
+    panel = _hold_request(page, page.get_by_role("button", name="快捷跳转").click)
+    items = [{"name": f"选修专题 {i}", "code": f"TOPIC{i}", "courseId": f"topic_{i}"}
+             for i in range(1, 31)]
+    items.append({"name": "选修专题 31", "code": "TOPIC31", "courseId": "crs_01"})
+    panel.fulfill(json={"items": items})
+    query = page.locator("#command-query")
+    results = page.locator("#command-results")
+    query.fill("选修专题")
+    expect(results.get_by_role("option")).to_have_count(30)
+    page.get_by_role("button", name="下一页结果").click(timeout=2000)
+    expect(query).to_be_focused()
+    expect(results.get_by_role("option", selected=True)).to_contain_text("选修专题 31")
+    query.press("ArrowUp")
+    expect(results.get_by_role("option", selected=True)).to_contain_text("选修专题 30")
+    query.press("ArrowDown")
+    expect(results.get_by_role("option", selected=True)).to_contain_text("选修专题 31")
+    query.fill("不匹配")
+    expect(page.locator(".command-empty")).to_be_visible()
+    expect(page.get_by_role("button", name="下一页结果")).to_be_hidden()
+    page.get_by_role("button", name="清空搜索").click()
+    expect(query).to_have_value("")
+    expect(query).to_be_focused()
+    query.fill("选修专题")
+    query.press("ArrowUp")
+    query.press("Enter")
+    expect(page).to_have_url(BASE + "/#/teacher/courses/crs_01?view=overview")
+
+
 def test_request_progress_does_not_claim_completion(page):
     login(page, TEACHER)
     # Hold real requests so a late dashboard response cannot reset a synthetic count.

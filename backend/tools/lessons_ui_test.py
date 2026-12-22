@@ -6,8 +6,8 @@ from pathlib import Path
 
 from playwright.sync_api import expect
 
-from campus_test_server import campus_engine, campus_server  # noqa: F401
-from e2e_test import browser  # noqa: F401
+from campus_test_server import campus_engine as campus_engine, campus_server
+from e2e_test import browser as browser
 from enterprise_ui_test import login
 
 
@@ -283,6 +283,50 @@ def test_lesson_cycle(browser, campus_engine):
         archive.get_by_role('link', name='回看这节课').first.click()
         expect(first).to_contain_text('折角已抚平')
         assert not errors, errors
+
+
+def test_background_refresh_keeps_lesson_search_and_reuse_source(browser, campus_engine):
+    with campus_server(campus_engine) as base, ExitStack() as stack:
+        teacher = browser.new_page(reduced_motion='reduce')
+        stack.callback(teacher.close)
+        teacher.goto(base + '/#/login')
+        login(teacher, ('teacher01', '123456'))
+        headers = teacher.evaluate('Store.headers()')
+        slots = [{'courseId': 'crs_01', 'roomId': 'rm_a', 'date': f'2026-12-{day}',
+                  'start': '09:00', 'end': '10:30'} for day in (16, 17, 18)]
+        saved = teacher.request.post(base + '/api/schedule/sessions', headers=headers,
+                                     data={'kind': 'CLASS', 'rows': slots})
+        assert saved.ok, saved.status
+        first, second, _ = saved.json()['saved']
+        lesson = base + '/#/lessons/crs_01?session='
+        for session, title in [(first, '数据库基础'), (second, '连表专题')]:
+            teacher.goto(lesson + session)
+            teacher.locator('[data-do=example]').click()
+            teacher.locator('[name=goal]').fill(title)
+            teacher.locator('[data-do=save]').click()
+            expect(teacher.locator('#lesson-status')).to_contain_text('草稿已保存')
+        teacher.goto(lesson + 'class_01')
+        expect(teacher.locator('#lesson-select')).to_have_value('class_01')
+        query = teacher.locator('#lesson-query')
+        source = teacher.locator('#lesson-source')
+        query.fill('专题')
+        source.select_option(second)
+        teacher.locator('[data-panel=prep]').click()
+        # A timetable change remounts the lesson while the teacher has no field focused.
+        moved = teacher.request.put(base + '/api/schedule/sessions/class_01', headers=headers,
+                                    data={'version': 1, 'slot': {**slots[0], 'date': '2026-12-19'}})
+        assert moved.ok, moved.status
+        expect(teacher.locator('#lesson-select option:checked')).to_contain_text('2026-12-19', timeout=10000)
+        expect(query).to_have_value('专题')
+        expect(teacher.locator('#lesson-select option')).to_have_count(2)
+        expect(source).to_have_value(second)
+        original = query.element_handle()
+        teacher.locator('[data-do=refresh]').click()
+        original.wait_for_element_state('hidden')
+        expect(query).to_have_value('专题')
+        expect(source).to_have_value(second)
+        teacher.locator('[data-do=reuse]').click()
+        expect(teacher.locator('[name=goal]')).to_have_value('连表专题')
 
 
 def test_second_device_recovers_without_discarding_a_form(browser, campus_engine):

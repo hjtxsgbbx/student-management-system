@@ -2,6 +2,7 @@ package com.example.sms.schedule;
 
 import com.example.sms.schedule.ScheduleStore.Opening;
 import com.example.sms.schedule.ScheduleStore.SwitchSource;
+import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -17,15 +18,17 @@ import org.springframework.stereotype.Repository;
 @Repository
 class EnrollmentPreviews {
     private final NamedParameterJdbcTemplate jdbc;
+    private final AcademicRules rules;
 
-    EnrollmentPreviews(NamedParameterJdbcTemplate jdbc) {
+    EnrollmentPreviews(NamedParameterJdbcTemplate jdbc, AcademicRules rules) {
         this.jdbc = jdbc;
+        this.rules = rules;
     }
 
     record Overlap(int week, LocalDate date, LocalTime start, LocalTime end, String kind,
                    String otherKind, String otherCode, String otherName) {}
     record Preview(List<Overlap> conflicts, Integer estimatedPosition, int affectedLeaves, String blockedReason) {}
-    private record Departure(boolean locked, int leaves) {}
+    private record Departure(String blockReason, int leaves) {}
 
     Map<String, Preview> forPage(String student, List<Opening> courses,
                                  Map<String, SwitchSource> sources, LocalDate today) {
@@ -34,19 +37,26 @@ class EnrollmentPreviews {
         var blocks = admissionBlocks(student, targets);
         var departures = departures(student, sources);
         var overlaps = overlaps(student, targets, sources);
+        var balances = new HashMap<String, AcademicRules.Credits>();
+        var terms = targets.stream().map(Opening::termId).distinct().toList();
+        for (var credit : rules.creditsForTerms(student, terms)) balances.put(credit.termId(), credit);
         var result = new HashMap<String, Preview>();
         for (Opening c : targets) {
             SwitchSource source = sources.get(c.courseId());
             var departure = source == null ? null : departures.get(source.courseId());
             var conflicts = overlaps.getOrDefault(c.courseId(), List.of());
             String reason = blocks.get(c.courseId());
-            if (departure != null && departure.locked()) {
-                reason = "原班已有成绩、考核记录或成绩单已确认，暂不能换班";
+            if (departure != null && departure.blockReason() != null) {
+                reason = departure.blockReason();
+            } else if (reason == null) {
+                // switchSources only pairs sections with equal credits in the same term.
+                reason = balances.get(c.termId()).blockReason(source == null ? c.credits() : BigDecimal.ZERO);
             }
             int limit = c.roomLimit() == null ? c.capacity() : Math.min(c.capacity(), c.roomLimit());
             boolean open = !today.isAfter(c.addClosesOn()) && (c.addOpensOn() == null || !today.isBefore(c.addOpensOn()));
             // This is the entry position, before any immediate promotions. A switch never joins the queue.
-            Integer position = open && source == null && c.position() == null && reason == null && conflicts.isEmpty()
+            boolean timeAllowed = conflicts.isEmpty() || (c.conflictAllowed() && c.conflictApproved());
+            Integer position = open && source == null && c.position() == null && reason == null && timeAllowed
                     && (c.enrolled() >= limit || c.waiting() > 0) ? c.waiting() + 1 : null;
             result.put(c.courseId(), new Preview(conflicts, position, departure == null ? 0 : departure.leaves(), reason));
         }
@@ -111,11 +121,15 @@ class EnrollmentPreviews {
         if (sources.isEmpty()) return Map.of();
         var ids = sources.values().stream().map(SwitchSource::courseId).distinct().toList();
         var result = new HashMap<String, Departure>();
-        // Match MemberService.departUnderLock and AttendanceService's archive filter. Never return scores or reasons.
+        // Match departure and leave archiving without exposing scores or application details.
         jdbc.query("""
-                SELECT m.course_id, (sh.status='CONFIRMED' OR s.score IS NOT NULL
+                SELECT m.course_id, CASE WHEN sh.status='CONFIRMED' OR s.score IS NOT NULL
                         OR rc.practice_score IS NOT NULL OR rc.routine_score IS NOT NULL OR rc.exam_score IS NOT NULL
-                        OR rc.exam_state IN ('ABSENT','DEFERRED')),
+                        OR rc.exam_state IN ('ABSENT','DEFERRED')
+                       THEN '原班已有成绩、考核记录或成绩单已确认，暂不能换班'
+                       WHEN EXISTS (SELECT 1 FROM academic_request r WHERE r.course_id=m.course_id
+                            AND r.actor_id=m.student_id AND r.kind='DEFER' AND r.open_key IS NOT NULL)
+                       THEN '原班缓考审批中，请先撤回申请或等待审批结果' END,
                        (SELECT COUNT(*) FROM campus_session cs JOIN campus_attendance a ON a.session_id=cs.session_id
                         WHERE cs.course_id=m.course_id AND cs.roll_taken=0 AND a.student_id=m.student_id
                           AND a.leave_status IS NOT NULL)
@@ -125,7 +139,7 @@ class EnrollmentPreviews {
                 LEFT JOIN result_component rc ON rc.scoresheet_id=sh.scoresheet_id AND rc.student_id=m.student_id
                 WHERE m.student_id=:student AND m.course_id IN (:sources)
                 """, Map.of("sources", ids, "student", student), rs -> {
-            result.put(rs.getString(1), new Departure(rs.getBoolean(2), rs.getInt(3)));
+            result.put(rs.getString(1), new Departure(rs.getString(2), rs.getInt(3)));
         });
         return result;
     }

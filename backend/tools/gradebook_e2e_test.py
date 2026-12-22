@@ -3,7 +3,7 @@ import csv
 import io
 
 from playwright.sync_api import expect
-from e2e_test import BASE, STUDENT, TEACHER, browser, login, page  # noqa: F401
+from e2e_test import BASE, STUDENT, TEACHER, browser as browser, hold_request, login, page as page
 
 
 def test_board_filters_chart_and_opens_exact_group(page):
@@ -12,6 +12,8 @@ def test_board_filters_chart_and_opens_exact_group(page):
     expect(page.locator('#metric-recorded')).to_have_text('6 / 8')
     expect(page.locator('#band-below60')).to_have_text('3')
     page.locator('.band-choice').first.press('Enter')
+    page.locator('.band-choice').last.hover()
+    expect(page.locator('.band-choice').first).to_have_attribute('aria-pressed', 'true')
     expect(page.locator('.plot-ring b')).to_have_text('3')
     expect(page.locator('.band-inspect a')).to_have_count(2)
     expect(page.locator('.band-inspect a').first).to_have_attribute('href', '#/teacher/courses/crs_01?group=grp_01a')
@@ -72,6 +74,45 @@ def test_mobile_nav_and_empty_filter(page):
     page.select_option('#student-status', 'PASSED')
     expect(page.get_by_text('当前筛选没有课程')).to_be_visible()
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+
+
+def test_feedback_pending_save_and_sheet_refresh_protect_edits(page):
+    login(page, TEACHER)
+    page.goto(BASE + '/#/teacher/courses/crs_03?group=grp_03a')
+    search = page.locator('#score-search')
+    search.fill('张伟')
+    opener = page.locator('[data-note="stu_0101"]')
+    opener.click()
+    note = page.get_by_label('给学生的评语')
+    note.fill('请补充例子。')
+    page.keyboard.press('Escape')
+    page.locator('.decision-dialog [value=cancel]').click()
+    expect(note).to_have_value('请补充例子。')
+    save = page.locator('.note-dialog [type=submit]')
+    cancel = page.locator('.note-dialog [data-close]')
+    pending = hold_request(page, save.click, '**/feedback/stu_0101')
+    expect(note).not_to_be_editable()
+    expect(save).to_be_disabled()
+    expect(cancel).to_be_disabled()
+    page.keyboard.press('Escape')
+    expect(note).to_be_visible()
+    original = page.url
+    page.evaluate("history.back()")
+    expect(page.locator('.note-dialog[data-writing]')).to_be_visible()
+    expect(page).to_have_url(original)
+    pending.abort()
+    expect(note).to_be_editable()
+    expect(cancel).to_be_enabled()
+    expect(note).to_have_value('请补充例子。')
+    note.fill('请补充一个进程调度的例子。')
+    sheet = hold_request(page, save.click, '**/scoresheets/grp_03a?*')
+    expect(opener).to_be_disabled()
+    sheet.continue_()
+    expect(opener).to_be_enabled()
+    expect(search).to_have_value('张伟')
+    expect(opener).to_be_focused()
+    opener.click()
+    expect(note).to_have_value('请补充一个进程调度的例子。')
 
 
 def test_feedback_conflict_keeps_edits_and_shows_current_note(page):
