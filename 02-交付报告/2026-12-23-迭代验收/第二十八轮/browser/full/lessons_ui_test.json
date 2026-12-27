@@ -1,0 +1,29 @@
+{
+  "sha256": "fcd59145340a2fb49fa2341d574610c1fd5172741839730b49e2ace48d4d5211",
+  "suite": "lessons_ui_test",
+  "returnCode": 0,
+  "complete": true,
+  "python": "3.12.8",
+  "playwright": "1.58.0",
+  "pytest": "8.3.4",
+  "requestedChannel": "chromium",
+  "isolatedBrowserPath": true,
+  "utc": "2026-12-23T18:36:39+00:00",
+  "cases": [
+    {
+      "case": "test_lesson_cycle",
+      "seconds": "36.898",
+      "state": "passed"
+    },
+    {
+      "case": "test_background_refresh_keeps_lesson_search_and_reuse_source",
+      "seconds": "14.810",
+      "state": "passed"
+    },
+    {
+      "case": "test_second_device_recovers_without_discarding_a_form",
+      "seconds": "25.647",
+      "state": "passed"
+    }
+  ]
+}

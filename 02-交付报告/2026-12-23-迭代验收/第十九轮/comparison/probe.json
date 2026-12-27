@@ -1,0 +1,837 @@
+{
+  "mode": "probe",
+  "passed": true,
+  "controls": [
+    {
+      "stage": "setup",
+      "role": "office",
+      "path": "academic/policies",
+      "method": "PUT",
+      "status": 200,
+      "payload": {
+        "termId": "term_autumn",
+        "classId": "",
+        "version": 0,
+        "allowConflict": false,
+        "requireApproval": true,
+        "creditLimit": null
+      }
+    },
+    {
+      "stage": "setup",
+      "role": "teacher",
+      "path": "schedule",
+      "method": "GET",
+      "status": 200,
+      "payload": null
+    },
+    {
+      "stage": "setup",
+      "role": "student",
+      "path": "schedule",
+      "method": "GET",
+      "status": 200,
+      "payload": null
+    },
+    {
+      "stage": "setup",
+      "role": "teacher",
+      "path": "teacher/courses/crs_01/members",
+      "method": "GET",
+      "status": 200,
+      "payload": null
+    },
+    {
+      "stage": "setup",
+      "role": "office",
+      "path": "schedule",
+      "method": "GET",
+      "status": 200,
+      "payload": null
+    },
+    {
+      "stage": "setup",
+      "role": "teacher",
+      "path": "academic/requests",
+      "method": "POST",
+      "status": 200,
+      "payload": {
+        "kind": "EXTRA",
+        "reason": "四周实验课，请核对教室",
+        "courseId": "crs_01",
+        "slot": {
+          "courseId": "crs_01",
+          "roomId": "rm_a",
+          "date": "2038-01-04",
+          "start": "09:00",
+          "end": "10:30"
+        },
+        "weeklyStarts": [
+          540,
+          540,
+          540,
+          540
+        ],
+        "expectedRevision": 0,
+        "expectedCode": "JAVA2026A"
+      }
+    },
+    {
+      "stage": "setup",
+      "role": "office",
+      "path": "academic/requests/1ab7ff9dadd34a1b8ff37043a03eaaa7/decision",
+      "method": "POST",
+      "status": 200,
+      "payload": {
+        "action": "REJECT",
+        "version": 1,
+        "note": "后三周上午有冲突，请重新核对。"
+      }
+    },
+    {
+      "stage": "setup",
+      "role": "office",
+      "path": "schedule/sessions",
+      "method": "POST",
+      "status": 200,
+      "payload": {
+        "kind": "CLASS",
+        "rows": [
+          {
+            "courseId": "crs_02",
+            "roomId": "rm_a",
+            "date": "2038-01-11",
+            "start": "09:00",
+            "end": "10:30"
+          },
+          {
+            "courseId": "crs_02",
+            "roomId": "rm_a",
+            "date": "2038-01-18",
+            "start": "06:00",
+            "end": "14:00"
+          },
+          {
+            "courseId": "crs_02",
+            "roomId": "rm_a",
+            "date": "2038-01-25",
+            "start": "06:00",
+            "end": "15:00"
+          }
+        ]
+      }
+    },
+    {
+      "stage": "setup",
+      "role": "office",
+      "path": "schedule",
+      "method": "GET",
+      "status": 200,
+      "payload": null
+    },
+    {
+      "stage": "setup",
+      "role": "office",
+      "path": "academic?page=1",
+      "method": "GET",
+      "status": 200,
+      "payload": null
+    },
+    {
+      "stage": "setup",
+      "role": "office",
+      "path": "schedule",
+      "method": "GET",
+      "status": 200,
+      "payload": null
+    },
+    {
+      "stage": "teacher",
+      "role": "office",
+      "path": "academic?page=1",
+      "method": "GET",
+      "status": 200,
+      "payload": null
+    },
+    {
+      "stage": "teacher",
+      "role": "office",
+      "path": "schedule",
+      "method": "GET",
+      "status": 200,
+      "payload": null
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "stage": "setup",
+      "role": "office",
+      "afterAction": 0,
+      "records": [
+        {
+          "request_id": "1ab7ff9dadd34a1b8ff37043a03eaaa7",
+          "kind": "EXTRA",
+          "actor_id": "t_01",
+          "actor_role": "TEACHER",
+          "actor_name": "李明",
+          "term_id": "term_autumn",
+          "course_id": "crs_01",
+          "summary": "JAVA2026A · JavaWeb 应用开发 → 2038-01-04 09:00–10:30 明德楼 302 · 共 4 周，至 2038-01-25",
+          "reason": "四周实验课，请核对教室",
+          "evidence": null,
+          "status": "REJECTED",
+          "version": 2,
+          "teacher_note": null,
+          "teacher_id": "t_01",
+          "decision": "后三周上午有冲突，请重新核对。",
+          "reviewed_by": "adm_01",
+          "submitted_at": "2026-12-23T23:28:16+08:00",
+          "teacher_at": null,
+          "decided_at": "2026-12-23T23:28:16+08:00",
+          "actor_sno": null,
+          "weeklySlots": [
+            {
+              "date": "2038-01-04",
+              "roomName": "明德楼 302",
+              "start": "09:00",
+              "end": "10:30",
+              "roomId": "rm_a"
+            },
+            {
+              "date": "2038-01-11",
+              "roomName": "明德楼 302",
+              "start": "09:00",
+              "end": "10:30",
+              "roomId": "rm_a"
+            },
+            {
+              "date": "2038-01-18",
+              "roomName": "明德楼 302",
+              "start": "09:00",
+              "end": "10:30",
+              "roomId": "rm_a"
+            },
+            {
+              "date": "2038-01-25",
+              "roomName": "明德楼 302",
+              "start": "09:00",
+              "end": "10:30",
+              "roomId": "rm_a"
+            }
+          ]
+        }
+      ],
+      "added": [],
+      "existingIntact": true
+    },
+    {
+      "stage": "teacher",
+      "role": "office",
+      "afterAction": 6,
+      "records": [
+        {
+          "request_id": "1ab7ff9dadd34a1b8ff37043a03eaaa7",
+          "kind": "EXTRA",
+          "actor_id": "t_01",
+          "actor_role": "TEACHER",
+          "actor_name": "李明",
+          "term_id": "term_autumn",
+          "course_id": "crs_01",
+          "summary": "JAVA2026A · JavaWeb 应用开发 → 2038-01-04 09:00–10:30 明德楼 302 · 共 4 周，至 2038-01-25",
+          "reason": "四周实验课，请核对教室",
+          "evidence": null,
+          "status": "REJECTED",
+          "version": 2,
+          "teacher_note": null,
+          "teacher_id": "t_01",
+          "decision": "后三周上午有冲突，请重新核对。",
+          "reviewed_by": "adm_01",
+          "submitted_at": "2026-12-23T23:28:16+08:00",
+          "teacher_at": null,
+          "decided_at": "2026-12-23T23:28:16+08:00",
+          "actor_sno": null,
+          "weeklySlots": [
+            {
+              "date": "2038-01-04",
+              "roomName": "明德楼 302",
+              "start": "09:00",
+              "end": "10:30",
+              "roomId": "rm_a"
+            },
+            {
+              "date": "2038-01-11",
+              "roomName": "明德楼 302",
+              "start": "09:00",
+              "end": "10:30",
+              "roomId": "rm_a"
+            },
+            {
+              "date": "2038-01-18",
+              "roomName": "明德楼 302",
+              "start": "09:00",
+              "end": "10:30",
+              "roomId": "rm_a"
+            },
+            {
+              "date": "2038-01-25",
+              "roomName": "明德楼 302",
+              "start": "09:00",
+              "end": "10:30",
+              "roomId": "rm_a"
+            }
+          ]
+        }
+      ],
+      "added": [],
+      "existingIntact": true
+    }
+  ],
+  "screenshots": [
+    "probe-no-solution.png"
+  ],
+  "ui": [
+    {
+      "phase": "teacher",
+      "n": 1,
+      "action": "打开课表",
+      "completed": true
+    },
+    {
+      "phase": "teacher",
+      "n": 2,
+      "action": "新增安排",
+      "completed": true
+    },
+    {
+      "phase": "teacher",
+      "n": 3,
+      "action": "填写 courseId=crs_01",
+      "completed": true
+    },
+    {
+      "phase": "teacher",
+      "n": 4,
+      "action": "填写 date=2038-01-04",
+      "completed": true
+    },
+    {
+      "phase": "teacher",
+      "n": 5,
+      "action": "填写 weeks=4",
+      "completed": true
+    },
+    {
+      "phase": "teacher",
+      "n": 6,
+      "action": "查找可用时段",
+      "completed": true
+    }
+  ],
+  "network": [
+    {
+      "phase": "teacher",
+      "role": "teacher",
+      "method": "GET",
+      "path": "/api/schedule",
+      "query": "",
+      "status": 200,
+      "action": 1
+    },
+    {
+      "phase": "teacher",
+      "role": "teacher",
+      "method": "POST",
+      "path": "/api/schedule/suggestions",
+      "query": "",
+      "status": 200,
+      "action": 6,
+      "payload": {
+        "slot": {
+          "courseId": "crs_01",
+          "roomId": "rm_a",
+          "date": "2038-01-04",
+          "start": "09:00",
+          "end": "10:30"
+        },
+        "weeks": 4,
+        "kind": "CLASS"
+      },
+      "result": {
+        "weeks": 4,
+        "lastDate": "2038-01-25",
+        "enrolled": 8,
+        "suitableRooms": 2,
+        "roomTooSmall": false,
+        "conflictWeeks": [
+          2,
+          3,
+          4
+        ],
+        "availableStarts": 0,
+        "choices": [],
+        "sameRoom": [],
+        "spread": [],
+        "roomTimeline": [
+          {
+            "start": "06:00:00",
+            "end": "07:30:00",
+            "conflictWeeks": [
+              3,
+              4
+            ]
+          },
+          {
+            "start": "06:15:00",
+            "end": "07:45:00",
+            "conflictWeeks": [
+              3,
+              4
+            ]
+          },
+          {
+            "start": "06:30:00",
+            "end": "08:00:00",
+            "conflictWeeks": [
+              3,
+              4
+            ]
+          },
+          {
+            "start": "06:45:00",
+            "end": "08:15:00",
+            "conflictWeeks": [
+              3,
+              4
+            ]
+          },
+          {
+            "start": "07:00:00",
+            "end": "08:30:00",
+            "conflictWeeks": [
+              3,
+              4
+            ]
+          },
+          {
+            "start": "07:15:00",
+            "end": "08:45:00",
+            "conflictWeeks": [
+              3,
+              4
+            ]
+          },
+          {
+            "start": "07:30:00",
+            "end": "09:00:00",
+            "conflictWeeks": [
+              3,
+              4
+            ]
+          },
+          {
+            "start": "07:45:00",
+            "end": "09:15:00",
+            "conflictWeeks": [
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "start": "08:00:00",
+            "end": "09:30:00",
+            "conflictWeeks": [
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "start": "08:15:00",
+            "end": "09:45:00",
+            "conflictWeeks": [
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "start": "08:30:00",
+            "end": "10:00:00",
+            "conflictWeeks": [
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "start": "08:45:00",
+            "end": "10:15:00",
+            "conflictWeeks": [
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "start": "09:00:00",
+            "end": "10:30:00",
+            "conflictWeeks": [
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "start": "09:15:00",
+            "end": "10:45:00",
+            "conflictWeeks": [
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "start": "09:30:00",
+            "end": "11:00:00",
+            "conflictWeeks": [
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "start": "09:45:00",
+            "end": "11:15:00",
+            "conflictWeeks": [
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "start": "10:00:00",
+            "end": "11:30:00",
+            "conflictWeeks": [
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "start": "10:15:00",
+            "end": "11:45:00",
+            "conflictWeeks": [
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "start": "10:30:00",
+            "end": "12:00:00",
+            "conflictWeeks": [
+              3,
+              4
+            ]
+          },
+          {
+            "start": "10:45:00",
+            "end": "12:15:00",
+            "conflictWeeks": [
+              3,
+              4
+            ]
+          },
+          {
+            "start": "11:00:00",
+            "end": "12:30:00",
+            "conflictWeeks": [
+              3,
+              4
+            ]
+          },
+          {
+            "start": "11:15:00",
+            "end": "12:45:00",
+            "conflictWeeks": [
+              3,
+              4
+            ]
+          },
+          {
+            "start": "11:30:00",
+            "end": "13:00:00",
+            "conflictWeeks": [
+              3,
+              4
+            ]
+          },
+          {
+            "start": "11:45:00",
+            "end": "13:15:00",
+            "conflictWeeks": [
+              3,
+              4
+            ]
+          },
+          {
+            "start": "12:00:00",
+            "end": "13:30:00",
+            "conflictWeeks": [
+              3,
+              4
+            ]
+          }
+        ],
+        "approvalRequired": true,
+        "today": "2026-12-23",
+        "localTime": "23:28:18.5844438"
+      }
+    }
+  ],
+  "readback": {},
+  "parent": "1ab7ff9dadd34a1b8ff37043a03eaaa7",
+  "memberIds": [
+    "stu_0101",
+    "stu_0102",
+    "stu_0103",
+    "stu_0104",
+    "stu_0201",
+    "stu_0202",
+    "stu_0203",
+    "stu_0204"
+  ],
+  "baseline": [
+    {
+      "sessionId": "class_01",
+      "courseId": "crs_01",
+      "kind": "CLASS",
+      "date": "2037-12-14",
+      "start": "09:00:00",
+      "end": "10:30:00",
+      "roomId": "rm_a",
+      "version": 1,
+      "rollTaken": false,
+      "pending": 0,
+      "hasLeave": false,
+      "hasArchivedLeave": false
+    },
+    {
+      "sessionId": "class_02",
+      "courseId": "crs_02",
+      "kind": "CLASS",
+      "date": "2037-12-15",
+      "start": "14:00:00",
+      "end": "15:30:00",
+      "roomId": "rm_b",
+      "version": 1,
+      "rollTaken": false,
+      "pending": 0,
+      "hasLeave": false,
+      "hasArchivedLeave": false
+    },
+    {
+      "sessionId": "exam_01",
+      "courseId": "crs_01",
+      "kind": "EXAM",
+      "date": "2038-01-08",
+      "start": "09:00:00",
+      "end": "11:00:00",
+      "roomId": "rm_a",
+      "version": 1,
+      "rollTaken": false,
+      "pending": 0,
+      "hasLeave": false,
+      "hasArchivedLeave": false
+    },
+    {
+      "sessionId": "c5b5f75f724b4b2796b62f9555a407b3",
+      "courseId": "crs_02",
+      "kind": "CLASS",
+      "date": "2038-01-11",
+      "start": "09:00:00",
+      "end": "10:30:00",
+      "roomId": "rm_a",
+      "version": 1,
+      "rollTaken": false,
+      "pending": 0,
+      "hasLeave": false,
+      "hasArchivedLeave": false
+    },
+    {
+      "sessionId": "595dfe9a9edc45a89dc6f673776ade52",
+      "courseId": "crs_02",
+      "kind": "CLASS",
+      "date": "2038-01-18",
+      "start": "06:00:00",
+      "end": "14:00:00",
+      "roomId": "rm_a",
+      "version": 1,
+      "rollTaken": false,
+      "pending": 0,
+      "hasLeave": false,
+      "hasArchivedLeave": false
+    },
+    {
+      "sessionId": "3695a6818be44cfd899ff056dfec803e",
+      "courseId": "crs_02",
+      "kind": "CLASS",
+      "date": "2038-01-25",
+      "start": "06:00:00",
+      "end": "15:00:00",
+      "roomId": "rm_a",
+      "version": 1,
+      "rollTaken": false,
+      "pending": 0,
+      "hasLeave": false,
+      "hasArchivedLeave": false
+    }
+  ],
+  "task": {
+    "term": {
+      "termId": "term_autumn",
+      "classId": "",
+      "version": 0,
+      "allowConflict": false,
+      "requireApproval": true,
+      "creditLimit": null
+    },
+    "offering": {
+      "expectedRevision": 0,
+      "expectedCode": "JAVA2026A"
+    },
+    "occupied": [
+      {
+        "courseId": "crs_02",
+        "roomId": "rm_a",
+        "date": "2038-01-11",
+        "start": "09:00",
+        "end": "10:30"
+      },
+      {
+        "courseId": "crs_02",
+        "roomId": "rm_a",
+        "date": "2038-01-18",
+        "start": "06:00",
+        "end": "14:00"
+      },
+      {
+        "courseId": "crs_02",
+        "roomId": "rm_a",
+        "date": "2038-01-25",
+        "start": "06:00",
+        "end": "15:00"
+      }
+    ],
+    "original": [
+      {
+        "courseId": "crs_01",
+        "roomId": "rm_a",
+        "date": "2038-01-04",
+        "start": "09:00",
+        "end": "10:30"
+      },
+      {
+        "courseId": "crs_01",
+        "roomId": "rm_a",
+        "date": "2038-01-11",
+        "start": "09:00",
+        "end": "10:30"
+      },
+      {
+        "courseId": "crs_01",
+        "roomId": "rm_a",
+        "date": "2038-01-18",
+        "start": "09:00",
+        "end": "10:30"
+      },
+      {
+        "courseId": "crs_01",
+        "roomId": "rm_a",
+        "date": "2038-01-25",
+        "start": "09:00",
+        "end": "10:30"
+      }
+    ],
+    "goal": [
+      {
+        "courseId": "crs_01",
+        "roomId": "rm_a",
+        "date": "2038-01-04",
+        "start": "09:00",
+        "end": "10:30"
+      },
+      {
+        "courseId": "crs_01",
+        "roomId": "rm_a",
+        "date": "2038-01-11",
+        "start": "10:30",
+        "end": "12:00"
+      },
+      {
+        "courseId": "crs_01",
+        "roomId": "rm_a",
+        "date": "2038-01-18",
+        "start": "14:00",
+        "end": "15:30"
+      },
+      {
+        "courseId": "crs_01",
+        "roomId": "rm_a",
+        "date": "2038-01-25",
+        "start": "15:00",
+        "end": "16:30"
+      }
+    ]
+  },
+  "start": {
+    "teacher": "/campus/requests?view=inbox&requestId=1ab7ff9dadd34a1b8ff37043a03eaaa7",
+    "office": "/campus/home",
+    "student": "/student/today"
+  },
+  "defaults": [
+    {
+      "courseId": "crs_03",
+      "roomId": "rm_a",
+      "date": "2037-09-01",
+      "start": "09:00",
+      "end": "10:30",
+      "weeks": "1"
+    }
+  ],
+  "blocked": "原教室在第 3 周（2038-01-18）、第 4 周（2038-01-25）没有可用时段。请尝试其他教室或调整查找时间。",
+  "totals": {
+    "teacher": {
+      "actions": 6,
+      "requests": 2,
+      "posts": 1
+    },
+    "office": {
+      "actions": 0,
+      "requests": 0,
+      "posts": 0
+    },
+    "teacher-readback": {
+      "actions": 0,
+      "requests": 0,
+      "posts": 0
+    },
+    "student-readback": {
+      "actions": 0,
+      "requests": 0,
+      "posts": 0
+    },
+    "save": {
+      "actions": 6,
+      "requests": 2,
+      "posts": 1
+    },
+    "all": {
+      "actions": 6,
+      "requests": 2,
+      "posts": 1
+    }
+  }
+}

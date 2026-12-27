@@ -1,0 +1,1882 @@
+{
+  "jarSha256": "1d00dab1236edb653659e898fc9b473161f07ad8a30aee2b3932cffa506aed12",
+  "scriptSHA256": "105f854af812759bfe7346bf8ccd831d7174156bf1d8b2d6ecea8cd89ddd4999",
+  "humanAttempts": 0,
+  "costScriptSHA256": "5e1d243a859dfb783e1b1e61764a2dbe3f199e4d13817cd3ace176dec3cfae2e",
+  "attempt": {
+    "mode": "guided",
+    "lateBooking": true,
+    "stage": "verified",
+    "screenshots": [
+      "guided-retry-submit-1.png",
+      "guided-retry-review-1.png",
+      "guided-retry-blocked.png",
+      "guided-retry-rejected.png",
+      "guided-retry-prefilled.png",
+      "guided-retry-submit-2.png",
+      "guided-retry-sent.png",
+      "guided-retry-review-2.png"
+    ],
+    "applications": [
+      {
+        "status": "REJECTED",
+        "id": "b04d9167caef4b399a5b8daaa401e7fb",
+        "reason": "三周实验室分时开放，请按每周可用时段补课",
+        "rows": [
+          {
+            "courseId": "crs_01",
+            "roomId": "rm_a",
+            "date": "2027-01-12",
+            "start": "10:30",
+            "end": "12:00"
+          },
+          {
+            "courseId": "crs_01",
+            "roomId": "rm_a",
+            "date": "2027-01-19",
+            "start": "07:30",
+            "end": "09:00"
+          },
+          {
+            "courseId": "crs_01",
+            "roomId": "rm_a",
+            "date": "2027-01-26",
+            "start": "09:00",
+            "end": "10:30"
+          }
+        ],
+        "version": 2,
+        "decision": "第三周 1 月 26 日教室和教师时间冲突，请重新排课。"
+      },
+      {
+        "status": "APPROVED",
+        "id": "bfa3ca8302854aff85311a5e6376319f",
+        "reason": "第三周已改到七点半，请重新审核三周补课安排",
+        "rows": [
+          {
+            "courseId": "crs_01",
+            "roomId": "rm_a",
+            "date": "2027-01-12",
+            "start": "10:30",
+            "end": "12:00"
+          },
+          {
+            "courseId": "crs_01",
+            "roomId": "rm_a",
+            "date": "2027-01-19",
+            "start": "07:30",
+            "end": "09:00"
+          },
+          {
+            "courseId": "crs_01",
+            "roomId": "rm_a",
+            "date": "2027-01-26",
+            "start": "07:30",
+            "end": "09:00"
+          }
+        ],
+        "version": 2,
+        "decision": "已核对三周实验室开放时间，同意补课"
+      }
+    ],
+    "audit": [
+      {
+        "stage": "check-no-save-1",
+        "role": "office",
+        "records": [
+          {
+            "request_id": "b04d9167caef4b399a5b8daaa401e7fb",
+            "kind": "EXTRA",
+            "actor_id": "t_01",
+            "actor_role": "TEACHER",
+            "actor_name": "李明",
+            "term_id": "term_autumn",
+            "course_id": "crs_01",
+            "summary": "JAVA2026A · JavaWeb 应用开发 → 2027-01-12 10:30–12:00 明德楼 302 · 共 3 周，至 2027-01-26",
+            "reason": "三周实验室分时开放，请按每周可用时段补课",
+            "evidence": null,
+            "status": "OFFICE",
+            "version": 1,
+            "teacher_note": null,
+            "teacher_id": "t_01",
+            "decision": null,
+            "reviewed_by": null,
+            "submitted_at": "2026-12-23T18:33:25",
+            "teacher_at": null,
+            "decided_at": null,
+            "actor_sno": null,
+            "weeklySlots": [
+              {
+                "date": "2027-01-12",
+                "roomName": "明德楼 302",
+                "start": "10:30",
+                "end": "12:00",
+                "roomId": "rm_a"
+              },
+              {
+                "date": "2027-01-19",
+                "roomName": "明德楼 302",
+                "start": "07:30",
+                "end": "09:00",
+                "roomId": "rm_a"
+              },
+              {
+                "date": "2027-01-26",
+                "roomName": "明德楼 302",
+                "start": "09:00",
+                "end": "10:30",
+                "roomId": "rm_a"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "stage": "check-atomic-rejection",
+        "role": "office",
+        "records": [
+          {
+            "request_id": "b04d9167caef4b399a5b8daaa401e7fb",
+            "kind": "EXTRA",
+            "actor_id": "t_01",
+            "actor_role": "TEACHER",
+            "actor_name": "李明",
+            "term_id": "term_autumn",
+            "course_id": "crs_01",
+            "summary": "JAVA2026A · JavaWeb 应用开发 → 2027-01-12 10:30–12:00 明德楼 302 · 共 3 周，至 2027-01-26",
+            "reason": "三周实验室分时开放，请按每周可用时段补课",
+            "evidence": null,
+            "status": "OFFICE",
+            "version": 1,
+            "teacher_note": null,
+            "teacher_id": "t_01",
+            "decision": null,
+            "reviewed_by": null,
+            "submitted_at": "2026-12-23T18:33:25",
+            "teacher_at": null,
+            "decided_at": null,
+            "actor_sno": null,
+            "weeklySlots": [
+              {
+                "date": "2027-01-12",
+                "roomName": "明德楼 302",
+                "start": "10:30",
+                "end": "12:00",
+                "roomId": "rm_a"
+              },
+              {
+                "date": "2027-01-19",
+                "roomName": "明德楼 302",
+                "start": "07:30",
+                "end": "09:00",
+                "roomId": "rm_a"
+              },
+              {
+                "date": "2027-01-26",
+                "roomName": "明德楼 302",
+                "start": "09:00",
+                "end": "10:30",
+                "roomId": "rm_a"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "stage": "check-rejected",
+        "role": "office",
+        "records": [
+          {
+            "request_id": "b04d9167caef4b399a5b8daaa401e7fb",
+            "kind": "EXTRA",
+            "actor_id": "t_01",
+            "actor_role": "TEACHER",
+            "actor_name": "李明",
+            "term_id": "term_autumn",
+            "course_id": "crs_01",
+            "summary": "JAVA2026A · JavaWeb 应用开发 → 2027-01-12 10:30–12:00 明德楼 302 · 共 3 周，至 2027-01-26",
+            "reason": "三周实验室分时开放，请按每周可用时段补课",
+            "evidence": null,
+            "status": "REJECTED",
+            "version": 2,
+            "teacher_note": null,
+            "teacher_id": "t_01",
+            "decision": "第三周 1 月 26 日教室和教师时间冲突，请重新排课。",
+            "reviewed_by": "adm_01",
+            "submitted_at": "2026-12-23T18:33:25",
+            "teacher_at": null,
+            "decided_at": "2026-12-23T18:33:26",
+            "actor_sno": null,
+            "weeklySlots": [
+              {
+                "date": "2027-01-12",
+                "roomName": "明德楼 302",
+                "start": "10:30",
+                "end": "12:00",
+                "roomId": "rm_a"
+              },
+              {
+                "date": "2027-01-19",
+                "roomName": "明德楼 302",
+                "start": "07:30",
+                "end": "09:00",
+                "roomId": "rm_a"
+              },
+              {
+                "date": "2027-01-26",
+                "roomName": "明德楼 302",
+                "start": "09:00",
+                "end": "10:30",
+                "roomId": "rm_a"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "stage": "check-retry-preview",
+        "role": "office",
+        "records": [
+          {
+            "request_id": "b04d9167caef4b399a5b8daaa401e7fb",
+            "kind": "EXTRA",
+            "actor_id": "t_01",
+            "actor_role": "TEACHER",
+            "actor_name": "李明",
+            "term_id": "term_autumn",
+            "course_id": "crs_01",
+            "summary": "JAVA2026A · JavaWeb 应用开发 → 2027-01-12 10:30–12:00 明德楼 302 · 共 3 周，至 2027-01-26",
+            "reason": "三周实验室分时开放，请按每周可用时段补课",
+            "evidence": null,
+            "status": "REJECTED",
+            "version": 2,
+            "teacher_note": null,
+            "teacher_id": "t_01",
+            "decision": "第三周 1 月 26 日教室和教师时间冲突，请重新排课。",
+            "reviewed_by": "adm_01",
+            "submitted_at": "2026-12-23T18:33:25",
+            "teacher_at": null,
+            "decided_at": "2026-12-23T18:33:26",
+            "actor_sno": null,
+            "weeklySlots": [
+              {
+                "date": "2027-01-12",
+                "roomName": "明德楼 302",
+                "start": "10:30",
+                "end": "12:00",
+                "roomId": "rm_a"
+              },
+              {
+                "date": "2027-01-19",
+                "roomName": "明德楼 302",
+                "start": "07:30",
+                "end": "09:00",
+                "roomId": "rm_a"
+              },
+              {
+                "date": "2027-01-26",
+                "roomName": "明德楼 302",
+                "start": "09:00",
+                "end": "10:30",
+                "roomId": "rm_a"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "stage": "check-no-save-2",
+        "role": "office",
+        "records": [
+          {
+            "request_id": "bfa3ca8302854aff85311a5e6376319f",
+            "kind": "EXTRA",
+            "actor_id": "t_01",
+            "actor_role": "TEACHER",
+            "actor_name": "李明",
+            "term_id": "term_autumn",
+            "course_id": "crs_01",
+            "summary": "JAVA2026A · JavaWeb 应用开发 → 2027-01-12 10:30–12:00 明德楼 302 · 共 3 周，至 2027-01-26",
+            "reason": "第三周已改到七点半，请重新审核三周补课安排",
+            "evidence": null,
+            "status": "OFFICE",
+            "version": 1,
+            "teacher_note": null,
+            "teacher_id": "t_01",
+            "decision": null,
+            "reviewed_by": null,
+            "submitted_at": "2026-12-23T18:33:28",
+            "teacher_at": null,
+            "decided_at": null,
+            "actor_sno": null,
+            "retryOf": "b04d9167caef4b399a5b8daaa401e7fb",
+            "weeklySlots": [
+              {
+                "date": "2027-01-12",
+                "roomName": "明德楼 302",
+                "start": "10:30",
+                "end": "12:00",
+                "roomId": "rm_a"
+              },
+              {
+                "date": "2027-01-19",
+                "roomName": "明德楼 302",
+                "start": "07:30",
+                "end": "09:00",
+                "roomId": "rm_a"
+              },
+              {
+                "date": "2027-01-26",
+                "roomName": "明德楼 302",
+                "start": "07:30",
+                "end": "09:00",
+                "roomId": "rm_a"
+              }
+            ]
+          },
+          {
+            "request_id": "b04d9167caef4b399a5b8daaa401e7fb",
+            "kind": "EXTRA",
+            "actor_id": "t_01",
+            "actor_role": "TEACHER",
+            "actor_name": "李明",
+            "term_id": "term_autumn",
+            "course_id": "crs_01",
+            "summary": "JAVA2026A · JavaWeb 应用开发 → 2027-01-12 10:30–12:00 明德楼 302 · 共 3 周，至 2027-01-26",
+            "reason": "三周实验室分时开放，请按每周可用时段补课",
+            "evidence": null,
+            "status": "REJECTED",
+            "version": 2,
+            "teacher_note": null,
+            "teacher_id": "t_01",
+            "decision": "第三周 1 月 26 日教室和教师时间冲突，请重新排课。",
+            "reviewed_by": "adm_01",
+            "submitted_at": "2026-12-23T18:33:25",
+            "teacher_at": null,
+            "decided_at": "2026-12-23T18:33:26",
+            "actor_sno": null,
+            "weeklySlots": [
+              {
+                "date": "2027-01-12",
+                "roomName": "明德楼 302",
+                "start": "10:30",
+                "end": "12:00",
+                "roomId": "rm_a"
+              },
+              {
+                "date": "2027-01-19",
+                "roomName": "明德楼 302",
+                "start": "07:30",
+                "end": "09:00",
+                "roomId": "rm_a"
+              },
+              {
+                "date": "2027-01-26",
+                "roomName": "明德楼 302",
+                "start": "09:00",
+                "end": "10:30",
+                "roomId": "rm_a"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "stage": "check-persistence",
+        "role": "office",
+        "records": [
+          {
+            "request_id": "bfa3ca8302854aff85311a5e6376319f",
+            "kind": "EXTRA",
+            "actor_id": "t_01",
+            "actor_role": "TEACHER",
+            "actor_name": "李明",
+            "term_id": "term_autumn",
+            "course_id": "crs_01",
+            "summary": "JAVA2026A · JavaWeb 应用开发 → 2027-01-12 10:30–12:00 明德楼 302 · 共 3 周，至 2027-01-26",
+            "reason": "第三周已改到七点半，请重新审核三周补课安排",
+            "evidence": null,
+            "status": "APPROVED",
+            "version": 2,
+            "teacher_note": null,
+            "teacher_id": "t_01",
+            "decision": "已核对三周实验室开放时间，同意补课",
+            "reviewed_by": "adm_01",
+            "submitted_at": "2026-12-23T18:33:28",
+            "teacher_at": null,
+            "decided_at": "2026-12-23T18:33:28",
+            "actor_sno": null,
+            "retryOf": "b04d9167caef4b399a5b8daaa401e7fb",
+            "weeklySlots": [
+              {
+                "date": "2027-01-12",
+                "roomName": "明德楼 302",
+                "start": "10:30",
+                "end": "12:00",
+                "roomId": "rm_a"
+              },
+              {
+                "date": "2027-01-19",
+                "roomName": "明德楼 302",
+                "start": "07:30",
+                "end": "09:00",
+                "roomId": "rm_a"
+              },
+              {
+                "date": "2027-01-26",
+                "roomName": "明德楼 302",
+                "start": "07:30",
+                "end": "09:00",
+                "roomId": "rm_a"
+              }
+            ]
+          },
+          {
+            "request_id": "b04d9167caef4b399a5b8daaa401e7fb",
+            "kind": "EXTRA",
+            "actor_id": "t_01",
+            "actor_role": "TEACHER",
+            "actor_name": "李明",
+            "term_id": "term_autumn",
+            "course_id": "crs_01",
+            "summary": "JAVA2026A · JavaWeb 应用开发 → 2027-01-12 10:30–12:00 明德楼 302 · 共 3 周，至 2027-01-26",
+            "reason": "三周实验室分时开放，请按每周可用时段补课",
+            "evidence": null,
+            "status": "REJECTED",
+            "version": 2,
+            "teacher_note": null,
+            "teacher_id": "t_01",
+            "decision": "第三周 1 月 26 日教室和教师时间冲突，请重新排课。",
+            "reviewed_by": "adm_01",
+            "submitted_at": "2026-12-23T18:33:25",
+            "teacher_at": null,
+            "decided_at": "2026-12-23T18:33:26",
+            "actor_sno": null,
+            "weeklySlots": [
+              {
+                "date": "2027-01-12",
+                "roomName": "明德楼 302",
+                "start": "10:30",
+                "end": "12:00",
+                "roomId": "rm_a"
+              },
+              {
+                "date": "2027-01-19",
+                "roomName": "明德楼 302",
+                "start": "07:30",
+                "end": "09:00",
+                "roomId": "rm_a"
+              },
+              {
+                "date": "2027-01-26",
+                "roomName": "明德楼 302",
+                "start": "09:00",
+                "end": "10:30",
+                "roomId": "rm_a"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "stage": "check-persistence",
+        "role": "teacher",
+        "records": [
+          {
+            "request_id": "bfa3ca8302854aff85311a5e6376319f",
+            "kind": "EXTRA",
+            "actor_id": "t_01",
+            "actor_role": "TEACHER",
+            "actor_name": "李明",
+            "term_id": "term_autumn",
+            "course_id": "crs_01",
+            "summary": "JAVA2026A · JavaWeb 应用开发 → 2027-01-12 10:30–12:00 明德楼 302 · 共 3 周，至 2027-01-26",
+            "reason": "第三周已改到七点半，请重新审核三周补课安排",
+            "evidence": null,
+            "status": "APPROVED",
+            "version": 2,
+            "teacher_note": null,
+            "teacher_id": "t_01",
+            "decision": "已核对三周实验室开放时间，同意补课",
+            "reviewed_by": "adm_01",
+            "submitted_at": "2026-12-23T18:33:28",
+            "teacher_at": null,
+            "decided_at": "2026-12-23T18:33:28",
+            "actor_sno": null,
+            "retryOf": "b04d9167caef4b399a5b8daaa401e7fb",
+            "weeklySlots": [
+              {
+                "date": "2027-01-12",
+                "roomName": "明德楼 302",
+                "start": "10:30",
+                "end": "12:00",
+                "roomId": "rm_a"
+              },
+              {
+                "date": "2027-01-19",
+                "roomName": "明德楼 302",
+                "start": "07:30",
+                "end": "09:00",
+                "roomId": "rm_a"
+              },
+              {
+                "date": "2027-01-26",
+                "roomName": "明德楼 302",
+                "start": "07:30",
+                "end": "09:00",
+                "roomId": "rm_a"
+              }
+            ]
+          },
+          {
+            "request_id": "b04d9167caef4b399a5b8daaa401e7fb",
+            "kind": "EXTRA",
+            "actor_id": "t_01",
+            "actor_role": "TEACHER",
+            "actor_name": "李明",
+            "term_id": "term_autumn",
+            "course_id": "crs_01",
+            "summary": "JAVA2026A · JavaWeb 应用开发 → 2027-01-12 10:30–12:00 明德楼 302 · 共 3 周，至 2027-01-26",
+            "reason": "三周实验室分时开放，请按每周可用时段补课",
+            "evidence": null,
+            "status": "REJECTED",
+            "version": 2,
+            "teacher_note": null,
+            "teacher_id": "t_01",
+            "decision": "第三周 1 月 26 日教室和教师时间冲突，请重新排课。",
+            "reviewed_by": "adm_01",
+            "submitted_at": "2026-12-23T18:33:25",
+            "teacher_at": null,
+            "decided_at": "2026-12-23T18:33:26",
+            "actor_sno": null,
+            "weeklySlots": [
+              {
+                "date": "2027-01-12",
+                "roomName": "明德楼 302",
+                "start": "10:30",
+                "end": "12:00",
+                "roomId": "rm_a"
+              },
+              {
+                "date": "2027-01-19",
+                "roomName": "明德楼 302",
+                "start": "07:30",
+                "end": "09:00",
+                "roomId": "rm_a"
+              },
+              {
+                "date": "2027-01-26",
+                "roomName": "明德楼 302",
+                "start": "09:00",
+                "end": "10:30",
+                "roomId": "rm_a"
+              }
+            ],
+            "weeklyRevision": 0
+          }
+        ]
+      }
+    ],
+    "stages": [
+      {
+        "stage": "teacher-setup-1",
+        "role": "teacher",
+        "actions": [
+          {
+            "action": "打开课表",
+            "completed": true,
+            "ms": 274.574
+          },
+          {
+            "action": "新增安排",
+            "completed": true,
+            "ms": 119.432
+          },
+          {
+            "action": "填写 courseId",
+            "completed": true,
+            "ms": 18.57
+          },
+          {
+            "action": "填写 date",
+            "completed": true,
+            "ms": 26.971
+          },
+          {
+            "action": "填写 weeks",
+            "completed": true,
+            "ms": 22.216
+          }
+        ],
+        "passed": true,
+        "atMs": 0.864,
+        "defaults": [
+          "roomId",
+          "start",
+          "end"
+        ],
+        "ms": 569.897,
+        "requestCount": 1
+      },
+      {
+        "stage": "teacher-plan-1",
+        "role": "teacher",
+        "actions": [
+          {
+            "action": "查找可用时段",
+            "completed": true,
+            "ms": 315.499
+          },
+          {
+            "action": "采用分周方案",
+            "completed": true,
+            "ms": 164.763
+          }
+        ],
+        "passed": true,
+        "atMs": 570.81,
+        "conflictWeeks": [
+          1,
+          2
+        ],
+        "weeks": [
+          "第 1 周 · 调整\n2027-01-12 · 10:30–12:00\n明德楼 302\n推后 90 分钟",
+          "第 2 周 · 调整\n2027-01-19 · 07:30–09:00\n明德楼 302\n提前 90 分钟",
+          "第 3 周 · 保留\n2027-01-26 · 09:00–10:30\n明德楼 302"
+        ],
+        "ms": 742.582,
+        "requestCount": 1
+      },
+      {
+        "stage": "teacher-generate-1",
+        "role": "teacher",
+        "actions": [
+          {
+            "action": "生成教务清单",
+            "completed": true,
+            "ms": 82.251
+          }
+        ],
+        "passed": true,
+        "atMs": 1313.43,
+        "approvalRows": [
+          1,
+          2,
+          3
+        ],
+        "generatedSha256": "0f456bc7ec329be98b0951d17b773da8893600b0756a6b594a8203383543e611",
+        "ms": 198.336,
+        "requestCount": 1
+      },
+      {
+        "stage": "teacher-reason-1",
+        "role": "teacher",
+        "actions": [
+          {
+            "action": "填写申请理由",
+            "completed": true,
+            "ms": 47.086
+          }
+        ],
+        "passed": true,
+        "atMs": 1512.288,
+        "ms": 54.905,
+        "requestCount": 0
+      },
+      {
+        "stage": "screenshot-submit-1",
+        "role": "fixture",
+        "actions": [],
+        "passed": true,
+        "atMs": 1567.244,
+        "ms": 192.089,
+        "requestCount": 0
+      },
+      {
+        "stage": "teacher-submit-1",
+        "role": "teacher",
+        "actions": [
+          {
+            "action": "提交教务审批",
+            "completed": true,
+            "ms": 78.624
+          }
+        ],
+        "passed": true,
+        "atMs": 1759.372,
+        "id": "b04d9167caef4b399a5b8daaa401e7fb",
+        "ms": 175.862,
+        "requestCount": 1
+      },
+      {
+        "stage": "office-review-1",
+        "role": "office",
+        "actions": [
+          {
+            "action": "打开申请审核",
+            "completed": true,
+            "ms": 14.86
+          },
+          {
+            "action": "填写办理意见",
+            "completed": true,
+            "ms": 27.317
+          }
+        ],
+        "passed": true,
+        "atMs": 1935.272,
+        "header": "多周安排 · JAVA2026A · JavaWeb 应用开发 → 2027-01-12 10:30–12:00 明德楼 302 · 共 3 周，至 2027-01-26\n待教务审核",
+        "weeks": [
+          "第 1 周\n2027-01-12 · 10:30–12:00\n明德楼 302",
+          "第 2 周\n2027-01-19 · 07:30–09:00\n明德楼 302",
+          "第 3 周\n2027-01-26 · 09:00–10:30\n明德楼 302"
+        ],
+        "ms": 369.263,
+        "requestCount": 1
+      },
+      {
+        "stage": "screenshot-review-1",
+        "role": "fixture",
+        "actions": [],
+        "passed": true,
+        "atMs": 2304.566,
+        "ms": 147.657,
+        "requestCount": 0
+      },
+      {
+        "stage": "check-no-save-1",
+        "role": "fixture",
+        "actions": [],
+        "passed": true,
+        "atMs": 2452.263,
+        "ms": 72.801,
+        "requestCount": 0
+      },
+      {
+        "stage": "inject-late-booking",
+        "role": "fixture",
+        "actions": [],
+        "passed": true,
+        "atMs": 2525.093,
+        "ms": 130.858,
+        "requestCount": 0
+      },
+      {
+        "stage": "office-approval-blocked",
+        "role": "office",
+        "actions": [
+          {
+            "action": "通过",
+            "completed": true,
+            "ms": 87.297
+          }
+        ],
+        "passed": true,
+        "atMs": 2655.975,
+        "failure": {
+          "code": 409,
+          "error": "SCHEDULE_CONFLICT",
+          "message": "第 3 行 JAVA2026A 2027-01-26 09:00–10:30 明德楼 302 与 WEB-101 明德楼 302 上课 2027-01-26 09:00–10:30 教师时间冲突、同一教室重复安排、4 名学生时间冲突",
+          "conflicts": [
+            {
+              "row": 3,
+              "proposed": "第 3 行 JAVA2026A 2027-01-26 09:00–10:30 明德楼 302",
+              "other": "WEB-101 明德楼 302 上课 2027-01-26 09:00–10:30",
+              "reasons": [
+                "教师时间冲突",
+                "同一教室重复安排",
+                "4 名学生时间冲突"
+              ]
+            }
+          ]
+        },
+        "visibleReason": "第 3 行 JAVA2026A 2027-01-26 09:00–10:30 明德楼 302 与 WEB-101 明德楼 302 上课 2027-01-26 09:00–10:30 教师时间冲突、同一教室重复安排、4 名学生时间冲突",
+        "ms": 216.757,
+        "requestCount": 1
+      },
+      {
+        "stage": "screenshot-blocked",
+        "role": "fixture",
+        "actions": [],
+        "passed": true,
+        "atMs": 2872.782,
+        "ms": 166.897,
+        "requestCount": 0
+      },
+      {
+        "stage": "check-atomic-rejection",
+        "role": "fixture",
+        "actions": [],
+        "passed": true,
+        "atMs": 3039.705,
+        "ms": 125.886,
+        "requestCount": 0
+      },
+      {
+        "stage": "office-reject",
+        "role": "office",
+        "actions": [
+          {
+            "action": "改填驳回意见",
+            "completed": true,
+            "ms": 13.043
+          },
+          {
+            "action": "驳回",
+            "completed": true,
+            "ms": 69.954
+          }
+        ],
+        "passed": true,
+        "atMs": 3165.626,
+        "ms": 160.796,
+        "requestCount": 2
+      },
+      {
+        "stage": "teacher-read-rejection",
+        "role": "teacher",
+        "actions": [
+          {
+            "action": "查看申请或撤回",
+            "completed": true,
+            "ms": 82.143
+          }
+        ],
+        "passed": true,
+        "atMs": 3326.468,
+        "visibleReason": "多周安排 · JAVA2026A · JavaWeb 应用开发 → 2027-01-12 10:30–12:00 明德楼 302 · 共 3 周，至 2027-01-26\n已驳回\n李明 · 开课编号 crs_01 · 2026-12-23\n\n三周实验室分时开放，请按每周可用时段补课\n\n第 1 周\n2027-01-12 · 10:30–12:00\n明德楼 302\n第 2 周\n2027-01-19 · 07:30–09:00\n明德楼 302\n第 3 周\n2027-01-26 · 09:00–10:30\n明德楼 302\n\n办理结果　第三周 1 月 26 日教室和教师时间冲突，请重新排课。\n\n核对后重提",
+        "ms": 278.786,
+        "requestCount": 1
+      },
+      {
+        "stage": "screenshot-rejected",
+        "role": "fixture",
+        "actions": [],
+        "passed": true,
+        "atMs": 3605.303,
+        "ms": 345.05,
+        "requestCount": 0
+      },
+      {
+        "stage": "check-rejected",
+        "role": "fixture",
+        "actions": [],
+        "passed": true,
+        "atMs": 3950.39,
+        "ms": 88.701,
+        "requestCount": 0
+      },
+      {
+        "stage": "teacher-recheck",
+        "role": "teacher",
+        "actions": [
+          {
+            "action": "核对后重提",
+            "completed": true,
+            "ms": 86.662
+          }
+        ],
+        "passed": true,
+        "atMs": 4039.163,
+        "weeks": [
+          "第 1 周\n2027-01-12 · 10:30–12:00\n明德楼 302",
+          "第 2 周\n2027-01-19 · 07:30–09:00\n明德楼 302",
+          "第 3 周\n2027-01-26 · 07:30–09:00\n明德楼 302\n原时段 09:00–10:30 已冲突"
+        ],
+        "prefilledReason": "三周实验室分时开放，请按每周可用时段补课",
+        "checks": [
+          "/api/schedule/sessions",
+          "/api/schedule/suggestions",
+          "/api/schedule/sessions"
+        ],
+        "ms": 386.574,
+        "requestCount": 3
+      },
+      {
+        "stage": "screenshot-prefilled",
+        "role": "fixture",
+        "actions": [],
+        "passed": true,
+        "atMs": 4425.774,
+        "ms": 152.671,
+        "requestCount": 0
+      },
+      {
+        "stage": "check-retry-preview",
+        "role": "fixture",
+        "actions": [],
+        "passed": true,
+        "atMs": 4578.586,
+        "ms": 62.81,
+        "requestCount": 0
+      },
+      {
+        "stage": "teacher-reason-2",
+        "role": "teacher",
+        "actions": [
+          {
+            "action": "填写申请理由",
+            "completed": true,
+            "ms": 14.46
+          }
+        ],
+        "passed": true,
+        "atMs": 4641.424,
+        "ms": 17.661,
+        "requestCount": 0
+      },
+      {
+        "stage": "screenshot-submit-2",
+        "role": "fixture",
+        "actions": [],
+        "passed": true,
+        "atMs": 4659.113,
+        "ms": 119.69,
+        "requestCount": 0
+      },
+      {
+        "stage": "teacher-submit-2",
+        "role": "teacher",
+        "actions": [
+          {
+            "action": "确认重新送审",
+            "completed": true,
+            "ms": 67.525
+          }
+        ],
+        "passed": true,
+        "atMs": 4778.844,
+        "id": "bfa3ca8302854aff85311a5e6376319f",
+        "newReceipt": "http://127.0.0.1:61353/#/campus/requests?view=inbox&requestId=bfa3ca8302854aff85311a5e6376319f",
+        "ms": 140.76,
+        "requestCount": 1
+      },
+      {
+        "stage": "screenshot-sent",
+        "role": "fixture",
+        "actions": [],
+        "passed": true,
+        "atMs": 4919.641,
+        "ms": 137.823,
+        "requestCount": 0
+      },
+      {
+        "stage": "office-review-2",
+        "role": "office",
+        "actions": [
+          {
+            "action": "刷新申请审核",
+            "completed": true,
+            "ms": 61.251
+          },
+          {
+            "action": "填写办理意见",
+            "completed": true,
+            "ms": 16.728
+          }
+        ],
+        "passed": true,
+        "atMs": 5057.492,
+        "header": "多周安排 · JAVA2026A · JavaWeb 应用开发 → 2027-01-12 10:30–12:00 明德楼 302 · 共 3 周，至 2027-01-26\n待教务审核",
+        "weeks": [
+          "第 1 周\n2027-01-12 · 10:30–12:00\n明德楼 302",
+          "第 2 周\n2027-01-19 · 07:30–09:00\n明德楼 302",
+          "第 3 周\n2027-01-26 · 07:30–09:00\n明德楼 302"
+        ],
+        "ms": 253.849,
+        "requestCount": 1
+      },
+      {
+        "stage": "screenshot-review-2",
+        "role": "fixture",
+        "actions": [],
+        "passed": true,
+        "atMs": 5311.37,
+        "ms": 139.507,
+        "requestCount": 0
+      },
+      {
+        "stage": "check-no-save-2",
+        "role": "fixture",
+        "actions": [],
+        "passed": true,
+        "atMs": 5450.927,
+        "ms": 76.918,
+        "requestCount": 0
+      },
+      {
+        "stage": "office-approved",
+        "role": "office",
+        "actions": [
+          {
+            "action": "通过",
+            "completed": true,
+            "ms": 70.977
+          }
+        ],
+        "passed": true,
+        "atMs": 5527.885,
+        "decision": {
+          "status": "APPROVED"
+        },
+        "ms": 216.706,
+        "requestCount": 2
+      },
+      {
+        "stage": "check-persistence",
+        "role": "fixture",
+        "actions": [],
+        "passed": true,
+        "atMs": 5744.626,
+        "ms": 308.41,
+        "requestCount": 0
+      },
+      {
+        "stage": "teacher-readback",
+        "role": "teacher",
+        "actions": [
+          {
+            "action": "打开课表",
+            "completed": true,
+            "ms": 186.595
+          },
+          {
+            "action": "刷新课表",
+            "completed": true,
+            "ms": 229.226
+          },
+          {
+            "action": "核对 2027-01-12",
+            "completed": true,
+            "ms": 142.782
+          },
+          {
+            "action": "核对 2027-01-19",
+            "completed": true,
+            "ms": 74.234
+          },
+          {
+            "action": "核对 2027-01-26",
+            "completed": true,
+            "ms": 71.41
+          }
+        ],
+        "passed": true,
+        "atMs": 6053.068,
+        "ms": 811.81,
+        "requestCount": 2
+      },
+      {
+        "stage": "student-readback",
+        "role": "student",
+        "actions": [
+          {
+            "action": "打开课表",
+            "completed": true,
+            "ms": 133.894
+          },
+          {
+            "action": "刷新课表",
+            "completed": true,
+            "ms": 155.889
+          },
+          {
+            "action": "核对 2027-01-12",
+            "completed": true,
+            "ms": 115.565
+          },
+          {
+            "action": "核对 2027-01-19",
+            "completed": true,
+            "ms": 59.68
+          },
+          {
+            "action": "核对 2027-01-26",
+            "completed": true,
+            "ms": 85.011
+          }
+        ],
+        "passed": true,
+        "atMs": 6864.918,
+        "ms": 637.466,
+        "requestCount": 2
+      }
+    ],
+    "requests": [
+      {
+        "stage": "teacher-setup-1",
+        "role": "teacher",
+        "method": "GET",
+        "path": "/api/schedule",
+        "status": 200,
+        "atMs": 86.525,
+        "ms": 49.218
+      },
+      {
+        "stage": "teacher-plan-1",
+        "role": "teacher",
+        "method": "POST",
+        "path": "/api/schedule/suggestions",
+        "status": 200,
+        "atMs": 885.094,
+        "payload": {
+          "slot": {
+            "courseId": "crs_01",
+            "roomId": "rm_a",
+            "date": "2027-01-12",
+            "start": "09:00",
+            "end": "10:30"
+          },
+          "weeks": 3,
+          "kind": "CLASS"
+        },
+        "ms": 69.908
+      },
+      {
+        "stage": "teacher-generate-1",
+        "role": "teacher",
+        "method": "POST",
+        "path": "/api/schedule/sessions",
+        "status": 200,
+        "atMs": 1392.075,
+        "payload": {
+          "kind": "CLASS",
+          "rows": [
+            {
+              "courseId": "crs_01",
+              "roomId": "rm_a",
+              "date": "2027-01-12",
+              "start": "10:30",
+              "end": "12:00"
+            },
+            {
+              "courseId": "crs_01",
+              "roomId": "rm_a",
+              "date": "2027-01-19",
+              "start": "07:30",
+              "end": "09:00"
+            },
+            {
+              "courseId": "crs_01",
+              "roomId": "rm_a",
+              "date": "2027-01-26",
+              "start": "09:00",
+              "end": "10:30"
+            }
+          ],
+          "preview": true,
+          "handoff": {
+            "courseId": "crs_01",
+            "revision": 0
+          }
+        },
+        "ms": 31.859
+      },
+      {
+        "stage": "teacher-submit-1",
+        "role": "teacher",
+        "method": "POST",
+        "path": "/api/academic/requests",
+        "status": 200,
+        "atMs": 1835.051,
+        "payload": {
+          "kind": "EXTRA",
+          "courseId": "crs_01",
+          "slot": {
+            "courseId": "crs_01",
+            "roomId": "rm_a",
+            "date": "2027-01-12",
+            "start": "10:30",
+            "end": "12:00"
+          },
+          "weeklyStarts": [
+            630,
+            450,
+            540
+          ],
+          "expectedRevision": 0,
+          "expectedCode": "JAVA2026A",
+          "reason": "三周实验室分时开放，请按每周可用时段补课"
+        },
+        "ms": 71.159
+      },
+      {
+        "stage": "office-review-1",
+        "role": "office",
+        "method": "GET",
+        "path": "/api/academic",
+        "status": 200,
+        "atMs": 1985.824,
+        "query": "page=1",
+        "ms": 42.592
+      },
+      {
+        "stage": "office-approval-blocked",
+        "role": "office",
+        "method": "POST",
+        "path": "/api/academic/requests/b04d9167caef4b399a5b8daaa401e7fb/decision",
+        "status": 409,
+        "atMs": 2729.649,
+        "payload": {
+          "action": "APPROVE",
+          "version": 1,
+          "note": "已核对三周实验室开放时间，同意补课"
+        },
+        "ms": 79.552
+      },
+      {
+        "stage": "office-reject",
+        "role": "office",
+        "method": "POST",
+        "path": "/api/academic/requests/b04d9167caef4b399a5b8daaa401e7fb/decision",
+        "status": 200,
+        "atMs": 3239.763,
+        "payload": {
+          "action": "REJECT",
+          "version": 1,
+          "note": "第三周 1 月 26 日教室和教师时间冲突，请重新排课。"
+        },
+        "ms": 21.534
+      },
+      {
+        "stage": "office-reject",
+        "role": "office",
+        "method": "GET",
+        "path": "/api/academic",
+        "status": 200,
+        "atMs": 3264.563,
+        "query": "page=1",
+        "ms": 37.157
+      },
+      {
+        "stage": "teacher-read-rejection",
+        "role": "teacher",
+        "method": "GET",
+        "path": "/api/academic",
+        "status": 200,
+        "atMs": 3457.309,
+        "query": "page=1&requestId=b04d9167caef4b399a5b8daaa401e7fb",
+        "ms": 50.657
+      },
+      {
+        "stage": "teacher-recheck",
+        "role": "teacher",
+        "method": "POST",
+        "path": "/api/schedule/sessions",
+        "status": 200,
+        "atMs": 4120.736,
+        "payload": {
+          "kind": "CLASS",
+          "rows": [
+            {
+              "courseId": "crs_01",
+              "date": "2027-01-12",
+              "start": "10:30",
+              "end": "12:00",
+              "roomId": "rm_a"
+            },
+            {
+              "courseId": "crs_01",
+              "date": "2027-01-19",
+              "start": "07:30",
+              "end": "09:00",
+              "roomId": "rm_a"
+            },
+            {
+              "courseId": "crs_01",
+              "date": "2027-01-26",
+              "start": "09:00",
+              "end": "10:30",
+              "roomId": "rm_a"
+            }
+          ],
+          "preview": true,
+          "handoff": {
+            "courseId": "crs_01",
+            "revision": 0
+          }
+        },
+        "ms": 32.257,
+        "previewResult": {
+          "conflicts": [
+            {
+              "row": 3,
+              "proposed": "第 3 行 JAVA2026A 2027-01-26 09:00–10:30 明德楼 302",
+              "other": "WEB-101 明德楼 302 上课 2027-01-26 09:00–10:30",
+              "reasons": [
+                "教师时间冲突",
+                "同一教室重复安排",
+                "4 名学生时间冲突"
+              ]
+            }
+          ],
+          "saved": [],
+          "approvalRows": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      {
+        "stage": "teacher-recheck",
+        "role": "teacher",
+        "method": "POST",
+        "path": "/api/schedule/suggestions",
+        "status": 200,
+        "atMs": 4154.412,
+        "payload": {
+          "kind": "CLASS",
+          "slot": {
+            "courseId": "crs_01",
+            "date": "2027-01-12",
+            "start": "09:00",
+            "end": "10:30",
+            "roomId": "rm_a"
+          },
+          "weeks": 3
+        },
+        "ms": 36.628
+      },
+      {
+        "stage": "teacher-recheck",
+        "role": "teacher",
+        "method": "POST",
+        "path": "/api/schedule/sessions",
+        "status": 200,
+        "atMs": 4202.529,
+        "payload": {
+          "kind": "CLASS",
+          "rows": [
+            {
+              "courseId": "crs_01",
+              "date": "2027-01-12",
+              "start": "10:30",
+              "end": "12:00",
+              "roomId": "rm_a"
+            },
+            {
+              "courseId": "crs_01",
+              "date": "2027-01-19",
+              "start": "07:30",
+              "end": "09:00",
+              "roomId": "rm_a"
+            },
+            {
+              "courseId": "crs_01",
+              "date": "2027-01-26",
+              "start": "07:30",
+              "end": "09:00",
+              "roomId": "rm_a"
+            }
+          ],
+          "preview": true,
+          "handoff": {
+            "courseId": "crs_01",
+            "revision": 0
+          }
+        },
+        "ms": 28.177,
+        "previewResult": {
+          "conflicts": [],
+          "saved": [],
+          "approvalRows": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      {
+        "stage": "teacher-submit-2",
+        "role": "teacher",
+        "method": "POST",
+        "path": "/api/academic/requests",
+        "status": 200,
+        "atMs": 4842.753,
+        "payload": {
+          "kind": "EXTRA",
+          "reason": "第三周已改到七点半，请重新审核三周补课安排",
+          "courseId": "crs_01",
+          "retryOf": "b04d9167caef4b399a5b8daaa401e7fb",
+          "slot": {
+            "courseId": "crs_01",
+            "date": "2027-01-12",
+            "start": "10:30",
+            "end": "12:00",
+            "roomId": "rm_a"
+          },
+          "weeklyStarts": [
+            630,
+            450,
+            450
+          ],
+          "expectedRevision": 0,
+          "expectedCode": "JAVA2026A"
+        },
+        "ms": 43.097
+      },
+      {
+        "stage": "office-review-2",
+        "role": "office",
+        "method": "GET",
+        "path": "/api/academic",
+        "status": 200,
+        "atMs": 5117.526,
+        "query": "page=1",
+        "ms": 22.882
+      },
+      {
+        "stage": "office-approved",
+        "role": "office",
+        "method": "POST",
+        "path": "/api/academic/requests/bfa3ca8302854aff85311a5e6376319f/decision",
+        "status": 200,
+        "atMs": 5599.542,
+        "payload": {
+          "action": "APPROVE",
+          "version": 1,
+          "note": "已核对三周实验室开放时间，同意补课"
+        },
+        "ms": 68.882
+      },
+      {
+        "stage": "office-approved",
+        "role": "office",
+        "method": "GET",
+        "path": "/api/academic",
+        "status": 200,
+        "atMs": 5670.344,
+        "query": "page=1",
+        "ms": 40.441
+      },
+      {
+        "stage": "teacher-readback",
+        "role": "teacher",
+        "method": "GET",
+        "path": "/api/schedule",
+        "status": 200,
+        "atMs": 6091.792,
+        "ms": 92.864
+      },
+      {
+        "stage": "teacher-readback",
+        "role": "teacher",
+        "method": "GET",
+        "path": "/api/schedule",
+        "status": 200,
+        "atMs": 6472.406,
+        "ms": 3.968
+      },
+      {
+        "stage": "student-readback",
+        "role": "student",
+        "method": "GET",
+        "path": "/api/schedule",
+        "status": 200,
+        "atMs": 6918.266,
+        "ms": 40.257
+      },
+      {
+        "stage": "student-readback",
+        "role": "student",
+        "method": "GET",
+        "path": "/api/schedule",
+        "status": 200,
+        "atMs": 7156.169,
+        "ms": 2.015
+      }
+    ],
+    "controls": [
+      {
+        "stage": "startup",
+        "method": "GET",
+        "path": "schedule",
+        "status": 200,
+        "role": "office",
+        "ms": 115.93
+      },
+      {
+        "stage": "startup",
+        "method": "POST",
+        "path": "schedule/sessions",
+        "status": 200,
+        "role": "office",
+        "ms": 140.091
+      },
+      {
+        "stage": "startup",
+        "method": "PUT",
+        "path": "academic/policies",
+        "status": 200,
+        "role": "office",
+        "ms": 119.052
+      },
+      {
+        "stage": "startup",
+        "method": "GET",
+        "path": "schedule",
+        "status": 200,
+        "role": "office",
+        "ms": 61.205
+      },
+      {
+        "stage": "startup",
+        "method": "GET",
+        "path": "schedule",
+        "status": 200,
+        "role": "student",
+        "ms": 131.438
+      },
+      {
+        "stage": "startup",
+        "method": "GET",
+        "path": "teacher/courses/crs_01/members",
+        "status": 200,
+        "role": "teacher",
+        "ms": 86.033
+      },
+      {
+        "stage": "startup",
+        "method": "GET",
+        "path": "academic?page=1",
+        "status": 200,
+        "role": "office",
+        "ms": 40.426
+      },
+      {
+        "stage": "check-no-save-1",
+        "method": "GET",
+        "path": "schedule",
+        "status": 200,
+        "role": "office",
+        "ms": 35.13
+      },
+      {
+        "stage": "check-no-save-1",
+        "method": "GET",
+        "path": "academic?page=1",
+        "status": 200,
+        "role": "office",
+        "ms": 34.35
+      },
+      {
+        "stage": "inject-late-booking",
+        "method": "POST",
+        "path": "schedule/sessions",
+        "status": 200,
+        "role": "office",
+        "ms": 51.529
+      },
+      {
+        "stage": "inject-late-booking",
+        "method": "GET",
+        "path": "schedule",
+        "status": 200,
+        "role": "office",
+        "ms": 76.18
+      },
+      {
+        "stage": "check-atomic-rejection",
+        "method": "GET",
+        "path": "schedule",
+        "status": 200,
+        "role": "office",
+        "ms": 32.45
+      },
+      {
+        "stage": "check-atomic-rejection",
+        "method": "GET",
+        "path": "academic?page=1",
+        "status": 200,
+        "role": "office",
+        "ms": 50.178
+      },
+      {
+        "stage": "check-atomic-rejection",
+        "method": "GET",
+        "path": "teacher/courses/crs_01/members",
+        "status": 200,
+        "role": "teacher",
+        "ms": 38.642
+      },
+      {
+        "stage": "check-rejected",
+        "method": "GET",
+        "path": "academic?page=1",
+        "status": 200,
+        "role": "office",
+        "ms": 51.089
+      },
+      {
+        "stage": "check-rejected",
+        "method": "GET",
+        "path": "schedule",
+        "status": 200,
+        "role": "office",
+        "ms": 34.22
+      },
+      {
+        "stage": "check-retry-preview",
+        "method": "GET",
+        "path": "schedule",
+        "status": 200,
+        "role": "office",
+        "ms": 33.205
+      },
+      {
+        "stage": "check-retry-preview",
+        "method": "GET",
+        "path": "academic?page=1",
+        "status": 200,
+        "role": "office",
+        "ms": 23.859
+      },
+      {
+        "stage": "check-no-save-2",
+        "method": "GET",
+        "path": "schedule",
+        "status": 200,
+        "role": "office",
+        "ms": 34.975
+      },
+      {
+        "stage": "check-no-save-2",
+        "method": "GET",
+        "path": "academic?page=1",
+        "status": 200,
+        "role": "office",
+        "ms": 38.93
+      },
+      {
+        "stage": "check-persistence",
+        "method": "GET",
+        "path": "schedule",
+        "status": 200,
+        "role": "office",
+        "ms": 35.33
+      },
+      {
+        "stage": "check-persistence",
+        "method": "GET",
+        "path": "teacher/courses/crs_01/members",
+        "status": 200,
+        "role": "teacher",
+        "ms": 35.555
+      },
+      {
+        "stage": "check-persistence",
+        "method": "GET",
+        "path": "academic?page=1",
+        "status": 200,
+        "role": "office",
+        "ms": 40.028
+      },
+      {
+        "stage": "check-persistence",
+        "method": "GET",
+        "path": "academic?page=1",
+        "status": 200,
+        "role": "teacher",
+        "ms": 44.455
+      },
+      {
+        "stage": "check-persistence",
+        "method": "GET",
+        "path": "schedule/attendance/25da7a4b08eb444f813b6b8d6df995d1",
+        "status": 200,
+        "role": "teacher",
+        "ms": 61.374
+      },
+      {
+        "stage": "check-persistence",
+        "method": "GET",
+        "path": "schedule/attendance/2895bd43fb1e44c2a21f556abac66d32",
+        "status": 200,
+        "role": "teacher",
+        "ms": 41.575
+      },
+      {
+        "stage": "check-persistence",
+        "method": "GET",
+        "path": "schedule/attendance/9bf2b883dc98433d925d64148add204f",
+        "status": 200,
+        "role": "teacher",
+        "ms": 36.403
+      }
+    ],
+    "transfers": [],
+    "readback": {
+      "teacher": [
+        "2027-01-12 周二\t10:30–12:00\tJAVA2026A · JavaWeb 应用开发\n2026 秋季学期 · 班号 JAVA2026A\n课次学习\t李明\t明德楼 302\n8 人 / 90 座\n\t\n调课\n考勤",
+        "2027-01-19 周二\t07:30–09:00\tJAVA2026A · JavaWeb 应用开发\n2026 秋季学期 · 班号 JAVA2026A\n课次学习\t李明\t明德楼 302\n8 人 / 90 座\n\t\n调课\n考勤",
+        "2027-01-26 周二\t07:30–09:00\tJAVA2026A · JavaWeb 应用开发\n2026 秋季学期 · 班号 JAVA2026A\n课次学习\t李明\t明德楼 302\n8 人 / 90 座\n\t\n调课\n考勤"
+      ],
+      "student": [
+        "2027-01-12 周二\t10:30–12:00\tJAVA2026A · JavaWeb 应用开发\n2026 秋季学期 · 班号 JAVA2026A\n课次学习\t李明\t明德楼 302",
+        "2027-01-19 周二\t07:30–09:00\tJAVA2026A · JavaWeb 应用开发\n2026 秋季学期 · 班号 JAVA2026A\n课次学习\t李明\t明德楼 302",
+        "2027-01-26 周二\t07:30–09:00\tJAVA2026A · JavaWeb 应用开发\n2026 秋季学期 · 班号 JAVA2026A\n课次学习\t李明\t明德楼 302"
+      ]
+    },
+    "pageErrors": [],
+    "origin": {
+      "courseId": "crs_01",
+      "revision": 0
+    },
+    "teacher": "李明",
+    "studentEnrolled": true,
+    "initialCount": 5,
+    "memberIds": [
+      "stu_0101",
+      "stu_0102",
+      "stu_0103",
+      "stu_0104",
+      "stu_0201",
+      "stu_0202",
+      "stu_0203",
+      "stu_0204"
+    ],
+    "membershipIntactAt": [
+      "check-atomic-rejection",
+      "check-persistence"
+    ],
+    "rejectionUnchanged": true,
+    "wallThroughSaveMs": 5744.612,
+    "savedRows": [
+      {
+        "courseId": "crs_01",
+        "roomId": "rm_a",
+        "date": "2027-01-12",
+        "start": "10:30",
+        "end": "12:00"
+      },
+      {
+        "courseId": "crs_01",
+        "roomId": "rm_a",
+        "date": "2027-01-19",
+        "start": "07:30",
+        "end": "09:00"
+      },
+      {
+        "courseId": "crs_01",
+        "roomId": "rm_a",
+        "date": "2027-01-26",
+        "start": "07:30",
+        "end": "09:00"
+      }
+    ],
+    "originalIntact": true,
+    "rejectedHistoryIntact": true,
+    "attendance": [
+      {
+        "date": "2027-01-12",
+        "sessionId": "25da7a4b08eb444f813b6b8d6df995d1",
+        "memberIds": [
+          "stu_0101",
+          "stu_0102",
+          "stu_0103",
+          "stu_0104",
+          "stu_0201",
+          "stu_0202",
+          "stu_0203",
+          "stu_0204"
+        ]
+      },
+      {
+        "date": "2027-01-19",
+        "sessionId": "2895bd43fb1e44c2a21f556abac66d32",
+        "memberIds": [
+          "stu_0101",
+          "stu_0102",
+          "stu_0103",
+          "stu_0104",
+          "stu_0201",
+          "stu_0202",
+          "stu_0203",
+          "stu_0204"
+        ]
+      },
+      {
+        "date": "2027-01-26",
+        "sessionId": "9bf2b883dc98433d925d64148add204f",
+        "memberIds": [
+          "stu_0101",
+          "stu_0102",
+          "stu_0103",
+          "stu_0104",
+          "stu_0201",
+          "stu_0202",
+          "stu_0203",
+          "stu_0204"
+        ]
+      }
+    ],
+    "wallThroughReadbackMs": 7502.409,
+    "totals": {
+      "teacher": {
+        "actions": 14,
+        "ms": 2565.363,
+        "requests": 9,
+        "posts": 7
+      },
+      "office": {
+        "actions": 8,
+        "ms": 1217.371,
+        "requests": 7,
+        "posts": 3
+      },
+      "throughSave": {
+        "actions": 22,
+        "ms": 3782.734,
+        "requests": 16,
+        "posts": 10
+      },
+      "throughReadback": {
+        "actions": 32,
+        "ms": 5232.01,
+        "requests": 20,
+        "posts": 10
+      }
+    }
+  },
+  "engine": "8.4.11 Win64",
+  "browser": "159.0.4402.72",
+  "requests": [
+    [
+      "APPROVED",
+      "2",
+      "1",
+      "0"
+    ],
+    [
+      "REJECTED",
+      "2",
+      "1",
+      "0"
+    ]
+  ],
+  "approvedAndRejected": [
+    "bfa3ca8302854aff85311a5e6376319f",
+    "b04d9167caef4b399a5b8daaa401e7fb"
+  ],
+  "meetings": [
+    [
+      "2027-01-12",
+      "10:30:00",
+      "12:00:00",
+      "rm_a"
+    ],
+    [
+      "2027-01-19",
+      "07:30:00",
+      "09:00:00",
+      "rm_a"
+    ],
+    [
+      "2027-01-26",
+      "07:30:00",
+      "09:00:00",
+      "rm_a"
+    ]
+  ]
+}

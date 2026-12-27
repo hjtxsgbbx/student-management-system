@@ -3,9 +3,14 @@ package com.example.sms.campus;
 import com.example.sms.common.Times;
 import com.example.sms.common.ValidationEx;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -154,21 +159,59 @@ final class OfficeQueries {
         result.put("alerts",alerts);
     }
 
+    private record Creation(String requestId, String actor, String action, OffsetDateTime createdAt,
+                            String applicationId, List<String> sessionIds, String sessionType) {}
+
+    // V13 references narrow the search. The original event still determines the batch and its order.
+    private static final String ID = "[0-9a-f]{32}";
+    private static final Pattern CREATION = Pattern.compile("请求号=(" + ID + ") \\| 申请号=(-|" + ID
+            + ") \\| 类型=(CLASS|EXAM) \\| 课次=(" + ID + "(?:," + ID + "){0,99})");
+
+    private List<Creation> creations(String from, MapSqlParameterSource args, String query, boolean bySession) {
+        if (!query.matches("[A-Za-z0-9][A-Za-z0-9_-]{0,31}"))
+            throw ValidationEx.field("q",query,"请填写完整的课次号或申请号");
+        if (!query.matches(ID)) return List.of();
+        List<Creation> rows = new ArrayList<>();
+        sql.query("SELECT h.*" + from + " ORDER BY h.created_at DESC,h.event_id DESC", args, rs -> {
+            var details = CREATION.matcher(rs.getString("details"));
+            if (!details.matches() || !rs.getString("event_id").equals(details.group(1))) return;
+            String actor = rs.getString("actor");
+            String action = rs.getString("action_name");
+            String application = details.group(2).equals("-") ? null : details.group(2);
+            String type = details.group(3);
+            if (application == null) {
+                if (!action.equals("直接排课") || !actor.matches("(ADMIN|TEACHER) · .{1,32}")) return;
+            } else if (!action.equals("批准补课") || !type.equals("CLASS") || !actor.matches("ADMIN · .{1,32}")) return;
+            List<String> sessions = List.of(details.group(4).split(","));
+            if (new HashSet<>(sessions).size() != sessions.size()) return;
+            if (bySession ? sessions.contains(query) : query.equals(application)) {
+                // DATETIME stores local school time. Reading a Timestamp would shift it on UTC connections.
+                rows.add(new Creation(details.group(1), actor, action, Times.of(rs.getObject("created_at", LocalDateTime.class)),
+                        application, sessions, type));
+            }
+        });
+        return rows;
+    }
+
     Map<String,Object> history(String kind, String query, LocalDate start, LocalDate end, int number, int size) {
-        if (!List.of("log","transfers","roster").contains(kind))
-            throw ValidationEx.field("kind",kind,"请选择操作、名单或转班记录");
+        boolean creation=kind.equals("creationSession") || kind.equals("creationApplication");
+        if (!creation && !List.of("log","transfers","roster").contains(kind))
+            throw ValidationEx.field("kind",kind,"请选择操作、排课创建、名单或转班记录");
         if (start!=null && end!=null && end.isBefore(start))
             throw ValidationEx.field("end",end,"结束日期不能早于开始日期");
-        boolean log=kind.equals("log");
+        boolean log=kind.equals("log") || creation;
         boolean roster=kind.equals("roster");
         String date=log || roster?"h.created_at":"h.recorded_at";
         String from=switch (kind) {
+            case "creationSession","creationApplication" ->
+                    " FROM schedule_log_ref r JOIN campus_log h ON h.event_id=r.event_id" +
+                    " WHERE r.ref_kind=:refKind AND r.ref_id=:q AND h.action_name IN ('直接排课','批准补课')";
             case "log" -> " FROM campus_log h WHERE 1=1";
             case "roster" -> " FROM roster_event h WHERE 1=1";
             default -> " FROM campus_transfer h LEFT JOIN student s ON s.student_id=h.student_id WHERE 1=1";
         };
         var args=new MapSqlParameterSource("q",query.strip());
-        if (!query.isBlank()) from+=roster?
+        if (!creation && !query.isBlank()) from+=roster?
                 " AND LOCATE(LOWER(:q),LOWER(CONCAT_WS(' ',h.actor_id,h.event_type,h.student_id,h.course_id,h.request_id)))>0":
                 log?
                 " AND LOCATE(LOWER(:q),LOWER(CONCAT_WS(' ',h.actor,h.action_name,h.details)))>0":
@@ -180,6 +223,12 @@ final class OfficeQueries {
         if (end!=null) {
             from+=" AND "+date+"<:until";
             args.addValue("until",end.plusDays(1).atStartOfDay());
+        }
+        if (creation) {
+            PageWindow.of(number,size,0);
+            boolean bySession = kind.equals("creationSession");
+            args.addValue("refKind", bySession ? "S" : "A");
+            return Map.of("rows",creations(from,args,query,bySession));
         }
         int count=sql.queryForObject("SELECT COUNT(*)"+from,args,Integer.class);
         var result=new LinkedHashMap<String,Object>();

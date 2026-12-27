@@ -1,0 +1,4155 @@
+{
+  "scope": "320×820 CSS px，Edge headless，zh-CN。自动化脚本，无真人、实体手机、软键盘或读屏软件。",
+  "method": "教学隔离 H2，角色分开登录。直达课表及审核路由。按键使用原生 Tab、Enter 等和 insert_text。未主动调用 focus、滚动或修改样式。脚本直接请求用于预置、抢占和状态核验。记录焦点控件在 .body 客户区内、九点命中、浮层遮挡和 AX 焦点。仅在不符合预期时尝试 Tab 补救，此时测试仍失败。",
+  "jarSha256": "ddedee8bee72e54de06f85e9ad9c6c820e3d3f711a46d80ed0f78c3c05ddfa13",
+  "fixtureSha256": "077c9cbbb50b955ff35a53e11c7984a8236797f29d756623b3992cb2a6d09880",
+  "scriptSha256": "47d06d2b50f802d72a9dfc40f0b616c787b1222faec0a2c26cdc30f106644bc7",
+  "helpers": {
+    "weekly_trial.py": "2f571dcc8473868f8d0dbaba64de023b00dbf1061b89d5a69c617d6da5927e2d",
+    "page_evidence.py": "1b4371960d89da9643a7cdf5c7ac6c22b96306fbaec45e4fffb10250900f2f23",
+    "local_test_server.py": "beeb99e3528b14ba5609a5e4d7696e3e2297ecb3b34bd5036bb93ecc97491eef",
+    "schedule_ui_test.py": "2ab5c50411d666026e5dea07cb9edb1ac004e62c066d314c5c81c680d5033cab"
+  },
+  "humanAttempts": 0,
+  "checkedUTC": "2026-12-23T10:03:58.890996+00:00",
+  "steps": [
+    {
+      "viewport": [
+        320,
+        820
+      ],
+      "area": {
+        "left": 0,
+        "top": 64,
+        "right": 320,
+        "bottom": 764,
+        "scrollTop": 2075
+      },
+      "horizontalOverflow": 0,
+      "notices": [],
+      "targets": {
+        "copy": {
+          "x": 62.359375,
+          "y": 70.359375,
+          "width": 74.203125,
+          "height": 40,
+          "right": 136.5625,
+          "bottom": 110.359375,
+          "text": "复制清单",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(40, 68, 62)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 38,
+          "clientHeight": 38
+        },
+        "reason": {
+          "x": 63.359375,
+          "y": 317.234375,
+          "width": 193.28125,
+          "height": 66,
+          "right": 256.640625,
+          "bottom": 383.234375,
+          "text": "20 chars",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 64,
+          "clientHeight": 64
+        },
+        "send": {
+          "x": 63.359375,
+          "y": 393.234375,
+          "width": 100.3125,
+          "height": 42,
+          "right": 163.671875,
+          "bottom": 435.234375,
+          "text": "提交教务审批",
+          "focused": true,
+          "focusVisible": true,
+          "outline": "2px solid rgb(32, 85, 72)",
+          "outlineOffset": "3px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 40,
+          "clientHeight": 40
+        }
+      },
+      "shot": "01-submit.png",
+      "keys": "Tab Enter × 3 → Tab insert_text Tab",
+      "expected": "send",
+      "active": "BUTTON.btn primary",
+      "ax": [
+        {
+          "role": "status",
+          "text": "本学期需教务审批。多周课表请交教务统一安排。同一教室可站内送审，换教室时请复制清单。 生成教务清单",
+          "live": "polite"
+        },
+        {
+          "role": "button",
+          "name": "提交教务审批",
+          "focused": true
+        }
+      ],
+      "issues": []
+    },
+    {
+      "viewport": [
+        320,
+        820
+      ],
+      "area": {
+        "left": 0,
+        "top": 64,
+        "right": 320,
+        "bottom": 764,
+        "scrollTop": 1475
+      },
+      "horizontalOverflow": 0,
+      "notices": [],
+      "targets": {
+        "link": {
+          "x": 63.359375,
+          "y": 392.953125,
+          "width": 193.28125,
+          "height": 42,
+          "right": 256.640625,
+          "bottom": 434.953125,
+          "text": "查看申请或撤回",
+          "focused": true,
+          "focusVisible": true,
+          "outline": "2px solid rgb(32, 85, 72)",
+          "outlineOffset": "3px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 40,
+          "clientHeight": 40
+        }
+      },
+      "shot": "02-receipt.png",
+      "keys": "Enter",
+      "expected": "link",
+      "active": "A.btn ghost",
+      "ax": [
+        {
+          "role": "status",
+          "text": "已提交教务审批，审核通过前不会写入课表。无需再复制清单。",
+          "live": "polite"
+        },
+        {
+          "role": "link",
+          "name": "查看申请或撤回",
+          "focused": true
+        }
+      ],
+      "issues": []
+    },
+    {
+      "viewport": [
+        320,
+        820
+      ],
+      "area": {
+        "left": 0,
+        "top": 64,
+        "right": 320,
+        "bottom": 764,
+        "scrollTop": 333
+      },
+      "horizontalOverflow": 0,
+      "notices": [],
+      "targets": {
+        "week1": {
+          "x": 32.359375,
+          "y": 187.953125,
+          "width": 255.28125,
+          "height": 83.171875,
+          "right": 287.640625,
+          "bottom": 271.125,
+          "text": "第 1 周\n2027-01-12 · 10:30–12:00\n明德楼 302",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 83,
+          "clientHeight": 83
+        },
+        "week2": {
+          "x": 32.359375,
+          "y": 276.125,
+          "width": 255.28125,
+          "height": 83.171875,
+          "right": 287.640625,
+          "bottom": 359.296875,
+          "text": "第 2 周\n2027-01-19 · 07:30–09:00\n明德楼 302",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 83,
+          "clientHeight": 83
+        },
+        "week3": {
+          "x": 32.359375,
+          "y": 364.296875,
+          "width": 255.28125,
+          "height": 83.171875,
+          "right": 287.640625,
+          "bottom": 447.46875,
+          "text": "第 3 周\n2027-01-26 · 09:00–10:30\n明德楼 302",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 83,
+          "clientHeight": 83
+        },
+        "note": {
+          "x": 32.359375,
+          "y": 484.46875,
+          "width": 255.28125,
+          "height": 76,
+          "right": 287.640625,
+          "bottom": 560.46875,
+          "text": "17 chars",
+          "focused": true,
+          "focusVisible": true,
+          "outline": "2px solid rgb(32, 85, 72)",
+          "outlineOffset": "1px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": false,
+          "available": true,
+          "scrollHeight": 80,
+          "clientHeight": 74
+        },
+        "reject": {
+          "x": 32.359375,
+          "y": 570.46875,
+          "width": 48.109375,
+          "height": 44,
+          "right": 80.46875,
+          "bottom": 614.46875,
+          "text": "驳回",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(40, 68, 62)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 42,
+          "clientHeight": 42
+        },
+        "approve": {
+          "x": 92.46875,
+          "y": 570.46875,
+          "width": 48.109375,
+          "height": 44,
+          "right": 140.578125,
+          "bottom": 614.46875,
+          "text": "通过",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(255, 255, 255)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 42,
+          "clientHeight": 42
+        }
+      },
+      "shot": "03-note.png",
+      "keys": "教务审核页 Tab × 18 → insert_text",
+      "expected": "note",
+      "active": "TEXTAREA.input",
+      "ax": [
+        {
+          "role": "list",
+          "name": "逐周安排",
+          "text": "第 1 周 2027-01-12 · 10:30–12:00 明德楼 302 第 2 周 2027-01-19 · 07:30–09:00 明德楼 302 第 3 周 2027-01-26 · 09:00–10:30 明德楼 302"
+        },
+        {
+          "role": "textbox",
+          "name": "办理意见",
+          "focused": true,
+          "required": true
+        }
+      ],
+      "issues": []
+    },
+    {
+      "viewport": [
+        320,
+        820
+      ],
+      "area": {
+        "left": 0,
+        "top": 64,
+        "right": 320,
+        "bottom": 764,
+        "scrollTop": 333
+      },
+      "horizontalOverflow": 0,
+      "notices": [],
+      "targets": {
+        "week1": {
+          "x": 32.359375,
+          "y": 187.953125,
+          "width": 255.28125,
+          "height": 83.171875,
+          "right": 287.640625,
+          "bottom": 271.125,
+          "text": "第 1 周\n2027-01-12 · 10:30–12:00\n明德楼 302",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 83,
+          "clientHeight": 83
+        },
+        "week2": {
+          "x": 32.359375,
+          "y": 276.125,
+          "width": 255.28125,
+          "height": 83.171875,
+          "right": 287.640625,
+          "bottom": 359.296875,
+          "text": "第 2 周\n2027-01-19 · 07:30–09:00\n明德楼 302",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 83,
+          "clientHeight": 83
+        },
+        "week3": {
+          "x": 32.359375,
+          "y": 364.296875,
+          "width": 255.28125,
+          "height": 83.171875,
+          "right": 287.640625,
+          "bottom": 447.46875,
+          "text": "第 3 周\n2027-01-26 · 09:00–10:30\n明德楼 302",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 83,
+          "clientHeight": 83
+        },
+        "note": {
+          "x": 32.359375,
+          "y": 484.46875,
+          "width": 255.28125,
+          "height": 76,
+          "right": 287.640625,
+          "bottom": 560.46875,
+          "text": "17 chars",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": false,
+          "available": true,
+          "scrollHeight": 80,
+          "clientHeight": 74
+        },
+        "reject": {
+          "x": 32.359375,
+          "y": 570.46875,
+          "width": 48.109375,
+          "height": 44,
+          "right": 80.46875,
+          "bottom": 614.46875,
+          "text": "驳回",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(40, 68, 62)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 42,
+          "clientHeight": 42
+        },
+        "approve": {
+          "x": 92.46875,
+          "y": 570.46875,
+          "width": 48.109375,
+          "height": 44,
+          "right": 140.578125,
+          "bottom": 614.46875,
+          "text": "通过",
+          "focused": true,
+          "focusVisible": true,
+          "outline": "2px solid rgb(32, 85, 72)",
+          "outlineOffset": "3px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 42,
+          "clientHeight": 42
+        }
+      },
+      "shot": "04-approve.png",
+      "keys": "Tab Tab",
+      "expected": "approve",
+      "active": "BUTTON.btn primary",
+      "ax": [
+        {
+          "role": "list",
+          "name": "逐周安排",
+          "text": "第 1 周 2027-01-12 · 10:30–12:00 明德楼 302 第 2 周 2027-01-19 · 07:30–09:00 明德楼 302 第 3 周 2027-01-26 · 09:00–10:30 明德楼 302"
+        },
+        {
+          "role": "button",
+          "name": "通过",
+          "focused": true
+        }
+      ],
+      "issues": []
+    },
+    {
+      "viewport": [
+        320,
+        820
+      ],
+      "area": {
+        "left": 0,
+        "top": 64,
+        "right": 320,
+        "bottom": 764,
+        "scrollTop": 0
+      },
+      "horizontalOverflow": 0,
+      "notices": [],
+      "targets": {
+        "alert": {
+          "x": 15.359375,
+          "y": 249.71875,
+          "width": 289.28125,
+          "height": 84,
+          "right": 304.640625,
+          "bottom": 333.71875,
+          "text": "第 3 行 JAVA2026A 2027-01-26 09:00–10:30 明德楼 302 与 WEB-101 明德楼 302 上课 2027-01-26 09:00–10:30 教师时间冲突、同一教室重复安排、4 名学生时间冲突",
+          "focused": true,
+          "focusVisible": true,
+          "outline": "2px solid rgb(32, 85, 72)",
+          "outlineOffset": "3px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 84,
+          "clientHeight": 84
+        },
+        "note": {
+          "x": 32.359375,
+          "y": 917.46875,
+          "width": 255.28125,
+          "height": 76,
+          "right": 287.640625,
+          "bottom": 993.46875,
+          "text": "17 chars",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": false,
+          "outlineInBody": false,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": false,
+          "contentFits": false,
+          "available": false,
+          "scrollHeight": 80,
+          "clientHeight": 74
+        },
+        "reject": {
+          "x": 32.359375,
+          "y": 1003.46875,
+          "width": 48.109375,
+          "height": 44,
+          "right": 80.46875,
+          "bottom": 1047.46875,
+          "text": "驳回",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(40, 68, 62)",
+          "outlineOffset": "0px",
+          "controlInBody": false,
+          "outlineInBody": false,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": false,
+          "contentFits": true,
+          "available": false,
+          "scrollHeight": 42,
+          "clientHeight": 42
+        },
+        "approve": {
+          "x": 92.46875,
+          "y": 1003.46875,
+          "width": 48.109375,
+          "height": 44,
+          "right": 140.578125,
+          "bottom": 1047.46875,
+          "text": "通过",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(255, 255, 255)",
+          "outlineOffset": "0px",
+          "controlInBody": false,
+          "outlineInBody": false,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": false,
+          "contentFits": true,
+          "available": false,
+          "scrollHeight": 42,
+          "clientHeight": 42
+        }
+      },
+      "shot": "05-approval-blocked.png",
+      "keys": "Enter",
+      "expected": "alert",
+      "active": "DIV.ac-message",
+      "ax": [
+        {
+          "role": "alert",
+          "text": "第 3 行 JAVA2026A 2027-01-26 09:00–10:30 明德楼 302 与 WEB-101 明德楼 302 上课 2027-01-26 09:00–10:30 教师时间冲突、同一教室重复安排、4 名学生时间冲突",
+          "live": "assertive",
+          "focused": true
+        },
+        {
+          "role": "list",
+          "name": "逐周安排",
+          "text": "第 1 周 2027-01-12 · 10:30–12:00 明德楼 302 第 2 周 2027-01-19 · 07:30–09:00 明德楼 302 第 3 周 2027-01-26 · 09:00–10:30 明德楼 302"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "viewport": [
+        320,
+        820
+      ],
+      "area": {
+        "left": 0,
+        "top": 64,
+        "right": 320,
+        "bottom": 764,
+        "scrollTop": 433
+      },
+      "horizontalOverflow": 0,
+      "notices": [],
+      "targets": {
+        "week1": {
+          "x": 32.359375,
+          "y": 187.953125,
+          "width": 255.28125,
+          "height": 83.171875,
+          "right": 287.640625,
+          "bottom": 271.125,
+          "text": "第 1 周\n2027-01-12 · 10:30–12:00\n明德楼 302",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 83,
+          "clientHeight": 83
+        },
+        "week2": {
+          "x": 32.359375,
+          "y": 276.125,
+          "width": 255.28125,
+          "height": 83.171875,
+          "right": 287.640625,
+          "bottom": 359.296875,
+          "text": "第 2 周\n2027-01-19 · 07:30–09:00\n明德楼 302",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 83,
+          "clientHeight": 83
+        },
+        "week3": {
+          "x": 32.359375,
+          "y": 364.296875,
+          "width": 255.28125,
+          "height": 83.171875,
+          "right": 287.640625,
+          "bottom": 447.46875,
+          "text": "第 3 周\n2027-01-26 · 09:00–10:30\n明德楼 302",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 83,
+          "clientHeight": 83
+        },
+        "note": {
+          "x": 32.359375,
+          "y": 484.46875,
+          "width": 255.28125,
+          "height": 76,
+          "right": 287.640625,
+          "bottom": 560.46875,
+          "text": "28 chars",
+          "focused": true,
+          "focusVisible": true,
+          "outline": "2px solid rgb(32, 85, 72)",
+          "outlineOffset": "1px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": false,
+          "available": true,
+          "scrollHeight": 80,
+          "clientHeight": 74
+        },
+        "reject": {
+          "x": 32.359375,
+          "y": 570.46875,
+          "width": 48.109375,
+          "height": 44,
+          "right": 80.46875,
+          "bottom": 614.46875,
+          "text": "驳回",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(40, 68, 62)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 42,
+          "clientHeight": 42
+        },
+        "approve": {
+          "x": 92.46875,
+          "y": 570.46875,
+          "width": 48.109375,
+          "height": 44,
+          "right": 140.578125,
+          "bottom": 614.46875,
+          "text": "通过",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(255, 255, 255)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 42,
+          "clientHeight": 42
+        }
+      },
+      "shot": "06-reject-note.png",
+      "keys": "Tab × 1 Ctrl+A insert_text",
+      "expected": "note",
+      "active": "TEXTAREA.input",
+      "ax": [
+        {
+          "role": "alert",
+          "text": "第 3 行 JAVA2026A 2027-01-26 09:00–10:30 明德楼 302 与 WEB-101 明德楼 302 上课 2027-01-26 09:00–10:30 教师时间冲突、同一教室重复安排、4 名学生时间冲突",
+          "live": "assertive"
+        },
+        {
+          "role": "list",
+          "name": "逐周安排",
+          "text": "第 1 周 2027-01-12 · 10:30–12:00 明德楼 302 第 2 周 2027-01-19 · 07:30–09:00 明德楼 302 第 3 周 2027-01-26 · 09:00–10:30 明德楼 302"
+        },
+        {
+          "role": "textbox",
+          "name": "办理意见",
+          "focused": true,
+          "required": true
+        }
+      ],
+      "issues": []
+    },
+    {
+      "viewport": [
+        320,
+        820
+      ],
+      "area": {
+        "left": 0,
+        "top": 64,
+        "right": 320,
+        "bottom": 764,
+        "scrollTop": 433
+      },
+      "horizontalOverflow": 0,
+      "notices": [],
+      "targets": {
+        "week1": {
+          "x": 32.359375,
+          "y": 187.953125,
+          "width": 255.28125,
+          "height": 83.171875,
+          "right": 287.640625,
+          "bottom": 271.125,
+          "text": "第 1 周\n2027-01-12 · 10:30–12:00\n明德楼 302",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 83,
+          "clientHeight": 83
+        },
+        "week2": {
+          "x": 32.359375,
+          "y": 276.125,
+          "width": 255.28125,
+          "height": 83.171875,
+          "right": 287.640625,
+          "bottom": 359.296875,
+          "text": "第 2 周\n2027-01-19 · 07:30–09:00\n明德楼 302",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 83,
+          "clientHeight": 83
+        },
+        "week3": {
+          "x": 32.359375,
+          "y": 364.296875,
+          "width": 255.28125,
+          "height": 83.171875,
+          "right": 287.640625,
+          "bottom": 447.46875,
+          "text": "第 3 周\n2027-01-26 · 09:00–10:30\n明德楼 302",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 83,
+          "clientHeight": 83
+        },
+        "note": {
+          "x": 32.359375,
+          "y": 484.46875,
+          "width": 255.28125,
+          "height": 76,
+          "right": 287.640625,
+          "bottom": 560.46875,
+          "text": "28 chars",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": false,
+          "available": true,
+          "scrollHeight": 80,
+          "clientHeight": 74
+        },
+        "reject": {
+          "x": 32.359375,
+          "y": 570.46875,
+          "width": 48.109375,
+          "height": 44,
+          "right": 80.46875,
+          "bottom": 614.46875,
+          "text": "驳回",
+          "focused": true,
+          "focusVisible": true,
+          "outline": "2px solid rgb(32, 85, 72)",
+          "outlineOffset": "3px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 42,
+          "clientHeight": 42
+        },
+        "approve": {
+          "x": 92.46875,
+          "y": 570.46875,
+          "width": 48.109375,
+          "height": 44,
+          "right": 140.578125,
+          "bottom": 614.46875,
+          "text": "通过",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(255, 255, 255)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 42,
+          "clientHeight": 42
+        }
+      },
+      "shot": "07-reject.png",
+      "keys": "Tab",
+      "expected": "reject",
+      "active": "BUTTON.btn ghost",
+      "ax": [
+        {
+          "role": "alert",
+          "text": "第 3 行 JAVA2026A 2027-01-26 09:00–10:30 明德楼 302 与 WEB-101 明德楼 302 上课 2027-01-26 09:00–10:30 教师时间冲突、同一教室重复安排、4 名学生时间冲突",
+          "live": "assertive"
+        },
+        {
+          "role": "list",
+          "name": "逐周安排",
+          "text": "第 1 周 2027-01-12 · 10:30–12:00 明德楼 302 第 2 周 2027-01-19 · 07:30–09:00 明德楼 302 第 3 周 2027-01-26 · 09:00–10:30 明德楼 302"
+        },
+        {
+          "role": "button",
+          "name": "驳回",
+          "focused": true
+        }
+      ],
+      "issues": []
+    },
+    {
+      "viewport": [
+        320,
+        820
+      ],
+      "area": {
+        "left": 0,
+        "top": 64,
+        "right": 320,
+        "bottom": 764,
+        "scrollTop": 0
+      },
+      "horizontalOverflow": 0,
+      "notices": [],
+      "targets": {
+        "message": {
+          "x": 15.359375,
+          "y": 249.71875,
+          "width": 289.28125,
+          "height": 21,
+          "right": 304.640625,
+          "bottom": 270.71875,
+          "text": "办理结果已保存",
+          "focused": true,
+          "focusVisible": true,
+          "outline": "2px solid rgb(32, 85, 72)",
+          "outlineOffset": "3px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 21,
+          "clientHeight": 21
+        },
+        "week1": {
+          "x": 32.359375,
+          "y": 557.953125,
+          "width": 255.28125,
+          "height": 83.171875,
+          "right": 287.640625,
+          "bottom": 641.125,
+          "text": "第 1 周\n2027-01-12 · 10:30–12:00\n明德楼 302",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 83,
+          "clientHeight": 83
+        },
+        "week2": {
+          "x": 32.359375,
+          "y": 646.125,
+          "width": 255.28125,
+          "height": 83.171875,
+          "right": 287.640625,
+          "bottom": 729.296875,
+          "text": "第 2 周\n2027-01-19 · 07:30–09:00\n明德楼 302",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 83,
+          "clientHeight": 83
+        },
+        "week3": {
+          "x": 32.359375,
+          "y": 734.296875,
+          "width": 255.28125,
+          "height": 83.171875,
+          "right": 287.640625,
+          "bottom": 817.46875,
+          "text": "第 3 周\n2027-01-26 · 09:00–10:30\n明德楼 302",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": false,
+          "outlineInBody": false,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": false,
+          "contentFits": true,
+          "available": false,
+          "scrollHeight": 83,
+          "clientHeight": 83
+        }
+      },
+      "shot": "08-rejected.png",
+      "keys": "Enter",
+      "expected": "message",
+      "active": "DIV.ac-message",
+      "ax": [
+        {
+          "role": "status",
+          "text": "办理结果已保存",
+          "live": "polite",
+          "focused": true
+        },
+        {
+          "role": "list",
+          "name": "逐周安排",
+          "text": "第 1 周 2027-01-12 · 10:30–12:00 明德楼 302 第 2 周 2027-01-19 · 07:30–09:00 明德楼 302 第 3 周 2027-01-26 · 09:00–10:30 明德楼 302"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "viewport": [
+        320,
+        820
+      ],
+      "area": {
+        "left": 0,
+        "top": 64,
+        "right": 320,
+        "bottom": 764,
+        "scrollTop": 321
+      },
+      "horizontalOverflow": 0,
+      "notices": [
+        {
+          "x": 16,
+          "y": 640,
+          "width": 288,
+          "height": 68,
+          "right": 304,
+          "bottom": 708,
+          "text": "课表或授课范围已更新，请核对最新安排。",
+          "opacity": "1"
+        }
+      ],
+      "targets": {
+        "check": {
+          "x": 32.359375,
+          "y": 569.96875,
+          "width": 87.25,
+          "height": 44,
+          "right": 119.609375,
+          "bottom": 613.96875,
+          "text": "核对后重提",
+          "focused": true,
+          "focusVisible": true,
+          "outline": "2px solid rgb(32, 85, 72)",
+          "outlineOffset": "3px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 42,
+          "clientHeight": 42
+        },
+        "week1": {
+          "x": 32.359375,
+          "y": 238.453125,
+          "width": 255.28125,
+          "height": 83.171875,
+          "right": 287.640625,
+          "bottom": 321.625,
+          "text": "第 1 周\n2027-01-12 · 10:30–12:00\n明德楼 302",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 83,
+          "clientHeight": 83
+        },
+        "week2": {
+          "x": 32.359375,
+          "y": 326.625,
+          "width": 255.28125,
+          "height": 83.171875,
+          "right": 287.640625,
+          "bottom": 409.796875,
+          "text": "第 2 周\n2027-01-19 · 07:30–09:00\n明德楼 302",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 83,
+          "clientHeight": 83
+        },
+        "week3": {
+          "x": 32.359375,
+          "y": 414.796875,
+          "width": 255.28125,
+          "height": 83.171875,
+          "right": 287.640625,
+          "bottom": 497.96875,
+          "text": "第 3 周\n2027-01-26 · 09:00–10:30\n明德楼 302",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 83,
+          "clientHeight": 83
+        }
+      },
+      "shot": "09-check.png",
+      "keys": "教师回执 Enter → Tab × 20",
+      "expected": "check",
+      "active": "BUTTON.btn ghost",
+      "ax": [
+        {
+          "role": "status",
+          "text": "课表或授课范围已更新，请核对最新安排。",
+          "live": "polite"
+        },
+        {
+          "role": "list",
+          "name": "逐周安排",
+          "text": "第 1 周 2027-01-12 · 10:30–12:00 明德楼 302 第 2 周 2027-01-19 · 07:30–09:00 明德楼 302 第 3 周 2027-01-26 · 09:00–10:30 明德楼 302"
+        },
+        {
+          "role": "button",
+          "name": "核对后重提",
+          "focused": true
+        }
+      ],
+      "issues": []
+    },
+    {
+      "viewport": [
+        320,
+        820
+      ],
+      "area": {
+        "left": 0,
+        "top": 64,
+        "right": 320,
+        "bottom": 764,
+        "scrollTop": 836
+      },
+      "horizontalOverflow": 0,
+      "notices": [],
+      "targets": {
+        "week1": {
+          "x": 32.359375,
+          "y": 212.265625,
+          "width": 255.28125,
+          "height": 99.390625,
+          "right": 287.640625,
+          "bottom": 311.65625,
+          "text": "第 1 周\n2027-01-12 · 10:30–12:00\n明德楼 302",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 99,
+          "clientHeight": 99
+        },
+        "week2": {
+          "x": 32.359375,
+          "y": 319.65625,
+          "width": 255.28125,
+          "height": 99.390625,
+          "right": 287.640625,
+          "bottom": 419.046875,
+          "text": "第 2 周\n2027-01-19 · 07:30–09:00\n明德楼 302",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 99,
+          "clientHeight": 99
+        },
+        "week3": {
+          "x": 32.359375,
+          "y": 427.046875,
+          "width": 255.28125,
+          "height": 129.8125,
+          "right": 287.640625,
+          "bottom": 556.859375,
+          "text": "第 3 周\n2027-01-26 · 07:30–09:00\n明德楼 302\n原时段 09:00–10:30 已冲突",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 130,
+          "clientHeight": 130
+        },
+        "heading": {
+          "x": 32.359375,
+          "y": 83.96875,
+          "width": 255.28125,
+          "height": 24.796875,
+          "right": 287.640625,
+          "bottom": 108.765625,
+          "text": "核对新申请 · JavaWeb 应用开发",
+          "focused": true,
+          "focusVisible": true,
+          "outline": "2px solid rgb(32, 85, 72)",
+          "outlineOffset": "3px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 25,
+          "clientHeight": 25
+        },
+        "memo": {
+          "x": 32.359375,
+          "y": 597.859375,
+          "width": 255.28125,
+          "height": 76,
+          "right": 287.640625,
+          "bottom": 673.859375,
+          "text": "20 chars",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": false,
+          "available": true,
+          "scrollHeight": 80,
+          "clientHeight": 74
+        },
+        "submit": {
+          "x": 32.359375,
+          "y": 683.859375,
+          "width": 100.3125,
+          "height": 44,
+          "right": 132.671875,
+          "bottom": 727.859375,
+          "text": "确认重新送审",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(255, 255, 255)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 42,
+          "clientHeight": 42
+        }
+      },
+      "shot": "10-preview.png",
+      "keys": "Enter",
+      "expected": "heading",
+      "active": "H3.",
+      "ax": [
+        {
+          "role": "list",
+          "name": "逐周安排",
+          "text": "第 1 周 2027-01-12 · 10:30–12:00 明德楼 302 第 2 周 2027-01-19 · 07:30–09:00 明德楼 302 第 3 周 2027-01-26 · 09:00–10:30 明德楼 302"
+        },
+        {
+          "role": "heading",
+          "name": "核对新申请 · JavaWeb 应用开发",
+          "focused": true
+        },
+        {
+          "role": "list",
+          "name": "重新送审的逐周安排",
+          "text": "第 1 周 2027-01-12 · 10:30–12:00 明德楼 302 第 2 周 2027-01-19 · 07:30–09:00 明德楼 302 第 3 周 2027-01-26 · 07:30–09:00 明德楼 302 原时段 09:00–10:30 已冲突"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "viewport": [
+        320,
+        820
+      ],
+      "area": {
+        "left": 0,
+        "top": 64,
+        "right": 320,
+        "bottom": 764,
+        "scrollTop": 836
+      },
+      "horizontalOverflow": 0,
+      "notices": [],
+      "targets": {
+        "week1": {
+          "x": 32.359375,
+          "y": 212.265625,
+          "width": 255.28125,
+          "height": 99.390625,
+          "right": 287.640625,
+          "bottom": 311.65625,
+          "text": "第 1 周\n2027-01-12 · 10:30–12:00\n明德楼 302",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 99,
+          "clientHeight": 99
+        },
+        "week2": {
+          "x": 32.359375,
+          "y": 319.65625,
+          "width": 255.28125,
+          "height": 99.390625,
+          "right": 287.640625,
+          "bottom": 419.046875,
+          "text": "第 2 周\n2027-01-19 · 07:30–09:00\n明德楼 302",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 99,
+          "clientHeight": 99
+        },
+        "week3": {
+          "x": 32.359375,
+          "y": 427.046875,
+          "width": 255.28125,
+          "height": 129.8125,
+          "right": 287.640625,
+          "bottom": 556.859375,
+          "text": "第 3 周\n2027-01-26 · 07:30–09:00\n明德楼 302\n原时段 09:00–10:30 已冲突",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 130,
+          "clientHeight": 130
+        },
+        "heading": {
+          "x": 32.359375,
+          "y": 83.96875,
+          "width": 255.28125,
+          "height": 24.796875,
+          "right": 287.640625,
+          "bottom": 108.765625,
+          "text": "核对新申请 · JavaWeb 应用开发",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 25,
+          "clientHeight": 25
+        },
+        "memo": {
+          "x": 32.359375,
+          "y": 597.859375,
+          "width": 255.28125,
+          "height": 76,
+          "right": 287.640625,
+          "bottom": 673.859375,
+          "text": "20 chars",
+          "focused": true,
+          "focusVisible": true,
+          "outline": "2px solid rgb(32, 85, 72)",
+          "outlineOffset": "1px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": false,
+          "available": true,
+          "scrollHeight": 80,
+          "clientHeight": 74
+        },
+        "submit": {
+          "x": 32.359375,
+          "y": 683.859375,
+          "width": 100.3125,
+          "height": 44,
+          "right": 132.671875,
+          "bottom": 727.859375,
+          "text": "确认重新送审",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(255, 255, 255)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 42,
+          "clientHeight": 42
+        }
+      },
+      "shot": "11-reason.png",
+      "keys": "Tab Ctrl+A insert_text",
+      "expected": "memo",
+      "active": "TEXTAREA.input",
+      "ax": [
+        {
+          "role": "list",
+          "name": "逐周安排",
+          "text": "第 1 周 2027-01-12 · 10:30–12:00 明德楼 302 第 2 周 2027-01-19 · 07:30–09:00 明德楼 302 第 3 周 2027-01-26 · 09:00–10:30 明德楼 302"
+        },
+        {
+          "role": "list",
+          "name": "重新送审的逐周安排",
+          "text": "第 1 周 2027-01-12 · 10:30–12:00 明德楼 302 第 2 周 2027-01-19 · 07:30–09:00 明德楼 302 第 3 周 2027-01-26 · 07:30–09:00 明德楼 302 原时段 09:00–10:30 已冲突"
+        },
+        {
+          "role": "textbox",
+          "name": "申请理由",
+          "focused": true,
+          "required": true
+        }
+      ],
+      "issues": []
+    },
+    {
+      "viewport": [
+        320,
+        820
+      ],
+      "area": {
+        "left": 0,
+        "top": 64,
+        "right": 320,
+        "bottom": 764,
+        "scrollTop": 836
+      },
+      "horizontalOverflow": 0,
+      "notices": [],
+      "targets": {
+        "week1": {
+          "x": 32.359375,
+          "y": 212.265625,
+          "width": 255.28125,
+          "height": 99.390625,
+          "right": 287.640625,
+          "bottom": 311.65625,
+          "text": "第 1 周\n2027-01-12 · 10:30–12:00\n明德楼 302",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 99,
+          "clientHeight": 99
+        },
+        "week2": {
+          "x": 32.359375,
+          "y": 319.65625,
+          "width": 255.28125,
+          "height": 99.390625,
+          "right": 287.640625,
+          "bottom": 419.046875,
+          "text": "第 2 周\n2027-01-19 · 07:30–09:00\n明德楼 302",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 99,
+          "clientHeight": 99
+        },
+        "week3": {
+          "x": 32.359375,
+          "y": 427.046875,
+          "width": 255.28125,
+          "height": 129.8125,
+          "right": 287.640625,
+          "bottom": 556.859375,
+          "text": "第 3 周\n2027-01-26 · 07:30–09:00\n明德楼 302\n原时段 09:00–10:30 已冲突",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 130,
+          "clientHeight": 130
+        },
+        "heading": {
+          "x": 32.359375,
+          "y": 83.96875,
+          "width": 255.28125,
+          "height": 24.796875,
+          "right": 287.640625,
+          "bottom": 108.765625,
+          "text": "核对新申请 · JavaWeb 应用开发",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 25,
+          "clientHeight": 25
+        },
+        "memo": {
+          "x": 32.359375,
+          "y": 597.859375,
+          "width": 255.28125,
+          "height": 76,
+          "right": 287.640625,
+          "bottom": 673.859375,
+          "text": "20 chars",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": false,
+          "available": true,
+          "scrollHeight": 80,
+          "clientHeight": 74
+        },
+        "submit": {
+          "x": 32.359375,
+          "y": 683.859375,
+          "width": 100.3125,
+          "height": 44,
+          "right": 132.671875,
+          "bottom": 727.859375,
+          "text": "确认重新送审",
+          "focused": true,
+          "focusVisible": true,
+          "outline": "2px solid rgb(32, 85, 72)",
+          "outlineOffset": "3px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 42,
+          "clientHeight": 42
+        }
+      },
+      "shot": "12-submit.png",
+      "keys": "Tab",
+      "expected": "submit",
+      "active": "BUTTON.btn primary",
+      "ax": [
+        {
+          "role": "list",
+          "name": "逐周安排",
+          "text": "第 1 周 2027-01-12 · 10:30–12:00 明德楼 302 第 2 周 2027-01-19 · 07:30–09:00 明德楼 302 第 3 周 2027-01-26 · 09:00–10:30 明德楼 302"
+        },
+        {
+          "role": "list",
+          "name": "重新送审的逐周安排",
+          "text": "第 1 周 2027-01-12 · 10:30–12:00 明德楼 302 第 2 周 2027-01-19 · 07:30–09:00 明德楼 302 第 3 周 2027-01-26 · 07:30–09:00 明德楼 302 原时段 09:00–10:30 已冲突"
+        },
+        {
+          "role": "button",
+          "name": "确认重新送审",
+          "focused": true
+        }
+      ],
+      "issues": []
+    },
+    {
+      "viewport": [
+        320,
+        820
+      ],
+      "area": {
+        "left": 0,
+        "top": 64,
+        "right": 320,
+        "bottom": 764,
+        "scrollTop": 455
+      },
+      "horizontalOverflow": 0,
+      "notices": [
+        {
+          "x": 16,
+          "y": 640,
+          "width": 288,
+          "height": 68,
+          "right": 304,
+          "bottom": 708,
+          "text": "课表或授课范围已更新，请核对最新安排。",
+          "opacity": "1"
+        }
+      ],
+      "targets": {
+        "check": {
+          "x": 32.359375,
+          "y": 435.96875,
+          "width": 87.25,
+          "height": 44,
+          "right": 119.609375,
+          "bottom": 479.96875,
+          "text": "核对后重提",
+          "focused": true,
+          "focusVisible": true,
+          "outline": "2px solid rgb(32, 85, 72)",
+          "outlineOffset": "3px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 42,
+          "clientHeight": 42
+        },
+        "error": {
+          "x": 32.359375,
+          "y": 479.96875,
+          "width": 255.28125,
+          "height": 134.34375,
+          "right": 287.640625,
+          "bottom": 614.3125,
+          "text": "空档已变化，请再次核对。第 3 行 JAVA2026A 2027-01-26 07:30–09:00 明德楼 302 与 WEB-101 明德楼 302 上课 2027-01-26 07:30–09:00 教师时间冲突、同一教室重复安排、4 名学生时间冲突",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 134,
+          "clientHeight": 134
+        }
+      },
+      "shot": "13-retry-blocked.png",
+      "keys": "Enter",
+      "expected": "check",
+      "active": "BUTTON.btn ghost",
+      "ax": [
+        {
+          "role": "status",
+          "text": "课表或授课范围已更新，请核对最新安排。",
+          "live": "polite"
+        },
+        {
+          "role": "list",
+          "name": "逐周安排",
+          "text": "第 1 周 2027-01-12 · 10:30–12:00 明德楼 302 第 2 周 2027-01-19 · 07:30–09:00 明德楼 302 第 3 周 2027-01-26 · 09:00–10:30 明德楼 302"
+        },
+        {
+          "role": "button",
+          "name": "核对后重提",
+          "focused": true
+        },
+        {
+          "role": "status",
+          "text": "空档已变化，请再次核对。第 3 行 JAVA2026A 2027-01-26 07:30–09:00 明德楼 302 与 WEB-101 明德楼 302 上课 2027-01-26 07:30–09:00 教师时间冲突、同一教室重复安排、4 名学生时间冲突",
+          "live": "polite"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "viewport": [
+        320,
+        820
+      ],
+      "area": {
+        "left": 0,
+        "top": 64,
+        "right": 320,
+        "bottom": 764,
+        "scrollTop": 836
+      },
+      "horizontalOverflow": 0,
+      "notices": [
+        {
+          "x": 16,
+          "y": 640,
+          "width": 288,
+          "height": 68,
+          "right": 304,
+          "bottom": 708,
+          "text": "课表或授课范围已更新，请核对最新安排。",
+          "opacity": "1"
+        }
+      ],
+      "targets": {
+        "week1": {
+          "x": 32.359375,
+          "y": 212.265625,
+          "width": 255.28125,
+          "height": 99.390625,
+          "right": 287.640625,
+          "bottom": 311.65625,
+          "text": "第 1 周\n2027-01-12 · 10:30–12:00\n明德楼 302",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 99,
+          "clientHeight": 99
+        },
+        "week2": {
+          "x": 32.359375,
+          "y": 319.65625,
+          "width": 255.28125,
+          "height": 99.390625,
+          "right": 287.640625,
+          "bottom": 419.046875,
+          "text": "第 2 周\n2027-01-19 · 07:30–09:00\n明德楼 302",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 99,
+          "clientHeight": 99
+        },
+        "week3": {
+          "x": 32.359375,
+          "y": 427.046875,
+          "width": 255.28125,
+          "height": 129.8125,
+          "right": 287.640625,
+          "bottom": 556.859375,
+          "text": "第 3 周\n2027-01-26 · 10:30–12:00\n明德楼 302\n原时段 09:00–10:30 已冲突",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 130,
+          "clientHeight": 130
+        },
+        "heading": {
+          "x": 32.359375,
+          "y": 83.96875,
+          "width": 255.28125,
+          "height": 24.796875,
+          "right": 287.640625,
+          "bottom": 108.765625,
+          "text": "核对新申请 · JavaWeb 应用开发",
+          "focused": true,
+          "focusVisible": true,
+          "outline": "2px solid rgb(32, 85, 72)",
+          "outlineOffset": "3px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 25,
+          "clientHeight": 25
+        },
+        "memo": {
+          "x": 32.359375,
+          "y": 597.859375,
+          "width": 255.28125,
+          "height": 76,
+          "right": 287.640625,
+          "bottom": 673.859375,
+          "text": "20 chars",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 8643.66357421875,
+          "toastWithOutlinePx2": 9630.66357421875,
+          "nineHits": true,
+          "contentFits": false,
+          "available": false,
+          "scrollHeight": 80,
+          "clientHeight": 74
+        },
+        "submit": {
+          "x": 32.359375,
+          "y": 683.859375,
+          "width": 100.3125,
+          "height": 44,
+          "right": 132.671875,
+          "bottom": 727.859375,
+          "text": "确认重新送审",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(255, 255, 255)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 2421.6064453125,
+          "toastWithOutlinePx2": 2885.3876953125,
+          "nineHits": true,
+          "contentFits": true,
+          "available": false,
+          "scrollHeight": 42,
+          "clientHeight": 42
+        }
+      },
+      "shot": "14-preview.png",
+      "keys": "Enter",
+      "expected": "heading",
+      "active": "H3.",
+      "ax": [
+        {
+          "role": "status",
+          "text": "课表或授课范围已更新，请核对最新安排。",
+          "live": "polite"
+        },
+        {
+          "role": "list",
+          "name": "逐周安排",
+          "text": "第 1 周 2027-01-12 · 10:30–12:00 明德楼 302 第 2 周 2027-01-19 · 07:30–09:00 明德楼 302 第 3 周 2027-01-26 · 09:00–10:30 明德楼 302"
+        },
+        {
+          "role": "heading",
+          "name": "核对新申请 · JavaWeb 应用开发",
+          "focused": true
+        },
+        {
+          "role": "list",
+          "name": "重新送审的逐周安排",
+          "text": "第 1 周 2027-01-12 · 10:30–12:00 明德楼 302 第 2 周 2027-01-19 · 07:30–09:00 明德楼 302 第 3 周 2027-01-26 · 10:30–12:00 明德楼 302 原时段 09:00–10:30 已冲突"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "viewport": [
+        320,
+        820
+      ],
+      "area": {
+        "left": 0,
+        "top": 64,
+        "right": 320,
+        "bottom": 764,
+        "scrollTop": 836
+      },
+      "horizontalOverflow": 0,
+      "notices": [
+        {
+          "x": 16,
+          "y": 640,
+          "width": 288,
+          "height": 68,
+          "right": 304,
+          "bottom": 708,
+          "text": "课表或授课范围已更新，请核对最新安排。",
+          "opacity": "1"
+        }
+      ],
+      "targets": {
+        "week1": {
+          "x": 32.359375,
+          "y": 212.265625,
+          "width": 255.28125,
+          "height": 99.390625,
+          "right": 287.640625,
+          "bottom": 311.65625,
+          "text": "第 1 周\n2027-01-12 · 10:30–12:00\n明德楼 302",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 99,
+          "clientHeight": 99
+        },
+        "week2": {
+          "x": 32.359375,
+          "y": 319.65625,
+          "width": 255.28125,
+          "height": 99.390625,
+          "right": 287.640625,
+          "bottom": 419.046875,
+          "text": "第 2 周\n2027-01-19 · 07:30–09:00\n明德楼 302",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 99,
+          "clientHeight": 99
+        },
+        "week3": {
+          "x": 32.359375,
+          "y": 427.046875,
+          "width": 255.28125,
+          "height": 129.8125,
+          "right": 287.640625,
+          "bottom": 556.859375,
+          "text": "第 3 周\n2027-01-26 · 10:30–12:00\n明德楼 302\n原时段 09:00–10:30 已冲突",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 130,
+          "clientHeight": 130
+        },
+        "heading": {
+          "x": 32.359375,
+          "y": 83.96875,
+          "width": 255.28125,
+          "height": 24.796875,
+          "right": 287.640625,
+          "bottom": 108.765625,
+          "text": "核对新申请 · JavaWeb 应用开发",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 25,
+          "clientHeight": 25
+        },
+        "memo": {
+          "x": 32.359375,
+          "y": 597.859375,
+          "width": 255.28125,
+          "height": 76,
+          "right": 287.640625,
+          "bottom": 673.859375,
+          "text": "20 chars",
+          "focused": true,
+          "focusVisible": true,
+          "outline": "2px solid rgb(32, 85, 72)",
+          "outlineOffset": "1px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 8643.66357421875,
+          "toastWithOutlinePx2": 9630.66357421875,
+          "nineHits": true,
+          "contentFits": false,
+          "available": false,
+          "scrollHeight": 80,
+          "clientHeight": 74
+        },
+        "submit": {
+          "x": 32.359375,
+          "y": 683.859375,
+          "width": 100.3125,
+          "height": 44,
+          "right": 132.671875,
+          "bottom": 727.859375,
+          "text": "确认重新送审",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(255, 255, 255)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 2421.6064453125,
+          "toastWithOutlinePx2": 2885.3876953125,
+          "nineHits": true,
+          "contentFits": true,
+          "available": false,
+          "scrollHeight": 42,
+          "clientHeight": 42
+        }
+      },
+      "shot": "15-reason.png",
+      "keys": "Tab",
+      "expected": "memo",
+      "active": "TEXTAREA.input",
+      "ax": [
+        {
+          "role": "status",
+          "text": "课表或授课范围已更新，请核对最新安排。",
+          "live": "polite"
+        },
+        {
+          "role": "list",
+          "name": "逐周安排",
+          "text": "第 1 周 2027-01-12 · 10:30–12:00 明德楼 302 第 2 周 2027-01-19 · 07:30–09:00 明德楼 302 第 3 周 2027-01-26 · 09:00–10:30 明德楼 302"
+        },
+        {
+          "role": "list",
+          "name": "重新送审的逐周安排",
+          "text": "第 1 周 2027-01-12 · 10:30–12:00 明德楼 302 第 2 周 2027-01-19 · 07:30–09:00 明德楼 302 第 3 周 2027-01-26 · 10:30–12:00 明德楼 302 原时段 09:00–10:30 已冲突"
+        },
+        {
+          "role": "textbox",
+          "name": "申请理由",
+          "focused": true,
+          "required": true
+        }
+      ],
+      "issues": [
+        "focus outline clipped or overlapped",
+        "memo outside client area or obscured"
+      ]
+    },
+    {
+      "viewport": [
+        320,
+        820
+      ],
+      "area": {
+        "left": 0,
+        "top": 64,
+        "right": 320,
+        "bottom": 764,
+        "scrollTop": 836
+      },
+      "horizontalOverflow": 0,
+      "notices": [
+        {
+          "x": 16,
+          "y": 640,
+          "width": 288,
+          "height": 68,
+          "right": 304,
+          "bottom": 708,
+          "text": "课表或授课范围已更新，请核对最新安排。",
+          "opacity": "1"
+        }
+      ],
+      "targets": {
+        "week1": {
+          "x": 32.359375,
+          "y": 212.265625,
+          "width": 255.28125,
+          "height": 99.390625,
+          "right": 287.640625,
+          "bottom": 311.65625,
+          "text": "第 1 周\n2027-01-12 · 10:30–12:00\n明德楼 302",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 99,
+          "clientHeight": 99
+        },
+        "week2": {
+          "x": 32.359375,
+          "y": 319.65625,
+          "width": 255.28125,
+          "height": 99.390625,
+          "right": 287.640625,
+          "bottom": 419.046875,
+          "text": "第 2 周\n2027-01-19 · 07:30–09:00\n明德楼 302",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 99,
+          "clientHeight": 99
+        },
+        "week3": {
+          "x": 32.359375,
+          "y": 427.046875,
+          "width": 255.28125,
+          "height": 129.8125,
+          "right": 287.640625,
+          "bottom": 556.859375,
+          "text": "第 3 周\n2027-01-26 · 10:30–12:00\n明德楼 302\n原时段 09:00–10:30 已冲突",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 130,
+          "clientHeight": 130
+        },
+        "heading": {
+          "x": 32.359375,
+          "y": 83.96875,
+          "width": 255.28125,
+          "height": 24.796875,
+          "right": 287.640625,
+          "bottom": 108.765625,
+          "text": "核对新申请 · JavaWeb 应用开发",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 25,
+          "clientHeight": 25
+        },
+        "memo": {
+          "x": 32.359375,
+          "y": 597.859375,
+          "width": 255.28125,
+          "height": 76,
+          "right": 287.640625,
+          "bottom": 673.859375,
+          "text": "20 chars",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 8643.66357421875,
+          "toastWithOutlinePx2": 9630.66357421875,
+          "nineHits": true,
+          "contentFits": false,
+          "available": false,
+          "scrollHeight": 80,
+          "clientHeight": 74
+        },
+        "submit": {
+          "x": 32.359375,
+          "y": 683.859375,
+          "width": 100.3125,
+          "height": 44,
+          "right": 132.671875,
+          "bottom": 727.859375,
+          "text": "确认重新送审",
+          "focused": true,
+          "focusVisible": true,
+          "outline": "2px solid rgb(32, 85, 72)",
+          "outlineOffset": "3px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 2421.6064453125,
+          "toastWithOutlinePx2": 3214.5751953125,
+          "nineHits": true,
+          "contentFits": true,
+          "available": false,
+          "scrollHeight": 42,
+          "clientHeight": 42
+        }
+      },
+      "shot": "16-submit.png",
+      "keys": "Tab",
+      "expected": "submit",
+      "active": "BUTTON.btn primary",
+      "ax": [
+        {
+          "role": "status",
+          "text": "课表或授课范围已更新，请核对最新安排。",
+          "live": "polite"
+        },
+        {
+          "role": "list",
+          "name": "逐周安排",
+          "text": "第 1 周 2027-01-12 · 10:30–12:00 明德楼 302 第 2 周 2027-01-19 · 07:30–09:00 明德楼 302 第 3 周 2027-01-26 · 09:00–10:30 明德楼 302"
+        },
+        {
+          "role": "list",
+          "name": "重新送审的逐周安排",
+          "text": "第 1 周 2027-01-12 · 10:30–12:00 明德楼 302 第 2 周 2027-01-19 · 07:30–09:00 明德楼 302 第 3 周 2027-01-26 · 10:30–12:00 明德楼 302 原时段 09:00–10:30 已冲突"
+        },
+        {
+          "role": "button",
+          "name": "确认重新送审",
+          "focused": true
+        }
+      ],
+      "issues": [
+        "focus outline clipped or overlapped",
+        "submit outside client area or obscured"
+      ]
+    },
+    {
+      "viewport": [
+        320,
+        820
+      ],
+      "area": {
+        "left": 0,
+        "top": 64,
+        "right": 320,
+        "bottom": 764,
+        "scrollTop": 380
+      },
+      "horizontalOverflow": 0,
+      "notices": [],
+      "targets": {
+        "link": {
+          "x": 32.359375,
+          "y": 569.75,
+          "width": 87.25,
+          "height": 44,
+          "right": 119.609375,
+          "bottom": 613.75,
+          "text": "查看新申请",
+          "focused": true,
+          "focusVisible": true,
+          "outline": "2px solid rgb(32, 85, 72)",
+          "outlineOffset": "3px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 42,
+          "clientHeight": 42
+        },
+        "message": {
+          "x": 32.359375,
+          "y": 510.96875,
+          "width": 255.28125,
+          "height": 44.78125,
+          "right": 287.640625,
+          "bottom": 555.75,
+          "text": "已提交新申请，待教务审核。原驳回记录已保留。",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(83, 102, 94)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 45,
+          "clientHeight": 45
+        }
+      },
+      "shot": "17-resubmitted.png",
+      "keys": "Enter",
+      "expected": "link",
+      "active": "A.btn ghost",
+      "ax": [
+        {
+          "role": "list",
+          "name": "逐周安排",
+          "text": "第 1 周 2027-01-12 · 10:30–12:00 明德楼 302 第 2 周 2027-01-19 · 07:30–09:00 明德楼 302 第 3 周 2027-01-26 · 09:00–10:30 明德楼 302"
+        },
+        {
+          "role": "status",
+          "text": "已提交新申请，待教务审核。原驳回记录已保留。",
+          "live": "polite"
+        },
+        {
+          "role": "link",
+          "name": "查看新申请",
+          "focused": true
+        }
+      ],
+      "issues": []
+    },
+    {
+      "viewport": [
+        320,
+        820
+      ],
+      "area": {
+        "left": 0,
+        "top": 64,
+        "right": 320,
+        "bottom": 764,
+        "scrollTop": 424
+      },
+      "horizontalOverflow": 0,
+      "notices": [],
+      "targets": {
+        "note": {
+          "x": 32.359375,
+          "y": 467.96875,
+          "width": 255.28125,
+          "height": 76,
+          "right": 287.640625,
+          "bottom": 543.96875,
+          "text": "17 chars",
+          "focused": true,
+          "focusVisible": true,
+          "outline": "2px solid rgb(32, 85, 72)",
+          "outlineOffset": "1px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": false,
+          "available": true,
+          "scrollHeight": 80,
+          "clientHeight": 74
+        },
+        "reject": {
+          "x": 32.359375,
+          "y": 553.96875,
+          "width": 48.109375,
+          "height": 44,
+          "right": 80.46875,
+          "bottom": 597.96875,
+          "text": "驳回",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(40, 68, 62)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 42,
+          "clientHeight": 42
+        },
+        "approve": {
+          "x": 92.46875,
+          "y": 553.96875,
+          "width": 48.109375,
+          "height": 44,
+          "right": 140.578125,
+          "bottom": 597.96875,
+          "text": "通过",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(255, 255, 255)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 42,
+          "clientHeight": 42
+        }
+      },
+      "shot": "18-approve-note.png",
+      "keys": "教务 Tab × 18 Enter → Tab × 6 insert_text",
+      "expected": "note",
+      "active": "TEXTAREA.input",
+      "ax": [
+        {
+          "role": "status",
+          "text": "已刷新",
+          "live": "polite"
+        },
+        {
+          "role": "list",
+          "name": "逐周安排",
+          "text": "第 1 周 2027-01-12 · 10:30–12:00 明德楼 302 第 2 周 2027-01-19 · 07:30–09:00 明德楼 302 第 3 周 2027-01-26 · 10:30–12:00 明德楼 302"
+        },
+        {
+          "role": "list",
+          "name": "逐周安排",
+          "text": "第 1 周 2027-01-12 · 10:30–12:00 明德楼 302 第 2 周 2027-01-19 · 07:30–09:00 明德楼 302 第 3 周 2027-01-26 · 09:00–10:30 明德楼 302"
+        },
+        {
+          "role": "textbox",
+          "name": "办理意见",
+          "focused": true,
+          "required": true
+        }
+      ],
+      "issues": []
+    },
+    {
+      "viewport": [
+        320,
+        820
+      ],
+      "area": {
+        "left": 0,
+        "top": 64,
+        "right": 320,
+        "bottom": 764,
+        "scrollTop": 424
+      },
+      "horizontalOverflow": 0,
+      "notices": [],
+      "targets": {
+        "note": {
+          "x": 32.359375,
+          "y": 467.96875,
+          "width": 255.28125,
+          "height": 76,
+          "right": 287.640625,
+          "bottom": 543.96875,
+          "text": "17 chars",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": false,
+          "available": true,
+          "scrollHeight": 80,
+          "clientHeight": 74
+        },
+        "reject": {
+          "x": 32.359375,
+          "y": 553.96875,
+          "width": 48.109375,
+          "height": 44,
+          "right": 80.46875,
+          "bottom": 597.96875,
+          "text": "驳回",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(40, 68, 62)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 42,
+          "clientHeight": 42
+        },
+        "approve": {
+          "x": 92.46875,
+          "y": 553.96875,
+          "width": 48.109375,
+          "height": 44,
+          "right": 140.578125,
+          "bottom": 597.96875,
+          "text": "通过",
+          "focused": true,
+          "focusVisible": true,
+          "outline": "2px solid rgb(32, 85, 72)",
+          "outlineOffset": "3px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 42,
+          "clientHeight": 42
+        }
+      },
+      "shot": "19-approve.png",
+      "keys": "Tab Tab",
+      "expected": "approve",
+      "active": "BUTTON.btn primary",
+      "ax": [
+        {
+          "role": "status",
+          "text": "已刷新",
+          "live": "polite"
+        },
+        {
+          "role": "list",
+          "name": "逐周安排",
+          "text": "第 1 周 2027-01-12 · 10:30–12:00 明德楼 302 第 2 周 2027-01-19 · 07:30–09:00 明德楼 302 第 3 周 2027-01-26 · 10:30–12:00 明德楼 302"
+        },
+        {
+          "role": "list",
+          "name": "逐周安排",
+          "text": "第 1 周 2027-01-12 · 10:30–12:00 明德楼 302 第 2 周 2027-01-19 · 07:30–09:00 明德楼 302 第 3 周 2027-01-26 · 09:00–10:30 明德楼 302"
+        },
+        {
+          "role": "button",
+          "name": "通过",
+          "focused": true
+        }
+      ],
+      "issues": []
+    },
+    {
+      "viewport": [
+        320,
+        820
+      ],
+      "area": {
+        "left": 0,
+        "top": 64,
+        "right": 320,
+        "bottom": 764,
+        "scrollTop": 0
+      },
+      "horizontalOverflow": 0,
+      "notices": [],
+      "targets": {
+        "message": {
+          "x": 15.359375,
+          "y": 249.71875,
+          "width": 289.28125,
+          "height": 21,
+          "right": 304.640625,
+          "bottom": 270.71875,
+          "text": "办理结果已保存",
+          "focused": true,
+          "focusVisible": true,
+          "outline": "2px solid rgb(32, 85, 72)",
+          "outlineOffset": "3px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 21,
+          "clientHeight": 21
+        }
+      },
+      "shot": "20-approved.png",
+      "keys": "Enter",
+      "expected": "message",
+      "active": "DIV.ac-message",
+      "ax": [
+        {
+          "role": "status",
+          "text": "办理结果已保存",
+          "live": "polite",
+          "focused": true
+        },
+        {
+          "role": "list",
+          "name": "逐周安排",
+          "text": "第 1 周 2027-01-12 · 10:30–12:00 明德楼 302 第 2 周 2027-01-19 · 07:30–09:00 明德楼 302 第 3 周 2027-01-26 · 10:30–12:00 明德楼 302"
+        },
+        {
+          "role": "list",
+          "name": "逐周安排",
+          "text": "第 1 周 2027-01-12 · 10:30–12:00 明德楼 302 第 2 周 2027-01-19 · 07:30–09:00 明德楼 302 第 3 周 2027-01-26 · 09:00–10:30 明德楼 302"
+        }
+      ],
+      "issues": []
+    },
+    {
+      "viewport": [
+        320,
+        820
+      ],
+      "area": {
+        "left": 0,
+        "top": 64,
+        "right": 320,
+        "bottom": 764,
+        "scrollTop": 315
+      },
+      "horizontalOverflow": 0,
+      "notices": [],
+      "targets": {
+        "source": {
+          "x": 32.359375,
+          "y": 515.96875,
+          "width": 70,
+          "height": 18,
+          "right": 102.359375,
+          "bottom": 533.96875,
+          "text": "查看原申请",
+          "focused": true,
+          "focusVisible": true,
+          "outline": "2px solid rgb(32, 85, 72)",
+          "outlineOffset": "3px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 0,
+          "clientHeight": 0
+        },
+        "week1": {
+          "x": 32.359375,
+          "y": 244.453125,
+          "width": 255.28125,
+          "height": 83.171875,
+          "right": 287.640625,
+          "bottom": 327.625,
+          "text": "第 1 周\n2027-01-12 · 10:30–12:00\n明德楼 302",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 83,
+          "clientHeight": 83
+        },
+        "week2": {
+          "x": 32.359375,
+          "y": 332.625,
+          "width": 255.28125,
+          "height": 83.171875,
+          "right": 287.640625,
+          "bottom": 415.796875,
+          "text": "第 2 周\n2027-01-19 · 07:30–09:00\n明德楼 302",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 83,
+          "clientHeight": 83
+        },
+        "week3": {
+          "x": 32.359375,
+          "y": 420.796875,
+          "width": 255.28125,
+          "height": 83.171875,
+          "right": 287.640625,
+          "bottom": 503.96875,
+          "text": "第 3 周\n2027-01-26 · 10:30–12:00\n明德楼 302",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 83,
+          "clientHeight": 83
+        }
+      },
+      "shot": "21-origin.png",
+      "keys": "教师重载回执 → Tab × 20",
+      "expected": "source",
+      "active": "A.",
+      "ax": [
+        {
+          "role": "list",
+          "name": "逐周安排",
+          "text": "第 1 周 2027-01-12 · 10:30–12:00 明德楼 302 第 2 周 2027-01-19 · 07:30–09:00 明德楼 302 第 3 周 2027-01-26 · 10:30–12:00 明德楼 302"
+        },
+        {
+          "role": "link",
+          "name": "查看原申请",
+          "focused": true
+        }
+      ],
+      "issues": []
+    },
+    {
+      "viewport": [
+        320,
+        820
+      ],
+      "area": {
+        "left": 0,
+        "top": 64,
+        "right": 320,
+        "bottom": 764,
+        "scrollTop": 321
+      },
+      "horizontalOverflow": 0,
+      "notices": [],
+      "targets": {
+        "check": {
+          "x": 32.359375,
+          "y": 569.96875,
+          "width": 87.25,
+          "height": 44,
+          "right": 119.609375,
+          "bottom": 613.96875,
+          "text": "核对后重提",
+          "focused": true,
+          "focusVisible": true,
+          "outline": "2px solid rgb(32, 85, 72)",
+          "outlineOffset": "3px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 42,
+          "clientHeight": 42
+        },
+        "week1": {
+          "x": 32.359375,
+          "y": 238.453125,
+          "width": 255.28125,
+          "height": 83.171875,
+          "right": 287.640625,
+          "bottom": 321.625,
+          "text": "第 1 周\n2027-01-12 · 10:30–12:00\n明德楼 302",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 83,
+          "clientHeight": 83
+        },
+        "week2": {
+          "x": 32.359375,
+          "y": 326.625,
+          "width": 255.28125,
+          "height": 83.171875,
+          "right": 287.640625,
+          "bottom": 409.796875,
+          "text": "第 2 周\n2027-01-19 · 07:30–09:00\n明德楼 302",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 83,
+          "clientHeight": 83
+        },
+        "week3": {
+          "x": 32.359375,
+          "y": 414.796875,
+          "width": 255.28125,
+          "height": 83.171875,
+          "right": 287.640625,
+          "bottom": 497.96875,
+          "text": "第 3 周\n2027-01-26 · 09:00–10:30\n明德楼 302",
+          "focused": false,
+          "focusVisible": false,
+          "outline": "3px none rgb(20, 56, 53)",
+          "outlineOffset": "0px",
+          "controlInBody": true,
+          "outlineInBody": true,
+          "toastOverlapPx2": 0,
+          "toastWithOutlinePx2": 0,
+          "nineHits": true,
+          "contentFits": true,
+          "available": true,
+          "scrollHeight": 83,
+          "clientHeight": 83
+        }
+      },
+      "shot": "22-original.png",
+      "keys": "Enter → Tab × 20",
+      "expected": "check",
+      "active": "BUTTON.btn ghost",
+      "ax": [
+        {
+          "role": "list",
+          "name": "逐周安排",
+          "text": "第 1 周 2027-01-12 · 10:30–12:00 明德楼 302 第 2 周 2027-01-19 · 07:30–09:00 明德楼 302 第 3 周 2027-01-26 · 09:00–10:30 明德楼 302"
+        },
+        {
+          "role": "button",
+          "name": "核对后重提",
+          "focused": true
+        }
+      ],
+      "issues": []
+    }
+  ],
+  "posts": [
+    {
+      "role": "teacher01",
+      "path": "/api/schedule/suggestions",
+      "status": 200,
+      "payload": {
+        "slot": {
+          "courseId": "crs_01",
+          "roomId": "rm_a",
+          "date": "2027-01-12",
+          "start": "09:00",
+          "end": "10:30"
+        },
+        "weeks": 3,
+        "kind": "CLASS"
+      }
+    },
+    {
+      "role": "teacher01",
+      "path": "/api/schedule/sessions",
+      "status": 200,
+      "payload": {
+        "kind": "CLASS",
+        "rows": [
+          {
+            "courseId": "crs_01",
+            "roomId": "rm_a",
+            "date": "2027-01-12",
+            "start": "10:30",
+            "end": "12:00"
+          },
+          {
+            "courseId": "crs_01",
+            "roomId": "rm_a",
+            "date": "2027-01-19",
+            "start": "07:30",
+            "end": "09:00"
+          },
+          {
+            "courseId": "crs_01",
+            "roomId": "rm_a",
+            "date": "2027-01-26",
+            "start": "09:00",
+            "end": "10:30"
+          }
+        ],
+        "preview": true,
+        "handoff": {
+          "courseId": "crs_01",
+          "revision": 0
+        }
+      }
+    },
+    {
+      "role": "teacher01",
+      "path": "/api/academic/requests",
+      "status": 200,
+      "payload": {
+        "kind": "EXTRA",
+        "courseId": "crs_01",
+        "slot": {
+          "courseId": "crs_01",
+          "roomId": "rm_a",
+          "date": "2027-01-12",
+          "start": "10:30",
+          "end": "12:00"
+        },
+        "weeklyStarts": [
+          630,
+          450,
+          540
+        ],
+        "expectedRevision": 0,
+        "expectedCode": "JAVA2026A",
+        "reason": "三周实验室分时开放，请按每周可用时段补课"
+      }
+    },
+    {
+      "role": "admin01",
+      "path": "/api/academic/requests/7e524fec6f9b445dbd98330de0f8a0a9/decision",
+      "status": 409,
+      "payload": {
+        "action": "APPROVE",
+        "version": 1,
+        "note": "已核对三周实验室开放时间，同意补课"
+      }
+    },
+    {
+      "role": "admin01",
+      "path": "/api/academic/requests/7e524fec6f9b445dbd98330de0f8a0a9/decision",
+      "status": 200,
+      "payload": {
+        "action": "REJECT",
+        "version": 1,
+        "note": "第三周 09:00 已有安排，请保留前两周，调整第三周。"
+      }
+    },
+    {
+      "role": "teacher01",
+      "path": "/api/schedule/sessions",
+      "status": 200,
+      "payload": {
+        "kind": "CLASS",
+        "rows": [
+          {
+            "courseId": "crs_01",
+            "date": "2027-01-12",
+            "start": "10:30",
+            "end": "12:00",
+            "roomId": "rm_a"
+          },
+          {
+            "courseId": "crs_01",
+            "date": "2027-01-19",
+            "start": "07:30",
+            "end": "09:00",
+            "roomId": "rm_a"
+          },
+          {
+            "courseId": "crs_01",
+            "date": "2027-01-26",
+            "start": "09:00",
+            "end": "10:30",
+            "roomId": "rm_a"
+          }
+        ],
+        "preview": true,
+        "handoff": {
+          "courseId": "crs_01",
+          "revision": 0
+        }
+      }
+    },
+    {
+      "role": "teacher01",
+      "path": "/api/schedule/suggestions",
+      "status": 200,
+      "payload": {
+        "kind": "CLASS",
+        "slot": {
+          "courseId": "crs_01",
+          "date": "2027-01-12",
+          "start": "09:00",
+          "end": "10:30",
+          "roomId": "rm_a"
+        },
+        "weeks": 3
+      }
+    },
+    {
+      "role": "teacher01",
+      "path": "/api/schedule/sessions",
+      "status": 200,
+      "payload": {
+        "kind": "CLASS",
+        "rows": [
+          {
+            "courseId": "crs_01",
+            "date": "2027-01-12",
+            "start": "10:30",
+            "end": "12:00",
+            "roomId": "rm_a"
+          },
+          {
+            "courseId": "crs_01",
+            "date": "2027-01-19",
+            "start": "07:30",
+            "end": "09:00",
+            "roomId": "rm_a"
+          },
+          {
+            "courseId": "crs_01",
+            "date": "2027-01-26",
+            "start": "07:30",
+            "end": "09:00",
+            "roomId": "rm_a"
+          }
+        ],
+        "preview": true,
+        "handoff": {
+          "courseId": "crs_01",
+          "revision": 0
+        }
+      }
+    },
+    {
+      "role": "teacher01",
+      "path": "/api/academic/requests",
+      "status": 409,
+      "payload": {
+        "kind": "EXTRA",
+        "reason": "按驳回意见保留前两周，第三周已重新核对。",
+        "courseId": "crs_01",
+        "retryOf": "7e524fec6f9b445dbd98330de0f8a0a9",
+        "slot": {
+          "courseId": "crs_01",
+          "date": "2027-01-12",
+          "start": "10:30",
+          "end": "12:00",
+          "roomId": "rm_a"
+        },
+        "weeklyStarts": [
+          630,
+          450,
+          450
+        ],
+        "expectedRevision": 0,
+        "expectedCode": "JAVA2026A"
+      }
+    },
+    {
+      "role": "teacher01",
+      "path": "/api/schedule/sessions",
+      "status": 200,
+      "payload": {
+        "kind": "CLASS",
+        "rows": [
+          {
+            "courseId": "crs_01",
+            "date": "2027-01-12",
+            "start": "10:30",
+            "end": "12:00",
+            "roomId": "rm_a"
+          },
+          {
+            "courseId": "crs_01",
+            "date": "2027-01-19",
+            "start": "07:30",
+            "end": "09:00",
+            "roomId": "rm_a"
+          },
+          {
+            "courseId": "crs_01",
+            "date": "2027-01-26",
+            "start": "09:00",
+            "end": "10:30",
+            "roomId": "rm_a"
+          }
+        ],
+        "preview": true,
+        "handoff": {
+          "courseId": "crs_01",
+          "revision": 0
+        }
+      }
+    },
+    {
+      "role": "teacher01",
+      "path": "/api/schedule/suggestions",
+      "status": 200,
+      "payload": {
+        "kind": "CLASS",
+        "slot": {
+          "courseId": "crs_01",
+          "date": "2027-01-12",
+          "start": "09:00",
+          "end": "10:30",
+          "roomId": "rm_a"
+        },
+        "weeks": 3
+      }
+    },
+    {
+      "role": "teacher01",
+      "path": "/api/schedule/sessions",
+      "status": 200,
+      "payload": {
+        "kind": "CLASS",
+        "rows": [
+          {
+            "courseId": "crs_01",
+            "date": "2027-01-12",
+            "start": "10:30",
+            "end": "12:00",
+            "roomId": "rm_a"
+          },
+          {
+            "courseId": "crs_01",
+            "date": "2027-01-19",
+            "start": "07:30",
+            "end": "09:00",
+            "roomId": "rm_a"
+          },
+          {
+            "courseId": "crs_01",
+            "date": "2027-01-26",
+            "start": "10:30",
+            "end": "12:00",
+            "roomId": "rm_a"
+          }
+        ],
+        "preview": true,
+        "handoff": {
+          "courseId": "crs_01",
+          "revision": 0
+        }
+      }
+    },
+    {
+      "role": "teacher01",
+      "path": "/api/academic/requests",
+      "status": 200,
+      "payload": {
+        "kind": "EXTRA",
+        "reason": "按驳回意见保留前两周，第三周已重新核对。",
+        "courseId": "crs_01",
+        "retryOf": "7e524fec6f9b445dbd98330de0f8a0a9",
+        "slot": {
+          "courseId": "crs_01",
+          "date": "2027-01-12",
+          "start": "10:30",
+          "end": "12:00",
+          "roomId": "rm_a"
+        },
+        "weeklyStarts": [
+          630,
+          450,
+          630
+        ],
+        "expectedRevision": 0,
+        "expectedCode": "JAVA2026A"
+      }
+    },
+    {
+      "role": "admin01",
+      "path": "/api/academic/requests/9f69448482d14d28ab4455388ba738bf/decision",
+      "status": 200,
+      "payload": {
+        "action": "APPROVE",
+        "version": 1,
+        "note": "已核对三周实验室开放时间，同意补课"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "stage": "empty",
+      "count": 5,
+      "records": []
+    },
+    {
+      "stage": "pending",
+      "count": 5,
+      "records": [
+        {
+          "request_id": "7e524fec6f9b445dbd98330de0f8a0a9",
+          "kind": "EXTRA",
+          "actor_id": "t_01",
+          "actor_role": "TEACHER",
+          "actor_name": "李明",
+          "term_id": "term_autumn",
+          "course_id": "crs_01",
+          "summary": "JAVA2026A · JavaWeb 应用开发 → 2027-01-12 10:30–12:00 明德楼 302 · 共 3 周，至 2027-01-26",
+          "reason": "三周实验室分时开放，请按每周可用时段补课",
+          "evidence": null,
+          "status": "OFFICE",
+          "version": 1,
+          "teacher_note": null,
+          "teacher_id": "t_01",
+          "decision": null,
+          "reviewed_by": null,
+          "submitted_at": "2026-12-23T18:04:13+08:00",
+          "teacher_at": null,
+          "decided_at": null,
+          "actor_sno": null,
+          "weeklySlots": [
+            {
+              "start": "10:30",
+              "roomName": "明德楼 302",
+              "date": "2027-01-12",
+              "roomId": "rm_a",
+              "end": "12:00"
+            },
+            {
+              "start": "07:30",
+              "roomName": "明德楼 302",
+              "date": "2027-01-19",
+              "roomId": "rm_a",
+              "end": "09:00"
+            },
+            {
+              "start": "09:00",
+              "roomName": "明德楼 302",
+              "date": "2027-01-26",
+              "roomId": "rm_a",
+              "end": "10:30"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "approval-conflict",
+      "count": 6,
+      "records": [
+        {
+          "request_id": "7e524fec6f9b445dbd98330de0f8a0a9",
+          "kind": "EXTRA",
+          "actor_id": "t_01",
+          "actor_role": "TEACHER",
+          "actor_name": "李明",
+          "term_id": "term_autumn",
+          "course_id": "crs_01",
+          "summary": "JAVA2026A · JavaWeb 应用开发 → 2027-01-12 10:30–12:00 明德楼 302 · 共 3 周，至 2027-01-26",
+          "reason": "三周实验室分时开放，请按每周可用时段补课",
+          "evidence": null,
+          "status": "OFFICE",
+          "version": 1,
+          "teacher_note": null,
+          "teacher_id": "t_01",
+          "decision": null,
+          "reviewed_by": null,
+          "submitted_at": "2026-12-23T18:04:13+08:00",
+          "teacher_at": null,
+          "decided_at": null,
+          "actor_sno": null,
+          "weeklySlots": [
+            {
+              "start": "10:30",
+              "roomName": "明德楼 302",
+              "date": "2027-01-12",
+              "roomId": "rm_a",
+              "end": "12:00"
+            },
+            {
+              "start": "07:30",
+              "roomName": "明德楼 302",
+              "date": "2027-01-19",
+              "roomId": "rm_a",
+              "end": "09:00"
+            },
+            {
+              "start": "09:00",
+              "roomName": "明德楼 302",
+              "date": "2027-01-26",
+              "roomId": "rm_a",
+              "end": "10:30"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "rejected",
+      "count": 6,
+      "records": [
+        {
+          "request_id": "7e524fec6f9b445dbd98330de0f8a0a9",
+          "kind": "EXTRA",
+          "actor_id": "t_01",
+          "actor_role": "TEACHER",
+          "actor_name": "李明",
+          "term_id": "term_autumn",
+          "course_id": "crs_01",
+          "summary": "JAVA2026A · JavaWeb 应用开发 → 2027-01-12 10:30–12:00 明德楼 302 · 共 3 周，至 2027-01-26",
+          "reason": "三周实验室分时开放，请按每周可用时段补课",
+          "evidence": null,
+          "status": "REJECTED",
+          "version": 2,
+          "teacher_note": null,
+          "teacher_id": "t_01",
+          "decision": "第三周 09:00 已有安排，请保留前两周，调整第三周。",
+          "reviewed_by": "adm_01",
+          "submitted_at": "2026-12-23T18:04:13+08:00",
+          "teacher_at": null,
+          "decided_at": "2026-12-23T18:04:16+08:00",
+          "actor_sno": null,
+          "weeklySlots": [
+            {
+              "start": "10:30",
+              "roomName": "明德楼 302",
+              "date": "2027-01-12",
+              "roomId": "rm_a",
+              "end": "12:00"
+            },
+            {
+              "start": "07:30",
+              "roomName": "明德楼 302",
+              "date": "2027-01-19",
+              "roomId": "rm_a",
+              "end": "09:00"
+            },
+            {
+              "start": "09:00",
+              "roomName": "明德楼 302",
+              "date": "2027-01-26",
+              "roomId": "rm_a",
+              "end": "10:30"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "preview-10",
+      "count": 6,
+      "records": [
+        {
+          "request_id": "7e524fec6f9b445dbd98330de0f8a0a9",
+          "kind": "EXTRA",
+          "actor_id": "t_01",
+          "actor_role": "TEACHER",
+          "actor_name": "李明",
+          "term_id": "term_autumn",
+          "course_id": "crs_01",
+          "summary": "JAVA2026A · JavaWeb 应用开发 → 2027-01-12 10:30–12:00 明德楼 302 · 共 3 周，至 2027-01-26",
+          "reason": "三周实验室分时开放，请按每周可用时段补课",
+          "evidence": null,
+          "status": "REJECTED",
+          "version": 2,
+          "teacher_note": null,
+          "teacher_id": "t_01",
+          "decision": "第三周 09:00 已有安排，请保留前两周，调整第三周。",
+          "reviewed_by": "adm_01",
+          "submitted_at": "2026-12-23T18:04:13+08:00",
+          "teacher_at": null,
+          "decided_at": "2026-12-23T18:04:16+08:00",
+          "actor_sno": null,
+          "weeklySlots": [
+            {
+              "start": "10:30",
+              "roomName": "明德楼 302",
+              "date": "2027-01-12",
+              "roomId": "rm_a",
+              "end": "12:00"
+            },
+            {
+              "start": "07:30",
+              "roomName": "明德楼 302",
+              "date": "2027-01-19",
+              "roomId": "rm_a",
+              "end": "09:00"
+            },
+            {
+              "start": "09:00",
+              "roomName": "明德楼 302",
+              "date": "2027-01-26",
+              "roomId": "rm_a",
+              "end": "10:30"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "retry-conflict",
+      "count": 7,
+      "records": [
+        {
+          "request_id": "7e524fec6f9b445dbd98330de0f8a0a9",
+          "kind": "EXTRA",
+          "actor_id": "t_01",
+          "actor_role": "TEACHER",
+          "actor_name": "李明",
+          "term_id": "term_autumn",
+          "course_id": "crs_01",
+          "summary": "JAVA2026A · JavaWeb 应用开发 → 2027-01-12 10:30–12:00 明德楼 302 · 共 3 周，至 2027-01-26",
+          "reason": "三周实验室分时开放，请按每周可用时段补课",
+          "evidence": null,
+          "status": "REJECTED",
+          "version": 2,
+          "teacher_note": null,
+          "teacher_id": "t_01",
+          "decision": "第三周 09:00 已有安排，请保留前两周，调整第三周。",
+          "reviewed_by": "adm_01",
+          "submitted_at": "2026-12-23T18:04:13+08:00",
+          "teacher_at": null,
+          "decided_at": "2026-12-23T18:04:16+08:00",
+          "actor_sno": null,
+          "weeklySlots": [
+            {
+              "start": "10:30",
+              "roomName": "明德楼 302",
+              "date": "2027-01-12",
+              "roomId": "rm_a",
+              "end": "12:00"
+            },
+            {
+              "start": "07:30",
+              "roomName": "明德楼 302",
+              "date": "2027-01-19",
+              "roomId": "rm_a",
+              "end": "09:00"
+            },
+            {
+              "start": "09:00",
+              "roomName": "明德楼 302",
+              "date": "2027-01-26",
+              "roomId": "rm_a",
+              "end": "10:30"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "preview-14",
+      "count": 7,
+      "records": [
+        {
+          "request_id": "7e524fec6f9b445dbd98330de0f8a0a9",
+          "kind": "EXTRA",
+          "actor_id": "t_01",
+          "actor_role": "TEACHER",
+          "actor_name": "李明",
+          "term_id": "term_autumn",
+          "course_id": "crs_01",
+          "summary": "JAVA2026A · JavaWeb 应用开发 → 2027-01-12 10:30–12:00 明德楼 302 · 共 3 周，至 2027-01-26",
+          "reason": "三周实验室分时开放，请按每周可用时段补课",
+          "evidence": null,
+          "status": "REJECTED",
+          "version": 2,
+          "teacher_note": null,
+          "teacher_id": "t_01",
+          "decision": "第三周 09:00 已有安排，请保留前两周，调整第三周。",
+          "reviewed_by": "adm_01",
+          "submitted_at": "2026-12-23T18:04:13+08:00",
+          "teacher_at": null,
+          "decided_at": "2026-12-23T18:04:16+08:00",
+          "actor_sno": null,
+          "weeklySlots": [
+            {
+              "start": "10:30",
+              "roomName": "明德楼 302",
+              "date": "2027-01-12",
+              "roomId": "rm_a",
+              "end": "12:00"
+            },
+            {
+              "start": "07:30",
+              "roomName": "明德楼 302",
+              "date": "2027-01-19",
+              "roomId": "rm_a",
+              "end": "09:00"
+            },
+            {
+              "start": "09:00",
+              "roomName": "明德楼 302",
+              "date": "2027-01-26",
+              "roomId": "rm_a",
+              "end": "10:30"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "resubmitted",
+      "count": 7,
+      "records": [
+        {
+          "request_id": "9f69448482d14d28ab4455388ba738bf",
+          "kind": "EXTRA",
+          "actor_id": "t_01",
+          "actor_role": "TEACHER",
+          "actor_name": "李明",
+          "term_id": "term_autumn",
+          "course_id": "crs_01",
+          "summary": "JAVA2026A · JavaWeb 应用开发 → 2027-01-12 10:30–12:00 明德楼 302 · 共 3 周，至 2027-01-26",
+          "reason": "按驳回意见保留前两周，第三周已重新核对。",
+          "evidence": null,
+          "status": "OFFICE",
+          "version": 1,
+          "teacher_note": null,
+          "teacher_id": "t_01",
+          "decision": null,
+          "reviewed_by": null,
+          "submitted_at": "2026-12-23T18:04:22+08:00",
+          "teacher_at": null,
+          "decided_at": null,
+          "actor_sno": null,
+          "retryOf": "7e524fec6f9b445dbd98330de0f8a0a9",
+          "weeklySlots": [
+            {
+              "start": "10:30",
+              "roomName": "明德楼 302",
+              "date": "2027-01-12",
+              "roomId": "rm_a",
+              "end": "12:00"
+            },
+            {
+              "start": "07:30",
+              "roomName": "明德楼 302",
+              "date": "2027-01-19",
+              "roomId": "rm_a",
+              "end": "09:00"
+            },
+            {
+              "start": "10:30",
+              "roomName": "明德楼 302",
+              "date": "2027-01-26",
+              "roomId": "rm_a",
+              "end": "12:00"
+            }
+          ]
+        },
+        {
+          "request_id": "7e524fec6f9b445dbd98330de0f8a0a9",
+          "kind": "EXTRA",
+          "actor_id": "t_01",
+          "actor_role": "TEACHER",
+          "actor_name": "李明",
+          "term_id": "term_autumn",
+          "course_id": "crs_01",
+          "summary": "JAVA2026A · JavaWeb 应用开发 → 2027-01-12 10:30–12:00 明德楼 302 · 共 3 周，至 2027-01-26",
+          "reason": "三周实验室分时开放，请按每周可用时段补课",
+          "evidence": null,
+          "status": "REJECTED",
+          "version": 2,
+          "teacher_note": null,
+          "teacher_id": "t_01",
+          "decision": "第三周 09:00 已有安排，请保留前两周，调整第三周。",
+          "reviewed_by": "adm_01",
+          "submitted_at": "2026-12-23T18:04:13+08:00",
+          "teacher_at": null,
+          "decided_at": "2026-12-23T18:04:16+08:00",
+          "actor_sno": null,
+          "weeklySlots": [
+            {
+              "start": "10:30",
+              "roomName": "明德楼 302",
+              "date": "2027-01-12",
+              "roomId": "rm_a",
+              "end": "12:00"
+            },
+            {
+              "start": "07:30",
+              "roomName": "明德楼 302",
+              "date": "2027-01-19",
+              "roomId": "rm_a",
+              "end": "09:00"
+            },
+            {
+              "start": "09:00",
+              "roomName": "明德楼 302",
+              "date": "2027-01-26",
+              "roomId": "rm_a",
+              "end": "10:30"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "office-approved",
+      "count": 10,
+      "records": [
+        {
+          "request_id": "9f69448482d14d28ab4455388ba738bf",
+          "kind": "EXTRA",
+          "actor_id": "t_01",
+          "actor_role": "TEACHER",
+          "actor_name": "李明",
+          "term_id": "term_autumn",
+          "course_id": "crs_01",
+          "summary": "JAVA2026A · JavaWeb 应用开发 → 2027-01-12 10:30–12:00 明德楼 302 · 共 3 周，至 2027-01-26",
+          "reason": "按驳回意见保留前两周，第三周已重新核对。",
+          "evidence": null,
+          "status": "APPROVED",
+          "version": 2,
+          "teacher_note": null,
+          "teacher_id": "t_01",
+          "decision": "已核对三周实验室开放时间，同意补课",
+          "reviewed_by": "adm_01",
+          "submitted_at": "2026-12-23T18:04:22+08:00",
+          "teacher_at": null,
+          "decided_at": "2026-12-23T18:04:24+08:00",
+          "actor_sno": null,
+          "retryOf": "7e524fec6f9b445dbd98330de0f8a0a9",
+          "weeklySlots": [
+            {
+              "start": "10:30",
+              "roomName": "明德楼 302",
+              "date": "2027-01-12",
+              "roomId": "rm_a",
+              "end": "12:00"
+            },
+            {
+              "start": "07:30",
+              "roomName": "明德楼 302",
+              "date": "2027-01-19",
+              "roomId": "rm_a",
+              "end": "09:00"
+            },
+            {
+              "start": "10:30",
+              "roomName": "明德楼 302",
+              "date": "2027-01-26",
+              "roomId": "rm_a",
+              "end": "12:00"
+            }
+          ]
+        },
+        {
+          "request_id": "7e524fec6f9b445dbd98330de0f8a0a9",
+          "kind": "EXTRA",
+          "actor_id": "t_01",
+          "actor_role": "TEACHER",
+          "actor_name": "李明",
+          "term_id": "term_autumn",
+          "course_id": "crs_01",
+          "summary": "JAVA2026A · JavaWeb 应用开发 → 2027-01-12 10:30–12:00 明德楼 302 · 共 3 周，至 2027-01-26",
+          "reason": "三周实验室分时开放，请按每周可用时段补课",
+          "evidence": null,
+          "status": "REJECTED",
+          "version": 2,
+          "teacher_note": null,
+          "teacher_id": "t_01",
+          "decision": "第三周 09:00 已有安排，请保留前两周，调整第三周。",
+          "reviewed_by": "adm_01",
+          "submitted_at": "2026-12-23T18:04:13+08:00",
+          "teacher_at": null,
+          "decided_at": "2026-12-23T18:04:16+08:00",
+          "actor_sno": null,
+          "weeklySlots": [
+            {
+              "start": "10:30",
+              "roomName": "明德楼 302",
+              "date": "2027-01-12",
+              "roomId": "rm_a",
+              "end": "12:00"
+            },
+            {
+              "start": "07:30",
+              "roomName": "明德楼 302",
+              "date": "2027-01-19",
+              "roomId": "rm_a",
+              "end": "09:00"
+            },
+            {
+              "start": "09:00",
+              "roomName": "明德楼 302",
+              "date": "2027-01-26",
+              "roomId": "rm_a",
+              "end": "10:30"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "teacher-approved",
+      "count": 10,
+      "records": [
+        {
+          "request_id": "9f69448482d14d28ab4455388ba738bf",
+          "kind": "EXTRA",
+          "actor_id": "t_01",
+          "actor_role": "TEACHER",
+          "actor_name": "李明",
+          "term_id": "term_autumn",
+          "course_id": "crs_01",
+          "summary": "JAVA2026A · JavaWeb 应用开发 → 2027-01-12 10:30–12:00 明德楼 302 · 共 3 周，至 2027-01-26",
+          "reason": "按驳回意见保留前两周，第三周已重新核对。",
+          "evidence": null,
+          "status": "APPROVED",
+          "version": 2,
+          "teacher_note": null,
+          "teacher_id": "t_01",
+          "decision": "已核对三周实验室开放时间，同意补课",
+          "reviewed_by": "adm_01",
+          "submitted_at": "2026-12-23T18:04:22+08:00",
+          "teacher_at": null,
+          "decided_at": "2026-12-23T18:04:24+08:00",
+          "actor_sno": null,
+          "retryOf": "7e524fec6f9b445dbd98330de0f8a0a9",
+          "weeklySlots": [
+            {
+              "start": "10:30",
+              "roomName": "明德楼 302",
+              "date": "2027-01-12",
+              "roomId": "rm_a",
+              "end": "12:00"
+            },
+            {
+              "start": "07:30",
+              "roomName": "明德楼 302",
+              "date": "2027-01-19",
+              "roomId": "rm_a",
+              "end": "09:00"
+            },
+            {
+              "start": "10:30",
+              "roomName": "明德楼 302",
+              "date": "2027-01-26",
+              "roomId": "rm_a",
+              "end": "12:00"
+            }
+          ]
+        },
+        {
+          "request_id": "7e524fec6f9b445dbd98330de0f8a0a9",
+          "kind": "EXTRA",
+          "actor_id": "t_01",
+          "actor_role": "TEACHER",
+          "actor_name": "李明",
+          "term_id": "term_autumn",
+          "course_id": "crs_01",
+          "summary": "JAVA2026A · JavaWeb 应用开发 → 2027-01-12 10:30–12:00 明德楼 302 · 共 3 周，至 2027-01-26",
+          "reason": "三周实验室分时开放，请按每周可用时段补课",
+          "evidence": null,
+          "status": "REJECTED",
+          "version": 2,
+          "teacher_note": null,
+          "teacher_id": "t_01",
+          "decision": "第三周 09:00 已有安排，请保留前两周，调整第三周。",
+          "reviewed_by": "adm_01",
+          "submitted_at": "2026-12-23T18:04:13+08:00",
+          "teacher_at": null,
+          "decided_at": "2026-12-23T18:04:16+08:00",
+          "actor_sno": null,
+          "weeklySlots": [
+            {
+              "start": "10:30",
+              "roomName": "明德楼 302",
+              "date": "2027-01-12",
+              "roomId": "rm_a",
+              "end": "12:00"
+            },
+            {
+              "start": "07:30",
+              "roomName": "明德楼 302",
+              "date": "2027-01-19",
+              "roomId": "rm_a",
+              "end": "09:00"
+            },
+            {
+              "start": "09:00",
+              "roomName": "明德楼 302",
+              "date": "2027-01-26",
+              "roomId": "rm_a",
+              "end": "10:30"
+            }
+          ],
+          "weeklyRevision": 0
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "issues": [
+    [
+      "15-reason",
+      [
+        "focus outline clipped or overlapped",
+        "memo outside client area or obscured"
+      ]
+    ],
+    [
+      "16-submit",
+      [
+        "focus outline clipped or overlapped",
+        "submit outside client area or obscured"
+      ]
+    ]
+  ],
+  "passed": false,
+  "blocks": [
+    {
+      "courseId": "crs_02",
+      "roomId": "rm_a",
+      "date": "2027-01-12",
+      "start": "06:00",
+      "end": "10:30"
+    },
+    {
+      "courseId": "crs_02",
+      "roomId": "rm_a",
+      "date": "2027-01-19",
+      "start": "09:00",
+      "end": "13:30"
+    }
+  ],
+  "late": [
+    {
+      "courseId": "crs_02",
+      "roomId": "rm_a",
+      "date": "2027-01-26",
+      "start": "09:00",
+      "end": "10:30"
+    },
+    {
+      "courseId": "crs_02",
+      "roomId": "rm_a",
+      "date": "2027-01-26",
+      "start": "07:30",
+      "end": "09:00"
+    }
+  ],
+  "initial": [
+    {
+      "courseId": "crs_01",
+      "roomId": "rm_a",
+      "date": "2027-01-12",
+      "start": "10:30",
+      "end": "12:00"
+    },
+    {
+      "courseId": "crs_01",
+      "roomId": "rm_a",
+      "date": "2027-01-19",
+      "start": "07:30",
+      "end": "09:00"
+    },
+    {
+      "courseId": "crs_01",
+      "roomId": "rm_a",
+      "date": "2027-01-26",
+      "start": "09:00",
+      "end": "10:30"
+    }
+  ],
+  "first": [
+    {
+      "courseId": "crs_01",
+      "roomId": "rm_a",
+      "date": "2027-01-12",
+      "start": "10:30",
+      "end": "12:00"
+    },
+    {
+      "courseId": "crs_01",
+      "roomId": "rm_a",
+      "date": "2027-01-19",
+      "start": "07:30",
+      "end": "09:00"
+    },
+    {
+      "courseId": "crs_01",
+      "roomId": "rm_a",
+      "date": "2027-01-26",
+      "start": "07:30",
+      "end": "09:00"
+    }
+  ],
+  "final": [
+    {
+      "courseId": "crs_01",
+      "roomId": "rm_a",
+      "date": "2027-01-12",
+      "start": "10:30",
+      "end": "12:00"
+    },
+    {
+      "courseId": "crs_01",
+      "roomId": "rm_a",
+      "date": "2027-01-19",
+      "start": "07:30",
+      "end": "09:00"
+    },
+    {
+      "courseId": "crs_01",
+      "roomId": "rm_a",
+      "date": "2027-01-26",
+      "start": "10:30",
+      "end": "12:00"
+    }
+  ],
+  "edge": "159.0.4402.72",
+  "prepareKeys": "课表 Tab×16 Enter Tab×1 Space Home ArrowDown Enter Tab 默认值 Tab 20270112 Tab×6 Ctrl+A 3",
+  "blockedApproval": {
+    "code": 409,
+    "error": "SCHEDULE_CONFLICT",
+    "message": "第 3 行 JAVA2026A 2027-01-26 09:00–10:30 明德楼 302 与 WEB-101 明德楼 302 上课 2027-01-26 09:00–10:30 教师时间冲突、同一教室重复安排、4 名学生时间冲突",
+    "conflicts": [
+      {
+        "row": 3,
+        "proposed": "第 3 行 JAVA2026A 2027-01-26 09:00–10:30 明德楼 302",
+        "other": "WEB-101 明德楼 302 上课 2027-01-26 09:00–10:30",
+        "reasons": [
+          "教师时间冲突",
+          "同一教室重复安排",
+          "4 名学生时间冲突"
+        ]
+      }
+    ]
+  },
+  "blockedRetry": {
+    "code": 409,
+    "error": "SCHEDULE_CONFLICT",
+    "message": "第 3 行 JAVA2026A 2027-01-26 07:30–09:00 明德楼 302 与 WEB-101 明德楼 302 上课 2027-01-26 07:30–09:00 教师时间冲突、同一教室重复安排、4 名学生时间冲突",
+    "conflicts": [
+      {
+        "row": 3,
+        "proposed": "第 3 行 JAVA2026A 2027-01-26 07:30–09:00 明德楼 302",
+        "other": "WEB-101 明德楼 302 上课 2027-01-26 07:30–09:00",
+        "reasons": [
+          "教师时间冲突",
+          "同一教室重复安排",
+          "4 名学生时间冲突"
+        ]
+      }
+    ]
+  },
+  "draftRestored": true,
+  "saved": [
+    {
+      "courseId": "crs_01",
+      "roomId": "rm_a",
+      "date": "2027-01-12",
+      "start": "10:30",
+      "end": "12:00"
+    },
+    {
+      "courseId": "crs_01",
+      "roomId": "rm_a",
+      "date": "2027-01-19",
+      "start": "07:30",
+      "end": "09:00"
+    },
+    {
+      "courseId": "crs_01",
+      "roomId": "rm_a",
+      "date": "2027-01-26",
+      "start": "10:30",
+      "end": "12:00"
+    }
+  ],
+  "existingIntact": true,
+  "closedStreams": [
+    [
+      "teacher01",
+      "/api/live",
+      "net::ERR_ABORTED"
+    ]
+  ],
+  "linkReadback": true,
+  "rejected": "7e524fec6f9b445dbd98330de0f8a0a9",
+  "approved": "9f69448482d14d28ab4455388ba738bf",
+  "teacherReadback": true,
+  "aborted": "([['15-reason', ['focus outline clipped or overlapped', 'memo outside client area or obscured']], ['16-submit', ['focus outline clipped or overlapped', 'submit outside client area or obscured']]], [])"
+}

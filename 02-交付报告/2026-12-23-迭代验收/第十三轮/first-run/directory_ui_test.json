@@ -1,0 +1,163 @@
+{
+  "sha256": "5f8457454ccfb1d54ba63033654f1516725970a8e5bc5ea441a1f37b421a973c",
+  "suite": "directory_ui_test",
+  "returnCode": 1,
+  "complete": false,
+  "cases": [
+    {
+      "case": "test_import_preserves_identifiers_and_parses_quoted_records[quoted-bom-crlf]",
+      "seconds": "3.591",
+      "state": "passed"
+    },
+    {
+      "case": "test_import_preserves_identifiers_and_parses_quoted_records[tsv]",
+      "seconds": "1.054",
+      "state": "passed"
+    },
+    {
+      "case": "test_import_preserves_identifiers_and_parses_quoted_records[headerless]",
+      "seconds": "1.007",
+      "state": "passed"
+    },
+    {
+      "case": "test_invalid_or_large_input_never_reaches_api[unclosed-quote]",
+      "seconds": "0.937",
+      "state": "passed"
+    },
+    {
+      "case": "test_invalid_or_large_input_never_reaches_api[trailing-quote]",
+      "seconds": "0.970",
+      "state": "passed"
+    },
+    {
+      "case": "test_invalid_or_large_input_never_reaches_api[extra-column]",
+      "seconds": "1.448",
+      "state": "passed"
+    },
+    {
+      "case": "test_invalid_or_large_input_never_reaches_api[reversed-header]",
+      "seconds": "1.291",
+      "state": "passed"
+    },
+    {
+      "case": "test_invalid_or_large_input_never_reaches_api[too-many-rows]",
+      "seconds": "2.978",
+      "state": "passed"
+    },
+    {
+      "case": "test_invalid_or_large_input_never_reaches_api[large-ascii]",
+      "seconds": "1.679",
+      "state": "passed"
+    },
+    {
+      "case": "test_invalid_or_large_input_never_reaches_api[large-utf8]",
+      "seconds": "2.403",
+      "state": "passed"
+    },
+    {
+      "case": "test_server_issues_block_the_entire_batch",
+      "seconds": "2.497",
+      "state": "passed"
+    },
+    {
+      "case": "test_edit_invalidates_a_completed_and_an_inflight_preview",
+      "seconds": "4.245",
+      "state": "passed"
+    },
+    {
+      "case": "test_file_change_discards_preview_and_rejects_wrong_size_encoding",
+      "seconds": "4.012",
+      "state": "passed"
+    },
+    {
+      "case": "test_explicit_commit_locks_cancel_and_exports_credentials_safely",
+      "seconds": "4.664",
+      "state": "passed"
+    },
+    {
+      "case": "test_failed_commit_keeps_text_but_requires_a_new_preview",
+      "seconds": "2.893",
+      "state": "passed"
+    },
+    {
+      "case": "test_route_change_drops_late_creation_without_refresh_or_credentials",
+      "seconds": "2.199",
+      "state": "passed"
+    },
+    {
+      "case": "test_transfer_uses_expected_class_and_keeps_conflict_selection",
+      "seconds": "2.486",
+      "state": "passed"
+    },
+    {
+      "case": "test_transfer_success_closes_and_refreshes_once",
+      "seconds": "2.108",
+      "state": "passed"
+    },
+    {
+      "case": "test_transfer_without_other_classes_is_disabled",
+      "seconds": "1.278",
+      "state": "passed"
+    },
+    {
+      "case": "test_import_and_transfer_fit_mobile_viewports[320]",
+      "seconds": "2.571",
+      "state": "passed"
+    },
+    {
+      "case": "test_import_and_transfer_fit_mobile_viewports[390]",
+      "seconds": "2.318",
+      "state": "passed"
+    },
+    {
+      "case": "test_stale_preview_401_cannot_expire_the_current_editor",
+      "seconds": "1.913",
+      "state": "passed"
+    },
+    {
+      "case": "test_commit_timeout_preserves_input_and_never_retries",
+      "seconds": "1.415",
+      "state": "passed"
+    },
+    {
+      "case": "test_bad_success_payload_never_reenables_account_creation",
+      "seconds": "1.348",
+      "state": "passed"
+    },
+    {
+      "case": "test_file_read_loses_ownership_when_the_user_edits",
+      "seconds": "2.596",
+      "state": "passed"
+    },
+    {
+      "case": "test_same_route_repaint_preserves_created_credentials",
+      "seconds": "1.735",
+      "state": "passed"
+    },
+    {
+      "case": "test_failed_transfer_keeps_selection_and_remains_cancellable",
+      "seconds": "1.516",
+      "state": "passed"
+    },
+    {
+      "case": "test_html_in_preview_and_class_labels_is_rendered_as_text",
+      "seconds": "1.935",
+      "state": "passed"
+    },
+    {
+      "case": "test_live_built_directory_hooks_with_preview_only",
+      "seconds": "8.707",
+      "state": "failure"
+    },
+    {
+      "case": "test_same_route_repaint_preserves_pending_import_and_one_time_credentials",
+      "seconds": "2.276",
+      "state": "passed"
+    },
+    {
+      "case": "test_truncated_success_body_locks_import_and_refreshes_on_close",
+      "seconds": "3.635",
+      "state": "passed"
+    }
+  ]
+}

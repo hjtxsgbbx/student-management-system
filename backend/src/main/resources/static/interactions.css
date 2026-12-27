@@ -31,7 +31,18 @@ kbd {font:11px var(--mono);border:1px solid var(--line);border-radius:3px;paddin
 .command-option strong {font-weight:600}.command-option span {font-size:12px;color:var(--ink-3);margin-top:2px}
 .command-option>.glyph {width:19px;height:19px;flex:none;color:var(--pri)}
 .command-option>.glyph:last-child {width:14px;color:var(--ink-3)}
-.command-option[aria-selected=true],.command-option:hover {background:var(--pri-tint)}
+.command-option[aria-selected=true] {background:var(--pri-tint)}
+@media screen and (prefers-reduced-motion:no-preference) {
+  html[data-motion=auto][data-page-hidden=false] .command-results {isolation:isolate}
+  html[data-motion=auto][data-page-hidden=false] .command-option[aria-selected=true] {
+    position:relative;background:transparent
+  }
+  html[data-motion=auto][data-page-hidden=false] .command-option[aria-selected=true]::before {
+    content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
+    background:var(--pri-tint);animation:option-slide 160ms var(--settle)
+  }
+}
+@keyframes option-slide {from {translate:0 var(--option-from,0px)}}
 .command-empty {text-align:center;color:var(--ink-3);padding:26px 8px}
 .command-load {margin:0;padding:5px 20px 12px;color:var(--ink-3);font-size:11px}
 .command-help {display:flex;justify-content:space-between;gap:10px;padding:10px 20px;border-top:1px solid var(--line);font-size:11px;color:var(--ink-3);background:var(--panel)}

@@ -1,0 +1,141 @@
+{
+  "scope": "Simulated room data. Timefold receives a schedule only. No live users or DB.",
+  "order": [
+    "absoluteShiftMinutes",
+    "adjacentStartChanges",
+    "descendingStartVector"
+  ],
+  "engine": [
+    "Engine timefold-solver-core-1.35.0.jar",
+    "JDK 17.0.18+8 BRUTE_FORCE seed 9001"
+  ],
+  "sourceSHA256": "688e967c1c09efc297881aaab68898c08e5418c196ec7abac9f3c33e81ebdab6",
+  "inputSHA256": "4dfb91e5f35490299c35717e69b171f6f1233fe1585f6e5dd588289716d9e3e2",
+  "modelSHA256": "7b944389cb03796431b4c6806cd576fdce808eb92d315bb5ac6c95190930ab0d",
+  "verifierSHA256": "ce82ec3679d5bb599a09691ecd0bbdcafcd709f5a209eab7f34da3544ff8f3c0",
+  "files": {
+    "input.tsv": "8c8cb9edb55c5d936ade3eb199d01a4683fdd83248019d35f492a0ba43ce4d9d",
+    "engine.txt": "8bd9bb4423834b898ec28202f77caaa9668c787c2a34964343cf623892dabfd5",
+    "output.tsv": "be15569d1c931697cc0ce5e28a7d92c437bcc24f6a5d700d2681dd5d37bbbf9d",
+    "comparison.jsonl": "ba760f3e7409a674443bbaa360b6912baa1489d5de8a44d2273568ce14d089bc"
+  },
+  "trials": 392,
+  "searchSpace": 2670176,
+  "legal": 674729,
+  "feasible": 389,
+  "impossible": {
+    "today-expired-options": [
+      1
+    ],
+    "over-radius": [
+      1
+    ],
+    "blocked-last": [
+      3
+    ]
+  },
+  "verified": 392,
+  "discrepancies": [],
+  "totalShift": 74760,
+  "totalSwitches": 492,
+  "tied": 236,
+  "uniqueBest": 153,
+  "tieExample": {
+    "id": 1,
+    "name": "grid-90-540-540-540-3",
+    "searchSpace": 625,
+    "legal": 196,
+    "blocked": [],
+    "bestCostVectors": 2,
+    "earliestOracle": [
+      180,
+      1,
+      [
+        450,
+        450,
+        540
+      ]
+    ],
+    "oracle": [
+      180,
+      1,
+      [
+        630,
+        630,
+        540
+      ]
+    ],
+    "timefold": [
+      180,
+      1,
+      [
+        630,
+        630,
+        540
+      ]
+    ],
+    "application": [
+      180,
+      1,
+      [
+        630,
+        630,
+        540
+      ]
+    ],
+    "matches": {
+      "solver": true,
+      "application": true,
+      "enumeration": true
+    }
+  },
+  "example": {
+    "id": 5,
+    "name": "reviewer-example",
+    "searchSpace": 625,
+    "legal": 196,
+    "blocked": [],
+    "bestCostVectors": 1,
+    "earliestOracle": [
+      180,
+      0,
+      [
+        450,
+        450,
+        450
+      ]
+    ],
+    "oracle": [
+      180,
+      0,
+      [
+        450,
+        450,
+        450
+      ]
+    ],
+    "timefold": [
+      180,
+      0,
+      [
+        450,
+        450,
+        450
+      ]
+    ],
+    "application": [
+      180,
+      0,
+      [
+        450,
+        450,
+        450
+      ]
+    ],
+    "matches": {
+      "solver": true,
+      "application": true,
+      "enumeration": true
+    }
+  }
+}

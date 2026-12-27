@@ -25,11 +25,15 @@ class ResultsRaceTest extends ApiTestSupport {
                 """)).path("id").asText();
         String first = login("admin01"), second = login("reviewer02");
         String path = "/api/results/changes/" + id + "/decision";
+        String previewPath = "/api/results/changes/" + id + "/impact";
+        var preview = ok(getReq(previewPath, first));
+        assertThat(ok(getReq(previewPath, second))).isEqualTo(preview);
+        String body = om.writeValueAsString(java.util.Map.of("approve", true, "decision", "复核通过", "preview", preview));
         var pool = Executors.newFixedThreadPool(2);
         var start = new CountDownLatch(1);
         try {
-            var a = pool.submit(() -> { start.await(); return decide(path, first); });
-            var b = pool.submit(() -> { start.await(); return decide(path, second); });
+            var a = pool.submit(() -> { start.await(); return decide(path, first, body); });
+            var b = pool.submit(() -> { start.await(); return decide(path, second, body); });
             start.countDown();
             assertThat(java.util.List.of(a.get(10, TimeUnit.SECONDS), b.get(10, TimeUnit.SECONDS)))
                     .containsExactlyInAnyOrder(200, 409);
@@ -44,8 +48,8 @@ class ResultsRaceTest extends ApiTestSupport {
                 .isEqualTo(1);
     }
 
-    private int decide(String path, String token) throws Exception {
-        return postReq(path, token, "{\"approve\":true,\"decision\":\"复核通过\"}")
+    private int decide(String path, String token, String body) throws Exception {
+        return postReq(path, token, body)
                 .andReturn().getResponse().getStatus();
     }
 }

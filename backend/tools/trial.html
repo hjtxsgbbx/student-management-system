@@ -39,7 +39,10 @@ legend{font-weight:600;padding:0 12px 0 0}
 #answers label{font-size:14px}
 #answers input{font-size:17px}
 [role=alert]{color:#993f26}
+#storageWarning:not(:empty){position:sticky;top:0;z-index:1;padding:10px 14px;border:2px solid currentColor;border-radius:9px;background:#fff2df;font-weight:600}
 #feedback,#summary{font-weight:600;margin:8px 0}
+#summary{white-space:pre-line}
+#mode{margin-top:12px}
 summary{padding:8px 0;font-weight:600}
 .records{margin-top:14px;list-style:none;padding:0}
 .records li{padding:12px 0;border-top:1px solid #dee2da}
@@ -50,8 +53,10 @@ summary{padding:8px 0;font-weight:600}
 <main>
   <header>
     <div><p class="kicker">学序 FOLIO　/　现场观察　T01</p><h1>排课交叉试用</h1></div>
-    <div><b id="progress">已记录 0 / 4 轮</b><progress id="bar" max="4" value="0"></progress></div>
+    <div><b id="progress">已记录 0 / 4 轮</b><progress id="bar" max="4" value="0" aria-label="已记录的首测轮次"></progress><small id="fieldCount"></small><small>按申报身份统计，须由独立复核人核实。</small></div>
   </header>
+  <p class="note" id="mode"></p>
+  <p id="storageWarning" role="alert"></p>
   <p id="error" role="alert"></p>
   <article>
     <div class="row">
@@ -87,6 +92,7 @@ summary{padding:8px 0;font-weight:600}
     <div class="above"><h2>复核与导出</h2><div class="row"><button id="download" disabled>导出 CSV</button><button id="report" disabled>导出复核单</button></div></div>
     <p id="feedback" role="status"></p>
     <p id="summary"></p>
+    <p id="limit" class="note">只比较同一样本中两位排课人员独立答对的首测。重测不替代首测。每组仅两人，操作者不同，不能据此推算全校节省时间或漏检率。</p>
     <details id="review"><summary>查看起点与逐周结果（仅主持人）</summary><ol class="records" id="rows"></ol></details>
     <details><summary>试用说明与被测版本</summary>
       <p class="note">主持人单独使用此页。两人分开操作，均先做 X 后做 Y，相同样本使用同一课表。每个起点只计一次漏检，实际周次取自两周批量预检。四轮齐全后，只比较同一样本独立且正确的首次实测。用时仅作本次观察。</p>
@@ -104,16 +110,94 @@ const plans = [
   ['P01','X','逐次试排'], ['P01','Y','时段建议'],
   ['P02','X','时段建议'], ['P02','Y','逐次试排']
 ];
-const state = {rows:[], running:false, pending:false, start:0, seconds:0};
+const state = {rows:[], draft:null, start:0, seconds:0};
 const raw = $('fixture').textContent.trim();
 const fixture = raw.startsWith('{') ? JSON.parse(raw) : null;
 const label = i => plans[i].join('　·　');
-const storageKey = 'folio-trial-v1-'+fixture?.sheetId;
+const storageKey = 'folio-trial-v2-'+fixture?.sheetId;
+const currentKey = storageKey+'-current';
+const source = fixture && JSON.stringify([fixture.sheetId,fixture.sha,fixture.checkout,fixture.field]);
+const fieldRoles = ['排课教师','教务排课人员'];
+const validTime = /^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,3})?)?$/;
 const browser = navigator.userAgent.match(/(?:Edg|Firefox|Chrome|Version)\/[0-9.]+/g)?.at(-1) || '未识别';
 let tick;
+let unsaved=false;
 function saveSession(){
-  try { sessionStorage.setItem(storageKey,JSON.stringify(state.rows)); }
-  catch { $('storage').textContent='浏览器未允许暂存，请在刷新或关闭前导出。'; }
+  try {
+    sessionStorage.setItem(storageKey,JSON.stringify({rows:state.rows,draft:state.draft}));
+    sessionStorage.setItem(currentKey,'1');
+    if (history.state?.failedTrial===storageKey) history.replaceState({...history.state,failedTrial:null},'');
+    unsaved=false;
+    $('storageWarning').textContent='';
+  } catch {
+    if (unsaved) return;
+    unsaved=true;
+    $('storageWarning').textContent='暂存失败，最新记录仅在当前页面。请勿刷新或关闭，记录本轮后请立即导出。';
+    // Removal works even at quota and invalidates a stale draft across navigations.
+    try {
+      sessionStorage.removeItem(currentKey);
+      if (sessionStorage.getItem(storageKey)!==null) return;
+    } catch { /* Storage is blocked. Fall back to the current history entry. */ }
+    try {history.replaceState({...history.state,failedTrial:storageKey},'');}
+    catch {
+      $('storageWarning').textContent+=' 无法标记本次失败，请勿重新打开此表。';
+    }
+  }
+}
+function validAttempt(r,rows,draft){
+  const hasOption=(id,value)=>Array.from($(id).options).some(option=>option.value===value);
+  if (!r || r.source!==source || !Number.isInteger(r.i) || !plans[r.i] ||
+      !r.role || !hasOption('role',r.role) || !hasOption('outcome',r.outcome)) return false;
+  if (!Array.isArray(r.answers) || r.answers.length>3 ||
+      !r.answers.every(t=>typeof t==='string' && (validTime.test(t) || (draft && t==='')))) return false;
+  const prior=rows.filter(row=>plans[row.i][0]===plans[r.i][0]);
+  if (prior.some(row=>row.role!==r.role) || (r.i%2===1 && !prior.length)) return false;
+  if (r.attempt!==prior.filter(row=>row.i===r.i).length+1) return false;
+  if (!draft){
+    if (!r.outcome || (!r.answers.length && ['独立完成','协助完成'].includes(r.outcome))) return false;
+    if (typeof r.at!=='string' || !Number.isFinite(Date.parse(r.at)) || new Date(r.at).toISOString()!==r.at) return false;
+  }
+  if (r.seconds===null) return r.answers.length===0 && r.outcome===(draft?'':'中断');
+  if (!Number.isFinite(r.seconds)) return false;
+  const ticks=Math.round(r.seconds*100);
+  return Number.isSafeInteger(ticks) && ticks>=0 && ticks/100===r.seconds;
+}
+function restoreSession(){
+  let saved;
+  let failed=history.state?.failedTrial===storageKey;
+  if (!failed){
+    try {
+      saved=sessionStorage.getItem(storageKey);
+      failed=saved!==null && sessionStorage.getItem(currentKey)!=='1';
+    } catch {
+      $('error').textContent='无法读取暂存，已暂停记录、统计与导出。请恢复存储权限后，在本标签页重新加载。';
+      return false;
+    }
+  }
+  if (failed){
+    $('error').textContent='上次暂存失败，旧草稿可能与实际记录不符。暂停记录与统计，请核对已导出的文件并另生成新表。';
+    return false;
+  }
+  if (saved===null) return true;
+  let data;
+  try {data=JSON.parse(saved);} catch {return false;}
+  if (!Array.isArray(data?.rows)) return false;
+  const rows=[];
+  for (const r of data.rows){
+    if (!validAttempt(r,rows,false)) return false;
+    rows.push({...r,...assess(r.i,r.answers)});
+  }
+  if (data.draft!==null && !validAttempt(data.draft,rows,true)) return false;
+  state.rows=rows;
+  state.draft=data.draft;
+  if (state.draft && state.draft.seconds===null){
+    const r=state.draft;
+    rows.push({...r,outcome:'中断',answers:[],at:new Date().toISOString(),...assess(r.i,[])});
+    state.draft=null;
+    saveSession();
+    $('error').textContent=label(r.i)+' 计时中离开，已保留为中断，用时未知。重测请重新选择该轮。';
+  }
+  return true;
 }
 function formatTime(){
   const ticks = Math.round(state.seconds*100);
@@ -159,32 +243,71 @@ function showRound(){
   state.seconds=0;
   formatTime();
 }
+function exclusion(r){
+  if (r.attempt>1) return '重测';
+  if (!fixture.field) return '演练表';
+  if (!fieldRoles.includes(r.role)) return r.role;
+  if (r.outcome!=='独立完成') return r.outcome;
+  if (r.verdict!=='正确') return r.verdict;
+  return r.seconds>0?'':'用时无效';
+}
+function methodSummary(method,first){
+  const rows=first.filter(r=>plans[r.i][2]===method);
+  const known=rows.filter(r=>Number.isInteger(r.missed));
+  const missed=known.reduce((total,r)=>total+r.missed,0);
+  const correct=rows.filter(r=>r.outcome==='独立完成' && r.verdict==='正确').length;
+  return method+'首测 '+rows.length+' 轮，独立答对 '+correct+' 轮。'+
+    (known.length?known.length+' 轮可判定，漏检 '+missed+' 个起点。':'')+
+    (known.length<rows.length?(rows.length-known.length)+' 轮漏检无法判定。':'');
+}
 function compare(){
-  const indices=plans.map((_,i)=>state.rows.findIndex(r=>r.i===i));
-  if(indices.includes(-1)||indices[1]<indices[0]||indices[3]<indices[2])return '';
+  const first=plans.map((_,i)=>state.rows.find(r=>r.i===i));
+  const field=first.filter(r=>r && fixture.field && fieldRoles.includes(r.role));
+  const paired=new Set();
   const lines=[];
-  for (const [sample,manual,smart] of [['X',0,2],['Y',3,1]]){
-    const pair=[manual,smart].map(i=>state.rows.find(r=>r.i===i));
-    if (!pair.every(r=>r && r.outcome==='独立完成' && r.verdict==='正确' && !['同学代测','自动演练'].includes(r.role))) continue;
-    const diff=(Math.round(pair[0].seconds*100)-Math.round(pair[1].seconds*100))/100;
-    lines.push(sample+' 用时差 '+diff.toFixed(2)+' 秒（逐次试排减时段建议）');
+  if (field.length){
+    for (const method of ['逐次试排','时段建议']) lines.push(methodSummary(method,field));
   }
-  return lines.join('　');
+  if (!fixture.field) lines.push('演练表只供练习，所有记录均不计入现场统计。');
+  else if (field.length<4){
+    const missing=first.flatMap((r,i)=>!r || !fieldRoles.includes(r.role)?
+      [plans[i].slice(0,2).join(' ')+'（'+(r?.role||'缺记录')+'）']:[]);
+    lines.push('暂不比较。'+missing.join('、')+'。');
+  } else {
+    for (const [sample,manual,smart] of [['X',0,2],['Y',3,1]]){
+      const reasons=[manual,smart].filter(i=>exclusion(first[i])).map(i=>plans[i][0]+' '+exclusion(first[i]));
+      if (reasons.length){
+        lines.push(sample+' 不计时差。'+reasons.join('、')+'。');
+        continue;
+      }
+      paired.add(manual);
+      paired.add(smart);
+      const a=first[manual].seconds, b=first[smart].seconds;
+      const diff=(Math.round(a*100)-Math.round(b*100))/100;
+      const result=diff===0?'用时相同':'时段建议'+(diff>0?'少用':'多用')+Math.abs(diff).toFixed(2)+' 秒';
+      lines.push(sample+' 用时差　'+plans[manual][0]+' 逐次试排 '+a.toFixed(2)+' 秒 − '+
+        plans[smart][0]+' 时段建议 '+b.toFixed(2)+' 秒 = '+diff.toFixed(2)+' 秒。'+result+'。');
+    }
+  }
+  const count='排课人员首测 '+field.length+' / 4 轮 · 可比较 '+paired.size/2+' / 2 组';
+  return {count,lines,paired};
 }
 function refresh(){
   const seen=new Set(state.rows.map(r=>r.i));
+  const summary=compare();
   Array.from($('round').options).forEach((o,i)=>o.disabled=i%2===1&&!seen.has(i-1));
   $('review').hidden=false;
   $('bar').value=seen.size;
-  $('progress').textContent='已记录 '+seen.size+' / 4 轮';
+  $('progress').textContent='已记录 '+seen.size+' / 4 轮（含演练）';
+  $('fieldCount').textContent=summary.count;
   $('feedback').textContent=state.rows.length?'已保留 '+state.rows.length+' 条记录，含重测 '+(state.rows.length-seen.size)+' 条。':'暂无记录';
-  $('summary').textContent=compare();
+  $('summary').textContent=summary.lines.join('\n');
   $('download').disabled=$('report').disabled=$('clear').disabled=!state.rows.length;
   $('rows').replaceChildren();
   for(const r of state.rows){
     const li=document.createElement('li');
     const title=document.createElement('b');
-    title.textContent=label(r.i)+' · 第 '+r.attempt+' 次 · '+r.role+' · '+r.seconds.toFixed(2)+' 秒';
+    title.textContent=label(r.i)+' · 第 '+r.attempt+' 次 · '+r.role+' · '+(r.seconds===null?'未停表':r.seconds.toFixed(2)+' 秒');
     const detail=document.createElement('p');
     detail.textContent=r.outcome+' / '+r.verdict+' · 实报 '+(r.answers.join('、')||'—')+' · 预期 '+
       fixture.samples[plans[r.i][1]].expected.join('、')+' · 冲突漏检 '+r.missed+' · '+r.detail;
@@ -194,13 +317,20 @@ function refresh(){
   $('round').value=String(next<0?0:next);
   showRound();
 }
-function start(){
-  $('error').textContent='';
+function lockRound(){
   $('review').open=false;
   $('review').hidden=true;
+  $('summary').hidden=true;
   $('download').disabled=$('report').disabled=true;
-  state.running=true;
   $('role').disabled=$('round').disabled=$('start').disabled=$('clear').disabled=true;
+}
+function start(){
+  $('error').textContent='';
+  const i=Number($('round').value);
+  state.draft={source,i,role:$('role').value,attempt:state.rows.filter(r=>r.i===i).length+1,
+    seconds:null,outcome:'',answers:[]};
+  saveSession();
+  lockRound();
   $('stop').disabled=false;
   $('stop').focus();
   $('hint').textContent='计时中，报完即停';
@@ -210,63 +340,88 @@ function start(){
 function stop(){
   state.seconds=Math.round((performance.now()-state.start)/10)/100;
   clearInterval(tick);
-  state.running=false;
-  state.pending=true;
+  state.draft.seconds=state.seconds;
+  saveSession();
+  openEntry();
+}
+function openEntry(){
+  state.seconds=state.draft.seconds;
   formatTime();
   $('hint').textContent='已停表，请记录答案';
   $('stop').disabled=true;
   $('entry').disabled=false;
+  $('outcome').value=state.draft.outcome;
+  inputs.forEach((input,i)=>input.value=state.draft.answers[i]||'');
   inputs[0].focus();
 }
 function record(){
   const outcome=$('outcome').value;
   if (!outcome) {$('error').textContent='请先选择完成情况。';$('outcome').focus();return;}
-  const i=Number($('round').value);
+  const i=state.draft.i;
   const answers=inputs.map(f=>f.value).filter(Boolean);
   if (!answers.length && ['独立完成','协助完成'].includes(outcome)) {
     $('error').textContent='请填写实际报出的起点，无答案时请选择未完成或中断。';return;
   }
   $('error').textContent='';
-  state.rows.push({i,role:$('role').value,attempt:state.rows.filter(r=>r.i===i).length+1,
-    seconds:state.seconds,at:new Date().toISOString(),outcome,answers,...assess(i,answers)});
-  state.pending=false;
+  state.rows.push({...state.draft,at:new Date().toISOString(),outcome,answers,...assess(i,answers)});
+  state.draft=null;
   $('round').disabled=false;
+  $('summary').hidden=false;
   saveSession();
   refresh();
 }
 function exportFile(csv){
-  const header=['人员','样本','方法','身份','次数','记录时间UTC','用时秒','结果','实际起点','预期起点','冲突漏检数','冲突明细','判定','浏览器','包摘要','生成时工作区版本','记录表编号'];
-  const rows=state.rows.map(r=>[...plans[r.i],r.role,r.attempt,r.at,r.seconds.toFixed(2),r.outcome,
-    r.answers.join('、'),fixture.samples[plans[r.i][1]].expected.join('、'),r.missed,r.detail,r.verdict,browser,fixture.sha,fixture.checkout,fixture.sheetId]);
+  const summary=compare();
+  const header=['人员','样本','方法','身份','次数','记录时间UTC','用时秒','结果','实际起点','预期起点','冲突漏检数','冲突明细','判定','浏览器','包摘要','生成时工作区版本','记录表编号','记录用途','首测筛选'];
+  const purpose=fixture.field?'现场表（待核实身份）':'演练表';
+  const rows=state.rows.map(r=>[...plans[r.i],r.role,r.attempt,r.at,r.seconds===null?'未停表':r.seconds.toFixed(2),r.outcome,
+    r.answers.join('、'),fixture.samples[plans[r.i][1]].expected.join('、'),r.missed,r.detail,r.verdict,
+    browser,fixture.sha,fixture.checkout,fixture.sheetId,purpose,
+    exclusion(r)||(summary.paired.has(r.i)?'已配对':'本轮符合，未配对')]);
   let text;
   if (csv) {
     const quote=s=>'"'+String(s).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"';
     text='\ufeff'+[header,...rows].map(row=>row.map(quote).join(',')).join('\r\n');
   } else {
     const table=[header.slice(0,13),Array(13).fill('---'),...rows.map(row=>row.slice(0,13))];
-    text=['# 排课交叉试用复核单','',$('version').textContent,'',
+    text=['# 排课交叉试用复核单 · '+purpose,'',summary.count+'。'+$('feedback').textContent,'',
+      ...summary.lines.flatMap(line=>[line,'']),$('limit').textContent,'',
+      '漏检按每轮中不同的冲突起点计数。无答案或含网格外起点的轮次不计入漏检合计。','',
+      '## 原始记录','',$('version').textContent,'',
       'JavaWeb 应用开发，明德楼 302，2026-12-07、12-14，90 分钟。X 从 09:00 开始，Y 从 15:00 开始。','',
       ...table.map(row=>'| '+row.join(' | ')+' |'),'',
-      compare()||'没有符合首测、独立完成并且正确条件的同样本对照。','',
-      '## 人工复核','', '记录人、复核人、复核日期、复现步骤、差异与处理决定待实际参与者填写。',''].join('\n');
+      '## 人工复核','', '待核对两人身份与先后顺序、实际使用的包和教学库、两周逐项预检结果。','',
+      '待补记试用日期、参与者浏览器、记录人及复核人代号、复核日期、复现步骤、差异与处理决定。',''].join('\n');
   }
   const url=URL.createObjectURL(new Blob([text],{type:csv?'text/csv;charset=utf-8':'text/markdown;charset=utf-8'}));
   const a=document.createElement('a');
   a.href=url;
-  a.download='T01-排课交叉试用-'+new Date().toISOString().replace(/[:.]/g,'-')+(csv?'.csv':'.md');
+  a.download='T01-排课交叉试用-'+purpose+'-'+fixture.sheetId.slice(0,8)+'-'+new Date().toISOString().replace(/[:.]/g,'-')+(csv?'.csv':'.md');
   a.click();
   setTimeout(()=>URL.revokeObjectURL(url),10000);
 }
 function init(){
   plans.forEach((p,i)=>$('round').add(new Option(label(i),String(i))));
-  $('version').textContent='浏览器 '+browser+' · 生成时工作区版本 '+fixture.checkout+' · JAR SHA-256 '+fixture.sha+' · 记录表编号 '+fixture.sheetId;
-  try {state.rows=JSON.parse(sessionStorage.getItem(storageKey)||'[]');}
-  catch {$('storage').textContent='暂存不可用，请及时导出。';}
+  $('mode').textContent=fixture.field?'现场表 · 仅用于本次教学库。请主持人核实身份，征得同意后分开试排。':
+    '演练表 · 不计入现场结果。现场试用请加 --serve 重新生成，保持教学库运行。';
+  $('version').textContent='主持人浏览器 '+browser+' · 生成时工作区版本 '+fixture.checkout+' · JAR SHA-256 '+fixture.sha+' · 记录表编号 '+fixture.sheetId;
+  if (!restoreSession()){
+    $('error').textContent||='暂存与表号、版本不符或记录异常。已保留原暂存，暂停记录与统计。请用原表恢复或另生成新表。';
+    $('progress').textContent='记录尚未恢复';
+    $('bar').removeAttribute('value');
+    lockRound();
+    return;
+  }
   $('round').onchange=showRound;
   $('role').onchange=()=>{$('start').disabled=!$('role').value;};
   $('start').onclick=start;
   $('stop').onclick=stop;
   $('save').onclick=record;
+  $('entry').oninput=()=>{
+    state.draft.answers=inputs.map(f=>f.value);
+    state.draft.outcome=$('outcome').value;
+    saveSession();
+  };
   $('download').onclick=()=>exportFile(true);
   $('report').onclick=()=>exportFile(false);
   $('clear').onclick=()=>{
@@ -274,11 +429,19 @@ function init(){
     state.rows=[];saveSession();refresh();
   };
   window.addEventListener('beforeunload',e=>{
-    if(state.running||state.pending){e.preventDefault();e.returnValue=true;}
+    if(state.draft || unsaved){e.preventDefault();e.returnValue=true;}
   });
   refresh();
+  if (state.draft){
+    $('round').value=String(state.draft.i);
+    showRound();
+    $('role').value=state.draft.role;
+    lockRound();
+    openEntry();
+    $('hint').textContent='已恢复停表时长和暂存输入，请核对后记录。';
+  }
 }
 if (fixture) init();
-else document.querySelector('main').textContent='这是记录表模板。请在 backend 目录运行 python -X utf8 tools/prepare_observation.py --jar target/verification/student-management-system-1.0.0.jar --trial-html target/trial.html 后打开生成的文件。';
+else document.querySelector('main').textContent='这是记录表模板。现场试用请在 backend 目录运行 python -X utf8 tools/prepare_observation.py --jar target/verification/student-management-system-1.0.0.jar --trial-html target/trial.html --serve 后打开生成的文件。';
 </script>
 </html>

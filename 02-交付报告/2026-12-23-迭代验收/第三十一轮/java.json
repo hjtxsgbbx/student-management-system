@@ -1,0 +1,3221 @@
+{
+  "jar": "004d17db43d10a3858f27690aecb129d30dbdccec4676d33d0602ccccec6f0aa",
+  "reports": [
+    {
+      "file": "TEST-com.example.sms.audit.GradeAuditApiTest.xml",
+      "sha256": "2d22abba65a0e6b375aac48da4166814ccbe47cf66eeaf829e7e98d17a667185",
+      "counts": {
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "flakes": 0
+      },
+      "cases": [
+        {
+          "group": "com.example.sms.audit.GradeAuditApiTest",
+          "case": "duplicateStudentsRejectTheWholeBatchWithoutAuditOrVersionChange",
+          "time": "4.138",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.audit.GradeAuditApiTest",
+          "case": "emptyAuditHasStablePageEnvelope",
+          "time": "0.223",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.audit.GradeAuditApiTest",
+          "case": "feedbackNoopKeepsExistingVersionContractWithoutFalseChangeEvent",
+          "time": "0.116",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.audit.GradeAuditApiTest",
+          "case": "filtersPaginationBoundsAndTiesAreDeterministic",
+          "time": "0.234",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.audit.GradeAuditApiTest",
+          "case": "feedbackAuditsBeforeAfterAndItsOwnVersionWithoutChangingSheetVersion",
+          "time": "0.267",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.audit.GradeAuditApiTest",
+          "case": "surroundingTransactionRollbackRemovesBusinessWriteAndAuditTogether",
+          "time": "0.21",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.audit.GradeAuditApiTest",
+          "case": "generatesRequestIdsForSuccessAndDenialAndIgnoresClientHeader",
+          "time": "0.189",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.audit.GradeAuditApiTest",
+          "case": "publishAuditsOnceOnlyAfterWholeSheetConfirmationSucceeds",
+          "time": "0.178",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.audit.GradeAuditApiTest",
+          "case": "staleInvalidAndUnauthorizedSavesDoNotAddAuditEvents",
+          "time": "0.328",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.audit.GradeAuditApiTest",
+          "case": "emptyBatchesCannotAdvanceVersionOrInvalidateAnotherEditor",
+          "time": "0.227",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.audit.GradeAuditApiTest",
+          "case": "scoreEventsPreserveNullZeroSnapshotsVersionsAndRequestCorrelation",
+          "time": "0.182",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.audit.GradeAuditApiTest",
+          "case": "queryAndCountBothEnforceOwnershipAndRejectStudentAndExplicitOtherCourse",
+          "time": "0.577",
+          "state": "passed"
+        }
+      ]
+    },
+    {
+      "file": "TEST-com.example.sms.auth.AccountRecoveryTest.xml",
+      "sha256": "9cff5ab51a2052a51887624fd74ebae5ef39cb55cf5070da6f490d7517f8efae",
+      "counts": {
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "flakes": 0
+      },
+      "cases": [
+        {
+          "group": "com.example.sms.auth.AccountRecoveryTest",
+          "case": "invalidInputsCannotDiscloseOrReplaceCredentials",
+          "time": "1.058",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.AccountRecoveryTest",
+          "case": "limitsAreIndependentPerAccountAndActionAndExpire",
+          "time": "0.939",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.AccountRecoveryTest",
+          "case": "recreatedStudentCannotInheritDeletedCredentials",
+          "time": "0.715",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.AccountRecoveryTest",
+          "case": "oneAddressCannotCycleUnlimitedRecoveryNames",
+          "time": "0.444",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.AccountRecoveryTest",
+          "case": "recoveryWorksOncePerRoleAndRevokesAllSessions(String)[1]",
+          "time": "1.054",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.AccountRecoveryTest",
+          "case": "recoveryWorksOncePerRoleAndRevokesAllSessions(String)[2]",
+          "time": "0.95",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.AccountRecoveryTest",
+          "case": "recoveryWorksOncePerRoleAndRevokesAllSessions(String)[3]",
+          "time": "1.375",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.AccountRecoveryTest",
+          "case": "suspendedAccountAndExpiredCodesFailClosed",
+          "time": "0.209",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.AccountRecoveryTest",
+          "case": "successfulRecoveryLetsALockedOutUserLogInWithTheirNewPassword",
+          "time": "1.669",
+          "state": "passed"
+        }
+      ]
+    },
+    {
+      "file": "TEST-com.example.sms.auth.AssistedRecoveryTest.xml",
+      "sha256": "41fd670c787f3702320a49ca961d433d3f9fd897658e1ec658d1d89035f0454a",
+      "counts": {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "flakes": 0
+      },
+      "cases": [
+        {
+          "group": "com.example.sms.auth.AssistedRecoveryTest",
+          "case": "requiresAdminAttestationAndCurrentPassword",
+          "time": "0.669",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.AssistedRecoveryTest",
+          "case": "staffReauthenticationCannotBypassTheSharedPasswordLimit",
+          "time": "0.461",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.AssistedRecoveryTest",
+          "case": "blocksStaleRosterMismatchesSuspendedTeachersAndUnregisteredStudents",
+          "time": "0.521",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.AssistedRecoveryTest",
+          "case": "expiredAndReplacedCodesCannotResetAnAccountOrEndItsSessions",
+          "time": "0.289",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.AssistedRecoveryTest",
+          "case": "auditedResetIsSingleUseAndOnlyEndsTargetSessions(String, String, String, String)[1]",
+          "time": "0.769",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.AssistedRecoveryTest",
+          "case": "auditedResetIsSingleUseAndOnlyEndsTargetSessions(String, String, String, String)[2]",
+          "time": "0.744",
+          "state": "passed"
+        }
+      ]
+    },
+    {
+      "file": "TEST-com.example.sms.auth.AuthApiTest.xml",
+      "sha256": "9bb25c8e7b9e551a5e7a2e8fb4eee2ce9cc987c025a06b5b6e91d91daa056b06",
+      "counts": {
+        "tests": 17,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "flakes": 0
+      },
+      "cases": [
+        {
+          "group": "com.example.sms.auth.AuthApiTest",
+          "case": "studentNavigation",
+          "time": "0.093",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.AuthApiTest",
+          "case": "registerSuccess",
+          "time": "0.167",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.AuthApiTest",
+          "case": "registerNameMismatchIsRejected",
+          "time": "0.013",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.AuthApiTest",
+          "case": "teacherLogin",
+          "time": "0.222",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.AuthApiTest",
+          "case": "studentLogin",
+          "time": "0.087",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.AuthApiTest",
+          "case": "teacherCannotCallStudentApi",
+          "time": "0.116",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.AuthApiTest",
+          "case": "registerExistingStudentIsRejected",
+          "time": "0.04",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.AuthApiTest",
+          "case": "teacherNavigation",
+          "time": "0.094",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.AuthApiTest",
+          "case": "registerTwiceIsRejected",
+          "time": "0.088",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.AuthApiTest",
+          "case": "blankLoginName",
+          "time": "0.049",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.AuthApiTest",
+          "case": "studentCannotCallTeacherApi",
+          "time": "0.092",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.AuthApiTest",
+          "case": "logoutInvalidatesOnlyThisToken",
+          "time": "0.147",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.AuthApiTest",
+          "case": "badCredentials",
+          "time": "0.063",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.AuthApiTest",
+          "case": "servesFrontend",
+          "time": "0.028",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.AuthApiTest",
+          "case": "registerUnknownSnoIsRejected",
+          "time": "0.011",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.AuthApiTest",
+          "case": "registerWeakPasswordIsRejected",
+          "time": "0.018",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.AuthApiTest",
+          "case": "noToken",
+          "time": "0.005",
+          "state": "passed"
+        }
+      ]
+    },
+    {
+      "file": "TEST-com.example.sms.auth.AuthConcurrencyTest.xml",
+      "sha256": "6b02c74a25c3d188c9459c5bd151892a10bae6972bae1af99b86a7634c629c63",
+      "counts": {
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "flakes": 0
+      },
+      "cases": [
+        {
+          "group": "com.example.sms.auth.AuthConcurrencyTest",
+          "case": "successfulLoginsFromOneAddressWaitForCapacityInsteadOfExhaustingTheFailureLimit",
+          "time": "1.101",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.AuthConcurrencyTest",
+          "case": "concurrentFailuresShareOneLimitAcrossIndependentTransactions",
+          "time": "0.61",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.AuthConcurrencyTest",
+          "case": "studentOldCredentialCannotIssueSessionAcrossPasswordCommit",
+          "time": "0.756",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.AuthConcurrencyTest",
+          "case": "saturatedLoginQueueDoesNotConsumeFailureBudgetAndRecoversWhenSlotsFree",
+          "time": "3.021",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.AuthConcurrencyTest",
+          "case": "twoConcurrentRequestsCannotRedeemOneCodeTwice",
+          "time": "0.391",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.AuthConcurrencyTest",
+          "case": "teacherOldCredentialCannotIssueSessionAcrossPasswordCommit",
+          "time": "0.542",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.AuthConcurrencyTest",
+          "case": "assistedResetRollsBackTogetherAndOnlyOneConcurrentRedemptionCommits",
+          "time": "0.663",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.AuthConcurrencyTest",
+          "case": "successfulLoginsDoNotRefundOtherAccountsFailuresOrRaiseTheAddressLimit",
+          "time": "0.034",
+          "state": "passed"
+        }
+      ]
+    },
+    {
+      "file": "TEST-com.example.sms.auth.BrowserSessionTest.xml",
+      "sha256": "109a6cf3a62aff0dd01a2605e4b40708c6593e2cbb53f63239bd70b24b3c670c",
+      "counts": {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "flakes": 0
+      },
+      "cases": [
+        {
+          "group": "com.example.sms.auth.BrowserSessionTest",
+          "case": "noBrowserMayRequestRawBearerOrSubmitCrossSiteCredentials",
+          "time": "0.087",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.BrowserSessionTest",
+          "case": "cookieIsOpaqueAndCsrfProofIsBoundToOneSession",
+          "time": "0.191",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.BrowserSessionTest",
+          "case": "productionForcesSecureCookieEvenBehindTlsTerminatingProxy",
+          "time": "0.011",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.BrowserSessionTest",
+          "case": "browserRegistrationUsesSameCookieFlow",
+          "time": "0.061",
+          "state": "passed"
+        }
+      ]
+    },
+    {
+      "file": "TEST-com.example.sms.auth.EnterpriseAuthApiTest.xml",
+      "sha256": "08dde0743f51a054e68a2b350afe606a492b665c5bf98e4207411451f6141b79",
+      "counts": {
+        "tests": 20,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "flakes": 0
+      },
+      "cases": [
+        {
+          "group": "com.example.sms.auth.EnterpriseAuthApiTest",
+          "case": "lostAccountInvalidatesOutstandingSessionsAndPreventsMutation",
+          "time": "0.143",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.EnterpriseAuthApiTest",
+          "case": "changeRequiresCurrentPasswordAndStrongNewPassword",
+          "time": "0.126",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.EnterpriseAuthApiTest",
+          "case": "registrationHashesCredential",
+          "time": "0.065",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.EnterpriseAuthApiTest",
+          "case": "studentCanChangeOnlyOwnPassword",
+          "time": "0.484",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.EnterpriseAuthApiTest",
+          "case": "revokedInFlightCallerCannotRevokeSessionsFromANewLogin",
+          "time": "0.348",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.EnterpriseAuthApiTest",
+          "case": "publicOptionsExposeOnlyPolicy",
+          "time": "0.006",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.EnterpriseAuthApiTest",
+          "case": "plaintextCredentialsAreNeverAccepted",
+          "time": "0.056",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.EnterpriseAuthApiTest",
+          "case": "accountDeletionInvalidatesSessions",
+          "time": "0.077",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.EnterpriseAuthApiTest",
+          "case": "registrationValidatesAllFieldsBeforeAllocatingAnUnusedLoginName",
+          "time": "0.304",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.EnterpriseAuthApiTest",
+          "case": "individualRevokeChecksOwnershipAndCurrentSession",
+          "time": "0.159",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.EnterpriseAuthApiTest",
+          "case": "revokeOthersKeepsCallingSessionAndOtherAccounts",
+          "time": "0.203",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.EnterpriseAuthApiTest",
+          "case": "changeRequiresBothFieldsAndADifferentPasswordWithoutLoggingOutOnError",
+          "time": "0.662",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.EnterpriseAuthApiTest",
+          "case": "missingOrMalformedTokenCannotRevokeALiveSession",
+          "time": "0.083",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.EnterpriseAuthApiTest",
+          "case": "unicodePasswordLimitsCountCodePointsAndPreserveSpaces",
+          "time": "0.724",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.EnterpriseAuthApiTest",
+          "case": "creationHashesOnceShownDemoCredential",
+          "time": "0.147",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.EnterpriseAuthApiTest",
+          "case": "sessionConfigurationRejectsBothEndsOfEachInvalidRange",
+          "time": "0.007",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.EnterpriseAuthApiTest",
+          "case": "sessionStoresOnlyDigestAndPublicMetadata",
+          "time": "0.054",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.EnterpriseAuthApiTest",
+          "case": "changeRevokesEverySessionAndOldPassword",
+          "time": "0.384",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.EnterpriseAuthApiTest",
+          "case": "seedsStoreArgon2InsteadOfPlaintext",
+          "time": "0.102",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.EnterpriseAuthApiTest",
+          "case": "idleAndAbsoluteExpiryAreBothEnforced",
+          "time": "0.277",
+          "state": "passed"
+        }
+      ]
+    },
+    {
+      "file": "TEST-com.example.sms.auth.ProductionPolicyApiTest.xml",
+      "sha256": "712abd064b67108c13d425ff1e7c4fa62203a3176690f71b0d5e2da276bfa06b",
+      "counts": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "flakes": 0
+      },
+      "cases": [
+        {
+          "group": "com.example.sms.auth.ProductionPolicyApiTest",
+          "case": "disabledRegistrationCannotBeBypassedWithDirectPost",
+          "time": "0.017",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.ProductionPolicyApiTest",
+          "case": "generatedInitialCredentialsAreUniqueAndShownOnlyOnCreation",
+          "time": "0.339",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.auth.ProductionPolicyApiTest",
+          "case": "optionsCannotWeakenTheSharedPasswordPolicy",
+          "time": "0.007",
+          "state": "passed"
+        }
+      ]
+    },
+    {
+      "file": "TEST-com.example.sms.campus.CampusApiTest.xml",
+      "sha256": "29774e5932a559c092994ad6b8de535f4bcefa25535af9a70b3365f342020a92",
+      "counts": {
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "flakes": 0
+      },
+      "cases": [
+        {
+          "group": "com.example.sms.campus.CampusApiTest",
+          "case": "sameCatalogCodeCanReopenWithoutCopyingGrades",
+          "time": "0.309",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.campus.CampusApiTest",
+          "case": "adminIsNotTeacherOrStudent",
+          "time": "0.354",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.campus.CampusApiTest",
+          "case": "adminCanCreateStudentWithoutTakingAnExistingStaffLogin",
+          "time": "0.494",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.campus.CampusApiTest",
+          "case": "memberPreviewAndWritesAgreeAboutFinalizedGroups",
+          "time": "0.108",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.campus.CampusApiTest",
+          "case": "adminSecurityUsesTheOfficeAccountAndRevokesStaleSessions",
+          "time": "0.401",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.campus.CampusApiTest",
+          "case": "rosterChangeRecordedAndStaleTransferRejected",
+          "time": "0.087",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.campus.CampusApiTest",
+          "case": "handoffChangesAccessAndPreservesHistoryAndMailPrivacy",
+          "time": "0.419",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.campus.CampusApiTest",
+          "case": "disableRevokesSessionsAndRequiresHandoff",
+          "time": "0.395",
+          "state": "passed"
+        }
+      ]
+    },
+    {
+      "file": "TEST-com.example.sms.campus.CourseBatchTest.xml",
+      "sha256": "e7ee8a692acc83e31b0b7bf9c5c9b20b6c9b56ae722e3b92298d9bdd81fb87f9",
+      "counts": {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "flakes": 0
+      },
+      "cases": [
+        {
+          "group": "com.example.sms.campus.CourseBatchTest",
+          "case": "batchRolesAndAssignmentFieldsCannotBeBypassed",
+          "time": "0.379",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.campus.CourseBatchTest",
+          "case": "officeRejectsBadSeatsDecimalsSectionsAndDatesBeforeAnyNoticeOrWrite",
+          "time": "0.104",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.campus.CourseBatchTest",
+          "case": "crossTermCopyUsesNewIdsAndOnlyBasicInfoEvenForConfirmedSheets",
+          "time": "0.12",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.campus.CourseBatchTest",
+          "case": "teacherPreviewReportsEveryBadRowAndNeverWrites",
+          "time": "0.075",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.campus.CourseBatchTest",
+          "case": "validTeacherBatchIsOwnedUnassignedAndRecheckedAgainstNewConflicts",
+          "time": "0.176",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.campus.CourseBatchTest",
+          "case": "scoresIdentifyEachStudentAndReasonWithoutWritingValidRows",
+          "time": "0.098",
+          "state": "passed"
+        }
+      ]
+    },
+    {
+      "file": "TEST-com.example.sms.campus.CourseLifecycleTest.xml",
+      "sha256": "fa7838c56ce645df309ab9b62183fe1bb5c134bfcd599d5c5e32da6a0e147f15",
+      "counts": {
+        "tests": 13,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "flakes": 0
+      },
+      "cases": [
+        {
+          "group": "com.example.sms.campus.CourseLifecycleTest",
+          "case": "parallelSectionsCannotDuplicateMembershipOwnerOrCreditsAndReopensKeepCatalogCode",
+          "time": "0.487",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.campus.CourseLifecycleTest",
+          "case": "invalidWindowFailsBeforeCreationAndNewDatesAreStored",
+          "time": "0.071",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.campus.CourseLifecycleTest",
+          "case": "catalogRejectsUnboundedQueriesAndHidesOthersTimetablesFromTeachers",
+          "time": "0.213",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.campus.CourseLifecycleTest",
+          "case": "onlyOwnerMayCorrectUnusedUnassignedCourseAndStaleFormCannotOverwrite",
+          "time": "0.168",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.campus.CourseLifecycleTest",
+          "case": "capacityRequiresAdminValidWholeSeatsAndAnUnfinishedTerm",
+          "time": "0.326",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.campus.CourseLifecycleTest",
+          "case": "archiveRejectsStudentsAlreadyInAnotherSection",
+          "time": "0.423",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.campus.CourseLifecycleTest",
+          "case": "oldArchiveFormMustMatchCodeAndNameAndCannotAttachAnOfferingTwice",
+          "time": "0.25",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.campus.CourseLifecycleTest",
+          "case": "windowBoundariesAndInvalidTermsCannotPartiallyCreateAnOffering",
+          "time": "0.122",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.campus.CourseLifecycleTest",
+          "case": "expansionRespectsEditedDatesAndDateOnlyClientsKeepTheNewCapacity",
+          "time": "0.335",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.campus.CourseLifecycleTest",
+          "case": "expansionPromotesByTicketUpToTheSmallestExamRoomAndNotifiesOnlyOnce",
+          "time": "0.532",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.campus.CourseLifecycleTest",
+          "case": "oneSectionCannotRenameItsPeersOrRewriteARequiredOrClosedSubject",
+          "time": "0.107",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.campus.CourseLifecycleTest",
+          "case": "shrinkCannotRemoveMembersOrPartiallySaveAnotherChange",
+          "time": "0.275",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.campus.CourseLifecycleTest",
+          "case": "offeringChangesRequireRevisionAndCurrentTeacherAndPreserveInternalId",
+          "time": "0.466",
+          "state": "passed"
+        }
+      ]
+    },
+    {
+      "file": "TEST-com.example.sms.campus.OfficeQueriesTest.xml",
+      "sha256": "7d964f78e8f356b958a206217d4b652e96b9e73684311e5b2ce694d25411f01d",
+      "counts": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "flakes": 0
+      },
+      "cases": [
+        {
+          "group": "com.example.sms.campus.OfficeQueriesTest",
+          "case": "countsAllCoursesButReturnsOnlyOnePageAndTheActualSmallestRooms",
+          "time": "0.514",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.campus.OfficeQueriesTest",
+          "case": "fullSectionDisappearsFromBothSummaryAndDetailsAfterAnIncrease",
+          "time": "0.239",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.campus.OfficeQueriesTest",
+          "case": "historyIncludesTheOldestEntryAndUsesStableDateAndIdOrdering",
+          "time": "0.86",
+          "state": "passed"
+        }
+      ]
+    },
+    {
+      "file": "TEST-com.example.sms.campus.ParallelSectionsTest.xml",
+      "sha256": "9eca0afbb967942be0396d3e7b6d15e110f4305ab73f29e09e20696d7dba740a",
+      "counts": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "flakes": 0
+      },
+      "cases": [
+        {
+          "group": "com.example.sms.campus.ParallelSectionsTest",
+          "case": "sameTeacherUsesTwoSectionCodesWithSeparateRostersScoresAndQueues",
+          "time": "0.831",
+          "state": "passed"
+        }
+      ]
+    },
+    {
+      "file": "TEST-com.example.sms.campus.PortalPagingTest.xml",
+      "sha256": "648382f7c4c7499c4e4387f412965c4aa1ec8885c6a3105e6d002769efd3b371",
+      "counts": {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "flakes": 0
+      },
+      "cases": [
+        {
+          "group": "com.example.sms.campus.PortalPagingTest",
+          "case": "inboxCountsAllUnreadAndFindsOlderMessagesWithinTheCurrentAccount",
+          "time": "0.233",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.campus.PortalPagingTest",
+          "case": "directoryIncludesRowsBeyondTheFirstHundredAndKeepsTheSearchAcrossPages",
+          "time": "0.149",
+          "state": "passed"
+        }
+      ]
+    },
+    {
+      "file": "TEST-com.example.sms.common.ServiceAvailabilityTest.xml",
+      "sha256": "41653a672913d9e1764933f5e1c9e825a8ed50a5763b8dea47e44808e357e1ee",
+      "counts": {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "flakes": 0
+      },
+      "cases": [
+        {
+          "group": "com.example.sms.common.ServiceAvailabilityTest",
+          "case": "unrelatedDatabaseErrorsDoNotAdvertiseTemporaryUnavailability",
+          "time": "0.019",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.common.ServiceAvailabilityTest",
+          "case": "lostDatabaseConnectionsWarnAgainstBlindResubmission",
+          "time": "0.005",
+          "state": "passed"
+        }
+      ]
+    },
+    {
+      "file": "TEST-com.example.sms.course.CourseApiTest.xml",
+      "sha256": "061891f3adebe3150669416674ae7fd83df9201e0bebe6db277c305d0ee9ef4f",
+      "counts": {
+        "tests": 14,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "flakes": 0
+      },
+      "cases": [
+        {
+          "group": "com.example.sms.course.CourseApiTest",
+          "case": "listsOnlyOwnCourses",
+          "time": "0.094",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.course.CourseApiTest",
+          "case": "cannotDeleteOthersCourse",
+          "time": "0.085",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.course.CourseApiTest",
+          "case": "requiresAuth",
+          "time": "0.004",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.course.CourseApiTest",
+          "case": "searchNoMatch",
+          "time": "0.073",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.course.CourseApiTest",
+          "case": "duplicateCodeRejected",
+          "time": "0.298",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.course.CourseApiTest",
+          "case": "deleteWithMembersRejected",
+          "time": "0.087",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.course.CourseApiTest",
+          "case": "searchByCode",
+          "time": "0.108",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.course.CourseApiTest",
+          "case": "invalidCodeFormatRejected",
+          "time": "0.082",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.course.CourseApiTest",
+          "case": "blankNameRejected",
+          "time": "0.067",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.course.CourseApiTest",
+          "case": "zeroStatsAreRealZeros",
+          "time": "0.085",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.course.CourseApiTest",
+          "case": "deleteEmptyCourse",
+          "time": "0.163",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.course.CourseApiTest",
+          "case": "createCourse",
+          "time": "0.066",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.course.CourseApiTest",
+          "case": "createdAtHasOffset",
+          "time": "0.064",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.course.CourseApiTest",
+          "case": "statsFollowBr13",
+          "time": "0.323",
+          "state": "passed"
+        }
+      ]
+    },
+    {
+      "file": "TEST-com.example.sms.course.CoverApiTest.xml",
+      "sha256": "d245e8ccd1736b34855b1c0f573651d82dc69e676e59561508a8fc5e2126733d",
+      "counts": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "flakes": 0
+      },
+      "cases": [
+        {
+          "group": "com.example.sms.course.CoverApiTest",
+          "case": "createAndRejectInvalidTheme",
+          "time": "0.103",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.course.CoverApiTest",
+          "case": "semanticRankingWorksWithoutNetworkOrLiteralMatch",
+          "time": "0.992",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.course.CoverApiTest",
+          "case": "ownerOnlyAndNoStaleOverwrite",
+          "time": "0.486",
+          "state": "passed"
+        }
+      ]
+    },
+    {
+      "file": "TEST-com.example.sms.DeleteGuardMapperTest.xml",
+      "sha256": "cdf088bf6cf5b45d8701cae8151320290d07062afcf32fddfff6fdc12ef55dd5",
+      "counts": {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "flakes": 0
+      },
+      "cases": [
+        {
+          "group": "com.example.sms.DeleteGuardMapperTest",
+          "case": "studentInCourseNotDeleted",
+          "time": "0.01",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.DeleteGuardMapperTest",
+          "case": "unreferencedStudentDeleted",
+          "time": "0.02",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.DeleteGuardMapperTest",
+          "case": "classWithStudentsNotDeleted",
+          "time": "0.033",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.DeleteGuardMapperTest",
+          "case": "emptyCourseDeleted",
+          "time": "0.031",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.DeleteGuardMapperTest",
+          "case": "nonExistentIdIsNoop",
+          "time": "0.019",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.DeleteGuardMapperTest",
+          "case": "courseWithMembersNotDeleted",
+          "time": "0.013",
+          "state": "passed"
+        }
+      ]
+    },
+    {
+      "file": "TEST-com.example.sms.directory.DirectoryApiTest.xml",
+      "sha256": "b1a1fa1127e53b04cf931a7add75f260574d07aac83d1f82f8bc4b4daae70002",
+      "counts": {
+        "tests": 29,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "flakes": 0
+      },
+      "cases": [
+        {
+          "group": "com.example.sms.directory.DirectoryApiTest",
+          "case": "blankClassName",
+          "time": "0.177",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryApiTest",
+          "case": "deleteClassInUse",
+          "time": "0.097",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryApiTest",
+          "case": "sharedAcrossTeachers",
+          "time": "0.097",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryApiTest",
+          "case": "createStudentBlankName",
+          "time": "0.072",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryApiTest",
+          "case": "loginNameGetsSuffixWhenBaseTaken",
+          "time": "0.133",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryApiTest",
+          "case": "previewAccount",
+          "time": "0.184",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryApiTest",
+          "case": "searchNoMatch",
+          "time": "0.152",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryApiTest",
+          "case": "listsSharedClasses",
+          "time": "0.075",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryApiTest",
+          "case": "studentListCarriesRegisteredFlag",
+          "time": "0.08",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryApiTest",
+          "case": "createClass",
+          "time": "0.067",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryApiTest",
+          "case": "createClassNameLength(String)[1]",
+          "time": "0.16",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryApiTest",
+          "case": "createClassNameLength(String)[2]",
+          "time": "0.094",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryApiTest",
+          "case": "renameClassNameLength(String)[1]",
+          "time": "0.391",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryApiTest",
+          "case": "renameClassNameLength(String)[2]",
+          "time": "0.087",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryApiTest",
+          "case": "renameClass",
+          "time": "0.116",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryApiTest",
+          "case": "snoConflict",
+          "time": "0.067",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryApiTest",
+          "case": "trimClassName",
+          "time": "0.072",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryApiTest",
+          "case": "deleteStudentWithoutCourse",
+          "time": "0.307",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryApiTest",
+          "case": "listClassStudents",
+          "time": "0.087",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryApiTest",
+          "case": "createStudentAccount",
+          "time": "0.187",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryApiTest",
+          "case": "searchByNameFragment",
+          "time": "0.101",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryApiTest",
+          "case": "searchBySnoPrefix",
+          "time": "0.097",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryApiTest",
+          "case": "studentCannotAccessDirectory",
+          "time": "0.095",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryApiTest",
+          "case": "duplicateClassName",
+          "time": "0.098",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryApiTest",
+          "case": "renameMissingClass",
+          "time": "0.141",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryApiTest",
+          "case": "deleteStudentInCourse",
+          "time": "0.063",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryApiTest",
+          "case": "studentPaginationBounds",
+          "time": "0.091",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryApiTest",
+          "case": "missingClassName",
+          "time": "0.106",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryApiTest",
+          "case": "deleteEmptyClass",
+          "time": "0.12",
+          "state": "passed"
+        }
+      ]
+    },
+    {
+      "file": "TEST-com.example.sms.directory.DirectoryOperationsTest.xml",
+      "sha256": "7ee97e073f523087b68c89f7f567ceb2e2caa10b6198634cf5d2a5767eba9d61",
+      "counts": {
+        "tests": 45,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "flakes": 0
+      },
+      "cases": [
+        {
+          "group": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "validatesDatabaseLengthsAndClassOnBothPreviewAndCommit",
+          "time": "0.421",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "previewCollectsMissingFieldsAndNullValuesWithoutCreatingRows",
+          "time": "0.161",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "classDeletionWaitsForIncomingTransferBeforeReadingAnEmptyClass",
+          "time": "0.806",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "duplicateWithinCommitIsValidationErrorAndDoesNotCreateFirstRow",
+          "time": "0.147",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "differentSnosWithSameDerivedIdBothCreateSuccessfully",
+          "time": "0.774",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "previewCollectsBlankDuplicateExistingAndNullRowIssues",
+          "time": "0.143",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "independentFallbackIdsDoNotCauseFalseSnoConflicts",
+          "time": "0.924",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "studentSequenceInitializesOnDemandAndSkipsLegacyIds",
+          "time": "0.478",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "transferUsesCanonicalTargetIdReturnedByDatabaseComparison",
+          "time": "0.263",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "studentCannotUseMalformedRequestsToReachEitherOperation",
+          "time": "0.157",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "previewAndCreateShareNormalizationForControlsAndUnicodeWhitespace",
+          "time": "0.233",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "accepts100RowsInPreviewAndRejects101InPreviewAndCommit",
+          "time": "0.504",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "commitFlattensExistingAccountResponseAndKeepsCredentialsOutOfDirectory",
+          "time": "0.633",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "revokedCallerCannotFinishPreparedImport",
+          "time": "0.232",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "uniquenessDeadlockDuringImportReturns409AndRollsBackEarlierAccounts",
+          "time": "0.556",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "staleTransferIs409SameClass400AndMissingStudentOrClass404",
+          "time": "0.253",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "previewNormalizesRowsAndNeverCreatesOrExposesCredentials",
+          "time": "0.101",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "controlOnlyFieldsAreInvalidBeforeAnyAccountCreation",
+          "time": "0.182",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "transferRejectsOverlongIdentifiers",
+          "time": "0.594",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "concurrentUniqueFailureReturns409AndRollsBackEarlierAccounts(String)[1]",
+          "time": "0.708",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "concurrentUniqueFailureReturns409AndRollsBackEarlierAccounts(String)[2]",
+          "time": "0.248",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "concurrentUniqueFailureReturns409AndRollsBackEarlierAccounts(String)[3]",
+          "time": "0.363",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "transferRequiresBodyAndExpectedClass(String)[1]",
+          "time": "0.096",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "transferRequiresBodyAndExpectedClass(String)[2]",
+          "time": "0.075",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "transferRequiresBodyAndExpectedClass(String)[3]",
+          "time": "0.099",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "transferRequiresBodyAndExpectedClass(String)[4]",
+          "time": "0.094",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "transferRequiresBodyAndExpectedClass(String)[5]",
+          "time": "0.1",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "transferRequiresBodyAndExpectedClass(String)[6]",
+          "time": "0.116",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "transferRequiresBodyAndExpectedClass(String)[7]",
+          "time": "0.074",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "importHashesBeforeTakingLocksAndRechecksAfterPreparation",
+          "time": "0.269",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "invalidCommitRejectsWholeBatchBeforeCreatingAnything",
+          "time": "0.065",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "transferWaitsForStudentLockAndRejectsAConcurrentClassChange",
+          "time": "0.276",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "transferChangesOnlyCurrentClassAndPreservesHistoricalMembershipAndGrades",
+          "time": "0.051",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "onlyTeachersCanPreviewCommitOrTransfer",
+          "time": "0.062",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "batchUsesRandomPasswordPolicyForEveryAccount",
+          "time": "0.266",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "commits100AccountsWithDatabaseLengthBoundaryValues",
+          "time": "7.031",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "malformedOrEmptyImportsAre400WithIssues(String)[1]",
+          "time": "0.08",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "malformedOrEmptyImportsAre400WithIssues(String)[2]",
+          "time": "0.065",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "malformedOrEmptyImportsAre400WithIssues(String)[3]",
+          "time": "0.112",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "malformedOrEmptyImportsAre400WithIssues(String)[4]",
+          "time": "0.102",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "malformedOrEmptyImportsAre400WithIssues(String)[5]",
+          "time": "0.065",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "malformedOrEmptyImportsAre400WithIssues(String)[6]",
+          "time": "0.069",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "malformedOrEmptyImportsAre400WithIssues(String)[7]",
+          "time": "0.054",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "previewRejectsAnEmptyBatchWithoutCredentials",
+          "time": "0.081",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "supplementaryCharactersCannotOverflowTheDatabaseColumns",
+          "time": "0.102",
+          "state": "passed"
+        }
+      ]
+    },
+    {
+      "file": "TEST-com.example.sms.gradebook.GradebookApiTest.xml",
+      "sha256": "0eb52cbd308a4a91982fb5eb481ae8b5abaf17eeab4b8c3611fbc64edb76ff2b",
+      "counts": {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "flakes": 0
+      },
+      "cases": [
+        {
+          "group": "com.example.sms.gradebook.GradebookApiTest",
+          "case": "bandsPartitionAtBoundaries",
+          "time": "0.093",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.gradebook.GradebookApiTest",
+          "case": "confirmedExportIsFullQuotedUtf8AndScoped",
+          "time": "0.323",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.gradebook.GradebookApiTest",
+          "case": "feedbackRejectsDraftWrongOwnerNonMemberAndInvalidText",
+          "time": "0.421",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.gradebook.GradebookApiTest",
+          "case": "distributionIncludesZeroButNotMissingAndKeepsEmptyCourse",
+          "time": "0.087",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.gradebook.GradebookApiTest",
+          "case": "feedbackKeepsScoresLockedAndIsVisibleOnlyToRecipient",
+          "time": "0.454",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.gradebook.GradebookApiTest",
+          "case": "boardRequiresTeacherAndScopesAtQuery",
+          "time": "0.149",
+          "state": "passed"
+        }
+      ]
+    },
+    {
+      "file": "TEST-com.example.sms.H2RuntimeIsolationTest.xml",
+      "sha256": "b0e667d8d9e2773873ee39c1702b8bfe872e31c7a1e0988155881958683e6a21",
+      "counts": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "flakes": 0
+      },
+      "cases": [
+        {
+          "group": "com.example.sms.H2RuntimeIsolationTest",
+          "case": "normalH2CreatesTablesWithoutAccountsOrTeachingData",
+          "time": "0.023",
+          "state": "passed"
+        }
+      ]
+    },
+    {
+      "file": "TEST-com.example.sms.IdGeneratorTest.xml",
+      "sha256": "06410d3e92b4202bb53891a1b7677b98deca0dff4fe75bd2980a2d3a10695045",
+      "counts": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "flakes": 0
+      },
+      "cases": [
+        {
+          "group": "com.example.sms.IdGeneratorTest",
+          "case": "sequencesAreIndependent",
+          "time": "0.046",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.IdGeneratorTest",
+          "case": "courseIdsAreSequential",
+          "time": "0.014",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.IdGeneratorTest",
+          "case": "idsNeverRepeat",
+          "time": "0.031",
+          "state": "passed"
+        }
+      ]
+    },
+    {
+      "file": "TEST-com.example.sms.lessons.LessonFlowTest.xml",
+      "sha256": "c6e711f3a8cec60ba279b350ee2682ecd235d58973df6fb1245ee29e2b0c890b",
+      "counts": {
+        "tests": 13,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "flakes": 0
+      },
+      "cases": [
+        {
+          "group": "com.example.sms.lessons.LessonFlowTest",
+          "case": "aFoldNeedsAnIndependentCorrectAttemptBeforeSmoothing",
+          "time": "0.538",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.lessons.LessonFlowTest",
+          "case": "postponedQuestionsAreHiddenAndOlderChallengesCannotBeSubmitted",
+          "time": "0.303",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.lessons.LessonFlowTest",
+          "case": "aRealPromotionAndSectionSwitchUseOnlyTheCurrentTeachersGuidance",
+          "time": "0.696",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.lessons.LessonFlowTest",
+          "case": "liveCursorsDistinguishPrivateProgressFromPublicChanges",
+          "time": "0.329",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.lessons.LessonFlowTest",
+          "case": "growthFollowsTheTermAndCurrentEnrollmentWithoutLeakingDrafts",
+          "time": "0.476",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.lessons.LessonFlowTest",
+          "case": "revisionsProtectPublicationAndKeepDraftsAndSolutionsPrivate",
+          "time": "0.379",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.lessons.LessonFlowTest",
+          "case": "feedbackIsPerQuestionAndReattemptsNeverReplaceTheFirstChoiceOrAffectGrades",
+          "time": "0.352",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.lessons.LessonFlowTest",
+          "case": "firstAttemptsAndVoluntaryFlagsHaveSeparateDenominators",
+          "time": "0.667",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.lessons.LessonFlowTest",
+          "case": "scheduleChangesInvalidateStaleActionsWithoutErasingStudentWork",
+          "time": "0.164",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.lessons.LessonFlowTest",
+          "case": "aDraftCanBeIncompleteButPublishedContentAndAnswersAreValidated",
+          "time": "0.246",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.lessons.LessonFlowTest",
+          "case": "denyAccessAcrossRolesCoursesAndRetakenSeats",
+          "time": "0.431",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.lessons.LessonFlowTest",
+          "case": "approvedLeaveHasNoReasonInLessonsAndDraftChangesDoNotBreakExistingWork",
+          "time": "0.698",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.lessons.LessonFlowTest",
+          "case": "assignmentDraftReceiptReturnAndRevisionArePrivateAndAppendOnly",
+          "time": "0.853",
+          "state": "passed"
+        }
+      ]
+    },
+    {
+      "file": "TEST-com.example.sms.results.PublicationRulesTest.xml",
+      "sha256": "a5efd33e82e352da9b3e6a881467101a6d744f6786a4f9a5ee97868d673316ce",
+      "counts": {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "flakes": 0
+      },
+      "cases": [
+        {
+          "group": "com.example.sms.results.PublicationRulesTest",
+          "case": "weightsMustAllBeWholePercentagesAddingUpToOneHundred",
+          "time": "0.019",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.results.PublicationRulesTest",
+          "case": "zeroWeightAllowsAnEmptyCellAndOnlyTheFinalTotalRounds",
+          "time": "0.014",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.results.PublicationRulesTest",
+          "case": "publicationChecksMissingComponentRowsAndRecomputesStoredTotal",
+          "time": "0.028",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.results.PublicationRulesTest",
+          "case": "anExemptionCannotContainAnExamMarkEvenWhenItIsZero",
+          "time": "0.011",
+          "state": "passed"
+        }
+      ]
+    },
+    {
+      "file": "TEST-com.example.sms.results.ResultsApiTest.xml",
+      "sha256": "266905d130a5a3b2a1c7c16333d2bb2d260a4be768066769449560c4f8356873",
+      "counts": {
+        "tests": 16,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "flakes": 0
+      },
+      "cases": [
+        {
+          "group": "com.example.sms.results.ResultsApiTest",
+          "case": "changeRequiresACurrentVersionAndAnApplicableReason",
+          "time": "0.196",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.results.ResultsApiTest",
+          "case": "changeKeepsSubmittedAndRejectedValuesOutOfPublishedResultsAndPreservesHistory",
+          "time": "0.618",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.results.ResultsApiTest",
+          "case": "deletedMembershipCannotMakeSavedComponentsDisappearOnTheNextSave",
+          "time": "0.23",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.results.ResultsApiTest",
+          "case": "anotherTermsPassChangesPreviewEvenWhenTheOriginalSheetVersionIsUnchanged",
+          "time": "0.545",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.results.ResultsApiTest",
+          "case": "supplementInsertsPreviouslyMissingRowAndMaintainsDistinctCourseCredits",
+          "time": "0.404",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.results.ResultsApiTest",
+          "case": "changedSourceGradeRequiresRejectionAndNeverAppliesAStaleApproval",
+          "time": "0.184",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.results.ResultsApiTest",
+          "case": "impactIsReadOnlyScopedAndRejectsAStaleApproval",
+          "time": "0.23",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.results.ResultsApiTest",
+          "case": "requiredCoursesRemainVisibleToStudentsWhoHaveNotEnrolled",
+          "time": "0.641",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.results.ResultsApiTest",
+          "case": "weightedSheetsRejectIncompleteMarksAndPreserveAbsenceDeferralAndZero",
+          "time": "0.683",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.results.ResultsApiTest",
+          "case": "progressSeparatesPendingFromPublishedExamStatesAndApprovedAttempts",
+          "time": "0.418",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.results.ResultsApiTest",
+          "case": "missingRequiredMarkOrBlankTextCannotEraseAnExistingOrdinaryTotal",
+          "time": "0.086",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.results.ResultsApiTest",
+          "case": "componentSaveReportsCurrentCountsWhenAbsenceIsAddedOrRemoved",
+          "time": "0.136",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.results.ResultsApiTest",
+          "case": "reviewRequiresOwnPublishedResultAndAssignedInstructorAndNeverChangesGrade",
+          "time": "0.188",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.results.ResultsApiTest",
+          "case": "omittedSavedComponentsRejectTheWholeDraftIncludingZeroAndZeroWeight",
+          "time": "0.129",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.results.ResultsApiTest",
+          "case": "mismatchedCourseCannotDropHiddenStudentComponentsWhenTheVisibleRowsAreSaved",
+          "time": "0.085",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.results.ResultsApiTest",
+          "case": "aDeferredExamAllowsMakeupButNotCorrectionOrReviewOfANumericGrade",
+          "time": "0.15",
+          "state": "passed"
+        }
+      ]
+    },
+    {
+      "file": "TEST-com.example.sms.results.ResultsRaceTest.xml",
+      "sha256": "e2167169e1fb48fdcb875ce51e1e4eca8adbe444ddbf860c60e63198265ecf30",
+      "counts": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "flakes": 0
+      },
+      "cases": [
+        {
+          "group": "com.example.sms.results.ResultsRaceTest",
+          "case": "concurrentReviewersCanApplyTheChangeOnlyOnce",
+          "time": "0.193",
+          "state": "passed"
+        }
+      ]
+    },
+    {
+      "file": "TEST-com.example.sms.schedule.AcademicWorkflowTest.xml",
+      "sha256": "48da983496a248248774f9d2ade3eb6a1c1a0669738205845c729295585665fa",
+      "counts": {
+        "tests": 21,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "flakes": 0
+      },
+      "cases": [
+        {
+          "group": "com.example.sms.schedule.AcademicWorkflowTest",
+          "case": "staleCurriculumCannotSubstituteAnotherSubject",
+          "time": "0.224",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.AcademicWorkflowTest",
+          "case": "moveCancellationAndExtraClassAreEffectiveOnlyAfterApproval",
+          "time": "0.593",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.AcademicWorkflowTest",
+          "case": "futurePreselectionShowsOpeningAndCannotBeEnteredOrDrawnEarly",
+          "time": "0.283",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.AcademicWorkflowTest",
+          "case": "emptyClassKeepsItsProgramAndRequirements",
+          "time": "0.2",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.AcademicWorkflowTest",
+          "case": "deferralRequiresTeacherAndOfficeAndHoldsPublication",
+          "time": "0.371",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.AcademicWorkflowTest",
+          "case": "lotteryCannotBeBypassedAndLeavesOrderedWaitlist",
+          "time": "0.29",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.AcademicWorkflowTest",
+          "case": "undrawnLotteryReleasesHandoffOnlyAfterTermAndPreservesApplications",
+          "time": "0.285",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.AcademicWorkflowTest",
+          "case": "sameRankAppealsIdentifyParallelSectionsForStudentsAndReviewers",
+          "time": "0.498",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.AcademicWorkflowTest",
+          "case": "lotteryRevalidatesCreditsAndAllowsAppealsAndWithdrawal",
+          "time": "0.284",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.AcademicWorkflowTest",
+          "case": "switchWaiverChecksBothSnapshotsBeforeCreatingARequest",
+          "time": "0.414",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.AcademicWorkflowTest",
+          "case": "parallelConflictWaiverCountsCreditsOnceAndKeepsOrdinaryDuplicateBlocked",
+          "time": "0.334",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.AcademicWorkflowTest",
+          "case": "limitAppliesToTeacherAddsAndCohortOverride",
+          "time": "0.278",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.AcademicWorkflowTest",
+          "case": "sameTermSwitchAtLimitDoesNotChargeTwiceAndOtherStudentsKeepTheirCaps",
+          "time": "0.308",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.AcademicWorkflowTest",
+          "case": "conflictWaiverIsPersonalAndDoesNotOverrideDuplicateSubject",
+          "time": "0.393",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.AcademicWorkflowTest",
+          "case": "conflictingReScheduleAndRejectedOrWithdrawnRequestsLeaveNoSideEffects",
+          "time": "0.304",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.AcademicWorkflowTest",
+          "case": "archivedLeavePreventsCancellationAtSubmissionAndAfterPendingApproval",
+          "time": "0.289",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.AcademicWorkflowTest",
+          "case": "parallelWaiverRequiresThirdPartyConflictAndSameMembershipAtApproval",
+          "time": "0.323",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.AcademicWorkflowTest",
+          "case": "creditLimitAndPersonalApprovalAreEnforcedOnWriteAndPromotion",
+          "time": "0.361",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.AcademicWorkflowTest",
+          "case": "blockedTicketsAndCompletedDrawsPreventStartingAnotherLotteryOnAnEmptyRoster",
+          "time": "0.263",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.AcademicWorkflowTest",
+          "case": "deferralDeadlineAndRejectionProtectOriginalMarks",
+          "time": "0.293",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.AcademicWorkflowTest",
+          "case": "staleEnrollmentCannotBookEvenForAnOldClient",
+          "time": "0.253",
+          "state": "passed"
+        }
+      ]
+    },
+    {
+      "file": "TEST-com.example.sms.schedule.EnrollmentPreviewTest.xml",
+      "sha256": "807fdb4826184dbb30c8449447a10e7557750d24f9654fabfc1ea0b56312dcb3",
+      "counts": {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "flakes": 0
+      },
+      "cases": [
+        {
+          "group": "com.example.sms.schedule.EnrollmentPreviewTest",
+          "case": "switchingExcludesOnlyTheSourceAndCountsOnlyMyUnmarkedLeave",
+          "time": "0.283",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.EnrollmentPreviewTest",
+          "case": "newExamClashAfterPreviewRejectsAdmissionWithoutTakingASeatOrTicket",
+          "time": "0.132",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.EnrollmentPreviewTest",
+          "case": "onlyTheApplicantSeesOverlappingClassesAndExamsByTeachingWeek",
+          "time": "0.45",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.EnrollmentPreviewTest",
+          "case": "estimatesOnlyActiveTicketsAndKeepsAnExistingPosition",
+          "time": "0.228",
+          "state": "passed"
+        }
+      ]
+    },
+    {
+      "file": "TEST-com.example.sms.schedule.EnrollmentRulesTest.xml",
+      "sha256": "7615b717e9e27df13abd763d015fcc6fc720c6ab1ab0bc8c675dfe58feb94f5f",
+      "counts": {
+        "tests": 15,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "flakes": 0
+      },
+      "cases": [
+        {
+          "group": "com.example.sms.schedule.EnrollmentRulesTest",
+          "case": "existingQueueGetsVacanciesInTicketOrderEvenWhenLockOrderDiffers",
+          "time": "0.135",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.EnrollmentRulesTest",
+          "case": "failedPromotionIsNotRetriedOrRenotifiedUntilApplicantReapplies",
+          "time": "0.227",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.EnrollmentRulesTest",
+          "case": "parallelSectionDuplicateIsBlockedOnApplicationAndPromotionButOtherTermsAreIndependent",
+          "time": "0.345",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.EnrollmentRulesTest",
+          "case": "returningHeadGetsTheVacancyWithoutAnotherTicketOrNotification",
+          "time": "0.07",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.EnrollmentRulesTest",
+          "case": "preassignedStudentCannotSelfDropEarlyAndClosedQueueCanBeCancelled",
+          "time": "0.325",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.EnrollmentRulesTest",
+          "case": "availableSeatSkipsQueueAndRepeatedRequestsDoNotAddRows",
+          "time": "0.082",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.EnrollmentRulesTest",
+          "case": "distinctWindowsAreInclusiveAndClosingAdmissionsStopsWithdrawalsFromPromoting",
+          "time": "0.426",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.EnrollmentRulesTest",
+          "case": "duplicateRequestKeepsTicketAndCancellationCannotUndoPromotion",
+          "time": "0.321",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.EnrollmentRulesTest",
+          "case": "nonMemberWithdrawalAndMissingClassNeverCreateHistory",
+          "time": "0.085",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.EnrollmentRulesTest",
+          "case": "manualAndBulkChangesRespectQueueAndCapacity",
+          "time": "0.136",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.EnrollmentRulesTest",
+          "case": "teacherAdmittingQueueHeadClearsTicketBeforeTheirNextWithdrawal",
+          "time": "0.135",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.EnrollmentRulesTest",
+          "case": "staleManualTicketCannotImmediatelyReadmitTheDepartingMember",
+          "time": "0.143",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.EnrollmentRulesTest",
+          "case": "expiredTermKeepsExistingRosterAndAllowsWaitlistCancellationOnly",
+          "time": "0.245",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.EnrollmentRulesTest",
+          "case": "staleTicketForCurrentMemberDoesNotConsumeVacancy",
+          "time": "0.338",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.EnrollmentRulesTest",
+          "case": "invalidHeadIsBlockedAndReapplicationGoesToTheTail",
+          "time": "0.241",
+          "state": "passed"
+        }
+      ]
+    },
+    {
+      "file": "TEST-com.example.sms.schedule.RosterHistoryTest.xml",
+      "sha256": "7b2b7be9d176384e3ef14504ca3577ea4451258cf4e146511f556e75da79fbd7",
+      "counts": {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "flakes": 0
+      },
+      "cases": [
+        {
+          "group": "com.example.sms.schedule.RosterHistoryTest",
+          "case": "staleWithdrawalAndTeacherRemovalDoNotDeleteAReplacementSeatInTheSameGroup",
+          "time": "0.648",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.RosterHistoryTest",
+          "case": "staleSwitchOrJoinCannotUndoAnIntentionalChange",
+          "time": "0.328",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.RosterHistoryTest",
+          "case": "failedSwitchRollsBackAuditAndDoesNotInvalidateOriginalVersion",
+          "time": "0.327",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.RosterHistoryTest",
+          "case": "bulkReviewIsInvalidatedEvenIfASeatIsRemovedAndRestored",
+          "time": "0.396",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.RosterHistoryTest",
+          "case": "adminCanFindRelatedEventsWithoutExposingThemToOtherRoles",
+          "time": "0.291",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.RosterHistoryTest",
+          "case": "cancellingAnOldTicketPreservesNewPositionAndPromotion",
+          "time": "0.288",
+          "state": "passed"
+        }
+      ]
+    },
+    {
+      "file": "TEST-com.example.sms.schedule.ScheduleApiTest.xml",
+      "sha256": "c57db848329ccdac084ef083dc62a877a1c013037b6be76b9f0a607be805388a",
+      "counts": {
+        "tests": 46,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "flakes": 0
+      },
+      "cases": [
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "partialPracticeMarksSurviveAttemptedWithdrawal",
+          "time": "0.24",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "originalRoomTimelineListsEachBlockedWeekOnceAndAllowsTouchingIntervals",
+          "time": "0.246",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "legacyExtraStillReviewsAndSchedulesOnlyItsSingleSlot",
+          "time": "0.259",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "adminCanMoveToALargerRoomAndRestoreSeatsWhileStudentsCanCancelWaiting",
+          "time": "0.323",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "roomNamesAreTrimmedAndCapacitiesAreBounded",
+          "time": "0.195",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "timetableAndSuggestionsReturnTheServerClockUsedByRequests",
+          "time": "0.18",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "attendanceKeepsUnmarkedAndLeaveDistinctAndRemembersMakeup",
+          "time": "0.346",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "weeklyRetryRequiresExactRejectedReceiptMatchingOwnerOfferingAndSeries",
+          "time": "0.288",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "approvalHintsForNewAndMovedLessonsDependOnTheActor",
+          "time": "0.225",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "weeklyExtraRejectsInvalidMinutesAndOutOfTermTailButAcceptsAll52Weeks",
+          "time": "0.287",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "frozenLeaveRemainsOnRollAndFailedWithdrawalLeavesLiveRequestUntouched",
+          "time": "0.219",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "approvalIsRecheckedForTheWholeBatchAndReportedAlongsideConflicts",
+          "time": "0.227",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "rejoiningCannotReviveCancelledLeaveOrAcceptStaleActions",
+          "time": "0.251",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "rejectedWeeklyExtraExposesOnlyTheApplicantsOriginalRevisionAndKeepsBothReceipts",
+          "time": "0.395",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "weeklyExtraRequiresCurrentOfferingAndApprovalPolicyAtSubmissionAndDecision",
+          "time": "0.255",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "moveCannotReplaceTheCourseOrOverrideRollCall",
+          "time": "0.196",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "weeklyExtraLimitsAccessAndWithdrawalOrRejectionNeverSchedulesLessons",
+          "time": "0.336",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "scheduleAuditUsesServerIdAndRoleForDirectExam",
+          "time": "0.234",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "duplicateMarkPreservesVersionAndStudentsOnlySeeTheirOwnRedactedHistory",
+          "time": "0.246",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "promotionRechecksCrossCourseTimingAndSkipsConflicts",
+          "time": "0.389",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "catalogPagesVisibleSectionsAndLoadsOnlyRequestedPublicTimes",
+          "time": "0.346",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "weeklyExtraCannotShrinkToAValidShorterBatchOrSingleAndSharesOneOpenKeyScope",
+          "time": "0.25",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "adjacentSessionsFitInEitherOrderAndSuggestionsStayWithinOneDay",
+          "time": "0.184",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "existingClashBlocksWeeklySubmissionAndDamagedProposalCannotBecomeOneLesson",
+          "time": "0.259",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "rejectedLeaveAllowsRollCallButCannotBeDecidedOrRequestedTwice",
+          "time": "0.198",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "scheduleAuditKeepsAllHundredLessonsInOneSearchableRecord",
+          "time": "0.246",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "roomOnlyConflictCanKeepTimeButFullDayBlockReturnsNoChoice",
+          "time": "0.262",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "suggestionsRespectFrozenSessionsVersionsAndBoundaries",
+          "time": "0.165",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "scheduleAuditLinksApprovedSeriesToDecisionAndNewSessions",
+          "time": "0.199",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "cannotSelfEnrollInLockedGroupOrWithdrawPublishedOrDraftMarks",
+          "time": "0.252",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "alternativesKeepNearestAndSpreadAcrossTheWholeWindow",
+          "time": "0.182",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "approvalSearchValidatesKindAndCannotOverrideStoredLessons",
+          "time": "0.227",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "approvalPolicyNeverGrantsAccessToOtherTeachersOrStudents",
+          "time": "0.274",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "batchReportsBothSidesAndOnlyMovesOneOccurrence",
+          "time": "0.238",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "invalidAttendanceNeverFreezesTheLesson",
+          "time": "0.187",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "departureArchivesPendingLeaveBeforePromotionAndReleasesLessonForMoving",
+          "time": "0.255",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "scheduleAuditSkipsPreviewAndRejectedBatch",
+          "time": "0.224",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "approvalPolicyDoesNotRestrictExamCreationOrRescheduling",
+          "time": "0.25",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "repeatedReentryPreservesLaterRollVersionAndOtherStudentsLiveLeave",
+          "time": "0.398",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "weeklyDraftIsNotAnApprovalAndIsRecheckedAfterPreview",
+          "time": "0.302",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "requestIdFindsOnlyTheExactVisibleReceiptIncludingClosedRequests",
+          "time": "0.325",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "batchRejectsMalformedRowsWithoutSavingTheValidFirstRow",
+          "time": "0.207",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "duplicateApplicationKeepsPositionAndTeacherCannotOverfillOrJumpQueue",
+          "time": "0.356",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "approvalClockUsesOneFreshSchoolTimestampWithoutCourseData",
+          "time": "0.173",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "weeklyExtraIsReviewedAsOneRequestAndApprovalRechecksWeekThreeAtomically",
+          "time": "0.344",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleApiTest",
+          "case": "suggestionsCoverEveryWeekAndSaveRechecksNewBookings",
+          "time": "0.327",
+          "state": "passed"
+        }
+      ]
+    },
+    {
+      "file": "TEST-com.example.sms.schedule.ScheduleConcurrencyTest.xml",
+      "sha256": "d271292dbd73d3e5e4ca98c367a72ceef5188d29571eba0616ffd14705f61d60",
+      "counts": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "flakes": 0
+      },
+      "cases": [
+        {
+          "group": "com.example.sms.schedule.ScheduleConcurrencyTest",
+          "case": "scheduledTaskFillsAnOpenSeatWithoutAnApiRequest",
+          "time": "0.357",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleConcurrencyTest",
+          "case": "onlyOneOfFourConcurrentApplicantsGetsTheLastPlace",
+          "time": "0.189",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.ScheduleConcurrencyTest",
+          "case": "simultaneousParallelApplicationsLeaveOneSeatAndNoTicket",
+          "time": "0.045",
+          "state": "passed"
+        }
+      ]
+    },
+    {
+      "file": "TEST-com.example.sms.schedule.SectionSwitchTest.xml",
+      "sha256": "d81f11a41235756f65d5b9be53cfe4d863b810e44fb10f26afa6388ebf901c7f",
+      "counts": {
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "flakes": 0
+      },
+      "cases": [
+        {
+          "group": "com.example.sms.schedule.SectionSwitchTest",
+          "case": "conflictWithAnotherExamLeavesTheOriginalSeatAndApplicationIntact",
+          "time": "0.099",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.SectionSwitchTest",
+          "case": "targetQueueHasPriorityEvenWhenItsHeadIsWaitingInBothSections",
+          "time": "0.057",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.SectionSwitchTest",
+          "case": "successReleasesOnlySourceAndPromotesInTicketOrder",
+          "time": "0.189",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.SectionSwitchTest",
+          "case": "confirmingAnOldTeacherPairNeverGivesAwayTheSourceSeat",
+          "time": "0.115",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.SectionSwitchTest",
+          "case": "fullOrQueuedTargetRollsBackPromotionLeaveAndNoticesWithoutJoiningTheQueue",
+          "time": "0.225",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.SectionSwitchTest",
+          "case": "twoSwitchesCompetingForOneSeatLeaveTheLoserAndTheirLeaveInTheSource",
+          "time": "0.148",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.SectionSwitchTest",
+          "case": "rejectsMissingStaleUnrelatedOrClosedSourceAndClosedDestination",
+          "time": "0.235",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.SectionSwitchTest",
+          "case": "filteredTargetIncludesOnlyMySourceAndRequiresExplicitConfirmation",
+          "time": "0.236",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.SectionSwitchTest",
+          "case": "incompatibleLegacyCreditsCannotBeSwitched",
+          "time": "0.105",
+          "state": "passed"
+        }
+      ]
+    },
+    {
+      "file": "TEST-com.example.sms.schedule.StudentRemindersTest.xml",
+      "sha256": "19953ac98cca4766e6d364d925c4c67f05c206ca0f2db861d6ab3008d8a7c444",
+      "counts": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "flakes": 0
+      },
+      "cases": [
+        {
+          "group": "com.example.sms.schedule.StudentRemindersTest",
+          "case": "cancellingOneApplicationPreservesTheOtherReadReminderUntilAdmission",
+          "time": "0.254",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.StudentRemindersTest",
+          "case": "deadlineTargetsEligibleApplicantsAndCurriculumAndRespectsReadState",
+          "time": "0.204",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.StudentRemindersTest",
+          "case": "examsOnlyReachMembersAndMovesCancelTheOldMessageWithoutTouchingOtherMail",
+          "time": "0.106",
+          "state": "passed"
+        }
+      ]
+    },
+    {
+      "file": "TEST-com.example.sms.schedule.WaitlistRecheckTest.xml",
+      "sha256": "93dd812ba7f135c073948a30c915090e0e3d778332f391887057612b50fe3ede",
+      "counts": {
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "flakes": 0
+      },
+      "cases": [
+        {
+          "group": "com.example.sms.schedule.WaitlistRecheckTest",
+          "case": "legacyOrphanTicketCannotBeInheritedByNewAccount",
+          "time": "0.102",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.WaitlistRecheckTest",
+          "case": "idleScanSkipsClosedFutureImmediateEndedAndBlockedQueuesWithoutLocking",
+          "time": "0.019",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.WaitlistRecheckTest",
+          "case": "twoNodesObserveTheSameVacancyBeforeEitherLocksAndCommitOnce",
+          "time": "0.033",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.WaitlistRecheckTest",
+          "case": "failedNoticeRollsBackOneCourseAndRetriesWithoutDelayingItsNeighbor",
+          "time": "0.025",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.WaitlistRecheckTest",
+          "case": "aWindowThatChangedAfterDiscoveryIsCheckedAgainUnderLock",
+          "time": "0.004",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.WaitlistRecheckTest",
+          "case": "queuedStudentCannotBeDeletedBeforeCancellingEvenABlockedTicket",
+          "time": "0.22",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.WaitlistRecheckTest",
+          "case": "firstAndLastDayIncludeFifoPromotionsUpToSmallestRoomAndSkipBlockedTickets",
+          "time": "0.018",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.WaitlistRecheckTest",
+          "case": "ticketFromBeforeCurrentAccountIsQuarantinedWithoutNotifyingTheNewOwner",
+          "time": "0.009",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.schedule.WaitlistRecheckTest",
+          "case": "boundedBatchesAdvancePastLongQueuesAndWrapAroundWithoutLosingTickets",
+          "time": "0.169",
+          "state": "passed"
+        }
+      ]
+    },
+    {
+      "file": "TEST-com.example.sms.student.StudentSelfApiTest.xml",
+      "sha256": "5c7ffd9b1b7ede1a70d7f716ddb61981c8467de552a6250ddd6123ab08e41e43",
+      "counts": {
+        "tests": 11,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "flakes": 0
+      },
+      "cases": [
+        {
+          "group": "com.example.sms.student.StudentSelfApiTest",
+          "case": "zeroScoreIsRealScore",
+          "time": "0.04",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.student.StudentSelfApiTest",
+          "case": "requiresAuth",
+          "time": "0.002",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.student.StudentSelfApiTest",
+          "case": "unpublishedNeverLeaksDraft",
+          "time": "0.045",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.student.StudentSelfApiTest",
+          "case": "teacherCannotReadStudentApi",
+          "time": "0.052",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.student.StudentSelfApiTest",
+          "case": "filterUnpublished",
+          "time": "0.051",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.student.StudentSelfApiTest",
+          "case": "failingScore",
+          "time": "0.039",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.student.StudentSelfApiTest",
+          "case": "filterNoMatch",
+          "time": "0.053",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.student.StudentSelfApiTest",
+          "case": "filterFailed",
+          "time": "0.042",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.student.StudentSelfApiTest",
+          "case": "listsAllJoinedCourses",
+          "time": "0.054",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.student.StudentSelfApiTest",
+          "case": "currentIdentity",
+          "time": "0.06",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.student.StudentSelfApiTest",
+          "case": "unassignedStudent",
+          "time": "0.04",
+          "state": "passed"
+        }
+      ]
+    },
+    {
+      "file": "TEST-com.example.sms.workspace.RosterAnomalyTest.xml",
+      "sha256": "b968ee2468c631a0472345d774206263d9d61d9b24d8fc5342bbe54a5f6dec38",
+      "counts": {
+        "tests": 11,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "flakes": 0
+      },
+      "cases": [
+        {
+          "group": "com.example.sms.workspace.RosterAnomalyTest",
+          "case": "aMemberOfAnotherCourseCannotCountTowardsPublication",
+          "time": "0.051",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.RosterAnomalyTest",
+          "case": "swappingTwoMembersAcrossGroupsWithEqualHeadcountsBlocksBothSheets",
+          "time": "0.084",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.RosterAnomalyTest",
+          "case": "staleClassReferenceDoesNotCreateAnOrphanGroup",
+          "time": "0.046",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.RosterAnomalyTest",
+          "case": "existingGroupWithMissingSheetDoesNotExposeOrChangeHistoricalScores",
+          "time": "0.087",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.RosterAnomalyTest",
+          "case": "anOrphanGroupCannotHideAnUngradedStudentEvenWhenNoScoreRowExists",
+          "time": "0.083",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.RosterAnomalyTest",
+          "case": "missingGroupCannotBeBypassedByRemovingTheMember",
+          "time": "0.054",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.RosterAnomalyTest",
+          "case": "anEmptyOrEntirelyUnresolvableRosterCannotBeConfirmed",
+          "time": "0.045",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.RosterAnomalyTest",
+          "case": "outOfRangeHistoricalScoresAndMissingMarksAreReportedTogetherWithoutPublishing",
+          "time": "0.053",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.RosterAnomalyTest",
+          "case": "missingStudentProfileDoesNotAllowRemovalOfAnExistingGrade",
+          "time": "0.055",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.RosterAnomalyTest",
+          "case": "missingProfileBlocksPublicationUntilTheMemberAndScoreAreRestored",
+          "time": "0.081",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.RosterAnomalyTest",
+          "case": "sheetAssignedToAnotherCourseIsUnavailableForReadingWritingAndPublication",
+          "time": "0.049",
+          "state": "passed"
+        }
+      ]
+    },
+    {
+      "file": "TEST-com.example.sms.workspace.RosterContentionTest.xml",
+      "sha256": "b36e05bf6e92bc55f781744aa06a768e97348bfac2188b9180d00ceb2c059a3a",
+      "counts": {
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "flakes": 0
+      },
+      "cases": [
+        {
+          "group": "com.example.sms.workspace.RosterContentionTest",
+          "case": "secondAuditSnapshotFailureRollsBackBothScoresTheVersionAndFirstEventBeforeRetry",
+          "time": "0.227",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.RosterContentionTest",
+          "case": "concurrentInsertReusesTheCommittedGroupOrSheetWithoutDuplicatingMembers(String)[1]",
+          "time": "0.198",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.RosterContentionTest",
+          "case": "concurrentInsertReusesTheCommittedGroupOrSheetWithoutDuplicatingMembers(String)[2]",
+          "time": "0.209",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.RosterContentionTest",
+          "case": "concurrentInsertReusesTheCommittedGroupOrSheetWithoutDuplicatingMembers(String)[3]",
+          "time": "0.19",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.RosterContentionTest",
+          "case": "fiveIdCollisionsRollBackTheWholeAdditionIncludingTheSequence(String)[1]",
+          "time": "3.2",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.RosterContentionTest",
+          "case": "fiveIdCollisionsRollBackTheWholeAdditionIncludingTheSequence(String)[2]",
+          "time": "3.221",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.RosterContentionTest",
+          "case": "staleSequenceRetriesWithFreshGroupAndSheetIdsWithoutOverwritingLegacyRows",
+          "time": "1.402",
+          "state": "passed"
+        }
+      ]
+    },
+    {
+      "file": "TEST-com.example.sms.workspace.RosterIntegrityTest.xml",
+      "sha256": "fa144a2fc7521e14bf3020c43a92970f41b6c178a2190f815a4acb4f8b50fcc9",
+      "counts": {
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "flakes": 0
+      },
+      "cases": [
+        {
+          "group": "com.example.sms.workspace.RosterIntegrityTest",
+          "case": "lockedGroupsRejectManualBulkAndPreviewChanges",
+          "time": "0.102",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.RosterIntegrityTest",
+          "case": "draftRejectsUnknownStudentMissingVersionAndExcessPrecisionWithoutPartialSave",
+          "time": "0.086",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.RosterIntegrityTest",
+          "case": "renameIsIdempotentButCannotReuseAnotherClassNameOrRemoveReferencedClasses",
+          "time": "0.08",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.RosterIntegrityTest",
+          "case": "invalidSingleAndBulkAddsLeaveTheCourseEmpty",
+          "time": "0.089",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.RosterIntegrityTest",
+          "case": "directoryAndSheetClampPaginationAndDistinguishBlankFromUnmatchedSearch",
+          "time": "0.089",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.RosterIntegrityTest",
+          "case": "batchRetriesSkipExistingStudentsAndKeepOneSheet",
+          "time": "0.079",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.RosterIntegrityTest",
+          "case": "staleSequencesRecoverWithoutOverwritingExistingClassOrCourse",
+          "time": "0.091",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.RosterIntegrityTest",
+          "case": "removingTheLastStudentRetiresTheGroupAndSheetTogether",
+          "time": "0.199",
+          "state": "passed"
+        }
+      ]
+    },
+    {
+      "file": "TEST-com.example.sms.workspace.WorkspaceApiTest.xml",
+      "sha256": "63dc34d9e8ee551e4f9e6d5f6c6a6c6996364a7f41a4b58eea9594375034d16c",
+      "counts": {
+        "tests": 29,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "flakes": 0
+      },
+      "cases": [
+        {
+          "group": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "outOfRangeScoresRejected",
+          "time": "0.246",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "removeMemberWithDraftScore",
+          "time": "0.088",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "othersSheetForbidden",
+          "time": "0.059",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "unsupportedWritesReturnProtocolErrorsAndPreserveTheSheet",
+          "time": "0.107",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "removeMemberFromLockedSheet",
+          "time": "0.063",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "bulkExecute",
+          "time": "0.108",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "nullIsNotZero",
+          "time": "0.073",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "confirmTwiceIsRejected",
+          "time": "0.324",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "classFiltersUseTheWholeRosterAndPreserveWholeClassTotals",
+          "time": "0.143",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "confirmWithMissingScoresRejected",
+          "time": "0.05",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "othersCourseForbidden",
+          "time": "0.066",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "admissionAndReplacementInvalidatePriorReviewEvenAtTheSameHeadcount",
+          "time": "0.17",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "invalidScoreRejected",
+          "time": "0.125",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "unversionedPublicationCannotExposeANewerRevision",
+          "time": "0.094",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "bulkPreview",
+          "time": "0.095",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "onlyExplicitNullCanClearAnExistingScore",
+          "time": "0.115",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "rejectedWriteDoesNotPersist",
+          "time": "0.245",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "scoresheetPaginationBounds",
+          "time": "0.225",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "membersGroupedByJoinedClass",
+          "time": "0.089",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "confirmLocksSheet",
+          "time": "0.28",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "publishingChecksTheRevisionReviewedByTheTeacher",
+          "time": "0.361",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "publicationMustRecheckRosterWhenOnlyUnscoredStudentLeaves",
+          "time": "0.096",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "nullScoreRowNeverWritesOrCrashesEvenOnConflict",
+          "time": "0.052",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "staleVersionRejected",
+          "time": "0.374",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "clearingBecomesNull",
+          "time": "0.155",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "addExistingMemberWithNullScore",
+          "time": "0.802",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "addExistingMember",
+          "time": "0.08",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "removeMemberWithoutScore",
+          "time": "0.079",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "saveDraftSucceeds",
+          "time": "0.085",
+          "state": "passed"
+        }
+      ]
+    },
+    {
+      "file": "TEST-com.example.sms.workspace.WriteSnapshotTest.xml",
+      "sha256": "48bce1fce9a2ab5b2b30a48f1e235ff1527895d40e87058941f6fe56080d1f5c",
+      "counts": {
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "flakes": 0
+      },
+      "cases": [
+        {
+          "group": "com.example.sms.workspace.WriteSnapshotTest",
+          "case": "changedMembershipInvalidatesAdditionsEvenIfClassIsUnchanged",
+          "time": "0.152",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.WriteSnapshotTest",
+          "case": "changedClassNameAndUnscheduledCourseNameAlsoInvalidateTheReview",
+          "time": "0.172",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.WriteSnapshotTest",
+          "case": "extraClassRejectsOutdatedAndInconsistentTargets",
+          "time": "0.131",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.WriteSnapshotTest",
+          "case": "missingTamperedOrReusedPreviewCannotWrite",
+          "time": "0.11",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.WriteSnapshotTest",
+          "case": "identicalSlotCannotBeSubmittedOrApprovedAndARoomOnlyMoveIsReal",
+          "time": "0.195",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.WriteSnapshotTest",
+          "case": "replacingOneOfSixOutsideTheThreeRowSampleCannotChangeTheWrite",
+          "time": "0.106",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.WriteSnapshotTest",
+          "case": "staleCourseBlocksPreviewCommitAndSingleAddUntilRefresh",
+          "time": "0.097",
+          "state": "passed"
+        },
+        {
+          "group": "com.example.sms.workspace.WriteSnapshotTest",
+          "case": "extraClassIsRevalidatedWhenApproved",
+          "time": "0.126",
+          "state": "passed"
+        }
+      ]
+    }
+  ]
+}

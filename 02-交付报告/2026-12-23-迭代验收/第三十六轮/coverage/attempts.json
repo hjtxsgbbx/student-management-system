@@ -1,0 +1,50 @@
+[
+  {
+    "run": {
+      "startedUtc": "2026-12-24T00:36:58+00:00",
+      "passed": true,
+      "sourceZipSha256": "b20fa2d7acd6784196d710b8ec596bc1cac43ca033517fbe44610edd0503ace8",
+      "jarSha256": "cf6d1670a79a6052dc65922ce4bfab0df75dd260bb107e837c69c559a82d7407",
+      "agentSha256": "3fb76eea65f81bd9415202bab34b6571728841dff1ab8e6bbe81adc2e299face",
+      "pluginVersion": "0.8.14",
+      "mode": "replay",
+      "mavenArgs": [
+        "-o",
+        "-B",
+        "-Dmaven.repo.local=../../repo",
+        "org.jacoco:jacoco-maven-plugin:0.8.14:report"
+      ],
+      "mavenExit": 0,
+      "endedUtc": "2026-12-24T00:37:05+00:00"
+    },
+    "privateLogSha256": "4ef21a74bb999c9b4bd9efcdfe3c47de0e1fdf989b0c62dc70e1eb3163a48543",
+    "replaySha256": {
+      "jacoco.xml": "91199199d5937cde4a933eec039a19ba927bdfce991c8fa66fa94df3955002f4",
+      "jacoco.csv": "f3c00c8864fc6e1da2684e949210289055d61e952146b05e7a5376521f3d94a6",
+      "jacoco.exec": "beed3e3e3a743aafc3c1ca1ff5667dd8d868216a6d7aef34de7559c14249b299"
+    }
+  },
+  {
+    "run": {
+      "startedUtc": "2026-12-24T00:32:30+00:00",
+      "passed": true,
+      "sourceZipSha256": "b20fa2d7acd6784196d710b8ec596bc1cac43ca033517fbe44610edd0503ace8",
+      "jarSha256": "cf6d1670a79a6052dc65922ce4bfab0df75dd260bb107e837c69c559a82d7407",
+      "agentSha256": "3fb76eea65f81bd9415202bab34b6571728841dff1ab8e6bbe81adc2e299face",
+      "pluginVersion": "0.8.14",
+      "mode": "package",
+      "mavenArgs": [
+        "-o",
+        "-B",
+        "-Dmaven.repo.local=../repo",
+        "-DargLine=-Xms32m -Xmx512m -XX:+UseSerialGC -XX:ActiveProcessorCount=2 -javaagent:../agent.jar=destfile=target/jacoco.exec,append=false,includes=com.example.sms.*,sessionid=Folio-R36-JUnit",
+        "package",
+        "org.jacoco:jacoco-maven-plugin:0.8.14:report"
+      ],
+      "mavenExit": 0,
+      "rebuiltJarSha256": "cf6d1670a79a6052dc65922ce4bfab0df75dd260bb107e837c69c559a82d7407",
+      "endedUtc": "2026-12-24T00:36:53+00:00"
+    },
+    "privateLogSha256": "278cafaa8a523c3ca2a02a2f2aee71d67fd06b36698f7d88abe6dfda7c0e7c16"
+  }
+]

@@ -1,0 +1,15 @@
+before 08a-focus bottom=-39.55px hits=3/9
+before 08-reason bottom=-10.55px hits=6/9
+before 08b-settled bottom=-10.55px hits=6/9
+mode teacher office teacher-readback student-readback save all (actions/requests)
+common-split 23/9 5/5 5/1 6/2 28/14 39/17
+common-retry 7/8 3/3 6/2 6/2 10/11 22/15
+paired-new 12/5 3/3 5/1 6/2 15/8 26/11
+paired-retry 7/8 3/3 6/2 6/2 10/11 22/15
+probe 6/2 (no submission)
+after 08a-focus bottom=270.45px hits=9/9
+after 08-reason bottom=270.45px hits=9/9
+after 08b-settled bottom=270.45px hits=9/9
+PASS matching inputs, original receipt, previews, approval outcomes, four timetable entries and rosters
+PASS 54 keyboard operations per build, 15 frames, expected old failure
+PASS 891064a596c3a65f5dba112a75fa1097c5e425d7174b9c999d50616b4823c300

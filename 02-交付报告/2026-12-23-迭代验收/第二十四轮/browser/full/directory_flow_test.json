@@ -1,0 +1,69 @@
+{
+  "sha256": "88239d845b7e4d2863ecc99e9df2fd1afbb9d7130b0bc0864d9ab604a5a2fb45",
+  "suite": "directory_flow_test",
+  "returnCode": 0,
+  "complete": true,
+  "python": "3.12.8",
+  "playwright": "1.58.0",
+  "pytest": "8.3.4",
+  "requestedChannel": "chromium",
+  "isolatedBrowserPath": true,
+  "utc": "2026-12-23T17:07:40+00:00",
+  "cases": [
+    {
+      "case": "test_renaming_a_deleted_class_notice_and_automatic_refresh",
+      "seconds": "4.868",
+      "state": "passed"
+    },
+    {
+      "case": "test_import_preview_create_credentials_and_transfer",
+      "seconds": "4.798",
+      "state": "passed"
+    },
+    {
+      "case": "test_student_search_keeps_new_input_while_previous_query_finishes",
+      "seconds": "2.560",
+      "state": "passed"
+    },
+    {
+      "case": "test_delete_class_rejection_does_not_discard_pending_search",
+      "seconds": "3.032",
+      "state": "passed"
+    },
+    {
+      "case": "test_single_account_completion_cannot_create_again_or_lose_credentials_to_preview",
+      "seconds": "4.728",
+      "state": "passed"
+    },
+    {
+      "case": "test_class_name_ime_and_repeated_enter_cannot_resubmit[#new-class-side-POST]",
+      "seconds": "1.807",
+      "state": "passed"
+    },
+    {
+      "case": "test_class_name_ime_and_repeated_enter_cannot_resubmit[#rename-class-PATCH]",
+      "seconds": "1.926",
+      "state": "passed"
+    },
+    {
+      "case": "test_class_name_length_blocks_writes_until_corrected[#new-class-side-POST]",
+      "seconds": "2.332",
+      "state": "passed"
+    },
+    {
+      "case": "test_class_name_length_blocks_writes_until_corrected[#rename-class-PATCH]",
+      "seconds": "2.043",
+      "state": "passed"
+    },
+    {
+      "case": "test_invalid_import_never_posts_commit_and_preserves_source",
+      "seconds": "1.736",
+      "state": "passed"
+    },
+    {
+      "case": "test_mobile_directory_actions_and_transfer_dialog_fit",
+      "seconds": "1.970",
+      "state": "passed"
+    }
+  ]
+}

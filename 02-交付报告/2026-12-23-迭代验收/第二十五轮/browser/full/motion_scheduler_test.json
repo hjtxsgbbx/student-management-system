@@ -1,0 +1,24 @@
+{
+  "sha256": "02c2fdb76424ca0b7870908eeb2b66041dfdc14588db207987b8b7bb0cb8612e",
+  "suite": "motion_scheduler_test",
+  "returnCode": 0,
+  "complete": true,
+  "python": "3.12.8",
+  "playwright": "1.58.0",
+  "pytest": "8.3.4",
+  "requestedChannel": "chromium",
+  "isolatedBrowserPath": true,
+  "utc": "2026-12-23T17:33:56+00:00",
+  "cases": [
+    {
+      "case": "test_scheduler_tracks_60_and_120hz_without_changing_simulation_speed",
+      "seconds": "0.124",
+      "state": "passed"
+    },
+    {
+      "case": "test_slow_draws_reduce_detail_without_dropping_cadence_or_running_hidden",
+      "seconds": "0.091",
+      "state": "passed"
+    }
+  ]
+}

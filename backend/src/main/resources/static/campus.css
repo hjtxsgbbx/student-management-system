@@ -157,3 +157,14 @@
   .edu-path,.edu-side,.edu form,.edu button,.edu-hero {display:none!important}
   .edu-card,.edu-table-wrap {border:0;box-shadow:none;overflow:visible}
 }
+
+.edu-receipt[data-creation-record] {padding:0 20px 20px;max-height:85dvh;background:var(--panel);overflow-wrap:anywhere}
+[data-creation-record] header {position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--panel);padding:16px 0 12px}
+.edu-receipt[data-creation-record] h2 {margin:0}
+[data-creation-record] [role=status] {font-weight:600;line-height:1.6;margin-bottom:10px}
+[data-creation-record] dl {display:grid;gap:4px;margin:0}
+[data-creation-record] dt {margin-top:8px;font-size:13px;color:var(--ink-2,var(--ink))}
+[data-creation-record] dd {margin:0;line-height:1.5}
+[data-creation-record] summary {cursor:pointer;color:var(--pri);margin-top:14px;padding:10px 0}
+[data-creation-record] ol {padding-left:32px;line-height:1.65}
+[data-creation-record] li[aria-current] {color:var(--pri);font-weight:700}

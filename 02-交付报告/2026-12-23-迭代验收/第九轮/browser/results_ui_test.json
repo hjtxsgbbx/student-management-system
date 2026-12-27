@@ -1,0 +1,98 @@
+{
+  "sha256": "1d00dab1236edb653659e898fc9b473161f07ad8a30aee2b3932cffa506aed12",
+  "suite": "results_ui_test",
+  "returnCode": 0,
+  "complete": true,
+  "cases": [
+    {
+      "case": "test_review_reply_correction_and_versioned_transcript",
+      "seconds": "24.837",
+      "state": "passed"
+    },
+    {
+      "case": "test_decision_refreshes_only_submitted_record_and_survives_navigation",
+      "seconds": "22.890",
+      "state": "passed"
+    },
+    {
+      "case": "test_received_preview_conflict_survives_a_long_discard_prompt",
+      "seconds": "19.991",
+      "state": "passed"
+    },
+    {
+      "case": "test_reopened_request_is_counted_during_partial_refresh",
+      "seconds": "20.779",
+      "state": "passed"
+    },
+    {
+      "case": "test_older_decision_read_cannot_rewind_a_later_approval",
+      "seconds": "21.889",
+      "state": "passed"
+    },
+    {
+      "case": "test_late_gateway_read_cannot_reopen_a_completed_decision[newest_first]",
+      "seconds": "23.001",
+      "state": "passed"
+    },
+    {
+      "case": "test_late_gateway_read_cannot_reopen_a_completed_decision[oldest_first]",
+      "seconds": "20.591",
+      "state": "passed"
+    },
+    {
+      "case": "test_overlapping_reads_merge_new_answers_and_external_decisions",
+      "seconds": "24.988",
+      "state": "passed"
+    },
+    {
+      "case": "test_busy_decision_conflict_and_newly_published_sheet_are_reconciled",
+      "seconds": "20.747",
+      "state": "passed"
+    },
+    {
+      "case": "test_empty_next_opinion_and_lost_decision_receipt[disconnect]",
+      "seconds": "25.979",
+      "state": "passed"
+    },
+    {
+      "case": "test_empty_next_opinion_and_lost_decision_receipt[gateway]",
+      "seconds": "19.788",
+      "state": "passed"
+    },
+    {
+      "case": "test_component_conflict_keeps_original_roster_and_marks_until_discard",
+      "seconds": "20.769",
+      "state": "passed"
+    },
+    {
+      "case": "test_invalid_component_target_requires_reselection_and_dirty_guard",
+      "seconds": "17.971",
+      "state": "passed"
+    },
+    {
+      "case": "test_components_distinguish_absence_deferral_and_zero",
+      "seconds": "24.312",
+      "state": "passed"
+    },
+    {
+      "case": "test_archived_transcript_stays_available_after_last_legacy_course_moves",
+      "seconds": "20.086",
+      "state": "passed"
+    },
+    {
+      "case": "test_half_tenth_mean_agrees_in_editor_and_overview_regardless_of_order",
+      "seconds": "20.921",
+      "state": "passed"
+    },
+    {
+      "case": "test_approved_deferral_is_skipped_in_regular_grade_entry",
+      "seconds": "21.532",
+      "state": "passed"
+    },
+    {
+      "case": "test_required_course_is_visible_before_enrollment",
+      "seconds": "22.896",
+      "state": "passed"
+    }
+  ]
+}

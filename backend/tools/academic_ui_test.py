@@ -1,6 +1,7 @@
 """Three real browser sessions, a disposable teaching DB, and independent read-backs."""
 from contextlib import ExitStack
 from pathlib import Path
+from urllib.parse import urlencode
 import os
 import pytest
 from playwright.sync_api import expect
@@ -16,6 +17,54 @@ def screenshot(page, title):
         Path(path).mkdir(parents=True, exist_ok=True)
         expect(page.locator('#toast-host .toast')).to_have_count(0)
         page.screenshot(path=Path(path) / (title + '.png'), full_page=True)
+
+
+def test_direct_approval_lookup_preserves_decision_and_checks_versions(browser):
+    from verify_archive_navigation import desk
+
+    with desk(browser,320) as (page,pages,note):
+        controls = page.locator("[data-approved-pages]")
+        status = page.locator("[data-approved-count]")
+        jump = controls.locator("[data-page-jump]")
+        last = controls.get_by_role("button",name="末页",exact=True)
+        first = controls.get_by_role("button",name="首页",exact=True)
+        hits = page.locator("[data-approved-results] [data-approved-application]")
+        expect(first).to_be_disabled()
+        for invalid in ["0", "-1", "3.2", "12", "2e0", ""]:
+            jump.fill(invalid)
+            jump.press("Enter")
+            expect(jump).to_have_attribute("aria-invalid","true")
+            expect(jump).to_be_focused()
+            expect(status).to_contain_text("第 1 / 11 页")
+        assert pages == [1]
+        jump.fill("7")
+        jump.press("Enter")
+        expect(status).to_contain_text("第 7 / 11 页")
+        expect(hits.first).to_have_attribute("data-approved-application",str(101).zfill(32))
+        expect(hits.first.get_by_role("button",name="查创建记录")).to_be_focused()
+        last.click()
+        expect(last).to_be_disabled()
+        expect(hits).to_have_count(1)
+        expect(hits).to_have_attribute("data-approved-application","1".zfill(32))
+        first.click()
+        expect(status).to_contain_text("第 1 / 11 页")
+        assert pages == [1,7,11,1]
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+
+        # Inject only a version change. Never replace the visible set with a page from a different read.
+        def changed(route):
+            response = route.fetch()
+            data = response.json()
+            data["resultVersion"] = "b"*64
+            route.fulfill(response=response,json=data)
+
+        page.route("**/api/academic?approvedQuery=*",changed,times=1)
+        last.click()
+        expect(status).to_contain_text("补课结果已变化")
+        expect(hits).to_have_count(0)
+        expect(note).to_have_value("先核实地点，再联系任课教师")
+        expect(page.locator("[data-find-approved]")).to_be_focused()
+        assert pages == [1,7,11,1,11]
 
 
 def test_academic_journeys(browser, campus_engine):
@@ -159,6 +208,18 @@ def test_academic_journeys(browser, campus_engine):
             if '课程甲更新' in s and '2031-05-21' in s))
         student.locator('[name=evidence]').fill('校医院备案号 103')
         student.locator('[name=reason]').fill('病假申请延期考试')
+        exam_id = student.locator('[name=sessionId]').input_value()
+        exam = next(s for s in api(admin, 'GET', 'schedule')['sessions'] if s['sessionId'] == exam_id)
+        api(admin, 'PUT', 'schedule/sessions/' + exam_id,
+            dict(slot=dict(session, date='2031-05-22'), version=exam['version']))
+        button(student, '刷新').click()
+        selection = student.locator('[name=sessionId]')
+        expect(selection).to_be_focused()
+        expect(selection).to_have_value('')
+        expect(student.locator('[name=evidence]')).to_have_value('校医院备案号 103')
+        expect(student.locator('[name=reason]')).to_have_value('病假申请延期考试')
+        selection.select_option(exam_id)
+        expect(selection.locator('option:checked')).to_contain_text('2031-05-22')
         button(student, '提交申请').click()
         expect(student.locator('.ac-request').first).to_contain_text('待教师审核')
         decide(teacher, '病假申请延期考试')
@@ -300,14 +361,101 @@ def test_teachers_review_changes_before_writing(browser, campus_engine):
         expect(teacher.locator('.ac-message')).to_contain_text('请刷新')
         assert not api(admin, 'GET', 'academic')['requests']
         teacher.locator('.ac-refresh').click()
-        expect(teacher.locator('.ac-message')).to_have_text('已刷新')
-        fill('EXTRA')
+        expect(teacher.locator('.ac-message[role=alert]')).to_have_text(
+            '已刷新，教学班已变更或不可用，请核对后重新选择。其他填写内容已保留。')
+        choice = form.locator('[name=courseId]')
+        expect(choice).to_be_focused()
+        expect(choice).to_have_value('')
+        expect(form.locator('[name=kind]')).to_have_value('EXTRA')
+        expect(form.locator('[name=reason]')).to_have_value('班级活动')
+        for key in ('date', 'start', 'end', 'roomId'):
+            expect(form.locator('[name=' + key + ']')).to_have_value(slot[key])
+        assert not form.evaluate('f => f.checkValidity()')
+        choice.select_option(extra)
         expect(form.locator('[name=courseId] option:checked')).to_contain_text('课程新名称')
         with teacher.expect_response('**/academic/requests') as sent:
             submit.click()
         assert sent.value.ok
+        assert sent.value.request.post_data_json['expectedCode'] == 'RV-4'
+        assert sent.value.request.post_data_json['expectedRevision'] == 1
         expect(teacher.locator('.ac-request').first).to_contain_text('课程新名称')
         assert len(api(admin, 'GET', 'academic')['requests']) == 1
+        assert not errors
+
+
+def test_rescheduled_session_requires_reselection_before_request(browser, campus_engine):
+    with campus_server(campus_engine) as base, ExitStack() as stack:
+        errors = []
+        teacher, admin = (browser.new_page() for _ in range(2))
+        for page, account in ((teacher, 'teacher01'), (admin, 'admin01')):
+            stack.callback(page.close)
+            page.set_default_timeout(12000)
+            page.on('pageerror', lambda error: errors.append(str(error)))
+            page.goto(base + '/#/login')
+            login(page, (account, '123456'))
+
+        def api(method, path, body=None):
+            result = admin.request.fetch(base + '/api/' + path, method=method, data=body,
+                                         headers=admin.evaluate('Store.headers()'))
+            assert result.ok, (path, result.status)
+            return result.json()
+
+        term = api('POST', 'campus/terms', dict(title='课次版本', start='2098-01-01', end='2098-12-31'))
+        course = api('POST', 'campus/offerings', dict(termId=term['termId'], code='MV-1', name='课程调整',
+                     teacherId='t_01', credits=2, capacity=12))['courseId']
+        slot = dict(courseId=course, roomId='rm_a', date='2098-10-09', start='08:00', end='09:00')
+        session = api('POST', 'schedule/sessions', dict(kind='CLASS', rows=[slot]))['saved'][0]
+
+        def current():
+            return next(s for s in api('GET', 'schedule')['sessions'] if s['sessionId'] == session)
+
+        source = current()
+        proposal = dict(slot, date='2098-10-13')
+        query = urlencode(dict(view='apply', schedule='MOVE', sessionId=session, version=source['version'], **proposal))
+        teacher.goto(base + '/#/campus/requests?' + query)
+        form = teacher.locator('[data-desk=apply] .ac-form')
+        choice = form.locator('[name=sessionId]')
+        expect(choice).to_have_value(session)
+        status = teacher.locator('.ac-message')
+        reason = form.locator('[name=reason]')
+        reason.fill('校外实践')
+        refresh = teacher.locator('.ac-refresh')
+        refresh.click()
+        expect(status).to_have_text('已刷新')
+        expect(choice).to_have_value(session)
+        expect(reason).to_have_value('校外实践')
+        submit = form.get_by_role('button', name='提交申请', exact=True)
+        for kind, day in [('MOVE', '2098-10-11'), ('CANCEL', '2098-10-12')]:
+            if kind == 'CANCEL':
+                form.locator('[name=kind]').select_option(kind)
+                choice.select_option(session)
+            api('PUT', 'schedule/sessions/' + session, dict(slot=dict(slot, date=day), version=source['version']))
+            updated = current()
+            assert updated['date'] == day and updated['version'] != source['version']
+            refresh.click()
+            expect(status).to_contain_text('原课次已变更或不可用')
+            expect(status).to_have_attribute('role', 'alert')
+            expect(choice).to_have_attribute('aria-describedby', 'ac-review-selection')
+            expect(choice).to_be_focused()
+            expect(choice).to_have_value('')
+            expect(reason).to_have_value('校外实践')
+            if kind == 'MOVE':
+                for key in ('date', 'start', 'end', 'roomId'):
+                    expect(form.locator('[name=' + key + ']')).to_have_value(proposal[key])
+            submit.click()
+            expect(choice).to_be_focused()
+            assert not api('GET', 'academic')['requests']
+            choice.select_option(session)
+            expect(choice.locator('option:checked')).to_contain_text(day)
+            expect(status).to_contain_text('已重新选择')
+            source = updated
+        with teacher.expect_response('**/academic/requests') as sent:
+            submit.click()
+        assert sent.value.ok
+        assert sent.value.request.post_data_json['sessionVersion'] == source['version']
+        requests = api('GET', 'academic')['requests']
+        assert len(requests) == 1 and requests[0]['kind'] == 'CANCEL'
+        assert current() == source
         assert not errors
 
 

@@ -27,17 +27,17 @@ const Daybook = (() => {
       path.startsWith('#/student/courses/') ? (state().origin?.key || 'courses') :
       ['#/student/grades','#/student/report','#/student/growth'].includes(path) ? 'grades' : 'campus';
     const nav = Store.me.navigation.map(n => `<a class="${n.key==='campus'?'campus-nav':''}" href="#${esc(n.to)}"
-      ${active===n.key?'aria-current="page"':''}>${esc(n.label)}</a>`).join('');
-    document.title = (opts.topTitle || '今日课历') + ' · 学序 Folio';
+      ${active===n.key?'aria-current="page"':''}><span>${esc(n.label)}</span></a>`).join('');
+    document.title = (opts.topTitle || '今日课历') + (Store.me.coreTeaching ? ' · 基础教学' : ' · 扩展版') + ' · 学序 Folio';
     return `<div class="shell scholar" data-view="${esc(opts.activeKey)}" data-page="${esc(path.slice(2).replaceAll('/','-'))}" data-route="${esc(location.hash)}">
       <a class="skip-link" href="#main-content">跳至主要内容</a>
       <header class="scholar-head">${brand()}
         <nav class="rail" aria-label="学生主导航">${nav}</nav>
         <div class="scholar-tools">
-          <a class="inbox" href="#/campus/notices" aria-label="站内通知">
+          ${Store.me.coreTeaching?'':`<a class="inbox" href="#/campus/notices" aria-label="站内通知">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9a7 7 0 0 1 14 0c0 6 2 6 2 8H3c0-2 2-2 2-8m4 11q3 4 6 0"/></svg><span>通知</span><b></b>
           </a>
-          ${Interactions.controls()}
+          ${Interactions.controls()}`}
           <a class="userbar" aria-label="账号与安全" title="${esc(Store.me.name)} · 账号与安全" href="#/account/security">${esc(initialOf(Store.me.name))}<span class="sr-only">${esc(Store.me.name)}</span></a>
           <button type="button" data-logout aria-label="退出登录" title="退出登录">${ICON.logout}</button>
         </div>
@@ -63,6 +63,12 @@ const Daybook = (() => {
     const data = state();
     const key = route.split('?')[0].split('/').pop();
     const destination = location.hash.split('?')[0];
+    // A pending or failed list read may never reach restore() if the student leaves.
+    if (data.origin?.route===route && location.hash!==route) data.origin=null;
+    // Navigating from a detail to an unrelated section ends the return journey.
+    if (data.origin?.detail===route && location.hash!==route && location.hash!==data.origin.route) {
+      data.origin=null;
+    }
     if ((destination==='#/student/report' || destination==='#/student/growth') && route.split('?')[0]!==destination) {
       data.gradesRoute = key==='grades' ? route : null;
     }
@@ -76,15 +82,18 @@ const Daybook = (() => {
     }
   }
 
-  function restore(key) {
+  function restore(key, restorePosition=true) {
     const body = app.querySelector('.scholar .body');
     if (!body) return;
     const data=state();
+    // Consume this return even when the student has already moved to the navigation.
+    const origin=data.origin?.route===location.hash ? data.origin : null;
+    if (origin) data.origin=null;
+    if (!restorePosition) return;
     body.scrollTop = data.scroll.get(key) || 0;
-    if (data.origin?.route===location.hash) {
-      const link=[...body.querySelectorAll('.row-link')].find(a=>a.hash===data.origin.detail);
+    if (origin) {
+      const link=[...body.querySelectorAll('.row-link')].find(a=>a.hash===origin.detail);
       link?.focus({preventScroll:true});
-      data.origin=null;
     }
   }
 
@@ -133,8 +142,10 @@ const Daybook = (() => {
   }
 
   function reminder(items) {
-    const course = items.filter(c=>c.publishStatus==='PUBLISHED')
-      .sort((a,b)=>(Date.parse(b.publishedAt)||0)-(Date.parse(a.publishedAt)||0))[0];
+    const published = items.filter(c=>c.publishStatus==='PUBLISHED');
+    const timed = published.filter(c=>c.publishedAt!=null);
+    const course = timed.sort((a,b)=>Date.parse(b.publishedAt)-Date.parse(a.publishedAt))[0] || published[0];
+    const description = timed.length===published.length ? '最近公布' : '已公布';
     if (!course) return `<p class="noteexplain">${items.length?'还没有公布的成绩。公布后可在这里拆信查看。':'还没有加入任何课程。'} <a href="#/student/courses">我的课程</a></p>`;
     return `<button type="button" id="marksNote" aria-expanded="false" aria-controls="revealed">
       <span class="noticeSheet" id="sealed">
@@ -147,7 +158,7 @@ const Daybook = (() => {
         <span class="scoretext"><b>${esc(course.name)}</b><small class="${course.passStatus==='FAILED'?'fail':''}">${esc(course.statusLabel)}</small></span>
         <span class="lightbtn">收起成绩</span></span></span>
     </button>
-    <p class="noteexplain" id="sealedNote">点开信封查看最近公布的成绩。</p>
+    <p class="noteexplain" id="sealedNote">点开信封查看${description}的成绩。</p>
     <div id="revealedNote" hidden><a href="${resultUrl(course)}">课程详情与反馈</a>
       ${course.score==null?'<a href="#/campus/attempts?course='+encodeURIComponent(course.courseId)+'">补考与重修</a>':'<a href="#/campus/reviews?course='+encodeURIComponent(course.courseId)+'">申请复核</a>'}</div>`;
   }
@@ -310,7 +321,7 @@ const Daybook = (() => {
       </div>`;
     const scene=root.querySelector('.day-scene'), note=root.querySelector('.notation');
     let items=[], setCourses;
-    async function loadCalendar() {
+    async function loadCalendar(retrying=false) {
       scene.setAttribute('aria-busy','true');
       try {
         const data=await Enterprise.request(view,'GET','/api/campus/overview');
@@ -324,27 +335,44 @@ const Daybook = (() => {
       } catch (error) {
         if (!view.current()) return;
         scene.innerHTML=`<div class="wrap">${errorState(error,'retry-day')}</div>`;
-        scene.querySelector('#retry-day').onclick=e=>{e.currentTarget.disabled=true; loadCalendar();};
-      } finally { scene.removeAttribute('aria-busy'); }
+        const retry=scene.querySelector('#retry-day');
+        retry.onclick=()=>{retry.disabled=true; loadCalendar(true);};
+      } finally {
+        scene.removeAttribute('aria-busy');
+        // The disabled button leaves focus on the document. A grade error
+        // or a user navigating elsewhere can take focus before this settles.
+        if (view.current() && retrying) {
+          StudentCatalog.focusReadTarget(scene.querySelector('#retry-day,[data-day][aria-pressed=true]'));
+        }
+        // The calendar can grow on its first read or any retry. Keep the student's
+        // current control in view without restoring stale scroll or taking focus.
+        const active = document.activeElement;
+        if (view.current() && note.contains(active)) {
+          active.scrollIntoView({block:'nearest', inline:'nearest'});
+        }
+      }
     }
-    async function loadLetter() {
+    async function loadLetter(retry=false) {
       note.setAttribute('aria-busy','true');
       try {
         const grades=await Enterprise.request(view,'GET','/api/student/courses');
         if (!view.current()) return;
-        items=grades.items;
+        items=StudentCatalog.requireFullCourses(grades);
         note.innerHTML=reminder(items);
         bindLetter(root,events.signal);
         setCourses?.(items);
+        if (retry) StudentCatalog.focusReadTarget(note.querySelector('#marksNote,a'));
       } catch (error) {
         if (!view.current()) return;
-        note.innerHTML=errorState(error,'retry-letter');
-        note.querySelector('#retry-letter').onclick=e=>{e.currentTarget.disabled=true; loadLetter();};
+        StudentCatalog.readFailure(note,error,'retry-letter',()=>{
+          note.innerHTML=skeletonRows(1);
+          loadLetter(true);
+        });
       } finally { note.removeAttribute('aria-busy'); }
     }
     const letter=loadLetter();
     await loadCalendar();
-    if (view.current()) restore('today');
+    if (view.current()) restore('today',document.activeElement===document.body);
     await letter;
   }
   return {header, state, services, today, updateInbox, remember, restore};

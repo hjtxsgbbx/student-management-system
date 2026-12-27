@@ -1,0 +1,56 @@
+{
+  "sha256": "e17179da91f7b98d11125bb5371c88ce5c6ff79b25554d3536071b3c3a95d088",
+  "node": "v24.11.1",
+  "sample": {
+    "calls": [
+      "POST /api/schedule/suggestions 12:00",
+      "preview 4"
+    ],
+    "starts": [
+      "09:00",
+      "10:30",
+      "14:00",
+      "15:00"
+    ]
+  },
+  "passed": [
+    "one query and one preview for four weeks",
+    "all free weeks remain unchanged and still get previewed",
+    "missing window",
+    "duplicate window",
+    "wrong duration",
+    "nonzero seconds",
+    "wrong room",
+    "duplicate week",
+    "week outside range",
+    "inconsistent center",
+    "mismatched week count",
+    "mismatched last date",
+    "bad school time",
+    "invalid calendar day",
+    "first start reached",
+    "first start elapsed",
+    "first date elapsed",
+    "room too small",
+    "no suitable room",
+    "approval disabled",
+    "approval string false",
+    "approval string true",
+    "approval absent",
+    "approval null",
+    "approval numeric zero",
+    "only blocked weeks are listed",
+    "offer no manual edits when blocked snapshot changed",
+    "new conflict reported by preview",
+    "different start",
+    "different room",
+    "different duration",
+    "non-weekly date",
+    "all start minutes for eight durations"
+  ],
+  "failed": [],
+  "boundary": {
+    "valid": 9075,
+    "noRoomToDelay": 120
+  }
+}

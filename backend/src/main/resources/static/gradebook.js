@@ -102,6 +102,22 @@ const Gradebook = (() => {
     disposeBoard();
     const me = Store.me, token = Store.token;
     if (!me || me.role !== 'TEACHER' || !token) return;
+    if (me.coreTeaching && location.hash==='#/teacher/dashboard') {
+      returnPoint = null;
+      app.innerHTML = shell({activeKey:'dashboard',topTitle:'教学首页',topMeta:me.department,
+        body:`<section class="core-home" aria-labelledby="core-title">
+          <h1 id="core-title">基础教学工作台</h1>
+          <div class="core-entries">
+            <a href="#/teacher/courses">${glyph('book-open')}<strong>我的课程</strong>
+              <span>管理课程成员，按班录入和公布成绩</span></a>
+            <a href="#/teacher/classes">${glyph('users-round')}<strong>班级与学生目录</strong>
+              <span>查看班级名册，查找学生或办理转班</span></a>
+          </div>
+          <a class="lightbtn" href="#/teacher/dashboard?view=progress">查看各班录入进度</a>
+        </section>`});
+      bindShell();
+      return;
+    }
     const state = boardQuery();
     const resume = returnPoint?.token === token && returnPoint.hash === location.hash ? returnPoint : null;
     returnPoint = null;
@@ -400,6 +416,13 @@ const Gradebook = (() => {
   function studentStrip(items, active) {
     const pub=items.filter(c=>c.publishStatus==='PUBLISHED');
     const graded=pub.filter(c=>c.score!=null);
+    if (Store.me.coreTeaching) {
+      return `<section class="study-summary" aria-label="全部课程统计"><dl class="folio-stats">
+        <div class="metric"><dt>在读课程</dt><dd>${items.length}</dd></div>
+        <div class="metric"><dt>已公布</dt><dd>${pub.length}</dd></div>
+        <div class="metric"><dt>已公布均分</dt><dd>${average(graded,'score')}</dd></div>
+      </dl></section>`;
+    }
     return `<section class="study-summary">
       <dl class="folio-stats">
         <div class="metric"><dt><a class="metric-link" href="#/student/grades" aria-label="查看全部在读课程，共 ${items.length} 门">在读课程</a></dt><dd>${items.length}</dd></div>
@@ -409,7 +432,7 @@ const Gradebook = (() => {
       </dl>${Insights.student(items)}</section>`;
   }
 
-  async function transcript() {
+  async function transcript(retry=false) {
     const token = Store.token, hash = location.hash;
     app.innerHTML = shell({activeKey:'grades',topTitle:'个人成绩单',
       body:`<div id="report-host" aria-busy="true">${skeletonRows(3)}</div>`});
@@ -419,12 +442,18 @@ const Gradebook = (() => {
     try {
       const [me, data] = await Promise.all([api('GET','/api/student/me'), api('GET','/api/student/courses')]);
       if (!current()) return;
-      const pub = data.items.filter(c => c.publishStatus === 'PUBLISHED');
+      StudentCatalog.checkProfile(me);
+      const pub = StudentCatalog.requireFullCourses(data).filter(c => c.publishStatus === 'PUBLISHED');
       host.removeAttribute('aria-busy');
-      host.innerHTML = `<div class="report-actions"><a href="${esc(Daybook.state().gradesRoute || '#/student/grades')}">返回我的成绩</a>${pub.length ? '<button class="btn" id="print-report">打印成绩单</button>' : ''}</div><article id="transcript" class="transcript"><header><span class="folio-kicker">学生学业记录</span><h1>个人成绩单</h1><p>${esc(me.name)} <span>／</span> ${esc(me.sno)} <span>／</span> ${esc(me.className || '未分班')}</p></header>${pub.length ? `<table><caption>已公布课程 · ${pub.length} 门</caption><thead><tr><th scope="col">课程 / 代码</th><th scope="col">分数</th><th scope="col">结果</th><th scope="col">教师评语</th></tr></thead><tbody>${pub.map(c => `<tr><th scope="row">${esc(c.name)}<small>${esc(c.code)}</small></th><td class="score-num">${c.score == null ? '—' : fmt(c.score)}</td><td>${esc(c.statusLabel)}</td><td>${esc(c.feedback || '暂无评语')}</td></tr>`).join('')}</tbody></table>` : '<p class="folio-blank">尚无已公布成绩</p>'}<footer><span>仅列入本人已公布成绩</span><span>生成于 ${esc(nowText())}</span></footer></article>`;
+      host.innerHTML = `<div class="report-actions"><a href="${esc(Daybook.state().gradesRoute || '#/student/grades')}">返回我的成绩</a>${pub.length ? '<button class="btn" id="print-report">打印成绩单</button>' : ''}</div><article id="transcript" class="transcript"><header><span class="folio-kicker">学生学业记录</span><h1>个人成绩单</h1><p>${esc(me.name)} <span>／</span> ${esc(me.sno)} <span>／</span> ${esc(me.className || me.classLabel)}</p></header>${pub.length ? `<table><caption>已公布课程 · ${pub.length} 门</caption><thead><tr><th scope="col">课程 / 代码</th><th scope="col">分数</th><th scope="col">结果</th><th scope="col">教师评语</th></tr></thead><tbody>${pub.map(c => `<tr><th scope="row">${esc(c.name)}<small>${esc(c.code)}</small></th><td class="score-num">${c.score == null ? '—' : fmt(c.score)}</td><td>${esc(c.statusLabel)}</td><td>${esc(c.feedback || '暂无评语')}</td></tr>`).join('')}</tbody></table>` : '<p class="folio-blank">尚无已公布成绩</p>'}<footer><span>仅列入本人已公布成绩</span><span>生成于 ${esc(nowText())}</span></footer></article>`;
       River.mount(host.querySelector('.transcript header'), 1);
       const print = host.querySelector('#print-report'); if (print) print.onclick = () => window.print();
-    } catch (e) { if (current()) { host.removeAttribute('aria-busy'); host.innerHTML = errorState(e,'retry-report'); host.querySelector('button').onclick = transcript; } }
+      if (retry) StudentCatalog.focusReadTarget(host.querySelector('h1'));
+    } catch (e) {
+      if (!current()) return;
+      host.removeAttribute('aria-busy');
+      StudentCatalog.readFailure(host,e,'retry-report',()=>transcript(true));
+    }
   }
 
   async function exportSheet(btn, course, group) {

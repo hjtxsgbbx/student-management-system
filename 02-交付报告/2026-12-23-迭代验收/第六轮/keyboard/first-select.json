@@ -1,0 +1,14 @@
+{
+  "scope": "320×820 CSS px，Edge headless，zh-CN。自动化脚本，未使用真人、实体手机、软键盘或读屏软件。",
+  "method": "路由直达课表与审核页，角色分开登录。Tab/Enter 等原生按键与 insert_text。未主动调用 focus、滚动或调整样式。可见须在 .body 客户区内、九点命中且无浮层重叠。元素坐标为 CSS px。AX 摘自浏览器可访问性树。",
+  "jarSha256": "53277192f39f3afbe798224703f7d3b77b1bbfcece059f8242eea11a855fabc1",
+  "fixtureSha256": "077c9cbbb50b955ff35a53e11c7984a8236797f29d756623b3992cb2a6d09880",
+  "scriptSha256": "076885549649f00c1f685e443583e71f1536d74f0bc14268d58de5a5b73503ec",
+  "humanAttempts": 0,
+  "checkedUTC": "2026-12-23T09:26:57.332413+00:00",
+  "steps": [],
+  "posts": [],
+  "errors": [],
+  "edge": "159.0.4402.72",
+  "aborted": "Locator expected to have Value 'crs_01'\nActual value: crs_03 \nCall log:\n  - Expect \"to_have_value\" locator(\".sc-editor\").locator(\"[name=courseId]\") with timeout 12000ms\n  - waiting for locator(\".sc-editor\").locator(\"[name=courseId]\")\n    27 × locator resolved to <select class=\"input\" name=\"courseId\">…</select>\n       - unexpected value \"crs_03\"\n\nAria snapshot:\n- combobox \"教学班\":\n  - option \"2026 秋季"
+}

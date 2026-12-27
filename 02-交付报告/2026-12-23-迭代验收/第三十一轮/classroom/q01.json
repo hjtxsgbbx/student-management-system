@@ -1,0 +1,288 @@
+{
+  "jar": "004d17db43d10a3858f27690aecb129d30dbdccec4676d33d0602ccccec6f0aa",
+  "seed": "077c9cbbb50b955ff35a53e11c7984a8236797f29d756623b3992cb2a6d09880",
+  "script": "87e38cc8fd139dc01c67402b791e480c2fc65e1a2da45e1b8cb90ac6ac824d20",
+  "checks": [
+    {
+      "label": "other-owner",
+      "who": "peer",
+      "previous": [
+        "CLS31",
+        "工作坊"
+      ],
+      "expected": [
+        "CLS31",
+        "工作坊"
+      ],
+      "proposed": [
+        "CLS32",
+        "设计工作坊"
+      ],
+      "status": 403,
+      "error": "FORBIDDEN",
+      "after": [
+        "CLS31",
+        "工作坊"
+      ],
+      "revision": null,
+      "requests": [
+        "27b13bdc9fbd59be3e0c351fec2773c01c0bef65cf16a797c4eeca03d22fe4c7",
+        "541a112add243713ad2b9e85a6c35d01d51ebbd4ba11882b3c918cc7c829e0e6",
+        "56c9a36fe697cedd86adfcf7a11568541ad87d04ad8f8db100c8f7d31768885a"
+      ]
+    },
+    {
+      "label": "student",
+      "who": "student",
+      "previous": [
+        "CLS31",
+        "工作坊"
+      ],
+      "expected": [
+        "CLS31",
+        "工作坊"
+      ],
+      "proposed": [
+        "CLS32",
+        "设计工作坊"
+      ],
+      "status": 403,
+      "error": "FORBIDDEN",
+      "after": [
+        "CLS31",
+        "工作坊"
+      ],
+      "revision": null,
+      "requests": [
+        "2b3d75bc7e536b45ade3a006fdc8ea137ea402b3b9d9385ab87cce082e1e3f41",
+        "b3b9f8d16b797b24dfe4e76edab9093a76e6f995a55ee4f42f0b4ba140831f78",
+        "4b46c79f19ce4d127eb18fe466698a33794334a3eb691dd0afe5f88dbbbc3677"
+      ]
+    },
+    {
+      "label": "empty",
+      "who": "owner",
+      "previous": [
+        "CLS31",
+        "工作坊"
+      ],
+      "expected": [
+        "CLS31",
+        "工作坊"
+      ],
+      "proposed": [
+        "CLS32",
+        "设计工作坊"
+      ],
+      "status": 200,
+      "error": null,
+      "after": [
+        "CLS32",
+        "设计工作坊"
+      ],
+      "revision": null,
+      "requests": [
+        "f8cb9bd29b0c0bff22a003972d165e0394a6b9c89e7d1c549bd43ed844afecba",
+        "6629522e9694d66e63ebad73656675556144bc8329f24199141075ad87153eca",
+        "cfd92cef7f748954d89c6462053feb685efb25a115d5a331b8810857e9ba3a33"
+      ]
+    },
+    {
+      "label": "stale",
+      "who": "owner",
+      "previous": [
+        "CLS32",
+        "设计工作坊"
+      ],
+      "expected": [
+        "CLS31",
+        "工作坊"
+      ],
+      "proposed": [
+        "CLS33",
+        "材料工作坊"
+      ],
+      "status": 409,
+      "error": "COURSE_CHANGED",
+      "after": [
+        "CLS32",
+        "设计工作坊"
+      ],
+      "revision": null,
+      "requests": [
+        "d10fc9a3bb4ad462d1dedbb26cb7150610141f4ba83a978a5086046c57855589",
+        "545ac148e377a034e4f775a62c1e1be4f7a837f3901cbcb4f3a3a1562ad28548",
+        "6a6d90c929bb0161fc7fca23e7cb0f602408a96637f1ff4aac94d7ae2491485d"
+      ]
+    },
+    {
+      "label": "has-member",
+      "who": "owner",
+      "previous": [
+        "CLS32",
+        "设计工作坊"
+      ],
+      "expected": [
+        "CLS32",
+        "设计工作坊"
+      ],
+      "proposed": [
+        "CLS33",
+        "材料工作坊"
+      ],
+      "status": 409,
+      "error": "COURSE_HISTORY",
+      "after": [
+        "CLS32",
+        "设计工作坊"
+      ],
+      "revision": null,
+      "requests": [
+        "bc81559a056900abac204ca5bc34c45244fc5395cde394dc9171ef9fda6db871",
+        "49c9bde37959adef16b7fb8bf6843db5df5abe3d46b9e15aa2235b1e7a1dcdf7",
+        "fc0b67152e603f15c06cbcd21e1f99ab18f2502f2dc1814384aa5f220df2e564"
+      ]
+    },
+    {
+      "label": "offered",
+      "who": "owner",
+      "previous": [
+        "Q31-A",
+        "创作课"
+      ],
+      "expected": [
+        "Q31-A",
+        "创作课"
+      ],
+      "proposed": [
+        "Q31-B",
+        "创作实践"
+      ],
+      "status": 409,
+      "error": "ALREADY_OFFERED",
+      "after": [
+        "Q31-A",
+        "创作课"
+      ],
+      "revision": null,
+      "requests": [
+        "f9fff311a9742cc6f9d227e6ac20a258a7ae4aa23908669668c5fd6d231d1185",
+        "e377fd25b563ccdf75d8d268d0038ae5c7a8e8b9d2389034490f16f6ccd5037a",
+        "4cea1fbb835c91a654b7ea5b29e632cda1e89b4332ef9b1fda63e736331d07f8"
+      ]
+    },
+    {
+      "label": "office-empty",
+      "who": "office",
+      "previous": [
+        "Q31-A",
+        "创作课"
+      ],
+      "expected": [
+        "Q31-A",
+        "创作课"
+      ],
+      "proposed": [
+        "Q31-B",
+        "创作实践"
+      ],
+      "status": 200,
+      "error": null,
+      "after": [
+        "Q31-B",
+        "创作实践"
+      ],
+      "revision": 1,
+      "requests": [
+        "7b54e4976b33a6ca3ce6bc6e56532cd0d03ae6ade2f373d605adbbfe2daf159c",
+        "3ffada7ff3758ff3b3032db5fbb5f6c3e3698800aee75a97189d5244c44c5457",
+        "35ae39e46fd9ddb62e88d6edea43da078b6886ea20f8e3b7ceb10c3c1db1eaee"
+      ]
+    },
+    {
+      "label": "office-stale",
+      "who": "office",
+      "previous": [
+        "Q31-B",
+        "创作实践"
+      ],
+      "expected": [
+        "Q31-A",
+        "创作课"
+      ],
+      "proposed": [
+        "Q31-C",
+        "美术实践"
+      ],
+      "status": 409,
+      "error": "OFFERING_CHANGED",
+      "after": [
+        "Q31-B",
+        "创作实践"
+      ],
+      "revision": null,
+      "requests": [
+        "ae30215f07a905beffad579386e909a9647511f64894ce52212c2daa165ce7ca",
+        "73ce1f25a9263f7eaeb767b3dd342988354a5d1153a160e016392b8a1479fe09",
+        "b2d53c516f5b15026896fdff2b68531216e020c5a503a15332ad2d43bb3310e4"
+      ]
+    },
+    {
+      "label": "required",
+      "who": "office",
+      "previous": [
+        "Q31-B",
+        "创作实践"
+      ],
+      "expected": [
+        "Q31-B",
+        "创作实践"
+      ],
+      "proposed": [
+        "Q31-C",
+        "美术实践"
+      ],
+      "status": 409,
+      "error": "REQUIRED_SUBJECT",
+      "after": [
+        "Q31-B",
+        "创作实践"
+      ],
+      "revision": null,
+      "requests": [
+        "a2f24dea48a1f72af2c9df614e5b143e8658ce6fc632d2d4a5dc9cdd717059b6",
+        "48f416cc487f700190a1a13ea89bb4dd4145768b3abeb339d6646a3d622f2e35",
+        "a905bf7a65efcb2e869fcfb79f938a0fb8f4da7cc6b187928fdc3c436d4ebd85"
+      ]
+    },
+    {
+      "label": "has-session",
+      "who": "office",
+      "previous": [
+        "Q31-B",
+        "创作实践"
+      ],
+      "expected": [
+        "Q31-B",
+        "创作实践"
+      ],
+      "proposed": [
+        "Q31-C",
+        "美术实践"
+      ],
+      "status": 409,
+      "error": "COURSE_HISTORY",
+      "after": [
+        "Q31-B",
+        "创作实践"
+      ],
+      "revision": null,
+      "requests": [
+        "897ccdef0fc32911cf9063e5d88f3f0061efc68e294d35d67338afa303fd806a",
+        "ff9e0c96de91877b26bf15a6566a1e7d9de4d1337e7154922ab282585a64c9d6",
+        "d5db030c8c035df9a23cdf040008013ac47bd99bd855b9149348be461e9d1858"
+      ]
+    }
+  ],
+  "time": "2026-12-23T20:51:31+00:00"
+}

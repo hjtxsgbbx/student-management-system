@@ -7,12 +7,11 @@ import json
 import os
 from pathlib import Path
 import re
-import subprocess
 from urllib import parse
 from urllib.error import HTTPError
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
-from local_test_server import BACKEND, assert_runtime_fixture_free, fixture_args, server_env, test_server
+from local_test_server import assert_runtime_fixture_free, fixture_args, server_env, test_server
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -462,6 +461,8 @@ def timetable(a):
     ids = call("POST", path, teacher, {"kind": "CLASS", "rows": [chosen, dict(chosen, date="2026-12-14")]})["saved"]
     assert len(ids) == 2
     call("PUT", path + "/" + ids[0], teacher, {"version": 1, "slot": dict(chosen, date="2026-12-08")})
+    clock = call("GET", "/schedule/clock", teacher)
+    assert set(clock) == {"today", "localTime"} and len(clock["today"]) == 10 and ":" in clock["localTime"]
     rows = call("GET", "/schedule", student)["sessions"]
     assert {r["date"] for r in rows if r["sessionId"] in ids} == {"2026-12-08", "2026-12-14"}
     exact = call("GET", "/schedule/enroll?courseId=crs_01", student)
@@ -482,17 +483,10 @@ def report(audit, jar_hash, database="临时 H2 教学库"):
     missing = audit.routes.keys() - audit.passed.keys()
     if missing:
         raise AssertionError(f"No successful scenario for {sorted(missing)}")
-    source = subprocess.run(["git", "rev-parse", "HEAD"], cwd=BACKEND, capture_output=True, text=True)
-    version = source.stdout.strip() if source.returncode == 0 else "无 Git 版本"
-    if source.returncode == 0:
-        status = subprocess.run(["git", "status", "--porcelain", "--", "src", "pom.xml", "tools"],
-                                cwd=BACKEND, capture_output=True, check=True)
-        if status.stdout:
-            version += "（含未提交改动）"
     lines = [
         "# Java 接口实测",
         "",
-        f"- 验证时工作区 {version}",
+        f"- 验证脚本 SHA-256 为 {hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}",
         f"- 被测 JAR SHA-256 为 {jar_hash}",
         f"- 验证时间 {datetime.now(timezone.utc).isoformat(timespec='seconds')}",
         f"- 通过 **{len(audit.passed)} / {len(audit.routes)}** 项。每行对应上述同一构建。",

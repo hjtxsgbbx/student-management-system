@@ -45,7 +45,9 @@ CREATE TABLE IF NOT EXISTS student (
 CREATE TABLE IF NOT EXISTS course (
   course_id         VARCHAR(32)  NOT NULL,
   code              VARCHAR(20)  NOT NULL,
-  name              VARCHAR(100) NOT NULL,
+  -- H2 counts UTF-16 units. One hundred supplementary characters need 200
+  -- units here and in course title snapshots. MySQL utf8mb4 counts code points.
+  name              VARCHAR(200) NOT NULL,
   owner_teacher_id  VARCHAR(32)  NOT NULL,
   created_at        DATETIME     NOT NULL,
   cover_key         VARCHAR(64)  NULL,
@@ -143,7 +145,7 @@ CREATE TABLE IF NOT EXISTS grade_audit_event (
   action VARCHAR(32) NOT NULL,
   course_id VARCHAR(32) NOT NULL,
   course_code VARCHAR(20) NOT NULL,
-  course_name VARCHAR(100) NOT NULL,
+  course_name VARCHAR(200) NOT NULL,
   group_id VARCHAR(32) NOT NULL,
   class_id VARCHAR(32) NOT NULL,
   class_name VARCHAR(100) NOT NULL,
@@ -248,8 +250,18 @@ CREATE TABLE IF NOT EXISTS campus_log (
     event_id VARCHAR(32) NOT NULL PRIMARY KEY,
     actor VARCHAR(100) NOT NULL,
     action_name VARCHAR(60) NOT NULL,
-    details VARCHAR(500) NOT NULL,
+    details VARCHAR(4096) NOT NULL,
     created_at DATETIME(6) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS schedule_log_ref (
+    event_id VARCHAR(32) NOT NULL,
+    ref_kind CHAR(1) NOT NULL,
+    ref_id VARCHAR(32) NOT NULL,
+    PRIMARY KEY (ref_kind,ref_id,event_id),
+    INDEX idx_schedule_log_event (event_id),
+    FOREIGN KEY (event_id) REFERENCES campus_log(event_id) ON DELETE CASCADE,
+    CHECK (ASCII(ref_kind) IN (ASCII('S'),ASCII('A')))
 );
 
 CREATE TABLE IF NOT EXISTS campus_room (
@@ -399,7 +411,7 @@ CREATE TABLE IF NOT EXISTS result_transcript (
 CREATE TABLE IF NOT EXISTS result_required (
     class_id VARCHAR(32) NOT NULL,
     subject_code VARCHAR(32) NOT NULL,
-    course_name VARCHAR(100) NOT NULL,
+    course_name VARCHAR(200) NOT NULL,
     credits DECIMAL(5,1) NOT NULL,
     created_by VARCHAR(32) NOT NULL,
     created_at DATETIME(6) NOT NULL,
@@ -462,6 +474,8 @@ CREATE TABLE IF NOT EXISTS academic_request (
     reviewed_by VARCHAR(32) NULL,
     submitted_at DATETIME NOT NULL,
     decided_at DATETIME NULL,
+    submitted_name VARCHAR(200) NULL,
+    submitted_code VARCHAR(20) NULL,
     FOREIGN KEY (term_id) REFERENCES campus_term(term_id),
     CHECK (kind IN ('DEFER','CREDIT','CONFLICT','MOVE','CANCEL','EXTRA','APPEAL')),
     CHECK (status IN ('TEACHER','OFFICE','APPROVED','REJECTED','WITHDRAWN'))

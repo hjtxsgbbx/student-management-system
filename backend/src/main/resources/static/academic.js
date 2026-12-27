@@ -16,11 +16,473 @@ const AcademicUI = (() => {
   const empty = msg => '<p class="ac-empty">'+msg+'</p>';
   // Each route gets a new root. Drafts survive desk updates, never a sign-out or route change.
   const drafts=new WeakMap();
+  const retryDrafts=new WeakMap();
   function dirty() {
     const root=document.getElementById('campus-view');
-    return !!(drafts.get(root)?.size || root?.querySelector('.ac-form[data-edited]'));
+    return !!(drafts.get(root)?.size || retryDrafts.get(root)?.size || root?.querySelector('.ac-form[data-edited]') ||
+      root?.querySelector('[data-online] textarea')?.value.trim());
   }
-  const busy=()=>!!document.querySelector('#campus-view .ac-desk[aria-busy="true"]');
+  const busy=()=>!!document.querySelector('#campus-view :is(.ac-desk,[data-online])[aria-busy="true"]');
+
+  const minutes=t=>typeof t==='string' && /^(?:[01]\d|2[0-3]):[0-5]\d(?::00(?:\.0{1,9})?)?$/.test(t)
+    ?Number(t.slice(0,2))*60+Number(t.slice(3,5)):NaN;
+  const time=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+  const weekLabel=(rows,i)=>'第 '+(i+1)+' 周（'+rows[i].date+'）';
+  const radius=180, step=15;
+  function windowMinutes(slot) {
+    const start=minutes(slot.start), duration=minutes(slot.end)-start;
+    const points=[];
+    for (let t=start-radius;t<=start+radius;t+=step) {
+      if (t>=0 && t+duration<1440) points.push(t);
+    }
+    return points;
+  }
+
+  // A timeline covers the same room, duration and dates at a fixed 15-minute phase.
+  // For each leftmost uncovered minute, choose the original center reaching farthest right.
+  function queryCenters(starts) {
+    if (starts.length<=4) return starts;
+    const ordered=starts.slice().sort((a,b)=>minutes(b.start)-minutes(a.start));
+    const uncovered=new Set(starts.flatMap(windowMinutes));
+    const selected=[];
+    for (const t of [...uncovered].sort((a,b)=>a-b)) {
+      if (!uncovered.has(t)) continue;
+      const center=ordered.find(slot=>{
+        const delta=minutes(slot.start)-t;
+        return Math.abs(delta)<=radius && delta%step===0;
+      });
+      selected.push(center);
+      for (const point of windowMinutes(center)) uncovered.delete(point);
+    }
+    return selected;
+  }
+
+  function mergeTimeline(windows, slot, plan, weeks, message='核对时空档已变化，请再次核对。') {
+    if (plan.roomTooSmall) throw new Error('原教室容量不足，请回到课表选择更大的教室。');
+    const changed=()=>{throw new Error(message);};
+    const missing=new Set(windowMinutes(slot));
+    const duration=minutes(slot.end)-minutes(slot.start);
+    if (!Array.isArray(plan.roomTimeline) || !plan.today || !plan.localTime ||
+        (plan.weeks!=null && plan.weeks!==weeks)) changed();
+    for (const row of plan.roomTimeline) {
+      if (!row || (row.roomId!=null && row.roomId!==slot.roomId)) changed();
+      const t=minutes(row.start);
+      const conflicts=row.conflictWeeks;
+      if (!missing.delete(t) || minutes(row.end)!==t+duration || !Array.isArray(conflicts) ||
+          conflicts.some(w=>!Number.isInteger(w) || w<1 || w>weeks) || new Set(conflicts).size!==conflicts.length) changed();
+      const previous=windows.get(t);
+      if (previous && (conflicts.length!==previous.conflictWeeks.length ||
+          conflicts.some(w=>!previous.conflictWeeks.includes(w)))) changed();
+      windows.set(t,row);
+    }
+    if (missing.size) changed();
+  }
+
+  function validDay(day) {
+    if (typeof day!=='string' || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
+    const date=new Date(day+'T00:00:00Z');
+    return Number.isFinite(date.getTime()) && date.toISOString().slice(0,10)===day;
+  }
+
+  // Shift one symmetric query forward, keeping its original minute phase near midnight.
+  function forwardCenter(rows) {
+    const first=rows[0], start=minutes(first.start), end=minutes(first.end);
+    if (!(end>start) || !first.roomId || rows.length>52 ||
+        !rows.every((s,i)=>s.roomId===first.roomId && minutes(s.start)===start && minutes(s.end)===end &&
+          validDay(s.date) && Date.parse(s.date)-Date.parse(first.date)===i*7*86400000)) return null;
+    const shift=Math.min(radius,Math.floor((1439-end)/step)*step);
+    return shift>0?{...first,start:time(start+shift),end:time(end+shift)}:null;
+  }
+
+  async function forwardWeeks(original, center, preview, api) {
+    const weeks=original.length;
+    const plan=await api('POST','/api/schedule/suggestions',{kind:'CLASS',slot:center,weeks});
+    const dates=original.map((_,i)=>weekLabel(original,i)).join('、');
+    const incomplete=dates+'的原教室空档信息不完整或已变化，请再次核对。';
+    if (plan?.roomTooSmall) throw new Error(dates+'原教室容量不足，请回到课表选择更大的教室。');
+    if (plan?.approvalRequired!==true) throw new Error('审批规则已变化，请回课表重新核对。');
+    if (!plan || plan.weeks!==weeks || plan.lastDate!==original[weeks-1].date ||
+        plan.roomTooSmall!==false || !Number.isInteger(plan.suitableRooms) || plan.suitableRooms<1 ||
+        !validDay(plan.today) || typeof plan.localTime!=='string' ||
+        !/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,9})?)?$/.test(plan.localTime)) throw new Error(incomplete);
+    const windows=new Map();
+    mergeTimeline(windows,center,plan,weeks,incomplete);
+    const middle=windows.get(minutes(center.start)).conflictWeeks;
+    if (!Array.isArray(plan.conflictWeeks) || plan.conflictWeeks.length!==middle.length ||
+        middle.some(w=>!plan.conflictWeeks.includes(w))) throw new Error(incomplete);
+
+    const start=minutes(original[0].start), now=plan.today+'T'+plan.localTime.slice(0,5);
+    if (original[0].date+'T'+original[0].start.slice(0,5)<=now) {
+      throw new Error(weekLabel(original,0)+'原时段已开始，请从课表选择新日期。');
+    }
+    const candidates=windowMinutes(center).filter(t=>t>=start && t<=start+2*radius).map(t=>windows.get(t));
+    const blocked=[];
+    const rows=original.map((slot,i)=>{
+      const choice=candidates.find(s=>!s.conflictWeeks.includes(i+1) && slot.date+'T'+s.start.slice(0,5)>now);
+      if (!choice) {
+        blocked.push(i);
+        return slot;
+      }
+      return {...slot,start:choice.start.slice(0,5),end:choice.end.slice(0,5)};
+    });
+    if (blocked.length) {
+      // Suggestions do not carry the offering revision. Validate it before offering manual edits.
+      const stillBlocked=await preview(original);
+      if (blocked.some(i=>!stillBlocked.some(c=>c.row===i+1))) {
+        throw new Error('核对时空档已变化，请再次核对。');
+      }
+      const error=new Error(blocked.map(i=>weekLabel(original,i)).join('、')+
+        '原教室从原起点往后 6 小时内没有当天可用的空档。可改用「核对后重提」或手动调整，其他周可能提前。');
+      error.blocked=blocked;
+      throw error;
+    }
+    const conflicts=await preview(rows);
+    if (conflicts.length) {
+      const changed=[...new Set(conflicts.map(c=>c.row-1))].map(i=>weekLabel(rows,i));
+      throw new Error(changed.join('、')+'空档已变化，请再次核对。');
+    }
+    return rows;
+  }
+
+  // An approved retry has one room, one duration and one row per week.
+  async function revisedWeeks(original, preview, api, fixed=new Set()) {
+    const conflicts=await preview(original);
+    if (!conflicts.length) return original;
+    const affected=[...new Set(conflicts.map(c=>c.row-1))].sort((a,b)=>a-b);
+    const unresolved=affected.filter(i=>fixed.has(i));
+    const label=i=>weekLabel(original,i);
+    const conflictNote=unresolved.length?unresolved.map(label).join('、')+'仍有冲突，请另选开始时间。':'';
+
+    const windows=new Map();
+    const starts=[...new Map(affected.map(i=>[original[i].start,original[i]])).values()];
+    const centers=queryCenters(starts);
+    let now='';
+    for (let offset=0;offset<centers.length;offset+=4) {
+      const batch=centers.slice(offset,offset+4);
+      const results=await Promise.allSettled(batch.map(slot=>api('POST','/api/schedule/suggestions',{
+        kind:'CLASS',slot:{...slot,date:original[0].date},weeks:original.length
+      })));
+      const failed=results.find(r=>r.status==='rejected');
+      if (failed) throw failed.reason;
+      results.forEach(({value:plan},j)=>{
+        mergeTimeline(windows,batch[j],plan,original.length);
+        const sampled=plan.today+'T'+plan.localTime.slice(0,5);
+        if (sampled>now) now=sampled;
+      });
+    }
+    const options=original.map(slot=>[slot]);
+    const blocked=[];
+    for (const i of affected) {
+      const slot=original[i];
+      if (fixed.has(i)) continue;
+      const choices=windowMinutes(slot).map(t=>windows.get(t)).filter(s=>!s.conflictWeeks.includes(i+1) &&
+        slot.date+'T'+s.start.slice(0,5)>now)
+        .map(s=>({...slot,start:s.start.slice(0,5),end:s.end.slice(0,5)}));
+      if (!choices.length) {
+        blocked.push(i);
+        continue;
+      }
+      const distance=s=>Math.abs(minutes(s.start)-minutes(slot.start));
+      const nearest=Math.min(...choices.map(distance));
+      options[i]=choices.filter(s=>distance(s)===nearest).sort((a,b)=>minutes(b.start)-minutes(a.start));
+    }
+    if (unresolved.length || blocked.length) {
+      const missing=blocked.length?blocked.map(label).join('、')+'原教室没有合适空档。可手动选择前后 3 小时以外的时间。':'';
+      const error=new Error(conflictNote+missing);
+      error.blocked=blocked;
+      throw error;
+    }
+
+    // Match WeeklyPlanner and SlotFinder. After distance and switches, prefer later starts.
+    const changes=options.map(week=>week.map(()=>0));
+    const cost=(i,j,previous)=>changes[i][j]+Number(previous!=null && previous!==options[i][j].start);
+    for (let i=options.length-2;i>=0;i--) {
+      changes[i]=options[i].map(s=>Math.min(...options[i+1].map((_,j)=>cost(i+1,j,s.start))));
+    }
+    const rows=[];
+    options.forEach((week,i)=>{
+      const scores=week.map((_,j)=>cost(i,j,rows[i-1]?.start));
+      rows.push(week[scores.indexOf(Math.min(...scores))]);
+    });
+    if ((await preview(rows)).length) throw new Error('核对时空档已变化，请再次核对。');
+    return rows;
+  }
+
+  function focusRecord(control) {
+    control.focus({preventScroll:true});
+    control.scrollIntoView({block:'center',behavior:'instant'});
+  }
+
+  // Dates match only approved slots. Course names, room labels and dates can overlap.
+  function approvalMatches(approved, query) {
+    const raw=query.trim();
+    // Count code points before case conversion, just as the archive does.
+    if (raw.length>120 && [...raw].length>120) return {matches:[],error:'查询最多可输入 120 个字符'};
+    const term=raw.toLowerCase();
+    if (!term) return {matches:approved};
+    const day=term.replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3');
+    if (/^\d{4}[-/.]\d{1,2}[-/.]\d{1,2}$/.test(day)) {
+      if (!validDay(day) || day.startsWith('0000-')) {
+        return {matches:[], error:'日期无效，请输入八位数字或 YYYY-MM-DD'};
+      }
+      return {matches:approved.filter(entry=>entry.dates.includes(day))};
+    }
+    const keyword=term.startsWith('#')?term.slice(1).trim():term;
+    if (!keyword) return {matches:[],error:'请在 # 后输入课程名或编号'};
+    return {matches:approved.filter(entry=>entry.course.some(value=>value.includes(keyword)))};
+  }
+
+  function approvalEntry(ctx,item,r,index) {
+    const summary=item.querySelector('header strong');
+    summary.id='ac-approved-'+index;
+    item.dataset.approvedApplication=r.request_id;
+    const trace=document.createElement('button');
+    trace.type='button';
+    trace.className='btn ghost';
+    trace.textContent='查创建记录';
+    trace.setAttribute('aria-describedby',summary.id);
+    trace.onclick=()=>OfficeFilters.creationRecord(ctx,trace,'creationApplication',r.request_id);
+    const links=document.createElement('span');
+    links.className='ac-approved-links';
+    const dates=Array.isArray(r.approvedDates)?r.approvedDates:[];
+    if (dates.length) {
+      const names=document.createElement('small');
+      names.id=summary.id+'-names';
+      names.className='ac-course-names';
+      names.textContent='申请时课程 '+(r.submittedCourseName || '见原摘要')+
+        (r.submittedSubjectCode?'（'+r.submittedSubjectCode+'）':'')+' · 当前课程 '+(r.courseName || '暂无资料')+
+        (r.subjectCode?'（'+r.subjectCode+'）':'');
+      summary.closest('header').after(names);
+      trace.setAttribute('aria-describedby',summary.id+' '+names.id);
+    }
+    item.append(trace,links);
+    const course=[r.courseName,r.submittedCourseName,r.submittedSubjectCode,r.sectionCode,r.subjectCode,r.course_id]
+      .filter(value=>typeof value==='string').map(value=>value.toLowerCase());
+    return {trace,links,dates,course};
+  }
+
+  function linkApprovals(matches,previousPage,nextPage) {
+    matches.forEach(({links},index)=>{
+      function add(target,direction,title,changePage) {
+        if (!target && !changePage) return;
+        const move=document.createElement('button');
+        move.type='button';
+        move.className='btn ghost';
+        move.textContent=title;
+        move.setAttribute('data-'+direction+'-approved','');
+        move.onclick=target?()=>focusRecord(target.trace):changePage;
+        links.append(move);
+      }
+      add(matches[index-1],'prev','上一条补课',previousPage);
+      add(matches[index+1],'next','下一条补课',nextPage);
+    });
+  }
+
+  function approvalFinder(ctx,container,approved,query,originalPage) {
+    const {api,active,esc:e}=ctx;
+    const local=document.createElement('div');
+    local.append(...Array.from(container.children).slice(1));
+    const results=document.createElement('section');
+    results.setAttribute('data-approved-results','');
+    results.setAttribute('aria-label','全部已通过的补课');
+    const bar=document.createElement('div');
+    bar.className='ac-actions ac-finder';
+    bar.innerHTML=button('跳到已通过的补课','type="button" data-jump-approved','ghost')+
+      button('返回本页','type="button" data-return-approved hidden','ghost')+
+      label('本页已通过的补课','<input type="search" class="input" data-find-approved '+
+        'aria-describedby="ac-find-hint ac-find-status" placeholder="课程或上课日期">')+
+      button('查全部','type="button" data-search-all aria-describedby="ac-find-hint"')+
+      '<span id="ac-find-status" role="status" aria-atomic="true" data-approved-count></span>'+
+      '<small id="ac-find-hint">回车定位本页，查全部可跨页找申请时或当前的课程名、编号。'+
+      '批准课日可填 20280511 或 2028-05-11。只查文字时在开头加 #，最多 120 个字符。</small>';
+    container.append(bar,local);
+    const search=bar.querySelector('input');
+    const jump=bar.querySelector('[data-jump-approved]');
+    const all=bar.querySelector('[data-search-all]');
+    const back=bar.querySelector('[data-return-approved]');
+    const title=bar.querySelector('label span');
+    const count=bar.querySelector('[data-approved-count]');
+    search.value=query;
+    // Only overlapping choices share reads. Once a choice settles, a new turn must check fresh data.
+    const inFlight=new Map();
+    let pending=null;
+    function endSearch() {
+      pending=null;
+      inFlight.clear();
+      all.removeAttribute('aria-busy');
+    }
+    function update(message='') {
+      endSearch();
+      if (results.isConnected) results.replaceWith(local);
+      jump.hidden=false;
+      back.hidden=true;
+      title.textContent='本页已通过的补课';
+      const {matches,error}=approvalMatches(approved,search.value);
+      search.setAttribute('aria-invalid',String(!!error));
+      count.textContent=message || error || (matches.length?'本页匹配 '+matches.length+' 条':'本页没有匹配的已通过补课');
+      jump.disabled=!matches.length;
+      jump.onclick=matches.length?()=>focusRecord(matches[0].trace):null;
+      for (const entry of approved) entry.links.replaceChildren();
+      linkApprovals(matches);
+    }
+
+    function restore(message) {
+      update(message);
+      focusRecord(search);
+    }
+    function readPage(approvedQuery,page,expectedVersion) {
+      const key=JSON.stringify([approvedQuery,page,expectedVersion]);
+      if (!inFlight.has(key)) {
+        const params=new URLSearchParams({approvedQuery,page});
+        const request=api('GET',base+'?'+params).finally(()=>{
+          // An abandoned read can settle after the same query was reopened.
+          if (inFlight.get(key)===request) inFlight.delete(key);
+        });
+        inFlight.set(key,request);
+      }
+      return inFlight.get(key);
+    }
+    function pageControls(current, total, turn) {
+      const nav=document.createElement('nav');
+      nav.className='ac-actions';
+      nav.setAttribute('data-approved-pages','');
+      nav.setAttribute('aria-label','补课查询结果翻页');
+      const atStart=current===1, atEnd=current===total;
+      function move(name, target, disabled) {
+        const control=document.createElement('button');
+        control.type='button';
+        control.className='btn ghost';
+        control.textContent=name;
+        control.disabled=disabled;
+        control.onclick=()=>turn(target);
+        nav.append(control);
+      }
+      move('首页',1,atStart);
+      move('上一页',current-1,atStart);
+      const position=document.createElement('span');
+      position.textContent=current+' / '+total;
+      nav.append(position);
+      move('下一页',current+1,atEnd);
+      move('末页',total,atEnd);
+      const picker=document.createElement('form');
+      picker.innerHTML=label('页码','<input data-page-jump type="text" class="input" inputmode="numeric" '+
+        'autocomplete="off" aria-describedby="ac-page-error ac-find-status">')+
+        button('跳转','type="submit"')+'<small id="ac-page-error" role="alert"></small>';
+      const field=picker.querySelector('input');
+      const error=picker.querySelector('small');
+      field.value=String(current);
+      field.oninput=()=>{
+        if (pending) {
+          count.textContent=pending.priorStatus;
+          endSearch();
+        }
+        field.removeAttribute('aria-invalid');
+        error.textContent='';
+      };
+      picker.onsubmit=event=>{
+        event.preventDefault();
+        if (field.disabled) return;
+        const text=field.value.trim(), target=Number(text);
+        if (!/^\d+$/.test(text) || !Number.isSafeInteger(target) || target<1 || target>total) {
+          error.textContent='请输入 1 到 '+total+' 的整数页码。';
+          field.setAttribute('aria-invalid','true');
+          field.focus();
+          return;
+        }
+        turn(target);
+      };
+      nav.append(picker);
+      return nav;
+    }
+    async function findAll(page=1,fromEnd=false,expectedVersion=null) {
+      const approvedQuery=search.value.trim();
+      const {error}=approvalMatches([],approvedQuery);
+      if (error || !approvedQuery) return restore(error || '查全部前，请输入课程名、编号或批准课日');
+      const trigger=document.activeElement;
+      // Even when sharing a read (A → B → A), the last control determines which row gets focus.
+      const intent={priorStatus:pending?.priorStatus ?? count.textContent};
+      pending=intent;
+      function stillSearching() {
+        if (!active() || !bar.isConnected || pending!==intent) return false;
+        // A reviewer may have resumed typing a decision or opened a receipt while the lookup was in flight.
+        if (document.activeElement===trigger && !bar.closest('[aria-busy=true]')) return true;
+        count.textContent=intent.priorStatus;
+        return false;
+      }
+      all.setAttribute('aria-busy','true');
+      count.textContent='正在查找全部已通过的补课，按 Esc 返回本页…';
+      try {
+        const data=await readPage(approvedQuery,page,expectedVersion);
+        if (!stillSearching()) return;
+        const p=data.page;
+        if (!p || !Number.isSafeInteger(p.total) || p.total<0 || p.size!==25 ||
+            !Number.isSafeInteger(p.page) || p.page<1 || p.page>Math.max(1,Math.ceil(p.total/p.size)) ||
+            !/^[0-9a-f]{64}$/.test(data.resultVersion) || !Array.isArray(data.requests)
+            || data.requests.length!==Math.min(p.size,p.total-(p.page-1)*p.size))
+          throw new Error();
+        if (expectedVersion!==null && data.resultVersion!==expectedVersion)
+          return restore('补课结果已变化，已返回本页。请点“查全部”重新查询。');
+        if (p.page!==page) throw new Error();
+        if (!p.total) return restore('全部申请中没有匹配的已通过补课，已返回本页');
+        const rows=data.requests.map((r,index)=>{
+          if (r.kind!=='EXTRA' || r.status!=='APPROVED' || !r.request_id || !r.approvedDates?.length) throw new Error();
+          const item=document.createElement('article');
+          item.className='ac-request';
+          item.innerHTML='<header><strong>补课 · '+e(r.summary)+'</strong><span class="edu-tag">已通过</span></header>'+
+            '<small id="ac-match-'+index+'">第 '+((p.page-1)*p.size+index+1)+' 条 · 开课编号 '+e(r.course_id)+
+            ' · 申请号 '+e(r.request_id)+'</small>'+
+            '<p>批准课日　'+e(r.approvedDates.join('、'))+'</p>';
+          const entry=approvalEntry(ctx,item,r,index);
+          entry.trace.setAttribute('aria-describedby',entry.trace.getAttribute('aria-describedby')+' ac-match-'+index+' ac-find-status');
+          return {item,...entry};
+        });
+        if (approvalMatches(rows,approvedQuery).matches.length!==rows.length) throw new Error();
+        const turn=(target,atEnd=false)=>findAll(target,atEnd,data.resultVersion);
+        const previous=p.page>1?()=>turn(p.page-1,true):null;
+        const next=p.page*p.size<p.total?()=>turn(p.page+1):null;
+        linkApprovals(rows,previous,next);
+        results.replaceChildren(...rows.map(entry=>entry.item));
+        const pages=p.page+' / '+Math.ceil(p.total/p.size);
+        if (previous || next) {
+          results.prepend(pageControls(p.page,Math.ceil(p.total/p.size),turn));
+        }
+        if (local.isConnected) local.replaceWith(results);
+        jump.hidden=true;
+        back.hidden=false;
+        title.textContent='全部已通过的补课';
+        count.textContent='全部匹配 '+p.total+' 条 · 第 '+pages+' 页 · Esc 返回申请第 '+originalPage+' 页';
+        focusRecord(rows[fromEnd?rows.length-1:0].trace);
+      } catch {
+        if (stillSearching()) restore('查全部失败，已返回本页。请重试。');
+      } finally {
+        if (pending===intent) endSearch();
+      }
+    }
+    local.addEventListener('input',event=>{
+      // Returning focus to the search button must not revive a lookup abandoned to edit a note.
+      if (pending && event.target.matches('textarea[name=note]')) {
+        count.textContent=pending.priorStatus;
+        endSearch();
+      }
+    });
+    all.onclick=()=>findAll();
+    back.onclick=()=>restore('已返回申请第 '+originalPage+' 页，回车定位本页');
+    container.addEventListener('keydown',event=>{
+      if (event.key==='Escape' && !event.isComposing && (pending || results.isConnected)) {
+        event.preventDefault();
+        back.onclick();
+      }
+    });
+    search.oninput=()=>update();
+    search.onkeydown=event=>{
+      if (event.key==='Enter' && !event.isComposing) {
+        event.preventDefault();
+        if (results.isConnected) findAll();
+        else if (!pending) jump.click();
+      }
+    };
+    update();
+  }
 
   async function render(ctx, selected, message='', page=1, refresh=false) {
     const {api,root,esc:e,role,user,active}=ctx;
@@ -29,14 +491,18 @@ const AcademicUI = (() => {
     const tabs = {inbox:student?'办理记录':'申请审核', ...(admin?{policy:'学期规则'}:{apply:'发起申请'}),draw:'预选抽签'};
     const asked = selected || params.get('view');
     const view = Object.hasOwn(tabs,asked)?asked:'inbox';
-    const data=await api('GET',base+'?page='+page);
+    const receipt=view==='inbox' && params.get('requestId');
+    const data=await api('GET',base+'?page='+page+(receipt?'&requestId='+encodeURIComponent(receipt):''));
     if (!active()) return;
     const notes=drafts.get(root) || new Map();
     drafts.set(root,notes);
+    const retries=retryDrafts.get(root) || new Map();
+    retryDrafts.set(root,retries);
     const board=data.board || {};
     const courses=board.courses || [];
     const course=id=>courses.find(c=>c.courseId===id);
-    const option=(key,text,on=false,disabled=false)=>'<option value="'+e(String(key))+'"'+(on?' selected':'')+
+    const option=(key,text,on=false,disabled=false,snapshot=null)=>'<option value="'+e(String(key))+'"'+
+      (snapshot?' data-snapshot="'+e(JSON.stringify(snapshot))+'"':'')+(on?' selected':'')+
       (disabled?' disabled':'')+'>'+e(String(text))+'</option>';
     const select=(key,title,items)=>label(title,'<select name="'+key+'" class="input"'+(key==='classId'?'':' required')+'>'+items+'</select>');
     const placeholder=caption=>option('',caption);
@@ -45,8 +511,276 @@ const AcademicUI = (() => {
     const terms=data.terms.map(t=>option(t.term_id,t.title)).join('');
     const courseName=c=>c.code+' · '+c.name+' · '+c.sectionCode+' · '+c.term;
 
+    // Only the logged-in applicant gets the original offering revision on rejected weekly requests.
+    function enableWeeklyRetry(item, record) {
+      const courseId=record.course_id;
+      const opening=course(courseId);
+      const zone=document.createElement('section');
+      zone.setAttribute('data-retry-weekly','');
+      item.append(zone);
+      if (!opening || opening.revision!==record.weeklyRevision) {
+        zone.textContent='教学班已变更，请回到课表核对最新开课信息。';
+        return;
+      }
+      const original=record.weeklySlots.map(({date,start,end,roomId})=>({courseId,date,start,end,roomId}));
+      if (original[0].date<today || (original[0].date===today && original[0].start.slice(0,5)<=localTime.slice(0,5))) {
+        zone.textContent='首周时段已开始，请从课表选择新日期。';
+        return;
+      }
+      const handoff={courseId,revision:record.weeklyRevision};
+      const center=record.kind==='EXTRA'?forwardCenter(original):null;
+      const preview=async rows=>{
+        const result=await api('POST','/api/schedule/sessions',{kind:'CLASS',rows,preview:true,handoff});
+        if (!Array.isArray(result?.approvalRows) || result.approvalRows.length!==rows.length ||
+            result.approvalRows.some((v,i)=>v!==i+1)) throw new Error('审批规则已变化，请回课表重新核对。');
+        if (!Array.isArray(result.conflicts) || result.conflicts.some(c=>!Number.isInteger(c?.row) ||
+            c.row<1 || c.row>rows.length)) throw new Error('整单核对结果不完整，请再次核对。');
+        return result.conflicts;
+      };
+      const span=s=>s.start+'–'+s.end;
+      const minute=text=>Number(text.slice(0,2))*60+Number(text.slice(3,5));
+      const id=record.request_id;
+      const saved=retries.get(id);
+      let reason=saved?.reason ?? record.reason;
+      const manual=saved?.manual || new Map();
+      function focusHere(element,block='center') {
+        element.focus({preventScroll:true});
+        element.scrollIntoView({block,behavior:'instant'});
+      }
+      function uncertain() {
+        zone.innerHTML='<p role="alert">提交结果待核实。请先查看全部申请，勿重复提交。</p>'+
+          '<a class="btn ghost" target="_blank" rel="noopener" href="#/campus/requests?view=inbox">在新窗口查看全部申请</a>';
+        focusHere(zone.querySelector('a'));
+      }
+      function reset() {
+        zone.innerHTML='<div class="ac-actions">'+button('核对后重提','type="button"','ghost')+
+          (center?button('只往后找 6 小时','type="button" data-forward','ghost'):'')+'</div>'+
+          (center?'<small>只往后找时，冲突周最多延后 6 小时，当天结束。教室和课长不变，确认后才送审。</small>':'')+
+          '<span role="status"></span>';
+        const trigger=zone.querySelector('button');
+        const forward=zone.querySelector('[data-forward]');
+        const notice=zone.querySelector('[role=status]');
+        notice.id='retry-note-'+id;
+        trigger.setAttribute('aria-describedby',notice.id);
+        if (forward) {
+          const hint=zone.querySelector('small');
+          hint.id='retry-forward-'+id;
+          forward.setAttribute('aria-describedby',hint.id+' '+notice.id);
+          forward.onclick=()=>prepare(forward);
+        }
+        if (retries.has(id)) notice.textContent=manual.size?'已保留手动输入，请重新核对。':'已保留修改的理由，请重新核对时间。';
+        trigger.onclick=()=>prepare(trigger);
+        async function prepare(control) {
+          await run(()=>check(control===forward));
+          if (active() && control.isConnected) focusHere(control);
+        }
+        async function check(later) {
+          zone.querySelector('[data-adjust]')?.remove();
+          notice.textContent='正在核对各周空档…';
+          try {
+            const rows=later?await forwardWeeks(original,center,preview,api):await revisedWeeks(original,preview,api);
+            if (!active() || !zone.isConnected) return;
+            review(rows,new Set(),later);
+          } catch (err) {
+            if (!active() || !zone.isConnected) return;
+            notice.textContent=err.message;
+            if (err.blocked?.length) {
+              const edit=document.createElement('button');
+              edit.type='button';
+              edit.className='btn ghost';
+              edit.dataset.adjust='';
+              edit.textContent='手动调整时段';
+              edit.onclick=()=>manualEditor(err.blocked,later);
+              zone.append(edit);
+            }
+          } finally {
+            if (active()) desk.querySelector('.ac-message').textContent='';
+          }
+        }
+      }
+      function manualEditor(blocked,fromForward) {
+        zone.innerHTML='<h3>手动调整时段</h3><p>日期、教室和时长不变。填写下列周次的新起点，其他周次会一起重新核对。</p>'+
+          '<form class="ac-form">'+blocked.map(i=>field('week'+i,'第 '+(i+1)+' 周 · '+e(original[i].date)+
+            '（原 '+e(span(original[i]))+'）','time')).join('')+
+          '<div class="ac-actions">'+button('核对调整结果','type="submit"')+button('返回','type="button"','ghost')+
+          '</div><span role="status" tabindex="-1"></span></form>';
+        const form=zone.querySelector('form');
+        const status=form.querySelector('[role=status]');
+        const input=i=>form.elements.namedItem('week'+i);
+        for (const i of blocked) input(i).value=manual.get(i) || '';
+        form.oninput=()=>{
+          for (const i of blocked) manual.set(i,input(i).value);
+          retries.set(id,{reason,manual});
+          status.textContent='';
+        };
+        form.querySelector('[type=button]').onclick=()=>{
+          reset();
+          focusHere(zone.querySelector(fromForward?'[data-forward]':'button'));
+        };
+        form.onsubmit=async event=>{
+          event.preventDefault();
+          const rows=original.slice();
+          for (const i of blocked) {
+            const slot=original[i], start=input(i).value;
+            const end=minute(start)+minute(slot.end)-minute(slot.start);
+            if (end>=1440 || slot.date<today || (slot.date===today && start<=localTime.slice(0,5))) {
+              status.textContent='第 '+(i+1)+' 周须晚于当前时间，且不能跨日。';
+              focusHere(input(i));
+              return;
+            }
+            rows[i]={...slot,start,end:time(end)};
+          }
+          await run(async()=>{
+            status.textContent='正在核对全部周次…';
+            try {
+              const result=await revisedWeeks(rows,preview,api,new Set(blocked));
+              if (!active() || !zone.isConnected) return;
+              // The form may have been open across the first start time or midnight.
+              const clock=await api('GET',base+'?requestId='+encodeURIComponent(id));
+              if (!active() || !zone.isConnected) return;
+              const first=result[0];
+              if (first.date<clock.today || (first.date===clock.today && first.start.slice(0,5)<=clock.localTime.slice(0,5))) {
+                throw new Error('首周时段已开始，请重新核对日期和时间。');
+              }
+              review(result,new Set(blocked),false,fromForward);
+            } catch (err) {
+              if (!active() || !zone.isConnected) return;
+              if (err.blocked?.length) {
+                const all=[...new Set([...blocked,...err.blocked])].sort((a,b)=>a-b);
+                manualEditor(all,fromForward);
+                const updated=zone.querySelector('[role=status]');
+                updated.textContent=err.message;
+                focusHere(updated);
+              } else status.textContent=err.message;
+            } finally {
+              if (active()) desk.querySelector('.ac-message').textContent='';
+            }
+          },form);
+          if (active() && status.isConnected) focusHere(status);
+        };
+        focusHere(input(blocked[0]));
+      }
+      function review(rows,fixed=new Set(),later=false,fromForward=later) {
+        const moved=(s,i)=>minutes(s.start)!==minutes(original[i].start);
+        const changed=rows.filter(moved).length;
+        const retryButton=()=>zone.querySelector(fromForward?'[data-forward]':'button');
+        zone.innerHTML='<h3 tabindex="-1">核对新申请 · '+e(opening.name)+'</h3>'+
+          '<p>'+(changed?'调整了 '+changed+' 周，未冲突的周次保持不变。':'原时段可用，时间不变。')+
+          (later?'只往后找 6 小时，每周选原教室当天最早可用的时段，课长不变。':
+            changed?'自动建议先看偏移，再减少换时。仍相同时优先晚一点。':'')+
+          '请对照驳回意见修改理由。确认后生成新申请，原记录保留。</p>'+
+          '<ol data-retry-preview aria-label="重新送审的逐周安排">'+rows.map((s,i)=>
+            '<li><b>第 '+(i+1)+' 周</b><span>'+e(s.date)+' · '+e(span(s))+'</span><span>'+e(record.weeklySlots[i].roomName)+'</span>'+
+            (moved(s,i)?'<small>'+(fixed.has(i)?'手动调整 · ':'')+'原时段 '+e(span(original[i]))+' 已冲突'+
+              (later?'，延后 '+(minutes(s.start)-minutes(original[i].start))+' 分钟':'')+'</small>':'')+'</li>'
+          ).join('')+'</ol><form class="ac-form">'+memo('reason','申请理由')+
+          '<div class="ac-actions">'+button('确认重新送审','type="submit"')+button('取消','type="button"','ghost')+
+          (fixed.size?button('修改手动时段','type="button" data-edit-times','ghost'):'')+
+          '</div><span role="status"></span></form>';
+        const form=zone.querySelector('form'), field=form.elements.reason;
+        if (fixed.size) form.querySelector('[data-edit-times]').onclick=()=>{
+          reason=field.value;
+          manualEditor([...fixed],fromForward);
+        };
+        const status=form.querySelector('[role=status]');
+        // A calendar update may still cover the controls after a second collision.
+        form.addEventListener('focusin',event=>{
+          if (!event.target.matches(':focus-visible')) return;
+          const view=form.closest('.body')?.getBoundingClientRect();
+          const target=event.target.getBoundingClientRect();
+          if (view && (target.top-4<view.top || target.bottom+4>view.bottom)) {
+            event.target.scrollIntoView({block:'center',behavior:'instant'});
+          }
+          const notice=document.querySelector('#toast-host .toast');
+          if (!notice) return;
+          const box=form.getBoundingClientRect(), banner=notice.getBoundingClientRect();
+          if (box.bottom+4>banner.top && box.top-4<banner.bottom) {
+            form.scrollIntoView({block:'center',behavior:'instant'});
+          }
+        });
+        field.value=reason;
+        field.oninput=()=>{
+          retries.set(id,{reason:field.value,manual});
+          if (field.value.trim()) field.setCustomValidity('');
+        };
+        form.querySelector('[type=button]').onclick=()=>{
+          retries.delete(id);
+          manual.clear();
+          reason=record.reason;
+          reset();
+          focusHere(retryButton());
+        };
+        form.onsubmit=event=>{
+          event.preventDefault();
+          reason=field.value.trim();
+          if (!reason) {
+            field.setCustomValidity('请填写申请理由。');
+            field.reportValidity();
+            return;
+          }
+          run(async()=>{
+            status.textContent='正在核对学校时间…';
+            try {
+              const problem=await checkSchoolStart(api,rows[0]);
+              if (!active() || !zone.isConnected) return;
+              if (problem) {
+                status.textContent=problem;
+                status.tabIndex=-1;
+                focusHere(status);
+                return;
+              }
+              status.textContent='正在重新送审…';
+              const result=await api('POST',base+'/requests',{kind:'EXTRA',reason,courseId,retryOf:id,slot:rows[0],
+                weeklyStarts:rows.map(s=>minute(s.start)),expectedRevision:handoff.revision,expectedCode:opening.code});
+              if (!active() || !zone.isConnected) return;
+              if (result?.status!=='OFFICE' || typeof result.id!=='string' || !result.id.trim() || result.id===id) {
+                uncertain();
+                return;
+              }
+              retries.delete(id);
+              zone.innerHTML='<p role="status">已提交新申请，待教务审核。原驳回记录已保留。</p>'+
+                '<a class="btn ghost" href="#/campus/requests?view=inbox">查看新申请</a>';
+              const link=zone.querySelector('a');
+              link.href+='&requestId='+encodeURIComponent(result.id);
+              focusHere(link);
+            } catch (err) {
+              if (!active()) return;
+              if (err.body?.uncertain || !err.status || err.status>=500) {
+                uncertain();
+                return;
+              }
+              if (err.error==='SCHEDULE_CONFLICT' || err.body?.conflicts?.length) {
+                reset();
+                zone.querySelector('[role=status]').textContent='空档已变化，请再次核对。'+(err.message || '');
+                focusHere(retryButton());
+              } else {
+                status.textContent=err.message || '请先在申请记录中核对结果。';
+                status.tabIndex=-1;
+                focusHere(status);
+              }
+            } finally {
+              if (active()) desk.querySelector('.ac-message').textContent='';
+            }
+          },form);
+        };
+        // A receipt from the preceding page may still be above the submit button.
+        // Keep its lifetime and any pending notice, but put the receipt in the reading order.
+        const heading=zone.querySelector('h3');
+        const receipt=document.querySelector('#toast-host .toast:not(.bad)');
+        if (receipt) {
+          receipt.className='ac-previous-receipt';
+          receipt.setAttribute('role','status');
+          receipt.prepend('上次操作 · ');
+          heading.after(receipt);
+        }
+        focusHere(heading,'start');
+      }
+      reset();
+    }
+
     const recordList = () => {
-      const rows=data.requests.map(r=>{
+      const approved=[];
+      const rows=data.requests.map((r,index)=>{
         const mine=role===r.actor_role && user.userId===r.actor_id;
         const pending=['OFFICE','TEACHER'].includes(r.status);
         const approve=(admin && r.status==='OFFICE') || (teacher && r.status==='TEACHER' && !mine);
@@ -57,10 +791,16 @@ const AcademicUI = (() => {
         const actions = approve ? memo('note',r.kind==='APPEAL'?'复核结论及处理说明':'办理意见')+
           '<div class="ac-actions">'+button('驳回','value="REJECT"','ghost')+button('通过','value="APPROVE"')+'</div>' :
           mine && pending ? button('撤回申请','value="WITHDRAW"','ghost') : '';
+        const weekly=Array.isArray(r.weeklySlots) && r.weeklySlots.length>1;
+        const schedule=weekly?'<ol data-weekly-request aria-label="逐周安排">'+r.weeklySlots.map((s,i)=>
+          '<li><b>第 '+(i+1)+' 周</b><span>'+e(s.date)+' · '+e(s.start)+'–'+e(s.end)+'</span><span>'+e(s.roomName)+'</span></li>'
+        ).join('')+'</ol>':'';
         const item=document.createElement('article');
         item.className='ac-request';
-        item.innerHTML='<header><strong>'+kinds[r.kind]+' · '+e(r.summary)+'</strong><span class="edu-tag'+(pending?' warm':'')+'">'+states[r.status]+'</span></header>'+
-          '<small>'+e(r.actor_name+identity+opening)+' · '+e(shortDate(r.submitted_at))+'</small><p>'+e(r.reason)+'</p>'+
+        item.innerHTML='<header><strong>'+(weekly?'多周安排':kinds[r.kind])+' · '+e(r.summary)+'</strong><span class="edu-tag'+(pending?' warm':'')+'">'+states[r.status]+'</span></header>'+
+          '<small>'+e(r.actor_name+identity+opening)+' · '+e(shortDate(r.submitted_at))+'</small><p>'+e(r.reason)+'</p>'+schedule+
+          (weekly && r.retryOf?'<p><a data-retry-source href="#/campus/requests?view=inbox&amp;requestId='+
+            encodeURIComponent(r.retryOf)+'">查看原申请</a></p>':'')+
           (r.evidence?'<p>材料凭据　'+e(r.evidence)+'</p>':'')+
           (r.teacher_note?'<p>教师意见　'+e(r.teacher_note)+'</p>':'')+
           (r.decision?'<p>办理结果　'+e(r.decision)+'</p>':'')+
@@ -81,9 +821,18 @@ const AcademicUI = (() => {
           send(form,'POST','/requests/'+r.request_id+'/decision',
             {action,version:r.version,note:form.elements.note?.value},'办理结果已保存','inbox',r.request_id);
         };
+        if (admin && r.kind==='EXTRA' && r.status==='APPROVED') {
+          const entry=approvalEntry(ctx,item,r,index);
+          if (!receipt && entry.dates.length) approved.push(entry);
+        }
+        if (teacher && mine && weekly && r.status==='REJECTED' && Number.isInteger(r.weeklyRevision)) {
+          enableWeeklyRetry(item,r);
+        }
         return item;
       });
-      target.innerHTML=card(student?'我的申请':'申请与办理记录',rows.length?'':'<p>暂无申请记录。</p>');
+      const receiptLink=receipt?'<p><a href="#/campus/requests?view=inbox">查看全部申请</a></p>':'';
+      target.innerHTML=card(receipt?'本次申请':student?'我的申请':'申请与办理记录',
+        receiptLink+(rows.length?'':receipt?'<p>未找到可查看的申请。</p>':'<p>暂无申请记录。</p>'));
       target.firstChild.append(...rows);
       const p=data.page;
       if (p.total>p.size) {
@@ -95,16 +844,30 @@ const AcademicUI = (() => {
         controls.lastChild.onclick=()=>reload(p.page+1);
         target.firstChild.append(controls);
       }
+      if (admin && !receipt) approvalFinder(ctx,target.firstChild,approved,approvedQuery,p.page);
+      if (admin && !receipt && document.activeElement===document.body) {
+        if (!selected) desk.querySelector('nav [aria-current=page]').focus({preventScroll:true});
+        else if (refresh) focusRecord(desk.querySelector('.ac-refresh'));
+        else if (!message) {
+          const heading=target.querySelector('h2');
+          heading.tabIndex=-1;
+          focusRecord(target.querySelector('[data-find-approved]') || heading);
+        }
+      }
     };
 
     // Capture edits made while the refresh request was in flight, just before remounting.
     const editor=refresh && view==='apply' && root.querySelector('.ac-form');
     const draft=editor ? new FormData(editor) : null;
+    const approvedQuery=root.querySelector('[data-find-approved]')?.value || '';
     root.innerHTML='<div class="ac-desk" data-desk="'+view+'"><nav aria-label="教务申请分区">'+
       Object.entries(tabs).map(([k,v])=>'<a href="#/campus/requests?view='+k+'"'+(view===k?' aria-current="page"':'')+'>'+v+'</a>').join('')+
-      '<button class="btn ghost ac-refresh" type="button">刷新</button></nav><div role="status" class="ac-message">'+e(message)+'</div><div class="ac-content"></div></div>';
+      '<button class="btn ghost ac-refresh" type="button">刷新</button></nav><div role="status" class="ac-message">'+e(message)+'</div>'+
+      (teacher && view==='inbox'?'<div role="status" data-calendar-change></div>':'')+
+      '<div class="ac-content"></div></div>';
     const target=root.querySelector('.ac-content');
     const desk=root.querySelector('.ac-desk');
+    moveNoticeInline('calendar',desk.querySelector('[data-calendar-change]'));
     const currentPage=data.page.page;
     root.querySelector('.ac-refresh').onclick=()=>reload(currentPage,true);
     function reload(number,refresh=false) {
@@ -116,7 +879,7 @@ const AcademicUI = (() => {
       const status=root.querySelector('.ac-message');
       status.setAttribute('role','status');
       status.textContent=progress || (form?'正在提交…':'正在读取…');
-      const controls=[...desk.querySelectorAll('button:enabled')];
+      const controls=[...desk.querySelectorAll('button:enabled, [data-find-approved]:enabled, [data-page-jump]:enabled')];
       if (form) controls.push(...form.querySelectorAll('input:enabled, select:enabled, textarea:enabled'));
       controls.forEach(c=>c.disabled=true);
       try {
@@ -126,7 +889,12 @@ const AcademicUI = (() => {
         if (active()) {
           status.textContent=err.message;
           status.setAttribute('role','alert');
-          ctx.toast(err.message,true);
+          if (form?.closest('.ac-request')?.querySelector('[data-weekly-request]')) {
+            // A global toast can outlive this review. Focus the persistent message in this desk.
+            status.tabIndex=-1;
+            status.focus();
+            status.scrollIntoView({block:'center',behavior:'instant'});
+          } else ctx.toast(err.message,true);
         }
       } finally {
         desk.removeAttribute('aria-busy');
@@ -141,7 +909,16 @@ const AcademicUI = (() => {
         delete form.dataset.edited;
         if (next===view) {
           try {
+            const weeklyDecision=requestId && form.closest('.ac-request')?.querySelector('[data-weekly-request]');
             await render(ctx,next,done,currentPage);
+            if (weeklyDecision && active()) {
+              const message=root.querySelector('.ac-message');
+              if (message) {
+                message.tabIndex=-1;
+                message.focus();
+                message.scrollIntoView({block:'center',behavior:'instant'});
+              }
+            }
           } catch (err) {
             if (requestId && active()) form.replaceWith(done+'，请刷新查看最新状态。');
             throw err;
@@ -199,7 +976,7 @@ const AcademicUI = (() => {
       const sessionOptions=kind=>placeholder('请选择场次')+upcoming(kind).map(s=>{
         const blocked=f.kind.value==='CANCEL' && s.hasArchivedLeave;
         return option(s.sessionId,courseName(course(s.courseId))+' · '+s.date+' '+s.start.slice(0,5)+
-          (blocked?' · 已有请假归档，不能停课':''),false,blocked);
+          (blocked?' · 已有请假归档，不能停课':''),false,blocked,[s.courseId,s.version]);
       }).join('');
       function change() {
         const kind=f.kind.value;
@@ -223,7 +1000,8 @@ const AcademicUI = (() => {
             data.lotteries.filter(l=>l.draw_rank).map(l=>option(l.course_id,
               l.subject_code+' · '+l.name+' · 班号 '+l.section_code+' · '+l.title+' · 第 '+l.draw_rank+' 位')).join(''));
         } else {
-          html=kind==='EXTRA'?select('courseId','教学班',placeholder('选择教学班')+courses.map(c=>option(c.courseId,courseName(c))).join('')):
+          html=kind==='EXTRA'?select('courseId','教学班',placeholder('选择教学班')+courses.map(c=>
+            option(c.courseId,courseName(c),false,false,[c.revision,c.code])).join('')):
             select('sessionId','原课次',sessionOptions('CLASS'));
           if (kind==='CANCEL' && upcoming('CLASS').some(s=>s.hasArchivedLeave))
             html+='<small>已有请假归档的课次须保留，不能停课，可申请调课。</small>';
@@ -237,15 +1015,57 @@ const AcademicUI = (() => {
       f.kind.onchange=change;
       if (draft) f.kind.value=draft.get('kind');
       change();
+      // A timetable link may outlive both its session and the teacher's assignment.
+      // Prefill only from current options. Never carry a reason or submit on navigation.
+      if (!draft && !selected && teacher && params.has('schedule')) {
+        const kind=params.get('schedule');
+        const source=course(params.get('courseId'));
+        const item=upcoming('CLASS').find(s=>s.sessionId===params.get('sessionId'));
+        const current=source && (kind==='EXTRA' || (kind==='MOVE' && item
+          && item.courseId===source.courseId && String(item.version)===params.get('version')));
+        const status=root.querySelector('.ac-message');
+        if (current && board.rooms.some(r=>r.roomId===params.get('roomId'))) {
+          f.kind.value=kind;
+          change();
+          const key=kind==='MOVE'?'sessionId':'courseId';
+          for (const name of [key,'date','roomId','start','end']) f.namedItem(name).value=params.get(name)||'';
+          form.dataset.edited='true';
+          status.textContent='已从课表带入草稿。请核对教学班、日期和教室，填写理由后提交审批。';
+        } else {
+          status.setAttribute('role','alert');
+          status.textContent='原课次、教学班或教室已不可用，请回课表重新核对。未提交申请。';
+        }
+      }
       if (draft) {
+        // The same ID may now refer to a rescheduled class or a revised offering.
+        // Compare the options actually selected when the refresh finished.
+        let review;
         for (const [name,value] of draft) {
           const input=f.namedItem(name);
           if (!input) continue;
           input.value=value;
-          if (input.tagName==='SELECT' && (input.value!==value || input.selectedOptions[0]?.disabled)) {
+          if (input.tagName!=='SELECT' || !value) continue;
+          const previous=editor.elements.namedItem(name).selectedOptions[0];
+          const current=input.selectedOptions[0];
+          if (!current || current.disabled || current.dataset.snapshot!==previous?.dataset.snapshot) {
             input.value='';
-            root.querySelector('.ac-message').textContent='已刷新，原选项已不可用，请重新选择。';
+            review ||= input;
           }
+        }
+        if (review) {
+          const status=root.querySelector('.ac-message');
+          status.id='ac-review-selection';
+          status.setAttribute('role','alert');
+          const title=review.labels[0].querySelector('span').textContent;
+          status.textContent='已刷新，'+title+'已变更或不可用，请核对后重新选择。其他填写内容已保留。';
+          review.setAttribute('aria-describedby',status.id);
+          review.focus();
+          review.onchange=()=>{
+            if (!review.value) return;
+            review.removeAttribute('aria-describedby');
+            status.setAttribute('role','status');
+            status.textContent='已重新选择，请核对申请内容后提交。';
+          };
         }
       }
       async function reviewConflict(body) {

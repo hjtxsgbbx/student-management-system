@@ -1,0 +1,4999 @@
+{
+  "startedUtc": "2026-12-23T11:56:00+00:00",
+  "plannedAttempts": 1080,
+  "percentileMethod": "nearest rank, ceil(percent * N / 100), all attempts including errors",
+  "passed": true,
+  "attempts": 1080,
+  "errors": 0,
+  "batches": [
+    {
+      "round": 1,
+      "workers": 1,
+      "attempts": 120,
+      "errors": 0,
+      "enrolled": 30,
+      "waiting": 90,
+      "elapsedSeconds": 7.821306800000457,
+      "requestsPerSecond": 15.342704623221403,
+      "p50Ms": 53.85459999888553,
+      "p95Ms": 138.506100000086,
+      "p99Ms": 318.6032999983581,
+      "maxMs": 319.12500000180444,
+      "samples": [
+        {
+          "status": "WAITING",
+          "latencyMs": 26.374000000942033
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 26.903600002697203
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 27.113399999507237
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 27.20019999833312
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 28.894399998534936
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 29.293499999766937
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 30.121700001473073
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 30.233499997848412
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 30.491800000163494
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 32.061699999758275
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 32.27870000046096
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 32.35270000004675
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 32.414799999969546
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 32.550500000070315
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 33.12279999954626
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 33.48280000136583
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 33.48600000026636
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 33.77560000080848
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 33.83209999810788
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 33.99789999821223
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 34.56640000149491
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 35.10720000122092
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 35.790199999610195
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 36.150300002191216
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 36.32870000001276
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 36.419100000784965
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 36.917900000844384
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 37.154900001041824
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 37.321300002076896
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 37.64989999763202
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 37.808000000950415
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 37.82199999841396
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 37.90840000147
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 38.65809999842895
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 39.62669999964419
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 39.87950000009732
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 40.22310000073048
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 40.37550000066403
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 40.86520000055316
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 41.00479999760864
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 41.58820000156993
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 42.5835999994888
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 43.263499999739
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 43.350899999495596
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 43.61799999969662
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 44.41269999733777
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 44.53060000014375
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 45.61040000044159
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 46.64229999980307
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 47.3031000001356
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 47.83120000138297
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 48.514300000533694
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 50.311900002270704
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 50.616399999853456
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 50.8427999993728
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 51.06990000058431
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 51.54469999979483
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 51.700899999559624
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 53.299900002457434
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 53.85459999888553
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 54.22149999867543
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 54.42860000039218
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 54.67800000042189
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 54.68789999940782
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 54.807000000437256
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 55.467999998654705
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 55.72599999868544
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 56.62020000090706
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 56.79910000253585
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 56.951199996547075
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 57.70380000103614
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 58.586799998010974
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 58.649700000387384
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 58.73710000014398
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 58.80249999972875
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 58.98130000059609
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 59.050899999419926
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 59.10339999900316
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 60.95460000142339
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 62.33319999955711
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 62.69800000154646
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 63.28809999831719
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 63.96070000118925
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 65.43130000136443
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 67.8124999976717
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 68.86500000109663
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 69.50529999812716
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 69.54630000109319
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 71.36119999995572
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 71.38560000021243
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 72.19189999887021
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 72.62599999739905
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 73.55359999928623
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 73.58539999768254
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 73.79600000058417
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 73.9754999995057
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 76.03739999831305
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 76.31689999834634
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 78.53419999810285
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 79.80249999673106
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 80.03480000115815
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 82.09890000216546
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 91.05600000111735
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 91.27710000029765
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 94.07970000029309
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 107.37999999764725
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 111.37769999913871
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 114.98899999787682
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 124.03649999760091
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 124.40069999865955
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 127.55059999835794
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 133.43979999990552
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 138.41300000058254
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 138.506100000086
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 140.95939999970142
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 161.81910000159405
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 177.79739999969024
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 234.58319999917876
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 318.6032999983581
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 319.12500000180444
+        }
+      ],
+      "databaseSamples": 36,
+      "databaseThreads": [
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          11
+        ]
+      ],
+      "rosterVerified": true
+    },
+    {
+      "round": 1,
+      "workers": 8,
+      "attempts": 120,
+      "errors": 0,
+      "enrolled": 30,
+      "waiting": 90,
+      "elapsedSeconds": 1.5222082000000228,
+      "requestsPerSecond": 78.83284297115087,
+      "p50Ms": 91.516499996942,
+      "p95Ms": 185.5226000006951,
+      "p99Ms": 192.0356000009633,
+      "maxMs": 212.18880000014906,
+      "samples": [
+        {
+          "status": "WAITING",
+          "latencyMs": 41.853200000332436
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 42.547400000330526
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 48.419599999760976
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 49.145500001031905
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 49.83619999984512
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 50.7192999975814
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 52.881300001899945
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 55.3656999982195
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 55.56090000027325
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 56.440600001224084
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 56.59700000251178
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 57.171000000380445
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 57.67210000340128
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 57.7307000021392
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 58.160799999313895
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 58.204900000419
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 58.443799996894086
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 58.67190000208211
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 58.8489000001573
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 58.99480000152835
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 59.772000000521075
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 60.0086000013107
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 60.28670000159764
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 60.39330000203336
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 61.6504999998142
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 61.73869999838644
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 62.910099997679936
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 64.2623999992793
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 64.70339999941643
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 64.8791000021447
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 65.28329999855487
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 65.67160000122385
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 66.25999999960186
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 66.75729999915347
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 66.93860000086715
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 67.3876000000746
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 68.53490000139573
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 68.55149999682908
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 70.04580000284477
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 71.50900000124238
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 72.39620000109426
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 73.19319999805884
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 74.32440000047791
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 74.49439999982133
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 74.75040000281297
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 77.05169999826467
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 78.24740000069141
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 78.51959999970859
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 80.56610000130604
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 81.39319999827421
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 81.92250000138301
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 82.6790000028268
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 84.74700000078883
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 85.98060000076657
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 86.75630000288947
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 87.10330000030808
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 89.08430000155931
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 89.97200000158045
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 90.86670000033337
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 91.516499996942
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 92.03340000021853
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 94.23980000065058
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 96.21450000122422
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 96.82290000273497
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 97.01940000013565
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 97.36350000093807
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 97.84009999930277
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 98.11210000043502
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 98.1960999997682
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 98.46140000081505
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 98.93160000137868
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 99.29559999727644
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 101.4818000003288
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 103.16140000213636
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 103.80959999747574
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 106.13450000164448
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 106.38050000125077
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 106.43519999939599
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 108.28760000003967
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 110.64149999947404
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 111.95450000013807
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 118.13439999968978
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 118.45360000006622
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 119.63269999978365
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 119.86239999896497
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 120.36690000240924
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 121.90859999827808
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 123.50990000049933
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 126.52689999958966
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 129.77719999980764
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 129.94980000075884
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 131.26009999905364
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 132.44900000063353
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 132.5950999998895
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 133.03150000137975
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 133.87879999936558
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 134.17930000287015
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 135.27269999758573
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 135.91430000087712
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 136.38260000152513
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 140.22029999978258
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 141.682800000126
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 144.18640000076266
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 146.02649999869755
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 146.69270000013057
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 146.8931999988854
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 148.46509999915725
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 148.9770000007411
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 149.22089999890886
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 151.4896000007866
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 162.31950000292272
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 174.44479999903706
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 177.79069999960484
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 185.5226000006951
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 185.6606000001193
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 187.58779999916442
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 188.453999999183
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 189.0848000002734
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 192.0356000009633
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 212.18880000014906
+        }
+      ],
+      "databaseSamples": 7,
+      "databaseThreads": [
+        [
+          8,
+          11
+        ],
+        [
+          8,
+          11
+        ],
+        [
+          9,
+          11
+        ],
+        [
+          4,
+          11
+        ],
+        [
+          8,
+          11
+        ],
+        [
+          9,
+          11
+        ],
+        [
+          6,
+          11
+        ]
+      ],
+      "rosterVerified": true
+    },
+    {
+      "round": 1,
+      "workers": 24,
+      "attempts": 120,
+      "errors": 0,
+      "enrolled": 30,
+      "waiting": 90,
+      "elapsedSeconds": 1.566694600001938,
+      "requestsPerSecond": 76.59437901927508,
+      "p50Ms": 204.0259999994305,
+      "p95Ms": 597.5700000017241,
+      "p99Ms": 811.9383999983256,
+      "maxMs": 812.558400000853,
+      "samples": [
+        {
+          "status": "WAITING",
+          "latencyMs": 60.8987999985402
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 78.17140000042855
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 94.86210000250139
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 96.56470000118134
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 96.65120000136085
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 98.02299999864772
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 103.2885000022361
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 105.98709999976563
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 112.39030000069761
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 118.6481000004278
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 120.77140000110376
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 126.15639999785344
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 127.30580000061309
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 127.7023000002373
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 128.48509999821545
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 131.400999998732
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 132.09920000008424
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 133.9841000008164
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 134.46789999943576
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 135.99710000198684
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 140.3565999971761
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 141.35979999991832
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 141.87930000116467
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 142.57850000285544
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 145.52630000252975
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 146.24259999982314
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 146.90709999922547
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 148.21610000217333
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 150.21020000131102
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 150.7141000001866
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 151.59359999961453
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 151.8328999991354
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 154.42149999944377
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 155.19750000021304
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 156.63489999860758
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 158.04619999835268
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 162.34460000123363
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 162.61779999695136
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 164.9598000003607
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 165.6771000016306
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 166.76290000032168
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 168.85499999989406
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 169.8075999993307
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 173.29880000033882
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 175.27980000159005
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 176.69999999998254
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 178.74030000166385
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 181.2160000008589
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 185.13349999921047
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 185.5747000008705
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 186.72529999821563
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 191.82619999992312
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 192.56289999975706
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 194.3271000018285
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 196.48520000191638
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 197.51109999924665
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 198.3427999984997
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 200.11539999904926
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 200.72520000030636
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 204.0259999994305
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 205.58950000122422
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 210.62820000224747
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 211.94050000121933
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 212.08370000022114
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 215.9179000009317
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 218.9856000004511
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 226.98210000089603
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 228.2651999994414
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 229.8637999992934
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 234.75929999767686
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 234.7936000005575
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 242.1022999988054
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 243.21659999986878
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 244.52089999977034
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 247.32740000035847
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 252.49729999995907
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 252.53029999657883
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 262.7849000018614
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 277.46149999802583
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 286.3610999993398
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 291.2685000010242
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 306.39270000028773
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 307.70470000061323
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 309.54559999736375
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 310.39319999763393
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 312.7222000002803
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 312.85120000029565
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 313.4117999979935
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 314.61200000194367
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 340.64610000132234
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 348.41009999945527
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 358.2337000007101
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 359.73309999826597
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 370.13780000052066
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 370.53670000022976
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 374.9968000010995
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 388.29619999887655
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 393.60709999891696
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 400.46910000091884
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 401.00579999852926
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 448.4606000005442
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 450.10629999887897
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 458.4549999999581
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 470.11810000185505
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 474.66329999951995
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 499.38079999992624
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 504.46870000087074
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 524.4604999970761
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 525.1437999977497
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 528.4676000010222
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 529.2703999984951
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 549.8292999982368
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 553.51509999673
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 597.5700000017241
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 677.4389999991399
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 727.4694000007003
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 792.1942000029958
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 810.8088000008138
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 811.9383999983256
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 812.558400000853
+        }
+      ],
+      "databaseSamples": 6,
+      "databaseThreads": [
+        [
+          8,
+          11
+        ],
+        [
+          11,
+          11
+        ],
+        [
+          12,
+          11
+        ],
+        [
+          12,
+          11
+        ],
+        [
+          12,
+          11
+        ],
+        [
+          11,
+          11
+        ]
+      ],
+      "rosterVerified": true
+    },
+    {
+      "round": 2,
+      "workers": 1,
+      "attempts": 120,
+      "errors": 0,
+      "enrolled": 30,
+      "waiting": 90,
+      "elapsedSeconds": 4.149238000001787,
+      "requestsPerSecond": 28.92097295935984,
+      "p50Ms": 30.0667000010435,
+      "p95Ms": 60.8935999989626,
+      "p99Ms": 85.3194999981497,
+      "maxMs": 99.10049999962212,
+      "samples": [
+        {
+          "status": "WAITING",
+          "latencyMs": 17.382499998348067
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 17.923800001881318
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 18.28689999820199
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 18.319200000405544
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 18.92980000047828
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 19.016499998542713
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 19.18640000076266
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 19.429100000706967
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 19.431900000199676
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 19.466599998850143
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 19.603500000812346
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 19.908800000848714
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 19.96329999747104
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 20.07199999934528
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 20.099900000786874
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 20.150000000285218
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 20.3890999982832
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 20.44180000302731
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 20.46919999702368
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 20.619999999325955
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 20.757599999342347
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 20.85860000079265
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 20.90930000122171
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 21.292900000844384
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 21.85309999913443
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 22.0197000016924
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 22.369999998772983
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 22.401400001399452
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 22.456099999544676
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 22.614099998463644
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 22.63149999998859
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 22.70169999974314
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 23.131199999625096
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 23.288899999897694
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 23.325199999817414
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 23.373299998638686
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 23.839800000132527
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 23.86070000284235
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 24.150099998223595
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 24.50469999894267
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 24.854300001607044
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 25.11909999884665
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 25.519099999655737
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 25.52289999948698
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 25.534799999149982
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 25.71180000086315
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 25.731999998242827
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 25.82990000155405
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 26.712700000643963
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 27.24559999842313
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 27.57719999863184
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 27.6518999999098
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 27.997099998174235
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 28.016200001729885
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 29.145900000003166
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 29.17669999806094
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 29.601299997011665
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 29.64840000277036
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 29.935599999589613
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 30.0667000010435
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 30.379900003026705
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 30.575600001611747
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 31.018100002256688
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 32.55379999973229
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 33.400000000256114
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 33.47880000001169
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 33.75419999792939
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 33.9352000009967
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 33.955800001422176
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 34.27009999722941
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 34.979899999598274
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 35.429300001851516
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 35.8159000024898
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 36.5431999998691
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 36.62180000173976
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 37.188499998592306
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 37.45679999701679
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 37.79279999798746
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 37.962800000968855
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 38.19570000268868
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 38.59799999918323
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 38.68449999936274
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 39.030299998557894
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 39.034700002957834
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 39.16580000077374
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 39.863999998488
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 40.293000001838664
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 40.858899999875575
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 40.886099999625
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 42.05069999807165
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 43.0941000013263
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 43.786700000055134
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 44.29040000104578
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 44.75830000228598
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 45.037699997919844
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 45.08640000130981
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 45.31750000023749
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 45.44800000076066
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 46.690000002854504
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 48.25599999821861
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 48.76940000031027
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 48.821599997609155
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 48.857500001759036
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 50.00880000079633
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 50.49049999797717
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 52.38719999761088
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 53.26170000262209
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 53.357100001449
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 54.572599998209625
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 55.7029000010516
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 57.68529999841121
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 58.22679999982938
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 58.581599998433376
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 60.8935999989626
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 61.49030000233324
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 64.17430000146851
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 64.88140000146814
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 80.21039999948698
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 85.3194999981497
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 99.10049999962212
+        }
+      ],
+      "databaseSamples": 19,
+      "databaseThreads": [
+        [
+          3,
+          11
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          11
+        ]
+      ],
+      "rosterVerified": true
+    },
+    {
+      "round": 2,
+      "workers": 8,
+      "attempts": 120,
+      "errors": 0,
+      "enrolled": 30,
+      "waiting": 90,
+      "elapsedSeconds": 1.729003799999191,
+      "requestsPerSecond": 69.40412739408447,
+      "p50Ms": 94.88630000123521,
+      "p95Ms": 225.53069999776199,
+      "p99Ms": 261.11089999903925,
+      "maxMs": 273.9932000004046,
+      "samples": [
+        {
+          "status": "WAITING",
+          "latencyMs": 31.78689999913331
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 40.38389999914216
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 42.70199999882607
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 45.81749999852036
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 46.941700002207654
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 48.175500000070315
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 51.06009999872185
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 51.98819999714033
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 54.23270000028424
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 54.55390000133775
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 55.12610000005225
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 55.77370000173687
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 58.59910000071977
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 61.07990000236896
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 61.12609999763663
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 63.26030000127503
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 63.72859999828506
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 64.9014000009629
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 66.49929999912274
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 66.60399999964284
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 68.04609999744571
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 68.80270000328892
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 69.21950000105426
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 69.52549999914481
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 72.9977000009967
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 73.1417999995756
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 73.24789999984205
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 73.53570000123
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 73.57149999734247
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 74.82899999740766
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 74.96729999911622
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 75.75350000115577
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 75.81699999718694
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 76.01979999890318
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 76.24209999994491
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 76.67849999779719
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 77.50239999950281
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 78.32450000205426
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 79.97020000038901
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 80.99229999788804
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 81.21069999833708
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 82.6003000001947
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 82.75169999978971
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 83.49210000233143
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 84.02329999807989
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 85.27300000059768
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 87.08499999920605
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 87.09749999979977
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 87.2732999996515
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 88.19650000077672
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 88.24299999832874
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 89.0968999992765
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 89.37340000193217
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 93.2790999977442
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 93.49980000115465
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 93.82790000017849
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 93.8839000009466
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 94.609899999341
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 94.72459999960847
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 94.88630000123521
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 95.32530000069528
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 97.42250000272179
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 97.6239000010537
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 98.40030000123079
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 99.71570000197971
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 101.46249999888823
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 105.02089999863529
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 105.4121999986819
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 105.61429999870597
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 106.4204999966023
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 106.51510000025155
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 106.81720000138739
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 108.57430000032764
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 111.21300000013434
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 111.43240000092192
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 112.69220000031055
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 113.73860000094282
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 115.10739999721409
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 115.40410000088741
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 117.18639999890001
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 118.51589999787393
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 120.75890000051004
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 121.37200000142911
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 121.41989999872749
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 122.35209999926155
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 126.2274000000616
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 128.17169999834732
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 128.54240000160644
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 129.6665000008943
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 131.31820000126027
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 132.34730000112904
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 135.82129999849712
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 136.4599000007729
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 136.90090000091004
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 139.03430000209482
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 140.37569999709376
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 144.21080000101938
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 146.14219999930356
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 148.0517999989388
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 149.37110000028042
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 153.8551000012376
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 153.87230000123964
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 157.28890000173124
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 160.92349999962607
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 161.64829999979702
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 162.09950000120443
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 162.158899998758
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 169.6637000022747
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 177.06429999816464
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 177.1907000002102
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 179.45790000158013
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 191.6309000007459
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 205.44189999782247
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 225.53069999776199
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 243.9964000004693
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 246.1542000019108
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 255.4997999977786
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 260.43489999938174
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 261.11089999903925
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 273.9932000004046
+        }
+      ],
+      "databaseSamples": 7,
+      "databaseThreads": [
+        [
+          6,
+          11
+        ],
+        [
+          10,
+          11
+        ],
+        [
+          8,
+          11
+        ],
+        [
+          9,
+          11
+        ],
+        [
+          9,
+          11
+        ],
+        [
+          7,
+          11
+        ],
+        [
+          8,
+          11
+        ]
+      ],
+      "rosterVerified": true
+    },
+    {
+      "round": 2,
+      "workers": 24,
+      "attempts": 120,
+      "errors": 0,
+      "enrolled": 30,
+      "waiting": 90,
+      "elapsedSeconds": 2.1412395000006654,
+      "requestsPerSecond": 56.04230633703643,
+      "p50Ms": 338.1924000022991,
+      "p95Ms": 638.74300000316,
+      "p99Ms": 797.290399998019,
+      "maxMs": 822.2911000011663,
+      "samples": [
+        {
+          "status": "ENROLLED",
+          "latencyMs": 55.82899999717483
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 87.4839999996766
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 87.63460000045598
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 90.55199999784236
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 95.67840000090655
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 96.41649999684887
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 98.90260000247508
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 109.46809999950347
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 122.49610000071698
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 123.65919999865582
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 131.99920000261045
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 135.97809999919264
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 137.72559999779332
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 142.03949999864562
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 146.3995000012801
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 154.80829999796697
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 157.4557999992976
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 161.25040000042645
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 161.4625000001979
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 163.6270000017248
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 170.31949999727658
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 177.64979999992647
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 178.9887999984785
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 182.04350000087288
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 183.96760000177892
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 183.98449999949662
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 185.73729999843636
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 187.72750000061933
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 194.16990000172518
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 198.6118000022543
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 211.7409000020416
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 212.42269999856944
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 215.35550000044168
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 215.79539999947883
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 219.0874999978405
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 221.57679999872926
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 226.797200000874
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 231.31500000090455
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 236.8639999986044
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 243.42650000107824
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 246.51910000102362
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 256.6960000003746
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 259.697799996502
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 260.58389999889187
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 266.8716000007407
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 268.4494999994058
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 273.13349999894854
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 277.94270000231336
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 293.7664999990375
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 298.0814000002283
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 298.5289999996894
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 301.260899999761
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 302.39869999786606
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 311.69930000032764
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 314.80849999934435
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 318.6561999973492
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 326.56329999736045
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 329.4671000003291
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 330.1738000009209
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 338.1924000022991
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 341.183299999102
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 341.80950000154553
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 343.0532000020321
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 343.2922000029066
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 364.06870000064373
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 370.71170000126585
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 370.92439999833005
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 372.6538000009896
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 375.05090000195196
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 376.53299999874434
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 379.2642000007618
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 386.5920999996888
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 389.9371000006795
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 395.7236999995075
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 399.67520000209333
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 401.34500000203843
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 406.4326000006986
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 409.33330000189017
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 409.4583000005514
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 415.0039000014658
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 415.4153999988921
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 416.4807999986806
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 418.4461000004376
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 420.55059999984223
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 433.6021000017354
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 433.7426999991294
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 434.7416999989946
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 437.37400000100024
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 451.61510000252747
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 463.9432999974815
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 467.76649999810616
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 473.1008999988262
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 475.3681999973196
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 484.8400999981095
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 491.25070000081905
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 495.3773999986879
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 507.80289999966044
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 520.1127999971504
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 523.5828000004403
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 524.8777999986487
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 525.9932000008121
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 530.1259000007121
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 535.4288999988057
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 538.4286000007705
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 551.3229999996838
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 563.9393999990716
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 575.9251000017684
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 598.1614999982412
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 599.8876000012388
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 612.249999998312
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 616.4798999998311
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 617.6782000002277
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 621.8289999997069
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 638.74300000316
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 655.7439000025624
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 674.2265000029874
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 710.3344999995898
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 728.7053999971249
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 797.290399998019
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 822.2911000011663
+        }
+      ],
+      "databaseSamples": 7,
+      "databaseThreads": [
+        [
+          10,
+          11
+        ],
+        [
+          11,
+          11
+        ],
+        [
+          10,
+          11
+        ],
+        [
+          11,
+          11
+        ],
+        [
+          12,
+          11
+        ],
+        [
+          10,
+          11
+        ],
+        [
+          12,
+          11
+        ]
+      ],
+      "rosterVerified": true
+    },
+    {
+      "round": 3,
+      "workers": 1,
+      "attempts": 120,
+      "errors": 0,
+      "enrolled": 30,
+      "waiting": 90,
+      "elapsedSeconds": 6.629206599998724,
+      "requestsPerSecond": 18.101713710359107,
+      "p50Ms": 43.28850000092643,
+      "p95Ms": 113.25240000223857,
+      "p99Ms": 245.08290000085253,
+      "maxMs": 311.95950000255834,
+      "samples": [
+        {
+          "status": "WAITING",
+          "latencyMs": 17.406899998604786
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 20.697199997812277
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 21.071999999549007
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 22.248499997658655
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 22.30269999927259
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 22.502200001326855
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 22.582500001590233
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 23.10610000131419
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 23.700400000961963
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 23.849599998357007
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 24.36909999960335
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 24.395000000367872
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 24.45390000139014
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 24.781100000836886
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 24.808399997709785
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 25.079099999857135
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 25.08250000028056
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 26.070399999298388
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 26.405000000522705
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 26.51999999943655
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 26.73809999760124
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 26.798599999892758
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 27.784599998994963
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 27.93540000129724
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 29.248199996800395
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 29.85139999873354
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 30.048399999941466
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 30.459500001597917
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 30.82429999994929
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 30.986999998276588
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 31.110500000067987
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 31.258899998647394
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 32.05979999984265
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 33.63159999935306
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 34.285400000953814
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 34.45400000055088
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 35.02929999740445
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 35.59089999907883
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 35.87429999970482
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 35.95300000233692
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 36.43469999951776
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 37.86200000104145
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 38.40499999932945
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 38.56830000222544
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 38.76270000182558
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 38.812000002508285
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 38.81890000047861
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 38.91429999930551
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 39.11359999983688
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 39.4445000019914
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 39.75220000211266
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 39.90239999984624
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 41.29130000001169
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 41.304399997898145
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 41.627900001913076
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 42.18689999834169
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 42.5286000026972
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 42.92070000155945
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 42.95780000029481
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 43.28850000092643
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 44.01059999872814
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 44.24989999824902
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 44.459100001404295
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 44.88709999714047
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 45.08390000046347
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 45.83219999767607
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 45.91140000047744
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 47.415599998203106
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 49.30729999978212
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 50.2163000019209
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 51.01230000218493
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 52.407099999982165
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 52.61590000009164
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 52.65720000170404
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 52.85740000181249
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 53.781200000230456
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 54.36109999936889
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 55.874099998618476
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 56.04270000185352
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 56.1054999998305
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 56.71240000083344
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 56.946000000607455
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 57.014099998923484
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 58.112499998969724
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 59.423499998956686
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 59.93749999834108
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 61.75959999745828
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 61.908299998322036
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 62.182199999369914
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 63.05470000006608
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 63.33010000162176
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 64.94110000130604
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 65.0208000006387
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 66.06150000152411
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 66.46689999979571
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 67.95929999861983
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 68.8088000024436
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 70.3137999989849
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 71.39269999970566
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 72.27229999989504
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 72.58360000196262
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 75.08729999972275
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 75.25549999991199
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 75.3882999997586
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 76.13900000069407
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 79.2896999992081
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 79.70209999984945
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 82.23759999964386
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 84.3103000006522
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 91.98479999759002
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 95.06730000066455
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 97.4659999992582
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 100.92040000017732
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 113.25240000223857
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 144.76830000057817
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 168.30430000118213
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 182.02720000044792
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 183.60480000046664
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 245.08290000085253
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 311.95950000255834
+        }
+      ],
+      "databaseSamples": 28,
+      "databaseThreads": [
+        [
+          2,
+          11
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          3,
+          11
+        ]
+      ],
+      "rosterVerified": true
+    },
+    {
+      "round": 3,
+      "workers": 8,
+      "attempts": 120,
+      "errors": 0,
+      "enrolled": 30,
+      "waiting": 90,
+      "elapsedSeconds": 1.2282182999988436,
+      "requestsPerSecond": 97.70250125740105,
+      "p50Ms": 70.7317000014882,
+      "p95Ms": 151.15230000083102,
+      "p99Ms": 214.72460000222782,
+      "maxMs": 216.22909999859985,
+      "samples": [
+        {
+          "status": "WAITING",
+          "latencyMs": 30.089700001553865
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 31.46779999951832
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 38.97800000049756
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 39.13009999814676
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 40.01679999782937
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 40.70590000264929
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 40.81369999767048
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 41.28560000026482
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 42.67419999814592
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 43.18599999896833
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 43.491699998412514
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 44.07379999975092
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 44.8065000018687
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 44.986400000198046
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 45.015499999863096
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 45.443700000760145
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 45.76380000071367
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 46.09899999923073
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 46.38209999757237
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 47.36430000048131
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 47.510099997452926
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 48.61239999809186
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 49.15469999832567
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 49.53400000158581
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 49.60969999956433
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 49.62119999981951
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 49.648899999738205
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 50.118400002247654
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 50.54310000195983
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 50.71039999893401
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 51.06510000041453
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 51.95119999916642
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 53.217799999401905
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 53.32490000000689
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 54.1482000007818
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 55.09340000207885
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 55.88300000090385
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 56.22719999882975
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 57.43449999863515
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 58.228899997629924
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 60.78920000072685
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 60.798000002250774
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 60.90079999921727
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 61.33939999926952
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 61.36110000079498
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 61.82489999991958
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 61.83929999679094
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 62.27700000090408
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 62.4314000015147
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 63.2962999989104
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 63.609599998017075
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 63.95179999890388
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 64.33299999844166
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 64.63779999830876
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 65.46589999925345
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 65.69100000342587
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 65.98500000109198
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 66.1712000000989
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 67.21359999937704
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 70.7317000014882
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 70.80649999988964
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 72.48050000271178
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 73.17540000076406
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 73.19040000220411
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 74.68669999798294
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 76.2998999998672
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 76.93180000205757
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 77.28539999880013
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 77.37099999940256
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 77.82090000182507
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 78.87550000305055
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 79.06419999926584
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 79.09400000062305
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 79.71349999934318
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 80.80949999930453
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 82.78050000080839
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 83.22259999840753
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 83.8155999990704
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 84.31770000242977
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 89.47319999788306
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 90.89300000050571
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 91.12000000095577
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 91.7343000000983
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 92.64269999766839
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 93.01849999974365
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 93.11470000102418
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 93.14490000178921
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 94.94859999904293
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 97.64319999885629
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 98.1060999984038
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 102.06599999946775
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 102.84949999913806
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 107.23189999771421
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 107.41169999892008
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 107.60320000190404
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 108.5034000025189
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 110.15640000186977
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 110.199200000352
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 111.0895999991044
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 111.99710000073537
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 113.49129999871366
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 113.88179999994463
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 116.45709999720566
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 121.88429999878281
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 121.96709999989253
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 122.22839999958524
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 122.94250000195461
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 124.62299999970128
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 134.4174000005296
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 134.59040000088862
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 136.27480000286596
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 147.51910000268253
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 151.11909999905038
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 151.15230000083102
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 154.80130000287318
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 155.11390000028769
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 159.31689999706578
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 160.22030000021914
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 214.72460000222782
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 216.22909999859985
+        }
+      ],
+      "databaseSamples": 6,
+      "databaseThreads": [
+        [
+          9,
+          11
+        ],
+        [
+          9,
+          11
+        ],
+        [
+          8,
+          11
+        ],
+        [
+          6,
+          11
+        ],
+        [
+          10,
+          11
+        ],
+        [
+          7,
+          11
+        ]
+      ],
+      "rosterVerified": true
+    },
+    {
+      "round": 3,
+      "workers": 24,
+      "attempts": 120,
+      "errors": 0,
+      "enrolled": 30,
+      "waiting": 90,
+      "elapsedSeconds": 1.1489847999982885,
+      "requestsPerSecond": 104.44002392388371,
+      "p50Ms": 181.6078000010748,
+      "p95Ms": 407.53309999854537,
+      "p99Ms": 451.8129999996745,
+      "maxMs": 491.85379999835277,
+      "samples": [
+        {
+          "status": "ENROLLED",
+          "latencyMs": 56.322000000363914
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 70.93179999719723
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 75.74150000073132
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 77.72939999995288
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 79.66450000094483
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 81.06060000136495
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 83.45399999961955
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 90.01039999930072
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 90.21809999831021
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 97.36809999958496
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 102.54929999791784
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 102.85799999837764
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 104.18480000225827
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 105.4619000024104
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 105.98929999832762
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 107.09739999947487
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 108.21750000104657
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 109.42359999899054
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 111.68249999900581
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 115.17760000060662
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 116.60249999840744
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 119.28000000261818
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 120.30619999859482
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 120.34910000147647
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 120.53110000124434
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 124.3694000004325
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 124.84840000252007
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 124.85000000015134
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 125.13380000018515
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 125.37009999869042
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 126.48120000085328
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 129.3630000000121
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 129.88680000125896
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 130.46340000073542
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 131.70850000096834
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 138.9865999990434
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 141.17020000048797
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 143.1470999996236
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 147.5325999999768
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 148.0630999976711
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 149.08789999753935
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 150.42650000032154
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 150.63820000068517
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 152.02560000034282
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 155.48690000287024
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 162.08470000128727
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 162.4041999966721
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 162.5598999999056
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 162.89660000256845
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 163.32189999957336
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 168.30470000058995
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 170.14569999810192
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 173.0773000017507
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 174.63169999973616
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 175.36939999990864
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 175.9390999977768
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 177.2266000007221
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 179.37870000241674
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 180.09220000021742
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 181.6078000010748
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 183.89880000177072
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 184.59799999982351
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 188.28749999738648
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 190.91929999922286
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 191.40729999708128
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 191.5292000012414
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 196.02820000000065
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 197.2122999977728
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 197.7076000002853
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 198.50439999936498
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 205.79109999744105
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 207.84350000030827
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 208.2461999998486
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 208.43130000139354
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 210.2908999986539
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 210.91460000025108
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 212.00920000046608
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 215.18529999957536
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 219.2338999993808
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 223.22689999782597
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 225.61060000225552
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 234.65310000028694
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 235.9465999979875
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 236.62469999908353
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 236.71620000095572
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 238.96290000266163
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 239.13770000217482
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 243.5339000003296
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 244.51739999858546
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 251.0541000010562
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 257.65099999989616
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 262.1394000016153
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 262.5276999970083
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 266.1920000027749
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 270.24990000063553
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 272.0965999978944
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 275.22419999877457
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 290.2236999980232
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 293.78510000242386
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 303.8897000005818
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 309.25869999919087
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 311.996000000363
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 315.9988000006706
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 319.8244999985036
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 322.00680000096327
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 326.4377000014065
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 329.470599997876
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 333.6788999986311
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 349.0640000018175
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 360.85090000051423
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 363.192099997832
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 363.70349999924656
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 402.87930000340566
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 407.53309999854537
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 416.40109999934793
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 418.1760999999824
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 429.37330000131624
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 447.9788999997254
+        },
+        {
+          "status": "ENROLLED",
+          "latencyMs": 451.8129999996745
+        },
+        {
+          "status": "WAITING",
+          "latencyMs": 491.85379999835277
+        }
+      ],
+      "databaseSamples": 6,
+      "databaseThreads": [
+        [
+          10,
+          11
+        ],
+        [
+          11,
+          11
+        ],
+        [
+          12,
+          11
+        ],
+        [
+          11,
+          11
+        ],
+        [
+          12,
+          11
+        ],
+        [
+          12,
+          11
+        ]
+      ],
+      "rosterVerified": true
+    }
+  ],
+  "jarSha256": "891064a596c3a65f5dba112a75fa1097c5e425d7174b9c999d50616b4823c300"
+}

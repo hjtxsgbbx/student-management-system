@@ -9,7 +9,7 @@ const BulkCourses = (() => {
     launch.type = 'button';
     launch.id = 'bulk-offerings';
     launch.className = 'btn ghost';
-    launch.textContent = '批量开课与跨学期复制';
+    launch.textContent = Store.me.coreTeaching ? '批量开课' : '批量开课与跨学期复制';
     offering.before(launch);
     launch.onclick = () => {
       if (ctx.active()) open(ctx.reload, data, offering.elements);
@@ -22,15 +22,17 @@ const BulkCourses = (() => {
     return `<div class="batch-grid">
       <label>目标学期<select class="input" id="batch-term"><option value="">请选择</option>${terms}</select></label>
       <label>授课教师<select class="input" id="batch-teacher"><option value="">请选择</option>${staff}</select></label>
-      <label>课程来源<select class="input" id="batch-mode"><option value="paste">粘贴新课程</option>
-        <option value="copy">跨学期复制</option></select></label>
+      <label ${Store.me.coreTeaching ? 'hidden' : ''}>课程来源<select class="input" id="batch-mode"><option value="paste">粘贴新课程</option>
+        ${Store.me.coreTeaching ? '' : '<option value="copy">跨学期复制</option>'}</select></label>
       <label id="batch-origin" hidden>原学期<select class="input" id="batch-source"><option value="">请选择</option>${terms}</select></label>
     </div>
     <details id="batch-window"><summary>统一设置选退课日期</summary>
       <div class="batch-grid">${[['addOpensOn','开放日'],['addClosesOn','选课截止'],['dropClosesOn','退课截止']]
         .map(([key,label])=>`<label>${label}<input class="input" type="date" min="1900-01-01" max="2200-12-31" name="${key}"></label>`).join('')}</div>
     </details>
-    <p class="paste-help">日期留空时立即开放，选退课截止到学期末。复制只沿用代码、名称、学分和容量。原名单、成绩、课表和候补均保留在原课。</p>
+    <p class="paste-help">日期留空时立即开放，选退课截止到学期末。${Store.me.coreTeaching
+      ? '请使用未被占用的课程代码。同批有重复或错误时，整批都不会创建。'
+      : '复制只沿用代码、名称、学分和容量。原名单、成绩、课表和候补均保留在原课。'}</p>
     <button type="button" hidden class="btn ghost" id="batch-reload">刷新原课并清空选择</button>
     <div id="batch-sources" hidden></div>`;
   }

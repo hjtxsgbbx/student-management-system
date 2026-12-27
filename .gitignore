@@ -3,9 +3,14 @@ backend/target/
 *.class
 *.jar
 
+# 本机演示包、Git 归档和评审副本，原始验收记录仍由 Git 管理
+/02-交付报告/本机交付/
+
 # ---- Python 缓存 ----
 __pycache__/
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
 *.pyc
 
 # ---- 日志与临时 ----

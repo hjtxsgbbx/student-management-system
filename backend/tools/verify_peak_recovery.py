@@ -132,12 +132,17 @@ def measure(db, database, base, tokens, index, mode, teacher, admin):
     return SIZE / duration, times[ceil(.95 * SIZE) - 1], hits, count, maxima
 
 
-def dump(db, database, *, with_position=False):
-    # Never accept a URI, credentials, an existing DB or a dump file from the command line.
+def dump_options(*, with_position=False):
     flags = ["--single-transaction", "--skip-comments", "--no-tablespaces", "--hex-blob",
              "--set-gtid-purged=OFF", "--order-by-primary", "--skip-extended-insert"]
     if with_position:
         flags.append("--source-data=2")
+    return flags
+
+
+def dump(db, database, *, with_position=False):
+    # Never accept a URI, credentials, an existing DB or a dump file from the command line.
+    flags = dump_options(with_position=with_position)
     return db.call(["docker", "exec", "-e", "MYSQL_PWD", db.cid, "mysqldump", "-uroot",
                     *flags, database], env=db.docker_env).stdout
 

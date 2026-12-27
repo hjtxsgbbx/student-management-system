@@ -1,0 +1,684 @@
+{
+  "startedUtc": "2026-12-23T14:45:21.845303+00:00",
+  "finished": true,
+  "samples": [
+    {
+      "round": 1,
+      "kind": "create",
+      "pair": [
+        {
+          "actor": "A",
+          "method": "POST",
+          "status": 409,
+          "replyValid": true,
+          "startNs": 136044700,
+          "endNs": 402298900
+        },
+        {
+          "actor": "B",
+          "method": "POST",
+          "status": 201,
+          "replyValid": true,
+          "startNs": 135838500,
+          "endNs": 179319200
+        }
+      ],
+      "overlapNs": 43274500,
+      "readback": true
+    },
+    {
+      "round": 1,
+      "kind": "rename",
+      "pair": [
+        {
+          "actor": "A",
+          "method": "PATCH",
+          "status": 409,
+          "replyValid": true,
+          "startNs": 790334300,
+          "endNs": 815150400
+        },
+        {
+          "actor": "B",
+          "method": "PATCH",
+          "status": 200,
+          "replyValid": true,
+          "startNs": 790242900,
+          "endNs": 815252500
+        }
+      ],
+      "overlapNs": 24816100,
+      "readback": true
+    },
+    {
+      "round": 1,
+      "kind": "delete",
+      "pair": [
+        {
+          "actor": "A",
+          "method": "DELETE",
+          "status": 200,
+          "replyValid": true,
+          "startNs": 1153426600,
+          "endNs": 1181562400
+        },
+        {
+          "actor": "B",
+          "method": "PATCH",
+          "status": 404,
+          "replyValid": true,
+          "startNs": 1153285500,
+          "endNs": 1191153300
+        }
+      ],
+      "overlapNs": 28135800,
+      "readback": true,
+      "stale": {
+        "actor": "B",
+        "method": "PATCH",
+        "status": 404,
+        "replyValid": true,
+        "startNs": 1293054900,
+        "endNs": 1338258900
+      }
+    },
+    {
+      "round": 2,
+      "kind": "create",
+      "pair": [
+        {
+          "actor": "B",
+          "method": "POST",
+          "status": 409,
+          "replyValid": true,
+          "startNs": 1530012600,
+          "endNs": 1556304800
+        },
+        {
+          "actor": "A",
+          "method": "POST",
+          "status": 201,
+          "replyValid": true,
+          "startNs": 1529852500,
+          "endNs": 1551537600
+        }
+      ],
+      "overlapNs": 21525000,
+      "readback": true
+    },
+    {
+      "round": 2,
+      "kind": "rename",
+      "pair": [
+        {
+          "actor": "B",
+          "method": "PATCH",
+          "status": 409,
+          "replyValid": true,
+          "startNs": 1976908600,
+          "endNs": 1998496500
+        },
+        {
+          "actor": "A",
+          "method": "PATCH",
+          "status": 200,
+          "replyValid": true,
+          "startNs": 1976760300,
+          "endNs": 1998578500
+        }
+      ],
+      "overlapNs": 21587900,
+      "readback": true
+    },
+    {
+      "round": 2,
+      "kind": "delete",
+      "pair": [
+        {
+          "actor": "B",
+          "method": "DELETE",
+          "status": 200,
+          "replyValid": true,
+          "startNs": 2343583100,
+          "endNs": 2365149500
+        },
+        {
+          "actor": "A",
+          "method": "PATCH",
+          "status": 404,
+          "replyValid": true,
+          "startNs": 2343352200,
+          "endNs": 2363848000
+        }
+      ],
+      "overlapNs": 20264900,
+      "readback": true,
+      "stale": {
+        "actor": "A",
+        "method": "PATCH",
+        "status": 404,
+        "replyValid": true,
+        "startNs": 2449520700,
+        "endNs": 2464443300
+      }
+    },
+    {
+      "round": 3,
+      "kind": "create",
+      "pair": [
+        {
+          "actor": "A",
+          "method": "POST",
+          "status": 409,
+          "replyValid": true,
+          "startNs": 2647479900,
+          "endNs": 2671040700
+        },
+        {
+          "actor": "B",
+          "method": "POST",
+          "status": 201,
+          "replyValid": true,
+          "startNs": 2647306400,
+          "endNs": 2666095900
+        }
+      ],
+      "overlapNs": 18616000,
+      "readback": true
+    },
+    {
+      "round": 3,
+      "kind": "rename",
+      "pair": [
+        {
+          "actor": "A",
+          "method": "PATCH",
+          "status": 200,
+          "replyValid": true,
+          "startNs": 3029655200,
+          "endNs": 3046286500
+        },
+        {
+          "actor": "B",
+          "method": "PATCH",
+          "status": 409,
+          "replyValid": true,
+          "startNs": 3029566800,
+          "endNs": 3060902500
+        }
+      ],
+      "overlapNs": 16631300,
+      "readback": true
+    },
+    {
+      "round": 3,
+      "kind": "delete",
+      "pair": [
+        {
+          "actor": "A",
+          "method": "DELETE",
+          "status": 200,
+          "replyValid": true,
+          "startNs": 3372565500,
+          "endNs": 3400223700
+        },
+        {
+          "actor": "B",
+          "method": "PATCH",
+          "status": 404,
+          "replyValid": true,
+          "startNs": 3372382600,
+          "endNs": 3391668700
+        }
+      ],
+      "overlapNs": 19103200,
+      "readback": true,
+      "stale": {
+        "actor": "B",
+        "method": "PATCH",
+        "status": 404,
+        "replyValid": true,
+        "startNs": 3491099500,
+        "endNs": 3505941200
+      }
+    },
+    {
+      "round": 4,
+      "kind": "create",
+      "pair": [
+        {
+          "actor": "B",
+          "method": "POST",
+          "status": 409,
+          "replyValid": true,
+          "startNs": 3697163700,
+          "endNs": 3732314000
+        },
+        {
+          "actor": "A",
+          "method": "POST",
+          "status": 201,
+          "replyValid": true,
+          "startNs": 3697025400,
+          "endNs": 3732188100
+        }
+      ],
+      "overlapNs": 35024400,
+      "readback": true
+    },
+    {
+      "round": 4,
+      "kind": "rename",
+      "pair": [
+        {
+          "actor": "B",
+          "method": "PATCH",
+          "status": 409,
+          "replyValid": true,
+          "startNs": 4075089400,
+          "endNs": 4092233500
+        },
+        {
+          "actor": "A",
+          "method": "PATCH",
+          "status": 200,
+          "replyValid": true,
+          "startNs": 4074948100,
+          "endNs": 4092183100
+        }
+      ],
+      "overlapNs": 17093700,
+      "readback": true
+    },
+    {
+      "round": 4,
+      "kind": "delete",
+      "pair": [
+        {
+          "actor": "B",
+          "method": "DELETE",
+          "status": 200,
+          "replyValid": true,
+          "startNs": 4438266100,
+          "endNs": 4457122800
+        },
+        {
+          "actor": "A",
+          "method": "PATCH",
+          "status": 404,
+          "replyValid": true,
+          "startNs": 4438118300,
+          "endNs": 4473131700
+        }
+      ],
+      "overlapNs": 18856700,
+      "readback": true,
+      "stale": {
+        "actor": "A",
+        "method": "PATCH",
+        "status": 404,
+        "replyValid": true,
+        "startNs": 4607452800,
+        "endNs": 4639433000
+      }
+    },
+    {
+      "round": 5,
+      "kind": "create",
+      "pair": [
+        {
+          "actor": "A",
+          "method": "POST",
+          "status": 201,
+          "replyValid": true,
+          "startNs": 4814659900,
+          "endNs": 4845811200
+        },
+        {
+          "actor": "B",
+          "method": "POST",
+          "status": 409,
+          "replyValid": true,
+          "startNs": 4814538300,
+          "endNs": 4849864900
+        }
+      ],
+      "overlapNs": 31151300,
+      "readback": true
+    },
+    {
+      "round": 5,
+      "kind": "rename",
+      "pair": [
+        {
+          "actor": "A",
+          "method": "PATCH",
+          "status": 409,
+          "replyValid": true,
+          "startNs": 5210878500,
+          "endNs": 5243946900
+        },
+        {
+          "actor": "B",
+          "method": "PATCH",
+          "status": 200,
+          "replyValid": true,
+          "startNs": 5210748700,
+          "endNs": 5230094200
+        }
+      ],
+      "overlapNs": 19215700,
+      "readback": true
+    },
+    {
+      "round": 5,
+      "kind": "delete",
+      "pair": [
+        {
+          "actor": "A",
+          "method": "DELETE",
+          "status": 200,
+          "replyValid": true,
+          "startNs": 5541725100,
+          "endNs": 5560407700
+        },
+        {
+          "actor": "B",
+          "method": "PATCH",
+          "status": 404,
+          "replyValid": true,
+          "startNs": 5541590000,
+          "endNs": 5573300600
+        }
+      ],
+      "overlapNs": 18682600,
+      "readback": true,
+      "stale": {
+        "actor": "B",
+        "method": "PATCH",
+        "status": 404,
+        "replyValid": true,
+        "startNs": 5661093100,
+        "endNs": 5674268900
+      }
+    },
+    {
+      "round": 6,
+      "kind": "create",
+      "pair": [
+        {
+          "actor": "B",
+          "method": "POST",
+          "status": 409,
+          "replyValid": true,
+          "startNs": 5860642200,
+          "endNs": 5879821300
+        },
+        {
+          "actor": "A",
+          "method": "POST",
+          "status": 201,
+          "replyValid": true,
+          "startNs": 5860515500,
+          "endNs": 5877463600
+        }
+      ],
+      "overlapNs": 16821400,
+      "readback": true
+    },
+    {
+      "round": 6,
+      "kind": "rename",
+      "pair": [
+        {
+          "actor": "B",
+          "method": "PATCH",
+          "status": 409,
+          "replyValid": true,
+          "startNs": 6274378600,
+          "endNs": 6330828900
+        },
+        {
+          "actor": "A",
+          "method": "PATCH",
+          "status": 200,
+          "replyValid": true,
+          "startNs": 6274269700,
+          "endNs": 6330901400
+        }
+      ],
+      "overlapNs": 56450300,
+      "readback": true
+    },
+    {
+      "round": 6,
+      "kind": "delete",
+      "pair": [
+        {
+          "actor": "B",
+          "method": "DELETE",
+          "status": 200,
+          "replyValid": true,
+          "startNs": 6646217300,
+          "endNs": 6678654700
+        },
+        {
+          "actor": "A",
+          "method": "PATCH",
+          "status": 404,
+          "replyValid": true,
+          "startNs": 6646062200,
+          "endNs": 6680310400
+        }
+      ],
+      "overlapNs": 32437400,
+      "readback": true,
+      "stale": {
+        "actor": "A",
+        "method": "PATCH",
+        "status": 404,
+        "replyValid": true,
+        "startNs": 6764791700,
+        "endNs": 6779594400
+      }
+    },
+    {
+      "round": 7,
+      "kind": "create",
+      "pair": [
+        {
+          "actor": "A",
+          "method": "POST",
+          "status": 201,
+          "replyValid": true,
+          "startNs": 6982870100,
+          "endNs": 6999881400
+        },
+        {
+          "actor": "B",
+          "method": "POST",
+          "status": 409,
+          "replyValid": true,
+          "startNs": 6982715900,
+          "endNs": 7001955500
+        }
+      ],
+      "overlapNs": 17011300,
+      "readback": true
+    },
+    {
+      "round": 7,
+      "kind": "rename",
+      "pair": [
+        {
+          "actor": "A",
+          "method": "PATCH",
+          "status": 200,
+          "replyValid": true,
+          "startNs": 7333107800,
+          "endNs": 7350556500
+        },
+        {
+          "actor": "B",
+          "method": "PATCH",
+          "status": 409,
+          "replyValid": true,
+          "startNs": 7332947600,
+          "endNs": 7350616600
+        }
+      ],
+      "overlapNs": 17448700,
+      "readback": true
+    },
+    {
+      "round": 7,
+      "kind": "delete",
+      "pair": [
+        {
+          "actor": "A",
+          "method": "DELETE",
+          "status": 200,
+          "replyValid": true,
+          "startNs": 7675310000,
+          "endNs": 7693598600
+        },
+        {
+          "actor": "B",
+          "method": "PATCH",
+          "status": 404,
+          "replyValid": true,
+          "startNs": 7675150700,
+          "endNs": 7692169900
+        }
+      ],
+      "overlapNs": 16859900,
+      "readback": true,
+      "stale": {
+        "actor": "B",
+        "method": "PATCH",
+        "status": 404,
+        "replyValid": true,
+        "startNs": 7782574200,
+        "endNs": 7794713200
+      }
+    },
+    {
+      "round": 8,
+      "kind": "create",
+      "pair": [
+        {
+          "actor": "B",
+          "method": "POST",
+          "status": 201,
+          "replyValid": true,
+          "startNs": 8002226900,
+          "endNs": 8023327400
+        },
+        {
+          "actor": "A",
+          "method": "POST",
+          "status": 409,
+          "replyValid": true,
+          "startNs": 8002069500,
+          "endNs": 8025551600
+        }
+      ],
+      "overlapNs": 21100500,
+      "readback": true
+    },
+    {
+      "round": 8,
+      "kind": "rename",
+      "pair": [
+        {
+          "actor": "B",
+          "method": "PATCH",
+          "status": 200,
+          "replyValid": true,
+          "startNs": 8344761700,
+          "endNs": 8361658900
+        },
+        {
+          "actor": "A",
+          "method": "PATCH",
+          "status": 409,
+          "replyValid": true,
+          "startNs": 8344572900,
+          "endNs": 8373926900
+        }
+      ],
+      "overlapNs": 16897200,
+      "readback": true
+    },
+    {
+      "round": 8,
+      "kind": "delete",
+      "pair": [
+        {
+          "actor": "B",
+          "method": "DELETE",
+          "status": 200,
+          "replyValid": true,
+          "startNs": 8697827600,
+          "endNs": 8716613500
+        },
+        {
+          "actor": "A",
+          "method": "PATCH",
+          "status": 404,
+          "replyValid": true,
+          "startNs": 8697682800,
+          "endNs": 8715184400
+        }
+      ],
+      "overlapNs": 17356800,
+      "readback": true,
+      "stale": {
+        "actor": "A",
+        "method": "PATCH",
+        "status": 404,
+        "replyValid": true,
+        "startNs": 8818135000,
+        "endNs": 8831568900
+      }
+    }
+  ],
+  "jarSha256": "c64d551e5bfd373036dc4e3af2fdde81ece1b1ffc8296bd346b0e9d843e3a59e",
+  "mysql": "8.4.11 Win64",
+  "differentTeachers": true,
+  "summary": {
+    "create": {
+      "attempts": 16,
+      "statuses": {
+        "201": 8,
+        "409": 8
+      },
+      "overlappingPairs": 8,
+      "unexpectedPairs": 0,
+      "readbackFailures": 0,
+      "postDeleteChecks": 0
+    },
+    "rename": {
+      "attempts": 16,
+      "statuses": {
+        "200": 8,
+        "409": 8
+      },
+      "overlappingPairs": 8,
+      "unexpectedPairs": 0,
+      "readbackFailures": 0,
+      "postDeleteChecks": 0
+    },
+    "delete": {
+      "attempts": 16,
+      "statuses": {
+        "200": 8,
+        "404": 8
+      },
+      "overlappingPairs": 8,
+      "unexpectedPairs": 0,
+      "readbackFailures": 0,
+      "postDeleteChecks": 8
+    }
+  }
+}

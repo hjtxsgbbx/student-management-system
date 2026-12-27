@@ -28,11 +28,17 @@ IMAGE = 'mysql:8.4.11'
 MIGRATIONS = BACKEND / 'src/main/resources/db/migration'
 STATIC = BACKEND / 'src/main/resources/static'
 ADMIN = ROOT / 'deploy/database_admin.py'
+APPROVAL_INDEX_SQL = """
+    SELECT COUNT(*)=1 AND MIN(index_type='BTREE' AND non_unique=1 AND is_visible='YES'
+                              AND column_name IS NULL AND expression IS NOT NULL AND sub_part IS NULL)
+    FROM information_schema.statistics
+    WHERE table_schema=DATABASE() AND table_name='academic_request' AND index_name='idx_approval_day'
+"""
 BUSINESS_TABLES = {'teacher', 'school_class', 'student', 'course', 'course_group',
                    'scoresheet', 'course_member', 'score', 'grade_feedback', 'id_seq',
                    'auth_session', 'grade_audit_event',
                    'campus_mutex', 'campus_admin', 'campus_hold', 'campus_term', 'campus_offering',
-                   'campus_notice', 'campus_program', 'campus_transfer', 'campus_log', 'campus_room',
+                   'campus_notice', 'campus_program', 'campus_transfer', 'campus_log', 'schedule_log_ref', 'campus_room',
                    'campus_session', 'campus_attendance', 'campus_attendance_change', 'campus_waitlist',
                    'result_review', 'result_change', 'result_scheme', 'result_component', 'result_transcript',
                    'result_required', 'auth_attempt', 'account_recovery', 'campus_leave_archive',
@@ -156,11 +162,12 @@ class Sandbox:
                 print(f'Removed this run\'s container {cid[:12]} and its anonymous volumes')
 
 
-def check_static_resources(archive: zipfile.ZipFile) -> None:
+def check_static_resources(archive: zipfile.ZipFile, *, static_root=None) -> None:
     """Bind workspace mock tests to every byte of the reviewed JAR's frontend."""
     prefix = 'BOOT-INF/classes/static/'
-    expected = {path.relative_to(STATIC).as_posix(): path
-                for path in STATIC.rglob('*') if path.is_file()}
+    root = STATIC if static_root is None else static_root
+    expected = {path.relative_to(root).as_posix(): path
+                for path in root.rglob('*') if path.is_file()}
     require(bool(expected), 'Workspace static resources are missing')
     entries = [entry.filename[len(prefix):] for entry in archive.infolist()
                if entry.filename.startswith(prefix) and not entry.is_dir()]
@@ -175,11 +182,11 @@ def check_static_resources(archive: zipfile.ZipFile) -> None:
                 + '; rebuild the reviewed JAR')
 
 
-def check_jar(jar):
+def check_jar(jar, *, static_root=None):
     require(jar.is_file(), 'JAR missing; build separately, or pass --jar / SMS_TEST_JAR')
     assert_runtime_fixture_free(jar)
     with zipfile.ZipFile(jar) as archive:
-        check_static_resources(archive)
+        check_static_resources(archive, static_root=static_root)
         names = archive.namelist()
         for migration in MIGRATIONS.glob('V*.sql'):
             name = 'BOOT-INF/classes/db/migration/' + migration.name
@@ -197,11 +204,27 @@ def check_schema(db, database):
     tables = set(db.sql(database, 'SHOW TABLES;').stdout.split())
     require(tables == BUSINESS_TABLES | {'flyway_schema_history'}, 'Unexpected final table set')
     history = db.sql(database, 'SELECT version,type,success FROM flyway_schema_history ORDER BY installed_rank;').stdout.splitlines()
-    later = [f'{v}\tSQL\t1' for v in range(2, 12)]
+    later = [f'{v}\tSQL\t1' for v in range(2, 16)]
     require(history in (['1\tSQL\t1', *later], ['1\tBASELINE\t1', *later]),
-            'Expected V1+V2+V3+V4+V5+V6+V7+V8+V9+V10+V11, or explicit baseline 1+V2+V3+V4+V5+V6+V7+V8+V9+V10+V11')
+            'Expected V1 or explicit baseline 1 followed by V2 through V15')
+    require(db.sql(database, APPROVAL_INDEX_SQL).stdout.strip() == '1',
+            'Missing or invalid approval day functional index')
+    submitted = db.sql(database, "SELECT column_name,data_type,character_maximum_length,is_nullable "
+        "FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='academic_request' "
+        "AND column_name IN ('submitted_name','submitted_code') ORDER BY column_name").stdout.split()
+    require(submitted == ['submitted_code','varchar','20','YES','submitted_name','varchar','100','YES'],
+            'Unexpected application course snapshot columns')
     widths = db.sql(database, "SELECT character_maximum_length FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name IN ('teacher','student') AND column_name='password' ORDER BY table_name;").stdout.split()
     require(widths == ['255', '255'], 'Account hash columns were not widened')
+    details = db.sql(database, "SELECT data_type,character_maximum_length,is_nullable "
+                     "FROM information_schema.columns WHERE table_schema=DATABASE() "
+                     "AND table_name='campus_log' AND column_name='details'").stdout.split()
+    require(details == ['varchar', '4096', 'NO'], 'Unexpected schedule audit column definition')
+    refs = db.sql(database, "SELECT index_name,GROUP_CONCAT(column_name ORDER BY seq_in_index) "
+                  "FROM information_schema.statistics WHERE table_schema=DATABASE() "
+                  "AND table_name='schedule_log_ref' GROUP BY index_name;").stdout.splitlines()
+    require({'PRIMARY\tref_kind,ref_id,event_id', 'idx_schedule_log_event\tevent_id'} <= set(refs),
+            'Schedule log lookup or event index missing or misordered')
     indexes = set(db.sql(database, "SELECT DISTINCT index_name FROM information_schema.statistics WHERE table_schema=DATABASE();").stdout.split())
     require({'idx_lesson_course', 'idx_lesson_inbox'} <= indexes, 'Lesson lookup indexes missing')
     require({'idx_student_class', 'idx_member_group', 'idx_group_course', 'idx_sheet_course', 'idx_course_owner',
@@ -242,7 +265,131 @@ def verify_empty(db, jar):
         require(status == 200 and api(base, 'GET', '/api/me', token=payload['token'])[1]['role'] == 'ADMIN',
                 'Initial office account unavailable')
         require(db.call(init, env=env, timeout=180, check=False).returncode != 0, 'Repeated bootstrap must fail')
-    print('PASS: empty database -> V1+V2+V3+V4+V5+V6+V7+V8+V9+V10+V11, no demo seeds, counters, indexes, production probes', flush=True)
+    print('PASS: empty database -> V1 through V15, no demo seeds, counters, indexes, production probes', flush=True)
+
+
+def verify_schedule_backfill(db, database, jar):
+    with test_server('--spring.profiles.active=prod', '--spring.flyway.target=12',
+                     env=db.app_env(database), jar=jar):
+        history = db.sql(database, 'SELECT version FROM flyway_schema_history '
+                         'WHERE success=1 ORDER BY installed_rank').stdout.splitlines()
+        require(history == [str(i) for i in range(1, 13)], 'Expected a fresh V12 database')
+
+    entries = []
+    session = 'b' * 32
+    application = 'a' * 32
+    hundred = [f'{i:032x}' for i in range(100)]
+
+    def log(actor='ADMIN · office', action='直接排课', app='-', kind='CLASS', ids=session, request_id=None):
+        event = f'ae{len(entries):030x}'
+        details = f'请求号={request_id or event} | 申请号={app} | 类型={kind} | 课次={ids}'
+        # Hex literals preserve quotes, backslashes and control characters across the CLI.
+        values = ','.join(f"CONVERT(0x{s.encode().hex()} USING utf8mb4)" for s in (event, actor, action, details))
+        entries.append(f"({values},NOW(6))")
+        return event
+
+    direct = log(actor='ADMIN · ' + '师' * 32)
+    exam = log(actor='TEACHER · teacher', kind='EXAM', ids=','.join(hundred))
+    approved = log(action='批准补课', app=application, ids=session + ',' + application)
+    expected = [f'{direct}\tS\t{session}', f'{approved}\tA\t{application}', f'{approved}\tS\t{session}',
+                f'{approved}\tS\t{application}', *(f'{exam}\tS\t{sid}' for sid in hundred)]
+    for actor in ('STUDENT · student', 'admin · ops', 'ADMIN · ', 'ADMIN · ' + '师' * 33, 'ADMIN · ops\n'):
+        log(actor=actor)
+    log(action='直接排课 ')
+    log(app=application)
+    log(action='批准补课')
+    log(action='批准补课', app=application, actor='TEACHER · teacher')
+    log(action='批准补课', app=application, kind='EXAM')
+    log(action='批准补课', app=application.upper())
+    log(request_id='f' * 32)
+    log(request_id=f'AE{len(entries):030x}')
+    log(kind='class')
+    log(kind='OTHER')
+    for ids in ('', session.upper(), session + '\n', session + ' ', session + ',', session + ',"]\\',
+                ','.join([*hundred, session]), ','.join([*hundred[:-1], hundred[0]])):
+        log(action='批准补课', app=application, ids=ids)
+
+    db.sql(database, 'INSERT INTO campus_log(event_id,actor,action_name,details,created_at) VALUES '
+           + ','.join(entries))
+    snapshot = 'SELECT event_id,HEX(actor),HEX(action_name),HEX(details),created_at FROM campus_log ORDER BY event_id'
+    before = db.sql(database, snapshot).stdout
+    db.admin(jar, database, 'migrate', '--confirm-database', database)
+    check_schema(db, database)
+    require(db.sql(database, snapshot).stdout == before, 'V13 changed existing logs')
+    actual = db.sql(database, 'SELECT event_id,ref_kind,ref_id FROM schedule_log_ref').stdout.splitlines()
+    require(sorted(actual) == sorted(expected), 'V13 accepted an invalid batch or missed a valid reference')
+    for kind in ('s', 'a', 'X'):
+        result = db.sql(database, f"INSERT INTO schedule_log_ref VALUES ('{direct}','{kind}','{application}')",
+                        check=False)
+        require(result.returncode != 0 and '3819' in result.stderr, 'Expected a ref_kind CHECK violation')
+    db.sql(database, f"DELETE FROM campus_log WHERE event_id='{approved}'")
+    actual = db.sql(database, 'SELECT event_id,ref_kind,ref_id FROM schedule_log_ref').stdout.splitlines()
+    require(sorted(actual) == sorted(row for row in expected if not row.startswith(approved)),
+            'Deleting a log must cascade to exactly its own references')
+    print('PASS: V12 -> V13 schedule references, 100 sessions, invalid batches, original logs and cascade', flush=True)
+
+
+def verify_approval_day_upgrade(db, database, jar):
+    """Exercise V14 and V15 on a populated V13 schema, including malformed historical slot text."""
+    from check_docs import approval_day_expression
+
+    def sql(query):
+        return db.sql(database, query).stdout.strip()
+
+    with test_server('--spring.profiles.active=prod', '--spring.flyway.target=13',
+                     env=db.app_env(database), jar=jar):
+        history = sql('SELECT version,type,success FROM flyway_schema_history ORDER BY installed_rank')
+        require(history.splitlines() == [f'{v}\tSQL\t1' for v in range(1, 14)], 'Expected a fresh V13 database')
+        require(sql(APPROVAL_INDEX_SQL) == '0', 'Approval day index must first appear in V14')
+
+    single = json.dumps(dict(courseId="crs", roomId="rm", date="2037-09-14", start="09:00", end="10:30"))
+    weekly = json.dumps(dict(firstDate="2037-09-07", roomId="rm", duration=90, weeklyStarts=[540, 615]))
+    slots = {
+        'direct': single,
+        'escaped': single.replace('2037', r'\u0032037'),
+        'weekly': weekly,
+        'other': single.replace('09-14', '09-15'),
+        'invalid': '{"date":',
+        'deep': '[' * 110 + ']' * 110,
+        'unknown': single.replace('09-14', '09-14T00:00:00'),
+        'empty': None,
+    }
+    sql("INSERT INTO campus_term(term_id,title,starts_on,ends_on) VALUES ('fall','Fall','2037-09-01','2037-12-31')")
+    values = []
+    for rid, raw in slots.items():
+        slot = 'NULL' if raw is None else f'CONVERT(0x{raw.encode().hex()} USING utf8mb4)'
+        values.append(f"('{rid}','EXTRA','t','TEACHER','Teacher','fall','crs','t',{slot},"
+                      "'Legacy','verification','APPROVED',1,NOW())")
+    sql('INSERT INTO academic_request(request_id,kind,actor_id,actor_role,actor_name,term_id,course_id,'
+        'teacher_id,proposed_slot,summary,reason,status,version,submitted_at) VALUES ' + ','.join(values))
+    columns = sql("SELECT GROUP_CONCAT(column_name ORDER BY ordinal_position) FROM information_schema.columns "
+                  "WHERE table_schema=DATABASE() AND table_name='academic_request'")
+    snapshot = f'SELECT {columns} FROM academic_request ORDER BY request_id'
+    before = sql(snapshot)
+    require(len(before.splitlines()) == len(slots), 'Incomplete V13 approval sample')
+    db.admin(jar, database, 'migrate', '--confirm-database', database)
+    check_schema(db, database)
+    require(sql(snapshot) == before, 'V14 or V15 changed historical requests')
+    require(sql('SELECT COUNT(*) FROM academic_request WHERE submitted_name IS NOT NULL '
+                'OR submitted_code IS NOT NULL') == '0', 'Legacy titles must not be inferred during migration')
+
+    key = approval_day_expression((MIGRATIONS / 'V14__approval_day_index.sql').read_text('utf-8-sig'))
+    # Force the tiny fixture to use this index. The access type distinguishes a lookup from a full index scan.
+    query = f'SELECT request_id FROM academic_request FORCE INDEX (idx_approval_day) WHERE {key}'
+    lookup = query + " IN ('D2037-09-14','W2037-09-07')"
+    plan = sql('EXPLAIN FORMAT=TRADITIONAL ' + lookup).split('\t')
+    require(len(plan) >= 7 and plan[4] == 'range' and plan[6] == 'idx_approval_day',
+            'Approval day predicate did not use indexed ranges')
+    require(sorted(sql(lookup).splitlines()) == ['direct', 'escaped', 'weekly'],
+            'V14 did not index the existing single and weekly dates')
+    require(sorted(sql(query + " = '?'").splitlines()) == ['deep', 'empty', 'invalid', 'unknown'],
+            'Unknown historical formats must stay eligible for Java validation')
+    moved = sql("START TRANSACTION; UPDATE academic_request SET proposed_slot="
+                "REPLACE(proposed_slot,'09-14','09-15') WHERE request_id='direct'; " + lookup + '; ROLLBACK;')
+    require(sorted(moved.splitlines()) == ['escaped', 'weekly'] and sql(snapshot) == before
+            and sorted(sql(lookup).splitlines()) == ['direct', 'escaped', 'weekly'],
+            'Approval day index did not follow a transactional edit and rollback')
+    print('PASS: V13 -> V15, 8 historical requests unchanged, date ranges, fallback and rollback', flush=True)
 
 
 def verify_environment_isolation():
@@ -424,7 +571,7 @@ INSERT INTO id_seq VALUES ('course',900);
         for old in (first, second):
             require(api(base, 'GET', '/api/me', token=old)[0] == 401, 'Password change did not revoke all sessions')
         login(base, new_password)
-    print('PASS: old schema refuses auto-baseline -> explicit baseline 1 -> V2+V3+V4+V5+V6+V7+V8+V9+V10+V11; plaintext rejection, offline conversion, restart, revocation, expiry, password change', flush=True)
+    print('PASS: old schema refuses auto-baseline -> explicit baseline 1 -> V2 through V15; plaintext rejection, offline conversion, restart, revocation, expiry, password change', flush=True)
 
 
 def stage_failure_message(name: str, output: str, db: Sandbox | None, reason: str) -> str:
@@ -576,8 +723,11 @@ def verify_campus_races(db, database, base, admin, owner):
                          body={'sheetId': 'sh_03a', 'studentId': 'stu_0101', 'version': 5,
                                'kind': 'RETAKE', 'score': 66, 'reason': '重修通过'})
     require(code == 200, 'Cannot propose a grade change')
-    decisions = race([admin, other], '/api/results/changes/' + proposal['id'] + '/decision',
-                     {'approve': True, 'decision': '复核通过'})
+    decision_path = '/api/results/changes/' + proposal['id']
+    code, preview = api(base, 'GET', decision_path + '/impact', token=admin)
+    require(code == 200 and preview['version'] == 5, 'Missing approval preview')
+    decisions = race([admin, other], decision_path + '/decision',
+                     {'approve': True, 'decision': '复核通过', 'preview': preview})
     require(sorted(status for status, _ in decisions) == [200, 409], 'Competing reviewers both committed or failed')
     proof = db.sql(database, """
         SELECT version FROM scoresheet WHERE scoresheet_id='sh_03a';
@@ -688,6 +838,7 @@ def verify_demo(db, jar, skip_e2e, workers=1):
         for filename in ('01-schema.sql', '02-data.sql', '03-indexes-mysql.sql', '01-schema.sql'):
             db.sql(database, (BACKEND / 'sql' / filename).read_text(encoding='utf-8'))
         require(set(db.sql(database, 'SHOW TABLES;').stdout.split()) == BUSINESS_TABLES, 'Unexpected demo table set')
+        require(db.sql(database, APPROVAL_INDEX_SQL).stdout.strip() == '1', 'Missing demo approval day index')
         require(db.sql(database, "SELECT COUNT(*) FROM student; SELECT name FROM teacher WHERE teacher_id='t_01';").stdout.splitlines()
                 == ['33', '李明'], 'Demo seed or Unicode encoding is incorrect')
         env = dict(db.app_env(database, demo=True), SMS_TEST_JAR=str(jar),
@@ -766,6 +917,8 @@ def main():
             return 0
         verify_empty(db, jar)
         verify_legacy(db, jar)
+        verify_schedule_backfill(db, db.create_database('schedule'), jar)
+        verify_approval_day_upgrade(db, db.create_database('approval'), jar)
         if not args.migrations_only:
             verify_campus(db, jar)
             verify_demo(db, jar, args.skip_e2e, args.workers)

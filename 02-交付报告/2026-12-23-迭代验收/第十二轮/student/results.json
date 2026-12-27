@@ -1,0 +1,76 @@
+{
+  "jar": "891064a596c3a65f5dba112a75fa1097c5e425d7174b9c999d50616b4823c300",
+  "fixture": "077c9cbbb50b955ff35a53e11c7984a8236797f29d756623b3992cb2a6d09880",
+  "delta": "\nUPDATE student SET class_id=NULL WHERE student_id='stu_0407';\nUPDATE score SET score=87.5 WHERE scoresheet_id='sh_02a' AND student_id='stu_0101';\nUPDATE scoresheet SET status='CONFIRMED',confirmed_by='t_01',confirmed_at='2026-09-30 10:30:00'\nWHERE scoresheet_id='sh_02a';\n",
+  "edge": "159.0.4402.72",
+  "four": {
+    "courses": {
+      "title": "已选课程",
+      "items": [
+        [
+          "JavaWeb 应用开发",
+          "—",
+          "未公布"
+        ],
+        [
+          "Web 前端基础",
+          "87.5",
+          "已通过"
+        ],
+        [
+          "数据库应用",
+          "42.0",
+          "未通过"
+        ],
+        [
+          "Python 程序设计（提高）",
+          "0.0",
+          "未通过"
+        ]
+      ],
+      "empty": false,
+      "screenshot": "c1d8120849bc488dec80c73e92dd2aab7a2981258e9aebf481ccc281ec306a6d"
+    },
+    "grades": {
+      "title": "张伟　/　2026计算机应用1班",
+      "items": [
+        [
+          "JavaWeb 应用开发",
+          "—",
+          "未公布"
+        ],
+        [
+          "Web 前端基础",
+          "87.5",
+          "已通过"
+        ],
+        [
+          "数据库应用",
+          "42.0",
+          "未通过"
+        ],
+        [
+          "Python 程序设计（提高）",
+          "0.0",
+          "未通过"
+        ]
+      ],
+      "empty": false,
+      "screenshot": "89bf455811137c1dfe390a317176cab7d9f466dfed00ae9a4fa9a1a6da7927b7"
+    }
+  },
+  "empty": {
+    "courses": {
+      "title": "已选课程",
+      "items": [],
+      "empty": true,
+      "screenshot": "2bdff2a4c4665227b4bbab7efba3806b6dc5bf59db5f4f477b6af828d7c9bf0e"
+    },
+    "grades": {
+      "title": "岳鹏　/　未分班",
+      "items": [],
+      "empty": true,
+      "screenshot": "05496b8a2fa8c654483d304af74ce5b4bfaddf8c7cb6aab312089e58247e2d4b"
+    }
+  }
+}

@@ -9,6 +9,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 class AcademicWorkflowTest extends ApiTestSupport {
     private static final String ROOT = "/api/academic";
@@ -472,12 +473,138 @@ class AcademicWorkflowTest extends ApiTestSupport {
         assertThat(count("campus_session WHERE course_id='wf1' AND session_date='2030-01-03'")).isZero();
         decision(move,admin,1,"APPROVE",200);
         assertThat(count("campus_session WHERE course_id='wf1' AND session_date='2030-01-03'")).isOne();
+        jdbc.update("UPDATE course SET name='课程1 · 分组 → 实验' WHERE course_id='wf1'");
         String extra=request(teacher,"\"kind\":\"EXTRA\","+slot.replace("01-03","01-04"));
         decision(extra,admin,1,"APPROVE",200);
         assertThat(count("campus_session WHERE course_id='wf1'")).isEqualTo(2);
         String cancel=request(teacher,"\"kind\":\"CANCEL\",\"sessionId\":\""+lesson+"\",\"sessionVersion\":2");
         decision(cancel,admin,1,"APPROVE",200);
         assertThat(count("campus_session WHERE course_id='wf1'")).isOne();
+        checkApprovedPages(extra);
+    }
+
+    @Test
+    void approvedNamesKeepSupplementaryCharactersAcrossRenames() throws Exception {
+        String original="𠮷".repeat(99)+"甲", current="𠮷".repeat(99)+"乙";
+        jdbc.update("UPDATE course SET name=? WHERE course_id='wf1'",original);
+        String id=request(teacher,"\"kind\":\"EXTRA\",\"slot\":{\"courseId\":\"wf1\",\"date\":\"2030-01-04\","
+                +"\"roomId\":\"rm_a\",\"start\":\"08:00\",\"end\":\"09:00\"}");
+        decision(id,admin,1,"APPROVE",200);
+        jdbc.update("UPDATE course SET name=? WHERE course_id='wf1'",current);
+        String query=ROOT+"?approvedQuery=";
+        for (String name : new String[]{original,current}) {
+            JsonNode result=ok(getReq(query+name,admin));
+            assertThat(result.at("/page/total").asInt()).isEqualTo(1);
+            assertThat(result.at("/requests/0/request_id").asText()).isEqualTo(id);
+            assertThat(result.at("/requests/0/submittedCourseName").asText()).isEqualTo(original);
+            assertThat(result.at("/requests/0/courseName").asText()).isEqualTo(current);
+        }
+        String limit="𠮷".repeat(120);
+        assertThat(ok(getReq(query+limit,admin)).at("/page/total").asInt()).isZero();
+        expect(400,getReq(query+limit+"甲",admin));
+        expect(403,getReq(query+original,teacher));
+    }
+
+    @Test
+    void submittedIdentitySurvivesAmbiguousTitleButLegacyRowsStayUnlabeled() throws Exception {
+        String name="数据分组 · 甲 → 2030-01-04 08:00–09:00 实验";
+        jdbc.update("UPDATE course SET name=? WHERE course_id='wf1'",name);
+        String id=request(teacher,"\"kind\":\"EXTRA\",\"slot\":{\"courseId\":\"wf1\",\"date\":\"2030-01-04\","
+                +"\"roomId\":\"rm_a\",\"start\":\"08:00\",\"end\":\"09:00\"}");
+        decision(id,admin,1,"APPROVE",200);
+        jdbc.update("UPDATE course SET name='新实验',code='WF-NEW' WHERE course_id='wf1'");
+        jdbc.update("UPDATE campus_offering SET subject_code='NEW' WHERE course_id='wf1'");
+        String query=ROOT+"?approvedQuery=";
+        for (String path : new String[]{query+"数据分组",query+"WF-1",query+"20300104",ROOT+"?requestId="+id}) {
+            var row=ok(getReq(path,admin)).at("/requests/0");
+            assertThat(row.path("submittedCourseName").asText()).isEqualTo(name);
+            assertThat(row.path("submittedSubjectCode").asText()).isEqualTo("WF-1");
+            assertThat(row.path("courseName").asText()).isEqualTo("新实验");
+            assertThat(row.has("submitted_name") || row.has("submitted_code")).isFalse();
+        }
+        for (String term : new String[]{"\ufeff#\u00a0数据分组\u202f","#\u202fWF-1"}) {
+            var matching=ok(mvc.perform(get(ROOT).param("approvedQuery",term).header("Authorization","Bearer "+admin)));
+            assertThat(matching.at("/requests/0/request_id").asText()).isEqualTo(id);
+        }
+        expect(400,mvc.perform(get(ROOT).param("approvedQuery","#\u00a0\u202f\ufeff").header("Authorization","Bearer "+admin)));
+        var mine=ok(getReq(ROOT+"?requestId="+id,teacher)).at("/requests/0");
+        assertThat(mine.path("request_id").asText()).isEqualTo(id);
+        assertThat(mine.has("submitted_name") || mine.has("submitted_code") || mine.has("submittedCourseName")).isFalse();
+        jdbc.update("UPDATE academic_request SET submitted_name=NULL,submitted_code=NULL WHERE request_id=?",id);
+        assertThat(ok(getReq(query+"数据分组",admin)).at("/page/total").asInt()).isZero();
+        var legacy=ok(getReq(query+"20300104",admin)).at("/requests/0");
+        assertThat(legacy.path("request_id").asText()).isEqualTo(id);
+        assertThat(legacy.has("submittedCourseName")).isFalse();
+        jdbc.update("UPDATE academic_request SET summary=REPLACE(summary,?,?) WHERE request_id=?",name,"旧课程",id);
+        assertThat(ok(getReq(query+"旧课程",admin)).at("/requests/0/submittedCourseName").asText()).isEqualTo("旧课程");
+    }
+
+    private void checkApprovedPages(String extra) throws Exception {
+        jdbc.update("UPDATE course SET name='新版实验课' WHERE course_id='wf1'");
+        String query=ROOT+"?approvedQuery=";
+        for (String actor:new String[]{teacher,student,peer}) {
+            expect(403,getReq(query+"新版",actor));
+            expect(403,getReq(query+"&requestId="+extra,actor));
+        }
+        expect(400,getReq(query+"新版&requestId="+extra,admin));
+        expect(400,getReq(query+"新版&page=0",admin));
+        for (String invalid:new String[]{"","20300229","0000-01-01","2030/01/04","x".repeat(121)})
+            expect(400,getReq(query+invalid,admin));
+        JsonNode old=ok(getReq(query+"分组",admin)).at("/requests/0");
+        for (String field:new String[]{"reason","amount","evidence","teacher_note","proposed_slot","actor_id"})
+            assertThat(old.has(field)).as(field).isFalse();
+        assertThat(old.path("submittedCourseName").asText()).isEqualTo("课程1 · 分组 → 实验");
+        assertThat(old.path("courseName").asText()).isEqualTo("新版实验课");
+        assertThat(old.path("request_id").asText()).isEqualTo(extra);
+        assertThat(ok(getReq(query+"新版",admin)).at("/requests/0")).isEqualTo(old);
+        assertThat(ok(getReq(query+"20300104",admin)).at("/requests/0")).isEqualTo(old);
+        assertThat(ok(getReq(query+"2030-01-04",admin)).at("/requests/0")).isEqualTo(old);
+        assertThat(ok(getReq(query+"2030-01-03",admin)).at("/page/total").asInt()).isZero();
+        // 501 same-time, same-name archived requests precede the actual approval. Their legacy
+        // summary has no unambiguous title. The original still has to appear exactly once.
+        jdbc.update("""
+                INSERT INTO academic_request(request_id,kind,actor_id,actor_role,actor_name,term_id,course_id,
+                        teacher_id,proposed_slot,summary,reason,status,version,submitted_at)
+                SELECT LPAD(CAST(x AS VARCHAR),32,'0'),kind,actor_id,actor_role,actor_name,term_id,course_id,
+                       teacher_id,proposed_slot,'存档旧格式','旧理由',status,version,'2099-01-01 10:00:00'
+                FROM academic_request CROSS JOIN SYSTEM_RANGE(1,501) WHERE request_id=?
+                """,extra);
+        assertThat(ok(getReq(query+"分组",admin)).at("/requests/0")).isEqualTo(old);
+        assertThat(ok(getReq(query+"存档",admin)).at("/page/total").asInt()).isZero();
+        JsonNode first=ok(getReq(query+"新版",admin));
+        String version=first.path("resultVersion").asText();
+        assertThat(version).matches("[0-9a-f]{64}");
+        JsonNode second=ok(getReq(query+"新版&page=2",admin));
+        assertThat(second.path("resultVersion").asText()).isEqualTo(version);
+        assertThat(second.at("/page/total").asInt()).isEqualTo(502);
+        assertThat(second.path("requests").size()).isEqualTo(25);
+        assertThat(second.at("/requests/0/request_id").asText()).isEqualTo("%032d".formatted(476));
+        assertThat(second.at("/requests/0").has("submittedCourseName")).isFalse();
+        JsonNode last=ok(getReq(query+"新版&page=999",admin));
+        assertThat(last.at("/page/page").asInt()).isEqualTo(21);
+        assertThat(last.path("requests").size()).isEqualTo(2);
+        assertThat(last.at("/requests/1")).isEqualTo(old);
+        assertThat(last.path("resultVersion").asText()).isEqualTo(version);
+
+        // A new first result pushes the previous boundary onto page two. The browser must
+        // be able to reject this result, even if the next change only alters an off-page title.
+        jdbc.update("""
+                INSERT INTO academic_request(request_id,kind,actor_id,actor_role,actor_name,term_id,course_id,
+                        teacher_id,proposed_slot,summary,reason,status,version,submitted_at)
+                SELECT ?,kind,actor_id,actor_role,actor_name,term_id,course_id,
+                       teacher_id,proposed_slot,summary,reason,status,version,'2099-01-02 10:00:00'
+                FROM academic_request WHERE request_id=?
+                ""","%032d".formatted(502),extra);
+        JsonNode shifted=ok(getReq(query+"新版&page=2",admin));
+        assertThat(shifted.at("/requests/0")).isEqualTo(first.at("/requests/24"));
+        String shiftedVersion=shifted.path("resultVersion").asText();
+        assertThat(shiftedVersion).matches("[0-9a-f]{64}").isNotEqualTo(version);
+        jdbc.update("UPDATE academic_request SET summary='另一份归档' WHERE request_id=?",extra);
+        JsonNode retitled=ok(getReq(query+"新版&page=2",admin));
+        assertThat(retitled.path("requests")).isEqualTo(shifted.path("requests"));
+        assertThat(retitled.path("resultVersion")).isNotEqualTo(shifted.path("resultVersion"));
+        jdbc.update("UPDATE course SET name='新版实验课二' WHERE course_id='wf1'");
+        assertThat(ok(getReq(query+"新版",admin)).path("resultVersion")).isNotEqualTo(retitled.path("resultVersion"));
     }
 
     @Test

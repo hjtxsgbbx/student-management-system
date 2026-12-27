@@ -1,0 +1,201 @@
+{
+  "captureSha256": "47dddfc523571c4fa9351b7c39fd3fd865ed9e31220610a2b91b037525eecabd",
+  "versions": {
+    "python": "3.12.8",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "highs": "1.12.0"
+  },
+  "objectives": [
+    "changedWeeks",
+    "maxAbsMinutes",
+    "sumAbsMinutes",
+    "switches"
+  ],
+  "cases": {
+    "early": {
+      "enumeration": {
+        "available": [
+          25,
+          9,
+          14,
+          13
+        ],
+        "remaining": [
+          40950,
+          1638,
+          30,
+          2,
+          1
+        ],
+        "tiedAfterThree": [
+          {
+            "starts": [
+              "09:00",
+              "07:00",
+              "07:30",
+              "07:30"
+            ],
+            "score": [
+              3,
+              120,
+              300,
+              2
+            ]
+          },
+          {
+            "starts": [
+              "09:00",
+              "07:00",
+              "10:30",
+              "07:30"
+            ],
+            "score": [
+              3,
+              120,
+              300,
+              3
+            ]
+          }
+        ]
+      },
+      "highs": [
+        {
+          "status": "Optimal",
+          "value": 3,
+          "dualBound": 3.0,
+          "gap": 0.0
+        },
+        {
+          "status": "Optimal",
+          "value": 120,
+          "dualBound": 120.0,
+          "gap": 0.0
+        },
+        {
+          "status": "Optimal",
+          "value": 300,
+          "dualBound": 300.0,
+          "gap": 0.0
+        },
+        {
+          "status": "Optimal",
+          "value": 2,
+          "dualBound": 2.0,
+          "gap": 0.0,
+          "starts": [
+            "09:00",
+            "07:00",
+            "07:30",
+            "07:30"
+          ]
+        },
+        {
+          "status": "Optimal",
+          "value": 3,
+          "dualBound": 3.0,
+          "gap": 0.0,
+          "starts": [
+            "09:00",
+            "07:00",
+            "10:30",
+            "07:30"
+          ]
+        }
+      ],
+      "matchedCells": 100
+    },
+    "late": {
+      "enumeration": {
+        "available": [
+          25,
+          9,
+          14,
+          13
+        ],
+        "remaining": [
+          40950,
+          1638,
+          30,
+          2,
+          1
+        ],
+        "tiedAfterThree": [
+          {
+            "starts": [
+              "09:00",
+              "07:00",
+              "10:30",
+              "10:30"
+            ],
+            "score": [
+              3,
+              120,
+              300,
+              2
+            ]
+          },
+          {
+            "starts": [
+              "09:00",
+              "07:00",
+              "07:30",
+              "10:30"
+            ],
+            "score": [
+              3,
+              120,
+              300,
+              3
+            ]
+          }
+        ]
+      },
+      "highs": [
+        {
+          "status": "Optimal",
+          "value": 3,
+          "dualBound": 3.0,
+          "gap": 0.0
+        },
+        {
+          "status": "Optimal",
+          "value": 120,
+          "dualBound": 120.0,
+          "gap": 0.0
+        },
+        {
+          "status": "Optimal",
+          "value": 300,
+          "dualBound": 300.0,
+          "gap": 0.0
+        },
+        {
+          "status": "Optimal",
+          "value": 2,
+          "dualBound": 2.0,
+          "gap": 0.0,
+          "starts": [
+            "09:00",
+            "07:00",
+            "10:30",
+            "10:30"
+          ]
+        },
+        {
+          "status": "Optimal",
+          "value": 3,
+          "dualBound": 3.0,
+          "gap": 0.0,
+          "starts": [
+            "09:00",
+            "07:00",
+            "07:30",
+            "10:30"
+          ]
+        }
+      ],
+      "matchedCells": 100
+    }
+  }
+}

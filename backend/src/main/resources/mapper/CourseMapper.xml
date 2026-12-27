@@ -41,7 +41,8 @@
         <include refid="statFrom"/>
         WHERE c.owner_teacher_id = #{teacherId}
         <if test="q != null and q != ''">
-            AND (COALESCE(o.subject_code, c.code) LIKE CONCAT('%', #{q}, '%') OR c.name LIKE CONCAT('%', #{q}, '%'))
+            AND (COALESCE(o.subject_code, c.code) LIKE CONCAT('%', #{q}, '%') ESCAPE '!'
+                OR c.name LIKE CONCAT('%', #{q}, '%') ESCAPE '!')
         </if>
         <include refid="statGroup"/>
         ORDER BY c.created_at, c.course_id

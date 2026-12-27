@@ -28,7 +28,7 @@ const Staff = (() => {
     const admin = me.role === 'ADMIN';
     const path = location.hash.split('?')[0];
     const active = opts.activeKey;
-    const title = admin ? '山河教务' : '山河讲堂';
+    const title = me.coreTeaching ? '基础教学' : admin ? '山河教务' : '山河讲堂';
     const campus = admin || active==='campus';
     const pages = admin ? me.navigation : [{key:'dashboard',label:'我的看板',to:'/teacher/dashboard'},...me.navigation];
     const labels = {dashboard:['教学概览','概览'], courses:['我的课程','课程'], directory:['班级目录','班级'], campus:['教务概览','概览']};
@@ -54,7 +54,7 @@ const Staff = (() => {
     const context = local ? panel('app-sidebar',opts.sideTitle,opts.sideHtml) : '';
     const actions = opts.topRight || '';
     const subtitle = [me.name,admin?'教务员':'教师',me.department].filter(Boolean).join(' · ');
-    document.title = (opts.topTitle || title) + ' · 学序 Folio';
+    document.title = (opts.topTitle || title) + (me.coreTeaching ? ' · 基础教学' : ' · 扩展版') + ' · 学序 Folio';
     return `<div class="shell staff" data-role="${me.role}" data-view="${esc(active)}" data-page="${esc(path.slice(2).replaceAll('/','-'))}" data-route="${esc(location.hash)}">
       <a class="skip-link" href="#main-content">跳至主要内容</a>
       <header class="scholar-head">

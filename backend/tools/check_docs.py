@@ -9,7 +9,7 @@
     1. 总览表：根 README 工程概览、后端 README §一 里那些"就是总数"的行
     2. 测试分类表：每个类的定义数、行数、合计与源码一致
     3. 项目 Markdown 中的本地行内链接与图片
-    4. 部署契约：双 schema、V1–V11、审计 fixture、种子与测试入口的静态一致性
+    4. 部署契约：双 schema、V1–V15、审计 fixture、种子与测试入口的静态一致性
 
 用法（在 backend/ 下）：
     python tools/check_docs.py
@@ -51,6 +51,14 @@ def walk_java(root):
                 yield os.path.join(dirpath, f)
 
 
+def display_path(path):
+    """Test documents can be in a temporary folder on another Windows drive."""
+    try:
+        return os.path.relpath(path, PROJECT)
+    except ValueError:
+        return os.path.abspath(path)
+
+
 def count_in(path, pattern):
     with open(path, encoding="utf-8", errors="replace") as fh:
         return sum(len(re.findall(pattern, line)) for line in fh)
@@ -88,7 +96,7 @@ def check_summary_table(path, facts, problems):
     if not os.path.exists(path):
         return
     labels = {"接口": "接口", "数据表": "数据表", "Java 类": "Java 类", "Mapper": "Mapper"}
-    rel = os.path.relpath(path, PROJECT)
+    rel = display_path(path)
     with open(path, encoding="utf-8", errors="replace") as fh:
         for lineno, line in enumerate(fh, 1):
             m = re.match(r"\|\s*([^|]{1,12}?)\s*\|\s*(.*)$", line.strip())
@@ -117,7 +125,7 @@ def check_summary_table(path, facts, problems):
 def check_current_test_count(path, facts, problems):
     if not os.path.isfile(path):
         return  # check_links reports missing required documents.
-    rel = os.path.relpath(path, PROJECT)
+    rel = display_path(path)
     with open(path, encoding="utf-8") as source:
         for lineno, line in enumerate(source, 1):
             if not re.match(r"\|\s*测试\s*\|", line):
@@ -136,7 +144,7 @@ def check_test_table(path, facts, problems, counts):
     """`**86 个用例，0 失败**，分 7 个测试类` + 一张每行一个测试类的表，三者必须自洽。"""
     if not os.path.exists(path):
         return
-    rel = os.path.relpath(path, PROJECT)
+    rel = display_path(path)
     with open(path, encoding="utf-8", errors="replace") as fh:
         lines = fh.readlines()
 
@@ -248,6 +256,46 @@ def table_definitions(text):
         r"CREATE TABLE IF NOT EXISTS (\w+)\s*\(.*?\)\s*(?:ENGINE=[^;]+)?;", text, re.S | re.I)}
 
 
+def expected_h2_table(table, mysql_ddl):
+    """Translate only course-title columns from code points to UTF-16."""
+    field = {"course": "name", "grade_audit_event": "course_name",
+             "result_required": "course_name", "academic_request": "submitted_name"}.get(table)
+    if not field:
+        return mysql_ddl
+    nullable = "null" if table == "academic_request" else "not null"
+    old = f" {field} varchar(100) {nullable},"
+    if mysql_ddl.count(old) != 1:
+        raise ValueError(f"{table}.{field} 须保留 MySQL utf8mb4 的 100 字符上限")
+    return mysql_ddl.replace(old, f" {field} varchar(200) {nullable},")
+
+
+def approval_day_expression(migration):
+    # sql_normalized lowercases quoted JSON paths. Keep these comparisons case-sensitive.
+    ddl = re.sub(r'(?m)^\s*--[^\n]*', '', migration)
+    match = re.fullmatch(
+        r'CREATE INDEX idx_approval_day ON academic_request \(\(\s*'
+        r'(CAST\(CASE [^;]+ END AS CHAR\(11\) CHARACTER SET utf8mb4\))\s*\)\);',
+        ' '.join(ddl.split()))
+    if not match:
+        raise ValueError('V14 仅允许创建审批日期函数索引 idx_approval_day')
+    return match[1]
+
+
+def approval_table_without_index(mysql, migration, java):
+    expression = approval_day_expression(migration)
+    index = f'INDEX idx_approval_day (( {expression} )),'
+    script = ' '.join(re.sub(r'--[^\n]*', '', mysql).split())
+    table = re.search(r'CREATE TABLE IF NOT EXISTS academic_request \([^;]+;', script)
+    if not table or script.count('idx_approval_day') != 1 or index not in table[0]:
+        raise ValueError('教学库的审批日期索引与 V14 不一致')
+    key = re.search(r'\bString APPROVAL_DAY_KEY\s*=\s*"""([^;]+)""";', java)
+    if (not key or ' '.join(key[1].split()) != expression.replace('proposed_slot', 'r.proposed_slot')
+            or not re.search(r'"AND "\s*\+\s*APPROVAL_DAY_KEY\s*\+\s*" IN \("', java)):
+        raise ValueError('审批查询使用的日期表达式与 V14 不一致')
+    # Keep every other field, constraint and index for the V8 and H2 comparisons.
+    return sql_normalized(table[0].replace(index, '', 1))
+
+
 def column_definitions(text):
     # Table columns are single lines; inline PRIMARY KEY belongs to the column contract.
     columns = {}
@@ -323,8 +371,44 @@ def check_deployment_contracts(problems):
     if index:
         v3_tables['campus_offering'] = v3_tables['campus_offering'].replace(
             'unique (term_id,subject_code)', ', '.join([*additions,index[1],*checks]))
+    v12_path = 'backend/src/main/resources/db/migration/V12__schedule_log_details.sql'
+    log_before = 'details varchar(500) not null'
+    log_after = 'details varchar(4096) not null'
+    require(sql_normalized(read(v12_path)) == f'alter table campus_log modify column {log_after};',
+            v12_path, 'V12 只允许将教务日志详情扩至 4096 字符')
+    original_log = v3_tables.get('campus_log', '')
+    require(original_log.count(log_before) == 1, v3_path, 'V3 原始日志字段不能改写')
+    v3_tables['campus_log'] = original_log.replace(log_before, log_after)
+    v13_path = 'backend/src/main/resources/db/migration/V13__schedule_log_refs.sql'
+    v13 = read(v13_path)
+    v13_tables = table_definitions(v13)
+    refs = v13_tables.get('schedule_log_ref', '')
+    require(set(v13_tables) == {'schedule_log_ref'} and all(field in refs for field in (
+        'event_id varchar(32) not null', 'ref_kind char(1) not null', 'ref_id varchar(32) not null',
+        'primary key (ref_kind,ref_id,event_id)', 'index idx_schedule_log_event (event_id)',
+        'foreign key (event_id) references campus_log(event_id) on delete cascade',
+        "check (ascii(ref_kind) in (ascii('s'),ascii('a')))")),
+        v13_path, 'V13 只新增排课日志引用表，需保留两类引用、联合主键、事件索引和级联外键')
+    statements = [s.strip() for s in sql_normalized(v13).split(';') if s.strip()]
+    require(len(statements) == 2 and statements[0] + ';' == refs
+            and statements[1].startswith('insert into schedule_log_ref (event_id,ref_kind,ref_id) ')
+            and 'from campus_log' in statements[1], v13_path, 'V13 仅建表并从教务日志回填引用')
+    v14_path = 'backend/src/main/resources/db/migration/V14__approval_day_index.sql'
+    query_path = 'backend/src/main/java/com/example/sms/schedule/ApprovalArchive.java'
+    try:
+        mysql_tables['academic_request'] = approval_table_without_index(mysql, read(v14_path), read(query_path))
+    except ValueError as error:
+        require(False, v14_path, str(error))
+    v15_path = 'backend/src/main/resources/db/migration/V15__submitted_course.sql'
+    require(sql_normalized(read(v15_path)) == (
+        'alter table academic_request add column submitted_name varchar(100) null, '
+        'add column submitted_code varchar(20) null;'), v15_path, 'V15 仅新增两个可空的申请时课程字段')
+    previous = v8_tables.get('academic_request', '')
+    v8_tables['academic_request'] = previous.replace('decided_at datetime null,',
+        'decided_at datetime null, submitted_name varchar(100) null, submitted_code varchar(20) null,')
     added = {k: ddl for k, ddl in mysql_tables.items() if k not in v1_tables and k not in v2_tables}
-    require(added == {**v3_tables, **v6_tables, **v7_tables, **v8_tables, **v9_tables, **v10_tables, **v11_tables}, v11_path, 'V3 至 V11 升级后的表必须与完整 schema 一致')
+    require(added == {**v3_tables, **v6_tables, **v7_tables, **v8_tables, **v9_tables,
+                      **v10_tables, **v11_tables, **v13_tables}, v15_path, 'V3 至 V15 升级后的表必须与完整 schema 一致')
     v4_path = 'backend/src/main/resources/db/migration/V4__course_cover.sql'
     cover_ddl = sql_normalized(read(v4_path))
     fields = ('cover_key varchar(64) null', 'cover_revision int not null default 0')
@@ -338,8 +422,13 @@ def check_deployment_contracts(problems):
     statements = [s.strip() for s in upgrade.split(';') if s.strip()]
     require(len(statements) == 23 and all(s.startswith(('create table if not exists ', 'insert into campus_mutex '))
                                          for s in statements[2:]), v3_path, 'V3 除角色升级外仅允许新表与互斥行')
-    require(mysql_tables == h2_tables and len(mysql_tables) == 46, h2_path,
-            'MySQL/H2 的 46 张表必须具有相同字段、约束及会话/审计索引')
+    try:
+        expected_h2 = {k: expected_h2_table(k, ddl) for k, ddl in mysql_tables.items()}
+    except ValueError as error:
+        require(False, mysql_path, str(error))
+        expected_h2 = {}
+    require(expected_h2 == h2_tables and len(mysql_tables) == 47, h2_path,
+            'MySQL/H2 须逐表一致，四处课程名按 100 码点对应 200 个 UTF-16 单元检查')
     require(hashlib.sha256(v1.encode('utf-8')).hexdigest() == V1_SHA256, v1_path,
             'V1 必须与 git 16c5c41:backend/sql/01-schema.sql 一致（按 LF 校验）')
     require(len(v1_tables) == 10 and set(v2_tables) == {'auth_session', 'grade_audit_event'}, v2_path,
@@ -354,7 +443,8 @@ def check_deployment_contracts(problems):
     fragment = read('backend/sql/fragments/grade-audit.sql')
     canonical = table_definitions(fragment).get('grade_audit_event')
     for tables, path in ((mysql_tables, mysql_path), (h2_tables, h2_path), (v2_tables, v2_path)):
-        require(tables.get('grade_audit_event') == canonical and bool(canonical), path,
+        audit = expected_h2.get('grade_audit_event') if path == h2_path else canonical
+        require(tables.get('grade_audit_event') == audit and bool(audit), path,
                 '完整审计 DDL 必须与 canonical fragment 一致')
         session = tables.get('auth_session', '')
         if path == v2_path:
@@ -421,8 +511,8 @@ def check_deployment_contracts(problems):
             '首位教师引导须说明安全口令输入方式')
     require(f'{len(mysql_tables)} 张应用表' in manual and '12 张业务表' not in manual, manual_path,
             f'表数口径应为 {len(mysql_tables)} 张应用表，Flyway history 另计')
-    require(all(Path(v).name in manual for v in (v8_path, v9_path, v10_path, v11_path)) and 'V1 至 V11' in manual,
-            manual_path, '手册须列出 V8、V9、V10、V11 迁移和新库版本范围')
+    require(all(Path(v).name in manual for v in (v8_path, v9_path, v10_path, v11_path, v12_path, v13_path, v14_path, v15_path))
+            and 'V1 至 V15' in manual, manual_path, '手册须列出 V8 至 V15 迁移和新库版本范围')
     for obsolete in ('backend/tools/migrate_passwords.py', '父任务负责', '未在 Linux CI 直接调用'):
         require(obsolete not in manual, manual_path, '手册仍引用过期占位 ' + obsolete)
 
@@ -435,7 +525,7 @@ def check_deployment_contracts(problems):
                 '.github/workflows/verify.yml', f'CI 缺少 {script}.py 验证')
     require('python tools/verify_mysql.py --campus-ui-only' in workflow,
             '.github/workflows/verify.yml', 'CI 缺少三端 MySQL 浏览器验收')
-    print('  已检查首页静态文件、V1 来源、双 schema、V2 至 V11、审计 fixture、种子、生产配置与部署入口')
+    print('  已检查首页静态文件、V1 来源、双 schema、V2 至 V15、审计 fixture、种子、生产配置与部署入口')
 
 def main():
     ap = argparse.ArgumentParser()

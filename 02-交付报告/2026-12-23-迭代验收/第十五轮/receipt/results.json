@@ -1,0 +1,486 @@
+{
+  "lock": {
+    "jar": "a2ff98822ab8c098831930274f74ec625b15f443c621381c5d2f651f9052d7cd",
+    "test": "de7685a30c340598aa55deb401e7abbbc9eb21bb117a696481342489af420e6c",
+    "playwright": "1.58.0",
+    "pytest": "8.3.4",
+    "chromium": "145.0.7632.6"
+  },
+  "python": "3.12.8",
+  "script": "c2af5ebea97886e29bf926474eaa3bc506f7aabe429aa7839f253e5fb48a6610",
+  "utc": "2026-12-23T13:21:27.119864+00:00",
+  "rounds": [
+    {
+      "mode": "two_once",
+      "index": 0,
+      "registrations": 2,
+      "hits": [
+        1
+      ],
+      "finished": [
+        1
+      ],
+      "assertion": {
+        "kind": "AssertionError",
+        "line": 1479
+      },
+      "start": "2095-09-03",
+      "ui": "已提交新申请，待教务审核。原驳回记录已保留。\n\n查看新申请",
+      "readback": {
+        "course_records": 2,
+        "children": 1,
+        "states": [
+          "OFFICE",
+          "REJECTED"
+        ],
+        "old_unchanged": true,
+        "correct_child": true,
+        "classes": 0
+      },
+      "browser_post": [
+        {
+          "http": 409,
+          "empty_object": false,
+          "has_id": false,
+          "id_matches_child": false,
+          "status": null,
+          "already_applied": false
+        },
+        {
+          "http": 409,
+          "empty_object": false,
+          "has_id": false,
+          "id_matches_child": false,
+          "status": null,
+          "already_applied": true
+        },
+        {
+          "http": 200,
+          "empty_object": false,
+          "has_id": true,
+          "id_matches_child": true,
+          "status": "OFFICE",
+          "already_applied": false
+        }
+      ],
+      "upstream": []
+    },
+    {
+      "mode": "persistent",
+      "index": 1,
+      "registrations": 1,
+      "hits": [
+        1,
+        2
+      ],
+      "finished": [
+        1,
+        2
+      ],
+      "assertion": "pass",
+      "start": "2095-08-06",
+      "ui": "提交结果待核实。请先查看全部申请，勿重复提交。\n\n在新窗口查看全部申请",
+      "readback": {
+        "course_records": 2,
+        "children": 1,
+        "states": [
+          "OFFICE",
+          "REJECTED"
+        ],
+        "old_unchanged": true,
+        "correct_child": true,
+        "classes": 0
+      },
+      "browser_post": [
+        {
+          "http": 409,
+          "empty_object": false,
+          "has_id": false,
+          "id_matches_child": false,
+          "status": null,
+          "already_applied": false
+        },
+        {
+          "http": 409,
+          "empty_object": false,
+          "has_id": false,
+          "id_matches_child": false,
+          "status": null,
+          "already_applied": true
+        },
+        {
+          "http": 200,
+          "empty_object": true,
+          "has_id": false,
+          "id_matches_child": false,
+          "status": null,
+          "already_applied": false
+        }
+      ],
+      "upstream": [
+        {
+          "http": 200,
+          "empty_object": false,
+          "has_id": true,
+          "id_matches_child": true,
+          "status": "OFFICE",
+          "already_applied": false
+        }
+      ]
+    },
+    {
+      "mode": "two_once",
+      "index": 2,
+      "registrations": 2,
+      "hits": [
+        1
+      ],
+      "finished": [
+        1
+      ],
+      "assertion": {
+        "kind": "AssertionError",
+        "line": 1479
+      },
+      "start": "2095-07-09",
+      "ui": "已提交新申请，待教务审核。原驳回记录已保留。\n\n查看新申请",
+      "readback": {
+        "course_records": 2,
+        "children": 1,
+        "states": [
+          "OFFICE",
+          "REJECTED"
+        ],
+        "old_unchanged": true,
+        "correct_child": true,
+        "classes": 0
+      },
+      "browser_post": [
+        {
+          "http": 409,
+          "empty_object": false,
+          "has_id": false,
+          "id_matches_child": false,
+          "status": null,
+          "already_applied": false
+        },
+        {
+          "http": 409,
+          "empty_object": false,
+          "has_id": false,
+          "id_matches_child": false,
+          "status": null,
+          "already_applied": true
+        },
+        {
+          "http": 200,
+          "empty_object": false,
+          "has_id": true,
+          "id_matches_child": true,
+          "status": "OFFICE",
+          "already_applied": false
+        }
+      ],
+      "upstream": []
+    },
+    {
+      "mode": "persistent",
+      "index": 3,
+      "registrations": 1,
+      "hits": [
+        1,
+        2
+      ],
+      "finished": [
+        1,
+        2
+      ],
+      "assertion": "pass",
+      "start": "2095-06-11",
+      "ui": "提交结果待核实。请先查看全部申请，勿重复提交。\n\n在新窗口查看全部申请",
+      "readback": {
+        "course_records": 2,
+        "children": 1,
+        "states": [
+          "OFFICE",
+          "REJECTED"
+        ],
+        "old_unchanged": true,
+        "correct_child": true,
+        "classes": 0
+      },
+      "browser_post": [
+        {
+          "http": 409,
+          "empty_object": false,
+          "has_id": false,
+          "id_matches_child": false,
+          "status": null,
+          "already_applied": false
+        },
+        {
+          "http": 409,
+          "empty_object": false,
+          "has_id": false,
+          "id_matches_child": false,
+          "status": null,
+          "already_applied": true
+        },
+        {
+          "http": 200,
+          "empty_object": true,
+          "has_id": false,
+          "id_matches_child": false,
+          "status": null,
+          "already_applied": false
+        }
+      ],
+      "upstream": [
+        {
+          "http": 200,
+          "empty_object": false,
+          "has_id": true,
+          "id_matches_child": true,
+          "status": "OFFICE",
+          "already_applied": false
+        }
+      ]
+    },
+    {
+      "mode": "two_once",
+      "index": 4,
+      "registrations": 2,
+      "hits": [
+        1
+      ],
+      "finished": [
+        1
+      ],
+      "assertion": {
+        "kind": "AssertionError",
+        "line": 1479
+      },
+      "start": "2095-05-14",
+      "ui": "已提交新申请，待教务审核。原驳回记录已保留。\n\n查看新申请",
+      "readback": {
+        "course_records": 2,
+        "children": 1,
+        "states": [
+          "OFFICE",
+          "REJECTED"
+        ],
+        "old_unchanged": true,
+        "correct_child": true,
+        "classes": 0
+      },
+      "browser_post": [
+        {
+          "http": 409,
+          "empty_object": false,
+          "has_id": false,
+          "id_matches_child": false,
+          "status": null,
+          "already_applied": false
+        },
+        {
+          "http": 409,
+          "empty_object": false,
+          "has_id": false,
+          "id_matches_child": false,
+          "status": null,
+          "already_applied": true
+        },
+        {
+          "http": 200,
+          "empty_object": false,
+          "has_id": true,
+          "id_matches_child": true,
+          "status": "OFFICE",
+          "already_applied": false
+        }
+      ],
+      "upstream": []
+    },
+    {
+      "mode": "persistent",
+      "index": 5,
+      "registrations": 1,
+      "hits": [
+        1,
+        2
+      ],
+      "finished": [
+        1,
+        2
+      ],
+      "assertion": "pass",
+      "start": "2095-04-16",
+      "ui": "提交结果待核实。请先查看全部申请，勿重复提交。\n\n在新窗口查看全部申请",
+      "readback": {
+        "course_records": 2,
+        "children": 1,
+        "states": [
+          "OFFICE",
+          "REJECTED"
+        ],
+        "old_unchanged": true,
+        "correct_child": true,
+        "classes": 0
+      },
+      "browser_post": [
+        {
+          "http": 409,
+          "empty_object": false,
+          "has_id": false,
+          "id_matches_child": false,
+          "status": null,
+          "already_applied": false
+        },
+        {
+          "http": 409,
+          "empty_object": false,
+          "has_id": false,
+          "id_matches_child": false,
+          "status": null,
+          "already_applied": true
+        },
+        {
+          "http": 200,
+          "empty_object": true,
+          "has_id": false,
+          "id_matches_child": false,
+          "status": null,
+          "already_applied": false
+        }
+      ],
+      "upstream": [
+        {
+          "http": 200,
+          "empty_object": false,
+          "has_id": true,
+          "id_matches_child": true,
+          "status": "OFFICE",
+          "already_applied": false
+        }
+      ]
+    },
+    {
+      "mode": "two_once",
+      "index": 6,
+      "registrations": 2,
+      "hits": [
+        1
+      ],
+      "finished": [
+        1
+      ],
+      "assertion": {
+        "kind": "AssertionError",
+        "line": 1479
+      },
+      "start": "2095-03-19",
+      "ui": "已提交新申请，待教务审核。原驳回记录已保留。\n\n查看新申请",
+      "readback": {
+        "course_records": 2,
+        "children": 1,
+        "states": [
+          "OFFICE",
+          "REJECTED"
+        ],
+        "old_unchanged": true,
+        "correct_child": true,
+        "classes": 0
+      },
+      "browser_post": [
+        {
+          "http": 409,
+          "empty_object": false,
+          "has_id": false,
+          "id_matches_child": false,
+          "status": null,
+          "already_applied": false
+        },
+        {
+          "http": 409,
+          "empty_object": false,
+          "has_id": false,
+          "id_matches_child": false,
+          "status": null,
+          "already_applied": true
+        },
+        {
+          "http": 200,
+          "empty_object": false,
+          "has_id": true,
+          "id_matches_child": true,
+          "status": "OFFICE",
+          "already_applied": false
+        }
+      ],
+      "upstream": []
+    },
+    {
+      "mode": "persistent",
+      "index": 7,
+      "registrations": 1,
+      "hits": [
+        1,
+        2
+      ],
+      "finished": [
+        1,
+        2
+      ],
+      "assertion": "pass",
+      "start": "2095-02-19",
+      "ui": "提交结果待核实。请先查看全部申请，勿重复提交。\n\n在新窗口查看全部申请",
+      "readback": {
+        "course_records": 2,
+        "children": 1,
+        "states": [
+          "OFFICE",
+          "REJECTED"
+        ],
+        "old_unchanged": true,
+        "correct_child": true,
+        "classes": 0
+      },
+      "browser_post": [
+        {
+          "http": 409,
+          "empty_object": false,
+          "has_id": false,
+          "id_matches_child": false,
+          "status": null,
+          "already_applied": false
+        },
+        {
+          "http": 409,
+          "empty_object": false,
+          "has_id": false,
+          "id_matches_child": false,
+          "status": null,
+          "already_applied": true
+        },
+        {
+          "http": 200,
+          "empty_object": true,
+          "has_id": false,
+          "id_matches_child": false,
+          "status": null,
+          "already_applied": false
+        }
+      ],
+      "upstream": [
+        {
+          "http": 200,
+          "empty_object": false,
+          "has_id": true,
+          "id_matches_child": true,
+          "status": "OFFICE",
+          "already_applied": false
+        }
+      ]
+    }
+  ]
+}

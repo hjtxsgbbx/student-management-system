@@ -3,6 +3,7 @@
  * continuous canvas loop on reading pages. */
 const RiverArt = (() => {
   'use strict';
+  const inWorker = typeof document === 'undefined';
   const W = 1440,
     H = 400,
     pi = Math.PI,
@@ -16,10 +17,13 @@ const RiverArt = (() => {
     return () => (s = (Math.imul(1664525, s) + 1013904223) >>> 0) / 4294967296;
   }
   function raster(w = W, h = H, d = 1.25) {
-    const canvas = document.createElement('canvas');
-    canvas.width = round(w * d);
-    canvas.height = round(h * d);
-    const g = canvas.getContext('2d');
+    const width = round(w*d), height = round(h*d);
+    const canvas = inWorker ? new OffscreenCanvas(width, height) : document.createElement('canvas');
+    if (!inWorker) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+    const g = canvas.getContext('2d', {willReadFrequently:true});
     if (!g) throw new Error('Canvas unavailable');
     g.scale(d, d);
     g.lineCap = 'round';
@@ -365,10 +369,51 @@ const RiverArt = (() => {
     sky.fillRect(0, 0, W, H);
     return { sx, sy, boatX: [898, 939, 1008][n], sky, far, mid, front, boat, flock };
   }
+  // The first illustration is needed synchronously. Draw the two remaining
+  // compositions off the UI thread, before the user opens another page.
+  // Only transferable pixels and layout numbers cross the worker boundary.
+  if (inWorker) {
+    self.onmessage = ({data:variants}) => {
+      for (const n of variants) {
+        const {sx,sy,boatX,...layers} = mountainView(n);
+        const images = {};
+        for (const [key,ctx] of Object.entries(layers)) images[key] = ctx.canvas.transferToImageBitmap();
+        self.postMessage({n,sx,sy,boatX,images},Object.values(images));
+      }
+      self.close();
+    };
+    return;
+  }
+  const script = document.currentScript?.src;
   const plates = new Map();
+  function prepareOthers(first) {
+    if (!script || !window.Worker || !window.OffscreenCanvas ||
+        !OffscreenCanvas.prototype.transferToImageBitmap || navigator.deviceMemory < 4) return;
+    let worker;
+    try {
+      worker = new Worker(script);
+    } catch {
+      return; // A restricted WebView can still draw each scene on demand.
+    }
+    worker.onmessage = ({data:{n,sx,sy,boatX,images}}) => {
+      // A fast click may already have drawn this variant on the main thread.
+      if (plates.has(n)) {
+        for (const image of Object.values(images)) image.close();
+      } else {
+        plates.set(n,{sx,sy,boatX,images});
+      }
+    };
+    worker.onerror = () => worker.terminate();
+    worker.postMessage([0,1,2].filter(n => n !== first));
+  }
   function create(n) {
-    if (!plates.has(n)) plates.set(n, mountainView(n));
-    const { sx, sy, boatX, ...layers } = plates.get(n);
+    if (!plates.has(n)) {
+      const {sx,sy,boatX,...layers} = mountainView(n);
+      const images = Object.fromEntries(Object.entries(layers).map(([key,ctx]) => [key,ctx.canvas]));
+      plates.set(n,{sx,sy,boatX,images});
+      if (plates.size === 1) prepareOthers(n);
+    }
+    const { sx, sy, boatX, images } = plates.get(n);
     const leaf = document.createElement('div');
     leaf.className = 'river-art';
     leaf.setAttribute('aria-hidden', 'true');
@@ -376,11 +421,13 @@ const RiverArt = (() => {
     leaf.style.setProperty('--sun-y', (100 * sy) / H + '%');
     leaf.style.setProperty('--boat-x', (100 * boatX) / W + '%');
     leaf.innerHTML = '<i class="river-sun"></i><i class="river-wave"></i>';
-    for (const [key, plane] of Object.entries(layers)) {
+    for (const [key, image] of Object.entries(images)) {
       // Keep only the paint in the cache. A mounted canvas would also retain
       // the previous page, including its forms, when switching accounts.
-      const canvas = plane.canvas.cloneNode(false);
-      canvas.getContext('2d').drawImage(plane.canvas, 0, 0);
+      const canvas = document.createElement('canvas');
+      canvas.width = image.width;
+      canvas.height = image.height;
+      canvas.getContext('2d').drawImage(image, 0, 0);
       canvas.className = 'river-' + key;
       leaf.append(canvas);
     }

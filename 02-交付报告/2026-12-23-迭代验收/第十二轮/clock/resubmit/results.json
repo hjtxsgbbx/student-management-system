@@ -1,0 +1,1463 @@
+{
+  "mode": "resubmit",
+  "origin": "http://127.0.0.1:60009",
+  "edge": "159.0.4402.72",
+  "assets": [
+    {
+      "url": "http://127.0.0.1:60009/academic.js?v=approval9",
+      "sha256": "38347d1eb15d6b91161ce1072e60eb9ec477b6b6fac778e4bced4fa13bc0d706"
+    }
+  ],
+  "day": "2026-12-23",
+  "courseId": "crs_06",
+  "pageErrors": [],
+  "frozenSample": 1443.6000000014901,
+  "injections": [],
+  "reason": "跨日核对两周实验室补课，保留申请理由",
+  "before": {
+    "today": "2026-12-23",
+    "localTime": "19:49:40.8667062",
+    "ledger": [
+      {
+        "request_id": "dcc1480713bc44aebfd593c96db525fc",
+        "kind": "EXTRA",
+        "actor_id": "t_01",
+        "actor_role": "TEACHER",
+        "actor_name": "李明",
+        "term_id": "786d4cebdd6b4f7a8e4c26904b04a712",
+        "course_id": "crs_06",
+        "summary": "TIME12 · 实验课补课 → 2026-12-24 00:00–01:00 明德楼 302 · 共 2 周，至 2026-12-31",
+        "reason": "申请两周实验室补课",
+        "evidence": null,
+        "status": "REJECTED",
+        "version": 2,
+        "teacher_note": null,
+        "teacher_id": "t_01",
+        "decision": "请补充理由",
+        "reviewed_by": "adm_01",
+        "submitted_at": "2026-12-23T19:49:40+08:00",
+        "teacher_at": null,
+        "decided_at": "2026-12-23T19:49:40+08:00",
+        "actor_sno": null,
+        "weeklySlots": [
+          {
+            "date": "2026-12-24",
+            "roomName": "明德楼 302",
+            "start": "00:00",
+            "end": "01:00",
+            "roomId": "rm_a"
+          },
+          {
+            "date": "2026-12-31",
+            "roomName": "明德楼 302",
+            "start": "00:00",
+            "end": "01:00",
+            "roomId": "rm_a"
+          }
+        ]
+      }
+    ],
+    "total": 1,
+    "sessions": [
+      {
+        "sessionId": "class_01",
+        "courseId": "crs_01",
+        "kind": "CLASS",
+        "date": "2026-12-14",
+        "start": "09:00:00",
+        "end": "10:30:00",
+        "roomId": "rm_a",
+        "version": 1,
+        "rollTaken": false,
+        "pending": 0,
+        "hasLeave": false,
+        "hasArchivedLeave": false
+      },
+      {
+        "sessionId": "class_02",
+        "courseId": "crs_02",
+        "kind": "CLASS",
+        "date": "2026-12-15",
+        "start": "14:00:00",
+        "end": "15:30:00",
+        "roomId": "rm_b",
+        "version": 1,
+        "rollTaken": false,
+        "pending": 0,
+        "hasLeave": false,
+        "hasArchivedLeave": false
+      },
+      {
+        "sessionId": "exam_01",
+        "courseId": "crs_01",
+        "kind": "EXAM",
+        "date": "2027-01-08",
+        "start": "09:00:00",
+        "end": "11:00:00",
+        "roomId": "rm_a",
+        "version": 1,
+        "rollTaken": false,
+        "pending": 0,
+        "hasLeave": false,
+        "hasArchivedLeave": false
+      }
+    ]
+  },
+  "observations": [
+    {
+      "message": "首周时段已开始，请重新选择时间。",
+      "reason": "跨日核对两周实验室补课，保留申请理由",
+      "focused": "SPAN",
+      "busy": null,
+      "canEdit": true,
+      "canSend": true,
+      "elapsedSample": 1443.6000000014901,
+      "phase": "expired",
+      "readback": {
+        "today": "2026-12-23",
+        "localTime": "19:49:41.6303557",
+        "ledger": [
+          {
+            "request_id": "dcc1480713bc44aebfd593c96db525fc",
+            "kind": "EXTRA",
+            "actor_id": "t_01",
+            "actor_role": "TEACHER",
+            "actor_name": "李明",
+            "term_id": "786d4cebdd6b4f7a8e4c26904b04a712",
+            "course_id": "crs_06",
+            "summary": "TIME12 · 实验课补课 → 2026-12-24 00:00–01:00 明德楼 302 · 共 2 周，至 2026-12-31",
+            "reason": "申请两周实验室补课",
+            "evidence": null,
+            "status": "REJECTED",
+            "version": 2,
+            "teacher_note": null,
+            "teacher_id": "t_01",
+            "decision": "请补充理由",
+            "reviewed_by": "adm_01",
+            "submitted_at": "2026-12-23T19:49:40+08:00",
+            "teacher_at": null,
+            "decided_at": "2026-12-23T19:49:40+08:00",
+            "actor_sno": null,
+            "weeklySlots": [
+              {
+                "date": "2026-12-24",
+                "roomName": "明德楼 302",
+                "start": "00:00",
+                "end": "01:00",
+                "roomId": "rm_a"
+              },
+              {
+                "date": "2026-12-31",
+                "roomName": "明德楼 302",
+                "start": "00:00",
+                "end": "01:00",
+                "roomId": "rm_a"
+              }
+            ]
+          }
+        ],
+        "total": 1,
+        "sessions": [
+          {
+            "sessionId": "class_01",
+            "courseId": "crs_01",
+            "kind": "CLASS",
+            "date": "2026-12-14",
+            "start": "09:00:00",
+            "end": "10:30:00",
+            "roomId": "rm_a",
+            "version": 1,
+            "rollTaken": false,
+            "pending": 0,
+            "hasLeave": false,
+            "hasArchivedLeave": false
+          },
+          {
+            "sessionId": "class_02",
+            "courseId": "crs_02",
+            "kind": "CLASS",
+            "date": "2026-12-15",
+            "start": "14:00:00",
+            "end": "15:30:00",
+            "roomId": "rm_b",
+            "version": 1,
+            "rollTaken": false,
+            "pending": 0,
+            "hasLeave": false,
+            "hasArchivedLeave": false
+          },
+          {
+            "sessionId": "exam_01",
+            "courseId": "crs_01",
+            "kind": "EXAM",
+            "date": "2027-01-08",
+            "start": "09:00:00",
+            "end": "11:00:00",
+            "roomId": "rm_a",
+            "version": 1,
+            "rollTaken": false,
+            "pending": 0,
+            "hasLeave": false,
+            "hasArchivedLeave": false
+          }
+        ]
+      }
+    },
+    {
+      "message": "未能核对学校时间，尚未提交。请重试。",
+      "reason": "跨日核对两周实验室补课，保留申请理由",
+      "focused": "SPAN",
+      "busy": null,
+      "canEdit": true,
+      "canSend": true,
+      "elapsedSample": 1443.6000000014901,
+      "phase": "offline",
+      "readback": {
+        "today": "2026-12-23",
+        "localTime": "19:49:42.1271089",
+        "ledger": [
+          {
+            "request_id": "dcc1480713bc44aebfd593c96db525fc",
+            "kind": "EXTRA",
+            "actor_id": "t_01",
+            "actor_role": "TEACHER",
+            "actor_name": "李明",
+            "term_id": "786d4cebdd6b4f7a8e4c26904b04a712",
+            "course_id": "crs_06",
+            "summary": "TIME12 · 实验课补课 → 2026-12-24 00:00–01:00 明德楼 302 · 共 2 周，至 2026-12-31",
+            "reason": "申请两周实验室补课",
+            "evidence": null,
+            "status": "REJECTED",
+            "version": 2,
+            "teacher_note": null,
+            "teacher_id": "t_01",
+            "decision": "请补充理由",
+            "reviewed_by": "adm_01",
+            "submitted_at": "2026-12-23T19:49:40+08:00",
+            "teacher_at": null,
+            "decided_at": "2026-12-23T19:49:40+08:00",
+            "actor_sno": null,
+            "weeklySlots": [
+              {
+                "date": "2026-12-24",
+                "roomName": "明德楼 302",
+                "start": "00:00",
+                "end": "01:00",
+                "roomId": "rm_a"
+              },
+              {
+                "date": "2026-12-31",
+                "roomName": "明德楼 302",
+                "start": "00:00",
+                "end": "01:00",
+                "roomId": "rm_a"
+              }
+            ]
+          }
+        ],
+        "total": 1,
+        "sessions": [
+          {
+            "sessionId": "class_01",
+            "courseId": "crs_01",
+            "kind": "CLASS",
+            "date": "2026-12-14",
+            "start": "09:00:00",
+            "end": "10:30:00",
+            "roomId": "rm_a",
+            "version": 1,
+            "rollTaken": false,
+            "pending": 0,
+            "hasLeave": false,
+            "hasArchivedLeave": false
+          },
+          {
+            "sessionId": "class_02",
+            "courseId": "crs_02",
+            "kind": "CLASS",
+            "date": "2026-12-15",
+            "start": "14:00:00",
+            "end": "15:30:00",
+            "roomId": "rm_b",
+            "version": 1,
+            "rollTaken": false,
+            "pending": 0,
+            "hasLeave": false,
+            "hasArchivedLeave": false
+          },
+          {
+            "sessionId": "exam_01",
+            "courseId": "crs_01",
+            "kind": "EXAM",
+            "date": "2027-01-08",
+            "start": "09:00:00",
+            "end": "11:00:00",
+            "roomId": "rm_a",
+            "version": 1,
+            "rollTaken": false,
+            "pending": 0,
+            "hasLeave": false,
+            "hasArchivedLeave": false
+          }
+        ]
+      }
+    },
+    {
+      "message": "未能核对学校时间，尚未提交。请重试。",
+      "reason": "跨日核对两周实验室补课，保留申请理由",
+      "focused": "SPAN",
+      "busy": null,
+      "canEdit": true,
+      "canSend": true,
+      "elapsedSample": 1443.6000000014901,
+      "phase": "missing-today",
+      "readback": {
+        "today": "2026-12-23",
+        "localTime": "19:49:43.7893295",
+        "ledger": [
+          {
+            "request_id": "dcc1480713bc44aebfd593c96db525fc",
+            "kind": "EXTRA",
+            "actor_id": "t_01",
+            "actor_role": "TEACHER",
+            "actor_name": "李明",
+            "term_id": "786d4cebdd6b4f7a8e4c26904b04a712",
+            "course_id": "crs_06",
+            "summary": "TIME12 · 实验课补课 → 2026-12-24 00:00–01:00 明德楼 302 · 共 2 周，至 2026-12-31",
+            "reason": "申请两周实验室补课",
+            "evidence": null,
+            "status": "REJECTED",
+            "version": 2,
+            "teacher_note": null,
+            "teacher_id": "t_01",
+            "decision": "请补充理由",
+            "reviewed_by": "adm_01",
+            "submitted_at": "2026-12-23T19:49:40+08:00",
+            "teacher_at": null,
+            "decided_at": "2026-12-23T19:49:40+08:00",
+            "actor_sno": null,
+            "weeklySlots": [
+              {
+                "date": "2026-12-24",
+                "roomName": "明德楼 302",
+                "start": "00:00",
+                "end": "01:00",
+                "roomId": "rm_a"
+              },
+              {
+                "date": "2026-12-31",
+                "roomName": "明德楼 302",
+                "start": "00:00",
+                "end": "01:00",
+                "roomId": "rm_a"
+              }
+            ]
+          }
+        ],
+        "total": 1,
+        "sessions": [
+          {
+            "sessionId": "class_01",
+            "courseId": "crs_01",
+            "kind": "CLASS",
+            "date": "2026-12-14",
+            "start": "09:00:00",
+            "end": "10:30:00",
+            "roomId": "rm_a",
+            "version": 1,
+            "rollTaken": false,
+            "pending": 0,
+            "hasLeave": false,
+            "hasArchivedLeave": false
+          },
+          {
+            "sessionId": "class_02",
+            "courseId": "crs_02",
+            "kind": "CLASS",
+            "date": "2026-12-15",
+            "start": "14:00:00",
+            "end": "15:30:00",
+            "roomId": "rm_b",
+            "version": 1,
+            "rollTaken": false,
+            "pending": 0,
+            "hasLeave": false,
+            "hasArchivedLeave": false
+          },
+          {
+            "sessionId": "exam_01",
+            "courseId": "crs_01",
+            "kind": "EXAM",
+            "date": "2027-01-08",
+            "start": "09:00:00",
+            "end": "11:00:00",
+            "roomId": "rm_a",
+            "version": 1,
+            "rollTaken": false,
+            "pending": 0,
+            "hasLeave": false,
+            "hasArchivedLeave": false
+          }
+        ]
+      }
+    },
+    {
+      "message": "未能核对学校时间，尚未提交。请重试。",
+      "reason": "跨日核对两周实验室补课，保留申请理由",
+      "focused": "SPAN",
+      "busy": null,
+      "canEdit": true,
+      "canSend": true,
+      "elapsedSample": 1443.6000000014901,
+      "phase": "missing-localTime",
+      "readback": {
+        "today": "2026-12-23",
+        "localTime": "19:49:44.3388982",
+        "ledger": [
+          {
+            "request_id": "dcc1480713bc44aebfd593c96db525fc",
+            "kind": "EXTRA",
+            "actor_id": "t_01",
+            "actor_role": "TEACHER",
+            "actor_name": "李明",
+            "term_id": "786d4cebdd6b4f7a8e4c26904b04a712",
+            "course_id": "crs_06",
+            "summary": "TIME12 · 实验课补课 → 2026-12-24 00:00–01:00 明德楼 302 · 共 2 周，至 2026-12-31",
+            "reason": "申请两周实验室补课",
+            "evidence": null,
+            "status": "REJECTED",
+            "version": 2,
+            "teacher_note": null,
+            "teacher_id": "t_01",
+            "decision": "请补充理由",
+            "reviewed_by": "adm_01",
+            "submitted_at": "2026-12-23T19:49:40+08:00",
+            "teacher_at": null,
+            "decided_at": "2026-12-23T19:49:40+08:00",
+            "actor_sno": null,
+            "weeklySlots": [
+              {
+                "date": "2026-12-24",
+                "roomName": "明德楼 302",
+                "start": "00:00",
+                "end": "01:00",
+                "roomId": "rm_a"
+              },
+              {
+                "date": "2026-12-31",
+                "roomName": "明德楼 302",
+                "start": "00:00",
+                "end": "01:00",
+                "roomId": "rm_a"
+              }
+            ]
+          }
+        ],
+        "total": 1,
+        "sessions": [
+          {
+            "sessionId": "class_01",
+            "courseId": "crs_01",
+            "kind": "CLASS",
+            "date": "2026-12-14",
+            "start": "09:00:00",
+            "end": "10:30:00",
+            "roomId": "rm_a",
+            "version": 1,
+            "rollTaken": false,
+            "pending": 0,
+            "hasLeave": false,
+            "hasArchivedLeave": false
+          },
+          {
+            "sessionId": "class_02",
+            "courseId": "crs_02",
+            "kind": "CLASS",
+            "date": "2026-12-15",
+            "start": "14:00:00",
+            "end": "15:30:00",
+            "roomId": "rm_b",
+            "version": 1,
+            "rollTaken": false,
+            "pending": 0,
+            "hasLeave": false,
+            "hasArchivedLeave": false
+          },
+          {
+            "sessionId": "exam_01",
+            "courseId": "crs_01",
+            "kind": "EXAM",
+            "date": "2027-01-08",
+            "start": "09:00:00",
+            "end": "11:00:00",
+            "roomId": "rm_a",
+            "version": 1,
+            "rollTaken": false,
+            "pending": 0,
+            "hasLeave": false,
+            "hasArchivedLeave": false
+          }
+        ]
+      }
+    },
+    {
+      "message": "已提交新申请，待教务审核。原驳回记录已保留。",
+      "reason": null,
+      "focused": "A",
+      "busy": null,
+      "canEdit": null,
+      "canSend": null,
+      "elapsedSample": 1443.6000000014901,
+      "phase": "retry",
+      "readback": {
+        "today": "2026-12-23",
+        "localTime": "19:49:44.5327147",
+        "ledger": [
+          {
+            "request_id": "83f65cd803944043a194718e2bd3fb1c",
+            "kind": "EXTRA",
+            "actor_id": "t_01",
+            "actor_role": "TEACHER",
+            "actor_name": "李明",
+            "term_id": "786d4cebdd6b4f7a8e4c26904b04a712",
+            "course_id": "crs_06",
+            "summary": "TIME12 · 实验课补课 → 2026-12-24 00:00–01:00 明德楼 302 · 共 2 周，至 2026-12-31",
+            "reason": "跨日核对两周实验室补课，保留申请理由",
+            "evidence": null,
+            "status": "OFFICE",
+            "version": 1,
+            "teacher_note": null,
+            "teacher_id": "t_01",
+            "decision": null,
+            "reviewed_by": null,
+            "submitted_at": "2026-12-23T19:49:44+08:00",
+            "teacher_at": null,
+            "decided_at": null,
+            "actor_sno": null,
+            "retryOf": "dcc1480713bc44aebfd593c96db525fc",
+            "weeklySlots": [
+              {
+                "date": "2026-12-24",
+                "roomName": "明德楼 302",
+                "start": "00:00",
+                "end": "01:00",
+                "roomId": "rm_a"
+              },
+              {
+                "date": "2026-12-31",
+                "roomName": "明德楼 302",
+                "start": "00:00",
+                "end": "01:00",
+                "roomId": "rm_a"
+              }
+            ]
+          },
+          {
+            "request_id": "dcc1480713bc44aebfd593c96db525fc",
+            "kind": "EXTRA",
+            "actor_id": "t_01",
+            "actor_role": "TEACHER",
+            "actor_name": "李明",
+            "term_id": "786d4cebdd6b4f7a8e4c26904b04a712",
+            "course_id": "crs_06",
+            "summary": "TIME12 · 实验课补课 → 2026-12-24 00:00–01:00 明德楼 302 · 共 2 周，至 2026-12-31",
+            "reason": "申请两周实验室补课",
+            "evidence": null,
+            "status": "REJECTED",
+            "version": 2,
+            "teacher_note": null,
+            "teacher_id": "t_01",
+            "decision": "请补充理由",
+            "reviewed_by": "adm_01",
+            "submitted_at": "2026-12-23T19:49:40+08:00",
+            "teacher_at": null,
+            "decided_at": "2026-12-23T19:49:40+08:00",
+            "actor_sno": null,
+            "weeklySlots": [
+              {
+                "date": "2026-12-24",
+                "roomName": "明德楼 302",
+                "start": "00:00",
+                "end": "01:00",
+                "roomId": "rm_a"
+              },
+              {
+                "date": "2026-12-31",
+                "roomName": "明德楼 302",
+                "start": "00:00",
+                "end": "01:00",
+                "roomId": "rm_a"
+              }
+            ]
+          }
+        ],
+        "total": 2,
+        "sessions": [
+          {
+            "sessionId": "class_01",
+            "courseId": "crs_01",
+            "kind": "CLASS",
+            "date": "2026-12-14",
+            "start": "09:00:00",
+            "end": "10:30:00",
+            "roomId": "rm_a",
+            "version": 1,
+            "rollTaken": false,
+            "pending": 0,
+            "hasLeave": false,
+            "hasArchivedLeave": false
+          },
+          {
+            "sessionId": "class_02",
+            "courseId": "crs_02",
+            "kind": "CLASS",
+            "date": "2026-12-15",
+            "start": "14:00:00",
+            "end": "15:30:00",
+            "roomId": "rm_b",
+            "version": 1,
+            "rollTaken": false,
+            "pending": 0,
+            "hasLeave": false,
+            "hasArchivedLeave": false
+          },
+          {
+            "sessionId": "exam_01",
+            "courseId": "crs_01",
+            "kind": "EXAM",
+            "date": "2027-01-08",
+            "start": "09:00:00",
+            "end": "11:00:00",
+            "roomId": "rm_a",
+            "version": 1,
+            "rollTaken": false,
+            "pending": 0,
+            "hasLeave": false,
+            "hasArchivedLeave": false
+          }
+        ]
+      }
+    }
+  ],
+  "network": [
+    {
+      "phase": "prepare-resubmit",
+      "method": "GET",
+      "url": "http://127.0.0.1:60009/api/academic?page=1&requestId=dcc1480713bc44aebfd593c96db525fc",
+      "path": "/api/academic",
+      "body": null,
+      "status": 200,
+      "response": {
+        "now": "2026-12-23T19:49:40.9290969+08:00",
+        "today": "2026-12-23",
+        "localTime": "19:49:40.9290969",
+        "terms": [
+          {
+            "term_id": "786d4cebdd6b4f7a8e4c26904b04a712",
+            "title": "跨日校时测试",
+            "ends_on": "2027-02-06"
+          },
+          {
+            "term_id": "term_autumn",
+            "title": "2026 秋季学期",
+            "ends_on": "2027-01-31"
+          }
+        ],
+        "board": {
+          "today": "2026-12-23",
+          "localTime": "19:49:40.9296232",
+          "courses": [
+            {
+              "courseId": "crs_06",
+              "code": "TIME12",
+              "name": "实验课补课",
+              "term": "跨日校时测试",
+              "startsOn": "2026-12-16",
+              "endsOn": "2027-02-06",
+              "teacher": "李明",
+              "credits": 2.0,
+              "capacity": 12,
+              "enrolled": 0,
+              "waiting": 0,
+              "roomLimit": null,
+              "joined": false,
+              "position": null,
+              "blockedReason": null,
+              "termId": "786d4cebdd6b4f7a8e4c26904b04a712",
+              "addOpensOn": null,
+              "addClosesOn": "2027-02-06",
+              "dropClosesOn": "2027-02-06",
+              "sessionCount": 0,
+              "sectionCode": "TIME12",
+              "revision": 0,
+              "teacherId": "t_01",
+              "preselectThrough": null,
+              "conflictAllowed": false,
+              "conflictApproved": false,
+              "rosterVersion": "0",
+              "canStartLottery": false
+            },
+            {
+              "courseId": "crs_03",
+              "code": "DB-201",
+              "name": "数据库应用",
+              "term": "2026 秋季学期",
+              "startsOn": "2026-09-01",
+              "endsOn": "2027-01-31",
+              "teacher": "李明",
+              "credits": 3.0,
+              "capacity": 80,
+              "enrolled": 3,
+              "waiting": 0,
+              "roomLimit": null,
+              "joined": false,
+              "position": null,
+              "blockedReason": null,
+              "termId": "term_autumn",
+              "addOpensOn": null,
+              "addClosesOn": "2027-01-31",
+              "dropClosesOn": "2027-01-31",
+              "sessionCount": 0,
+              "sectionCode": "DB-201",
+              "revision": 0,
+              "teacherId": "t_01",
+              "preselectThrough": null,
+              "conflictAllowed": false,
+              "conflictApproved": false,
+              "rosterVersion": "0",
+              "canStartLottery": false
+            },
+            {
+              "courseId": "crs_01",
+              "code": "JAVA2026A",
+              "name": "JavaWeb 应用开发",
+              "term": "2026 秋季学期",
+              "startsOn": "2026-09-01",
+              "endsOn": "2027-01-31",
+              "teacher": "李明",
+              "credits": 4.0,
+              "capacity": 80,
+              "enrolled": 8,
+              "waiting": 0,
+              "roomLimit": 90,
+              "joined": false,
+              "position": null,
+              "blockedReason": null,
+              "termId": "term_autumn",
+              "addOpensOn": null,
+              "addClosesOn": "2027-01-31",
+              "dropClosesOn": "2027-01-31",
+              "sessionCount": 2,
+              "sectionCode": "JAVA2026A",
+              "revision": 0,
+              "teacherId": "t_01",
+              "preselectThrough": null,
+              "conflictAllowed": false,
+              "conflictApproved": false,
+              "rosterVersion": "0",
+              "canStartLottery": false
+            },
+            {
+              "courseId": "crs_02",
+              "code": "WEB-101",
+              "name": "Web 前端基础",
+              "term": "2026 秋季学期",
+              "startsOn": "2026-09-01",
+              "endsOn": "2027-01-31",
+              "teacher": "李明",
+              "credits": 3.0,
+              "capacity": 80,
+              "enrolled": 4,
+              "waiting": 0,
+              "roomLimit": 80,
+              "joined": false,
+              "position": null,
+              "blockedReason": null,
+              "termId": "term_autumn",
+              "addOpensOn": null,
+              "addClosesOn": "2027-01-31",
+              "dropClosesOn": "2027-01-31",
+              "sessionCount": 1,
+              "sectionCode": "WEB-101",
+              "revision": 0,
+              "teacherId": "t_01",
+              "preselectThrough": null,
+              "conflictAllowed": false,
+              "conflictApproved": false,
+              "rosterVersion": "0",
+              "canStartLottery": false
+            }
+          ],
+          "rooms": [
+            {
+              "roomId": "rm_a",
+              "name": "明德楼 302",
+              "capacity": 90
+            },
+            {
+              "roomId": "rm_b",
+              "name": "知行楼 201",
+              "capacity": 80
+            }
+          ],
+          "sessions": [
+            {
+              "sessionId": "class_01",
+              "courseId": "crs_01",
+              "kind": "CLASS",
+              "date": "2026-12-14",
+              "start": "09:00:00",
+              "end": "10:30:00",
+              "roomId": "rm_a",
+              "version": 1,
+              "rollTaken": false,
+              "pending": 0,
+              "hasLeave": false,
+              "hasArchivedLeave": false
+            },
+            {
+              "sessionId": "class_02",
+              "courseId": "crs_02",
+              "kind": "CLASS",
+              "date": "2026-12-15",
+              "start": "14:00:00",
+              "end": "15:30:00",
+              "roomId": "rm_b",
+              "version": 1,
+              "rollTaken": false,
+              "pending": 0,
+              "hasLeave": false,
+              "hasArchivedLeave": false
+            },
+            {
+              "sessionId": "exam_01",
+              "courseId": "crs_01",
+              "kind": "EXAM",
+              "date": "2027-01-08",
+              "start": "09:00:00",
+              "end": "11:00:00",
+              "roomId": "rm_a",
+              "version": 1,
+              "rollTaken": false,
+              "pending": 0,
+              "hasLeave": false,
+              "hasArchivedLeave": false
+            }
+          ]
+        },
+        "page": {
+          "page": 1,
+          "size": 25,
+          "total": 1
+        },
+        "requests": [
+          {
+            "request_id": "dcc1480713bc44aebfd593c96db525fc",
+            "kind": "EXTRA",
+            "actor_id": "t_01",
+            "actor_role": "TEACHER",
+            "actor_name": "李明",
+            "term_id": "786d4cebdd6b4f7a8e4c26904b04a712",
+            "course_id": "crs_06",
+            "summary": "TIME12 · 实验课补课 → 2026-12-24 00:00–01:00 明德楼 302 · 共 2 周，至 2026-12-31",
+            "reason": "申请两周实验室补课",
+            "evidence": null,
+            "status": "REJECTED",
+            "version": 2,
+            "teacher_note": null,
+            "teacher_id": "t_01",
+            "decision": "请补充理由",
+            "reviewed_by": "adm_01",
+            "submitted_at": "2026-12-23T19:49:40+08:00",
+            "teacher_at": null,
+            "decided_at": "2026-12-23T19:49:40+08:00",
+            "actor_sno": null,
+            "weeklySlots": [
+              {
+                "date": "2026-12-24",
+                "roomName": "明德楼 302",
+                "start": "00:00",
+                "end": "01:00",
+                "roomId": "rm_a"
+              },
+              {
+                "date": "2026-12-31",
+                "roomName": "明德楼 302",
+                "start": "00:00",
+                "end": "01:00",
+                "roomId": "rm_a"
+              }
+            ],
+            "weeklyRevision": 0
+          }
+        ],
+        "lotteries": []
+      }
+    },
+    {
+      "phase": "prepare-resubmit",
+      "method": "POST",
+      "url": "http://127.0.0.1:60009/api/schedule/sessions",
+      "path": "/api/schedule/sessions",
+      "body": {
+        "kind": "CLASS",
+        "rows": [
+          {
+            "courseId": "crs_06",
+            "date": "2026-12-24",
+            "start": "00:00",
+            "end": "01:00",
+            "roomId": "rm_a"
+          },
+          {
+            "courseId": "crs_06",
+            "date": "2026-12-31",
+            "start": "00:00",
+            "end": "01:00",
+            "roomId": "rm_a"
+          }
+        ],
+        "preview": true,
+        "handoff": {
+          "courseId": "crs_06",
+          "revision": 0
+        }
+      },
+      "status": 200,
+      "response": {
+        "conflicts": [],
+        "saved": [],
+        "approvalRows": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "phase": "expired",
+      "method": "GET",
+      "url": "http://127.0.0.1:60009/api/schedule/clock",
+      "path": "/api/schedule/clock",
+      "body": null,
+      "status": 200,
+      "response": {
+        "today": "2026-12-24",
+        "localTime": "00:00:00"
+      }
+    },
+    {
+      "phase": "offline",
+      "method": "GET",
+      "url": "http://127.0.0.1:60009/api/schedule/clock",
+      "path": "/api/schedule/clock",
+      "body": null,
+      "status": null,
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "phase": "missing-today",
+      "method": "GET",
+      "url": "http://127.0.0.1:60009/api/schedule/clock",
+      "path": "/api/schedule/clock",
+      "body": null,
+      "status": 200,
+      "response": {
+        "localTime": "19:49:43.6718679"
+      }
+    },
+    {
+      "phase": "missing-localTime",
+      "method": "GET",
+      "url": "http://127.0.0.1:60009/api/schedule/clock",
+      "path": "/api/schedule/clock",
+      "body": null,
+      "status": 200,
+      "response": {
+        "today": "2026-12-23"
+      }
+    },
+    {
+      "phase": "retry",
+      "method": "GET",
+      "url": "http://127.0.0.1:60009/api/schedule/clock",
+      "path": "/api/schedule/clock",
+      "body": null,
+      "status": 200,
+      "response": {
+        "today": "2026-12-23",
+        "localTime": "19:49:44.4148881"
+      }
+    },
+    {
+      "phase": "retry",
+      "method": "POST",
+      "url": "http://127.0.0.1:60009/api/academic/requests",
+      "path": "/api/academic/requests",
+      "body": {
+        "kind": "EXTRA",
+        "reason": "跨日核对两周实验室补课，保留申请理由",
+        "courseId": "crs_06",
+        "retryOf": "dcc1480713bc44aebfd593c96db525fc",
+        "slot": {
+          "courseId": "crs_06",
+          "date": "2026-12-24",
+          "start": "00:00",
+          "end": "01:00",
+          "roomId": "rm_a"
+        },
+        "weeklyStarts": [
+          0,
+          0
+        ],
+        "expectedRevision": 0,
+        "expectedCode": "TIME12"
+      },
+      "status": 200,
+      "response": {
+        "status": "OFFICE",
+        "id": "83f65cd803944043a194718e2bd3fb1c"
+      }
+    },
+    {
+      "phase": "ledger",
+      "method": "GET",
+      "url": "http://127.0.0.1:60009/api/academic?page=1&requestId=83f65cd803944043a194718e2bd3fb1c",
+      "path": "/api/academic",
+      "body": null,
+      "status": 200,
+      "response": {
+        "now": "2026-12-23T19:49:44.5685013+08:00",
+        "today": "2026-12-23",
+        "localTime": "19:49:44.5685013",
+        "terms": [
+          {
+            "term_id": "786d4cebdd6b4f7a8e4c26904b04a712",
+            "title": "跨日校时测试",
+            "ends_on": "2027-02-06"
+          },
+          {
+            "term_id": "term_autumn",
+            "title": "2026 秋季学期",
+            "ends_on": "2027-01-31"
+          }
+        ],
+        "board": {
+          "today": "2026-12-23",
+          "localTime": "19:49:44.5685013",
+          "courses": [
+            {
+              "courseId": "crs_06",
+              "code": "TIME12",
+              "name": "实验课补课",
+              "term": "跨日校时测试",
+              "startsOn": "2026-12-16",
+              "endsOn": "2027-02-06",
+              "teacher": "李明",
+              "credits": 2.0,
+              "capacity": 12,
+              "enrolled": 0,
+              "waiting": 0,
+              "roomLimit": null,
+              "joined": false,
+              "position": null,
+              "blockedReason": null,
+              "termId": "786d4cebdd6b4f7a8e4c26904b04a712",
+              "addOpensOn": null,
+              "addClosesOn": "2027-02-06",
+              "dropClosesOn": "2027-02-06",
+              "sessionCount": 0,
+              "sectionCode": "TIME12",
+              "revision": 0,
+              "teacherId": "t_01",
+              "preselectThrough": null,
+              "conflictAllowed": false,
+              "conflictApproved": false,
+              "rosterVersion": "0",
+              "canStartLottery": false
+            },
+            {
+              "courseId": "crs_03",
+              "code": "DB-201",
+              "name": "数据库应用",
+              "term": "2026 秋季学期",
+              "startsOn": "2026-09-01",
+              "endsOn": "2027-01-31",
+              "teacher": "李明",
+              "credits": 3.0,
+              "capacity": 80,
+              "enrolled": 3,
+              "waiting": 0,
+              "roomLimit": null,
+              "joined": false,
+              "position": null,
+              "blockedReason": null,
+              "termId": "term_autumn",
+              "addOpensOn": null,
+              "addClosesOn": "2027-01-31",
+              "dropClosesOn": "2027-01-31",
+              "sessionCount": 0,
+              "sectionCode": "DB-201",
+              "revision": 0,
+              "teacherId": "t_01",
+              "preselectThrough": null,
+              "conflictAllowed": false,
+              "conflictApproved": false,
+              "rosterVersion": "0",
+              "canStartLottery": false
+            },
+            {
+              "courseId": "crs_01",
+              "code": "JAVA2026A",
+              "name": "JavaWeb 应用开发",
+              "term": "2026 秋季学期",
+              "startsOn": "2026-09-01",
+              "endsOn": "2027-01-31",
+              "teacher": "李明",
+              "credits": 4.0,
+              "capacity": 80,
+              "enrolled": 8,
+              "waiting": 0,
+              "roomLimit": 90,
+              "joined": false,
+              "position": null,
+              "blockedReason": null,
+              "termId": "term_autumn",
+              "addOpensOn": null,
+              "addClosesOn": "2027-01-31",
+              "dropClosesOn": "2027-01-31",
+              "sessionCount": 2,
+              "sectionCode": "JAVA2026A",
+              "revision": 0,
+              "teacherId": "t_01",
+              "preselectThrough": null,
+              "conflictAllowed": false,
+              "conflictApproved": false,
+              "rosterVersion": "0",
+              "canStartLottery": false
+            },
+            {
+              "courseId": "crs_02",
+              "code": "WEB-101",
+              "name": "Web 前端基础",
+              "term": "2026 秋季学期",
+              "startsOn": "2026-09-01",
+              "endsOn": "2027-01-31",
+              "teacher": "李明",
+              "credits": 3.0,
+              "capacity": 80,
+              "enrolled": 4,
+              "waiting": 0,
+              "roomLimit": 80,
+              "joined": false,
+              "position": null,
+              "blockedReason": null,
+              "termId": "term_autumn",
+              "addOpensOn": null,
+              "addClosesOn": "2027-01-31",
+              "dropClosesOn": "2027-01-31",
+              "sessionCount": 1,
+              "sectionCode": "WEB-101",
+              "revision": 0,
+              "teacherId": "t_01",
+              "preselectThrough": null,
+              "conflictAllowed": false,
+              "conflictApproved": false,
+              "rosterVersion": "0",
+              "canStartLottery": false
+            }
+          ],
+          "rooms": [
+            {
+              "roomId": "rm_a",
+              "name": "明德楼 302",
+              "capacity": 90
+            },
+            {
+              "roomId": "rm_b",
+              "name": "知行楼 201",
+              "capacity": 80
+            }
+          ],
+          "sessions": [
+            {
+              "sessionId": "class_01",
+              "courseId": "crs_01",
+              "kind": "CLASS",
+              "date": "2026-12-14",
+              "start": "09:00:00",
+              "end": "10:30:00",
+              "roomId": "rm_a",
+              "version": 1,
+              "rollTaken": false,
+              "pending": 0,
+              "hasLeave": false,
+              "hasArchivedLeave": false
+            },
+            {
+              "sessionId": "class_02",
+              "courseId": "crs_02",
+              "kind": "CLASS",
+              "date": "2026-12-15",
+              "start": "14:00:00",
+              "end": "15:30:00",
+              "roomId": "rm_b",
+              "version": 1,
+              "rollTaken": false,
+              "pending": 0,
+              "hasLeave": false,
+              "hasArchivedLeave": false
+            },
+            {
+              "sessionId": "exam_01",
+              "courseId": "crs_01",
+              "kind": "EXAM",
+              "date": "2027-01-08",
+              "start": "09:00:00",
+              "end": "11:00:00",
+              "roomId": "rm_a",
+              "version": 1,
+              "rollTaken": false,
+              "pending": 0,
+              "hasLeave": false,
+              "hasArchivedLeave": false
+            }
+          ]
+        },
+        "page": {
+          "page": 1,
+          "size": 25,
+          "total": 1
+        },
+        "requests": [
+          {
+            "request_id": "83f65cd803944043a194718e2bd3fb1c",
+            "kind": "EXTRA",
+            "actor_id": "t_01",
+            "actor_role": "TEACHER",
+            "actor_name": "李明",
+            "term_id": "786d4cebdd6b4f7a8e4c26904b04a712",
+            "course_id": "crs_06",
+            "summary": "TIME12 · 实验课补课 → 2026-12-24 00:00–01:00 明德楼 302 · 共 2 周，至 2026-12-31",
+            "reason": "跨日核对两周实验室补课，保留申请理由",
+            "evidence": null,
+            "status": "OFFICE",
+            "version": 1,
+            "teacher_note": null,
+            "teacher_id": "t_01",
+            "decision": null,
+            "reviewed_by": null,
+            "submitted_at": "2026-12-23T19:49:44+08:00",
+            "teacher_at": null,
+            "decided_at": null,
+            "actor_sno": null,
+            "retryOf": "dcc1480713bc44aebfd593c96db525fc",
+            "weeklySlots": [
+              {
+                "date": "2026-12-24",
+                "roomName": "明德楼 302",
+                "start": "00:00",
+                "end": "01:00",
+                "roomId": "rm_a"
+              },
+              {
+                "date": "2026-12-31",
+                "roomName": "明德楼 302",
+                "start": "00:00",
+                "end": "01:00",
+                "roomId": "rm_a"
+              }
+            ]
+          }
+        ],
+        "lotteries": []
+      }
+    }
+  ],
+  "faults": [
+    {
+      "phase": "expired",
+      "original": {
+        "today": "2026-12-23",
+        "localTime": "19:49:41.4864685"
+      },
+      "injected": {
+        "today": "2026-12-24",
+        "localTime": "00:00:00"
+      }
+    },
+    {
+      "phase": "offline",
+      "action": "abort"
+    },
+    {
+      "phase": "missing-today",
+      "original": {
+        "today": "2026-12-23",
+        "localTime": "19:49:43.6718679"
+      },
+      "injected": {
+        "localTime": "19:49:43.6718679"
+      }
+    },
+    {
+      "phase": "missing-localTime",
+      "original": {
+        "today": "2026-12-23",
+        "localTime": "19:49:44.215018"
+      },
+      "injected": {
+        "today": "2026-12-23"
+      }
+    }
+  ],
+  "busyClicks": [
+    {
+      "disabled": true,
+      "ariaBusy": true,
+      "x": 281.15625,
+      "y": 685.078125,
+      "hit": true,
+      "path": "/api/schedule/clock",
+      "clicks": 2
+    },
+    {
+      "disabled": true,
+      "ariaBusy": true,
+      "x": 281.15625,
+      "y": 685.078125,
+      "hit": true,
+      "path": "/api/academic/requests",
+      "clicks": 2
+    }
+  ],
+  "rejectedId": "dcc1480713bc44aebfd593c96db525fc",
+  "refreshed": {
+    "today": "2026-12-23",
+    "localTime": "19:49:45.0799027",
+    "ledger": [
+      {
+        "request_id": "83f65cd803944043a194718e2bd3fb1c",
+        "kind": "EXTRA",
+        "actor_id": "t_01",
+        "actor_role": "TEACHER",
+        "actor_name": "李明",
+        "term_id": "786d4cebdd6b4f7a8e4c26904b04a712",
+        "course_id": "crs_06",
+        "summary": "TIME12 · 实验课补课 → 2026-12-24 00:00–01:00 明德楼 302 · 共 2 周，至 2026-12-31",
+        "reason": "跨日核对两周实验室补课，保留申请理由",
+        "evidence": null,
+        "status": "OFFICE",
+        "version": 1,
+        "teacher_note": null,
+        "teacher_id": "t_01",
+        "decision": null,
+        "reviewed_by": null,
+        "submitted_at": "2026-12-23T19:49:44+08:00",
+        "teacher_at": null,
+        "decided_at": null,
+        "actor_sno": null,
+        "retryOf": "dcc1480713bc44aebfd593c96db525fc",
+        "weeklySlots": [
+          {
+            "date": "2026-12-24",
+            "roomName": "明德楼 302",
+            "start": "00:00",
+            "end": "01:00",
+            "roomId": "rm_a"
+          },
+          {
+            "date": "2026-12-31",
+            "roomName": "明德楼 302",
+            "start": "00:00",
+            "end": "01:00",
+            "roomId": "rm_a"
+          }
+        ]
+      },
+      {
+        "request_id": "dcc1480713bc44aebfd593c96db525fc",
+        "kind": "EXTRA",
+        "actor_id": "t_01",
+        "actor_role": "TEACHER",
+        "actor_name": "李明",
+        "term_id": "786d4cebdd6b4f7a8e4c26904b04a712",
+        "course_id": "crs_06",
+        "summary": "TIME12 · 实验课补课 → 2026-12-24 00:00–01:00 明德楼 302 · 共 2 周，至 2026-12-31",
+        "reason": "申请两周实验室补课",
+        "evidence": null,
+        "status": "REJECTED",
+        "version": 2,
+        "teacher_note": null,
+        "teacher_id": "t_01",
+        "decision": "请补充理由",
+        "reviewed_by": "adm_01",
+        "submitted_at": "2026-12-23T19:49:40+08:00",
+        "teacher_at": null,
+        "decided_at": "2026-12-23T19:49:40+08:00",
+        "actor_sno": null,
+        "weeklySlots": [
+          {
+            "date": "2026-12-24",
+            "roomName": "明德楼 302",
+            "start": "00:00",
+            "end": "01:00",
+            "roomId": "rm_a"
+          },
+          {
+            "date": "2026-12-31",
+            "roomName": "明德楼 302",
+            "start": "00:00",
+            "end": "01:00",
+            "roomId": "rm_a"
+          }
+        ]
+      }
+    ],
+    "total": 2,
+    "sessions": [
+      {
+        "sessionId": "class_01",
+        "courseId": "crs_01",
+        "kind": "CLASS",
+        "date": "2026-12-14",
+        "start": "09:00:00",
+        "end": "10:30:00",
+        "roomId": "rm_a",
+        "version": 1,
+        "rollTaken": false,
+        "pending": 0,
+        "hasLeave": false,
+        "hasArchivedLeave": false
+      },
+      {
+        "sessionId": "class_02",
+        "courseId": "crs_02",
+        "kind": "CLASS",
+        "date": "2026-12-15",
+        "start": "14:00:00",
+        "end": "15:30:00",
+        "roomId": "rm_b",
+        "version": 1,
+        "rollTaken": false,
+        "pending": 0,
+        "hasLeave": false,
+        "hasArchivedLeave": false
+      },
+      {
+        "sessionId": "exam_01",
+        "courseId": "crs_01",
+        "kind": "EXAM",
+        "date": "2027-01-08",
+        "start": "09:00:00",
+        "end": "11:00:00",
+        "roomId": "rm_a",
+        "version": 1,
+        "rollTaken": false,
+        "pending": 0,
+        "hasLeave": false,
+        "hasArchivedLeave": false
+      }
+    ]
+  },
+  "jar": "891064a596c3a65f5dba112a75fa1097c5e425d7174b9c999d50616b4823c300"
+}

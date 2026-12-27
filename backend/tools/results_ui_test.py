@@ -351,7 +351,11 @@ def test_reopened_request_is_counted_during_partial_refresh(browser, base_url):
         earlier = other.locator("[data-action=decide]").get_attribute("data-id")
         post(admin, base_url, f"results/changes/{earlier}/decision", approve=False, decision="异地已办")
         propose("stu_0105", 93)
-        post(admin, base_url, f"results/changes/{third}/decision", approve=True, decision="另一窗口核准")
+        impact = admin.request.get(f"{base_url}/api/results/changes/{third}/impact",
+                                   headers=admin.evaluate("Store.headers()"))
+        assert impact.ok
+        post(admin, base_url, f"results/changes/{third}/decision", approve=True, decision="另一窗口核准",
+             preview=impact.json())
         if not case.evaluate("row => row.open"):
             case.locator("summary").click()
         case.locator("[name=decision]").fill("仍需补充")
@@ -885,7 +889,8 @@ def test_half_tenth_mean_agrees_in_editor_and_overview_regardless_of_order(brows
             expect(teacher.locator("#course-distribution .chart-numbers strong").first).to_have_text("73.0")
 
 
-def test_approved_deferral_is_skipped_in_regular_grade_entry(browser, base_url):
+@contextmanager
+def pending_deferral(browser, base_url):
     with signed_in(browser, base_url, "teacher01") as teacher, \
             signed_in(browser, base_url, "s2026010102") as student, \
             signed_in(browser, base_url, "admin01") as admin:
@@ -899,10 +904,18 @@ def test_approved_deferral_is_skipped_in_regular_grade_entry(browser, base_url):
         exam = post(teacher, base_url, "schedule/sessions", kind="EXAM", rows=[slot])["saved"][0]
         request = post(student, base_url, "academic/requests", kind="DEFER", sessionId=exam,
                        reason="另行安排考试", evidence="校医院凭据")
-        for version, actor in enumerate((teacher, admin), 1):
-            post(actor, base_url, f"academic/requests/{request['id']}/decision",
-                 action="APPROVE", version=version, note="已核实")
+        decision = f"academic/requests/{request['id']}/decision"
+        post(teacher, base_url, decision, action="APPROVE", version=1, note="已核实")
 
+        def approve():
+            post(admin, base_url, decision, action="APPROVE", version=2, note="已核实")
+
+        yield teacher, course, approve
+
+
+def test_approved_deferral_is_skipped_in_regular_grade_entry(browser, base_url):
+    with pending_deferral(browser, base_url) as (teacher, course, approve):
+        approve()
         teacher.goto(base_url + f"/#/teacher/courses/{course}")
         rows = teacher.locator(".score-table tr[data-row]")
         expect(rows.nth(1)).to_contain_text("缓考")
@@ -918,6 +931,9 @@ def test_approved_deferral_is_skipped_in_regular_grade_entry(browser, base_url):
         teacher.fill("#rapid-value", "75")
         teacher.click("#rapid-apply")
         expect(rows.nth(2).locator(".score-input")).to_have_value("75")
+        peer = teacher.context.new_page()
+        peer.goto(teacher.url)
+        peer.fill('input[data-student="stu_0101"]', "77")
         with teacher.expect_response(lambda r: r.request.method == "PUT" and "/scoresheets/" in r.url) as saved:
             teacher.click("#ws-save")
         assert saved.value.ok
@@ -929,6 +945,148 @@ def test_approved_deferral_is_skipped_in_regular_grade_entry(browser, base_url):
         teacher.click("#paste-review")
         expect(teacher.locator("#paste-preview")).to_contain_text("已批准缓考")
         expect(teacher.locator("#paste-save")).to_be_disabled()
+
+        with peer.expect_response(lambda r: r.request.method == "PUT" and "/scoresheets/" in r.url) as stale:
+            peer.click("#ws-save")
+        assert stale.value.status == 409
+        conflict = stale.value.json()
+        assert conflict["error"] == "STALE_VERSION"
+        saved_rows = {row["studentId"]: row for row in conflict["latestValues"]}
+        assert saved_rows["stu_0102"]["examState"] == "DEFERRED"
+        peer.click("#preview-latest")
+        preview = peer.locator("#latest-snapshot tbody tr")
+        expect(preview.filter(has_text="2026010102").locator("td").last).to_have_text("缓考")
+        expect(preview.filter(has_text="2026010104").locator("td").last).to_have_text("未录入")
+        expect(peer.locator('input[data-student="stu_0101"]')).to_have_value("77")
+        peer.close()
+
+
+def test_deferral_approved_during_entry_requires_review_after_each_conflict(browser, base_url):
+    with pending_deferral(browser, base_url) as (teacher, course, approve):
+        teacher.goto(base_url + f"/#/teacher/courses/{course}")
+        regular = teacher.locator('input[data-student="stu_0101"]')
+        deferred = teacher.locator('input[data-student="stu_0102"]')
+        regular.fill("75")
+        deferred.fill("88")
+        approve()
+
+        writes = []
+        teacher.on("request", lambda r: writes.append(r) if r.method == "PUT" else None)
+        conflict = teacher.locator("#ws-msg .score-conflict")
+        differences = conflict.locator(".conflict-rows").first.locator("tbody tr")
+        keep = conflict.locator("#keep-mine")
+        dialog = teacher.locator(".decision-dialog[open]")
+        valid_scores = [{"studentId": "stu_0101", "score": 75}]
+
+        def save(button):
+            with teacher.expect_response(lambda r: r.request.method == "PUT" and "/scoresheets/" in r.url) as event:
+                button.click()
+            return event.value
+
+        def check_conflict(response):
+            assert response.status == 409
+            body = response.json()
+            assert body["error"] == "STALE_VERSION"
+            expect(conflict.locator("#conflict-help")).to_contain_text("缓考")
+            expect(differences.filter(has_text="2026010101")).to_contain_text("75")
+            expect(differences.filter(has_text="2026010102")).to_contain_text("88")
+            expect(regular).to_have_value("75")
+            expect(deferred).to_have_value("88")
+            expect(keep).to_be_enabled()
+            expect(keep).to_have_text("只暂存其他 1 项")
+            return body["currentVersion"]
+
+        first = save(teacher.locator("#ws-save"))
+        version = check_conflict(first)
+        assert first.request.post_data_json["scores"] == valid_scores + [{"studentId": "stu_0102", "score": 88}]
+        conflict.locator("#preview-latest").click()
+        snapshot = conflict.locator("#latest-snapshot")
+        expect(snapshot.locator("tbody tr").filter(has_text="2026010102")).to_contain_text("缓考")
+        keep.click()
+        expect(dialog).to_contain_text("缓考")
+        expect(dialog).to_contain_text("成功后，不能暂存的 1 项输入将被放弃")
+        dialog.locator("[value=cancel]").click()
+        expect(dialog).to_have_count(0)
+        expect(snapshot).to_be_visible()
+        expect(regular).to_have_value("75")
+        expect(deferred).to_have_value("88")
+        assert writes == [first.request]
+
+        # A second writer advances the version while the teacher reviews the first conflict.
+        keep.click()
+        expect(dialog).to_contain_text("缓考")
+        peer = teacher.context.new_page()
+        peer.goto(teacher.url)
+        peer.fill('input[data-student="stu_0103"]', "91")
+        peer.click("#ws-save")
+        expect(peer.locator("#draft-indicator")).to_have_text("已暂存")
+        peer.close()
+        assert writes == [first.request]
+
+        retry = save(dialog.locator("[value=accept]"))
+        next_version = check_conflict(retry)
+        assert next_version == version + 1
+        assert retry.request.post_data_json == {"version": version, "scores": valid_scores}
+        expect(differences.filter(has_text="2026010103")).to_contain_text("91")
+        keep.click()
+        expect(dialog).to_contain_text("缓考")
+        assert writes == [first.request, retry.request]
+        saved = save(dialog.locator("[value=accept]"))
+        assert saved.ok
+        assert saved.request.post_data_json == {"version": next_version, "scores": valid_scores}
+        expect(teacher.locator("#draft-indicator")).to_have_text("已暂存")
+        expect(conflict).to_have_count(0)
+        assert writes == [first.request, retry.request, saved.request]
+
+        teacher.reload()
+        row = teacher.locator(".score-table tr[data-row]").filter(has_text="2026010102")
+        expect(row).to_contain_text("缓考")
+        expect(deferred).to_have_count(0)
+        expect(regular).to_have_value("75")
+        expect(teacher.locator('input[data-student="stu_0103"]')).to_have_value("91")
+
+
+def test_approved_deferral_blocks_stale_shortcuts_and_preserves_unsaved_rows(browser, base_url):
+    with pending_deferral(browser, base_url) as (teacher, course, approve):
+        teacher.goto(base_url + f"/#/teacher/courses/{course}")
+        regular = teacher.locator('input[data-student="stu_0101"]')
+        deferred = teacher.locator('input[data-student="stu_0102"]')
+        deferred.fill("88")
+        approve()
+        writes = []
+        teacher.on("request", lambda r: writes.append(r) if r.method == "PUT" else None)
+        save = teacher.locator("#ws-save")
+        keep = teacher.locator("#keep-mine")
+        with teacher.expect_response(lambda r: r.request.method == "PUT" and "/scoresheets/" in r.url) as event:
+            save.click()
+        assert event.value.status == 409 and event.value.json()["error"] == "STALE_VERSION"
+        expect(keep).to_be_disabled()
+        expect(teacher.locator("#conflict-help")).to_contain_text("缓考")
+        deferred.focus()
+        teacher.keyboard.press("Control+s")
+        expect(teacher.locator("#conflict-title")).to_be_focused()
+        expect(keep).to_be_disabled()
+        assert writes == [event.value.request]
+
+        regular.fill("75")
+        save.click()
+        expect(keep).to_have_text("只暂存其他 1 项")
+        expect(keep).to_be_enabled()
+        expect(deferred).to_have_value("88")
+        expect(regular).to_have_value("75")
+        assert writes == [event.value.request]
+        regular.fill("")
+        teacher.keyboard.press("Control+s")
+        expect(keep).to_be_disabled()
+        expect(teacher.locator("#conflict-title")).to_be_focused()
+        expect(deferred).to_have_value("88")
+        assert writes == [event.value.request]
+        teacher.click("#see-latest")
+        teacher.locator(".decision-dialog [value=accept]").click()
+        expect(deferred).to_have_count(0)
+        expect(teacher.locator(".score-table tr[data-row]").filter(has_text="2026010102")).to_contain_text("缓考")
+        expect(regular).to_have_value("")
+        assert writes == [event.value.request]
 
 
 def test_required_course_is_visible_before_enrollment(browser, base_url):

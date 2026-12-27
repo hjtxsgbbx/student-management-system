@@ -1,0 +1,20 @@
+.EE                                                                      [100%]
+=================================== ERRORS ====================================
+_ ERROR at setup of test_class_name_ime_and_repeated_enter_cannot_resubmit[#new-class-side-POST] _
+tools\e2e_test.py:75: in browser
+    with sync_playwright() as p:
+..\..\..\score-main\lock14\Lib\site-packages\playwright\sync_api\_context_manager.py:47: in __enter__
+    raise Error(
+E   playwright._impl._errors.Error: It looks like you are using Playwright Sync API inside the asyncio loop.
+E   Please use the Async API instead.
+_ ERROR at setup of test_class_name_ime_and_repeated_enter_cannot_resubmit[#rename-class-PATCH] _
+tools\e2e_test.py:75: in browser
+    with sync_playwright() as p:
+..\..\..\score-main\lock14\Lib\site-packages\playwright\sync_api\_context_manager.py:47: in __enter__
+    raise Error(
+E   playwright._impl._errors.Error: It looks like you are using Playwright Sync API inside the asyncio loop.
+E   Please use the Async API instead.
+=========================== short test summary info ===========================
+ERROR tools/directory_flow_test.py::test_class_name_ime_and_repeated_enter_cannot_resubmit[#new-class-side-POST]
+ERROR tools/directory_flow_test.py::test_class_name_ime_and_repeated_enter_cannot_resubmit[#rename-class-PATCH]
+1 passed, 2 errors in 21.28s

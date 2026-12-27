@@ -15,6 +15,16 @@
 .sc-view .sc-head h2::before {content:"";display:inline-block;width:6px;height:15px;border-radius:2px;background:var(--gold);transform:skew(-16deg);margin-right:11px}
 .sc-view p {color:var(--ink-3);line-height:1.7}
 .sc-view .sc-head select {width:auto; max-width:100%;flex:0 0 auto}
+.sc-view .sc-head select[data-week] {min-width:min(100%,17.5rem)}
+.sc-view .sc-jump {display:flex;align-items:center;gap:8px;flex:1 1 216px;min-width:0}
+.sc-view .sc-jump .input {flex:1 1 126px;min-width:0;font-variant-numeric:tabular-nums}
+.sc-view .sc-jump .btn {flex:none;min-height:42px}
+.sc-view #sc-jump-feedback:not(:empty) {margin:-6px 0 12px;color:var(--ink-2);font-size:14px;line-height:1.6}
+.sc-view .sc-head h2:focus-visible,.sc-view [data-list] [role=region]:focus-visible {
+  outline:2px solid var(--jade);outline-offset:3px;border-radius:6px
+}
+.sc-view [data-list] [role=region] {scroll-margin-block:18px calc(68px + env(safe-area-inset-bottom))}
+
 .sc-view .sc-select select {flex:1 1 20rem;min-width:0}
 .sc-view .sc-head h2 .edu-tag {vertical-align:middle}
 .sc-view [data-catalog] {
@@ -68,6 +78,8 @@
 }
 .slot-switch button[aria-pressed=true] {color:var(--pri-deep);background:var(--card);box-shadow:var(--paper-shadow);border-color:var(--card-line)}
 .slot-switch button:focus-visible,.slot-options button:focus-visible {outline:2px solid var(--jade);outline-offset:2px}
+.slot-switch.week-scope {grid-template-columns:repeat(2,minmax(0,1fr));max-width:300px;margin-top:8px}
+.week-scope button {min-height:44px}
 .slot-plot {background:var(--card);padding:10px 14px;border:1px solid var(--line);border-radius:12px}
 .slot-track {
   display:grid;grid-template-columns:44px minmax(0,1fr) 84px;align-items:center;gap:10px;
@@ -123,7 +135,10 @@
 .sc-view td summary {white-space:nowrap}
 .sc-view td details[open] {min-width:145px}
 .sc-view td details .input {display:block;margin:5px 0 10px}
-.sc-view [data-preview]:not(:empty) {line-height:1.6;color:var(--pri)}
+.sc-view [data-preview]:empty {display:none}
+.sc-view [data-preview]:not(:empty) {flex-basis:100%;min-width:0;line-height:1.6;color:var(--pri);scroll-margin-top:90px}
+.sc-view [data-preview]:focus-visible {outline:2px solid var(--jade);outline-offset:3px;border-radius:10px}
+.sc-view [data-batch]:has(.handoff-check) {grid-template-columns:minmax(0,1fr)}
 .sc-view .sc-warn,.sc-view .sc-warn h3 {color:var(--bad-fg)}
 .sc-view [data-errors]:empty {display:none}
 .sc-view[aria-busy=true] button {opacity:.7; cursor:progress}
@@ -138,12 +153,39 @@
 .sc-view .weekly-checks {display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));list-style:none;gap:6px;padding:0;margin:12px 0}
 .sc-view .weekly-checks li {display:grid;gap:4px;padding:8px 10px;border-radius:6px;border-top:3px solid var(--sea);font-size:12px;background:var(--wash);color:var(--ink-2)}
 .sc-view .weekly-checks .clash {border-color:currentColor;color:var(--bad-fg);background:var(--bad-bg)}
+.sc-view [data-week-preview] .weekly-checks {grid-template-columns:repeat(auto-fit,minmax(min(188px,100%),1fr));font-variant-numeric:tabular-nums}
+.sc-view [data-week-preview] li {border-color:var(--line);background:var(--card)}
+.sc-view [data-week-preview] li.changed {border-color:var(--jade);color:var(--pri-deep);background:var(--pri-tint)}
+.sc-view [data-flex] {padding:12px 14px;margin:12px 0;border-left:3px solid var(--jade);border-radius:0 9px 9px 0;background:var(--pri-tint);overflow-wrap:anywhere}
+.sc-view [data-flex] .slot-summary {margin:0;gap:10px}
+.sc-view [data-flex] strong {font-size:15px;color:var(--pri-deep)}
+.sc-view [data-flex] .btn {min-height:42px}
+.sc-view [data-flex] .slot-summary div {display:grid;gap:3px;flex:1 1 270px}
+.sc-view [data-flex].unavailable {background:var(--wash);border-color:var(--line)}
+.sc-view .week-compare {border-top:1px solid var(--line);margin-top:8px}
+.sc-view .week-compare summary {padding:12px 0 6px;min-height:42px;color:var(--pri-deep);font-weight:600;cursor:pointer}
+.sc-view .week-compare summary:focus-visible {outline:2px solid var(--pri);outline-offset:2px}
+.sc-view .week-compare .weekly-checks {grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));font-variant-numeric:tabular-nums}
+.sc-view .week-compare .weekly-checks li {background:var(--wash);border-color:var(--jade)}
+.sc-view .week-compare small {color:var(--pri-deep);font-size:12px}
+.sc-view [data-week-preview] li small {font-size:12px;color:inherit}
+.sc-view [data-approval] {grid-column:1/-1;min-width:0}
+.sc-view [data-approval]:empty {display:none}
+.sc-view [data-approval]:not(:empty) {display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;justify-content:space-between;background:var(--wash);color:var(--ink);border-left:3px solid var(--seal);padding:12px}
+.sc-view [data-approval] span {flex:1 1 270px;overflow-wrap:anywhere}
+.sc-view [data-approval] a {min-height:40px}
+.sc-view [data-handoff]:empty {display:none}
+.sc-view [data-handoff]:not(:empty), .sc-view .handoff-check {grid-column:1/-1;display:grid;gap:10px;min-width:0;overflow-wrap:anywhere;background:var(--wash);border-radius:12px;padding:14px;color:var(--ink)}
+.sc-view [data-handoff] textarea {display:block;width:100%;min-width:0;margin-top:6px;resize:vertical;font:13px/1.5 monospace;overflow-wrap:anywhere}
+.sc-view [data-handoff] p, .sc-view .handoff-check p {margin:0}
+.sc-view [data-handoff] button, .sc-view [data-approval] button {min-height:40px}
+.sc-view [data-approval]:focus-visible, .sc-view [data-approval] a:focus-visible {outline:3px solid var(--ink);outline-offset:2px}
 
 
 
 /* A shared horizontal scale lets students compare days without opening each row. */
 @media screen {
-  .sc-dates {max-height:288px;overflow-y:auto;scrollbar-width:thin;margin:6px 0 16px;font-variant-numeric:tabular-nums}
+  .sc-dates {max-height:360px;overflow-y:auto;scrollbar-width:thin;margin:6px 0 16px;font-variant-numeric:tabular-nums}
   .sc-dates :is(.time-scale,button[data-date]:not([data-date=""])) {
     display:grid;width:100%;grid-template-columns:108px 1fr 48px;gap:14px;align-items:center;
     padding:4px 8px;min-height:43px;font-size:14px;border-bottom:1px solid var(--line);text-align:left
@@ -175,3 +217,10 @@
     display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:42px
   }
 }
+.sc-view [data-online]:empty {display:none}
+.sc-view [data-online]:not(:empty) {display:grid;grid-column:1/-1;gap:10px;padding:14px;min-width:0;border:1px solid var(--jade);border-radius:12px}
+.sc-view [data-online] p {margin:0;line-height:1.65}
+.sc-view [data-online] textarea {display:block;width:100%;margin-top:6px;min-height:66px;resize:vertical}
+.ac-request [data-weekly-request] {list-style:none;padding:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr))}
+.ac-request [data-weekly-request] li {display:grid;gap:4px;line-height:1.6;overflow-wrap:anywhere;border-radius:8px;background:var(--wash);padding:10px}
+.ac-request [data-weekly-request] b {color:var(--pri-deep)}

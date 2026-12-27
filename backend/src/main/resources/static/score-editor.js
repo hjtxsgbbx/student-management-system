@@ -435,7 +435,7 @@ const ScoreEditor = (() => {
   function busy() {
     const root = app.firstElementChild;
     root.setAttribute('aria-busy', 'true');
-    const controls = [...root.querySelectorAll('.score-input, [data-note], [data-tally], [data-range], .sheet-pages button, .score-review button, .score-review select, .score-review input, #score-reset, #ws-save, #ws-confirm, #paste-scores, #bulk-top, #bulk-btn, #group-select, #toggle-analysis, [data-tab], [data-group], #next-unfilled')].filter(el => !el.disabled);
+    const controls = [...root.querySelectorAll('.score-input, [data-note], [data-tally], [data-range], .sheet-pages button, .score-review button, .score-review select, .score-review input, .score-conflict button, #score-reset, #ws-save, #ws-confirm, #paste-scores, #bulk-top, #bulk-btn, #group-select, #toggle-analysis, [data-tab], [data-group], #next-unfilled')].filter(el => !el.disabled);
     controls.forEach(el => { el.disabled = true; });
     return () => {
       root.removeAttribute('aria-busy');
@@ -443,26 +443,377 @@ const ScoreEditor = (() => {
     };
   }
 
-  function conflict(message, data, submitted) {
-    const latest = new Map(data.latestValues.map(row => [row.studentId, row]));
+  // A remounted sheet has its own version and must not inherit this page's conflict.
+  const conflicts = new WeakMap();
+  const readTime = () => new Date().toLocaleTimeString('zh-CN', {hour12:false});
+  const sameScore = (a,b) => !!a && !!b && a.score === b.score && examLabel(a.examState) === examLabel(b.examState);
+  const show = (value, state) => value == null ? examLabel(state) || '未录入' : esc(value);
+  const showRow = row => row ? show(row.score, row.examState) : '已移除';
+  const student = row => `<td>${esc(row.name)}<small>${esc(row.sno)}</small></td>`;
+
+  // Join by studentId only. A name can be shared and a roster change can shift every page.
+  function indexScores(scores, identities, sameVersionRows) {
+    const rows = new Map(), numbers = new Set();
+    for (const {studentId,name,sno,score,examState} of scores) {
+      const previous = identities.get(studentId);
+      if (![studentId,name,sno].every(value => typeof value === 'string' && value.trim()) ||
+          rows.has(studentId) || numbers.has(sno) ||
+          (previous && (previous.sno !== sno || previous.name !== name)) ||
+          (score !== null && (!Number.isFinite(score) || !valid(score))) ||
+          (sameVersionRows && !sameScore(sameVersionRows.get(studentId),{score,examState}))) {
+        throw new Error('学生身份或成绩不一致');
+      }
+      rows.set(studentId, {studentId,name,sno,score,examState});
+      numbers.add(sno);
+    }
+    if (sameVersionRows && rows.size !== sameVersionRows.size) throw new Error('名单不完整');
+    return rows;
+  }
+
+  // Keep identity across departures, later additions and repeated 409s. Never retain old scores here.
+  function rememberStudents(identities, rows) {
+    for (const {studentId,name,sno} of rows) identities.set(studentId, {name,sno});
+  }
+
+  function conflict(message, {latestValues, yourVersion, currentVersion}, submitted) {
+    // A 409 covers the entire class. Keep it distinct from subsequent read-only requests.
+    const previous = conflicts.get(ws.sheet);
+    const identities = previous?.identities ?? new Map();
+    if (!previous) rememberStudents(identities, ws.sheet.scores);
+    let snapshot;
+    try {
+      const minimum = previous?.read?.version ?? previous?.currentVersion ?? ws.sheet.version;
+      if (!Number.isSafeInteger(currentVersion) || currentVersion < minimum) throw new Error('成绩单版本不一致');
+      const sameVersionRows = previous && currentVersion === minimum
+        ? previous.read?.rows ?? previous.snapshot : null;
+      snapshot = indexScores(latestValues, identities, sameVersionRows);
+    } catch {
+      if (previous) previous.invalid = true;
+      message.innerHTML = '<div class="notice bad" role="alert">冲突快照中的学生身份或成绩不一致。输入已保留，请重新暂存以核对。</div>';
+      message.scrollIntoView({block:'nearest'});
+      return;
+    }
+    rememberStudents(identities, snapshot.values());
+    conflicts.set(ws.sheet, {snapshot, identities, yourVersion, currentVersion, time:readTime()});
+    reviewConflict(message, submitted);
+  }
+
+  // Never apply a read to the mounted sheet. Its draft still belongs to the original version.
+  async function readClass(view, sheet, pending) {
+    const path = `/api/teacher/courses/${encodeURIComponent(sheet.courseId)}/scoresheets/${encodeURIComponent(sheet.groupId)}`;
+    const minimumVersion = pending.read?.version ?? pending.currentVersion;
+    const scores = [], pageSize = 100;
+    let first;
+    for (let page=1; ; page++) {
+      const data = await Enterprise.request(view,'GET',`${path}?page=${page}&pageSize=${pageSize}`);
+      first ??= data;
+      if (data?.scoresheetId !== sheet.scoresheetId || data.courseId !== sheet.courseId || data.groupId !== sheet.groupId ||
+          !Number.isInteger(data.version) || data.version < minimumVersion || data.version !== first.version ||
+          data.page !== page || data.pageSize !== pageSize || data.total !== first.total ||
+          !Number.isSafeInteger(data.total) || data.total < 0 || data.classTotal !== data.total ||
+          data.locked !== first.locked || data.componentMode !== first.componentMode ||
+          data.rosterIssue !== first.rosterIssue ||
+          !Array.isArray(data.scores) || data.scores.length !== Math.min(pageSize, data.total - scores.length)) {
+        throw new Error('成绩单已变化或名单不完整');
+      }
+      scores.push(...data.scores);
+      if (scores.length === data.total) {
+        const sameVersionRows = data.version === minimumVersion ? pending.read?.rows ?? pending.snapshot : null;
+        const rows = indexScores(scores, pending.identities, sameVersionRows);
+        return {rows,version:data.version,time:readTime(),
+          locked:data.locked || data.componentMode || !!data.rosterIssue};
+      }
+    }
+  }
+
+  // Fill untouched rows from the same version as the teacher's review. A
+  // concurrent change must still reach the server with the original version.
+  async function submission(view, sheet, version, edits) {
+    if (!Store.me.coreTeaching) return edits;
+    const pending = conflicts.get(sheet);
+    let rows;
+    if (pending) {
+      const reviewed = pending.read ?? {version:pending.currentVersion,rows:pending.snapshot};
+      if (reviewed.version !== version || pending.invalid) throw new Error('请重新核对全班成绩');
+      rows = reviewed.rows;
+    } else if (sheet.scores.length === sheet.classTotal) {
+      rows = indexScores(sheet.scores, new Map());
+    } else {
+      const identities = new Map();
+      rememberStudents(identities,sheet.scores);
+      const latest = await readClass(view,sheet,{identities,currentVersion:version});
+      if (latest.locked) throw new Error('成绩单不可编辑，请重新核对');
+      // A stale write will be rejected before validation and return a 409
+      // snapshot. Never rebase the user's draft on a newer version silently.
+      if (latest.version !== version) return edits;
+      rows = latest.rows;
+    }
+    return mergeSheet(rows,edits);
+  }
+
+  // Keep the teacher's selection separate from marks filled in by the client.
+  function saveRequest(version, scores, edits) {
+    const request = {version,scores};
+    if (Store.me.coreTeaching) request.editedStudentIds = edits.map(row=>row.studentId);
+    return request;
+  }
+
+  function mergeSheet(rows, edits) {
+    const values = new Map(edits.map(row=>[row.studentId,row.score]));
+    if (edits.some(row=>!rows.has(row.studentId))) throw new Error('名单已变化，请核对后暂存');
+    return [...rows.values()].map(({studentId,score})=>({
+      studentId,score:values.has(studentId)?values.get(studentId):score
+    }));
+  }
+
+  // Paste reads the entire roster twice. Include unchanged rows only after
+  // checking that both passes agree on every mark and exam state.
+  function pasteSubmission({rows,verified}, changes) {
+    const edits = changes.map(({studentId,score}) => ({studentId,score}));
+    if (!Store.me.coreTeaching) return edits;
+    const before = indexScores(rows,new Map());
+    return mergeSheet(indexScores(verified,before,before),edits);
+  }
+
+  function classPreview(panel, pending, firstEdit) {
+    const {snapshot,currentVersion,read} = pending;
+    const rows = [...read.rows.values()];
+    const differences = rows.filter(row => !sameScore(row,snapshot.get(row.studentId)));
+    const removed = [...snapshot.values()].filter(row => !read.rows.has(row.studentId));
+    const added = differences.filter(row => !snapshot.has(row.studentId)).length;
+    const roster = added || removed.length
+      ? `（现有 ${rows.length} 人，新增 ${added} 人，已移除 ${removed.length} 人）` : '';
+    // Include departures after current students without changing the class page boundaries.
+    const all = rows.concat(removed), changes = differences.concat(removed);
+    const size = 50;
+    let page = Math.max(0, Math.floor(all.findIndex(row => row.studentId === firstEdit)/size));
+    panel.hidden = false;
+    panel.innerHTML = `<h4 id="class-version" tabindex="-1">全班只读 · v${read.version} · ${esc(read.time)} 读取</h4>
+      <div class="snapshot-tools">
+        <button type="button" class="btn ghost" id="snapshot-changes" aria-pressed="false">只看差异（${changes.length}）</button>
+        <button type="button" class="btn ghost" id="snapshot-prev">上一页</button>
+        <button type="button" class="btn ghost" id="snapshot-next">下一页</button>
+      </div>
+      <p id="snapshot-page" role="status"></p>
+      <div class="conflict-rows" tabindex="0" role="region" aria-labelledby="class-version" aria-describedby="snapshot-page">
+        <table aria-labelledby="class-version"><thead><tr><th scope="col">学生</th>
+        <th scope="col">冲突 v${esc(currentVersion)}</th><th scope="col">读取 v${read.version}</th></tr></thead>
+        <tbody></tbody></table>
+      </div>`;
+    const toggle = panel.querySelector('#snapshot-changes');
+    const previous = panel.querySelector('#snapshot-prev'), next = panel.querySelector('#snapshot-next');
+    const region = panel.querySelector('.conflict-rows');
+    function display() {
+      const list = toggle.getAttribute('aria-pressed') === 'true' ? changes : all;
+      const pages = Math.max(1, Math.ceil(list.length/size));
+      previous.setAttribute('aria-disabled',String(page===0));
+      next.setAttribute('aria-disabled',String(page===pages-1));
+      panel.querySelector('#snapshot-page').textContent = list.length
+        ? `第 ${page+1} / ${pages} 页 · 共 ${list.length} 人${roster}`
+        : '两次读取的成绩没有差异';
+      region.hidden = !list.length;
+      region.querySelector('tbody').innerHTML = list.slice(page*size,(page+1)*size).map(row => {
+        const before = snapshot.get(row.studentId), after = read.rows.get(row.studentId);
+        return `<tr data-student-id="${esc(row.studentId)}">${student(row)}<td>${before ? showRow(before) : '未加入'}</td><td>${sameScore(before,after)
+          ? showRow(after) : '<strong>'+showRow(after)+'</strong>'}</td></tr>`;
+      }).join('');
+      region.scrollTop=0;
+    }
+    toggle.onclick = () => {
+      toggle.setAttribute('aria-pressed',String(toggle.getAttribute('aria-pressed')!=='true'));
+      page=0;
+      display();
+    };
+    previous.onclick = () => { if (page) { page--; display(); } };
+    next.onclick = () => { if (next.getAttribute('aria-disabled')==='false') { page++; display(); } };
+    display();
+  }
+
+  // Choices belong to the exact values the teacher compared. A fresh 409
+  // installs a new pending object. Reopening the same review keeps its choices.
+  function scoreChoices(pending, version, own, latest, overlaps) {
+    const value = score => score ?? '未录入';
+    const ids = new Set(overlaps.map(row => row.studentId));
+    const selected = new Map();
+    const previous = pending.choices;
+    if (previous?.version === version) {
+      for (const [id,score] of previous.selected) {
+        if (ids.has(id) && own.get(id) === score) selected.set(id,score);
+      }
+    }
+    pending.choices = {version,selected};
+    function cell({studentId:id,name,sno}) {
+      const server = showRow(latest.get(id));
+      if (!ids.has(id)) return server;
+      const label = `${name}（${sno}）采用 v${version} 的 ${value(latest.get(id).score)}，放弃我填的 ${value(own.get(id))}`;
+      return `<label class="score-choice"><input type="checkbox" data-use-server="${esc(id)}"
+        aria-label="${esc(label)}" ${selected.has(id) ? 'checked' : ''}><span>${server}</span></label>`;
+    }
+    return {selected,cell};
+  }
+
+  function reviewConflict(message, submitted, refreshed=false) {
+    const sheet = ws.sheet;
+    const pending = conflicts.get(sheet);
+    if (!pending || pending.invalid) return false;
+    const {snapshot:atConflict, yourVersion, currentVersion, read} = pending;
+    const latest = read?.rows || atConflict;
+    const version = read?.version ?? currentVersion;
     const own = new Map(submitted.map(row => [row.studentId, row.score]));
-    const compared = ws.sheet.scores.filter(row => own.has(row.studentId) || latest.get(row.studentId)?.score !== row.score);
-    const show = value => value == null ? '未录入' : esc(value);
-    message.innerHTML = `<section class="score-conflict" role="alert">
-      <h3>另一窗口已更新成绩 · v${esc(data.yourVersion)} → v${esc(data.currentVersion)}</h3>
-      <p>请核对差异。再次暂存只提交你改过的行，同一学生以你的输入为准。</p>
-      <table><thead><tr><th>学生</th><th>原分</th><th>最新</th><th>你的修改</th></tr></thead><tbody>
+    const blocked = new Set();
+    const reasons = new Set();
+    for (const id of own.keys()) {
+      const row = latest.get(id);
+      const reason = row ? examLabel(row.examState) : '已移除';
+      if (reason) {
+        blocked.add(id);
+        reasons.add(reason);
+      }
+    }
+    const eligible = own.size - blocked.size;
+    const restriction = blocked.size ? `${blocked.size} 项涉及${[...reasons].join('、')}，不能按普通成绩暂存。` : '';
+    const guidance = read?.locked ? '成绩单当前不可编辑。输入仍保留，请核对后再决定是否放弃修改。' : blocked.size
+      ? restriction + (eligible ? `可单独暂存其余 ${eligible} 项。` : '请核对最新值，或放弃修改并重新加载。')
+      : `选择“保留我填的”将按 v${version} 暂存你修改的 ${eligible} 项。`;
+    const action = blocked.size && eligible ? `只暂存其他 ${eligible} 项` : '保留我填的';
+    const compared = sheet.scores.filter(row => own.has(row.studentId) || !sameScore(row,latest.get(row.studentId)));
+    const overlaps = compared.filter(({studentId:id, score}) => own.has(id) && !blocked.has(id) &&
+      latest.get(id).score !== score && latest.get(id).score !== own.get(id));
+    const canChoose = eligible > 1 && !read?.locked && overlaps.length > 0;
+    const {selected,cell} = scoreChoices(pending,version,own,latest,canChoose ? overlaps : []);
+    message.innerHTML = `<section class="score-conflict" aria-live="off" aria-labelledby="conflict-title">
+      <h3 id="conflict-title" tabindex="-1" aria-describedby="conflict-help">另一窗口已更新成绩 · v${esc(yourVersion)} → v${esc(currentVersion)}</h3>
+      <p id="conflict-help">本次未暂存，输入已保留。${esc(guidance)}</p>
+      <div class="conflict-rows" role="region" aria-label="本页成绩差异" tabindex="0">
+      <table><thead><tr><th scope="col">学生</th><th scope="col">原分</th><th scope="col">v${esc(version)}</th><th scope="col">你的修改</th></tr></thead><tbody>
       ${compared.map(row => {
         const id = row.studentId;
-        return `<tr><td>${esc(row.name)}<small>${esc(row.sno)}</small></td><td>${show(row.score)}</td><td>${latest.has(id) ? show(latest.get(id).score) : '已移除'}</td><td>${own.has(id) ? show(own.get(id)) : '无修改'}</td></tr>`;
-      }).join('')}</tbody></table>
-      <div><button class="btn ghost" id="see-latest">放弃修改，加载最新成绩</button>
-      <button class="btn" id="keep-mine">仅暂存我的 ${own.size} 项修改</button></div></section>`;
-    message.querySelector('#keep-mine').onclick = () => saveDraft(data.currentVersion);
-    message.querySelector('#see-latest').onclick = async () => {
-      if (await confirmAction('放弃本页未暂存的修改并重新加载？')) loadSheet();
+        return `<tr>${student(row)}<td>${showRow(row)}</td><td>${cell(row)}</td><td>${own.has(id) ? show(own.get(id)) : '无修改'}</td></tr>`;
+      }).join('')}</tbody></table></div>
+      <div class="conflict-actions">
+        <button type="button" class="btn ghost" id="preview-latest" aria-expanded="false" aria-controls="latest-snapshot" aria-describedby="snapshot-time">查看最新值</button>
+        <button type="button" class="btn" id="keep-mine" aria-describedby="conflict-help" ${eligible && !read?.locked ? '' : 'disabled'}>${esc(action)}</button>
+        <button type="button" class="btn text danger" id="see-latest">放弃修改，加载最新成绩</button>
+      </div>
+      <div class="conflict-rows" id="latest-snapshot" role="region" aria-label="本页最新值" tabindex="0" hidden></div>
+      <div class="snapshot-tools">
+        <span id="snapshot-time">「查看最新值」仅显示 ${esc(pending.time)} 的冲突快照 v${esc(currentVersion)}。重新读取全班可核对当前成绩，输入会保留。</span>
+        <button type="button" id="refresh-scores" class="btn ghost" aria-controls="class-snapshot">重新读取全班</button>
+      </div>
+      <p id="refresh-status" role="status"></p>
+      <div id="class-snapshot" hidden></div>
+    </section>`;
+    const preview = message.querySelector('#preview-latest');
+    const snapshot = message.querySelector('#latest-snapshot');
+    const active = () => preview.isConnected && !preview.disabled && ws.sheet === sheet && !document.querySelector('dialog[open]');
+    preview.onclick = () => {
+      if (!active()) return;
+      if (!snapshot.firstChild) {
+        snapshot.innerHTML = `<table aria-labelledby="snapshot-version">
+          <colgroup><col><col></colgroup>
+          <thead><tr><td colspan="2" id="snapshot-version">冲突时的服务器快照 v${esc(currentVersion)} · 本页 ${sheet.scores.length} 人 · 只读</td></tr>
+          <tr><th scope="col">学生</th><th scope="col">最新值</th></tr></thead><tbody>
+          ${sheet.scores.map(row => `<tr>${student(row)}<td>${showRow(atConflict.get(row.studentId))}</td></tr>`).join('')}</tbody></table>`;
+      }
+      snapshot.hidden = !snapshot.hidden;
+      preview.setAttribute('aria-expanded', String(!snapshot.hidden));
+      preview.textContent = snapshot.hidden ? '查看最新值' : '收起最新值';
+      if (!snapshot.hidden) {
+        // Keep the disclosure control in view when the table cannot fit below it.
+        const panel = message.querySelector('.score-conflict');
+        const available = message.closest('.body')?.clientHeight || innerHeight;
+        const offset = snapshot.getBoundingClientRect().top - panel.getBoundingClientRect().top;
+        (offset + 80 <= available ? panel : preview).scrollIntoView({block:'start'});
+      }
     };
-    message.scrollIntoView({block:'nearest'});
+    const keep = message.querySelector('#keep-mine');
+    const refresh = message.querySelector('#refresh-scores');
+    const status = message.querySelector('#refresh-status');
+    const help = message.querySelector('#conflict-help');
+    function syncChoices() {
+      const count = eligible - selected.size;
+      keep.disabled = !count || !!read?.locked || refresh.hasAttribute('aria-busy');
+      if (!canChoose) return;
+      const next = count ? `将暂存我的 ${count} 项。` : '无需暂存。可放弃修改并加载最新成绩。';
+      help.textContent = `本次未暂存，输入已保留。${restriction}勾选 v${version} 列可沿用对方的分数。已选 ${selected.size} 项，${next}`;
+      keep.textContent = selected.size ? (count ? `暂存我的 ${count} 项` : '无需暂存') : action;
+    }
+    for (const box of message.querySelectorAll('[data-use-server]')) {
+      box.onchange = () => {
+        const id = box.dataset.useServer;
+        if (box.checked) selected.set(id,own.get(id));
+        else selected.delete(id);
+        syncChoices();
+      };
+    }
+    syncChoices();
+    if (read) classPreview(message.querySelector('#class-snapshot'), pending, submitted[0]?.studentId);
+    refresh.onclick = async () => {
+      if (!active() || refresh.hasAttribute('aria-busy')) return;
+      const view = Enterprise.scope(refresh);
+      const trigger = document.activeElement;
+      refresh.setAttribute('aria-busy','true');
+      keep.disabled = true;
+      status.textContent = '正在核对全班成绩…';
+      try {
+        const data = await readClass(view, sheet, pending);
+        // Switching back to an input or opening another action takes precedence over a late read.
+        if (!view.current() || !active() || document.activeElement !== trigger) {
+          status.textContent = '操作已切换，未更新预览。需要时请重新读取全班。';
+          return;
+        }
+        rememberStudents(pending.identities, data.rows.values());
+        pending.read = data;
+        reviewConflict(message, submitted, true);
+      } catch {
+        status.textContent = '未能读取同一版本的全班成绩。原快照和输入已保留，请重试。';
+      } finally {
+        refresh.removeAttribute('aria-busy');
+        syncChoices();
+      }
+    };
+    keep.onclick = async () => {
+      if (!active() || keep.disabled) return;
+      const excluded = new Set([...blocked,...selected.keys()]);
+      const count = eligible - selected.size;
+      const value = score => score ?? '未录入';
+      let question = blocked.size ? restriction + `确认只暂存其他 ${count} 项？保存成功后，不能暂存的 ${blocked.size} 项输入将被放弃。` : '';
+      if (selected.size) {
+        const retained = overlaps.filter(row => selected.has(row.studentId)).map(({studentId:id,name,sno}) =>
+          `${name}（${sno}）保留 ${value(latest.get(id).score)}，放弃我填的 ${value(own.get(id))}。`);
+        question += [`采用 v${version} 的 ${selected.size} 项，暂存我的 ${count} 项。`,...retained,''].join('\n');
+      }
+      if (overlaps.length) {
+        const details = overlaps.filter(row => !selected.has(row.studentId)).map(({name,sno,studentId:id}) =>
+          `${name}（${sno}）在 v${version} 为 ${value(latest.get(id).score)}，你填的是 ${value(own.get(id))}。`);
+        const gap = overlaps.length > 1 ? '\n\n' : '';
+        if (details.length) question += [`双方都改了${overlaps.length}人的成绩。`, ...details,
+          `确认用你的修改覆盖这 ${details.length} 项？`].join(gap);
+        else question += '确认按上述选择暂存其余修改？';
+      }
+      if (question) {
+        // confirmAction uses textContent and owns cancellation on navigation.
+        const answer = confirmAction(question);
+        if (overlaps.length > 1) {
+          const dialog = document.querySelector('.decision-dialog[open]');
+          dialog.classList.add('score-overwrites');
+          const region = dialog.querySelector('#decision-message');
+          region.tabIndex = 0;
+          region.setAttribute('role','region');
+          region.setAttribute('aria-label','逐人核对将覆盖的成绩');
+          dialog.scrollTop = 0;
+        }
+        if (!await answer || !active()) return;
+      }
+      saveDraft(version, excluded);
+    };
+    message.querySelector('#see-latest').onclick = async () => {
+      if (active() && await confirmAction('放弃本页未暂存的修改并重新加载？') && active()) loadSheet();
+    };
+    const target = message.querySelector(refreshed ? '#class-version' : '#conflict-title');
+    target.focus({preventScroll:true});
+    (refreshed ? target : message.querySelector('.score-conflict')).scrollIntoView({block:'start'});
+    return true;
   }
-  return {progress, toolbar, analysis, bind, busy, position, resume, valid, problem, renderErrors, changed, edits, conflict, readOnly, examLabel, statusChip};
+  return {progress, toolbar, analysis, bind, busy, position, resume, valid, problem, renderErrors, changed, edits, submission, pasteSubmission, saveRequest, conflict, reviewConflict, readOnly, examLabel, statusChip};
 })();

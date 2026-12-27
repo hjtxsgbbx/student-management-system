@@ -1,0 +1,169 @@
+{
+  "sha256": "da6b16a6d3211c572801bb798a9dc6a82df7f4e2805c3a1d1aed53e8c8430380",
+  "suite": "enterprise_ui_test",
+  "returnCode": 0,
+  "complete": true,
+  "python": "3.12.8",
+  "playwright": "1.58.0",
+  "pytest": "8.3.4",
+  "requestedChannel": "chromium",
+  "isolatedBrowserPath": true,
+  "utc": "2026-12-23T18:03:23+00:00",
+  "cases": [
+    {
+      "case": "test_security_route_is_available_to_both_roles",
+      "seconds": "18.434",
+      "state": "passed"
+    },
+    {
+      "case": "test_cookie_and_single_use_recovery_work_end_to_end",
+      "seconds": "17.871",
+      "state": "passed"
+    },
+    {
+      "case": "test_password_form_uses_code_point_policy_and_keeps_password_values",
+      "seconds": "1.955",
+      "state": "passed"
+    },
+    {
+      "case": "test_teacher_audit_filters_wait_for_result_events_and_paginate",
+      "seconds": "2.207",
+      "state": "passed"
+    },
+    {
+      "case": "test_sessions_keep_current_visible_and_revoke_from_the_last_page",
+      "seconds": "3.726",
+      "state": "passed"
+    },
+    {
+      "case": "test_revoke_requires_confirmation_and_current_revocation_returns_to_login",
+      "seconds": "2.315",
+      "state": "passed"
+    },
+    {
+      "case": "test_client_auth_options_fail_closed[production]",
+      "seconds": "2.324",
+      "state": "passed"
+    },
+    {
+      "case": "test_client_auth_options_fail_closed[unavailable]",
+      "seconds": "0.941",
+      "state": "passed"
+    },
+    {
+      "case": "test_client_auth_options_fail_closed[malformed]",
+      "seconds": "0.991",
+      "state": "passed"
+    },
+    {
+      "case": "test_client_auth_options_fail_closed[unauthorized]",
+      "seconds": "0.886",
+      "state": "passed"
+    },
+    {
+      "case": "test_client_registration_uses_server_code_point_limits",
+      "seconds": "2.500",
+      "state": "passed"
+    },
+    {
+      "case": "test_client_navigation_preserves_business_contract_and_security_links",
+      "seconds": "1.715",
+      "state": "passed"
+    },
+    {
+      "case": "test_client_other_tab_login_preserves_shared_session[TEACHER-login]",
+      "seconds": "2.408",
+      "state": "passed"
+    },
+    {
+      "case": "test_client_other_tab_login_preserves_shared_session[TEACHER-register]",
+      "seconds": "2.309",
+      "state": "passed"
+    },
+    {
+      "case": "test_client_other_tab_login_preserves_shared_session[STUDENT-login]",
+      "seconds": "2.258",
+      "state": "passed"
+    },
+    {
+      "case": "test_client_other_tab_login_preserves_shared_session[STUDENT-register]",
+      "seconds": "2.529",
+      "state": "passed"
+    },
+    {
+      "case": "test_client_logout_finishes_after_navigation[200]",
+      "seconds": "1.859",
+      "state": "passed"
+    },
+    {
+      "case": "test_client_logout_finishes_after_navigation[401]",
+      "seconds": "1.656",
+      "state": "passed"
+    },
+    {
+      "case": "test_client_logout_finishes_after_navigation[503]",
+      "seconds": "2.502",
+      "state": "passed"
+    },
+    {
+      "case": "test_client_old_logout_cannot_clear_later_login[200]",
+      "seconds": "2.004",
+      "state": "passed"
+    },
+    {
+      "case": "test_client_old_logout_cannot_clear_later_login[401]",
+      "seconds": "2.315",
+      "state": "passed"
+    },
+    {
+      "case": "test_client_old_course_response_cannot_replace_new_route[200]",
+      "seconds": "1.954",
+      "state": "passed"
+    },
+    {
+      "case": "test_client_old_course_response_cannot_replace_new_route[401]",
+      "seconds": "1.959",
+      "state": "passed"
+    },
+    {
+      "case": "test_client_old_course_response_cannot_replace_new_route[503]",
+      "seconds": "2.230",
+      "state": "passed"
+    },
+    {
+      "case": "test_client_old_login_response_cannot_overwrite_next_login[200]",
+      "seconds": "2.298",
+      "state": "passed"
+    },
+    {
+      "case": "test_client_old_login_response_cannot_overwrite_next_login[401]",
+      "seconds": "1.969",
+      "state": "passed"
+    },
+    {
+      "case": "test_client_late_auth_options_cannot_open_new_registration",
+      "seconds": "1.585",
+      "state": "passed"
+    },
+    {
+      "case": "test_client_old_security_response_cannot_expire_new_account[200]",
+      "seconds": "2.166",
+      "state": "passed"
+    },
+    {
+      "case": "test_client_old_security_response_cannot_expire_new_account[401]",
+      "seconds": "2.222",
+      "state": "passed"
+    },
+    {
+      "case": "test_client_audit_routes_filters_and_error_retry",
+      "seconds": "2.223",
+      "state": "passed"
+    },
+    {
+      "case": "test_client_password_preserves_unicode_and_spaces_and_reauthenticates",
+      "seconds": "2.798",
+      "state": "passed"
+    }
+  ]
+}

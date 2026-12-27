@@ -43,6 +43,8 @@ const CampusUI = (() => {
     const user = Store.me, role = user.role, admin=role==='ADMIN', tabs=roles[role];
     if (!tabs?.includes(tab)) { navigate('home'); return; }
     const restoreDirectory = OfficeFilters.rememberDirectory(tab);
+    const calendar = role==='STUDENT' && (tab==='timetable' || tab==='exams')
+      ? ScheduleUI.rememberCalendar(app) : null;
     // Keep the chosen term and archive across a live refresh, including the export target.
     const report = role==='STUDENT' && tab==='transcript' && app.querySelector('[data-area="transcript"]');
     const selection = report && {
@@ -82,7 +84,7 @@ const CampusUI = (() => {
         return active() ? root : null;
       }
       if (schedule.includes(tab)) {
-        await ScheduleUI.render(ctx, previousOffering);
+        await ScheduleUI.render(ctx, previousOffering, calendar);
         return active() ? root : null;
       }
       if (results.includes(tab)) {
@@ -264,7 +266,7 @@ const CampusUI = (() => {
   }
 
   const identityFields = () => field('课程代码','code','maxlength="20" pattern="[A-Z0-9\\-]{2,20}" placeholder="如 DB-201"')+
-    field('课程名称','name','maxlength="100"');
+    field('课程名称','name','placeholder="去掉首尾空白后最多 100 个字符"');
   const windowFields = (c={}) => [
     ['选课开放日','addOpensOn',c.add_opens_on],['选课截止日','addClosesOn',c.add_closes_on],
     ['退课截止日','dropClosesOn',c.drop_closes_on]
@@ -356,14 +358,18 @@ const CampusUI = (() => {
       pick('原课程与教师','courseId',options(d.courses,'course_id',c=>[c.name,c.term_title||c.code,c.teacher_name,c.section_code].join(' · ')))+
       pick('接任教师','to',teachers),'确认交接','接任教师将获得本门课程的操作权限。原教师不再有权修改，历史操作人保持原样。'))+card('授课安排',list);
     const modes = `<label><span>办理方式</span><select name="mode" class="input">
-      <option value="new">新开课程</option><option value="repeat">沿用课程或开平行班</option><option value="archive">旧课归入学期</option></select></label>`;
+      <option value="new">新开课程</option>${Store.me.coreTeaching?'':'<option value="repeat">沿用课程或开平行班</option>'}<option value="archive">旧课归入学期</option></select></label>`;
+    const openingHelp = Store.me.coreTeaching
+      ? '每门课程须使用全校唯一的代码。已有课程请选择“旧课归入学期”，保留原成员和成绩。'
+      : (d.parallelSections?'可由同一教师分班授课，以班号区分。':'同学期同代码可分教师开平行班。')+
+        '名称和学分须一致。沿用课程只复制基本资料，归档旧课保留原成员和成绩。';
     return card('开课安排',form('offering',modes+pick('参考课程','ref','')+
       pick('学期','termId',options(d.terms,'term_id',t=>t.title))+pick('授课教师','teacherId',teachers)+
       identityFields()+
       field('学分','credits','type="number" step=".1" min=".1" max="999.9" value="3"')+
       capacityField()+
       windowFields()+'<div class="course-preview" aria-hidden="true"></div>',
-      '确认开课',(d.parallelSections?'可由同一教师分班授课，以班号区分。':'同学期同代码可分教师开平行班。')+'名称和学分须一致。沿用课程只复制基本资料，归档旧课保留原成员和成绩。'+windowHelp))+
+      '确认开课',openingHelp+windowHelp))+
       card('新建学期',form('term',field('学期名称','title','maxlength="60" placeholder="如 2027 春季学期"')+
         field('开始日期','start','type="date"')+field('结束日期','end','type="date"'),'添加学期'))+
       card('学期日历',table(['名称','开始','结束'],d.terms.map(t=>[esc(t.title),day(t.starts_on),day(t.ends_on)])))+
@@ -463,11 +469,11 @@ const CampusUI = (() => {
       const editor=root.querySelector('#offering-editor');
       root.querySelectorAll('[data-edit-offering]').forEach(button=>button.onclick=()=>{
         const c=d.courses.find(row=>row.course_id===button.dataset.editOffering);
-        const locked=c.members>0||c.drafts>0;
+        const locked=Store.me.coreTeaching||c.members>0||c.drafts>0;
         editor.innerHTML=`<h3>${esc(c.term_title)} · ${esc(c.name)} · ${esc(c.teacher_name)}</h3>`+
           form('edit-offering',identityFields()+capacityField(c.capacity)+'<p id="capacity-preview" role="status"></p>'+
             windowFields(c)+'<button type="button" class="btn ghost">取消</button>',
-            '保存修改','已有教学记录或列入培养清单的课程须保留原名称和代码。'+windowHelp);
+            '保存修改',(Store.me.coreTeaching?'课程代码和名称创建后不能修改。':'已有教学记录或列入培养清单的课程须保留原名称和代码。')+windowHelp);
         const edit=editor.querySelector('form');
         edit.dataset.course=c.course_id;
         edit.elements.code.value=c.code;

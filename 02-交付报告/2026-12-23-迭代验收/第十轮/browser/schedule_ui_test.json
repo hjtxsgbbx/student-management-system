@@ -1,0 +1,123 @@
+{
+  "sha256": "48346023f0db1f2a590bbfe2b53b20f1716578df40e0155607163f90009fba1c",
+  "suite": "schedule_ui_test",
+  "returnCode": 0,
+  "complete": true,
+  "cases": [
+    {
+      "case": "test_teacher_schedules_two_weeks_and_moves_only_one",
+      "seconds": "17.450",
+      "state": "passed"
+    },
+    {
+      "case": "test_leave_roll_call_and_correction_preserve_private_records",
+      "seconds": "3.542",
+      "state": "passed"
+    },
+    {
+      "case": "test_admin_import_preflight_rechecks_and_commits",
+      "seconds": "3.655",
+      "state": "passed"
+    },
+    {
+      "case": "test_students_wait_for_one_place_and_receive_it_on_withdrawal",
+      "seconds": "5.852",
+      "state": "passed"
+    },
+    {
+      "case": "test_conflict_in_second_week_to_student_timetable",
+      "seconds": "9.342",
+      "state": "passed"
+    },
+    {
+      "case": "test_filtered_catalog_lazy_times_and_leave_archive",
+      "seconds": "7.511",
+      "state": "passed"
+    },
+    {
+      "case": "test_switch_sections_from_filtered_target_retains_original_seat_on_race",
+      "seconds": "5.358",
+      "state": "passed"
+    },
+    {
+      "case": "test_revised_lottery_course_accepts_versioned_conflict_request",
+      "seconds": "5.249",
+      "state": "passed"
+    },
+    {
+      "case": "test_conflict_waiver_from_parallel_section_keeps_source_until_switch",
+      "seconds": "3.184",
+      "state": "passed"
+    },
+    {
+      "case": "test_review_notes_survive_slow_decision_refresh_and_paging",
+      "seconds": "3.560",
+      "state": "passed"
+    },
+    {
+      "case": "test_student_preview_updates_when_schedule_changes_before_submit",
+      "seconds": "3.378",
+      "state": "passed"
+    },
+    {
+      "case": "test_missing_weekly_script_preserves_shared_suggestions",
+      "seconds": "4.808",
+      "state": "passed"
+    },
+    {
+      "case": "test_weekly_plan_no_common_start_and_student_readback",
+      "seconds": "4.893",
+      "state": "passed"
+    },
+    {
+      "case": "test_weekly_plan_late_conflict_is_atomic_and_explains_blocked_week",
+      "seconds": "3.712",
+      "state": "passed"
+    },
+    {
+      "case": "test_conflict_weeks_preserve_unaffected_sessions",
+      "seconds": "4.232",
+      "state": "passed"
+    },
+    {
+      "case": "test_conflict_weeks_recheck_on_race",
+      "seconds": "4.524",
+      "state": "passed"
+    },
+    {
+      "case": "test_conflict_weeks_scope_guards",
+      "seconds": "5.389",
+      "state": "passed"
+    },
+    {
+      "case": "test_conflict_weeks_adopt_room_added_after_editor_opened",
+      "seconds": "5.457",
+      "state": "passed"
+    },
+    {
+      "case": "test_approval_required_before_import_and_after_policy_change",
+      "seconds": "8.399",
+      "state": "passed"
+    },
+    {
+      "case": "test_office_rechecks_teacher_weekly_handoff",
+      "seconds": "6.850",
+      "state": "passed"
+    },
+    {
+      "case": "test_weekly_office_online_request",
+      "seconds": "5.109",
+      "state": "passed"
+    },
+    {
+      "case": "test_rejected_weeks_retry_rechecks_and_preserves_reason",
+      "seconds": "6.278",
+      "state": "passed"
+    },
+    {
+      "case": "test_retry_all_unavailable_dates_and_manual_recheck",
+      "seconds": "4.720",
+      "state": "passed"
+    }
+  ]
+}

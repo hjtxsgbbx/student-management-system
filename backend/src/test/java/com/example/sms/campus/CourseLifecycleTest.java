@@ -51,6 +51,36 @@ class CourseLifecycleTest extends ApiTestSupport {
         throw new AssertionError("Missing course " + courseId);
     }
 
+    @Test void courseCorrectionsTrimNamesWithoutNormalizingOptimisticLockValues() throws Exception {
+        String teacher = teacherToken(), path = COURSES + "crs_04";
+        String edit = """
+                {"expectedCode":"PY-101","expectedName":"Python 程序设计","code":"PY-102","name":"%s"}
+                """;
+        expect(400, putReq(path, teacher, edit.formatted("\u00a0")));
+        expect(409, putReq(path, teacher, edit.formatted("Python").replace("程序设计", "程序设计\u00a0")));
+        String name = "甲".repeat(100);
+        var saved = ok(putReq(path, teacher, edit.formatted("\u3000" + name + "\u00a0")));
+        assertThat(saved.path("name").asText()).isEqualTo(name);
+    }
+
+    @Test void officeRejectsInvisibleNamesBeforeCreatingOrRevisingAnOffering() throws Exception {
+        String admin = login("admin01"), term = term(admin, "课程名称校验");
+        String input = offering(term, "t_01");
+        expect(400, postReq(CATALOG, admin, input.replace("Linear Algebra", "\u00a0")));
+        String id = ok(postReq(CATALOG, admin, input.replace("Linear Algebra", "\u3000代数\u00a0")))
+                .path("courseId").asText();
+        assertThat(jdbc.queryForObject("SELECT name FROM course WHERE course_id=?", String.class, id))
+                .isEqualTo("代数");
+        String edit = """
+                {"expectedTeacherId":"t_01","revision":0,"code":"ALGEBRA-LONG-2024","name":"%s"}
+                """;
+        expect(400, putReq(CATALOG + "/" + id, admin, edit.formatted("\u3000\u00a0")));
+        var changed = ok(putReq(CATALOG + "/" + id, admin, edit.formatted("\u00a0线性代数\u3000")));
+        assertThat(changed.path("revision").asInt()).isOne();
+        assertThat(jdbc.queryForObject("SELECT name FROM course WHERE course_id=?", String.class, id))
+                .isEqualTo("线性代数");
+    }
+
     @Test void onlyOwnerMayCorrectUnusedUnassignedCourseAndStaleFormCannotOverwrite() throws Exception {
         String teacher=teacherToken(), other=teacher2Token(), path=COURSES+"crs_04";
         String edit="""

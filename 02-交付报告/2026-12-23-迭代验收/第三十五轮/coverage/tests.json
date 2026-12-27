@@ -1,0 +1,2328 @@
+[
+  {
+    "name": "com.example.sms.audit.GradeAuditApiTest",
+    "sha256": "2f083e62c07e5c66f2d3ef593b107482999f67a4fdedfb11e9008c7dc178ce58",
+    "counts": {
+      "tests": 12,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "flakes": 0
+    },
+    "cases": [
+      {
+        "name": "duplicateStudentsRejectTheWholeBatchWithoutAuditOrVersionChange",
+        "state": "passed"
+      },
+      {
+        "name": "emptyAuditHasStablePageEnvelope",
+        "state": "passed"
+      },
+      {
+        "name": "feedbackNoopKeepsExistingVersionContractWithoutFalseChangeEvent",
+        "state": "passed"
+      },
+      {
+        "name": "filtersPaginationBoundsAndTiesAreDeterministic",
+        "state": "passed"
+      },
+      {
+        "name": "feedbackAuditsBeforeAfterAndItsOwnVersionWithoutChangingSheetVersion",
+        "state": "passed"
+      },
+      {
+        "name": "surroundingTransactionRollbackRemovesBusinessWriteAndAuditTogether",
+        "state": "passed"
+      },
+      {
+        "name": "generatesRequestIdsForSuccessAndDenialAndIgnoresClientHeader",
+        "state": "passed"
+      },
+      {
+        "name": "publishAuditsOnceOnlyAfterWholeSheetConfirmationSucceeds",
+        "state": "passed"
+      },
+      {
+        "name": "staleInvalidAndUnauthorizedSavesDoNotAddAuditEvents",
+        "state": "passed"
+      },
+      {
+        "name": "emptyBatchesCannotAdvanceVersionOrInvalidateAnotherEditor",
+        "state": "passed"
+      },
+      {
+        "name": "scoreEventsPreserveNullZeroSnapshotsVersionsAndRequestCorrelation",
+        "state": "passed"
+      },
+      {
+        "name": "queryAndCountBothEnforceOwnershipAndRejectStudentAndExplicitOtherCourse",
+        "state": "passed"
+      }
+    ]
+  },
+  {
+    "name": "com.example.sms.auth.AccountRecoveryTest",
+    "sha256": "563643b233aafa6053ca94edae31ec9a5f9f82e972b8dbe36e5e6d898535daea",
+    "counts": {
+      "tests": 9,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "flakes": 0
+    },
+    "cases": [
+      {
+        "name": "invalidInputsCannotDiscloseOrReplaceCredentials",
+        "state": "passed"
+      },
+      {
+        "name": "limitsAreIndependentPerAccountAndActionAndExpire",
+        "state": "passed"
+      },
+      {
+        "name": "recreatedStudentCannotInheritDeletedCredentials",
+        "state": "passed"
+      },
+      {
+        "name": "oneAddressCannotCycleUnlimitedRecoveryNames",
+        "state": "passed"
+      },
+      {
+        "name": "recoveryWorksOncePerRoleAndRevokesAllSessions(String)[1]",
+        "state": "passed"
+      },
+      {
+        "name": "recoveryWorksOncePerRoleAndRevokesAllSessions(String)[2]",
+        "state": "passed"
+      },
+      {
+        "name": "recoveryWorksOncePerRoleAndRevokesAllSessions(String)[3]",
+        "state": "passed"
+      },
+      {
+        "name": "suspendedAccountAndExpiredCodesFailClosed",
+        "state": "passed"
+      },
+      {
+        "name": "successfulRecoveryLetsALockedOutUserLogInWithTheirNewPassword",
+        "state": "passed"
+      }
+    ]
+  },
+  {
+    "name": "com.example.sms.auth.AssistedRecoveryTest",
+    "sha256": "b5ed5dc02ecf0c928db146fd8630a552a9fda8629ae6ef08ae206f8ab38b95ed",
+    "counts": {
+      "tests": 6,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "flakes": 0
+    },
+    "cases": [
+      {
+        "name": "requiresAdminAttestationAndCurrentPassword",
+        "state": "passed"
+      },
+      {
+        "name": "staffReauthenticationCannotBypassTheSharedPasswordLimit",
+        "state": "passed"
+      },
+      {
+        "name": "blocksStaleRosterMismatchesSuspendedTeachersAndUnregisteredStudents",
+        "state": "passed"
+      },
+      {
+        "name": "expiredAndReplacedCodesCannotResetAnAccountOrEndItsSessions",
+        "state": "passed"
+      },
+      {
+        "name": "auditedResetIsSingleUseAndOnlyEndsTargetSessions(String, String, String, String)[1]",
+        "state": "passed"
+      },
+      {
+        "name": "auditedResetIsSingleUseAndOnlyEndsTargetSessions(String, String, String, String)[2]",
+        "state": "passed"
+      }
+    ]
+  },
+  {
+    "name": "com.example.sms.auth.AuthApiTest",
+    "sha256": "6d3184a8b80873a4fe26d8bc635b84fe162c74403766a22385fd9acb2f2ad9da",
+    "counts": {
+      "tests": 17,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "flakes": 0
+    },
+    "cases": [
+      {
+        "name": "studentNavigation",
+        "state": "passed"
+      },
+      {
+        "name": "registerSuccess",
+        "state": "passed"
+      },
+      {
+        "name": "registerNameMismatchIsRejected",
+        "state": "passed"
+      },
+      {
+        "name": "teacherLogin",
+        "state": "passed"
+      },
+      {
+        "name": "studentLogin",
+        "state": "passed"
+      },
+      {
+        "name": "teacherCannotCallStudentApi",
+        "state": "passed"
+      },
+      {
+        "name": "registerExistingStudentIsRejected",
+        "state": "passed"
+      },
+      {
+        "name": "teacherNavigation",
+        "state": "passed"
+      },
+      {
+        "name": "registerTwiceIsRejected",
+        "state": "passed"
+      },
+      {
+        "name": "blankLoginName",
+        "state": "passed"
+      },
+      {
+        "name": "studentCannotCallTeacherApi",
+        "state": "passed"
+      },
+      {
+        "name": "logoutInvalidatesOnlyThisToken",
+        "state": "passed"
+      },
+      {
+        "name": "badCredentials",
+        "state": "passed"
+      },
+      {
+        "name": "servesFrontend",
+        "state": "passed"
+      },
+      {
+        "name": "registerUnknownSnoIsRejected",
+        "state": "passed"
+      },
+      {
+        "name": "registerWeakPasswordIsRejected",
+        "state": "passed"
+      },
+      {
+        "name": "noToken",
+        "state": "passed"
+      }
+    ]
+  },
+  {
+    "name": "com.example.sms.auth.AuthConcurrencyTest",
+    "sha256": "249566a66d39aeff3b4f0c8cbc30c4ab0ec6bf91143fef17cff32c63055cf7b5",
+    "counts": {
+      "tests": 8,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "flakes": 0
+    },
+    "cases": [
+      {
+        "name": "successfulLoginsFromOneAddressWaitForCapacityInsteadOfExhaustingTheFailureLimit",
+        "state": "passed"
+      },
+      {
+        "name": "concurrentFailuresShareOneLimitAcrossIndependentTransactions",
+        "state": "passed"
+      },
+      {
+        "name": "studentOldCredentialCannotIssueSessionAcrossPasswordCommit",
+        "state": "passed"
+      },
+      {
+        "name": "saturatedLoginQueueDoesNotConsumeFailureBudgetAndRecoversWhenSlotsFree",
+        "state": "passed"
+      },
+      {
+        "name": "twoConcurrentRequestsCannotRedeemOneCodeTwice",
+        "state": "passed"
+      },
+      {
+        "name": "teacherOldCredentialCannotIssueSessionAcrossPasswordCommit",
+        "state": "passed"
+      },
+      {
+        "name": "assistedResetRollsBackTogetherAndOnlyOneConcurrentRedemptionCommits",
+        "state": "passed"
+      },
+      {
+        "name": "successfulLoginsDoNotRefundOtherAccountsFailuresOrRaiseTheAddressLimit",
+        "state": "passed"
+      }
+    ]
+  },
+  {
+    "name": "com.example.sms.auth.BrowserSessionTest",
+    "sha256": "3b772ea80dc29d6ea6a9b2dac03080e83a52e4556e922271dfff262f0b3faf4a",
+    "counts": {
+      "tests": 4,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "flakes": 0
+    },
+    "cases": [
+      {
+        "name": "noBrowserMayRequestRawBearerOrSubmitCrossSiteCredentials",
+        "state": "passed"
+      },
+      {
+        "name": "cookieIsOpaqueAndCsrfProofIsBoundToOneSession",
+        "state": "passed"
+      },
+      {
+        "name": "productionForcesSecureCookieEvenBehindTlsTerminatingProxy",
+        "state": "passed"
+      },
+      {
+        "name": "browserRegistrationUsesSameCookieFlow",
+        "state": "passed"
+      }
+    ]
+  },
+  {
+    "name": "com.example.sms.auth.EnterpriseAuthApiTest",
+    "sha256": "540fc2447033cc464cce3e398e580b2e371c9021012a8fe304eeee47875cefd8",
+    "counts": {
+      "tests": 20,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "flakes": 0
+    },
+    "cases": [
+      {
+        "name": "lostAccountInvalidatesOutstandingSessionsAndPreventsMutation",
+        "state": "passed"
+      },
+      {
+        "name": "changeRequiresCurrentPasswordAndStrongNewPassword",
+        "state": "passed"
+      },
+      {
+        "name": "registrationHashesCredential",
+        "state": "passed"
+      },
+      {
+        "name": "studentCanChangeOnlyOwnPassword",
+        "state": "passed"
+      },
+      {
+        "name": "revokedInFlightCallerCannotRevokeSessionsFromANewLogin",
+        "state": "passed"
+      },
+      {
+        "name": "publicOptionsExposeOnlyPolicy",
+        "state": "passed"
+      },
+      {
+        "name": "plaintextCredentialsAreNeverAccepted",
+        "state": "passed"
+      },
+      {
+        "name": "accountDeletionInvalidatesSessions",
+        "state": "passed"
+      },
+      {
+        "name": "registrationValidatesAllFieldsBeforeAllocatingAnUnusedLoginName",
+        "state": "passed"
+      },
+      {
+        "name": "individualRevokeChecksOwnershipAndCurrentSession",
+        "state": "passed"
+      },
+      {
+        "name": "revokeOthersKeepsCallingSessionAndOtherAccounts",
+        "state": "passed"
+      },
+      {
+        "name": "changeRequiresBothFieldsAndADifferentPasswordWithoutLoggingOutOnError",
+        "state": "passed"
+      },
+      {
+        "name": "missingOrMalformedTokenCannotRevokeALiveSession",
+        "state": "passed"
+      },
+      {
+        "name": "unicodePasswordLimitsCountCodePointsAndPreserveSpaces",
+        "state": "passed"
+      },
+      {
+        "name": "creationHashesOnceShownDemoCredential",
+        "state": "passed"
+      },
+      {
+        "name": "sessionConfigurationRejectsBothEndsOfEachInvalidRange",
+        "state": "passed"
+      },
+      {
+        "name": "sessionStoresOnlyDigestAndPublicMetadata",
+        "state": "passed"
+      },
+      {
+        "name": "changeRevokesEverySessionAndOldPassword",
+        "state": "passed"
+      },
+      {
+        "name": "seedsStoreArgon2InsteadOfPlaintext",
+        "state": "passed"
+      },
+      {
+        "name": "idleAndAbsoluteExpiryAreBothEnforced",
+        "state": "passed"
+      }
+    ]
+  },
+  {
+    "name": "com.example.sms.auth.ProductionPolicyApiTest",
+    "sha256": "720f29cd2abae900f72ad2e2af1de95abed222d02945586b1418d1dd5086b744",
+    "counts": {
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "flakes": 0
+    },
+    "cases": [
+      {
+        "name": "disabledRegistrationCannotBeBypassedWithDirectPost",
+        "state": "passed"
+      },
+      {
+        "name": "generatedInitialCredentialsAreUniqueAndShownOnlyOnCreation",
+        "state": "passed"
+      },
+      {
+        "name": "optionsCannotWeakenTheSharedPasswordPolicy",
+        "state": "passed"
+      }
+    ]
+  },
+  {
+    "name": "com.example.sms.campus.CampusApiTest",
+    "sha256": "49fe4a1cf2bbd338338d68442c983808111b1dd5ff350c7faa99c001b9427b06",
+    "counts": {
+      "tests": 8,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "flakes": 0
+    },
+    "cases": [
+      {
+        "name": "sameCatalogCodeCanReopenWithoutCopyingGrades",
+        "state": "passed"
+      },
+      {
+        "name": "adminIsNotTeacherOrStudent",
+        "state": "passed"
+      },
+      {
+        "name": "adminCanCreateStudentWithoutTakingAnExistingStaffLogin",
+        "state": "passed"
+      },
+      {
+        "name": "memberPreviewAndWritesAgreeAboutFinalizedGroups",
+        "state": "passed"
+      },
+      {
+        "name": "adminSecurityUsesTheOfficeAccountAndRevokesStaleSessions",
+        "state": "passed"
+      },
+      {
+        "name": "rosterChangeRecordedAndStaleTransferRejected",
+        "state": "passed"
+      },
+      {
+        "name": "handoffChangesAccessAndPreservesHistoryAndMailPrivacy",
+        "state": "passed"
+      },
+      {
+        "name": "disableRevokesSessionsAndRequiresHandoff",
+        "state": "passed"
+      }
+    ]
+  },
+  {
+    "name": "com.example.sms.campus.CourseBatchTest",
+    "sha256": "50b034b1cbf675ae35027ee53e17e4873b0f6302fb5535e7f4442add304bc409",
+    "counts": {
+      "tests": 6,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "flakes": 0
+    },
+    "cases": [
+      {
+        "name": "batchRolesAndAssignmentFieldsCannotBeBypassed",
+        "state": "passed"
+      },
+      {
+        "name": "officeRejectsBadSeatsDecimalsSectionsAndDatesBeforeAnyNoticeOrWrite",
+        "state": "passed"
+      },
+      {
+        "name": "crossTermCopyUsesNewIdsAndOnlyBasicInfoEvenForConfirmedSheets",
+        "state": "passed"
+      },
+      {
+        "name": "teacherPreviewReportsEveryBadRowAndNeverWrites",
+        "state": "passed"
+      },
+      {
+        "name": "validTeacherBatchIsOwnedUnassignedAndRecheckedAgainstNewConflicts",
+        "state": "passed"
+      },
+      {
+        "name": "scoresIdentifyEachStudentAndReasonWithoutWritingValidRows",
+        "state": "passed"
+      }
+    ]
+  },
+  {
+    "name": "com.example.sms.campus.CourseLifecycleTest",
+    "sha256": "0916117cc9621a4cad1b7e12d07b857ad3902596a3a57802139e6b574cf3f336",
+    "counts": {
+      "tests": 13,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "flakes": 0
+    },
+    "cases": [
+      {
+        "name": "parallelSectionsCannotDuplicateMembershipOwnerOrCreditsAndReopensKeepCatalogCode",
+        "state": "passed"
+      },
+      {
+        "name": "invalidWindowFailsBeforeCreationAndNewDatesAreStored",
+        "state": "passed"
+      },
+      {
+        "name": "catalogRejectsUnboundedQueriesAndHidesOthersTimetablesFromTeachers",
+        "state": "passed"
+      },
+      {
+        "name": "onlyOwnerMayCorrectUnusedUnassignedCourseAndStaleFormCannotOverwrite",
+        "state": "passed"
+      },
+      {
+        "name": "capacityRequiresAdminValidWholeSeatsAndAnUnfinishedTerm",
+        "state": "passed"
+      },
+      {
+        "name": "archiveRejectsStudentsAlreadyInAnotherSection",
+        "state": "passed"
+      },
+      {
+        "name": "oldArchiveFormMustMatchCodeAndNameAndCannotAttachAnOfferingTwice",
+        "state": "passed"
+      },
+      {
+        "name": "windowBoundariesAndInvalidTermsCannotPartiallyCreateAnOffering",
+        "state": "passed"
+      },
+      {
+        "name": "expansionRespectsEditedDatesAndDateOnlyClientsKeepTheNewCapacity",
+        "state": "passed"
+      },
+      {
+        "name": "expansionPromotesByTicketUpToTheSmallestExamRoomAndNotifiesOnlyOnce",
+        "state": "passed"
+      },
+      {
+        "name": "oneSectionCannotRenameItsPeersOrRewriteARequiredOrClosedSubject",
+        "state": "passed"
+      },
+      {
+        "name": "shrinkCannotRemoveMembersOrPartiallySaveAnotherChange",
+        "state": "passed"
+      },
+      {
+        "name": "offeringChangesRequireRevisionAndCurrentTeacherAndPreserveInternalId",
+        "state": "passed"
+      }
+    ]
+  },
+  {
+    "name": "com.example.sms.campus.OfficeQueriesTest",
+    "sha256": "31afe8403fa8c5bba52d162e769554ecdce5784d6499a3ade49a855f6bf4e5e0",
+    "counts": {
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "flakes": 0
+    },
+    "cases": [
+      {
+        "name": "countsAllCoursesButReturnsOnlyOnePageAndTheActualSmallestRooms",
+        "state": "passed"
+      },
+      {
+        "name": "fullSectionDisappearsFromBothSummaryAndDetailsAfterAnIncrease",
+        "state": "passed"
+      },
+      {
+        "name": "historyIncludesTheOldestEntryAndUsesStableDateAndIdOrdering",
+        "state": "passed"
+      }
+    ]
+  },
+  {
+    "name": "com.example.sms.campus.ParallelSectionsTest",
+    "sha256": "d4d52f063c8ce7a147a66c74e21b5e4598b7b9f3365c61c1b0b0ffd5c7bb185e",
+    "counts": {
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "flakes": 0
+    },
+    "cases": [
+      {
+        "name": "sameTeacherUsesTwoSectionCodesWithSeparateRostersScoresAndQueues",
+        "state": "passed"
+      }
+    ]
+  },
+  {
+    "name": "com.example.sms.campus.PortalPagingTest",
+    "sha256": "60cd782d490e7e6d795725a757cf57996a4258e7944c86300b26119686272e9b",
+    "counts": {
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "flakes": 0
+    },
+    "cases": [
+      {
+        "name": "inboxCountsAllUnreadAndFindsOlderMessagesWithinTheCurrentAccount",
+        "state": "passed"
+      },
+      {
+        "name": "directoryIncludesRowsBeyondTheFirstHundredAndKeepsTheSearchAcrossPages",
+        "state": "passed"
+      }
+    ]
+  },
+  {
+    "name": "com.example.sms.common.ServiceAvailabilityTest",
+    "sha256": "bece1f5a2a4d98de92ea98f3ec113e615af5974869a3dcf49afbe9de2655f749",
+    "counts": {
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "flakes": 0
+    },
+    "cases": [
+      {
+        "name": "unrelatedDatabaseErrorsDoNotAdvertiseTemporaryUnavailability",
+        "state": "passed"
+      },
+      {
+        "name": "lostDatabaseConnectionsWarnAgainstBlindResubmission",
+        "state": "passed"
+      }
+    ]
+  },
+  {
+    "name": "com.example.sms.course.CourseApiTest",
+    "sha256": "8dd05f7d792d2affbb93e60a4db934afe61da87270193ff0235b63d1c800fa83",
+    "counts": {
+      "tests": 14,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "flakes": 0
+    },
+    "cases": [
+      {
+        "name": "listsOnlyOwnCourses",
+        "state": "passed"
+      },
+      {
+        "name": "cannotDeleteOthersCourse",
+        "state": "passed"
+      },
+      {
+        "name": "requiresAuth",
+        "state": "passed"
+      },
+      {
+        "name": "searchNoMatch",
+        "state": "passed"
+      },
+      {
+        "name": "duplicateCodeRejected",
+        "state": "passed"
+      },
+      {
+        "name": "deleteWithMembersRejected",
+        "state": "passed"
+      },
+      {
+        "name": "searchByCode",
+        "state": "passed"
+      },
+      {
+        "name": "invalidCodeFormatRejected",
+        "state": "passed"
+      },
+      {
+        "name": "blankNameRejected",
+        "state": "passed"
+      },
+      {
+        "name": "zeroStatsAreRealZeros",
+        "state": "passed"
+      },
+      {
+        "name": "deleteEmptyCourse",
+        "state": "passed"
+      },
+      {
+        "name": "createCourse",
+        "state": "passed"
+      },
+      {
+        "name": "createdAtHasOffset",
+        "state": "passed"
+      },
+      {
+        "name": "statsFollowBr13",
+        "state": "passed"
+      }
+    ]
+  },
+  {
+    "name": "com.example.sms.course.CoverApiTest",
+    "sha256": "7d9dd337525efe66c71012e379630f5b224bb9ecd0eea6b03066798fe2e45fbb",
+    "counts": {
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "flakes": 0
+    },
+    "cases": [
+      {
+        "name": "createAndRejectInvalidTheme",
+        "state": "passed"
+      },
+      {
+        "name": "semanticRankingWorksWithoutNetworkOrLiteralMatch",
+        "state": "passed"
+      },
+      {
+        "name": "ownerOnlyAndNoStaleOverwrite",
+        "state": "passed"
+      }
+    ]
+  },
+  {
+    "name": "com.example.sms.DeleteGuardMapperTest",
+    "sha256": "f827a619b62bcf08e3a544ac3760323cd706665bb9b1e5cfc85581d12bba6310",
+    "counts": {
+      "tests": 6,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "flakes": 0
+    },
+    "cases": [
+      {
+        "name": "studentInCourseNotDeleted",
+        "state": "passed"
+      },
+      {
+        "name": "unreferencedStudentDeleted",
+        "state": "passed"
+      },
+      {
+        "name": "classWithStudentsNotDeleted",
+        "state": "passed"
+      },
+      {
+        "name": "emptyCourseDeleted",
+        "state": "passed"
+      },
+      {
+        "name": "nonExistentIdIsNoop",
+        "state": "passed"
+      },
+      {
+        "name": "courseWithMembersNotDeleted",
+        "state": "passed"
+      }
+    ]
+  },
+  {
+    "name": "com.example.sms.directory.DirectoryApiTest",
+    "sha256": "16641ce722395ff4da47ace1201ac94db764ace585d55967bf943d875cedd655",
+    "counts": {
+      "tests": 29,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "flakes": 0
+    },
+    "cases": [
+      {
+        "name": "blankClassName",
+        "state": "passed"
+      },
+      {
+        "name": "deleteClassInUse",
+        "state": "passed"
+      },
+      {
+        "name": "sharedAcrossTeachers",
+        "state": "passed"
+      },
+      {
+        "name": "createStudentBlankName",
+        "state": "passed"
+      },
+      {
+        "name": "loginNameGetsSuffixWhenBaseTaken",
+        "state": "passed"
+      },
+      {
+        "name": "previewAccount",
+        "state": "passed"
+      },
+      {
+        "name": "searchNoMatch",
+        "state": "passed"
+      },
+      {
+        "name": "listsSharedClasses",
+        "state": "passed"
+      },
+      {
+        "name": "studentListCarriesRegisteredFlag",
+        "state": "passed"
+      },
+      {
+        "name": "createClass",
+        "state": "passed"
+      },
+      {
+        "name": "createClassNameLength(String)[1]",
+        "state": "passed"
+      },
+      {
+        "name": "createClassNameLength(String)[2]",
+        "state": "passed"
+      },
+      {
+        "name": "renameClassNameLength(String)[1]",
+        "state": "passed"
+      },
+      {
+        "name": "renameClassNameLength(String)[2]",
+        "state": "passed"
+      },
+      {
+        "name": "renameClass",
+        "state": "passed"
+      },
+      {
+        "name": "snoConflict",
+        "state": "passed"
+      },
+      {
+        "name": "trimClassName",
+        "state": "passed"
+      },
+      {
+        "name": "deleteStudentWithoutCourse",
+        "state": "passed"
+      },
+      {
+        "name": "listClassStudents",
+        "state": "passed"
+      },
+      {
+        "name": "createStudentAccount",
+        "state": "passed"
+      },
+      {
+        "name": "searchByNameFragment",
+        "state": "passed"
+      },
+      {
+        "name": "searchBySnoPrefix",
+        "state": "passed"
+      },
+      {
+        "name": "studentCannotAccessDirectory",
+        "state": "passed"
+      },
+      {
+        "name": "duplicateClassName",
+        "state": "passed"
+      },
+      {
+        "name": "renameMissingClass",
+        "state": "passed"
+      },
+      {
+        "name": "deleteStudentInCourse",
+        "state": "passed"
+      },
+      {
+        "name": "studentPaginationBounds",
+        "state": "passed"
+      },
+      {
+        "name": "missingClassName",
+        "state": "passed"
+      },
+      {
+        "name": "deleteEmptyClass",
+        "state": "passed"
+      }
+    ]
+  },
+  {
+    "name": "com.example.sms.directory.DirectoryOperationsTest",
+    "sha256": "0ed864abc67b61fa5c9d1d0cab56505e5e10aaad7889b7066d39ff5fe04812b2",
+    "counts": {
+      "tests": 45,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "flakes": 0
+    },
+    "cases": [
+      {
+        "name": "validatesDatabaseLengthsAndClassOnBothPreviewAndCommit",
+        "state": "passed"
+      },
+      {
+        "name": "previewCollectsMissingFieldsAndNullValuesWithoutCreatingRows",
+        "state": "passed"
+      },
+      {
+        "name": "classDeletionWaitsForIncomingTransferBeforeReadingAnEmptyClass",
+        "state": "passed"
+      },
+      {
+        "name": "duplicateWithinCommitIsValidationErrorAndDoesNotCreateFirstRow",
+        "state": "passed"
+      },
+      {
+        "name": "differentSnosWithSameDerivedIdBothCreateSuccessfully",
+        "state": "passed"
+      },
+      {
+        "name": "previewCollectsBlankDuplicateExistingAndNullRowIssues",
+        "state": "passed"
+      },
+      {
+        "name": "independentFallbackIdsDoNotCauseFalseSnoConflicts",
+        "state": "passed"
+      },
+      {
+        "name": "studentSequenceInitializesOnDemandAndSkipsLegacyIds",
+        "state": "passed"
+      },
+      {
+        "name": "transferUsesCanonicalTargetIdReturnedByDatabaseComparison",
+        "state": "passed"
+      },
+      {
+        "name": "studentCannotUseMalformedRequestsToReachEitherOperation",
+        "state": "passed"
+      },
+      {
+        "name": "previewAndCreateShareNormalizationForControlsAndUnicodeWhitespace",
+        "state": "passed"
+      },
+      {
+        "name": "accepts100RowsInPreviewAndRejects101InPreviewAndCommit",
+        "state": "passed"
+      },
+      {
+        "name": "commitFlattensExistingAccountResponseAndKeepsCredentialsOutOfDirectory",
+        "state": "passed"
+      },
+      {
+        "name": "revokedCallerCannotFinishPreparedImport",
+        "state": "passed"
+      },
+      {
+        "name": "uniquenessDeadlockDuringImportReturns409AndRollsBackEarlierAccounts",
+        "state": "passed"
+      },
+      {
+        "name": "staleTransferIs409SameClass400AndMissingStudentOrClass404",
+        "state": "passed"
+      },
+      {
+        "name": "previewNormalizesRowsAndNeverCreatesOrExposesCredentials",
+        "state": "passed"
+      },
+      {
+        "name": "controlOnlyFieldsAreInvalidBeforeAnyAccountCreation",
+        "state": "passed"
+      },
+      {
+        "name": "transferRejectsOverlongIdentifiers",
+        "state": "passed"
+      },
+      {
+        "name": "concurrentUniqueFailureReturns409AndRollsBackEarlierAccounts(String)[1]",
+        "state": "passed"
+      },
+      {
+        "name": "concurrentUniqueFailureReturns409AndRollsBackEarlierAccounts(String)[2]",
+        "state": "passed"
+      },
+      {
+        "name": "concurrentUniqueFailureReturns409AndRollsBackEarlierAccounts(String)[3]",
+        "state": "passed"
+      },
+      {
+        "name": "transferRequiresBodyAndExpectedClass(String)[1]",
+        "state": "passed"
+      },
+      {
+        "name": "transferRequiresBodyAndExpectedClass(String)[2]",
+        "state": "passed"
+      },
+      {
+        "name": "transferRequiresBodyAndExpectedClass(String)[3]",
+        "state": "passed"
+      },
+      {
+        "name": "transferRequiresBodyAndExpectedClass(String)[4]",
+        "state": "passed"
+      },
+      {
+        "name": "transferRequiresBodyAndExpectedClass(String)[5]",
+        "state": "passed"
+      },
+      {
+        "name": "transferRequiresBodyAndExpectedClass(String)[6]",
+        "state": "passed"
+      },
+      {
+        "name": "transferRequiresBodyAndExpectedClass(String)[7]",
+        "state": "passed"
+      },
+      {
+        "name": "importHashesBeforeTakingLocksAndRechecksAfterPreparation",
+        "state": "passed"
+      },
+      {
+        "name": "invalidCommitRejectsWholeBatchBeforeCreatingAnything",
+        "state": "passed"
+      },
+      {
+        "name": "transferWaitsForStudentLockAndRejectsAConcurrentClassChange",
+        "state": "passed"
+      },
+      {
+        "name": "transferChangesOnlyCurrentClassAndPreservesHistoricalMembershipAndGrades",
+        "state": "passed"
+      },
+      {
+        "name": "onlyTeachersCanPreviewCommitOrTransfer",
+        "state": "passed"
+      },
+      {
+        "name": "batchUsesRandomPasswordPolicyForEveryAccount",
+        "state": "passed"
+      },
+      {
+        "name": "commits100AccountsWithDatabaseLengthBoundaryValues",
+        "state": "passed"
+      },
+      {
+        "name": "malformedOrEmptyImportsAre400WithIssues(String)[1]",
+        "state": "passed"
+      },
+      {
+        "name": "malformedOrEmptyImportsAre400WithIssues(String)[2]",
+        "state": "passed"
+      },
+      {
+        "name": "malformedOrEmptyImportsAre400WithIssues(String)[3]",
+        "state": "passed"
+      },
+      {
+        "name": "malformedOrEmptyImportsAre400WithIssues(String)[4]",
+        "state": "passed"
+      },
+      {
+        "name": "malformedOrEmptyImportsAre400WithIssues(String)[5]",
+        "state": "passed"
+      },
+      {
+        "name": "malformedOrEmptyImportsAre400WithIssues(String)[6]",
+        "state": "passed"
+      },
+      {
+        "name": "malformedOrEmptyImportsAre400WithIssues(String)[7]",
+        "state": "passed"
+      },
+      {
+        "name": "previewRejectsAnEmptyBatchWithoutCredentials",
+        "state": "passed"
+      },
+      {
+        "name": "supplementaryCharactersCannotOverflowTheDatabaseColumns",
+        "state": "passed"
+      }
+    ]
+  },
+  {
+    "name": "com.example.sms.gradebook.GradebookApiTest",
+    "sha256": "973bd839663e63b207631876e99e79784def509966a676357e470c2cf47c721d",
+    "counts": {
+      "tests": 6,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "flakes": 0
+    },
+    "cases": [
+      {
+        "name": "bandsPartitionAtBoundaries",
+        "state": "passed"
+      },
+      {
+        "name": "confirmedExportIsFullQuotedUtf8AndScoped",
+        "state": "passed"
+      },
+      {
+        "name": "feedbackRejectsDraftWrongOwnerNonMemberAndInvalidText",
+        "state": "passed"
+      },
+      {
+        "name": "distributionIncludesZeroButNotMissingAndKeepsEmptyCourse",
+        "state": "passed"
+      },
+      {
+        "name": "feedbackKeepsScoresLockedAndIsVisibleOnlyToRecipient",
+        "state": "passed"
+      },
+      {
+        "name": "boardRequiresTeacherAndScopesAtQuery",
+        "state": "passed"
+      }
+    ]
+  },
+  {
+    "name": "com.example.sms.H2RuntimeIsolationTest",
+    "sha256": "5a7c2a68ea38ddcc49bfa9c61df5ab156f4b2551b412b7c0d4950a20ea0cf315",
+    "counts": {
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "flakes": 0
+    },
+    "cases": [
+      {
+        "name": "normalH2CreatesTablesWithoutAccountsOrTeachingData",
+        "state": "passed"
+      }
+    ]
+  },
+  {
+    "name": "com.example.sms.IdGeneratorTest",
+    "sha256": "606e15b54f270d3121a602202803df848390a5203db66ce9add76151004f37f0",
+    "counts": {
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "flakes": 0
+    },
+    "cases": [
+      {
+        "name": "sequencesAreIndependent",
+        "state": "passed"
+      },
+      {
+        "name": "courseIdsAreSequential",
+        "state": "passed"
+      },
+      {
+        "name": "idsNeverRepeat",
+        "state": "passed"
+      }
+    ]
+  },
+  {
+    "name": "com.example.sms.lessons.LessonFlowTest",
+    "sha256": "a94132fda1d142e305218dcd1479249648420a677d33d1b5b316bd4d2159be79",
+    "counts": {
+      "tests": 13,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "flakes": 0
+    },
+    "cases": [
+      {
+        "name": "aFoldNeedsAnIndependentCorrectAttemptBeforeSmoothing",
+        "state": "passed"
+      },
+      {
+        "name": "postponedQuestionsAreHiddenAndOlderChallengesCannotBeSubmitted",
+        "state": "passed"
+      },
+      {
+        "name": "aRealPromotionAndSectionSwitchUseOnlyTheCurrentTeachersGuidance",
+        "state": "passed"
+      },
+      {
+        "name": "liveCursorsDistinguishPrivateProgressFromPublicChanges",
+        "state": "passed"
+      },
+      {
+        "name": "growthFollowsTheTermAndCurrentEnrollmentWithoutLeakingDrafts",
+        "state": "passed"
+      },
+      {
+        "name": "revisionsProtectPublicationAndKeepDraftsAndSolutionsPrivate",
+        "state": "passed"
+      },
+      {
+        "name": "feedbackIsPerQuestionAndReattemptsNeverReplaceTheFirstChoiceOrAffectGrades",
+        "state": "passed"
+      },
+      {
+        "name": "firstAttemptsAndVoluntaryFlagsHaveSeparateDenominators",
+        "state": "passed"
+      },
+      {
+        "name": "scheduleChangesInvalidateStaleActionsWithoutErasingStudentWork",
+        "state": "passed"
+      },
+      {
+        "name": "aDraftCanBeIncompleteButPublishedContentAndAnswersAreValidated",
+        "state": "passed"
+      },
+      {
+        "name": "denyAccessAcrossRolesCoursesAndRetakenSeats",
+        "state": "passed"
+      },
+      {
+        "name": "approvedLeaveHasNoReasonInLessonsAndDraftChangesDoNotBreakExistingWork",
+        "state": "passed"
+      },
+      {
+        "name": "assignmentDraftReceiptReturnAndRevisionArePrivateAndAppendOnly",
+        "state": "passed"
+      }
+    ]
+  },
+  {
+    "name": "com.example.sms.results.PublicationRulesTest",
+    "sha256": "893da6c3c1c55eab02369a669277976cf7d2bfa0fffd7eade0ca9bc9f03812ef",
+    "counts": {
+      "tests": 4,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "flakes": 0
+    },
+    "cases": [
+      {
+        "name": "weightsMustAllBeWholePercentagesAddingUpToOneHundred",
+        "state": "passed"
+      },
+      {
+        "name": "zeroWeightAllowsAnEmptyCellAndOnlyTheFinalTotalRounds",
+        "state": "passed"
+      },
+      {
+        "name": "publicationChecksMissingComponentRowsAndRecomputesStoredTotal",
+        "state": "passed"
+      },
+      {
+        "name": "anExemptionCannotContainAnExamMarkEvenWhenItIsZero",
+        "state": "passed"
+      }
+    ]
+  },
+  {
+    "name": "com.example.sms.results.ResultsApiTest",
+    "sha256": "62a3b608a873a2c2645131068caeebce1c67f70a50d5a21c1924bbebfa714f65",
+    "counts": {
+      "tests": 16,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "flakes": 0
+    },
+    "cases": [
+      {
+        "name": "changeRequiresACurrentVersionAndAnApplicableReason",
+        "state": "passed"
+      },
+      {
+        "name": "changeKeepsSubmittedAndRejectedValuesOutOfPublishedResultsAndPreservesHistory",
+        "state": "passed"
+      },
+      {
+        "name": "deletedMembershipCannotMakeSavedComponentsDisappearOnTheNextSave",
+        "state": "passed"
+      },
+      {
+        "name": "anotherTermsPassChangesPreviewEvenWhenTheOriginalSheetVersionIsUnchanged",
+        "state": "passed"
+      },
+      {
+        "name": "supplementInsertsPreviouslyMissingRowAndMaintainsDistinctCourseCredits",
+        "state": "passed"
+      },
+      {
+        "name": "changedSourceGradeRequiresRejectionAndNeverAppliesAStaleApproval",
+        "state": "passed"
+      },
+      {
+        "name": "impactIsReadOnlyScopedAndRejectsAStaleApproval",
+        "state": "passed"
+      },
+      {
+        "name": "requiredCoursesRemainVisibleToStudentsWhoHaveNotEnrolled",
+        "state": "passed"
+      },
+      {
+        "name": "weightedSheetsRejectIncompleteMarksAndPreserveAbsenceDeferralAndZero",
+        "state": "passed"
+      },
+      {
+        "name": "progressSeparatesPendingFromPublishedExamStatesAndApprovedAttempts",
+        "state": "passed"
+      },
+      {
+        "name": "missingRequiredMarkOrBlankTextCannotEraseAnExistingOrdinaryTotal",
+        "state": "passed"
+      },
+      {
+        "name": "componentSaveReportsCurrentCountsWhenAbsenceIsAddedOrRemoved",
+        "state": "passed"
+      },
+      {
+        "name": "reviewRequiresOwnPublishedResultAndAssignedInstructorAndNeverChangesGrade",
+        "state": "passed"
+      },
+      {
+        "name": "omittedSavedComponentsRejectTheWholeDraftIncludingZeroAndZeroWeight",
+        "state": "passed"
+      },
+      {
+        "name": "mismatchedCourseCannotDropHiddenStudentComponentsWhenTheVisibleRowsAreSaved",
+        "state": "passed"
+      },
+      {
+        "name": "aDeferredExamAllowsMakeupButNotCorrectionOrReviewOfANumericGrade",
+        "state": "passed"
+      }
+    ]
+  },
+  {
+    "name": "com.example.sms.results.ResultsRaceTest",
+    "sha256": "68aa7c841c4581a5e7876a706e07479928f0f480b51c0156bb031eca77ffe66f",
+    "counts": {
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "flakes": 0
+    },
+    "cases": [
+      {
+        "name": "concurrentReviewersCanApplyTheChangeOnlyOnce",
+        "state": "passed"
+      }
+    ]
+  },
+  {
+    "name": "com.example.sms.schedule.AcademicWorkflowTest",
+    "sha256": "97505fac7174f1e64ab0d5e1bcc37ed2bca0bc7f86efdce6ce677cbfac6e82e6",
+    "counts": {
+      "tests": 21,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "flakes": 0
+    },
+    "cases": [
+      {
+        "name": "staleCurriculumCannotSubstituteAnotherSubject",
+        "state": "passed"
+      },
+      {
+        "name": "moveCancellationAndExtraClassAreEffectiveOnlyAfterApproval",
+        "state": "passed"
+      },
+      {
+        "name": "futurePreselectionShowsOpeningAndCannotBeEnteredOrDrawnEarly",
+        "state": "passed"
+      },
+      {
+        "name": "emptyClassKeepsItsProgramAndRequirements",
+        "state": "passed"
+      },
+      {
+        "name": "deferralRequiresTeacherAndOfficeAndHoldsPublication",
+        "state": "passed"
+      },
+      {
+        "name": "lotteryCannotBeBypassedAndLeavesOrderedWaitlist",
+        "state": "passed"
+      },
+      {
+        "name": "undrawnLotteryReleasesHandoffOnlyAfterTermAndPreservesApplications",
+        "state": "passed"
+      },
+      {
+        "name": "sameRankAppealsIdentifyParallelSectionsForStudentsAndReviewers",
+        "state": "passed"
+      },
+      {
+        "name": "lotteryRevalidatesCreditsAndAllowsAppealsAndWithdrawal",
+        "state": "passed"
+      },
+      {
+        "name": "switchWaiverChecksBothSnapshotsBeforeCreatingARequest",
+        "state": "passed"
+      },
+      {
+        "name": "parallelConflictWaiverCountsCreditsOnceAndKeepsOrdinaryDuplicateBlocked",
+        "state": "passed"
+      },
+      {
+        "name": "limitAppliesToTeacherAddsAndCohortOverride",
+        "state": "passed"
+      },
+      {
+        "name": "sameTermSwitchAtLimitDoesNotChargeTwiceAndOtherStudentsKeepTheirCaps",
+        "state": "passed"
+      },
+      {
+        "name": "conflictWaiverIsPersonalAndDoesNotOverrideDuplicateSubject",
+        "state": "passed"
+      },
+      {
+        "name": "conflictingReScheduleAndRejectedOrWithdrawnRequestsLeaveNoSideEffects",
+        "state": "passed"
+      },
+      {
+        "name": "archivedLeavePreventsCancellationAtSubmissionAndAfterPendingApproval",
+        "state": "passed"
+      },
+      {
+        "name": "parallelWaiverRequiresThirdPartyConflictAndSameMembershipAtApproval",
+        "state": "passed"
+      },
+      {
+        "name": "creditLimitAndPersonalApprovalAreEnforcedOnWriteAndPromotion",
+        "state": "passed"
+      },
+      {
+        "name": "blockedTicketsAndCompletedDrawsPreventStartingAnotherLotteryOnAnEmptyRoster",
+        "state": "passed"
+      },
+      {
+        "name": "deferralDeadlineAndRejectionProtectOriginalMarks",
+        "state": "passed"
+      },
+      {
+        "name": "staleEnrollmentCannotBookEvenForAnOldClient",
+        "state": "passed"
+      }
+    ]
+  },
+  {
+    "name": "com.example.sms.schedule.EnrollmentPreviewTest",
+    "sha256": "350cf6ee8c5135deff236c5d7305247bae2a29c4697434ff0ebd9559dd3112a8",
+    "counts": {
+      "tests": 4,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "flakes": 0
+    },
+    "cases": [
+      {
+        "name": "switchingExcludesOnlyTheSourceAndCountsOnlyMyUnmarkedLeave",
+        "state": "passed"
+      },
+      {
+        "name": "newExamClashAfterPreviewRejectsAdmissionWithoutTakingASeatOrTicket",
+        "state": "passed"
+      },
+      {
+        "name": "onlyTheApplicantSeesOverlappingClassesAndExamsByTeachingWeek",
+        "state": "passed"
+      },
+      {
+        "name": "estimatesOnlyActiveTicketsAndKeepsAnExistingPosition",
+        "state": "passed"
+      }
+    ]
+  },
+  {
+    "name": "com.example.sms.schedule.EnrollmentRulesTest",
+    "sha256": "198cc81d606e2f65a175066ada5d50ce1a243203a50b2a695a562fc5d60cc3f2",
+    "counts": {
+      "tests": 15,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "flakes": 0
+    },
+    "cases": [
+      {
+        "name": "existingQueueGetsVacanciesInTicketOrderEvenWhenLockOrderDiffers",
+        "state": "passed"
+      },
+      {
+        "name": "failedPromotionIsNotRetriedOrRenotifiedUntilApplicantReapplies",
+        "state": "passed"
+      },
+      {
+        "name": "parallelSectionDuplicateIsBlockedOnApplicationAndPromotionButOtherTermsAreIndependent",
+        "state": "passed"
+      },
+      {
+        "name": "returningHeadGetsTheVacancyWithoutAnotherTicketOrNotification",
+        "state": "passed"
+      },
+      {
+        "name": "preassignedStudentCannotSelfDropEarlyAndClosedQueueCanBeCancelled",
+        "state": "passed"
+      },
+      {
+        "name": "availableSeatSkipsQueueAndRepeatedRequestsDoNotAddRows",
+        "state": "passed"
+      },
+      {
+        "name": "distinctWindowsAreInclusiveAndClosingAdmissionsStopsWithdrawalsFromPromoting",
+        "state": "passed"
+      },
+      {
+        "name": "duplicateRequestKeepsTicketAndCancellationCannotUndoPromotion",
+        "state": "passed"
+      },
+      {
+        "name": "nonMemberWithdrawalAndMissingClassNeverCreateHistory",
+        "state": "passed"
+      },
+      {
+        "name": "manualAndBulkChangesRespectQueueAndCapacity",
+        "state": "passed"
+      },
+      {
+        "name": "teacherAdmittingQueueHeadClearsTicketBeforeTheirNextWithdrawal",
+        "state": "passed"
+      },
+      {
+        "name": "staleManualTicketCannotImmediatelyReadmitTheDepartingMember",
+        "state": "passed"
+      },
+      {
+        "name": "expiredTermKeepsExistingRosterAndAllowsWaitlistCancellationOnly",
+        "state": "passed"
+      },
+      {
+        "name": "staleTicketForCurrentMemberDoesNotConsumeVacancy",
+        "state": "passed"
+      },
+      {
+        "name": "invalidHeadIsBlockedAndReapplicationGoesToTheTail",
+        "state": "passed"
+      }
+    ]
+  },
+  {
+    "name": "com.example.sms.schedule.RosterHistoryTest",
+    "sha256": "1eae729c6098f4423342012720ebacf05d91fd10f28f6a434a31dfb51784fda7",
+    "counts": {
+      "tests": 6,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "flakes": 0
+    },
+    "cases": [
+      {
+        "name": "staleWithdrawalAndTeacherRemovalDoNotDeleteAReplacementSeatInTheSameGroup",
+        "state": "passed"
+      },
+      {
+        "name": "staleSwitchOrJoinCannotUndoAnIntentionalChange",
+        "state": "passed"
+      },
+      {
+        "name": "failedSwitchRollsBackAuditAndDoesNotInvalidateOriginalVersion",
+        "state": "passed"
+      },
+      {
+        "name": "bulkReviewIsInvalidatedEvenIfASeatIsRemovedAndRestored",
+        "state": "passed"
+      },
+      {
+        "name": "adminCanFindRelatedEventsWithoutExposingThemToOtherRoles",
+        "state": "passed"
+      },
+      {
+        "name": "cancellingAnOldTicketPreservesNewPositionAndPromotion",
+        "state": "passed"
+      }
+    ]
+  },
+  {
+    "name": "com.example.sms.schedule.ScheduleApiTest",
+    "sha256": "bade021c074aa046bea5ac417a78fc1bac88f1adf3187aec4ba4af99c44ba26a",
+    "counts": {
+      "tests": 46,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "flakes": 0
+    },
+    "cases": [
+      {
+        "name": "partialPracticeMarksSurviveAttemptedWithdrawal",
+        "state": "passed"
+      },
+      {
+        "name": "originalRoomTimelineListsEachBlockedWeekOnceAndAllowsTouchingIntervals",
+        "state": "passed"
+      },
+      {
+        "name": "legacyExtraStillReviewsAndSchedulesOnlyItsSingleSlot",
+        "state": "passed"
+      },
+      {
+        "name": "adminCanMoveToALargerRoomAndRestoreSeatsWhileStudentsCanCancelWaiting",
+        "state": "passed"
+      },
+      {
+        "name": "roomNamesAreTrimmedAndCapacitiesAreBounded",
+        "state": "passed"
+      },
+      {
+        "name": "timetableAndSuggestionsReturnTheServerClockUsedByRequests",
+        "state": "passed"
+      },
+      {
+        "name": "attendanceKeepsUnmarkedAndLeaveDistinctAndRemembersMakeup",
+        "state": "passed"
+      },
+      {
+        "name": "weeklyRetryRequiresExactRejectedReceiptMatchingOwnerOfferingAndSeries",
+        "state": "passed"
+      },
+      {
+        "name": "approvalHintsForNewAndMovedLessonsDependOnTheActor",
+        "state": "passed"
+      },
+      {
+        "name": "weeklyExtraRejectsInvalidMinutesAndOutOfTermTailButAcceptsAll52Weeks",
+        "state": "passed"
+      },
+      {
+        "name": "frozenLeaveRemainsOnRollAndFailedWithdrawalLeavesLiveRequestUntouched",
+        "state": "passed"
+      },
+      {
+        "name": "approvalIsRecheckedForTheWholeBatchAndReportedAlongsideConflicts",
+        "state": "passed"
+      },
+      {
+        "name": "rejoiningCannotReviveCancelledLeaveOrAcceptStaleActions",
+        "state": "passed"
+      },
+      {
+        "name": "rejectedWeeklyExtraExposesOnlyTheApplicantsOriginalRevisionAndKeepsBothReceipts",
+        "state": "passed"
+      },
+      {
+        "name": "weeklyExtraRequiresCurrentOfferingAndApprovalPolicyAtSubmissionAndDecision",
+        "state": "passed"
+      },
+      {
+        "name": "moveCannotReplaceTheCourseOrOverrideRollCall",
+        "state": "passed"
+      },
+      {
+        "name": "weeklyExtraLimitsAccessAndWithdrawalOrRejectionNeverSchedulesLessons",
+        "state": "passed"
+      },
+      {
+        "name": "scheduleAuditUsesServerIdAndRoleForDirectExam",
+        "state": "passed"
+      },
+      {
+        "name": "duplicateMarkPreservesVersionAndStudentsOnlySeeTheirOwnRedactedHistory",
+        "state": "passed"
+      },
+      {
+        "name": "promotionRechecksCrossCourseTimingAndSkipsConflicts",
+        "state": "passed"
+      },
+      {
+        "name": "catalogPagesVisibleSectionsAndLoadsOnlyRequestedPublicTimes",
+        "state": "passed"
+      },
+      {
+        "name": "weeklyExtraCannotShrinkToAValidShorterBatchOrSingleAndSharesOneOpenKeyScope",
+        "state": "passed"
+      },
+      {
+        "name": "adjacentSessionsFitInEitherOrderAndSuggestionsStayWithinOneDay",
+        "state": "passed"
+      },
+      {
+        "name": "existingClashBlocksWeeklySubmissionAndDamagedProposalCannotBecomeOneLesson",
+        "state": "passed"
+      },
+      {
+        "name": "rejectedLeaveAllowsRollCallButCannotBeDecidedOrRequestedTwice",
+        "state": "passed"
+      },
+      {
+        "name": "scheduleAuditKeepsAllHundredLessonsInOneSearchableRecord",
+        "state": "passed"
+      },
+      {
+        "name": "roomOnlyConflictCanKeepTimeButFullDayBlockReturnsNoChoice",
+        "state": "passed"
+      },
+      {
+        "name": "suggestionsRespectFrozenSessionsVersionsAndBoundaries",
+        "state": "passed"
+      },
+      {
+        "name": "scheduleAuditLinksApprovedSeriesToDecisionAndNewSessions",
+        "state": "passed"
+      },
+      {
+        "name": "cannotSelfEnrollInLockedGroupOrWithdrawPublishedOrDraftMarks",
+        "state": "passed"
+      },
+      {
+        "name": "alternativesKeepNearestAndSpreadAcrossTheWholeWindow",
+        "state": "passed"
+      },
+      {
+        "name": "approvalSearchValidatesKindAndCannotOverrideStoredLessons",
+        "state": "passed"
+      },
+      {
+        "name": "approvalPolicyNeverGrantsAccessToOtherTeachersOrStudents",
+        "state": "passed"
+      },
+      {
+        "name": "batchReportsBothSidesAndOnlyMovesOneOccurrence",
+        "state": "passed"
+      },
+      {
+        "name": "invalidAttendanceNeverFreezesTheLesson",
+        "state": "passed"
+      },
+      {
+        "name": "departureArchivesPendingLeaveBeforePromotionAndReleasesLessonForMoving",
+        "state": "passed"
+      },
+      {
+        "name": "scheduleAuditSkipsPreviewAndRejectedBatch",
+        "state": "passed"
+      },
+      {
+        "name": "approvalPolicyDoesNotRestrictExamCreationOrRescheduling",
+        "state": "passed"
+      },
+      {
+        "name": "repeatedReentryPreservesLaterRollVersionAndOtherStudentsLiveLeave",
+        "state": "passed"
+      },
+      {
+        "name": "weeklyDraftIsNotAnApprovalAndIsRecheckedAfterPreview",
+        "state": "passed"
+      },
+      {
+        "name": "requestIdFindsOnlyTheExactVisibleReceiptIncludingClosedRequests",
+        "state": "passed"
+      },
+      {
+        "name": "batchRejectsMalformedRowsWithoutSavingTheValidFirstRow",
+        "state": "passed"
+      },
+      {
+        "name": "duplicateApplicationKeepsPositionAndTeacherCannotOverfillOrJumpQueue",
+        "state": "passed"
+      },
+      {
+        "name": "approvalClockUsesOneFreshSchoolTimestampWithoutCourseData",
+        "state": "passed"
+      },
+      {
+        "name": "weeklyExtraIsReviewedAsOneRequestAndApprovalRechecksWeekThreeAtomically",
+        "state": "passed"
+      },
+      {
+        "name": "suggestionsCoverEveryWeekAndSaveRechecksNewBookings",
+        "state": "passed"
+      }
+    ]
+  },
+  {
+    "name": "com.example.sms.schedule.ScheduleConcurrencyTest",
+    "sha256": "2fd125a6114a89b4240491cc89853bd1e07da2bc8c549f7415d06fcf67ba01b2",
+    "counts": {
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "flakes": 0
+    },
+    "cases": [
+      {
+        "name": "scheduledTaskFillsAnOpenSeatWithoutAnApiRequest",
+        "state": "passed"
+      },
+      {
+        "name": "onlyOneOfFourConcurrentApplicantsGetsTheLastPlace",
+        "state": "passed"
+      },
+      {
+        "name": "simultaneousParallelApplicationsLeaveOneSeatAndNoTicket",
+        "state": "passed"
+      }
+    ]
+  },
+  {
+    "name": "com.example.sms.schedule.SectionSwitchTest",
+    "sha256": "8d209d5b72449c9d15198ca6440cce1ab4fd7e1210698aa7803670773c2d59c9",
+    "counts": {
+      "tests": 9,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "flakes": 0
+    },
+    "cases": [
+      {
+        "name": "conflictWithAnotherExamLeavesTheOriginalSeatAndApplicationIntact",
+        "state": "passed"
+      },
+      {
+        "name": "targetQueueHasPriorityEvenWhenItsHeadIsWaitingInBothSections",
+        "state": "passed"
+      },
+      {
+        "name": "successReleasesOnlySourceAndPromotesInTicketOrder",
+        "state": "passed"
+      },
+      {
+        "name": "confirmingAnOldTeacherPairNeverGivesAwayTheSourceSeat",
+        "state": "passed"
+      },
+      {
+        "name": "fullOrQueuedTargetRollsBackPromotionLeaveAndNoticesWithoutJoiningTheQueue",
+        "state": "passed"
+      },
+      {
+        "name": "twoSwitchesCompetingForOneSeatLeaveTheLoserAndTheirLeaveInTheSource",
+        "state": "passed"
+      },
+      {
+        "name": "rejectsMissingStaleUnrelatedOrClosedSourceAndClosedDestination",
+        "state": "passed"
+      },
+      {
+        "name": "filteredTargetIncludesOnlyMySourceAndRequiresExplicitConfirmation",
+        "state": "passed"
+      },
+      {
+        "name": "incompatibleLegacyCreditsCannotBeSwitched",
+        "state": "passed"
+      }
+    ]
+  },
+  {
+    "name": "com.example.sms.schedule.StudentRemindersTest",
+    "sha256": "cfc6e070bccb788577277eee61c9424efdad624c1b54236c5c3e1030e8986d35",
+    "counts": {
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "flakes": 0
+    },
+    "cases": [
+      {
+        "name": "cancellingOneApplicationPreservesTheOtherReadReminderUntilAdmission",
+        "state": "passed"
+      },
+      {
+        "name": "deadlineTargetsEligibleApplicantsAndCurriculumAndRespectsReadState",
+        "state": "passed"
+      },
+      {
+        "name": "examsOnlyReachMembersAndMovesCancelTheOldMessageWithoutTouchingOtherMail",
+        "state": "passed"
+      }
+    ]
+  },
+  {
+    "name": "com.example.sms.schedule.WaitlistRecheckTest",
+    "sha256": "438ae1b102a29ee999aed4a2c6d2873204ef81e0ed4ca2f4b2d17f73de62e47b",
+    "counts": {
+      "tests": 9,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "flakes": 0
+    },
+    "cases": [
+      {
+        "name": "legacyOrphanTicketCannotBeInheritedByNewAccount",
+        "state": "passed"
+      },
+      {
+        "name": "idleScanSkipsClosedFutureImmediateEndedAndBlockedQueuesWithoutLocking",
+        "state": "passed"
+      },
+      {
+        "name": "twoNodesObserveTheSameVacancyBeforeEitherLocksAndCommitOnce",
+        "state": "passed"
+      },
+      {
+        "name": "failedNoticeRollsBackOneCourseAndRetriesWithoutDelayingItsNeighbor",
+        "state": "passed"
+      },
+      {
+        "name": "aWindowThatChangedAfterDiscoveryIsCheckedAgainUnderLock",
+        "state": "passed"
+      },
+      {
+        "name": "queuedStudentCannotBeDeletedBeforeCancellingEvenABlockedTicket",
+        "state": "passed"
+      },
+      {
+        "name": "firstAndLastDayIncludeFifoPromotionsUpToSmallestRoomAndSkipBlockedTickets",
+        "state": "passed"
+      },
+      {
+        "name": "ticketFromBeforeCurrentAccountIsQuarantinedWithoutNotifyingTheNewOwner",
+        "state": "passed"
+      },
+      {
+        "name": "boundedBatchesAdvancePastLongQueuesAndWrapAroundWithoutLosingTickets",
+        "state": "passed"
+      }
+    ]
+  },
+  {
+    "name": "com.example.sms.student.StudentSelfApiTest",
+    "sha256": "8b91282a6b42ce7614fedecfd96db9abe3744a45980d401e3d32676c2a5072f8",
+    "counts": {
+      "tests": 11,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "flakes": 0
+    },
+    "cases": [
+      {
+        "name": "zeroScoreIsRealScore",
+        "state": "passed"
+      },
+      {
+        "name": "requiresAuth",
+        "state": "passed"
+      },
+      {
+        "name": "unpublishedNeverLeaksDraft",
+        "state": "passed"
+      },
+      {
+        "name": "teacherCannotReadStudentApi",
+        "state": "passed"
+      },
+      {
+        "name": "filterUnpublished",
+        "state": "passed"
+      },
+      {
+        "name": "failingScore",
+        "state": "passed"
+      },
+      {
+        "name": "filterNoMatch",
+        "state": "passed"
+      },
+      {
+        "name": "filterFailed",
+        "state": "passed"
+      },
+      {
+        "name": "listsAllJoinedCourses",
+        "state": "passed"
+      },
+      {
+        "name": "currentIdentity",
+        "state": "passed"
+      },
+      {
+        "name": "unassignedStudent",
+        "state": "passed"
+      }
+    ]
+  },
+  {
+    "name": "com.example.sms.workspace.RosterAnomalyTest",
+    "sha256": "faa6217a9c0a4795311d8bf032200161f1c34bae3a60a4cf2716ae0fb8d91272",
+    "counts": {
+      "tests": 11,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "flakes": 0
+    },
+    "cases": [
+      {
+        "name": "aMemberOfAnotherCourseCannotCountTowardsPublication",
+        "state": "passed"
+      },
+      {
+        "name": "swappingTwoMembersAcrossGroupsWithEqualHeadcountsBlocksBothSheets",
+        "state": "passed"
+      },
+      {
+        "name": "staleClassReferenceDoesNotCreateAnOrphanGroup",
+        "state": "passed"
+      },
+      {
+        "name": "existingGroupWithMissingSheetDoesNotExposeOrChangeHistoricalScores",
+        "state": "passed"
+      },
+      {
+        "name": "anOrphanGroupCannotHideAnUngradedStudentEvenWhenNoScoreRowExists",
+        "state": "passed"
+      },
+      {
+        "name": "missingGroupCannotBeBypassedByRemovingTheMember",
+        "state": "passed"
+      },
+      {
+        "name": "anEmptyOrEntirelyUnresolvableRosterCannotBeConfirmed",
+        "state": "passed"
+      },
+      {
+        "name": "outOfRangeHistoricalScoresAndMissingMarksAreReportedTogetherWithoutPublishing",
+        "state": "passed"
+      },
+      {
+        "name": "missingStudentProfileDoesNotAllowRemovalOfAnExistingGrade",
+        "state": "passed"
+      },
+      {
+        "name": "missingProfileBlocksPublicationUntilTheMemberAndScoreAreRestored",
+        "state": "passed"
+      },
+      {
+        "name": "sheetAssignedToAnotherCourseIsUnavailableForReadingWritingAndPublication",
+        "state": "passed"
+      }
+    ]
+  },
+  {
+    "name": "com.example.sms.workspace.RosterContentionTest",
+    "sha256": "75a7fbfd4dd7f386e27d11dfeaed7edba93704907ce21ff28585de778ef4b892",
+    "counts": {
+      "tests": 7,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "flakes": 0
+    },
+    "cases": [
+      {
+        "name": "secondAuditSnapshotFailureRollsBackBothScoresTheVersionAndFirstEventBeforeRetry",
+        "state": "passed"
+      },
+      {
+        "name": "concurrentInsertReusesTheCommittedGroupOrSheetWithoutDuplicatingMembers(String)[1]",
+        "state": "passed"
+      },
+      {
+        "name": "concurrentInsertReusesTheCommittedGroupOrSheetWithoutDuplicatingMembers(String)[2]",
+        "state": "passed"
+      },
+      {
+        "name": "concurrentInsertReusesTheCommittedGroupOrSheetWithoutDuplicatingMembers(String)[3]",
+        "state": "passed"
+      },
+      {
+        "name": "fiveIdCollisionsRollBackTheWholeAdditionIncludingTheSequence(String)[1]",
+        "state": "passed"
+      },
+      {
+        "name": "fiveIdCollisionsRollBackTheWholeAdditionIncludingTheSequence(String)[2]",
+        "state": "passed"
+      },
+      {
+        "name": "staleSequenceRetriesWithFreshGroupAndSheetIdsWithoutOverwritingLegacyRows",
+        "state": "passed"
+      }
+    ]
+  },
+  {
+    "name": "com.example.sms.workspace.RosterIntegrityTest",
+    "sha256": "535f0e92d70b03588bc2d54857a683c6998702fcd68025e52534b0c0afcb275b",
+    "counts": {
+      "tests": 8,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "flakes": 0
+    },
+    "cases": [
+      {
+        "name": "lockedGroupsRejectManualBulkAndPreviewChanges",
+        "state": "passed"
+      },
+      {
+        "name": "draftRejectsUnknownStudentMissingVersionAndExcessPrecisionWithoutPartialSave",
+        "state": "passed"
+      },
+      {
+        "name": "renameIsIdempotentButCannotReuseAnotherClassNameOrRemoveReferencedClasses",
+        "state": "passed"
+      },
+      {
+        "name": "invalidSingleAndBulkAddsLeaveTheCourseEmpty",
+        "state": "passed"
+      },
+      {
+        "name": "directoryAndSheetClampPaginationAndDistinguishBlankFromUnmatchedSearch",
+        "state": "passed"
+      },
+      {
+        "name": "batchRetriesSkipExistingStudentsAndKeepOneSheet",
+        "state": "passed"
+      },
+      {
+        "name": "staleSequencesRecoverWithoutOverwritingExistingClassOrCourse",
+        "state": "passed"
+      },
+      {
+        "name": "removingTheLastStudentRetiresTheGroupAndSheetTogether",
+        "state": "passed"
+      }
+    ]
+  },
+  {
+    "name": "com.example.sms.workspace.WorkspaceApiTest",
+    "sha256": "4462c9935046934697de9d42fae7aa81fcafc563fe9f3d95fc631cfaf19eded4",
+    "counts": {
+      "tests": 29,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "flakes": 0
+    },
+    "cases": [
+      {
+        "name": "outOfRangeScoresRejected",
+        "state": "passed"
+      },
+      {
+        "name": "removeMemberWithDraftScore",
+        "state": "passed"
+      },
+      {
+        "name": "othersSheetForbidden",
+        "state": "passed"
+      },
+      {
+        "name": "unsupportedWritesReturnProtocolErrorsAndPreserveTheSheet",
+        "state": "passed"
+      },
+      {
+        "name": "removeMemberFromLockedSheet",
+        "state": "passed"
+      },
+      {
+        "name": "bulkExecute",
+        "state": "passed"
+      },
+      {
+        "name": "nullIsNotZero",
+        "state": "passed"
+      },
+      {
+        "name": "confirmTwiceIsRejected",
+        "state": "passed"
+      },
+      {
+        "name": "classFiltersUseTheWholeRosterAndPreserveWholeClassTotals",
+        "state": "passed"
+      },
+      {
+        "name": "confirmWithMissingScoresRejected",
+        "state": "passed"
+      },
+      {
+        "name": "othersCourseForbidden",
+        "state": "passed"
+      },
+      {
+        "name": "admissionAndReplacementInvalidatePriorReviewEvenAtTheSameHeadcount",
+        "state": "passed"
+      },
+      {
+        "name": "invalidScoreRejected",
+        "state": "passed"
+      },
+      {
+        "name": "unversionedPublicationCannotExposeANewerRevision",
+        "state": "passed"
+      },
+      {
+        "name": "bulkPreview",
+        "state": "passed"
+      },
+      {
+        "name": "onlyExplicitNullCanClearAnExistingScore",
+        "state": "passed"
+      },
+      {
+        "name": "rejectedWriteDoesNotPersist",
+        "state": "passed"
+      },
+      {
+        "name": "scoresheetPaginationBounds",
+        "state": "passed"
+      },
+      {
+        "name": "membersGroupedByJoinedClass",
+        "state": "passed"
+      },
+      {
+        "name": "confirmLocksSheet",
+        "state": "passed"
+      },
+      {
+        "name": "publishingChecksTheRevisionReviewedByTheTeacher",
+        "state": "passed"
+      },
+      {
+        "name": "publicationMustRecheckRosterWhenOnlyUnscoredStudentLeaves",
+        "state": "passed"
+      },
+      {
+        "name": "nullScoreRowNeverWritesOrCrashesEvenOnConflict",
+        "state": "passed"
+      },
+      {
+        "name": "staleVersionRejected",
+        "state": "passed"
+      },
+      {
+        "name": "clearingBecomesNull",
+        "state": "passed"
+      },
+      {
+        "name": "addExistingMemberWithNullScore",
+        "state": "passed"
+      },
+      {
+        "name": "addExistingMember",
+        "state": "passed"
+      },
+      {
+        "name": "removeMemberWithoutScore",
+        "state": "passed"
+      },
+      {
+        "name": "saveDraftSucceeds",
+        "state": "passed"
+      }
+    ]
+  },
+  {
+    "name": "com.example.sms.workspace.WriteSnapshotTest",
+    "sha256": "5a455ee1c96709f533ed3b82363d9f3a4857591c00acffe9b52d78b9b31e500e",
+    "counts": {
+      "tests": 8,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "flakes": 0
+    },
+    "cases": [
+      {
+        "name": "changedMembershipInvalidatesAdditionsEvenIfClassIsUnchanged",
+        "state": "passed"
+      },
+      {
+        "name": "changedClassNameAndUnscheduledCourseNameAlsoInvalidateTheReview",
+        "state": "passed"
+      },
+      {
+        "name": "extraClassRejectsOutdatedAndInconsistentTargets",
+        "state": "passed"
+      },
+      {
+        "name": "missingTamperedOrReusedPreviewCannotWrite",
+        "state": "passed"
+      },
+      {
+        "name": "identicalSlotCannotBeSubmittedOrApprovedAndARoomOnlyMoveIsReal",
+        "state": "passed"
+      },
+      {
+        "name": "replacingOneOfSixOutsideTheThreeRowSampleCannotChangeTheWrite",
+        "state": "passed"
+      },
+      {
+        "name": "staleCourseBlocksPreviewCommitAndSingleAddUntilRefresh",
+        "state": "passed"
+      },
+      {
+        "name": "extraClassIsRevalidatedWhenApproved",
+        "state": "passed"
+      }
+    ]
+  }
+]

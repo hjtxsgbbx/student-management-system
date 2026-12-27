@@ -6,6 +6,33 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class CourseBatchTest extends ApiTestSupport {
+    @Test void supplementaryCourseTitlesMatchAcrossOfficeAndBothBatchEntrypoints() throws Exception {
+        String teacher = teacherToken(), admin = login("admin01"), term = term(admin);
+        String full = "课".repeat(98) + "𠮷末";
+        String single = """
+                {"teacherId":"t_01","termId":"%s","code":"Q-001","name":"　%s　","capacity":30,"credits":3}
+                """.formatted(term,full);
+        expect(400, postReq("/api/campus/offerings",admin,single.replace("末","末超")));
+        expect(400, postReq("/api/campus/offerings",admin,single.replace(full,"\u200b")));
+        ok(postReq("/api/campus/offerings",admin,single));
+        for (boolean office : new boolean[]{false,true}) {
+            String api = office ? OFFICE_BATCH : TEACHER_BATCH;
+            String token = office ? admin : teacher;
+            String batch = office
+                    ? "{\"termId\":\""+term+"\",\"teacherId\":\"t_01\",\"rows\":[{\"code\":\"Q-002\",\"name\":\""+full+"\",\"credits\":3,\"capacity\":30}]}"
+                    : "{\"rows\":[{\"code\":\"Q-003\",\"name\":\""+full+"\"}]}";
+            String bad = batch.replace("末","末超");
+            assertThat(ok(postReq(api+"/preview",token,bad)).path("errorCount").asInt()).isOne();
+            expect(400,postReq(api,token,bad));
+            String invisible = batch.replace(full,"\u2060\u200b");
+            assertThat(ok(postReq(api+"/preview",token,invisible)).path("errorCount").asInt()).isOne();
+            expect(400, postReq(api,token,invisible));
+            assertThat(ok(postReq(api+"/preview",token,batch)).path("errorCount").asInt()).isZero();
+            ok(postReq(api,token,batch));
+        }
+        assertThat(count("SELECT COUNT(*) FROM course WHERE code LIKE 'Q-00%' AND name=?",full)).isEqualTo(3);
+    }
+
     private static final String TEACHER_BATCH = "/api/teacher/courses/batch";
     private static final String OFFICE_BATCH = "/api/campus/offerings/batch";
     private static final String SHEET = "/api/teacher/courses/crs_01/scoresheets/grp_01a";
@@ -18,6 +45,21 @@ class CourseBatchTest extends ApiTestSupport {
         return ok(postReq("/api/campus/terms", admin, """
                 {"title":"批量开课学期","start":"2030-02-01","end":"2030-07-01"}
                 """)).get("termId").asText();
+    }
+
+    @Test void batchPreviewAndCommitUseTheSameNameBoundaries() throws Exception {
+        String teacher = teacherToken();
+        String body = """
+                {"rows":[{"code":"SP-1","name":"\u00a0Math\u3000"},{"code":"SP-2","name":"\u00a0"}]}
+                """;
+        var preview = ok(postReq(TEACHER_BATCH + "/preview", teacher, body));
+        assertThat(preview.path("errorCount").asInt()).isOne();
+        assertThat(preview.path("rows").path(0).path("name").asText()).isEqualTo("Math");
+        expect(400, postReq(TEACHER_BATCH, teacher, body));
+        assertThat(count("SELECT COUNT(*) FROM course WHERE code LIKE 'SP-%'")).isZero();
+        ok(postReq(TEACHER_BATCH, teacher, body.replace("\u00a0\"", "物理\u00a0\"")));
+        assertThat(count("SELECT COUNT(*) FROM course WHERE code='SP-1' AND name='Math'")).isOne();
+        assertThat(count("SELECT COUNT(*) FROM course WHERE code='SP-2' AND name='物理'")).isOne();
     }
 
     @Test void teacherPreviewReportsEveryBadRowAndNeverWrites() throws Exception {

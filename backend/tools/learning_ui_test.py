@@ -6,6 +6,12 @@ from playwright.sync_api import expect
 from e2e_test import BASE, STUDENT, TEACHER, browser as browser, hold_request, login, page as page
 
 
+def open_student_courses(page):
+    # Grades and the book list have the same search and sort controls.
+    page.locator('.rail a[href="#/student/courses"]').click()
+    expect(page.locator('.reading-desk #student-course-search')).to_be_visible()
+
+
 def test_catalog_search_filter_sort_and_view_preserve_focus(page):
     login(page, TEACHER)
     page.goto(BASE + '/#/teacher/courses')
@@ -46,6 +52,51 @@ def test_catalog_search_filter_sort_and_view_preserve_focus(page):
     expect(page.locator('#course-overview')).to_be_visible()
 
 
+@pytest.mark.parametrize('width', [320, 375, 768, 1280])
+def test_catalog_visible_course_statistics_including_zero(page, width):
+    page.set_viewport_size({'width': width, 'height': 820})
+    login(page, TEACHER)
+    page.goto(BASE + '/#/teacher/courses')
+    labels = ['学生数', '未录入', '不及格']
+    expected = [
+        ('JavaWeb 应用开发', ['8', '2', '3']),
+        ('Web 前端基础', ['4', '1', '2']),
+        ('数据库应用', ['3', '0', '1']),
+        ('Python 程序设计', ['0', '0', '0']),
+    ]
+    expect(page.locator('.course-card')).to_have_count(len(expected))
+    for name, counts in expected:
+        card = page.locator('.course-card', has_text=name)
+        expect(card).to_be_visible()
+        expect(card.locator('.course-stats dt')).to_have_text(labels)
+        expect(card.locator('.course-stats dd')).to_have_text(counts)
+        for cell in card.locator('.course-stats dt, .course-stats dd').all():
+            expect(cell).to_be_visible()
+            assert cell.evaluate("e => e.scrollWidth <= e.clientWidth + 1")
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    switch = page.get_by_role('button', name='列表视图')
+    switch.focus()
+    switch.press('Enter')
+    table = page.locator('.course-list')
+    expect(table.locator('tbody tr')).to_have_count(len(expected))
+    page.keyboard.press('Tab')
+    expect(table.locator('.row-link').first).to_be_focused()
+    assert table.evaluate("e => e.parentElement.scrollWidth <= e.parentElement.clientWidth")
+    expect(table.locator('th.num[scope=col]')).to_have_text(labels)
+    for label in labels:
+        expect(table.get_by_role('columnheader', name=label, exact=True)).to_have_count(1)
+    for name, counts in expected:
+        stat = table.locator('tbody tr', has_text=name).locator('td.num')
+        expect(stat).to_have_text(counts)
+        for label, cell in zip(labels, stat.all(), strict=True):
+            expect(cell).to_be_visible()
+            if width <= 960:
+                assert cell.evaluate(
+                    """e => getComputedStyle(e, '::before').content === JSON.stringify(e.dataset.label)"""
+                ) and cell.get_attribute('data-label') == label
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+
+
 def hold_opening_clock(page):
     """Stop the request deadline separately from the Web Animations timeline."""
     page.clock.install(time="2026-12-14T08:30:00Z")
@@ -84,9 +135,44 @@ def hold_opening(page):
                 window.openings++;
                 const host = node.closest('.course-flight,.book-reader');
                 host?.getAnimations({subtree:true}).forEach(a => a.pause());
+                if (host?.classList.contains('returning')) {
+                    // Keep the destination jacket at the angle measured by Volumes.arrive.
+                    const book = document.querySelector('#featured-book .volume-cover');
+                    book?.getAnimations().find(a => a.animationName === 'select-jacket')?.pause();
+                }
             }
         }).observe(document.body, {childList:true, subtree:true});
     }""")
+
+
+def test_cover_tracks_pointer_and_resets_before_edit_actions(page):
+    page.emulate_media(reduced_motion="no-preference")
+    login(page, TEACHER)
+    page.goto(BASE + '/#/teacher/courses')
+    card = page.locator('.course-card').first
+    face = card.locator('header')
+    face.hover(position={'x': 40, 'y': 33})
+    page.wait_for_function("""() => {
+        const art=document.querySelector('.course-card[data-lift] header .etch');
+        return art && parseFloat(getComputedStyle(art).translate)<-1;
+    }""")
+    face.hover(position={'x': face.bounding_box()['width'] - 35, 'y': 80})
+    page.wait_for_function("""() =>
+        parseFloat(getComputedStyle(document.querySelector('.course-card .etch')).translate)>1""")
+    # Translating an ancestor of the link can shrink its stretched hit area.
+    assert face.evaluate("""header => {
+        const r = header.getBoundingClientRect(), link = header.querySelector('h3 a');
+        return [[12,12],[r.width/2,r.height/2],[r.width-24,60]].every(([x,y]) =>
+            document.elementFromPoint(r.x+x,r.y+y)?.closest('a') === link);
+    }""")
+    card.locator('[data-catalog-delete]').hover()
+    expect(card).not_to_have_attribute('data-lift', '')
+    expect(card).to_have_css('rotate', 'none')
+    face.hover()
+    page.evaluate("FolioAtmosphere.setMotion('paused')")
+    expect(card).not_to_have_attribute('data-lift', '')
+    expect(card.locator('.etch')).to_have_css('translate', 'none')
+    expect(card).to_have_css('rotate', 'none')
 
 
 def test_shan_catalog_card_opening_preserves_native_navigation(page):
@@ -188,7 +274,7 @@ def test_shan_detail_link_stays_under_pointer_during_opening(browser, width, tou
                             has_touch=touch, reduced_motion='no-preference')
     try:
         login(page, STUDENT)
-        page.locator('.rail a[href="#/student/courses"]').click()
+        open_student_courses(page)
         page.fill('#student-course-search', 'DB-201')
         hold_opening(page)
         page.locator('.volume-cover:visible').click()
@@ -216,7 +302,7 @@ def test_shan_mobile_reader_can_be_interrupted(page):
     page.emulate_media(reduced_motion='no-preference')
     page.set_viewport_size({'width': 390, 'height': 844})
     login(page, STUDENT)
-    page.locator('.rail a[href="#/student/courses"]').click()
+    open_student_courses(page)
     page.fill('#student-course-search', 'DB-201')
     hold_opening(page)
     page.locator('.volume-cover:visible').click()
@@ -231,6 +317,31 @@ def test_shan_mobile_reader_can_be_interrupted(page):
     expect(page.locator('.course-flight')).to_have_count(0)
     assert page.evaluate('window.openings') == 2
 
+    # The skeleton has no jacket. Inspect the actual reverse transform after the list arrives.
+    page.go_back()
+    link = page.locator('.student-courses .row-link:visible')
+    expect(link).to_be_focused()
+    expect(page.locator('#student-course-search')).to_have_value('DB-201')
+    returning = page.locator('.course-flight.returning')
+    expect(returning.locator('.opening-cover')).to_have_count(1)
+    expect(returning.locator('.opening-title')).to_contain_text('DB-201')
+    assert returning.evaluate("""layer => {
+        const move = layer.getAnimations().find(a => a.effect.getKeyframes().some(k => k.transform));
+        if (!move) return false;
+        move.currentTime = move.effect.getComputedTiming().endTime;
+        const r = layer.getBoundingClientRect();
+        const book = document.querySelector('#featured-book .volume-cover').getBoundingClientRect();
+        return ['top','left','width','height'].every(k => Math.abs(r[k] - book[k]) < 1);
+    }""")
+    page.emulate_media(reduced_motion='reduce')
+    expect(returning).to_have_count(0)
+    link.press('Enter')
+    expect(page.locator('#detail-score')).to_have_text('42.0')
+    page.go_back()
+    expect(link).to_be_focused()
+    expect(page.locator('.course-flight')).to_have_count(0)
+    assert page.evaluate('window.openings') == 3
+
 
 @pytest.mark.parametrize('role,width', [(TEACHER, 1366), (STUDENT, 390)])
 def test_shan_each_binding_keeps_its_artwork_and_can_be_interrupted(page, role, width):
@@ -240,7 +351,7 @@ def test_shan_each_binding_keeps_its_artwork_and_can_be_interrupted(page, role, 
     if role == TEACHER:
         page.goto(BASE + '/#/teacher/courses')
     else:
-        page.locator('.rail a[href="#/student/courses"]').click()
+        open_student_courses(page)
     card = '.course-card' if role == TEACHER else '.volume-cover'
     layer = page.locator('.course-flight' if role == TEACHER else '.book-reader[open]')
     hold_opening(page)
@@ -349,7 +460,7 @@ def test_paste_preview_invalidates_when_text_changes(page):
 
 def test_student_course_detail_unpublished_and_zero(page):
     login(page, STUDENT)
-    page.locator('.rail a[href="#/student/courses"]').click()
+    open_student_courses(page)
     page.get_by_role('link', name='查看JavaWeb 应用开发的课程详情 · 2026 秋季学期', exact=True).click()
     expect(page.locator('#student-course-detail')).to_contain_text('成绩尚未公布')
     expect(page.locator('#detail-score')).to_have_count(0)
@@ -365,7 +476,7 @@ def test_student_course_detail_unpublished_and_zero(page):
 def test_student_course_detail_mobile_and_unknown_course(page):
     page.set_viewport_size({'width': 360, 'height': 780})
     login(page, STUDENT)
-    page.locator('.rail a[href="#/student/courses"]').click()
+    open_student_courses(page)
     page.goto(BASE + '/#/student/courses/crs_03')
     expect(page.locator('#detail-score')).to_be_visible()
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
@@ -486,7 +597,8 @@ def test_cancelled_preview_does_not_populate_reopened_dialog(page):
 
 
 def test_student_lists_do_not_wait_for_the_inbox(page):
-    login(page, STUDENT)
+    with page.expect_response('**/api/campus/notices?size=1'):
+        login(page, STUDENT)
     pending = []
     page.route('**/api/campus/notices?size=1', lambda route: pending.append(route))
     for index, key in enumerate(('courses', 'grades'), start=1):
@@ -502,7 +614,7 @@ def test_student_lists_do_not_wait_for_the_inbox(page):
 
 def test_student_course_selection_and_search_preserve_unaffected_rows(page):
     login(page, STUDENT)
-    page.click('.rail a[href="#/student/courses"]')
+    open_student_courses(page)
     rows = page.locator('.student-courses [data-choose]')
     expect(rows).to_have_count(4)
     page.evaluate("""() => {
@@ -527,7 +639,7 @@ def test_student_course_selection_and_search_preserve_unaffected_rows(page):
 
 def test_student_local_search_and_sort_do_not_refetch(page):
     login(page, STUDENT)
-    page.locator('.rail a[href="#/student/courses"]').click()
+    open_student_courses(page)
     field=page.get_by_role('searchbox', name='搜索我的课程')
     expect(field).to_be_visible()
     calls=[]
@@ -845,7 +957,7 @@ def test_shan_reader_turn_drag_filter_and_close(page, width, motion):
     page.emulate_media(reduced_motion=motion)
     page.set_viewport_size({'width':width,'height':820})
     login(page, STUDENT)
-    page.locator('.rail a[href="#/student/courses"]').click()
+    open_student_courses(page)
     page.select_option('#student-course-sort', 'score')
     page.get_by_role('button', name='翻阅成绩', exact=True).click()
     reader = page.locator('.book-reader[open]')
@@ -956,7 +1068,7 @@ def test_shan_new_course_keeps_its_cover_between_teacher_and_student(page, brows
     student = browser.new_page()
     try:
         login(student, STUDENT)
-        student.locator('.rail a[href="#/student/courses"]').click()
+        open_student_courses(student)
         student.select_option('#student-course-sort', 'score')
         row = student.locator('.student-courses tbody tr', has_text=name)
         student.fill('#student-course-search', code)
@@ -1007,7 +1119,7 @@ def test_cover_picker_combines_persists_and_rejects_stale_edits(page, browser):
     student = browser.new_page()
     try:
         login(student, STUDENT)
-        student.locator('.rail a[href="#/student/courses"]').click()
+        open_student_courses(student)
         student.fill('#student-course-search', code)
         book = student.locator('.volume-cover', has_text=code)
         expect(book.locator('[data-secondary=music]')).to_have_count(1)

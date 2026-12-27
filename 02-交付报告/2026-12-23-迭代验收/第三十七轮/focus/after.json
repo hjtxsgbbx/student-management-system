@@ -1,0 +1,8292 @@
+{
+  "utc": "2026-12-24T01:00:39.482054+00:00",
+  "engine": "msedge",
+  "playwright": "1.65.1",
+  "jar": "ef6e829c04aeba24ea1dac604dcf84b5a923823a927947b441bb18f8caf6598f",
+  "fixture": "077c9cbbb50b955ff35a53e11c7984a8236797f29d756623b3992cb2a6d09880",
+  "script": "fad91e0b82ad07347b3a0089a4854e86ba584c82d6a7c3d8d68d0557c49724d0",
+  "db": "H2:mem",
+  "endpoint": "/api/student/courses",
+  "badPublishedAt": "2026-09-31T15:42:00+08:00",
+  "browser": "159.0.4402.72",
+  "rows": [
+    {
+      "width": 320,
+      "view": "today",
+      "case": "date",
+      "requests": [
+        {
+          "mode": "date",
+          "http": 200,
+          "payloadMatches": true
+        },
+        {
+          "mode": "success",
+          "http": 200,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [
+        {
+          "focus": "main H4",
+          "focusVisible": false,
+          "centerVisible": true,
+          "outline": "none 3px",
+          "inMain": true,
+          "text": "读取失败\n\n课程数据不完整或存在冲突，请重试。\n\n重试",
+          "codes": [],
+          "tabs": [
+            "#retry-letter"
+          ],
+          "tabCount": 1,
+          "atRetry": {
+            "focus": "#retry-letter",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        }
+      ],
+      "recovery": {
+        "focus": "#marksNote",
+        "focusVisible": true,
+        "centerVisible": true,
+        "outline": "solid 2px",
+        "inMain": true,
+        "nextTab": {
+          "focus": "BODY",
+          "focusVisible": false,
+          "centerVisible": false,
+          "outline": "none 3px",
+          "inMain": false
+        },
+        "toEnvelope": [
+          "skip-link",
+          "rail:today",
+          "rail:courses",
+          "rail:grades",
+          "rail:home",
+          "link:notices",
+          "BUTTON",
+          "BUTTON",
+          "BUTTON",
+          "link:security",
+          "BUTTON",
+          "link:courses",
+          "link:timetable",
+          "day:0",
+          "day:1",
+          "day:2",
+          "day:3",
+          "day:4",
+          "day:5",
+          "day:6",
+          "link:timetable",
+          "BUTTON",
+          "link:grades",
+          "#marksNote"
+        ],
+        "code": "DB-201",
+        "score": "42.0",
+        "sealed": true
+      },
+      "keys": [
+        [
+          "Tab",
+          "main H4",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-letter",
+          true
+        ],
+        [
+          "Tab",
+          "#marksNote",
+          true
+        ],
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Tab",
+          "rail:courses",
+          true
+        ],
+        [
+          "Tab",
+          "rail:grades",
+          true
+        ],
+        [
+          "Tab",
+          "rail:home",
+          true
+        ],
+        [
+          "Tab",
+          "link:notices",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:security",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:courses",
+          true
+        ],
+        [
+          "Tab",
+          "link:timetable",
+          true
+        ],
+        [
+          "Tab",
+          "day:0",
+          true
+        ],
+        [
+          "Tab",
+          "day:1",
+          true
+        ],
+        [
+          "Tab",
+          "day:2",
+          true
+        ],
+        [
+          "Tab",
+          "day:3",
+          true
+        ],
+        [
+          "Tab",
+          "day:4",
+          true
+        ],
+        [
+          "Tab",
+          "day:5",
+          true
+        ],
+        [
+          "Tab",
+          "day:6",
+          true
+        ],
+        [
+          "Tab",
+          "link:timetable",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:grades",
+          true
+        ],
+        [
+          "Enter",
+          "#marksNote",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 320,
+      "view": "today",
+      "case": "503",
+      "requests": [
+        {
+          "mode": "503",
+          "http": 503,
+          "payloadMatches": true
+        },
+        {
+          "mode": "success",
+          "http": 200,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [
+        {
+          "focus": "main H4",
+          "focusVisible": false,
+          "centerVisible": true,
+          "outline": "none 3px",
+          "inMain": true,
+          "text": "读取失败\n\n服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。\nSERVICE_UNAVAILABLE\n\n重试",
+          "codes": [
+            "SERVICE_UNAVAILABLE"
+          ],
+          "tabs": [
+            "#retry-letter"
+          ],
+          "tabCount": 1,
+          "atRetry": {
+            "focus": "#retry-letter",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        }
+      ],
+      "recovery": {
+        "focus": "#marksNote",
+        "focusVisible": true,
+        "centerVisible": true,
+        "outline": "solid 2px",
+        "inMain": true,
+        "nextTab": {
+          "focus": "BODY",
+          "focusVisible": false,
+          "centerVisible": false,
+          "outline": "none 3px",
+          "inMain": false
+        },
+        "toEnvelope": [
+          "skip-link",
+          "rail:today",
+          "rail:courses",
+          "rail:grades",
+          "rail:home",
+          "link:notices",
+          "BUTTON",
+          "BUTTON",
+          "BUTTON",
+          "link:security",
+          "BUTTON",
+          "link:courses",
+          "link:timetable",
+          "day:0",
+          "day:1",
+          "day:2",
+          "day:3",
+          "day:4",
+          "day:5",
+          "day:6",
+          "link:timetable",
+          "BUTTON",
+          "link:grades",
+          "#marksNote"
+        ],
+        "code": "DB-201",
+        "score": "42.0",
+        "sealed": true
+      },
+      "keys": [
+        [
+          "Tab",
+          "main H4",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-letter",
+          true
+        ],
+        [
+          "Tab",
+          "#marksNote",
+          true
+        ],
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Tab",
+          "rail:courses",
+          true
+        ],
+        [
+          "Tab",
+          "rail:grades",
+          true
+        ],
+        [
+          "Tab",
+          "rail:home",
+          true
+        ],
+        [
+          "Tab",
+          "link:notices",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:security",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:courses",
+          true
+        ],
+        [
+          "Tab",
+          "link:timetable",
+          true
+        ],
+        [
+          "Tab",
+          "day:0",
+          true
+        ],
+        [
+          "Tab",
+          "day:1",
+          true
+        ],
+        [
+          "Tab",
+          "day:2",
+          true
+        ],
+        [
+          "Tab",
+          "day:3",
+          true
+        ],
+        [
+          "Tab",
+          "day:4",
+          true
+        ],
+        [
+          "Tab",
+          "day:5",
+          true
+        ],
+        [
+          "Tab",
+          "day:6",
+          true
+        ],
+        [
+          "Tab",
+          "link:timetable",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:grades",
+          true
+        ],
+        [
+          "Enter",
+          "#marksNote",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 320,
+      "view": "today",
+      "case": "disconnect",
+      "requests": [
+        {
+          "mode": "disconnect",
+          "failure": "net::ERR_INTERNET_DISCONNECTED"
+        },
+        {
+          "mode": "success",
+          "http": 200,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [
+        {
+          "focus": "main H4",
+          "focusVisible": false,
+          "centerVisible": true,
+          "outline": "none 3px",
+          "inMain": true,
+          "text": "读取失败\n\n网络连接中断，请检查网络。请恢复连接后重试。\nNETWORK_ERROR\n\n重试",
+          "codes": [
+            "NETWORK_ERROR"
+          ],
+          "tabs": [
+            "#retry-letter"
+          ],
+          "tabCount": 1,
+          "atRetry": {
+            "focus": "#retry-letter",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        }
+      ],
+      "recovery": {
+        "focus": "#marksNote",
+        "focusVisible": true,
+        "centerVisible": true,
+        "outline": "solid 2px",
+        "inMain": true,
+        "nextTab": {
+          "focus": "BODY",
+          "focusVisible": false,
+          "centerVisible": false,
+          "outline": "none 3px",
+          "inMain": false
+        },
+        "toEnvelope": [
+          "skip-link",
+          "rail:today",
+          "rail:courses",
+          "rail:grades",
+          "rail:home",
+          "link:notices",
+          "BUTTON",
+          "BUTTON",
+          "BUTTON",
+          "link:security",
+          "BUTTON",
+          "link:courses",
+          "link:timetable",
+          "day:0",
+          "day:1",
+          "day:2",
+          "day:3",
+          "day:4",
+          "day:5",
+          "day:6",
+          "link:timetable",
+          "BUTTON",
+          "link:grades",
+          "#marksNote"
+        ],
+        "code": "DB-201",
+        "score": "42.0",
+        "sealed": true
+      },
+      "keys": [
+        [
+          "Tab",
+          "main H4",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-letter",
+          true
+        ],
+        [
+          "Tab",
+          "#marksNote",
+          true
+        ],
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Tab",
+          "rail:courses",
+          true
+        ],
+        [
+          "Tab",
+          "rail:grades",
+          true
+        ],
+        [
+          "Tab",
+          "rail:home",
+          true
+        ],
+        [
+          "Tab",
+          "link:notices",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:security",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:courses",
+          true
+        ],
+        [
+          "Tab",
+          "link:timetable",
+          true
+        ],
+        [
+          "Tab",
+          "day:0",
+          true
+        ],
+        [
+          "Tab",
+          "day:1",
+          true
+        ],
+        [
+          "Tab",
+          "day:2",
+          true
+        ],
+        [
+          "Tab",
+          "day:3",
+          true
+        ],
+        [
+          "Tab",
+          "day:4",
+          true
+        ],
+        [
+          "Tab",
+          "day:5",
+          true
+        ],
+        [
+          "Tab",
+          "day:6",
+          true
+        ],
+        [
+          "Tab",
+          "link:timetable",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:grades",
+          true
+        ],
+        [
+          "Enter",
+          "#marksNote",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 320,
+      "view": "today",
+      "case": "repeat",
+      "requests": [
+        {
+          "mode": "503",
+          "http": 503,
+          "payloadMatches": true
+        },
+        {
+          "mode": "disconnect",
+          "failure": "net::ERR_INTERNET_DISCONNECTED"
+        },
+        {
+          "mode": "success",
+          "http": 200,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [
+        {
+          "focus": "main H4",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 3px",
+          "inMain": true,
+          "text": "读取失败\n\n服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。\nSERVICE_UNAVAILABLE\n\n重试",
+          "codes": [
+            "SERVICE_UNAVAILABLE"
+          ],
+          "tabs": [
+            "#retry-letter"
+          ],
+          "tabCount": 1,
+          "atRetry": {
+            "focus": "#retry-letter",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        },
+        {
+          "focus": "main H4",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 3px",
+          "inMain": true,
+          "text": "读取失败\n\n网络连接中断，请检查网络。请恢复连接后重试。\nNETWORK_ERROR\n\n重试",
+          "codes": [
+            "NETWORK_ERROR"
+          ],
+          "tabs": [
+            "#retry-letter"
+          ],
+          "tabCount": 1,
+          "atRetry": {
+            "focus": "#retry-letter",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        }
+      ],
+      "entryTabs": [
+        "skip-link",
+        "rail:today"
+      ],
+      "recovery": {
+        "focus": "#marksNote",
+        "focusVisible": true,
+        "centerVisible": true,
+        "outline": "solid 2px",
+        "inMain": true,
+        "nextTab": {
+          "focus": "BODY",
+          "focusVisible": false,
+          "centerVisible": false,
+          "outline": "none 3px",
+          "inMain": false
+        },
+        "toEnvelope": [
+          "skip-link",
+          "rail:today",
+          "rail:courses",
+          "rail:grades",
+          "rail:home",
+          "link:notices",
+          "BUTTON",
+          "BUTTON",
+          "BUTTON",
+          "link:security",
+          "BUTTON",
+          "link:courses",
+          "link:timetable",
+          "day:0",
+          "day:1",
+          "day:2",
+          "day:3",
+          "day:4",
+          "day:5",
+          "day:6",
+          "link:timetable",
+          "BUTTON",
+          "link:grades",
+          "#marksNote"
+        ],
+        "code": "DB-201",
+        "score": "42.0",
+        "sealed": true
+      },
+      "keys": [
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Enter",
+          "rail:today",
+          true
+        ],
+        [
+          "Tab",
+          "main H4",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-letter",
+          true
+        ],
+        [
+          "Tab",
+          "main H4",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-letter",
+          true
+        ],
+        [
+          "Tab",
+          "#marksNote",
+          true
+        ],
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Tab",
+          "rail:courses",
+          true
+        ],
+        [
+          "Tab",
+          "rail:grades",
+          true
+        ],
+        [
+          "Tab",
+          "rail:home",
+          true
+        ],
+        [
+          "Tab",
+          "link:notices",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:security",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:courses",
+          true
+        ],
+        [
+          "Tab",
+          "link:timetable",
+          true
+        ],
+        [
+          "Tab",
+          "day:0",
+          true
+        ],
+        [
+          "Tab",
+          "day:1",
+          true
+        ],
+        [
+          "Tab",
+          "day:2",
+          true
+        ],
+        [
+          "Tab",
+          "day:3",
+          true
+        ],
+        [
+          "Tab",
+          "day:4",
+          true
+        ],
+        [
+          "Tab",
+          "day:5",
+          true
+        ],
+        [
+          "Tab",
+          "day:6",
+          true
+        ],
+        [
+          "Tab",
+          "link:timetable",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:grades",
+          true
+        ],
+        [
+          "Enter",
+          "#marksNote",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 320,
+      "view": "today",
+      "case": "move-error",
+      "requests": [
+        {
+          "mode": "503",
+          "http": 503,
+          "payloadMatches": true
+        },
+        {
+          "mode": "success",
+          "http": 200,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [
+        {
+          "focus": "rail:courses",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": false,
+          "text": "读取失败\n\n服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。\nSERVICE_UNAVAILABLE\n\n重试",
+          "codes": [
+            "SERVICE_UNAVAILABLE"
+          ],
+          "tabs": [
+            "rail:grades",
+            "rail:home",
+            "link:notices",
+            "BUTTON",
+            "BUTTON",
+            "BUTTON",
+            "link:security",
+            "BUTTON",
+            "link:courses",
+            "link:timetable",
+            "day:0",
+            "day:1",
+            "day:2",
+            "day:3",
+            "day:4",
+            "day:5",
+            "day:6",
+            "link:timetable",
+            "BUTTON",
+            "link:grades",
+            "#retry-letter"
+          ],
+          "tabCount": 21,
+          "atRetry": {
+            "focus": "#retry-letter",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        }
+      ],
+      "delay": {
+        "tabs": [
+          "skip-link",
+          "rail:today",
+          "rail:courses"
+        ],
+        "before": {
+          "focus": "rail:courses",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": false
+        },
+        "after": {
+          "focus": "rail:courses",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": false
+        },
+        "sameElement": true,
+        "moves": []
+      },
+      "recovery": {
+        "focus": "#marksNote",
+        "focusVisible": true,
+        "centerVisible": true,
+        "outline": "solid 2px",
+        "inMain": true,
+        "nextTab": {
+          "focus": "BODY",
+          "focusVisible": false,
+          "centerVisible": false,
+          "outline": "none 3px",
+          "inMain": false
+        },
+        "toEnvelope": [
+          "skip-link",
+          "rail:today",
+          "rail:courses",
+          "rail:grades",
+          "rail:home",
+          "link:notices",
+          "BUTTON",
+          "BUTTON",
+          "BUTTON",
+          "link:security",
+          "BUTTON",
+          "link:courses",
+          "link:timetable",
+          "day:0",
+          "day:1",
+          "day:2",
+          "day:3",
+          "day:4",
+          "day:5",
+          "day:6",
+          "link:timetable",
+          "BUTTON",
+          "link:grades",
+          "#marksNote"
+        ],
+        "code": "DB-201",
+        "score": "42.0",
+        "sealed": true
+      },
+      "keys": [
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Tab",
+          "rail:courses",
+          true
+        ],
+        [
+          "Tab",
+          "rail:grades",
+          true
+        ],
+        [
+          "Tab",
+          "rail:home",
+          true
+        ],
+        [
+          "Tab",
+          "link:notices",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:security",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:courses",
+          true
+        ],
+        [
+          "Tab",
+          "link:timetable",
+          true
+        ],
+        [
+          "Tab",
+          "day:0",
+          true
+        ],
+        [
+          "Tab",
+          "day:1",
+          true
+        ],
+        [
+          "Tab",
+          "day:2",
+          true
+        ],
+        [
+          "Tab",
+          "day:3",
+          true
+        ],
+        [
+          "Tab",
+          "day:4",
+          true
+        ],
+        [
+          "Tab",
+          "day:5",
+          true
+        ],
+        [
+          "Tab",
+          "day:6",
+          true
+        ],
+        [
+          "Tab",
+          "link:timetable",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:grades",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-letter",
+          true
+        ],
+        [
+          "Tab",
+          "#marksNote",
+          true
+        ],
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Tab",
+          "rail:courses",
+          true
+        ],
+        [
+          "Tab",
+          "rail:grades",
+          true
+        ],
+        [
+          "Tab",
+          "rail:home",
+          true
+        ],
+        [
+          "Tab",
+          "link:notices",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:security",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:courses",
+          true
+        ],
+        [
+          "Tab",
+          "link:timetable",
+          true
+        ],
+        [
+          "Tab",
+          "day:0",
+          true
+        ],
+        [
+          "Tab",
+          "day:1",
+          true
+        ],
+        [
+          "Tab",
+          "day:2",
+          true
+        ],
+        [
+          "Tab",
+          "day:3",
+          true
+        ],
+        [
+          "Tab",
+          "day:4",
+          true
+        ],
+        [
+          "Tab",
+          "day:5",
+          true
+        ],
+        [
+          "Tab",
+          "day:6",
+          true
+        ],
+        [
+          "Tab",
+          "link:timetable",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:grades",
+          true
+        ],
+        [
+          "Enter",
+          "#marksNote",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 320,
+      "view": "today",
+      "case": "move-success",
+      "requests": [
+        {
+          "mode": "503",
+          "http": 503,
+          "payloadMatches": true
+        },
+        {
+          "mode": "success",
+          "http": 200,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [
+        {
+          "focus": "main H4",
+          "focusVisible": false,
+          "centerVisible": true,
+          "outline": "none 3px",
+          "inMain": true,
+          "text": "读取失败\n\n服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。\nSERVICE_UNAVAILABLE\n\n重试",
+          "codes": [
+            "SERVICE_UNAVAILABLE"
+          ],
+          "tabs": [
+            "#retry-letter"
+          ],
+          "tabCount": 1,
+          "atRetry": {
+            "focus": "#retry-letter",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        }
+      ],
+      "delay": {
+        "tabs": [
+          "BODY",
+          "skip-link",
+          "rail:today",
+          "rail:courses"
+        ],
+        "before": {
+          "focus": "rail:courses",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": false
+        },
+        "after": {
+          "focus": "rail:courses",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": false
+        },
+        "sameElement": true,
+        "moves": []
+      },
+      "recovery": {
+        "focus": "rail:courses",
+        "focusVisible": true,
+        "centerVisible": true,
+        "outline": "solid 2px",
+        "inMain": false,
+        "nextTab": {
+          "focus": "rail:grades",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": false
+        },
+        "toEnvelope": [
+          "rail:home",
+          "link:notices",
+          "BUTTON",
+          "BUTTON",
+          "BUTTON",
+          "link:security",
+          "BUTTON",
+          "link:courses",
+          "link:timetable",
+          "day:0",
+          "day:1",
+          "day:2",
+          "day:3",
+          "day:4",
+          "day:5",
+          "day:6",
+          "link:timetable",
+          "BUTTON",
+          "link:grades",
+          "#marksNote"
+        ],
+        "code": "DB-201",
+        "score": "42.0",
+        "sealed": true
+      },
+      "keys": [
+        [
+          "Tab",
+          "main H4",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-letter",
+          true
+        ],
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Tab",
+          "rail:courses",
+          true
+        ],
+        [
+          "Tab",
+          "rail:grades",
+          true
+        ],
+        [
+          "Tab",
+          "rail:home",
+          true
+        ],
+        [
+          "Tab",
+          "link:notices",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:security",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:courses",
+          true
+        ],
+        [
+          "Tab",
+          "link:timetable",
+          true
+        ],
+        [
+          "Tab",
+          "day:0",
+          true
+        ],
+        [
+          "Tab",
+          "day:1",
+          true
+        ],
+        [
+          "Tab",
+          "day:2",
+          true
+        ],
+        [
+          "Tab",
+          "day:3",
+          true
+        ],
+        [
+          "Tab",
+          "day:4",
+          true
+        ],
+        [
+          "Tab",
+          "day:5",
+          true
+        ],
+        [
+          "Tab",
+          "day:6",
+          true
+        ],
+        [
+          "Tab",
+          "link:timetable",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:grades",
+          true
+        ],
+        [
+          "Enter",
+          "#marksNote",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 320,
+      "view": "today",
+      "case": "leave-error",
+      "requests": [
+        {
+          "mode": "503",
+          "http": 503,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [],
+      "delay": {
+        "tabs": [
+          "skip-link",
+          "rail:today",
+          "rail:courses",
+          "skip-link",
+          "rail:today",
+          "rail:courses",
+          "rail:grades",
+          "rail:home",
+          "link:notices",
+          "BUTTON",
+          "BUTTON",
+          "BUTTON",
+          "link:security",
+          "BUTTON",
+          "BUTTON",
+          "#open-volume",
+          "link:enroll",
+          "#student-course-search"
+        ],
+        "before": {
+          "focus": "#student-course-search",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": true
+        },
+        "after": {
+          "focus": "#student-course-search",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": true
+        },
+        "sameElement": true,
+        "moves": []
+      },
+      "destination": "#/student/courses",
+      "keys": [
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Enter",
+          "rail:courses",
+          true
+        ],
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Tab",
+          "rail:courses",
+          true
+        ],
+        [
+          "Tab",
+          "rail:grades",
+          true
+        ],
+        [
+          "Tab",
+          "rail:home",
+          true
+        ],
+        [
+          "Tab",
+          "link:notices",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:security",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "#open-volume",
+          true
+        ],
+        [
+          "Tab",
+          "link:enroll",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 320,
+      "view": "today",
+      "case": "leave-success",
+      "requests": [
+        {
+          "mode": "503",
+          "http": 503,
+          "payloadMatches": true
+        },
+        {
+          "mode": "success",
+          "http": 200,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [
+        {
+          "focus": "main H4",
+          "focusVisible": false,
+          "centerVisible": true,
+          "outline": "none 3px",
+          "inMain": true,
+          "text": "读取失败\n\n服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。\nSERVICE_UNAVAILABLE\n\n重试",
+          "codes": [
+            "SERVICE_UNAVAILABLE"
+          ],
+          "tabs": [
+            "#retry-letter"
+          ],
+          "tabCount": 1,
+          "atRetry": {
+            "focus": "#retry-letter",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        }
+      ],
+      "delay": {
+        "tabs": [
+          "BODY",
+          "skip-link",
+          "rail:today",
+          "rail:courses",
+          "skip-link",
+          "rail:today",
+          "rail:courses",
+          "rail:grades",
+          "rail:home",
+          "link:notices",
+          "BUTTON",
+          "BUTTON",
+          "BUTTON",
+          "link:security",
+          "BUTTON",
+          "BUTTON",
+          "#open-volume",
+          "link:enroll",
+          "#student-course-search"
+        ],
+        "before": {
+          "focus": "#student-course-search",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": true
+        },
+        "after": {
+          "focus": "#student-course-search",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": true
+        },
+        "sameElement": true,
+        "moves": []
+      },
+      "destination": "#/student/courses",
+      "keys": [
+        [
+          "Tab",
+          "main H4",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-letter",
+          true
+        ],
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Enter",
+          "rail:courses",
+          true
+        ],
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Tab",
+          "rail:courses",
+          true
+        ],
+        [
+          "Tab",
+          "rail:grades",
+          true
+        ],
+        [
+          "Tab",
+          "rail:home",
+          true
+        ],
+        [
+          "Tab",
+          "link:notices",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:security",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "#open-volume",
+          true
+        ],
+        [
+          "Tab",
+          "link:enroll",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 320,
+      "view": "detail",
+      "case": "date",
+      "requests": [
+        {
+          "mode": "date",
+          "http": 200,
+          "payloadMatches": true
+        },
+        {
+          "mode": "success",
+          "http": 200,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [
+        {
+          "focus": "main H4",
+          "focusVisible": false,
+          "centerVisible": true,
+          "outline": "none 3px",
+          "inMain": true,
+          "text": "读取失败\n\n课程数据不完整或存在冲突，请重试。\n\n重试",
+          "codes": [],
+          "tabs": [
+            "#retry-detail"
+          ],
+          "tabCount": 1,
+          "atRetry": {
+            "focus": "#retry-detail",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        }
+      ],
+      "recovery": {
+        "focus": "student-course-detail H1",
+        "focusVisible": true,
+        "centerVisible": true,
+        "outline": "solid 2px",
+        "inMain": true,
+        "nextTab": {
+          "focus": "link:reviews",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": true
+        },
+        "profileMatches": true,
+        "code": "DB-201",
+        "score": "42.0"
+      },
+      "keys": [
+        [
+          "Tab",
+          "main H4",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-detail",
+          true
+        ],
+        [
+          "Tab",
+          "student-course-detail H1",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 320,
+      "view": "detail",
+      "case": "503",
+      "requests": [
+        {
+          "mode": "503",
+          "http": 503,
+          "payloadMatches": true
+        },
+        {
+          "mode": "success",
+          "http": 200,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [
+        {
+          "focus": "main H4",
+          "focusVisible": false,
+          "centerVisible": true,
+          "outline": "none 3px",
+          "inMain": true,
+          "text": "读取失败\n\n服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。\nSERVICE_UNAVAILABLE\n\n重试",
+          "codes": [
+            "SERVICE_UNAVAILABLE"
+          ],
+          "tabs": [
+            "#retry-detail"
+          ],
+          "tabCount": 1,
+          "atRetry": {
+            "focus": "#retry-detail",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        }
+      ],
+      "recovery": {
+        "focus": "student-course-detail H1",
+        "focusVisible": true,
+        "centerVisible": true,
+        "outline": "solid 2px",
+        "inMain": true,
+        "nextTab": {
+          "focus": "link:reviews",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": true
+        },
+        "profileMatches": true,
+        "code": "DB-201",
+        "score": "42.0"
+      },
+      "keys": [
+        [
+          "Tab",
+          "main H4",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-detail",
+          true
+        ],
+        [
+          "Tab",
+          "student-course-detail H1",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 320,
+      "view": "detail",
+      "case": "disconnect",
+      "requests": [
+        {
+          "mode": "disconnect",
+          "failure": "net::ERR_INTERNET_DISCONNECTED"
+        },
+        {
+          "mode": "success",
+          "http": 200,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [
+        {
+          "focus": "main H4",
+          "focusVisible": false,
+          "centerVisible": true,
+          "outline": "none 3px",
+          "inMain": true,
+          "text": "读取失败\n\n网络连接中断，请检查网络。请恢复连接后重试。\nNETWORK_ERROR\n\n重试",
+          "codes": [
+            "NETWORK_ERROR"
+          ],
+          "tabs": [
+            "#retry-detail"
+          ],
+          "tabCount": 1,
+          "atRetry": {
+            "focus": "#retry-detail",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        }
+      ],
+      "recovery": {
+        "focus": "student-course-detail H1",
+        "focusVisible": true,
+        "centerVisible": true,
+        "outline": "solid 2px",
+        "inMain": true,
+        "nextTab": {
+          "focus": "link:reviews",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": true
+        },
+        "profileMatches": true,
+        "code": "DB-201",
+        "score": "42.0"
+      },
+      "keys": [
+        [
+          "Tab",
+          "main H4",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-detail",
+          true
+        ],
+        [
+          "Tab",
+          "student-course-detail H1",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 320,
+      "view": "detail",
+      "case": "repeat",
+      "requests": [
+        {
+          "mode": "503",
+          "http": 503,
+          "payloadMatches": true
+        },
+        {
+          "mode": "disconnect",
+          "failure": "net::ERR_INTERNET_DISCONNECTED"
+        },
+        {
+          "mode": "success",
+          "http": 200,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [
+        {
+          "focus": "main H4",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 3px",
+          "inMain": true,
+          "text": "读取失败\n\n服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。\nSERVICE_UNAVAILABLE\n\n重试",
+          "codes": [
+            "SERVICE_UNAVAILABLE"
+          ],
+          "tabs": [
+            "#retry-detail"
+          ],
+          "tabCount": 1,
+          "atRetry": {
+            "focus": "#retry-detail",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        },
+        {
+          "focus": "main H4",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 3px",
+          "inMain": true,
+          "text": "读取失败\n\n网络连接中断，请检查网络。请恢复连接后重试。\nNETWORK_ERROR\n\n重试",
+          "codes": [
+            "NETWORK_ERROR"
+          ],
+          "tabs": [
+            "#retry-detail"
+          ],
+          "tabCount": 1,
+          "atRetry": {
+            "focus": "#retry-detail",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        }
+      ],
+      "entryTabs": [],
+      "recovery": {
+        "focus": "student-course-detail H1",
+        "focusVisible": true,
+        "centerVisible": true,
+        "outline": "solid 2px",
+        "inMain": true,
+        "nextTab": {
+          "focus": "link:reviews",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": true
+        },
+        "profileMatches": true,
+        "code": "DB-201",
+        "score": "42.0"
+      },
+      "keys": [
+        [
+          "Enter",
+          "link:courses",
+          true
+        ],
+        [
+          "Tab",
+          "main H4",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-detail",
+          true
+        ],
+        [
+          "Tab",
+          "main H4",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-detail",
+          true
+        ],
+        [
+          "Tab",
+          "student-course-detail H1",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 320,
+      "view": "detail",
+      "case": "move-error",
+      "requests": [
+        {
+          "mode": "503",
+          "http": 503,
+          "payloadMatches": true
+        },
+        {
+          "mode": "success",
+          "http": 200,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [
+        {
+          "focus": "rail:courses",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": false,
+          "text": "读取失败\n\n服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。\nSERVICE_UNAVAILABLE\n\n重试",
+          "codes": [
+            "SERVICE_UNAVAILABLE"
+          ],
+          "tabs": [
+            "rail:grades",
+            "rail:home",
+            "link:notices",
+            "BUTTON",
+            "BUTTON",
+            "BUTTON",
+            "link:security",
+            "BUTTON",
+            "#retry-detail"
+          ],
+          "tabCount": 9,
+          "atRetry": {
+            "focus": "#retry-detail",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        }
+      ],
+      "delay": {
+        "tabs": [
+          "skip-link",
+          "rail:today",
+          "rail:courses"
+        ],
+        "before": {
+          "focus": "rail:courses",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": false
+        },
+        "after": {
+          "focus": "rail:courses",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": false
+        },
+        "sameElement": true,
+        "moves": []
+      },
+      "recovery": {
+        "focus": "student-course-detail H1",
+        "focusVisible": true,
+        "centerVisible": true,
+        "outline": "solid 2px",
+        "inMain": true,
+        "nextTab": {
+          "focus": "link:reviews",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": true
+        },
+        "profileMatches": true,
+        "code": "DB-201",
+        "score": "42.0"
+      },
+      "keys": [
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Tab",
+          "rail:courses",
+          true
+        ],
+        [
+          "Tab",
+          "rail:grades",
+          true
+        ],
+        [
+          "Tab",
+          "rail:home",
+          true
+        ],
+        [
+          "Tab",
+          "link:notices",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:security",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-detail",
+          true
+        ],
+        [
+          "Tab",
+          "student-course-detail H1",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 320,
+      "view": "detail",
+      "case": "move-success",
+      "requests": [
+        {
+          "mode": "503",
+          "http": 503,
+          "payloadMatches": true
+        },
+        {
+          "mode": "success",
+          "http": 200,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [
+        {
+          "focus": "main H4",
+          "focusVisible": false,
+          "centerVisible": true,
+          "outline": "none 3px",
+          "inMain": true,
+          "text": "读取失败\n\n服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。\nSERVICE_UNAVAILABLE\n\n重试",
+          "codes": [
+            "SERVICE_UNAVAILABLE"
+          ],
+          "tabs": [
+            "#retry-detail"
+          ],
+          "tabCount": 1,
+          "atRetry": {
+            "focus": "#retry-detail",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        }
+      ],
+      "delay": {
+        "tabs": [
+          "skip-link",
+          "rail:today",
+          "rail:courses"
+        ],
+        "before": {
+          "focus": "rail:courses",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": false
+        },
+        "after": {
+          "focus": "rail:courses",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": false
+        },
+        "sameElement": true,
+        "moves": []
+      },
+      "recovery": {
+        "focus": "rail:courses",
+        "focusVisible": true,
+        "centerVisible": true,
+        "outline": "solid 2px",
+        "inMain": false,
+        "nextTab": {
+          "focus": "rail:grades",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": false
+        },
+        "profileMatches": true,
+        "code": "DB-201",
+        "score": "42.0"
+      },
+      "keys": [
+        [
+          "Tab",
+          "main H4",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-detail",
+          true
+        ],
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Tab",
+          "rail:courses",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 320,
+      "view": "detail",
+      "case": "leave-error",
+      "requests": [
+        {
+          "mode": "503",
+          "http": 503,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [],
+      "delay": {
+        "tabs": [
+          "skip-link",
+          "rail:today",
+          "rail:courses",
+          "skip-link",
+          "rail:today",
+          "rail:courses",
+          "rail:grades",
+          "rail:home",
+          "link:notices",
+          "BUTTON",
+          "BUTTON",
+          "BUTTON",
+          "link:security",
+          "BUTTON",
+          "BUTTON",
+          "#open-volume",
+          "link:enroll",
+          "#student-course-search"
+        ],
+        "before": {
+          "focus": "#student-course-search",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": true
+        },
+        "after": {
+          "focus": "#student-course-search",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": true
+        },
+        "sameElement": true,
+        "moves": []
+      },
+      "destination": "#/student/courses",
+      "keys": [
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Enter",
+          "rail:courses",
+          true
+        ],
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Tab",
+          "rail:courses",
+          true
+        ],
+        [
+          "Tab",
+          "rail:grades",
+          true
+        ],
+        [
+          "Tab",
+          "rail:home",
+          true
+        ],
+        [
+          "Tab",
+          "link:notices",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:security",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "#open-volume",
+          true
+        ],
+        [
+          "Tab",
+          "link:enroll",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 320,
+      "view": "detail",
+      "case": "leave-success",
+      "requests": [
+        {
+          "mode": "503",
+          "http": 503,
+          "payloadMatches": true
+        },
+        {
+          "mode": "success",
+          "http": 200,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [
+        {
+          "focus": "main H4",
+          "focusVisible": false,
+          "centerVisible": true,
+          "outline": "none 3px",
+          "inMain": true,
+          "text": "读取失败\n\n服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。\nSERVICE_UNAVAILABLE\n\n重试",
+          "codes": [
+            "SERVICE_UNAVAILABLE"
+          ],
+          "tabs": [
+            "#retry-detail"
+          ],
+          "tabCount": 1,
+          "atRetry": {
+            "focus": "#retry-detail",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        }
+      ],
+      "delay": {
+        "tabs": [
+          "skip-link",
+          "rail:today",
+          "rail:courses",
+          "skip-link",
+          "rail:today",
+          "rail:courses",
+          "rail:grades",
+          "rail:home",
+          "link:notices",
+          "BUTTON",
+          "BUTTON",
+          "BUTTON",
+          "link:security",
+          "BUTTON",
+          "BUTTON",
+          "#open-volume",
+          "link:enroll",
+          "#student-course-search"
+        ],
+        "before": {
+          "focus": "#student-course-search",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": true
+        },
+        "after": {
+          "focus": "#student-course-search",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": true
+        },
+        "sameElement": true,
+        "moves": []
+      },
+      "destination": "#/student/courses",
+      "keys": [
+        [
+          "Tab",
+          "main H4",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-detail",
+          true
+        ],
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Enter",
+          "rail:courses",
+          true
+        ],
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Tab",
+          "rail:courses",
+          true
+        ],
+        [
+          "Tab",
+          "rail:grades",
+          true
+        ],
+        [
+          "Tab",
+          "rail:home",
+          true
+        ],
+        [
+          "Tab",
+          "link:notices",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:security",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "#open-volume",
+          true
+        ],
+        [
+          "Tab",
+          "link:enroll",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 320,
+      "view": "report",
+      "case": "date",
+      "requests": [
+        {
+          "mode": "date",
+          "http": 200,
+          "payloadMatches": true
+        },
+        {
+          "mode": "success",
+          "http": 200,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [
+        {
+          "focus": "main H4",
+          "focusVisible": false,
+          "centerVisible": true,
+          "outline": "none 3px",
+          "inMain": true,
+          "text": "读取失败\n\n课程数据不完整或存在冲突，请重试。\n\n重试",
+          "codes": [],
+          "tabs": [
+            "#retry-report"
+          ],
+          "tabCount": 1,
+          "atRetry": {
+            "focus": "#retry-report",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        }
+      ],
+      "recovery": {
+        "focus": "transcript H1",
+        "focusVisible": true,
+        "centerVisible": true,
+        "outline": "solid 3px",
+        "inMain": true,
+        "nextTab": {
+          "focus": "BODY",
+          "focusVisible": false,
+          "centerVisible": false,
+          "outline": "none 3px",
+          "inMain": false
+        },
+        "profileMatches": true,
+        "rows": [
+          [
+            "DB-201",
+            "42.0",
+            "未通过"
+          ],
+          [
+            "PY-301",
+            "0.0",
+            "未通过"
+          ]
+        ]
+      },
+      "keys": [
+        [
+          "Tab",
+          "main H4",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-report",
+          true
+        ],
+        [
+          "Tab",
+          "transcript H1",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 320,
+      "view": "report",
+      "case": "503",
+      "requests": [
+        {
+          "mode": "503",
+          "http": 503,
+          "payloadMatches": true
+        },
+        {
+          "mode": "success",
+          "http": 200,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [
+        {
+          "focus": "main H4",
+          "focusVisible": false,
+          "centerVisible": true,
+          "outline": "none 3px",
+          "inMain": true,
+          "text": "读取失败\n\n服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。\nSERVICE_UNAVAILABLE\n\n重试",
+          "codes": [
+            "SERVICE_UNAVAILABLE"
+          ],
+          "tabs": [
+            "#retry-report"
+          ],
+          "tabCount": 1,
+          "atRetry": {
+            "focus": "#retry-report",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        }
+      ],
+      "recovery": {
+        "focus": "transcript H1",
+        "focusVisible": true,
+        "centerVisible": true,
+        "outline": "solid 3px",
+        "inMain": true,
+        "nextTab": {
+          "focus": "BODY",
+          "focusVisible": false,
+          "centerVisible": false,
+          "outline": "none 3px",
+          "inMain": false
+        },
+        "profileMatches": true,
+        "rows": [
+          [
+            "DB-201",
+            "42.0",
+            "未通过"
+          ],
+          [
+            "PY-301",
+            "0.0",
+            "未通过"
+          ]
+        ]
+      },
+      "keys": [
+        [
+          "Tab",
+          "main H4",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-report",
+          true
+        ],
+        [
+          "Tab",
+          "transcript H1",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 320,
+      "view": "report",
+      "case": "disconnect",
+      "requests": [
+        {
+          "mode": "disconnect",
+          "failure": "net::ERR_INTERNET_DISCONNECTED"
+        },
+        {
+          "mode": "success",
+          "http": 200,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [
+        {
+          "focus": "main H4",
+          "focusVisible": false,
+          "centerVisible": true,
+          "outline": "none 3px",
+          "inMain": true,
+          "text": "读取失败\n\n网络连接中断，请检查网络。请恢复连接后重试。\nNETWORK_ERROR\n\n重试",
+          "codes": [
+            "NETWORK_ERROR"
+          ],
+          "tabs": [
+            "#retry-report"
+          ],
+          "tabCount": 1,
+          "atRetry": {
+            "focus": "#retry-report",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        }
+      ],
+      "recovery": {
+        "focus": "transcript H1",
+        "focusVisible": true,
+        "centerVisible": true,
+        "outline": "solid 3px",
+        "inMain": true,
+        "nextTab": {
+          "focus": "BODY",
+          "focusVisible": false,
+          "centerVisible": false,
+          "outline": "none 3px",
+          "inMain": false
+        },
+        "profileMatches": true,
+        "rows": [
+          [
+            "DB-201",
+            "42.0",
+            "未通过"
+          ],
+          [
+            "PY-301",
+            "0.0",
+            "未通过"
+          ]
+        ]
+      },
+      "keys": [
+        [
+          "Tab",
+          "main H4",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-report",
+          true
+        ],
+        [
+          "Tab",
+          "transcript H1",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 320,
+      "view": "report",
+      "case": "repeat",
+      "requests": [
+        {
+          "mode": "503",
+          "http": 503,
+          "payloadMatches": true
+        },
+        {
+          "mode": "disconnect",
+          "failure": "net::ERR_INTERNET_DISCONNECTED"
+        },
+        {
+          "mode": "success",
+          "http": 200,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [
+        {
+          "focus": "main H4",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 3px",
+          "inMain": true,
+          "text": "读取失败\n\n服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。\nSERVICE_UNAVAILABLE\n\n重试",
+          "codes": [
+            "SERVICE_UNAVAILABLE"
+          ],
+          "tabs": [
+            "#retry-report"
+          ],
+          "tabCount": 1,
+          "atRetry": {
+            "focus": "#retry-report",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        },
+        {
+          "focus": "main H4",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 3px",
+          "inMain": true,
+          "text": "读取失败\n\n网络连接中断，请检查网络。请恢复连接后重试。\nNETWORK_ERROR\n\n重试",
+          "codes": [
+            "NETWORK_ERROR"
+          ],
+          "tabs": [
+            "#retry-report"
+          ],
+          "tabCount": 1,
+          "atRetry": {
+            "focus": "#retry-report",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        }
+      ],
+      "entryTabs": [
+        "skip-link",
+        "rail:today",
+        "rail:courses",
+        "rail:grades",
+        "rail:home",
+        "link:notices",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON",
+        "link:security",
+        "BUTTON",
+        "link:transcript",
+        "link:report"
+      ],
+      "recovery": {
+        "focus": "transcript H1",
+        "focusVisible": true,
+        "centerVisible": true,
+        "outline": "solid 3px",
+        "inMain": true,
+        "nextTab": {
+          "focus": "BODY",
+          "focusVisible": false,
+          "centerVisible": false,
+          "outline": "none 3px",
+          "inMain": false
+        },
+        "profileMatches": true,
+        "rows": [
+          [
+            "DB-201",
+            "42.0",
+            "未通过"
+          ],
+          [
+            "PY-301",
+            "0.0",
+            "未通过"
+          ]
+        ]
+      },
+      "keys": [
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Tab",
+          "rail:courses",
+          true
+        ],
+        [
+          "Tab",
+          "rail:grades",
+          true
+        ],
+        [
+          "Tab",
+          "rail:home",
+          true
+        ],
+        [
+          "Tab",
+          "link:notices",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:security",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:transcript",
+          true
+        ],
+        [
+          "Enter",
+          "link:report",
+          true
+        ],
+        [
+          "Tab",
+          "main H4",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-report",
+          true
+        ],
+        [
+          "Tab",
+          "main H4",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-report",
+          true
+        ],
+        [
+          "Tab",
+          "transcript H1",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 320,
+      "view": "report",
+      "case": "move-error",
+      "requests": [
+        {
+          "mode": "503",
+          "http": 503,
+          "payloadMatches": true
+        },
+        {
+          "mode": "success",
+          "http": 200,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [
+        {
+          "focus": "rail:courses",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": false,
+          "text": "读取失败\n\n服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。\nSERVICE_UNAVAILABLE\n\n重试",
+          "codes": [
+            "SERVICE_UNAVAILABLE"
+          ],
+          "tabs": [
+            "rail:grades",
+            "rail:home",
+            "link:notices",
+            "BUTTON",
+            "BUTTON",
+            "BUTTON",
+            "link:security",
+            "BUTTON",
+            "#retry-report"
+          ],
+          "tabCount": 9,
+          "atRetry": {
+            "focus": "#retry-report",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        }
+      ],
+      "delay": {
+        "tabs": [
+          "skip-link",
+          "rail:today",
+          "rail:courses"
+        ],
+        "before": {
+          "focus": "rail:courses",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": false
+        },
+        "after": {
+          "focus": "rail:courses",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": false
+        },
+        "sameElement": true,
+        "moves": []
+      },
+      "recovery": {
+        "focus": "transcript H1",
+        "focusVisible": true,
+        "centerVisible": true,
+        "outline": "solid 3px",
+        "inMain": true,
+        "nextTab": {
+          "focus": "BODY",
+          "focusVisible": false,
+          "centerVisible": false,
+          "outline": "none 3px",
+          "inMain": false
+        },
+        "profileMatches": true,
+        "rows": [
+          [
+            "DB-201",
+            "42.0",
+            "未通过"
+          ],
+          [
+            "PY-301",
+            "0.0",
+            "未通过"
+          ]
+        ]
+      },
+      "keys": [
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Tab",
+          "rail:courses",
+          true
+        ],
+        [
+          "Tab",
+          "rail:grades",
+          true
+        ],
+        [
+          "Tab",
+          "rail:home",
+          true
+        ],
+        [
+          "Tab",
+          "link:notices",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:security",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-report",
+          true
+        ],
+        [
+          "Tab",
+          "transcript H1",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 320,
+      "view": "report",
+      "case": "move-success",
+      "requests": [
+        {
+          "mode": "503",
+          "http": 503,
+          "payloadMatches": true
+        },
+        {
+          "mode": "success",
+          "http": 200,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [
+        {
+          "focus": "main H4",
+          "focusVisible": false,
+          "centerVisible": true,
+          "outline": "none 3px",
+          "inMain": true,
+          "text": "读取失败\n\n服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。\nSERVICE_UNAVAILABLE\n\n重试",
+          "codes": [
+            "SERVICE_UNAVAILABLE"
+          ],
+          "tabs": [
+            "#retry-report"
+          ],
+          "tabCount": 1,
+          "atRetry": {
+            "focus": "#retry-report",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        }
+      ],
+      "delay": {
+        "tabs": [
+          "skip-link",
+          "rail:today",
+          "rail:courses"
+        ],
+        "before": {
+          "focus": "rail:courses",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": false
+        },
+        "after": {
+          "focus": "rail:courses",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": false
+        },
+        "sameElement": true,
+        "moves": []
+      },
+      "recovery": {
+        "focus": "rail:courses",
+        "focusVisible": true,
+        "centerVisible": true,
+        "outline": "solid 2px",
+        "inMain": false,
+        "nextTab": {
+          "focus": "rail:grades",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": false
+        },
+        "profileMatches": true,
+        "rows": [
+          [
+            "DB-201",
+            "42.0",
+            "未通过"
+          ],
+          [
+            "PY-301",
+            "0.0",
+            "未通过"
+          ]
+        ]
+      },
+      "keys": [
+        [
+          "Tab",
+          "main H4",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-report",
+          true
+        ],
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Tab",
+          "rail:courses",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 320,
+      "view": "report",
+      "case": "leave-error",
+      "requests": [
+        {
+          "mode": "503",
+          "http": 503,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [],
+      "delay": {
+        "tabs": [
+          "skip-link",
+          "rail:today",
+          "rail:courses",
+          "skip-link",
+          "rail:today",
+          "rail:courses",
+          "rail:grades",
+          "rail:home",
+          "link:notices",
+          "BUTTON",
+          "BUTTON",
+          "BUTTON",
+          "link:security",
+          "BUTTON",
+          "BUTTON",
+          "#open-volume",
+          "link:enroll",
+          "#student-course-search"
+        ],
+        "before": {
+          "focus": "#student-course-search",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": true
+        },
+        "after": {
+          "focus": "#student-course-search",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": true
+        },
+        "sameElement": true,
+        "moves": []
+      },
+      "destination": "#/student/courses",
+      "keys": [
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Enter",
+          "rail:courses",
+          true
+        ],
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Tab",
+          "rail:courses",
+          true
+        ],
+        [
+          "Tab",
+          "rail:grades",
+          true
+        ],
+        [
+          "Tab",
+          "rail:home",
+          true
+        ],
+        [
+          "Tab",
+          "link:notices",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:security",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "#open-volume",
+          true
+        ],
+        [
+          "Tab",
+          "link:enroll",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 320,
+      "view": "report",
+      "case": "leave-success",
+      "requests": [
+        {
+          "mode": "503",
+          "http": 503,
+          "payloadMatches": true
+        },
+        {
+          "mode": "success",
+          "http": 200,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [
+        {
+          "focus": "main H4",
+          "focusVisible": false,
+          "centerVisible": true,
+          "outline": "none 3px",
+          "inMain": true,
+          "text": "读取失败\n\n服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。\nSERVICE_UNAVAILABLE\n\n重试",
+          "codes": [
+            "SERVICE_UNAVAILABLE"
+          ],
+          "tabs": [
+            "#retry-report"
+          ],
+          "tabCount": 1,
+          "atRetry": {
+            "focus": "#retry-report",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        }
+      ],
+      "delay": {
+        "tabs": [
+          "skip-link",
+          "rail:today",
+          "rail:courses",
+          "skip-link",
+          "rail:today",
+          "rail:courses",
+          "rail:grades",
+          "rail:home",
+          "link:notices",
+          "BUTTON",
+          "BUTTON",
+          "BUTTON",
+          "link:security",
+          "BUTTON",
+          "BUTTON",
+          "#open-volume",
+          "link:enroll",
+          "#student-course-search"
+        ],
+        "before": {
+          "focus": "#student-course-search",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": true
+        },
+        "after": {
+          "focus": "#student-course-search",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": true
+        },
+        "sameElement": true,
+        "moves": []
+      },
+      "destination": "#/student/courses",
+      "keys": [
+        [
+          "Tab",
+          "main H4",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-report",
+          true
+        ],
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Enter",
+          "rail:courses",
+          true
+        ],
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Tab",
+          "rail:courses",
+          true
+        ],
+        [
+          "Tab",
+          "rail:grades",
+          true
+        ],
+        [
+          "Tab",
+          "rail:home",
+          true
+        ],
+        [
+          "Tab",
+          "link:notices",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:security",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "#open-volume",
+          true
+        ],
+        [
+          "Tab",
+          "link:enroll",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 1280,
+      "view": "today",
+      "case": "date",
+      "requests": [
+        {
+          "mode": "date",
+          "http": 200,
+          "payloadMatches": true
+        },
+        {
+          "mode": "success",
+          "http": 200,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [
+        {
+          "focus": "main H4",
+          "focusVisible": false,
+          "centerVisible": true,
+          "outline": "none 3px",
+          "inMain": true,
+          "text": "读取失败\n\n课程数据不完整或存在冲突，请重试。\n\n重试",
+          "codes": [],
+          "tabs": [
+            "#retry-letter"
+          ],
+          "tabCount": 1,
+          "atRetry": {
+            "focus": "#retry-letter",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        }
+      ],
+      "recovery": {
+        "focus": "#marksNote",
+        "focusVisible": true,
+        "centerVisible": true,
+        "outline": "solid 2px",
+        "inMain": true,
+        "nextTab": {
+          "focus": "BODY",
+          "focusVisible": false,
+          "centerVisible": false,
+          "outline": "none 3px",
+          "inMain": false
+        },
+        "toEnvelope": [
+          "skip-link",
+          "rail:today",
+          "rail:courses",
+          "rail:grades",
+          "rail:home",
+          "link:notices",
+          "BUTTON",
+          "BUTTON",
+          "BUTTON",
+          "link:security",
+          "BUTTON",
+          "link:courses",
+          "link:timetable",
+          "day:0",
+          "day:1",
+          "day:2",
+          "day:3",
+          "day:4",
+          "day:5",
+          "day:6",
+          "link:timetable",
+          "BUTTON",
+          "link:grades",
+          "#marksNote"
+        ],
+        "code": "DB-201",
+        "score": "42.0",
+        "sealed": true
+      },
+      "keys": [
+        [
+          "Tab",
+          "main H4",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-letter",
+          true
+        ],
+        [
+          "Tab",
+          "#marksNote",
+          true
+        ],
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Tab",
+          "rail:courses",
+          true
+        ],
+        [
+          "Tab",
+          "rail:grades",
+          true
+        ],
+        [
+          "Tab",
+          "rail:home",
+          true
+        ],
+        [
+          "Tab",
+          "link:notices",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:security",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:courses",
+          true
+        ],
+        [
+          "Tab",
+          "link:timetable",
+          true
+        ],
+        [
+          "Tab",
+          "day:0",
+          true
+        ],
+        [
+          "Tab",
+          "day:1",
+          true
+        ],
+        [
+          "Tab",
+          "day:2",
+          true
+        ],
+        [
+          "Tab",
+          "day:3",
+          true
+        ],
+        [
+          "Tab",
+          "day:4",
+          true
+        ],
+        [
+          "Tab",
+          "day:5",
+          true
+        ],
+        [
+          "Tab",
+          "day:6",
+          true
+        ],
+        [
+          "Tab",
+          "link:timetable",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:grades",
+          true
+        ],
+        [
+          "Enter",
+          "#marksNote",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 1280,
+      "view": "today",
+      "case": "503",
+      "requests": [
+        {
+          "mode": "503",
+          "http": 503,
+          "payloadMatches": true
+        },
+        {
+          "mode": "success",
+          "http": 200,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [
+        {
+          "focus": "main H4",
+          "focusVisible": false,
+          "centerVisible": true,
+          "outline": "none 3px",
+          "inMain": true,
+          "text": "读取失败\n\n服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。\nSERVICE_UNAVAILABLE\n\n重试",
+          "codes": [
+            "SERVICE_UNAVAILABLE"
+          ],
+          "tabs": [
+            "#retry-letter"
+          ],
+          "tabCount": 1,
+          "atRetry": {
+            "focus": "#retry-letter",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        }
+      ],
+      "recovery": {
+        "focus": "#marksNote",
+        "focusVisible": true,
+        "centerVisible": true,
+        "outline": "solid 2px",
+        "inMain": true,
+        "nextTab": {
+          "focus": "BODY",
+          "focusVisible": false,
+          "centerVisible": false,
+          "outline": "none 3px",
+          "inMain": false
+        },
+        "toEnvelope": [
+          "skip-link",
+          "rail:today",
+          "rail:courses",
+          "rail:grades",
+          "rail:home",
+          "link:notices",
+          "BUTTON",
+          "BUTTON",
+          "BUTTON",
+          "link:security",
+          "BUTTON",
+          "link:courses",
+          "link:timetable",
+          "day:0",
+          "day:1",
+          "day:2",
+          "day:3",
+          "day:4",
+          "day:5",
+          "day:6",
+          "link:timetable",
+          "BUTTON",
+          "link:grades",
+          "#marksNote"
+        ],
+        "code": "DB-201",
+        "score": "42.0",
+        "sealed": true
+      },
+      "keys": [
+        [
+          "Tab",
+          "main H4",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-letter",
+          true
+        ],
+        [
+          "Tab",
+          "#marksNote",
+          true
+        ],
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Tab",
+          "rail:courses",
+          true
+        ],
+        [
+          "Tab",
+          "rail:grades",
+          true
+        ],
+        [
+          "Tab",
+          "rail:home",
+          true
+        ],
+        [
+          "Tab",
+          "link:notices",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:security",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:courses",
+          true
+        ],
+        [
+          "Tab",
+          "link:timetable",
+          true
+        ],
+        [
+          "Tab",
+          "day:0",
+          true
+        ],
+        [
+          "Tab",
+          "day:1",
+          true
+        ],
+        [
+          "Tab",
+          "day:2",
+          true
+        ],
+        [
+          "Tab",
+          "day:3",
+          true
+        ],
+        [
+          "Tab",
+          "day:4",
+          true
+        ],
+        [
+          "Tab",
+          "day:5",
+          true
+        ],
+        [
+          "Tab",
+          "day:6",
+          true
+        ],
+        [
+          "Tab",
+          "link:timetable",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:grades",
+          true
+        ],
+        [
+          "Enter",
+          "#marksNote",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 1280,
+      "view": "today",
+      "case": "disconnect",
+      "requests": [
+        {
+          "mode": "disconnect",
+          "failure": "net::ERR_INTERNET_DISCONNECTED"
+        },
+        {
+          "mode": "success",
+          "http": 200,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [
+        {
+          "focus": "main H4",
+          "focusVisible": false,
+          "centerVisible": true,
+          "outline": "none 3px",
+          "inMain": true,
+          "text": "读取失败\n\n网络连接中断，请检查网络。请恢复连接后重试。\nNETWORK_ERROR\n\n重试",
+          "codes": [
+            "NETWORK_ERROR"
+          ],
+          "tabs": [
+            "#retry-letter"
+          ],
+          "tabCount": 1,
+          "atRetry": {
+            "focus": "#retry-letter",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        }
+      ],
+      "recovery": {
+        "focus": "#marksNote",
+        "focusVisible": true,
+        "centerVisible": true,
+        "outline": "solid 2px",
+        "inMain": true,
+        "nextTab": {
+          "focus": "BODY",
+          "focusVisible": false,
+          "centerVisible": false,
+          "outline": "none 3px",
+          "inMain": false
+        },
+        "toEnvelope": [
+          "skip-link",
+          "rail:today",
+          "rail:courses",
+          "rail:grades",
+          "rail:home",
+          "link:notices",
+          "BUTTON",
+          "BUTTON",
+          "BUTTON",
+          "link:security",
+          "BUTTON",
+          "link:courses",
+          "link:timetable",
+          "day:0",
+          "day:1",
+          "day:2",
+          "day:3",
+          "day:4",
+          "day:5",
+          "day:6",
+          "link:timetable",
+          "BUTTON",
+          "link:grades",
+          "#marksNote"
+        ],
+        "code": "DB-201",
+        "score": "42.0",
+        "sealed": true
+      },
+      "keys": [
+        [
+          "Tab",
+          "main H4",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-letter",
+          true
+        ],
+        [
+          "Tab",
+          "#marksNote",
+          true
+        ],
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Tab",
+          "rail:courses",
+          true
+        ],
+        [
+          "Tab",
+          "rail:grades",
+          true
+        ],
+        [
+          "Tab",
+          "rail:home",
+          true
+        ],
+        [
+          "Tab",
+          "link:notices",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:security",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:courses",
+          true
+        ],
+        [
+          "Tab",
+          "link:timetable",
+          true
+        ],
+        [
+          "Tab",
+          "day:0",
+          true
+        ],
+        [
+          "Tab",
+          "day:1",
+          true
+        ],
+        [
+          "Tab",
+          "day:2",
+          true
+        ],
+        [
+          "Tab",
+          "day:3",
+          true
+        ],
+        [
+          "Tab",
+          "day:4",
+          true
+        ],
+        [
+          "Tab",
+          "day:5",
+          true
+        ],
+        [
+          "Tab",
+          "day:6",
+          true
+        ],
+        [
+          "Tab",
+          "link:timetable",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:grades",
+          true
+        ],
+        [
+          "Enter",
+          "#marksNote",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 1280,
+      "view": "today",
+      "case": "repeat",
+      "requests": [
+        {
+          "mode": "503",
+          "http": 503,
+          "payloadMatches": true
+        },
+        {
+          "mode": "disconnect",
+          "failure": "net::ERR_INTERNET_DISCONNECTED"
+        },
+        {
+          "mode": "success",
+          "http": 200,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [
+        {
+          "focus": "main H4",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 3px",
+          "inMain": true,
+          "text": "读取失败\n\n服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。\nSERVICE_UNAVAILABLE\n\n重试",
+          "codes": [
+            "SERVICE_UNAVAILABLE"
+          ],
+          "tabs": [
+            "#retry-letter"
+          ],
+          "tabCount": 1,
+          "atRetry": {
+            "focus": "#retry-letter",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        },
+        {
+          "focus": "main H4",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 3px",
+          "inMain": true,
+          "text": "读取失败\n\n网络连接中断，请检查网络。请恢复连接后重试。\nNETWORK_ERROR\n\n重试",
+          "codes": [
+            "NETWORK_ERROR"
+          ],
+          "tabs": [
+            "#retry-letter"
+          ],
+          "tabCount": 1,
+          "atRetry": {
+            "focus": "#retry-letter",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        }
+      ],
+      "entryTabs": [
+        "skip-link",
+        "rail:today"
+      ],
+      "recovery": {
+        "focus": "#marksNote",
+        "focusVisible": true,
+        "centerVisible": true,
+        "outline": "solid 2px",
+        "inMain": true,
+        "nextTab": {
+          "focus": "BODY",
+          "focusVisible": false,
+          "centerVisible": false,
+          "outline": "none 3px",
+          "inMain": false
+        },
+        "toEnvelope": [
+          "skip-link",
+          "rail:today",
+          "rail:courses",
+          "rail:grades",
+          "rail:home",
+          "link:notices",
+          "BUTTON",
+          "BUTTON",
+          "BUTTON",
+          "link:security",
+          "BUTTON",
+          "link:courses",
+          "link:timetable",
+          "day:0",
+          "day:1",
+          "day:2",
+          "day:3",
+          "day:4",
+          "day:5",
+          "day:6",
+          "link:timetable",
+          "BUTTON",
+          "link:grades",
+          "#marksNote"
+        ],
+        "code": "DB-201",
+        "score": "42.0",
+        "sealed": true
+      },
+      "keys": [
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Enter",
+          "rail:today",
+          true
+        ],
+        [
+          "Tab",
+          "main H4",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-letter",
+          true
+        ],
+        [
+          "Tab",
+          "main H4",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-letter",
+          true
+        ],
+        [
+          "Tab",
+          "#marksNote",
+          true
+        ],
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Tab",
+          "rail:courses",
+          true
+        ],
+        [
+          "Tab",
+          "rail:grades",
+          true
+        ],
+        [
+          "Tab",
+          "rail:home",
+          true
+        ],
+        [
+          "Tab",
+          "link:notices",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:security",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:courses",
+          true
+        ],
+        [
+          "Tab",
+          "link:timetable",
+          true
+        ],
+        [
+          "Tab",
+          "day:0",
+          true
+        ],
+        [
+          "Tab",
+          "day:1",
+          true
+        ],
+        [
+          "Tab",
+          "day:2",
+          true
+        ],
+        [
+          "Tab",
+          "day:3",
+          true
+        ],
+        [
+          "Tab",
+          "day:4",
+          true
+        ],
+        [
+          "Tab",
+          "day:5",
+          true
+        ],
+        [
+          "Tab",
+          "day:6",
+          true
+        ],
+        [
+          "Tab",
+          "link:timetable",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:grades",
+          true
+        ],
+        [
+          "Enter",
+          "#marksNote",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 1280,
+      "view": "today",
+      "case": "move-error",
+      "requests": [
+        {
+          "mode": "503",
+          "http": 503,
+          "payloadMatches": true
+        },
+        {
+          "mode": "success",
+          "http": 200,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [
+        {
+          "focus": "rail:courses",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": false,
+          "text": "读取失败\n\n服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。\nSERVICE_UNAVAILABLE\n\n重试",
+          "codes": [
+            "SERVICE_UNAVAILABLE"
+          ],
+          "tabs": [
+            "rail:grades",
+            "rail:home",
+            "link:notices",
+            "BUTTON",
+            "BUTTON",
+            "BUTTON",
+            "link:security",
+            "BUTTON",
+            "link:courses",
+            "link:timetable",
+            "day:0",
+            "day:1",
+            "day:2",
+            "day:3",
+            "day:4",
+            "day:5",
+            "day:6",
+            "link:timetable",
+            "BUTTON",
+            "link:grades",
+            "#retry-letter"
+          ],
+          "tabCount": 21,
+          "atRetry": {
+            "focus": "#retry-letter",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        }
+      ],
+      "delay": {
+        "tabs": [
+          "skip-link",
+          "rail:today",
+          "rail:courses"
+        ],
+        "before": {
+          "focus": "rail:courses",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": false
+        },
+        "after": {
+          "focus": "rail:courses",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": false
+        },
+        "sameElement": true,
+        "moves": []
+      },
+      "recovery": {
+        "focus": "#marksNote",
+        "focusVisible": true,
+        "centerVisible": true,
+        "outline": "solid 2px",
+        "inMain": true,
+        "nextTab": {
+          "focus": "BODY",
+          "focusVisible": false,
+          "centerVisible": false,
+          "outline": "none 3px",
+          "inMain": false
+        },
+        "toEnvelope": [
+          "skip-link",
+          "rail:today",
+          "rail:courses",
+          "rail:grades",
+          "rail:home",
+          "link:notices",
+          "BUTTON",
+          "BUTTON",
+          "BUTTON",
+          "link:security",
+          "BUTTON",
+          "link:courses",
+          "link:timetable",
+          "day:0",
+          "day:1",
+          "day:2",
+          "day:3",
+          "day:4",
+          "day:5",
+          "day:6",
+          "link:timetable",
+          "BUTTON",
+          "link:grades",
+          "#marksNote"
+        ],
+        "code": "DB-201",
+        "score": "42.0",
+        "sealed": true
+      },
+      "keys": [
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Tab",
+          "rail:courses",
+          true
+        ],
+        [
+          "Tab",
+          "rail:grades",
+          true
+        ],
+        [
+          "Tab",
+          "rail:home",
+          true
+        ],
+        [
+          "Tab",
+          "link:notices",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:security",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:courses",
+          true
+        ],
+        [
+          "Tab",
+          "link:timetable",
+          true
+        ],
+        [
+          "Tab",
+          "day:0",
+          true
+        ],
+        [
+          "Tab",
+          "day:1",
+          true
+        ],
+        [
+          "Tab",
+          "day:2",
+          true
+        ],
+        [
+          "Tab",
+          "day:3",
+          true
+        ],
+        [
+          "Tab",
+          "day:4",
+          true
+        ],
+        [
+          "Tab",
+          "day:5",
+          true
+        ],
+        [
+          "Tab",
+          "day:6",
+          true
+        ],
+        [
+          "Tab",
+          "link:timetable",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:grades",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-letter",
+          true
+        ],
+        [
+          "Tab",
+          "#marksNote",
+          true
+        ],
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Tab",
+          "rail:courses",
+          true
+        ],
+        [
+          "Tab",
+          "rail:grades",
+          true
+        ],
+        [
+          "Tab",
+          "rail:home",
+          true
+        ],
+        [
+          "Tab",
+          "link:notices",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:security",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:courses",
+          true
+        ],
+        [
+          "Tab",
+          "link:timetable",
+          true
+        ],
+        [
+          "Tab",
+          "day:0",
+          true
+        ],
+        [
+          "Tab",
+          "day:1",
+          true
+        ],
+        [
+          "Tab",
+          "day:2",
+          true
+        ],
+        [
+          "Tab",
+          "day:3",
+          true
+        ],
+        [
+          "Tab",
+          "day:4",
+          true
+        ],
+        [
+          "Tab",
+          "day:5",
+          true
+        ],
+        [
+          "Tab",
+          "day:6",
+          true
+        ],
+        [
+          "Tab",
+          "link:timetable",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:grades",
+          true
+        ],
+        [
+          "Enter",
+          "#marksNote",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 1280,
+      "view": "today",
+      "case": "move-success",
+      "requests": [
+        {
+          "mode": "503",
+          "http": 503,
+          "payloadMatches": true
+        },
+        {
+          "mode": "success",
+          "http": 200,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [
+        {
+          "focus": "main H4",
+          "focusVisible": false,
+          "centerVisible": true,
+          "outline": "none 3px",
+          "inMain": true,
+          "text": "读取失败\n\n服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。\nSERVICE_UNAVAILABLE\n\n重试",
+          "codes": [
+            "SERVICE_UNAVAILABLE"
+          ],
+          "tabs": [
+            "#retry-letter"
+          ],
+          "tabCount": 1,
+          "atRetry": {
+            "focus": "#retry-letter",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        }
+      ],
+      "delay": {
+        "tabs": [
+          "BODY",
+          "skip-link",
+          "rail:today",
+          "rail:courses"
+        ],
+        "before": {
+          "focus": "rail:courses",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": false
+        },
+        "after": {
+          "focus": "rail:courses",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": false
+        },
+        "sameElement": true,
+        "moves": []
+      },
+      "recovery": {
+        "focus": "rail:courses",
+        "focusVisible": true,
+        "centerVisible": true,
+        "outline": "solid 2px",
+        "inMain": false,
+        "nextTab": {
+          "focus": "rail:grades",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": false
+        },
+        "toEnvelope": [
+          "rail:home",
+          "link:notices",
+          "BUTTON",
+          "BUTTON",
+          "BUTTON",
+          "link:security",
+          "BUTTON",
+          "link:courses",
+          "link:timetable",
+          "day:0",
+          "day:1",
+          "day:2",
+          "day:3",
+          "day:4",
+          "day:5",
+          "day:6",
+          "link:timetable",
+          "BUTTON",
+          "link:grades",
+          "#marksNote"
+        ],
+        "code": "DB-201",
+        "score": "42.0",
+        "sealed": true
+      },
+      "keys": [
+        [
+          "Tab",
+          "main H4",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-letter",
+          true
+        ],
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Tab",
+          "rail:courses",
+          true
+        ],
+        [
+          "Tab",
+          "rail:grades",
+          true
+        ],
+        [
+          "Tab",
+          "rail:home",
+          true
+        ],
+        [
+          "Tab",
+          "link:notices",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:security",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:courses",
+          true
+        ],
+        [
+          "Tab",
+          "link:timetable",
+          true
+        ],
+        [
+          "Tab",
+          "day:0",
+          true
+        ],
+        [
+          "Tab",
+          "day:1",
+          true
+        ],
+        [
+          "Tab",
+          "day:2",
+          true
+        ],
+        [
+          "Tab",
+          "day:3",
+          true
+        ],
+        [
+          "Tab",
+          "day:4",
+          true
+        ],
+        [
+          "Tab",
+          "day:5",
+          true
+        ],
+        [
+          "Tab",
+          "day:6",
+          true
+        ],
+        [
+          "Tab",
+          "link:timetable",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:grades",
+          true
+        ],
+        [
+          "Enter",
+          "#marksNote",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 1280,
+      "view": "today",
+      "case": "leave-error",
+      "requests": [
+        {
+          "mode": "503",
+          "http": 503,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [],
+      "delay": {
+        "tabs": [
+          "skip-link",
+          "rail:today",
+          "rail:courses",
+          "skip-link",
+          "rail:today",
+          "rail:courses",
+          "rail:grades",
+          "rail:home",
+          "link:notices",
+          "BUTTON",
+          "BUTTON",
+          "BUTTON",
+          "link:security",
+          "BUTTON",
+          "BUTTON",
+          "#open-volume",
+          "link:enroll",
+          "#student-course-search"
+        ],
+        "before": {
+          "focus": "#student-course-search",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": true
+        },
+        "after": {
+          "focus": "#student-course-search",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": true
+        },
+        "sameElement": true,
+        "moves": []
+      },
+      "destination": "#/student/courses",
+      "keys": [
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Enter",
+          "rail:courses",
+          true
+        ],
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Tab",
+          "rail:courses",
+          true
+        ],
+        [
+          "Tab",
+          "rail:grades",
+          true
+        ],
+        [
+          "Tab",
+          "rail:home",
+          true
+        ],
+        [
+          "Tab",
+          "link:notices",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:security",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "#open-volume",
+          true
+        ],
+        [
+          "Tab",
+          "link:enroll",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 1280,
+      "view": "today",
+      "case": "leave-success",
+      "requests": [
+        {
+          "mode": "503",
+          "http": 503,
+          "payloadMatches": true
+        },
+        {
+          "mode": "success",
+          "http": 200,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [
+        {
+          "focus": "main H4",
+          "focusVisible": false,
+          "centerVisible": true,
+          "outline": "none 3px",
+          "inMain": true,
+          "text": "读取失败\n\n服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。\nSERVICE_UNAVAILABLE\n\n重试",
+          "codes": [
+            "SERVICE_UNAVAILABLE"
+          ],
+          "tabs": [
+            "#retry-letter"
+          ],
+          "tabCount": 1,
+          "atRetry": {
+            "focus": "#retry-letter",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        }
+      ],
+      "delay": {
+        "tabs": [
+          "BODY",
+          "skip-link",
+          "rail:today",
+          "rail:courses",
+          "skip-link",
+          "rail:today",
+          "rail:courses",
+          "rail:grades",
+          "rail:home",
+          "link:notices",
+          "BUTTON",
+          "BUTTON",
+          "BUTTON",
+          "link:security",
+          "BUTTON",
+          "BUTTON",
+          "#open-volume",
+          "link:enroll",
+          "#student-course-search"
+        ],
+        "before": {
+          "focus": "#student-course-search",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": true
+        },
+        "after": {
+          "focus": "#student-course-search",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": true
+        },
+        "sameElement": true,
+        "moves": []
+      },
+      "destination": "#/student/courses",
+      "keys": [
+        [
+          "Tab",
+          "main H4",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-letter",
+          true
+        ],
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Enter",
+          "rail:courses",
+          true
+        ],
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Tab",
+          "rail:courses",
+          true
+        ],
+        [
+          "Tab",
+          "rail:grades",
+          true
+        ],
+        [
+          "Tab",
+          "rail:home",
+          true
+        ],
+        [
+          "Tab",
+          "link:notices",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:security",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "#open-volume",
+          true
+        ],
+        [
+          "Tab",
+          "link:enroll",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 1280,
+      "view": "detail",
+      "case": "date",
+      "requests": [
+        {
+          "mode": "date",
+          "http": 200,
+          "payloadMatches": true
+        },
+        {
+          "mode": "success",
+          "http": 200,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [
+        {
+          "focus": "main H4",
+          "focusVisible": false,
+          "centerVisible": true,
+          "outline": "none 3px",
+          "inMain": true,
+          "text": "读取失败\n\n课程数据不完整或存在冲突，请重试。\n\n重试",
+          "codes": [],
+          "tabs": [
+            "#retry-detail"
+          ],
+          "tabCount": 1,
+          "atRetry": {
+            "focus": "#retry-detail",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        }
+      ],
+      "recovery": {
+        "focus": "student-course-detail H1",
+        "focusVisible": true,
+        "centerVisible": true,
+        "outline": "solid 2px",
+        "inMain": true,
+        "nextTab": {
+          "focus": "link:reviews",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": true
+        },
+        "profileMatches": true,
+        "code": "DB-201",
+        "score": "42.0"
+      },
+      "keys": [
+        [
+          "Tab",
+          "main H4",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-detail",
+          true
+        ],
+        [
+          "Tab",
+          "student-course-detail H1",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 1280,
+      "view": "detail",
+      "case": "503",
+      "requests": [
+        {
+          "mode": "503",
+          "http": 503,
+          "payloadMatches": true
+        },
+        {
+          "mode": "success",
+          "http": 200,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [
+        {
+          "focus": "main H4",
+          "focusVisible": false,
+          "centerVisible": true,
+          "outline": "none 3px",
+          "inMain": true,
+          "text": "读取失败\n\n服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。\nSERVICE_UNAVAILABLE\n\n重试",
+          "codes": [
+            "SERVICE_UNAVAILABLE"
+          ],
+          "tabs": [
+            "#retry-detail"
+          ],
+          "tabCount": 1,
+          "atRetry": {
+            "focus": "#retry-detail",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        }
+      ],
+      "recovery": {
+        "focus": "student-course-detail H1",
+        "focusVisible": true,
+        "centerVisible": true,
+        "outline": "solid 2px",
+        "inMain": true,
+        "nextTab": {
+          "focus": "link:reviews",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": true
+        },
+        "profileMatches": true,
+        "code": "DB-201",
+        "score": "42.0"
+      },
+      "keys": [
+        [
+          "Tab",
+          "main H4",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-detail",
+          true
+        ],
+        [
+          "Tab",
+          "student-course-detail H1",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 1280,
+      "view": "detail",
+      "case": "disconnect",
+      "requests": [
+        {
+          "mode": "disconnect",
+          "failure": "net::ERR_INTERNET_DISCONNECTED"
+        },
+        {
+          "mode": "success",
+          "http": 200,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [
+        {
+          "focus": "main H4",
+          "focusVisible": false,
+          "centerVisible": true,
+          "outline": "none 3px",
+          "inMain": true,
+          "text": "读取失败\n\n网络连接中断，请检查网络。请恢复连接后重试。\nNETWORK_ERROR\n\n重试",
+          "codes": [
+            "NETWORK_ERROR"
+          ],
+          "tabs": [
+            "#retry-detail"
+          ],
+          "tabCount": 1,
+          "atRetry": {
+            "focus": "#retry-detail",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        }
+      ],
+      "recovery": {
+        "focus": "student-course-detail H1",
+        "focusVisible": true,
+        "centerVisible": true,
+        "outline": "solid 2px",
+        "inMain": true,
+        "nextTab": {
+          "focus": "link:reviews",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": true
+        },
+        "profileMatches": true,
+        "code": "DB-201",
+        "score": "42.0"
+      },
+      "keys": [
+        [
+          "Tab",
+          "main H4",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-detail",
+          true
+        ],
+        [
+          "Tab",
+          "student-course-detail H1",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 1280,
+      "view": "detail",
+      "case": "repeat",
+      "requests": [
+        {
+          "mode": "503",
+          "http": 503,
+          "payloadMatches": true
+        },
+        {
+          "mode": "disconnect",
+          "failure": "net::ERR_INTERNET_DISCONNECTED"
+        },
+        {
+          "mode": "success",
+          "http": 200,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [
+        {
+          "focus": "main H4",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 3px",
+          "inMain": true,
+          "text": "读取失败\n\n服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。\nSERVICE_UNAVAILABLE\n\n重试",
+          "codes": [
+            "SERVICE_UNAVAILABLE"
+          ],
+          "tabs": [
+            "#retry-detail"
+          ],
+          "tabCount": 1,
+          "atRetry": {
+            "focus": "#retry-detail",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        },
+        {
+          "focus": "main H4",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 3px",
+          "inMain": true,
+          "text": "读取失败\n\n网络连接中断，请检查网络。请恢复连接后重试。\nNETWORK_ERROR\n\n重试",
+          "codes": [
+            "NETWORK_ERROR"
+          ],
+          "tabs": [
+            "#retry-detail"
+          ],
+          "tabCount": 1,
+          "atRetry": {
+            "focus": "#retry-detail",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        }
+      ],
+      "entryTabs": [],
+      "recovery": {
+        "focus": "student-course-detail H1",
+        "focusVisible": true,
+        "centerVisible": true,
+        "outline": "solid 2px",
+        "inMain": true,
+        "nextTab": {
+          "focus": "link:reviews",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": true
+        },
+        "profileMatches": true,
+        "code": "DB-201",
+        "score": "42.0"
+      },
+      "keys": [
+        [
+          "Enter",
+          "link:courses",
+          true
+        ],
+        [
+          "Tab",
+          "main H4",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-detail",
+          true
+        ],
+        [
+          "Tab",
+          "main H4",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-detail",
+          true
+        ],
+        [
+          "Tab",
+          "student-course-detail H1",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 1280,
+      "view": "detail",
+      "case": "move-error",
+      "requests": [
+        {
+          "mode": "503",
+          "http": 503,
+          "payloadMatches": true
+        },
+        {
+          "mode": "success",
+          "http": 200,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [
+        {
+          "focus": "rail:courses",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": false,
+          "text": "读取失败\n\n服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。\nSERVICE_UNAVAILABLE\n\n重试",
+          "codes": [
+            "SERVICE_UNAVAILABLE"
+          ],
+          "tabs": [
+            "rail:grades",
+            "rail:home",
+            "link:notices",
+            "BUTTON",
+            "BUTTON",
+            "BUTTON",
+            "link:security",
+            "BUTTON",
+            "#retry-detail"
+          ],
+          "tabCount": 9,
+          "atRetry": {
+            "focus": "#retry-detail",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        }
+      ],
+      "delay": {
+        "tabs": [
+          "skip-link",
+          "rail:today",
+          "rail:courses"
+        ],
+        "before": {
+          "focus": "rail:courses",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": false
+        },
+        "after": {
+          "focus": "rail:courses",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": false
+        },
+        "sameElement": true,
+        "moves": []
+      },
+      "recovery": {
+        "focus": "student-course-detail H1",
+        "focusVisible": true,
+        "centerVisible": true,
+        "outline": "solid 2px",
+        "inMain": true,
+        "nextTab": {
+          "focus": "link:reviews",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": true
+        },
+        "profileMatches": true,
+        "code": "DB-201",
+        "score": "42.0"
+      },
+      "keys": [
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Tab",
+          "rail:courses",
+          true
+        ],
+        [
+          "Tab",
+          "rail:grades",
+          true
+        ],
+        [
+          "Tab",
+          "rail:home",
+          true
+        ],
+        [
+          "Tab",
+          "link:notices",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:security",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-detail",
+          true
+        ],
+        [
+          "Tab",
+          "student-course-detail H1",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 1280,
+      "view": "detail",
+      "case": "move-success",
+      "requests": [
+        {
+          "mode": "503",
+          "http": 503,
+          "payloadMatches": true
+        },
+        {
+          "mode": "success",
+          "http": 200,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [
+        {
+          "focus": "main H4",
+          "focusVisible": false,
+          "centerVisible": true,
+          "outline": "none 3px",
+          "inMain": true,
+          "text": "读取失败\n\n服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。\nSERVICE_UNAVAILABLE\n\n重试",
+          "codes": [
+            "SERVICE_UNAVAILABLE"
+          ],
+          "tabs": [
+            "#retry-detail"
+          ],
+          "tabCount": 1,
+          "atRetry": {
+            "focus": "#retry-detail",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        }
+      ],
+      "delay": {
+        "tabs": [
+          "skip-link",
+          "rail:today",
+          "rail:courses"
+        ],
+        "before": {
+          "focus": "rail:courses",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": false
+        },
+        "after": {
+          "focus": "rail:courses",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": false
+        },
+        "sameElement": true,
+        "moves": []
+      },
+      "recovery": {
+        "focus": "rail:courses",
+        "focusVisible": true,
+        "centerVisible": true,
+        "outline": "solid 2px",
+        "inMain": false,
+        "nextTab": {
+          "focus": "rail:grades",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": false
+        },
+        "profileMatches": true,
+        "code": "DB-201",
+        "score": "42.0"
+      },
+      "keys": [
+        [
+          "Tab",
+          "main H4",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-detail",
+          true
+        ],
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Tab",
+          "rail:courses",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 1280,
+      "view": "detail",
+      "case": "leave-error",
+      "requests": [
+        {
+          "mode": "503",
+          "http": 503,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [],
+      "delay": {
+        "tabs": [
+          "skip-link",
+          "rail:today",
+          "rail:courses",
+          "skip-link",
+          "rail:today",
+          "rail:courses",
+          "rail:grades",
+          "rail:home",
+          "link:notices",
+          "BUTTON",
+          "BUTTON",
+          "BUTTON",
+          "link:security",
+          "BUTTON",
+          "BUTTON",
+          "#open-volume",
+          "link:enroll",
+          "#student-course-search"
+        ],
+        "before": {
+          "focus": "#student-course-search",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": true
+        },
+        "after": {
+          "focus": "#student-course-search",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": true
+        },
+        "sameElement": true,
+        "moves": []
+      },
+      "destination": "#/student/courses",
+      "keys": [
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Enter",
+          "rail:courses",
+          true
+        ],
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Tab",
+          "rail:courses",
+          true
+        ],
+        [
+          "Tab",
+          "rail:grades",
+          true
+        ],
+        [
+          "Tab",
+          "rail:home",
+          true
+        ],
+        [
+          "Tab",
+          "link:notices",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:security",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "#open-volume",
+          true
+        ],
+        [
+          "Tab",
+          "link:enroll",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 1280,
+      "view": "detail",
+      "case": "leave-success",
+      "requests": [
+        {
+          "mode": "503",
+          "http": 503,
+          "payloadMatches": true
+        },
+        {
+          "mode": "success",
+          "http": 200,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [
+        {
+          "focus": "main H4",
+          "focusVisible": false,
+          "centerVisible": true,
+          "outline": "none 3px",
+          "inMain": true,
+          "text": "读取失败\n\n服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。\nSERVICE_UNAVAILABLE\n\n重试",
+          "codes": [
+            "SERVICE_UNAVAILABLE"
+          ],
+          "tabs": [
+            "#retry-detail"
+          ],
+          "tabCount": 1,
+          "atRetry": {
+            "focus": "#retry-detail",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        }
+      ],
+      "delay": {
+        "tabs": [
+          "skip-link",
+          "rail:today",
+          "rail:courses",
+          "skip-link",
+          "rail:today",
+          "rail:courses",
+          "rail:grades",
+          "rail:home",
+          "link:notices",
+          "BUTTON",
+          "BUTTON",
+          "BUTTON",
+          "link:security",
+          "BUTTON",
+          "BUTTON",
+          "#open-volume",
+          "link:enroll",
+          "#student-course-search"
+        ],
+        "before": {
+          "focus": "#student-course-search",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": true
+        },
+        "after": {
+          "focus": "#student-course-search",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": true
+        },
+        "sameElement": true,
+        "moves": []
+      },
+      "destination": "#/student/courses",
+      "keys": [
+        [
+          "Tab",
+          "main H4",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-detail",
+          true
+        ],
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Enter",
+          "rail:courses",
+          true
+        ],
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Tab",
+          "rail:courses",
+          true
+        ],
+        [
+          "Tab",
+          "rail:grades",
+          true
+        ],
+        [
+          "Tab",
+          "rail:home",
+          true
+        ],
+        [
+          "Tab",
+          "link:notices",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:security",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "#open-volume",
+          true
+        ],
+        [
+          "Tab",
+          "link:enroll",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 1280,
+      "view": "report",
+      "case": "date",
+      "requests": [
+        {
+          "mode": "date",
+          "http": 200,
+          "payloadMatches": true
+        },
+        {
+          "mode": "success",
+          "http": 200,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [
+        {
+          "focus": "main H4",
+          "focusVisible": false,
+          "centerVisible": true,
+          "outline": "none 3px",
+          "inMain": true,
+          "text": "读取失败\n\n课程数据不完整或存在冲突，请重试。\n\n重试",
+          "codes": [],
+          "tabs": [
+            "#retry-report"
+          ],
+          "tabCount": 1,
+          "atRetry": {
+            "focus": "#retry-report",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        }
+      ],
+      "recovery": {
+        "focus": "transcript H1",
+        "focusVisible": true,
+        "centerVisible": true,
+        "outline": "solid 3px",
+        "inMain": true,
+        "nextTab": {
+          "focus": "BODY",
+          "focusVisible": false,
+          "centerVisible": false,
+          "outline": "none 3px",
+          "inMain": false
+        },
+        "profileMatches": true,
+        "rows": [
+          [
+            "DB-201",
+            "42.0",
+            "未通过"
+          ],
+          [
+            "PY-301",
+            "0.0",
+            "未通过"
+          ]
+        ]
+      },
+      "keys": [
+        [
+          "Tab",
+          "main H4",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-report",
+          true
+        ],
+        [
+          "Tab",
+          "transcript H1",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 1280,
+      "view": "report",
+      "case": "503",
+      "requests": [
+        {
+          "mode": "503",
+          "http": 503,
+          "payloadMatches": true
+        },
+        {
+          "mode": "success",
+          "http": 200,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [
+        {
+          "focus": "main H4",
+          "focusVisible": false,
+          "centerVisible": true,
+          "outline": "none 3px",
+          "inMain": true,
+          "text": "读取失败\n\n服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。\nSERVICE_UNAVAILABLE\n\n重试",
+          "codes": [
+            "SERVICE_UNAVAILABLE"
+          ],
+          "tabs": [
+            "#retry-report"
+          ],
+          "tabCount": 1,
+          "atRetry": {
+            "focus": "#retry-report",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        }
+      ],
+      "recovery": {
+        "focus": "transcript H1",
+        "focusVisible": true,
+        "centerVisible": true,
+        "outline": "solid 3px",
+        "inMain": true,
+        "nextTab": {
+          "focus": "BODY",
+          "focusVisible": false,
+          "centerVisible": false,
+          "outline": "none 3px",
+          "inMain": false
+        },
+        "profileMatches": true,
+        "rows": [
+          [
+            "DB-201",
+            "42.0",
+            "未通过"
+          ],
+          [
+            "PY-301",
+            "0.0",
+            "未通过"
+          ]
+        ]
+      },
+      "keys": [
+        [
+          "Tab",
+          "main H4",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-report",
+          true
+        ],
+        [
+          "Tab",
+          "transcript H1",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 1280,
+      "view": "report",
+      "case": "disconnect",
+      "requests": [
+        {
+          "mode": "disconnect",
+          "failure": "net::ERR_INTERNET_DISCONNECTED"
+        },
+        {
+          "mode": "success",
+          "http": 200,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [
+        {
+          "focus": "main H4",
+          "focusVisible": false,
+          "centerVisible": true,
+          "outline": "none 3px",
+          "inMain": true,
+          "text": "读取失败\n\n网络连接中断，请检查网络。请恢复连接后重试。\nNETWORK_ERROR\n\n重试",
+          "codes": [
+            "NETWORK_ERROR"
+          ],
+          "tabs": [
+            "#retry-report"
+          ],
+          "tabCount": 1,
+          "atRetry": {
+            "focus": "#retry-report",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        }
+      ],
+      "recovery": {
+        "focus": "transcript H1",
+        "focusVisible": true,
+        "centerVisible": true,
+        "outline": "solid 3px",
+        "inMain": true,
+        "nextTab": {
+          "focus": "BODY",
+          "focusVisible": false,
+          "centerVisible": false,
+          "outline": "none 3px",
+          "inMain": false
+        },
+        "profileMatches": true,
+        "rows": [
+          [
+            "DB-201",
+            "42.0",
+            "未通过"
+          ],
+          [
+            "PY-301",
+            "0.0",
+            "未通过"
+          ]
+        ]
+      },
+      "keys": [
+        [
+          "Tab",
+          "main H4",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-report",
+          true
+        ],
+        [
+          "Tab",
+          "transcript H1",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 1280,
+      "view": "report",
+      "case": "repeat",
+      "requests": [
+        {
+          "mode": "503",
+          "http": 503,
+          "payloadMatches": true
+        },
+        {
+          "mode": "disconnect",
+          "failure": "net::ERR_INTERNET_DISCONNECTED"
+        },
+        {
+          "mode": "success",
+          "http": 200,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [
+        {
+          "focus": "main H4",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 3px",
+          "inMain": true,
+          "text": "读取失败\n\n服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。\nSERVICE_UNAVAILABLE\n\n重试",
+          "codes": [
+            "SERVICE_UNAVAILABLE"
+          ],
+          "tabs": [
+            "#retry-report"
+          ],
+          "tabCount": 1,
+          "atRetry": {
+            "focus": "#retry-report",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        },
+        {
+          "focus": "main H4",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 3px",
+          "inMain": true,
+          "text": "读取失败\n\n网络连接中断，请检查网络。请恢复连接后重试。\nNETWORK_ERROR\n\n重试",
+          "codes": [
+            "NETWORK_ERROR"
+          ],
+          "tabs": [
+            "#retry-report"
+          ],
+          "tabCount": 1,
+          "atRetry": {
+            "focus": "#retry-report",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        }
+      ],
+      "entryTabs": [
+        "skip-link",
+        "rail:today",
+        "rail:courses",
+        "rail:grades",
+        "rail:home",
+        "link:notices",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON",
+        "link:security",
+        "BUTTON",
+        "link:transcript",
+        "link:report"
+      ],
+      "recovery": {
+        "focus": "transcript H1",
+        "focusVisible": true,
+        "centerVisible": true,
+        "outline": "solid 3px",
+        "inMain": true,
+        "nextTab": {
+          "focus": "BODY",
+          "focusVisible": false,
+          "centerVisible": false,
+          "outline": "none 3px",
+          "inMain": false
+        },
+        "profileMatches": true,
+        "rows": [
+          [
+            "DB-201",
+            "42.0",
+            "未通过"
+          ],
+          [
+            "PY-301",
+            "0.0",
+            "未通过"
+          ]
+        ]
+      },
+      "keys": [
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Tab",
+          "rail:courses",
+          true
+        ],
+        [
+          "Tab",
+          "rail:grades",
+          true
+        ],
+        [
+          "Tab",
+          "rail:home",
+          true
+        ],
+        [
+          "Tab",
+          "link:notices",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:security",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:transcript",
+          true
+        ],
+        [
+          "Enter",
+          "link:report",
+          true
+        ],
+        [
+          "Tab",
+          "main H4",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-report",
+          true
+        ],
+        [
+          "Tab",
+          "main H4",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-report",
+          true
+        ],
+        [
+          "Tab",
+          "transcript H1",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 1280,
+      "view": "report",
+      "case": "move-error",
+      "requests": [
+        {
+          "mode": "503",
+          "http": 503,
+          "payloadMatches": true
+        },
+        {
+          "mode": "success",
+          "http": 200,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [
+        {
+          "focus": "rail:courses",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": false,
+          "text": "读取失败\n\n服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。\nSERVICE_UNAVAILABLE\n\n重试",
+          "codes": [
+            "SERVICE_UNAVAILABLE"
+          ],
+          "tabs": [
+            "rail:grades",
+            "rail:home",
+            "link:notices",
+            "BUTTON",
+            "BUTTON",
+            "BUTTON",
+            "link:security",
+            "BUTTON",
+            "#retry-report"
+          ],
+          "tabCount": 9,
+          "atRetry": {
+            "focus": "#retry-report",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        }
+      ],
+      "delay": {
+        "tabs": [
+          "skip-link",
+          "rail:today",
+          "rail:courses"
+        ],
+        "before": {
+          "focus": "rail:courses",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": false
+        },
+        "after": {
+          "focus": "rail:courses",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": false
+        },
+        "sameElement": true,
+        "moves": []
+      },
+      "recovery": {
+        "focus": "transcript H1",
+        "focusVisible": true,
+        "centerVisible": true,
+        "outline": "solid 3px",
+        "inMain": true,
+        "nextTab": {
+          "focus": "BODY",
+          "focusVisible": false,
+          "centerVisible": false,
+          "outline": "none 3px",
+          "inMain": false
+        },
+        "profileMatches": true,
+        "rows": [
+          [
+            "DB-201",
+            "42.0",
+            "未通过"
+          ],
+          [
+            "PY-301",
+            "0.0",
+            "未通过"
+          ]
+        ]
+      },
+      "keys": [
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Tab",
+          "rail:courses",
+          true
+        ],
+        [
+          "Tab",
+          "rail:grades",
+          true
+        ],
+        [
+          "Tab",
+          "rail:home",
+          true
+        ],
+        [
+          "Tab",
+          "link:notices",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:security",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-report",
+          true
+        ],
+        [
+          "Tab",
+          "transcript H1",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 1280,
+      "view": "report",
+      "case": "move-success",
+      "requests": [
+        {
+          "mode": "503",
+          "http": 503,
+          "payloadMatches": true
+        },
+        {
+          "mode": "success",
+          "http": 200,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [
+        {
+          "focus": "main H4",
+          "focusVisible": false,
+          "centerVisible": true,
+          "outline": "none 3px",
+          "inMain": true,
+          "text": "读取失败\n\n服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。\nSERVICE_UNAVAILABLE\n\n重试",
+          "codes": [
+            "SERVICE_UNAVAILABLE"
+          ],
+          "tabs": [
+            "#retry-report"
+          ],
+          "tabCount": 1,
+          "atRetry": {
+            "focus": "#retry-report",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        }
+      ],
+      "delay": {
+        "tabs": [
+          "skip-link",
+          "rail:today",
+          "rail:courses"
+        ],
+        "before": {
+          "focus": "rail:courses",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": false
+        },
+        "after": {
+          "focus": "rail:courses",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": false
+        },
+        "sameElement": true,
+        "moves": []
+      },
+      "recovery": {
+        "focus": "rail:courses",
+        "focusVisible": true,
+        "centerVisible": true,
+        "outline": "solid 2px",
+        "inMain": false,
+        "nextTab": {
+          "focus": "rail:grades",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": false
+        },
+        "profileMatches": true,
+        "rows": [
+          [
+            "DB-201",
+            "42.0",
+            "未通过"
+          ],
+          [
+            "PY-301",
+            "0.0",
+            "未通过"
+          ]
+        ]
+      },
+      "keys": [
+        [
+          "Tab",
+          "main H4",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-report",
+          true
+        ],
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Tab",
+          "rail:courses",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 1280,
+      "view": "report",
+      "case": "leave-error",
+      "requests": [
+        {
+          "mode": "503",
+          "http": 503,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [],
+      "delay": {
+        "tabs": [
+          "skip-link",
+          "rail:today",
+          "rail:courses",
+          "skip-link",
+          "rail:today",
+          "rail:courses",
+          "rail:grades",
+          "rail:home",
+          "link:notices",
+          "BUTTON",
+          "BUTTON",
+          "BUTTON",
+          "link:security",
+          "BUTTON",
+          "BUTTON",
+          "#open-volume",
+          "link:enroll",
+          "#student-course-search"
+        ],
+        "before": {
+          "focus": "#student-course-search",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": true
+        },
+        "after": {
+          "focus": "#student-course-search",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": true
+        },
+        "sameElement": true,
+        "moves": []
+      },
+      "destination": "#/student/courses",
+      "keys": [
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Enter",
+          "rail:courses",
+          true
+        ],
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Tab",
+          "rail:courses",
+          true
+        ],
+        [
+          "Tab",
+          "rail:grades",
+          true
+        ],
+        [
+          "Tab",
+          "rail:home",
+          true
+        ],
+        [
+          "Tab",
+          "link:notices",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:security",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "#open-volume",
+          true
+        ],
+        [
+          "Tab",
+          "link:enroll",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    },
+    {
+      "width": 1280,
+      "view": "report",
+      "case": "leave-success",
+      "requests": [
+        {
+          "mode": "503",
+          "http": 503,
+          "payloadMatches": true
+        },
+        {
+          "mode": "success",
+          "http": 200,
+          "payloadMatches": true
+        }
+      ],
+      "failures": [
+        {
+          "focus": "main H4",
+          "focusVisible": false,
+          "centerVisible": true,
+          "outline": "none 3px",
+          "inMain": true,
+          "text": "读取失败\n\n服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。\nSERVICE_UNAVAILABLE\n\n重试",
+          "codes": [
+            "SERVICE_UNAVAILABLE"
+          ],
+          "tabs": [
+            "#retry-report"
+          ],
+          "tabCount": 1,
+          "atRetry": {
+            "focus": "#retry-report",
+            "focusVisible": true,
+            "centerVisible": true,
+            "outline": "solid 2px",
+            "inMain": true
+          }
+        }
+      ],
+      "delay": {
+        "tabs": [
+          "skip-link",
+          "rail:today",
+          "rail:courses",
+          "skip-link",
+          "rail:today",
+          "rail:courses",
+          "rail:grades",
+          "rail:home",
+          "link:notices",
+          "BUTTON",
+          "BUTTON",
+          "BUTTON",
+          "link:security",
+          "BUTTON",
+          "BUTTON",
+          "#open-volume",
+          "link:enroll",
+          "#student-course-search"
+        ],
+        "before": {
+          "focus": "#student-course-search",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": true
+        },
+        "after": {
+          "focus": "#student-course-search",
+          "focusVisible": true,
+          "centerVisible": true,
+          "outline": "solid 2px",
+          "inMain": true
+        },
+        "sameElement": true,
+        "moves": []
+      },
+      "destination": "#/student/courses",
+      "keys": [
+        [
+          "Tab",
+          "main H4",
+          true
+        ],
+        [
+          "Enter",
+          "#retry-report",
+          true
+        ],
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Enter",
+          "rail:courses",
+          true
+        ],
+        [
+          "Tab",
+          "BODY",
+          true
+        ],
+        [
+          "Tab",
+          "skip-link",
+          true
+        ],
+        [
+          "Tab",
+          "rail:today",
+          true
+        ],
+        [
+          "Tab",
+          "rail:courses",
+          true
+        ],
+        [
+          "Tab",
+          "rail:grades",
+          true
+        ],
+        [
+          "Tab",
+          "rail:home",
+          true
+        ],
+        [
+          "Tab",
+          "link:notices",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "link:security",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "BUTTON",
+          true
+        ],
+        [
+          "Tab",
+          "#open-volume",
+          true
+        ],
+        [
+          "Tab",
+          "link:enroll",
+          true
+        ]
+      ],
+      "errors": [],
+      "prints": 0,
+      "requestsSeen": [
+        "GET",
+        "GET",
+        "GET"
+      ],
+      "overflow": 0
+    }
+  ]
+}

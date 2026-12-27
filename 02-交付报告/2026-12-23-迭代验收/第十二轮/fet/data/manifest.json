@@ -1,0 +1,115 @@
+{
+  "folioSha256": "891064a596c3a65f5dba112a75fa1097c5e425d7174b9c999d50616b4823c300",
+  "platform": "Windows-11-10.0.26100-SP0",
+  "python": "3.12.8",
+  "captureSha256": "2c19a717ca5cdcfee1f5aa95675cfe5a3f646cf56eb8fb1abe534513024af20f",
+  "scriptSha256": "f030290f579367f0f4f681a0a7c242a59819f57b56bcd4c07cdd872446ef3731",
+  "fetSha256": "c9321243e0dea9819eb9735e126a29d074d1069cebb4e27e06f8a492edd0d446",
+  "seeds": [
+    90123,
+    57812,
+    11946,
+    48752,
+    31701,
+    87325
+  ],
+  "seconds": 2,
+  "trials": [
+    {
+      "case": "a-original",
+      "source": "probe.json",
+      "sha256": "f61db463aae648dd48ceb645393080a21186c476bba996f7b14fc4aaae542a3c",
+      "exitCode": 0,
+      "files": {
+        "input.fet": "0c3d13f96af9b5921836381af7d57d6ea50f52e994196ef4e0e39a512654ecb7",
+        "input_soft_conflicts.txt": "d3db3f7f2559d5180d8bb57e773150af07f6d38977ebaf2da5bd103579fc480c",
+        "input_timetable.csv": "b22edddab2bcf8710b56ea2b03ad40367fe8f54352a9198dbc3992a82cfed9d4",
+        "stdout.txt": "f2b56a896b7b51055971dc54459e6c168111a883ec714b0e6d91bb10374407e1"
+      }
+    },
+    {
+      "case": "b-original",
+      "source": "paired-retry.json",
+      "sha256": "f12640455f5e6741917869f4e2fca5e60378d72544ee86dcb9e9825668e3823d",
+      "exitCode": 0,
+      "files": {
+        "input.fet": "ba25a00418a6b1f92d1e6a401a23f0b568acbc1fab5c2741c22f76ba3e473d0d",
+        "input_soft_conflicts.txt": "d3db3f7f2559d5180d8bb57e773150af07f6d38977ebaf2da5bd103579fc480c",
+        "input_timetable.csv": "35f730d490a7eaa70bf94508be9f0973134b4487c5a0cface520707cecaf685f",
+        "stdout.txt": "f2b56a896b7b51055971dc54459e6c168111a883ec714b0e6d91bb10374407e1"
+      }
+    },
+    {
+      "case": "a-manual",
+      "source": "common-retry.json",
+      "sha256": "63fdccd1708f538d085c26e2d240274c76e3be943496d15a961c6bb3bb185fa6",
+      "exitCode": 0,
+      "files": {
+        "input.fet": "23dfddc40232e1eab58cfa292ab40167c19cc7362788cfe8034a8060b651a58a",
+        "input_soft_conflicts.txt": "db59a8394fddfdd6fa5c8cd11b2a97f3d27be7e73fee566b0665af017c533e76",
+        "input_timetable.csv": "f055f9478921c83c2389a13267550d906efd0f09d1a0588b388c2e0526befebd",
+        "stdout.txt": "27a49fb249c8a3a9c96bbf090b3077b4c97527c095595b134e1927a38c05bcaf"
+      }
+    },
+    {
+      "case": "b-manual",
+      "source": "paired-retry.json",
+      "sha256": "f12640455f5e6741917869f4e2fca5e60378d72544ee86dcb9e9825668e3823d",
+      "exitCode": 0,
+      "files": {
+        "input.fet": "5d127f5136a7c3e1564264e4c28ee1002a0b1bf24fd3c8ebc146e6182d596f0e",
+        "input_soft_conflicts.txt": "db59a8394fddfdd6fa5c8cd11b2a97f3d27be7e73fee566b0665af017c533e76",
+        "input_timetable.csv": "405ec1260160685bf22794e8e4888281b96c8cc06a258f25f60140947a6a6a4b",
+        "stdout.txt": "27a49fb249c8a3a9c96bbf090b3077b4c97527c095595b134e1927a38c05bcaf"
+      }
+    },
+    {
+      "case": "a-split",
+      "source": "common-split.json",
+      "sha256": "3c0479f75f5695656767300c03dafd5b9a71aff2ddd4fd954ebe8358571d3ae2",
+      "exitCode": 0,
+      "files": {
+        "input.fet": "8776e521051478d2a857380e69475fa321733fbd6936c8958d992d80b231c9b3",
+        "input_soft_conflicts.txt": "db59a8394fddfdd6fa5c8cd11b2a97f3d27be7e73fee566b0665af017c533e76",
+        "input_timetable.csv": "0a256f587596c3a6c9b35e0cf0277f19e8df118f2d108368cffe39142a4daa3d",
+        "stdout.txt": "27a49fb249c8a3a9c96bbf090b3077b4c97527c095595b134e1927a38c05bcaf"
+      }
+    },
+    {
+      "case": "b-noon",
+      "source": "paired-new.json",
+      "sha256": "47c0cb3dc11f3a3abbdea73d7c72fef2f4a378ede0e5dace54d6be498609d731",
+      "exitCode": 0,
+      "files": {
+        "input.fet": "4da6e260c8f869658379cc8b8723272dbce24f2fd255ff08ad622106a5833e58",
+        "input_soft_conflicts.txt": "db59a8394fddfdd6fa5c8cd11b2a97f3d27be7e73fee566b0665af017c533e76",
+        "input_timetable.csv": "c6aafb62f6681b1404d4b841d9127ee54b2b589cf9f3c2a0c41ac81c005158fd",
+        "stdout.txt": "27a49fb249c8a3a9c96bbf090b3077b4c97527c095595b134e1927a38c05bcaf"
+      }
+    },
+    {
+      "case": "a-wide",
+      "source": "common-retry.json",
+      "sha256": "63fdccd1708f538d085c26e2d240274c76e3be943496d15a961c6bb3bb185fa6",
+      "exitCode": 0,
+      "files": {
+        "input.fet": "379c048c75bfb76dce1e71bb8691ffe8aacffded101324aa034cf9a223fa15e8",
+        "input_soft_conflicts.txt": "db59a8394fddfdd6fa5c8cd11b2a97f3d27be7e73fee566b0665af017c533e76",
+        "input_timetable.csv": "513547a6607539f281e85b9eed11527c71ab09fe586afcd83f9403b512e97882",
+        "stdout.txt": "27a49fb249c8a3a9c96bbf090b3077b4c97527c095595b134e1927a38c05bcaf"
+      }
+    },
+    {
+      "case": "b-wide",
+      "source": "paired-retry.json",
+      "sha256": "f12640455f5e6741917869f4e2fca5e60378d72544ee86dcb9e9825668e3823d",
+      "exitCode": 0,
+      "files": {
+        "input.fet": "4087afb18b578a7b82a0fc11799cecda07e0f708095dbe0654ae327cbbd3da12",
+        "input_soft_conflicts.txt": "db59a8394fddfdd6fa5c8cd11b2a97f3d27be7e73fee566b0665af017c533e76",
+        "input_timetable.csv": "e9004d91777ada6dac7a15794750683e3e966ab964289559c309212c6b364dad",
+        "stdout.txt": "27a49fb249c8a3a9c96bbf090b3077b4c97527c095595b134e1927a38c05bcaf"
+      }
+    }
+  ]
+}

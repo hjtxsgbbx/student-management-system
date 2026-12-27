@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>学序 · 第 34 轮交接与复核</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f6f0;color:#172e2b;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:900px;margin:0 auto;padding:44px clamp(16px,4vw,42px) 72px}header{border-bottom:2px solid #234e45;padding-bottom:22px}
+small,.sub{font-size:14px;color:#4a6158}header small{font-weight:650;color:#9c411b}
+h1,h2{font-family:Georgia,"Songti SC",SimSun,serif;line-height:1.3}h1{font-size:clamp(28px,5vw,46px);margin:12px 0}
+h2{font-size:24px;margin:0 0 10px}p{margin:7px 0 14px}
+section{padding:26px 0;border-bottom:1px solid #cdd6cc}
+code{overflow-wrap:anywhere;font-size:14px}details{margin:10px 0 14px}summary{cursor:pointer;color:#24584c}
+label{font-weight:600;font-size:15px;display:flex;flex-direction:column;gap:5px;min-width:0}
+input,select,textarea,button{font:inherit;color:inherit;border:1px solid #8ca49a;background:white;border-radius:7px;padding:9px 12px;min-width:0;max-width:100%}
+input,select,textarea{width:100%;font-weight:400}textarea{resize:vertical;min-height:78px}button{cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid #096b92;outline-offset:3px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.wide{grid-column:1/-1}#files{margin:16px 0;padding:0;list-style:none}#files li{border-left:3px solid #94a89e;background:#eff2eb;padding:10px 14px;margin:8px 0;overflow-wrap:anywhere}
+#files b{display:block}#files span{font-size:14px}#files li[data-state=ok]{border-color:#247152}
+#files li[data-state=failed]{border-color:#ad371d;color:#963318}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}#save{background:#174a40;color:white;border-color:#174a40}
+[role=status]{color:#184d3d;font-weight:600}#summary{background:#e8eee5;border-radius:9px;padding:18px}
+#missing{margin-bottom:0;padding-left:20px}#missing:empty{display:none}
+#summary h2{font-size:21px}.import{margin:14px 0;max-width:480px}strong{color:#7e371f}
+@media(max-width:620px){main{padding-top:22px}.grid{grid-template-columns:minmax(0,1fr)}section{padding:20px 0}h2{font-size:21px}}
+@media print{.actions,.import,input[type=file],#notice{display:none}section{break-inside:avoid}body{background:white}}
+</style>
+<main>
+<header>
+<small>第 12 组　/　T95　/　第 34 轮交付包</small>
+<h1>交付了什么，谁复核过？</h1>
+<p>交付人先核对文件、填写第 2 节，保存记录交给另一位成员。复核人导入后重新选择文件，独立操作并记录遇到的问题。未完成的部分可以留空。</p>
+<p class="sub">本页离线运行。关闭前请下载记录，页面不会自动保存或上传。证据位置只填写脱敏的原件路径或链接。请勿填写密码、令牌或真实学生资料。</p>
+<label class=import>继续已有记录<input id=import type=file accept=".json,application/json"></label>
+<div id=notice role=status></div>
+</header>
+<section><h2>1　核对同一版交付文件</h2>
+<p>受测源码 <code id=revision></code></p>
+<label>从交付目录选取三个文件，可分次选择<input id=artifacts type=file multiple accept=".zip,.bundle"></label>
+<ul id=files aria-live=polite></ul><details><summary>查看应有的 SHA-256 摘要</summary><div id=hashes></div></details>
+<small>重新导入记录后需要再选文件。核对摘要只能确认文件是否一致，不能认证填表人身份。</small></section>
+<form id=info autocomplete=off>
+<section><h2>2　交付人填写</h2>
+<div class=grid>
+<label>交付人<input name=author maxlength=60></label><label>原件位置与本人提交记录<input name=source maxlength=500></label>
+<label>实际认领时间<input name=claimed type=datetime-local></label><label>实际交付时间<input name=delivered type=datetime-local></label>
+<label>预计工时<input name=estimate type=number step=any min=0></label><label>实际工时<input name=hours type=number step=any min=0></label>
+<label class=wide>本人完成的内容与变更原因<textarea name=work maxlength=2500></textarea></label>
+</div></section>
+<section><h2>3　另一位成员独立复核</h2>
+<p class=sub>试用人员首次操作前，请勿向其展示复核脚本或预期答案。此处记录成员复核，真人首测另表登记。</p>
+<div class=grid>
+<label>复核人<input name=reviewer maxlength=60></label><label>复核时间<input name=reviewed type=datetime-local></label>
+<label class=wide>复核原件与实际版本<input name=reviewEvidence maxlength=500></label>
+<label class=wide>交错审批、迟到响应和草稿焦点的实际结果<textarea name=approval maxlength=2200></textarea></label>
+<label class=wide>同名成员、跨页分数和多人覆盖确认的实际结果<textarea name=grade maxlength=2200></textarea></label>
+<label class=wide>异议、处理人及处理记录，无异议时说明核查范围<textarea name=action maxlength=2200></textarea></label>
+<label>复测时间<input name=retested type=datetime-local></label><label>同版复测人及结果原件<input name=retestEvidence maxlength=500></label>
+<label>复测源码提交（40 位）<input name=retestCommit maxlength=40 spellcheck=false></label>
+<label>复核意见<select name=verdict><option value="">尚未填写</option><option>需修订</option><option>有保留意见</option><option>同意交付</option></select></label>
+</div></section>
+<section><h2>4　共享合入与持续集成</h2><div class=grid>
+<label>共享合入提交（40 位）<input name=merge maxlength=40 spellcheck=false></label><label>CI 受检提交（40 位）<input name=checked maxlength=40 spellcheck=false></label>
+<label>运行链接<input name=run type=url maxlength=500></label><label>运行结果<select name=result><option value="">待查询</option><option>失败</option><option>通过</option></select></label>
+<label class=wide>如有新提交，填写与受测源码的差异核对及新构建证据<textarea name=delta maxlength=2000></textarea></label>
+</div></section>
+</form>
+<section><div id=summary><h2 id=state>待补记录</h2><ul id=missing></ul></div>
+<p class=sub>下载的 JSON 会包含填写的全部内容。分享前请核对人员信息、路径和链接是否已脱敏。</p>
+<div class=actions><button id=save>下载当前记录</button><button id=check>检查缺项</button></div>
+<div role=status id=report></div>
+<p class=sub>本页只做文件比对和记录一致性检查。复核经过、提交归属、实际 CI 结果仍须查看原件。不会改写原十项或第 27 轮 T95 增补表。</p></section>
+</main>
+<script>
+'use strict';
+const build = {"source": "a718d62dd330f19d5facea96a32f21fed8103b38", "hashes": {"Folio-source.zip": "947f95ea819c6aecfb5ae046611c0f7d87035c14ad9e8db0004f5c80398d92d1", "Folio-trial.zip": "c639d532f46545fb9311e085b740e895513ec3d0e43fa293c88f0235401cc631", "Folio-standalone.bundle": "2c8856e3e58386311bac740b867f1a3682254cb794fce5b1bc1ca3bbd752b236"}};
+const get=id=>document.getElementById(id);
+const form=get('info'), keys=Object.keys(build.hashes), checks=new Map(), fields=Array.from(form.elements);
+const messages=new Map(), readers=new Map();
+get('revision').textContent=build.source;
+form.addEventListener('submit',e=>e.preventDefault());
+for (const name of keys) {
+  const item=document.createElement('li'), title=document.createElement('b'), result=document.createElement('span');
+  title.textContent=name; result.textContent='待选择'; item.append(title,result); get('files').append(item);
+  messages.set(name,result);
+  const p=document.createElement('p'), code=document.createElement('code');
+  code.textContent=build.hashes[name];p.append(name,document.createElement('br'),code);get('hashes').append(p);
+}
+function values(){return Object.fromEntries(fields.map(f=>[f.name,f.value]));}
+const visible=s=>s.normalize('NFKC').replace(/[\s\p{Cf}\u034f\ufe00-\ufe0f]/gu,'');
+function hasCredentials(s){
+ try{const url=new URL(s);return Boolean(url.username||url.password);}catch{return false;}
+}
+function update(){
+  const d=values(), warnings=[], blank=fields.filter(f=>f.name!=='delta' && !visible(f.value));
+  if(checks.size!==keys.length) warnings.push('需要在这台设备上核对三个交付文件。');
+  if(blank.length) warnings.push('还缺 '+blank.length+' 项，下一项为“'+blank[0].parentNode.firstChild.textContent+'”。');
+  if(fields.some(f=>!f.validity.valid)) warnings.push('请检查工时及运行链接格式。');
+  const normalized=x=>visible(x).toLowerCase();
+  if(visible(d.author) && normalized(d.author)===normalized(d.reviewer))warnings.push('交付人和复核人需由不同成员分别填写。');
+  const dates=[d.claimed,d.delivered,d.reviewed,d.retested].filter(Boolean);
+  if(dates.some((x,i)=>i && x<dates[i-1]))warnings.push('认领、交付、复核和复测的时间顺序不一致。');
+  if(d.retestCommit && d.retestCommit!==build.source)warnings.push('复测源码与本页受测源码不同。');
+  if([d.merge,d.checked].some(c=>c && !/^[a-f0-9]{40}$/.test(c)))warnings.push('需要完整的小写 Git 提交编号。');
+  if(d.checked && d.merge && d.checked!==d.merge)warnings.push('CI 受检提交与共享合入提交不一致。');
+  if(d.merge && d.merge!==build.source && !visible(d.delta))warnings.push('合入后提交已变化，需另附差异核对与构建证据。');
+  if(d.run && !/^https?:\/\//i.test(d.run))warnings.push('请提供可核对的 HTTP 或 HTTPS 运行链接。');
+  if(hasCredentials(d.run))warnings.push('运行链接含有登录信息，请删除后再下载。');
+  if(d.result!=='通过')warnings.push('共享 CI 尚未登记通过。');
+  if(d.verdict!=='同意交付')warnings.push('复核意见尚未同意交付。');
+  get('missing').replaceChildren(...warnings.map(t=>{const el=document.createElement('li');el.textContent=t;return el;}));
+  get('state').textContent=warnings.length?'待补记录':'字段与文件匹配，待人工查验原件';
+  return warnings;
+}
+function mark(name,text,state){
+ const el=messages.get(name);el.textContent=text;el.parentElement.dataset.state=state;
+}
+const sameFile=(name,handle)=>readers.get(name)===handle;
+get('artifacts').addEventListener('change',async e=>{
+ const input=e.target, files=Array.from(input.files);input.value='';
+ get('notice').textContent=files.some(f=>!keys.includes(f.name))?'已忽略名称不符合本版清单的文件。':'';
+ for(const file of files){
+  const name=file.name;if(!keys.includes(name))continue;
+  const stamp={};readers.set(name,stamp);checks.delete(name);mark(name,'正在读取…','busy');update();
+  (async()=>{
+    try {
+      if(file.size>150*1024*1024)throw new Error();
+      const digest=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
+      if(!sameFile(name,stamp))return;
+      const value=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+      if(value===build.hashes[name]){checks.set(name,value);mark(name,'与受测版一致','ok');}
+      else mark(name,'内容不同，请核对版本','failed');
+    }catch{if(sameFile(name,stamp))mark(name,'无法读取，请检查文件或换用桌面浏览器','failed');}
+    update();
+  })();
+ }
+});
+form.addEventListener('input',update);form.addEventListener('change',update);
+get('check').onclick=()=>{const issues=update();get('report').textContent=issues.length?'有 '+issues.length+' 类项目待核对。':'已执行本地一致性检查。';};
+get('save').onclick=()=>{
+ if(hasCredentials(values().run)){get('report').textContent='请先移除运行链接中的登录信息。';return;}
+ const record={format:'T95-34-v1',source:build.source,fields:values(),checks:Object.fromEntries(checks),pending:update()};
+ for(const key of ['estimate','hours']){
+   if(record.fields[key].length>120) record.fields[key]=String(Number(record.fields[key]));
+ }
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:'application/json'}));
+ link.download='T95-34-'+(record.pending.length?'draft':'review')+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+ get('report').textContent='已请求下载。请保留原始文件和复核后的新记录。';
+};
+get('import').onchange=async e=>{
+ const input=e.target,file=input.files[0];input.value='';if(!file)return;
+ try{
+   if(file.size>300000)throw new Error();
+   const r=JSON.parse(await file.text());
+   if(r.format!=='T95-34-v1'||r.source!==build.source||Object.keys(r.fields).length!==fields.length)throw new Error();
+   for(const f of fields){
+     const v=r.fields[f.name], test=f.cloneNode(true);
+     if(typeof v!=='string'||(f.maxLength>0 && v.length>f.maxLength)||v.length>100000)throw new Error();
+     test.value=v;if(test.value!==v)throw new Error();
+   }
+   if(fields.some(f=>f.value) && !confirm('导入将替换当前输入。已下载需要保留的记录吗？'))return;
+   for(const f of fields)f.value=r.fields[f.name];
+   readers.clear();checks.clear();for(const name of keys)mark(name,'导入后请重新选取','waiting');
+   get('notice').textContent='记录已导入。已清除文件核对结果，请重新选取。';
+   get('report').textContent='';update();
+ }catch{get('notice').textContent='记录无效或版本不符。当前填写内容已保留。';}
+};
+update();
+</script></html>

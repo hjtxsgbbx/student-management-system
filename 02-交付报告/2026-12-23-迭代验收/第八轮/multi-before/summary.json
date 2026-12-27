@@ -1,0 +1,96 @@
+{
+  "scope": "revisedWeeks with synthetic preview and same-room timeline; no server or user timing",
+  "order": [
+    "absoluteShiftMinutes",
+    "adjacentStartChanges",
+    "ascendingStartVector"
+  ],
+  "academicJsSha256": "16324a8078fcb1dcd4fc85ab8b38b161f6a83c1e491ac736af5369a8391c3cce",
+  "jarSha256": "a4cdc7e0525bb45af52b2cd5d073cc4a9bac46dd78920e9ff6bcd8aee20137c2",
+  "inputSha256": "4dfb91e5f35490299c35717e69b171f6f1233fe1585f6e5dd588289716d9e3e2",
+  "total": 392,
+  "multipleBlocked": 384,
+  "feasible": 389,
+  "impossible": 3,
+  "combinations": 674729,
+  "validPairs": 389,
+  "optimumTotals": {
+    "absoluteShiftMinutes": 74760,
+    "adjacentStartChanges": 492
+  },
+  "observedTotals": {
+    "absoluteShiftMinutes": 74760,
+    "adjacentStartChanges": 533
+  },
+  "passed": 136,
+  "differences": {
+    "tie-only": 215,
+    "switches": 41
+  },
+  "example": {
+    "case": {
+      "name": "reviewer-example",
+      "starts": [
+        540,
+        540,
+        450
+      ],
+      "duration": 90,
+      "dates": [
+        "2030-01-10",
+        "2030-01-17",
+        "2030-01-24"
+      ],
+      "occupied": [
+        [
+          [
+            540,
+            630
+          ]
+        ],
+        [
+          [
+            540,
+            630
+          ]
+        ],
+        []
+      ],
+      "today": "2030-01-01",
+      "now": 720,
+      "reverse": false,
+      "duplicates": false
+    },
+    "blockedWeeks": [
+      1,
+      2
+    ],
+    "combinations": 196,
+    "optimum": [
+      180,
+      0,
+      [
+        450,
+        450,
+        450
+      ]
+    ],
+    "observed": [
+      180,
+      1,
+      [
+        630,
+        630,
+        450
+      ]
+    ],
+    "queries": [
+      540
+    ],
+    "previewCount": 2,
+    "error": null,
+    "problems": [
+      "switches"
+    ]
+  }
+}

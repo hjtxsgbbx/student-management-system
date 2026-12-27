@@ -57,7 +57,14 @@ const FolioLive = (() => {
     if (Store.me?.role==='TEACHER') {
       if ((grades || calendar) && (route==='#/teacher/dashboard' || app.querySelector('.score-table'))) {
         refresh(Enterprise.scope());
-      } else if (calendar) toast('课表或授课范围已更新，请核对最新安排。', false, true);
+      } else if (calendar) {
+        const message='课表或授课范围已更新，请核对最新安排。';
+        // The request desk stays open while a teacher reviews rejected weeks.
+        // Announce calendar changes in the page flow, clear of its draft and submit button.
+        const status=app.querySelector('.ac-desk [data-calendar-change]');
+        if (status) status.textContent=message;
+        else toast(message, false, true, 'calendar');
+      }
       return;
     }
     if (Store.me?.role!=='STUDENT') return;

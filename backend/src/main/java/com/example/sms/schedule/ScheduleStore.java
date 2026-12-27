@@ -4,6 +4,7 @@ import com.example.sms.auth.AuthContext;
 import com.example.sms.auth.CurrentUser;
 import com.example.sms.campus.PageWindow;
 import com.example.sms.common.Role;
+import com.example.sms.common.Times;
 import com.example.sms.common.ValidationEx;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -47,7 +48,7 @@ class ScheduleStore {
     record Session(String sessionId, String courseId, String kind, LocalDate date, LocalTime start,
                    LocalTime end, String roomId, int version, boolean rollTaken, int pending, boolean hasLeave,
                    boolean hasArchivedLeave) {}
-    record Board(LocalDate today, List<Opening> courses, List<Room> rooms, List<Session> sessions) {}
+    record Board(LocalDate today, LocalTime localTime, List<Opening> courses, List<Room> rooms, List<Session> sessions) {}
 
     static boolean admin(CurrentUser user) {
         return user.role() == Role.ADMIN;
@@ -227,7 +228,8 @@ class ScheduleStore {
                 : user.isStudent() ? "EXISTS (SELECT 1 FROM course_member m WHERE m.course_id=c.course_id AND m.student_id=?)"
                 : "c.owner_teacher_id=?";
         Object[] args = admin(user) ? new Object[0] : new Object[]{user.userId()};
-        LocalDate today = LocalDate.now();
+        var now = Times.now();
+        LocalDate today = now.toLocalDate();
         List<Opening> courses = openings(user, today, scope, args);
         List<Session> sessions = jdbc.query("""
                 SELECT s.session_id,s.course_id,s.kind,s.session_date,s.starts_at,s.ends_at,s.room_id,s.version,s.roll_taken,
@@ -243,7 +245,7 @@ class ScheduleStore {
                         !user.isStudent() && rs.getBoolean(12)), args);
         List<Room> rooms = jdbc.query("SELECT room_id,name,capacity FROM campus_room ORDER BY name",
                 (rs, n) -> new Room(rs.getString(1), rs.getString(2), rs.getInt(3)));
-        return new Board(today, courses, rooms, sessions);
+        return new Board(today, now.toLocalTime(), courses, rooms, sessions);
     }
 
     record Course(String id, String code, String teacherId, LocalDate starts, LocalDate ends,

@@ -10,6 +10,7 @@ const Learning = (() => {
   const courseState = c => !c.stats.totalStudents ? 'empty' : c.stats.notRecorded ? 'pending' : 'complete';
   const stateLabel = c => ({empty:'暂无成员', pending:'待补录', complete:'录分完整'})[courseState(c)];
   const tone = c => ({empty:'neutral', pending:'warn', complete:'ok'})[courseState(c)];
+  const catalogStats = [['totalStudents','学生数'], ['notRecorded','未录入'], ['failed','不及格']];
 
   function catalog(items) {
     if (catalogState.token !== Store.token) catalogState = {token:Store.token, q:'', status:'all', sort:'priority', view:'cards'};
@@ -61,7 +62,7 @@ const Learning = (() => {
     // Keep a reference to each item while filtering and sorting the visible cards.
     const positions = new Map(items.map((c,i) => [c.courseId, i]));
     const section = c => c.sectionCode && c.sectionCode!==c.code ? ' · 班号 '+esc(c.sectionCode) : '';
-    const editCover=c=>`${!c.termTitle&&!c.stats.totalStudents?`<button type="button" class="icon-button edit-cover" data-edit-course="${esc(c.courseId)}" title="修改课程" aria-label="修改${esc(c.name)}的课程信息">${glyph('square-pen')}</button>`:''}
+    const editCover=c=>`${!Store.me.coreTeaching&&!c.termTitle&&!c.stats.totalStudents?`<button type="button" class="icon-button edit-cover" data-edit-course="${esc(c.courseId)}" title="修改课程" aria-label="修改${esc(c.name)}的课程信息">${glyph('square-pen')}</button>`:''}
       <button type="button" class="icon-button edit-cover" data-edit-cover="${esc(c.courseId)}" title="换封面" aria-label="更换${esc(c.name)}的封面">${glyph('layers')}</button>`;
     function paint() {
       const q=st.q.trim().toLocaleLowerCase();
@@ -88,6 +89,9 @@ const Learning = (() => {
             <h3${c.name.length>22?' data-long':''}><a href="${overviewUrl(c.courseId)}" title="${esc(c.name)}">${esc(c.name)}</a></h3>
             <span class="binding-status">${esc(c.termTitle||'未归入学期')} · ${c.stats.totalStudents ? stateLabel(c)+' · '+c.stats.totalStudents+' 名成员' : '待加入成员'}</span>
           </header>
+          <dl class="course-stats">
+            ${catalogStats.map(([key,label])=>`<div><dt>${label}</dt><dd>${esc(c.stats[key])}</dd></div>`).join('')}
+          </dl>
           <footer>
             <div class="course-counts">
               <div class="progress-label"><span>${c.stats.totalStudents ? '已录 '+recorded+' / '+c.stats.totalStudents : '暂无成员'}</span>
@@ -99,7 +103,19 @@ const Learning = (() => {
             ${editCover(c)}<button class="btn text danger" data-catalog-delete="${esc(c.courseId)}" title="删除课程" aria-label="删除 ${esc(c.name)}"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button>
           </footer>
         </article>`;
-      }).join('')}</div>` : `<div class="panel"><table class="course-list"><thead><tr><th></th><th>课程 / 代码</th><th class="num">成员</th><th class="num">待补录</th><th>录入状态</th><th></th></tr></thead><tbody>${selected.map(c=>`<tr data-list-index="${positions.get(c.courseId)}"><td>${CourseArt.thumbnail(c)}</td><td><a class="row-link" href="${overviewUrl(c.courseId)}">${esc(c.name)}</a><div class="muted mono">${esc(c.code)}${section(c)} · ${esc(c.termTitle||'未归入学期')}</div></td><td class="num">${c.stats.totalStudents}</td><td class="num">${c.stats.notRecorded}</td><td><span class="chip ${tone(c)}">${stateLabel(c)}</span></td><td>${editCover(c)}<button class="btn text danger" data-catalog-delete="${esc(c.courseId)}" aria-label="删除 ${esc(c.name)}">删除</button></td></tr>`).join('')}</tbody></table></div>`;
+      }).join('')}</div>` : `<div class="panel"><table class="course-list">
+        <thead><tr><th></th><th>课程 / 代码</th>
+          ${catalogStats.map(([,label])=>`<th class="num" scope="col">${label}</th>`).join('')}
+          <th>录入状态</th><th></th>
+        </tr></thead>
+        <tbody>${selected.map(c=>`<tr data-list-index="${positions.get(c.courseId)}">
+          <td>${CourseArt.thumbnail(c)}</td>
+          <td><a class="row-link" href="${overviewUrl(c.courseId)}">${esc(c.name)}</a><div class="muted mono">${esc(c.code)}${section(c)} · ${esc(c.termTitle||'未归入学期')}</div></td>
+          ${catalogStats.map(([key,label])=>`<td class="num" data-label="${label}">${esc(c.stats[key])}</td>`).join('')}
+          <td><span class="chip ${tone(c)}">${stateLabel(c)}</span></td>
+          <td>${editCover(c)}<button class="btn text danger" data-catalog-delete="${esc(c.courseId)}" aria-label="删除 ${esc(c.name)}">删除</button></td>
+        </tr>`).join('')}</tbody>
+      </table></div>`;
     }
     host.onclick=e=>{
       const change=e.target.closest('[data-edit-course]');
@@ -197,33 +213,48 @@ const Learning = (() => {
     document.querySelectorAll('[data-overview-mode]').forEach(b=>b.onclick=()=>{const mode=b.dataset.overviewMode;document.querySelectorAll('[data-overview-mode]').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));chart.innerHTML=Gradebook.distribution(groups.filter(g=>mode==='all'||g.status==='CONFIRMED'),mode);});
   }
 
-  async function studentDetail(id) {
+  async function studentDetail(id,retry=false) {
     const token=Store.token,route=location.hash;
     const origin=Daybook.state().origin;
     const back=origin?.route || '#/student/courses';
     const backText={today:'返回今日课历',grades:'返回我的成绩',campus:'返回校园服务'}[origin?.key] || '返回我的课程';
     app.innerHTML=shell({activeKey:'grades',topTitle:'课程成绩详情',body:skeletonRows(3)});
-    bindShell();const marker=app.querySelector('.shell');
+    bindShell();
+    const marker=app.querySelector('.shell');
+    const content=marker.querySelector('.body-inner');
     const current=()=>marker.isConnected&&Store.token===token&&location.hash===route;
-    let data, me;
+    let courses, me;
     try {
-      [data,me]=await Promise.all([api('GET','/api/student/courses'),api('GET','/api/student/me')]);
-    }catch(e){if(current()){marker.querySelector('.body-inner').innerHTML=errorState(e,'retry-detail');document.getElementById('retry-detail').onclick=()=>studentDetail(id);}return;}
+      const [data,profile]=await Promise.all([api('GET','/api/student/courses'),api('GET','/api/student/me')]);
+      if (!current()) return;
+      StudentCatalog.checkProfile(profile);
+      courses=StudentCatalog.requireFullCourses(data);
+      me=profile;
+    } catch (e) {
+      if (current()) StudentCatalog.readFailure(content,e,'retry-detail',()=>studentDetail(id,true));
+      return;
+    }
     if(!current())return;
     stuCache = null;
-    const c=data.items.find(c=>c.courseId===id);
-    if(!c){marker.querySelector('.body-inner').innerHTML=emptyState({title:'未找到这门课程',desc:'这门课程不在你的选课记录中。',action:backText,actionId:'detail-back'});document.getElementById('detail-back').onclick=()=>go(back);return;}
+    const c=courses.find(c=>c.courseId===id);
+    if (!c) {
+      content.innerHTML=emptyState({title:'未找到这门课程',desc:'这门课程不在你的选课记录中。',action:backText,actionId:'detail-back'});
+      document.getElementById('detail-back').onclick=()=>go(back);
+      if (retry) StudentCatalog.focusReadTarget(content.querySelector('h4'));
+      return;
+    }
     const pub=c.publishStatus==='PUBLISHED'&&c.score!=null,passed=c.passStatus==='PASSED';
     const marked=c.publishStatus==='PUBLISHED'&&['ABSENT','DEFERRED'].includes(c.examState);
-    app.innerHTML=shell({activeKey:'grades',
-      topTitle:'课程成绩详情',topRight:`<button class="btn ghost icon-button" id="refresh-detail" aria-label="刷新课程成绩" title="刷新课程成绩">${glyph('refresh-cw')}</button>`,
-      body:`<article id="student-course-detail"><a class="back-link" href="${esc(back)}">${glyph('chevron-left')}${backText}</a>${Volumes.heading(c,(c.termTitle||'未归入学期')+' · 成绩详情')}
+    // Preserve the header and any focus the student moved there during the request.
+    content.innerHTML=`<div class="scholar-actions"><button class="btn ghost icon-button" id="refresh-detail" aria-label="刷新课程成绩" title="刷新课程成绩">${glyph('refresh-cw')}</button></div>
+      <article id="student-course-detail"><a class="back-link" href="${esc(back)}">${glyph('chevron-left')}${backText}</a>${Volumes.heading(c,(c.termTitle||'未归入学期')+' · 成绩详情')}
         <div class="student-detail-grid"><section class="grade-ticket ${pub?'':'unpublished'}" aria-label="课程成绩"><div class="ticket-top">${glyph(pub?'file-check-2':'clock-3')}<span>${pub?'已公布成绩':marked?'考试状态已公布':'等待教师公布'}</span></div>${pub?`<div class="ticket-score"><strong id="detail-score">${Number(c.score).toFixed(1)}</strong><span>/ 100</span></div><span class="chip ${passed?'ok':'bad'}">${passed?'已通过':'未通过'}</span><div class="score-scale" aria-hidden="true"><i style="width:${Number(c.score)}%"></i><b></b></div><p>通过线 60 分 · ${passed?'已达到通过要求':'尚未达到通过要求'}</p>`:marked?`<div class="unpublished-mark">${glyph('clock-3')}</div><h2>${esc(c.statusLabel)}</h2><p>当前没有有效分数，暂不计入均分。可在<a href="#/campus/attempts?course=${encodeURIComponent(c.courseId)}">补考与重修</a>查看考次记录。</p>`:`<div class="unpublished-mark">${glyph('clock-3')}</div><h2>成绩尚未公布</h2><p>教师公布后，你会在这里看到分数与反馈。未公布不等于零分，也不计入均分。</p>`}<footer>${esc(me.name)}<span class="mono">${esc(me.sno)}</span></footer></section>
-        <section class="feedback-sheet"><div class="section-head"><h2>教师反馈</h2>${glyph('square-pen')}</div>${pub?`<div class="feedback-copy">${c.feedback?`<span class="quote-mark" aria-hidden="true">“</span><p>${esc(c.feedback)}</p>`:`<div class="quiet-feedback">${glyph('circle-dashed')}<h3>暂时没有评语</h3><p>成绩已公布。教师添加反馈后，刷新即可查看。</p></div>`}</div><p class="reading-note">这份反馈仅你本人可见。需要了解评分细节时，可向任课教师询问。</p>`:`<div class="quiet-feedback">${glyph('lock-keyhole')}<h3>随成绩一起公开给你</h3><p>草稿分数和草稿反馈不会显示在学生页面。</p></div>`}<dl class="detail-facts"><div><dt>课程代码</dt><dd class="mono">${esc(c.code)}</dd></div><div><dt>当前班级</dt><dd>${esc(me.className||'未分班')}</dd></div><div><dt>数据更新</dt><dd>${nowText()}</dd></div></dl></section></div>
+        <section class="feedback-sheet"><div class="section-head"><h2>教师反馈</h2>${glyph('square-pen')}</div>${pub?`<div class="feedback-copy">${c.feedback?`<span class="quote-mark" aria-hidden="true">“</span><p>${esc(c.feedback)}</p>`:`<div class="quiet-feedback">${glyph('circle-dashed')}<h3>暂时没有评语</h3><p>成绩已公布。教师添加反馈后，刷新即可查看。</p></div>`}</div><p class="reading-note">这份反馈仅你本人可见。需要了解评分细节时，可向任课教师询问。</p>`:`<div class="quiet-feedback">${glyph('lock-keyhole')}<h3>随成绩一起公开给你</h3><p>草稿分数和草稿反馈不会显示在学生页面。</p></div>`}<dl class="detail-facts"><div><dt>课程代码</dt><dd class="mono">${esc(c.code)}</dd></div><div><dt>当前班级</dt><dd>${esc(me.className||me.classLabel)}</dd></div><div><dt>数据更新</dt><dd>${nowText()}</dd></div></dl></section></div>
         <div class="detail-next"><div>${glyph('file-text')}<span>查看所有已公布成绩与教师反馈</span></div>
           ${pub?'<a href="#/campus/reviews?course='+encodeURIComponent(c.courseId)+'">申请复核</a>':''}
-          ${marked||pub&&!passed?'<a href="#/campus/attempts?course='+encodeURIComponent(c.courseId)+'">补考与重修</a>':''}<a class="btn ghost" href="${Lessons.url(id)}">课次学习</a><a class="btn ghost" href="#/student/report">个人成绩单 </a></div></article>`,footLeft:pub?'仅本人已公布成绩':marked?'已公布考试状态':'成绩未公布 · 不展示草稿',footRight:'我的学业记录'});
-    bindShell();
+          ${marked||pub&&!passed?'<a href="#/campus/attempts?course='+encodeURIComponent(c.courseId)+'">补考与重修</a>':''}<a class="btn ghost" href="${Lessons.url(id)}">课次学习</a><a class="btn ghost" href="#/student/report">个人成绩单 </a></div></article>`;
+    Volumes.arrive();
+    if (retry) StudentCatalog.focusReadTarget(content.querySelector('h1'));
     River.mount(app.querySelector('#student-course-detail .binding-hills'), 1);
     document.getElementById('refresh-detail').onclick=()=>studentDetail(id);
   }
@@ -435,7 +466,7 @@ const Learning = (() => {
     const identity=row=>`${row.studentId}\u0000${row.sno}\u0000${row.name}`;
     if(verified.length!==rows.length||verified.some((row,index)=>identity(row)!==identity(rows[index])))
       throw new Error('班级成员在读取期间发生了变化，请重新预览。');
-    return {version:first.version,rows};
+    return {version:first.version,rows,verified};
   }
 
   function openPaste() {
@@ -486,7 +517,8 @@ const Learning = (() => {
         paintPastePreview(preview,input,data,result);
         preview.scrollIntoView({block:'nearest'});
         if(!result.errors.length&&result.changes.length){
-          snapshot={data,result};
+          const scores=ScoreEditor.pasteSubmission(data,result.changes);
+          snapshot={data,result,scores};
           save.disabled=false;
         }
       }catch(e){if(alive()&&ticket===attempt)preview.innerHTML=`<div class="notice bad">${esc(e.message)}</div>`;}
@@ -495,14 +527,14 @@ const Learning = (() => {
     save.onclick=async()=>{
       if(!snapshot||saving||!alive())return;
       const draft=snapshot;
-      const payload={version:draft.data.version,scores:draft.result.changes.map(r=>({studentId:r.studentId,score:r.score}))};
+      const payload=ScoreEditor.saveRequest(draft.data.version,draft.scores,draft.result.changes);
       snapshot=null;saving=true;save.disabled=true;review.disabled=true;input.disabled=true;cancel.disabled=true;
       columns.disabled=true;
       const releaseWrite=protectSheetWrite();
       preview.setAttribute('aria-busy','true');
       try{
         const result=await api('PUT',url,payload);
-        if(!alive())return;d.close();toast(`已暂存 ${payload.scores.length} 项成绩（v${result.version}），尚未公布`);await loadSheet();
+        if(!alive())return;d.close();toast(`已暂存 ${draft.result.changes.length} 项成绩（v${result.version}），尚未公布`);await loadSheet();
       }catch(e){
         if(!alive())return;
         let issues=e.error==='INVALID_SCORE' ? e.body.fieldErrors : null;

@@ -1,0 +1,3852 @@
+{
+  "jarSha256": "16ea471955efb4824143347e4dd81d7d12316973782249d2cab8bfd96dca730c",
+  "scriptSha256": "e65ac78a0cad714433159a0655edbc5c4d56a796cddbc9f72ff6ce764e861331",
+  "utc": "2026-12-23T11:38:15+00:00",
+  "humanAttempts": 0,
+  "scope": "One new H2 instance. Edge teacher preview and resubmit. HTTP setup, approval and readback.",
+  "cases": [
+    {
+      "name": "morning",
+      "dates": [
+        "2027-01-04",
+        "2027-01-11",
+        "2027-01-18",
+        "2027-01-25"
+      ],
+      "minutes": 60,
+      "starts": [
+        540,
+        600,
+        660,
+        615
+      ],
+      "occupied": {
+        "1": [
+          510,
+          600
+        ],
+        "2": [
+          600,
+          660
+        ],
+        "4": [
+          615,
+          660
+        ]
+      },
+      "enumeration": {
+        "domain": [
+          [
+            360,
+            375,
+            390,
+            405,
+            420,
+            435,
+            450,
+            600,
+            615,
+            630,
+            645,
+            660,
+            675,
+            690,
+            705,
+            720
+          ],
+          [
+            420,
+            435,
+            450,
+            465,
+            480,
+            495,
+            510,
+            525,
+            540,
+            660,
+            675,
+            690,
+            705,
+            720,
+            735,
+            750,
+            765,
+            780
+          ],
+          [
+            660
+          ],
+          [
+            435,
+            450,
+            465,
+            480,
+            495,
+            510,
+            525,
+            540,
+            555,
+            660,
+            675,
+            690,
+            705,
+            720,
+            735,
+            750,
+            765,
+            780,
+            795
+          ]
+        ],
+        "combinations": 5472,
+        "optimum": [
+          165,
+          1,
+          [
+            600,
+            660,
+            660,
+            660
+          ]
+        ]
+      },
+      "failedWeek": null,
+      "issues": [],
+      "parent": "544548e46dbf413f8c5facdeea3180e2",
+      "before": {
+        "544548e46dbf413f8c5facdeea3180e2": "REJECTED"
+      },
+      "blockers": [
+        {
+          "courseId": "crs_02",
+          "roomId": "rm_a",
+          "date": "2027-01-04",
+          "start": "08:30",
+          "end": "10:00"
+        },
+        {
+          "courseId": "crs_02",
+          "roomId": "rm_a",
+          "date": "2027-01-11",
+          "start": "10:00",
+          "end": "11:00"
+        },
+        {
+          "courseId": "crs_02",
+          "roomId": "rm_a",
+          "date": "2027-01-25",
+          "start": "10:15",
+          "end": "11:00"
+        }
+      ],
+      "preview": [
+        "第 1 周\n2027-01-04 · 10:00–11:00\n明德楼 302\n原时段 09:00–10:00 已冲突",
+        "第 2 周\n2027-01-11 · 11:00–12:00\n明德楼 302\n原时段 10:00–11:00 已冲突",
+        "第 3 周\n2027-01-18 · 11:00–12:00\n明德楼 302",
+        "第 4 周\n2027-01-25 · 11:00–12:00\n明德楼 302\n原时段 10:15–11:15 已冲突"
+      ],
+      "pagePostsBeforeSubmit": [
+        {
+          "path": "/api/schedule/sessions",
+          "status": 200,
+          "body": {
+            "kind": "CLASS",
+            "rows": [
+              {
+                "courseId": "crs_01",
+                "date": "2027-01-04",
+                "start": "09:00",
+                "end": "10:00",
+                "roomId": "rm_a"
+              },
+              {
+                "courseId": "crs_01",
+                "date": "2027-01-11",
+                "start": "10:00",
+                "end": "11:00",
+                "roomId": "rm_a"
+              },
+              {
+                "courseId": "crs_01",
+                "date": "2027-01-18",
+                "start": "11:00",
+                "end": "12:00",
+                "roomId": "rm_a"
+              },
+              {
+                "courseId": "crs_01",
+                "date": "2027-01-25",
+                "start": "10:15",
+                "end": "11:15",
+                "roomId": "rm_a"
+              }
+            ],
+            "preview": true,
+            "handoff": {
+              "courseId": "crs_01",
+              "revision": 0
+            }
+          },
+          "result": {
+            "conflicts": [
+              {
+                "row": 1,
+                "proposed": "第 1 行 JAVA2026A 2027-01-04 09:00–10:00 明德楼 302",
+                "other": "WEB-101 明德楼 302 上课 2027-01-04 08:30–10:00",
+                "reasons": [
+                  "教师时间冲突",
+                  "同一教室重复安排",
+                  "4 名学生时间冲突"
+                ]
+              },
+              {
+                "row": 2,
+                "proposed": "第 2 行 JAVA2026A 2027-01-11 10:00–11:00 明德楼 302",
+                "other": "WEB-101 明德楼 302 上课 2027-01-11 10:00–11:00",
+                "reasons": [
+                  "教师时间冲突",
+                  "同一教室重复安排",
+                  "4 名学生时间冲突"
+                ]
+              },
+              {
+                "row": 4,
+                "proposed": "第 4 行 JAVA2026A 2027-01-25 10:15–11:15 明德楼 302",
+                "other": "WEB-101 明德楼 302 上课 2027-01-25 10:15–11:00",
+                "reasons": [
+                  "教师时间冲突",
+                  "同一教室重复安排",
+                  "4 名学生时间冲突"
+                ]
+              }
+            ],
+            "saved": [],
+            "approvalRows": [
+              1,
+              2,
+              3,
+              4
+            ]
+          }
+        },
+        {
+          "path": "/api/schedule/suggestions",
+          "status": 200,
+          "body": {
+            "kind": "CLASS",
+            "slot": {
+              "courseId": "crs_01",
+              "date": "2027-01-04",
+              "start": "10:00",
+              "end": "11:00",
+              "roomId": "rm_a"
+            },
+            "weeks": 4
+          },
+          "result": {
+            "weeks": 4,
+            "lastDate": "2027-01-25",
+            "enrolled": 8,
+            "suitableRooms": 2,
+            "roomTooSmall": false,
+            "conflictWeeks": [
+              2,
+              4
+            ],
+            "availableStarts": 12,
+            "choices": [
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "11:00:00",
+                "end": "12:00:00",
+                "shiftMinutes": 60
+              },
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "11:15:00",
+                "end": "12:15:00",
+                "shiftMinutes": 75
+              },
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "11:30:00",
+                "end": "12:30:00",
+                "shiftMinutes": 90
+              }
+            ],
+            "sameRoom": [
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "11:00:00",
+                "end": "12:00:00",
+                "shiftMinutes": 60
+              },
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "11:15:00",
+                "end": "12:15:00",
+                "shiftMinutes": 75
+              },
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "11:30:00",
+                "end": "12:30:00",
+                "shiftMinutes": 90
+              }
+            ],
+            "spread": [
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "11:00:00",
+                "end": "12:00:00",
+                "shiftMinutes": 60
+              },
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "12:00:00",
+                "end": "13:00:00",
+                "shiftMinutes": 120
+              },
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "07:30:00",
+                "end": "08:30:00",
+                "shiftMinutes": -150
+              }
+            ],
+            "roomTimeline": [
+              {
+                "start": "07:00:00",
+                "end": "08:00:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "07:15:00",
+                "end": "08:15:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "07:30:00",
+                "end": "08:30:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "07:45:00",
+                "end": "08:45:00",
+                "conflictWeeks": [
+                  1
+                ]
+              },
+              {
+                "start": "08:00:00",
+                "end": "09:00:00",
+                "conflictWeeks": [
+                  1
+                ]
+              },
+              {
+                "start": "08:15:00",
+                "end": "09:15:00",
+                "conflictWeeks": [
+                  1
+                ]
+              },
+              {
+                "start": "08:30:00",
+                "end": "09:30:00",
+                "conflictWeeks": [
+                  1
+                ]
+              },
+              {
+                "start": "08:45:00",
+                "end": "09:45:00",
+                "conflictWeeks": [
+                  1
+                ]
+              },
+              {
+                "start": "09:00:00",
+                "end": "10:00:00",
+                "conflictWeeks": [
+                  1
+                ]
+              },
+              {
+                "start": "09:15:00",
+                "end": "10:15:00",
+                "conflictWeeks": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "start": "09:30:00",
+                "end": "10:30:00",
+                "conflictWeeks": [
+                  1,
+                  2,
+                  4
+                ]
+              },
+              {
+                "start": "09:45:00",
+                "end": "10:45:00",
+                "conflictWeeks": [
+                  1,
+                  2,
+                  4
+                ]
+              },
+              {
+                "start": "10:00:00",
+                "end": "11:00:00",
+                "conflictWeeks": [
+                  2,
+                  4
+                ]
+              },
+              {
+                "start": "10:15:00",
+                "end": "11:15:00",
+                "conflictWeeks": [
+                  2,
+                  4
+                ]
+              },
+              {
+                "start": "10:30:00",
+                "end": "11:30:00",
+                "conflictWeeks": [
+                  2,
+                  4
+                ]
+              },
+              {
+                "start": "10:45:00",
+                "end": "11:45:00",
+                "conflictWeeks": [
+                  2,
+                  4
+                ]
+              },
+              {
+                "start": "11:00:00",
+                "end": "12:00:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "11:15:00",
+                "end": "12:15:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "11:30:00",
+                "end": "12:30:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "11:45:00",
+                "end": "12:45:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "12:00:00",
+                "end": "13:00:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "12:15:00",
+                "end": "13:15:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "12:30:00",
+                "end": "13:30:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "12:45:00",
+                "end": "13:45:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "13:00:00",
+                "end": "14:00:00",
+                "conflictWeeks": []
+              }
+            ],
+            "approvalRequired": true,
+            "today": "2026-12-23",
+            "localTime": "19:38:39.5373388"
+          }
+        },
+        {
+          "path": "/api/schedule/suggestions",
+          "status": 200,
+          "body": {
+            "kind": "CLASS",
+            "slot": {
+              "courseId": "crs_01",
+              "date": "2027-01-04",
+              "start": "10:15",
+              "end": "11:15",
+              "roomId": "rm_a"
+            },
+            "weeks": 4
+          },
+          "result": {
+            "weeks": 4,
+            "lastDate": "2027-01-25",
+            "enrolled": 8,
+            "suitableRooms": 2,
+            "roomTooSmall": false,
+            "conflictWeeks": [
+              2,
+              4
+            ],
+            "availableStarts": 12,
+            "choices": [
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "11:00:00",
+                "end": "12:00:00",
+                "shiftMinutes": 45
+              },
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "11:15:00",
+                "end": "12:15:00",
+                "shiftMinutes": 60
+              },
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "11:30:00",
+                "end": "12:30:00",
+                "shiftMinutes": 75
+              }
+            ],
+            "sameRoom": [
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "11:00:00",
+                "end": "12:00:00",
+                "shiftMinutes": 45
+              },
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "11:15:00",
+                "end": "12:15:00",
+                "shiftMinutes": 60
+              },
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "11:30:00",
+                "end": "12:30:00",
+                "shiftMinutes": 75
+              }
+            ],
+            "spread": [
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "11:00:00",
+                "end": "12:00:00",
+                "shiftMinutes": 45
+              },
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "12:00:00",
+                "end": "13:00:00",
+                "shiftMinutes": 105
+              },
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "13:00:00",
+                "end": "14:00:00",
+                "shiftMinutes": 165
+              }
+            ],
+            "roomTimeline": [
+              {
+                "start": "07:15:00",
+                "end": "08:15:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "07:30:00",
+                "end": "08:30:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "07:45:00",
+                "end": "08:45:00",
+                "conflictWeeks": [
+                  1
+                ]
+              },
+              {
+                "start": "08:00:00",
+                "end": "09:00:00",
+                "conflictWeeks": [
+                  1
+                ]
+              },
+              {
+                "start": "08:15:00",
+                "end": "09:15:00",
+                "conflictWeeks": [
+                  1
+                ]
+              },
+              {
+                "start": "08:30:00",
+                "end": "09:30:00",
+                "conflictWeeks": [
+                  1
+                ]
+              },
+              {
+                "start": "08:45:00",
+                "end": "09:45:00",
+                "conflictWeeks": [
+                  1
+                ]
+              },
+              {
+                "start": "09:00:00",
+                "end": "10:00:00",
+                "conflictWeeks": [
+                  1
+                ]
+              },
+              {
+                "start": "09:15:00",
+                "end": "10:15:00",
+                "conflictWeeks": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "start": "09:30:00",
+                "end": "10:30:00",
+                "conflictWeeks": [
+                  1,
+                  2,
+                  4
+                ]
+              },
+              {
+                "start": "09:45:00",
+                "end": "10:45:00",
+                "conflictWeeks": [
+                  1,
+                  2,
+                  4
+                ]
+              },
+              {
+                "start": "10:00:00",
+                "end": "11:00:00",
+                "conflictWeeks": [
+                  2,
+                  4
+                ]
+              },
+              {
+                "start": "10:15:00",
+                "end": "11:15:00",
+                "conflictWeeks": [
+                  2,
+                  4
+                ]
+              },
+              {
+                "start": "10:30:00",
+                "end": "11:30:00",
+                "conflictWeeks": [
+                  2,
+                  4
+                ]
+              },
+              {
+                "start": "10:45:00",
+                "end": "11:45:00",
+                "conflictWeeks": [
+                  2,
+                  4
+                ]
+              },
+              {
+                "start": "11:00:00",
+                "end": "12:00:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "11:15:00",
+                "end": "12:15:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "11:30:00",
+                "end": "12:30:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "11:45:00",
+                "end": "12:45:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "12:00:00",
+                "end": "13:00:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "12:15:00",
+                "end": "13:15:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "12:30:00",
+                "end": "13:30:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "12:45:00",
+                "end": "13:45:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "13:00:00",
+                "end": "14:00:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "13:15:00",
+                "end": "14:15:00",
+                "conflictWeeks": []
+              }
+            ],
+            "approvalRequired": true,
+            "today": "2026-12-23",
+            "localTime": "19:38:39.5363328"
+          }
+        },
+        {
+          "path": "/api/schedule/suggestions",
+          "status": 200,
+          "body": {
+            "kind": "CLASS",
+            "slot": {
+              "courseId": "crs_01",
+              "date": "2027-01-04",
+              "start": "09:00",
+              "end": "10:00",
+              "roomId": "rm_a"
+            },
+            "weeks": 4
+          },
+          "result": {
+            "weeks": 4,
+            "lastDate": "2027-01-25",
+            "enrolled": 8,
+            "suitableRooms": 2,
+            "roomTooSmall": false,
+            "conflictWeeks": [
+              1
+            ],
+            "availableStarts": 12,
+            "choices": [
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "07:30:00",
+                "end": "08:30:00",
+                "shiftMinutes": -90
+              },
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "07:15:00",
+                "end": "08:15:00",
+                "shiftMinutes": -105
+              },
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "11:00:00",
+                "end": "12:00:00",
+                "shiftMinutes": 120
+              }
+            ],
+            "sameRoom": [
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "07:30:00",
+                "end": "08:30:00",
+                "shiftMinutes": -90
+              },
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "07:15:00",
+                "end": "08:15:00",
+                "shiftMinutes": -105
+              },
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "11:00:00",
+                "end": "12:00:00",
+                "shiftMinutes": 120
+              }
+            ],
+            "spread": [
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "07:30:00",
+                "end": "08:30:00",
+                "shiftMinutes": -90
+              },
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "11:00:00",
+                "end": "12:00:00",
+                "shiftMinutes": 120
+              },
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "06:30:00",
+                "end": "07:30:00",
+                "shiftMinutes": -150
+              }
+            ],
+            "roomTimeline": [
+              {
+                "start": "06:00:00",
+                "end": "07:00:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "06:15:00",
+                "end": "07:15:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "06:30:00",
+                "end": "07:30:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "06:45:00",
+                "end": "07:45:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "07:00:00",
+                "end": "08:00:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "07:15:00",
+                "end": "08:15:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "07:30:00",
+                "end": "08:30:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "07:45:00",
+                "end": "08:45:00",
+                "conflictWeeks": [
+                  1
+                ]
+              },
+              {
+                "start": "08:00:00",
+                "end": "09:00:00",
+                "conflictWeeks": [
+                  1
+                ]
+              },
+              {
+                "start": "08:15:00",
+                "end": "09:15:00",
+                "conflictWeeks": [
+                  1
+                ]
+              },
+              {
+                "start": "08:30:00",
+                "end": "09:30:00",
+                "conflictWeeks": [
+                  1
+                ]
+              },
+              {
+                "start": "08:45:00",
+                "end": "09:45:00",
+                "conflictWeeks": [
+                  1
+                ]
+              },
+              {
+                "start": "09:00:00",
+                "end": "10:00:00",
+                "conflictWeeks": [
+                  1
+                ]
+              },
+              {
+                "start": "09:15:00",
+                "end": "10:15:00",
+                "conflictWeeks": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "start": "09:30:00",
+                "end": "10:30:00",
+                "conflictWeeks": [
+                  1,
+                  2,
+                  4
+                ]
+              },
+              {
+                "start": "09:45:00",
+                "end": "10:45:00",
+                "conflictWeeks": [
+                  1,
+                  2,
+                  4
+                ]
+              },
+              {
+                "start": "10:00:00",
+                "end": "11:00:00",
+                "conflictWeeks": [
+                  2,
+                  4
+                ]
+              },
+              {
+                "start": "10:15:00",
+                "end": "11:15:00",
+                "conflictWeeks": [
+                  2,
+                  4
+                ]
+              },
+              {
+                "start": "10:30:00",
+                "end": "11:30:00",
+                "conflictWeeks": [
+                  2,
+                  4
+                ]
+              },
+              {
+                "start": "10:45:00",
+                "end": "11:45:00",
+                "conflictWeeks": [
+                  2,
+                  4
+                ]
+              },
+              {
+                "start": "11:00:00",
+                "end": "12:00:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "11:15:00",
+                "end": "12:15:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "11:30:00",
+                "end": "12:30:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "11:45:00",
+                "end": "12:45:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "12:00:00",
+                "end": "13:00:00",
+                "conflictWeeks": []
+              }
+            ],
+            "approvalRequired": true,
+            "today": "2026-12-23",
+            "localTime": "19:38:39.5373388"
+          }
+        },
+        {
+          "path": "/api/schedule/sessions",
+          "status": 200,
+          "body": {
+            "kind": "CLASS",
+            "rows": [
+              {
+                "courseId": "crs_01",
+                "date": "2027-01-04",
+                "start": "10:00",
+                "end": "11:00",
+                "roomId": "rm_a"
+              },
+              {
+                "courseId": "crs_01",
+                "date": "2027-01-11",
+                "start": "11:00",
+                "end": "12:00",
+                "roomId": "rm_a"
+              },
+              {
+                "courseId": "crs_01",
+                "date": "2027-01-18",
+                "start": "11:00",
+                "end": "12:00",
+                "roomId": "rm_a"
+              },
+              {
+                "courseId": "crs_01",
+                "date": "2027-01-25",
+                "start": "11:00",
+                "end": "12:00",
+                "roomId": "rm_a"
+              }
+            ],
+            "preview": true,
+            "handoff": {
+              "courseId": "crs_01",
+              "revision": 0
+            }
+          },
+          "result": {
+            "conflicts": [],
+            "saved": [],
+            "approvalRows": [
+              1,
+              2,
+              3,
+              4
+            ]
+          }
+        }
+      ],
+      "afterPreview": {
+        "544548e46dbf413f8c5facdeea3180e2": "REJECTED"
+      },
+      "unchanged": true,
+      "submitted": {
+        "kind": "EXTRA",
+        "reason": "核对无误，重新提交 morning",
+        "courseId": "crs_01",
+        "retryOf": "544548e46dbf413f8c5facdeea3180e2",
+        "slot": {
+          "courseId": "crs_01",
+          "date": "2027-01-04",
+          "start": "10:00",
+          "end": "11:00",
+          "roomId": "rm_a"
+        },
+        "weeklyStarts": [
+          600,
+          660,
+          660,
+          660
+        ],
+        "expectedRevision": 0,
+        "expectedCode": "JAVA2026A"
+      },
+      "newId": "31c1c582c32e492d9499fdcb1103274e",
+      "afterApproval": {
+        "31c1c582c32e492d9499fdcb1103274e": "APPROVED",
+        "544548e46dbf413f8c5facdeea3180e2": "REJECTED"
+      },
+      "receipts": {
+        "teacher": {
+          "request_id": "31c1c582c32e492d9499fdcb1103274e",
+          "kind": "EXTRA",
+          "actor_id": "t_01",
+          "actor_role": "TEACHER",
+          "actor_name": "李明",
+          "term_id": "term_autumn",
+          "course_id": "crs_01",
+          "summary": "JAVA2026A · JavaWeb 应用开发 → 2027-01-04 10:00–11:00 明德楼 302 · 共 4 周，至 2027-01-25",
+          "reason": "核对无误，重新提交 morning",
+          "evidence": null,
+          "status": "APPROVED",
+          "version": 2,
+          "teacher_note": null,
+          "teacher_id": "t_01",
+          "decision": "已核对四周时间",
+          "reviewed_by": "adm_01",
+          "submitted_at": "2026-12-23T19:38:40+08:00",
+          "teacher_at": null,
+          "decided_at": "2026-12-23T19:38:40+08:00",
+          "actor_sno": null,
+          "retryOf": "544548e46dbf413f8c5facdeea3180e2",
+          "weeklySlots": [
+            {
+              "start": "10:00",
+              "roomName": "明德楼 302",
+              "date": "2027-01-04",
+              "roomId": "rm_a",
+              "end": "11:00"
+            },
+            {
+              "start": "11:00",
+              "roomName": "明德楼 302",
+              "date": "2027-01-11",
+              "roomId": "rm_a",
+              "end": "12:00"
+            },
+            {
+              "start": "11:00",
+              "roomName": "明德楼 302",
+              "date": "2027-01-18",
+              "roomId": "rm_a",
+              "end": "12:00"
+            },
+            {
+              "start": "11:00",
+              "roomName": "明德楼 302",
+              "date": "2027-01-25",
+              "roomId": "rm_a",
+              "end": "12:00"
+            }
+          ]
+        },
+        "admin": {
+          "request_id": "31c1c582c32e492d9499fdcb1103274e",
+          "kind": "EXTRA",
+          "actor_id": "t_01",
+          "actor_role": "TEACHER",
+          "actor_name": "李明",
+          "term_id": "term_autumn",
+          "course_id": "crs_01",
+          "summary": "JAVA2026A · JavaWeb 应用开发 → 2027-01-04 10:00–11:00 明德楼 302 · 共 4 周，至 2027-01-25",
+          "reason": "核对无误，重新提交 morning",
+          "evidence": null,
+          "status": "APPROVED",
+          "version": 2,
+          "teacher_note": null,
+          "teacher_id": "t_01",
+          "decision": "已核对四周时间",
+          "reviewed_by": "adm_01",
+          "submitted_at": "2026-12-23T19:38:40+08:00",
+          "teacher_at": null,
+          "decided_at": "2026-12-23T19:38:40+08:00",
+          "actor_sno": null,
+          "retryOf": "544548e46dbf413f8c5facdeea3180e2",
+          "weeklySlots": [
+            {
+              "start": "10:00",
+              "roomName": "明德楼 302",
+              "date": "2027-01-04",
+              "roomId": "rm_a",
+              "end": "11:00"
+            },
+            {
+              "start": "11:00",
+              "roomName": "明德楼 302",
+              "date": "2027-01-11",
+              "roomId": "rm_a",
+              "end": "12:00"
+            },
+            {
+              "start": "11:00",
+              "roomName": "明德楼 302",
+              "date": "2027-01-18",
+              "roomId": "rm_a",
+              "end": "12:00"
+            },
+            {
+              "start": "11:00",
+              "roomName": "明德楼 302",
+              "date": "2027-01-25",
+              "roomId": "rm_a",
+              "end": "12:00"
+            }
+          ]
+        }
+      },
+      "readback": {
+        "teacher": [
+          {
+            "courseId": "crs_01",
+            "roomId": "rm_a",
+            "date": "2027-01-04",
+            "start": "10:00",
+            "end": "11:00"
+          },
+          {
+            "courseId": "crs_01",
+            "roomId": "rm_a",
+            "date": "2027-01-11",
+            "start": "11:00",
+            "end": "12:00"
+          },
+          {
+            "courseId": "crs_01",
+            "roomId": "rm_a",
+            "date": "2027-01-18",
+            "start": "11:00",
+            "end": "12:00"
+          },
+          {
+            "courseId": "crs_01",
+            "roomId": "rm_a",
+            "date": "2027-01-25",
+            "start": "11:00",
+            "end": "12:00"
+          }
+        ],
+        "student": [
+          {
+            "courseId": "crs_01",
+            "roomId": "rm_a",
+            "date": "2027-01-04",
+            "start": "10:00",
+            "end": "11:00"
+          },
+          {
+            "courseId": "crs_01",
+            "roomId": "rm_a",
+            "date": "2027-01-11",
+            "start": "11:00",
+            "end": "12:00"
+          },
+          {
+            "courseId": "crs_01",
+            "roomId": "rm_a",
+            "date": "2027-01-18",
+            "start": "11:00",
+            "end": "12:00"
+          },
+          {
+            "courseId": "crs_01",
+            "roomId": "rm_a",
+            "date": "2027-01-25",
+            "start": "11:00",
+            "end": "12:00"
+          }
+        ]
+      }
+    },
+    {
+      "name": "afternoon",
+      "dates": [
+        "2027-01-05",
+        "2027-01-12",
+        "2027-01-19",
+        "2027-01-26"
+      ],
+      "minutes": 105,
+      "starts": [
+        825,
+        795,
+        825,
+        720
+      ],
+      "occupied": {
+        "1": [
+          825,
+          930
+        ],
+        "2": [
+          825,
+          885
+        ],
+        "3": [
+          825,
+          930
+        ]
+      },
+      "enumeration": {
+        "domain": [
+          [
+            645,
+            660,
+            675,
+            690,
+            705,
+            720,
+            930,
+            945,
+            960,
+            975,
+            990,
+            1005
+          ],
+          [
+            615,
+            630,
+            645,
+            660,
+            675,
+            690,
+            705,
+            720,
+            885,
+            900,
+            915,
+            930,
+            945,
+            960,
+            975
+          ],
+          [
+            645,
+            660,
+            675,
+            690,
+            705,
+            720,
+            930,
+            945,
+            960,
+            975,
+            990,
+            1005
+          ],
+          [
+            720
+          ]
+        ],
+        "combinations": 2160,
+        "optimum": [
+          285,
+          0,
+          [
+            720,
+            720,
+            720,
+            720
+          ]
+        ]
+      },
+      "failedWeek": null,
+      "issues": [],
+      "parent": "1c6bb17b7a8d458d8a4632a90f60c858",
+      "before": {
+        "1c6bb17b7a8d458d8a4632a90f60c858": "REJECTED",
+        "31c1c582c32e492d9499fdcb1103274e": "APPROVED",
+        "544548e46dbf413f8c5facdeea3180e2": "REJECTED"
+      },
+      "blockers": [
+        {
+          "courseId": "crs_02",
+          "roomId": "rm_a",
+          "date": "2027-01-05",
+          "start": "13:45",
+          "end": "15:30"
+        },
+        {
+          "courseId": "crs_02",
+          "roomId": "rm_a",
+          "date": "2027-01-12",
+          "start": "13:45",
+          "end": "14:45"
+        },
+        {
+          "courseId": "crs_02",
+          "roomId": "rm_a",
+          "date": "2027-01-19",
+          "start": "13:45",
+          "end": "15:30"
+        }
+      ],
+      "preview": [
+        "第 1 周\n2027-01-05 · 12:00–13:45\n明德楼 302\n原时段 13:45–15:30 已冲突",
+        "第 2 周\n2027-01-12 · 12:00–13:45\n明德楼 302\n原时段 13:15–15:00 已冲突",
+        "第 3 周\n2027-01-19 · 12:00–13:45\n明德楼 302\n原时段 13:45–15:30 已冲突",
+        "第 4 周\n2027-01-26 · 12:00–13:45\n明德楼 302"
+      ],
+      "pagePostsBeforeSubmit": [
+        {
+          "path": "/api/schedule/sessions",
+          "status": 200,
+          "body": {
+            "kind": "CLASS",
+            "rows": [
+              {
+                "courseId": "crs_01",
+                "date": "2027-01-05",
+                "start": "13:45",
+                "end": "15:30",
+                "roomId": "rm_a"
+              },
+              {
+                "courseId": "crs_01",
+                "date": "2027-01-12",
+                "start": "13:15",
+                "end": "15:00",
+                "roomId": "rm_a"
+              },
+              {
+                "courseId": "crs_01",
+                "date": "2027-01-19",
+                "start": "13:45",
+                "end": "15:30",
+                "roomId": "rm_a"
+              },
+              {
+                "courseId": "crs_01",
+                "date": "2027-01-26",
+                "start": "12:00",
+                "end": "13:45",
+                "roomId": "rm_a"
+              }
+            ],
+            "preview": true,
+            "handoff": {
+              "courseId": "crs_01",
+              "revision": 0
+            }
+          },
+          "result": {
+            "conflicts": [
+              {
+                "row": 1,
+                "proposed": "第 1 行 JAVA2026A 2027-01-05 13:45–15:30 明德楼 302",
+                "other": "WEB-101 明德楼 302 上课 2027-01-05 13:45–15:30",
+                "reasons": [
+                  "教师时间冲突",
+                  "同一教室重复安排",
+                  "4 名学生时间冲突"
+                ]
+              },
+              {
+                "row": 2,
+                "proposed": "第 2 行 JAVA2026A 2027-01-12 13:15–15:00 明德楼 302",
+                "other": "WEB-101 明德楼 302 上课 2027-01-12 13:45–14:45",
+                "reasons": [
+                  "教师时间冲突",
+                  "同一教室重复安排",
+                  "4 名学生时间冲突"
+                ]
+              },
+              {
+                "row": 3,
+                "proposed": "第 3 行 JAVA2026A 2027-01-19 13:45–15:30 明德楼 302",
+                "other": "WEB-101 明德楼 302 上课 2027-01-19 13:45–15:30",
+                "reasons": [
+                  "教师时间冲突",
+                  "同一教室重复安排",
+                  "4 名学生时间冲突"
+                ]
+              }
+            ],
+            "saved": [],
+            "approvalRows": [
+              1,
+              2,
+              3,
+              4
+            ]
+          }
+        },
+        {
+          "path": "/api/schedule/suggestions",
+          "status": 200,
+          "body": {
+            "kind": "CLASS",
+            "slot": {
+              "courseId": "crs_01",
+              "date": "2027-01-05",
+              "start": "13:45",
+              "end": "15:30",
+              "roomId": "rm_a"
+            },
+            "weeks": 4
+          },
+          "result": {
+            "weeks": 4,
+            "lastDate": "2027-01-26",
+            "enrolled": 8,
+            "suitableRooms": 2,
+            "roomTooSmall": false,
+            "conflictWeeks": [
+              1,
+              2,
+              3
+            ],
+            "availableStarts": 12,
+            "choices": [
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "15:30:00",
+                "end": "17:15:00",
+                "shiftMinutes": 105
+              },
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "12:00:00",
+                "end": "13:45:00",
+                "shiftMinutes": -105
+              },
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "15:45:00",
+                "end": "17:30:00",
+                "shiftMinutes": 120
+              }
+            ],
+            "sameRoom": [
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "15:30:00",
+                "end": "17:15:00",
+                "shiftMinutes": 105
+              },
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "12:00:00",
+                "end": "13:45:00",
+                "shiftMinutes": -105
+              },
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "15:45:00",
+                "end": "17:30:00",
+                "shiftMinutes": 120
+              }
+            ],
+            "spread": [
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "15:30:00",
+                "end": "17:15:00",
+                "shiftMinutes": 105
+              },
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "12:00:00",
+                "end": "13:45:00",
+                "shiftMinutes": -105
+              },
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "16:45:00",
+                "end": "18:30:00",
+                "shiftMinutes": 180
+              }
+            ],
+            "roomTimeline": [
+              {
+                "start": "10:45:00",
+                "end": "12:30:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "11:00:00",
+                "end": "12:45:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "11:15:00",
+                "end": "13:00:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "11:30:00",
+                "end": "13:15:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "11:45:00",
+                "end": "13:30:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "12:00:00",
+                "end": "13:45:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "12:15:00",
+                "end": "14:00:00",
+                "conflictWeeks": [
+                  1,
+                  2,
+                  3
+                ]
+              },
+              {
+                "start": "12:30:00",
+                "end": "14:15:00",
+                "conflictWeeks": [
+                  1,
+                  2,
+                  3
+                ]
+              },
+              {
+                "start": "12:45:00",
+                "end": "14:30:00",
+                "conflictWeeks": [
+                  1,
+                  2,
+                  3
+                ]
+              },
+              {
+                "start": "13:00:00",
+                "end": "14:45:00",
+                "conflictWeeks": [
+                  1,
+                  2,
+                  3
+                ]
+              },
+              {
+                "start": "13:15:00",
+                "end": "15:00:00",
+                "conflictWeeks": [
+                  1,
+                  2,
+                  3
+                ]
+              },
+              {
+                "start": "13:30:00",
+                "end": "15:15:00",
+                "conflictWeeks": [
+                  1,
+                  2,
+                  3
+                ]
+              },
+              {
+                "start": "13:45:00",
+                "end": "15:30:00",
+                "conflictWeeks": [
+                  1,
+                  2,
+                  3
+                ]
+              },
+              {
+                "start": "14:00:00",
+                "end": "15:45:00",
+                "conflictWeeks": [
+                  1,
+                  2,
+                  3
+                ]
+              },
+              {
+                "start": "14:15:00",
+                "end": "16:00:00",
+                "conflictWeeks": [
+                  1,
+                  2,
+                  3
+                ]
+              },
+              {
+                "start": "14:30:00",
+                "end": "16:15:00",
+                "conflictWeeks": [
+                  1,
+                  2,
+                  3
+                ]
+              },
+              {
+                "start": "14:45:00",
+                "end": "16:30:00",
+                "conflictWeeks": [
+                  1,
+                  3
+                ]
+              },
+              {
+                "start": "15:00:00",
+                "end": "16:45:00",
+                "conflictWeeks": [
+                  1,
+                  3
+                ]
+              },
+              {
+                "start": "15:15:00",
+                "end": "17:00:00",
+                "conflictWeeks": [
+                  1,
+                  3
+                ]
+              },
+              {
+                "start": "15:30:00",
+                "end": "17:15:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "15:45:00",
+                "end": "17:30:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "16:00:00",
+                "end": "17:45:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "16:15:00",
+                "end": "18:00:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "16:30:00",
+                "end": "18:15:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "16:45:00",
+                "end": "18:30:00",
+                "conflictWeeks": []
+              }
+            ],
+            "approvalRequired": true,
+            "today": "2026-12-23",
+            "localTime": "19:38:41.0359621"
+          }
+        },
+        {
+          "path": "/api/schedule/suggestions",
+          "status": 200,
+          "body": {
+            "kind": "CLASS",
+            "slot": {
+              "courseId": "crs_01",
+              "date": "2027-01-05",
+              "start": "13:15",
+              "end": "15:00",
+              "roomId": "rm_a"
+            },
+            "weeks": 4
+          },
+          "result": {
+            "weeks": 4,
+            "lastDate": "2027-01-26",
+            "enrolled": 8,
+            "suitableRooms": 2,
+            "roomTooSmall": false,
+            "conflictWeeks": [
+              1,
+              2,
+              3
+            ],
+            "availableStarts": 12,
+            "choices": [
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "12:00:00",
+                "end": "13:45:00",
+                "shiftMinutes": -75
+              },
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "11:45:00",
+                "end": "13:30:00",
+                "shiftMinutes": -90
+              },
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "11:30:00",
+                "end": "13:15:00",
+                "shiftMinutes": -105
+              }
+            ],
+            "sameRoom": [
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "12:00:00",
+                "end": "13:45:00",
+                "shiftMinutes": -75
+              },
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "11:45:00",
+                "end": "13:30:00",
+                "shiftMinutes": -90
+              },
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "11:30:00",
+                "end": "13:15:00",
+                "shiftMinutes": -105
+              }
+            ],
+            "spread": [
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "12:00:00",
+                "end": "13:45:00",
+                "shiftMinutes": -75
+              },
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "15:30:00",
+                "end": "17:15:00",
+                "shiftMinutes": 135
+              },
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "10:15:00",
+                "end": "12:00:00",
+                "shiftMinutes": -180
+              }
+            ],
+            "roomTimeline": [
+              {
+                "start": "10:15:00",
+                "end": "12:00:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "10:30:00",
+                "end": "12:15:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "10:45:00",
+                "end": "12:30:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "11:00:00",
+                "end": "12:45:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "11:15:00",
+                "end": "13:00:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "11:30:00",
+                "end": "13:15:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "11:45:00",
+                "end": "13:30:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "12:00:00",
+                "end": "13:45:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "12:15:00",
+                "end": "14:00:00",
+                "conflictWeeks": [
+                  1,
+                  2,
+                  3
+                ]
+              },
+              {
+                "start": "12:30:00",
+                "end": "14:15:00",
+                "conflictWeeks": [
+                  1,
+                  2,
+                  3
+                ]
+              },
+              {
+                "start": "12:45:00",
+                "end": "14:30:00",
+                "conflictWeeks": [
+                  1,
+                  2,
+                  3
+                ]
+              },
+              {
+                "start": "13:00:00",
+                "end": "14:45:00",
+                "conflictWeeks": [
+                  1,
+                  2,
+                  3
+                ]
+              },
+              {
+                "start": "13:15:00",
+                "end": "15:00:00",
+                "conflictWeeks": [
+                  1,
+                  2,
+                  3
+                ]
+              },
+              {
+                "start": "13:30:00",
+                "end": "15:15:00",
+                "conflictWeeks": [
+                  1,
+                  2,
+                  3
+                ]
+              },
+              {
+                "start": "13:45:00",
+                "end": "15:30:00",
+                "conflictWeeks": [
+                  1,
+                  2,
+                  3
+                ]
+              },
+              {
+                "start": "14:00:00",
+                "end": "15:45:00",
+                "conflictWeeks": [
+                  1,
+                  2,
+                  3
+                ]
+              },
+              {
+                "start": "14:15:00",
+                "end": "16:00:00",
+                "conflictWeeks": [
+                  1,
+                  2,
+                  3
+                ]
+              },
+              {
+                "start": "14:30:00",
+                "end": "16:15:00",
+                "conflictWeeks": [
+                  1,
+                  2,
+                  3
+                ]
+              },
+              {
+                "start": "14:45:00",
+                "end": "16:30:00",
+                "conflictWeeks": [
+                  1,
+                  3
+                ]
+              },
+              {
+                "start": "15:00:00",
+                "end": "16:45:00",
+                "conflictWeeks": [
+                  1,
+                  3
+                ]
+              },
+              {
+                "start": "15:15:00",
+                "end": "17:00:00",
+                "conflictWeeks": [
+                  1,
+                  3
+                ]
+              },
+              {
+                "start": "15:30:00",
+                "end": "17:15:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "15:45:00",
+                "end": "17:30:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "16:00:00",
+                "end": "17:45:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "16:15:00",
+                "end": "18:00:00",
+                "conflictWeeks": []
+              }
+            ],
+            "approvalRequired": true,
+            "today": "2026-12-23",
+            "localTime": "19:38:41.0359621"
+          }
+        },
+        {
+          "path": "/api/schedule/sessions",
+          "status": 200,
+          "body": {
+            "kind": "CLASS",
+            "rows": [
+              {
+                "courseId": "crs_01",
+                "date": "2027-01-05",
+                "start": "12:00",
+                "end": "13:45",
+                "roomId": "rm_a"
+              },
+              {
+                "courseId": "crs_01",
+                "date": "2027-01-12",
+                "start": "12:00",
+                "end": "13:45",
+                "roomId": "rm_a"
+              },
+              {
+                "courseId": "crs_01",
+                "date": "2027-01-19",
+                "start": "12:00",
+                "end": "13:45",
+                "roomId": "rm_a"
+              },
+              {
+                "courseId": "crs_01",
+                "date": "2027-01-26",
+                "start": "12:00",
+                "end": "13:45",
+                "roomId": "rm_a"
+              }
+            ],
+            "preview": true,
+            "handoff": {
+              "courseId": "crs_01",
+              "revision": 0
+            }
+          },
+          "result": {
+            "conflicts": [],
+            "saved": [],
+            "approvalRows": [
+              1,
+              2,
+              3,
+              4
+            ]
+          }
+        }
+      ],
+      "afterPreview": {
+        "1c6bb17b7a8d458d8a4632a90f60c858": "REJECTED",
+        "31c1c582c32e492d9499fdcb1103274e": "APPROVED",
+        "544548e46dbf413f8c5facdeea3180e2": "REJECTED"
+      },
+      "unchanged": true,
+      "submitted": {
+        "kind": "EXTRA",
+        "reason": "核对无误，重新提交 afternoon",
+        "courseId": "crs_01",
+        "retryOf": "1c6bb17b7a8d458d8a4632a90f60c858",
+        "slot": {
+          "courseId": "crs_01",
+          "date": "2027-01-05",
+          "start": "12:00",
+          "end": "13:45",
+          "roomId": "rm_a"
+        },
+        "weeklyStarts": [
+          720,
+          720,
+          720,
+          720
+        ],
+        "expectedRevision": 0,
+        "expectedCode": "JAVA2026A"
+      },
+      "newId": "f5297ef4f6d0471c8160f3316ccb6f6a",
+      "afterApproval": {
+        "f5297ef4f6d0471c8160f3316ccb6f6a": "APPROVED",
+        "1c6bb17b7a8d458d8a4632a90f60c858": "REJECTED",
+        "31c1c582c32e492d9499fdcb1103274e": "APPROVED",
+        "544548e46dbf413f8c5facdeea3180e2": "REJECTED"
+      },
+      "receipts": {
+        "teacher": {
+          "request_id": "f5297ef4f6d0471c8160f3316ccb6f6a",
+          "kind": "EXTRA",
+          "actor_id": "t_01",
+          "actor_role": "TEACHER",
+          "actor_name": "李明",
+          "term_id": "term_autumn",
+          "course_id": "crs_01",
+          "summary": "JAVA2026A · JavaWeb 应用开发 → 2027-01-05 12:00–13:45 明德楼 302 · 共 4 周，至 2027-01-26",
+          "reason": "核对无误，重新提交 afternoon",
+          "evidence": null,
+          "status": "APPROVED",
+          "version": 2,
+          "teacher_note": null,
+          "teacher_id": "t_01",
+          "decision": "已核对四周时间",
+          "reviewed_by": "adm_01",
+          "submitted_at": "2026-12-23T19:38:41+08:00",
+          "teacher_at": null,
+          "decided_at": "2026-12-23T19:38:41+08:00",
+          "actor_sno": null,
+          "retryOf": "1c6bb17b7a8d458d8a4632a90f60c858",
+          "weeklySlots": [
+            {
+              "start": "12:00",
+              "roomName": "明德楼 302",
+              "date": "2027-01-05",
+              "roomId": "rm_a",
+              "end": "13:45"
+            },
+            {
+              "start": "12:00",
+              "roomName": "明德楼 302",
+              "date": "2027-01-12",
+              "roomId": "rm_a",
+              "end": "13:45"
+            },
+            {
+              "start": "12:00",
+              "roomName": "明德楼 302",
+              "date": "2027-01-19",
+              "roomId": "rm_a",
+              "end": "13:45"
+            },
+            {
+              "start": "12:00",
+              "roomName": "明德楼 302",
+              "date": "2027-01-26",
+              "roomId": "rm_a",
+              "end": "13:45"
+            }
+          ]
+        },
+        "admin": {
+          "request_id": "f5297ef4f6d0471c8160f3316ccb6f6a",
+          "kind": "EXTRA",
+          "actor_id": "t_01",
+          "actor_role": "TEACHER",
+          "actor_name": "李明",
+          "term_id": "term_autumn",
+          "course_id": "crs_01",
+          "summary": "JAVA2026A · JavaWeb 应用开发 → 2027-01-05 12:00–13:45 明德楼 302 · 共 4 周，至 2027-01-26",
+          "reason": "核对无误，重新提交 afternoon",
+          "evidence": null,
+          "status": "APPROVED",
+          "version": 2,
+          "teacher_note": null,
+          "teacher_id": "t_01",
+          "decision": "已核对四周时间",
+          "reviewed_by": "adm_01",
+          "submitted_at": "2026-12-23T19:38:41+08:00",
+          "teacher_at": null,
+          "decided_at": "2026-12-23T19:38:41+08:00",
+          "actor_sno": null,
+          "retryOf": "1c6bb17b7a8d458d8a4632a90f60c858",
+          "weeklySlots": [
+            {
+              "start": "12:00",
+              "roomName": "明德楼 302",
+              "date": "2027-01-05",
+              "roomId": "rm_a",
+              "end": "13:45"
+            },
+            {
+              "start": "12:00",
+              "roomName": "明德楼 302",
+              "date": "2027-01-12",
+              "roomId": "rm_a",
+              "end": "13:45"
+            },
+            {
+              "start": "12:00",
+              "roomName": "明德楼 302",
+              "date": "2027-01-19",
+              "roomId": "rm_a",
+              "end": "13:45"
+            },
+            {
+              "start": "12:00",
+              "roomName": "明德楼 302",
+              "date": "2027-01-26",
+              "roomId": "rm_a",
+              "end": "13:45"
+            }
+          ]
+        }
+      },
+      "readback": {
+        "teacher": [
+          {
+            "courseId": "crs_01",
+            "roomId": "rm_a",
+            "date": "2027-01-05",
+            "start": "12:00",
+            "end": "13:45"
+          },
+          {
+            "courseId": "crs_01",
+            "roomId": "rm_a",
+            "date": "2027-01-12",
+            "start": "12:00",
+            "end": "13:45"
+          },
+          {
+            "courseId": "crs_01",
+            "roomId": "rm_a",
+            "date": "2027-01-19",
+            "start": "12:00",
+            "end": "13:45"
+          },
+          {
+            "courseId": "crs_01",
+            "roomId": "rm_a",
+            "date": "2027-01-26",
+            "start": "12:00",
+            "end": "13:45"
+          }
+        ],
+        "student": [
+          {
+            "courseId": "crs_01",
+            "roomId": "rm_a",
+            "date": "2027-01-05",
+            "start": "12:00",
+            "end": "13:45"
+          },
+          {
+            "courseId": "crs_01",
+            "roomId": "rm_a",
+            "date": "2027-01-12",
+            "start": "12:00",
+            "end": "13:45"
+          },
+          {
+            "courseId": "crs_01",
+            "roomId": "rm_a",
+            "date": "2027-01-19",
+            "start": "12:00",
+            "end": "13:45"
+          },
+          {
+            "courseId": "crs_01",
+            "roomId": "rm_a",
+            "date": "2027-01-26",
+            "start": "12:00",
+            "end": "13:45"
+          }
+        ]
+      }
+    },
+    {
+      "name": "blocked-2",
+      "dates": [
+        "2027-01-06",
+        "2027-01-13",
+        "2027-01-20",
+        "2027-01-27"
+      ],
+      "minutes": 45,
+      "starts": [
+        540,
+        570,
+        585,
+        600
+      ],
+      "occupied": {
+        "1": [
+          540,
+          585
+        ],
+        "2": [
+          390,
+          795
+        ]
+      },
+      "enumeration": {
+        "domain": [
+          [
+            360,
+            375,
+            390,
+            405,
+            420,
+            435,
+            450,
+            465,
+            480,
+            495,
+            585,
+            600,
+            615,
+            630,
+            645,
+            660,
+            675,
+            690,
+            705,
+            720
+          ],
+          [],
+          [
+            585
+          ],
+          [
+            600
+          ]
+        ],
+        "combinations": 0,
+        "optimum": null
+      },
+      "failedWeek": 2,
+      "issues": [],
+      "parent": "f273f32de93446eb9805e697bd050274",
+      "before": {
+        "f273f32de93446eb9805e697bd050274": "REJECTED",
+        "f5297ef4f6d0471c8160f3316ccb6f6a": "APPROVED",
+        "1c6bb17b7a8d458d8a4632a90f60c858": "REJECTED",
+        "31c1c582c32e492d9499fdcb1103274e": "APPROVED",
+        "544548e46dbf413f8c5facdeea3180e2": "REJECTED"
+      },
+      "blockers": [
+        {
+          "courseId": "crs_02",
+          "roomId": "rm_a",
+          "date": "2027-01-06",
+          "start": "09:00",
+          "end": "09:45"
+        },
+        {
+          "courseId": "crs_02",
+          "roomId": "rm_a",
+          "date": "2027-01-13",
+          "start": "06:30",
+          "end": "13:15"
+        }
+      ],
+      "message": "第 2 周（2027-01-13）原教室没有合适空档。可手动选择前后 3 小时以外的时间。",
+      "pagePostsBeforeSubmit": [
+        {
+          "path": "/api/schedule/sessions",
+          "status": 200,
+          "body": {
+            "kind": "CLASS",
+            "rows": [
+              {
+                "courseId": "crs_01",
+                "date": "2027-01-06",
+                "start": "09:00",
+                "end": "09:45",
+                "roomId": "rm_a"
+              },
+              {
+                "courseId": "crs_01",
+                "date": "2027-01-13",
+                "start": "09:30",
+                "end": "10:15",
+                "roomId": "rm_a"
+              },
+              {
+                "courseId": "crs_01",
+                "date": "2027-01-20",
+                "start": "09:45",
+                "end": "10:30",
+                "roomId": "rm_a"
+              },
+              {
+                "courseId": "crs_01",
+                "date": "2027-01-27",
+                "start": "10:00",
+                "end": "10:45",
+                "roomId": "rm_a"
+              }
+            ],
+            "preview": true,
+            "handoff": {
+              "courseId": "crs_01",
+              "revision": 0
+            }
+          },
+          "result": {
+            "conflicts": [
+              {
+                "row": 1,
+                "proposed": "第 1 行 JAVA2026A 2027-01-06 09:00–09:45 明德楼 302",
+                "other": "WEB-101 明德楼 302 上课 2027-01-06 09:00–09:45",
+                "reasons": [
+                  "教师时间冲突",
+                  "同一教室重复安排",
+                  "4 名学生时间冲突"
+                ]
+              },
+              {
+                "row": 2,
+                "proposed": "第 2 行 JAVA2026A 2027-01-13 09:30–10:15 明德楼 302",
+                "other": "WEB-101 明德楼 302 上课 2027-01-13 06:30–13:15",
+                "reasons": [
+                  "教师时间冲突",
+                  "同一教室重复安排",
+                  "4 名学生时间冲突"
+                ]
+              }
+            ],
+            "saved": [],
+            "approvalRows": [
+              1,
+              2,
+              3,
+              4
+            ]
+          }
+        },
+        {
+          "path": "/api/schedule/suggestions",
+          "status": 200,
+          "body": {
+            "kind": "CLASS",
+            "slot": {
+              "courseId": "crs_01",
+              "date": "2027-01-06",
+              "start": "09:30",
+              "end": "10:15",
+              "roomId": "rm_a"
+            },
+            "weeks": 4
+          },
+          "result": {
+            "weeks": 4,
+            "lastDate": "2027-01-27",
+            "enrolled": 8,
+            "suitableRooms": 2,
+            "roomTooSmall": false,
+            "conflictWeeks": [
+              1,
+              2
+            ],
+            "availableStarts": 0,
+            "choices": [],
+            "sameRoom": [],
+            "spread": [],
+            "roomTimeline": [
+              {
+                "start": "06:30:00",
+                "end": "07:15:00",
+                "conflictWeeks": [
+                  2
+                ]
+              },
+              {
+                "start": "06:45:00",
+                "end": "07:30:00",
+                "conflictWeeks": [
+                  2
+                ]
+              },
+              {
+                "start": "07:00:00",
+                "end": "07:45:00",
+                "conflictWeeks": [
+                  2
+                ]
+              },
+              {
+                "start": "07:15:00",
+                "end": "08:00:00",
+                "conflictWeeks": [
+                  2
+                ]
+              },
+              {
+                "start": "07:30:00",
+                "end": "08:15:00",
+                "conflictWeeks": [
+                  2
+                ]
+              },
+              {
+                "start": "07:45:00",
+                "end": "08:30:00",
+                "conflictWeeks": [
+                  2
+                ]
+              },
+              {
+                "start": "08:00:00",
+                "end": "08:45:00",
+                "conflictWeeks": [
+                  2
+                ]
+              },
+              {
+                "start": "08:15:00",
+                "end": "09:00:00",
+                "conflictWeeks": [
+                  2
+                ]
+              },
+              {
+                "start": "08:30:00",
+                "end": "09:15:00",
+                "conflictWeeks": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "start": "08:45:00",
+                "end": "09:30:00",
+                "conflictWeeks": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "start": "09:00:00",
+                "end": "09:45:00",
+                "conflictWeeks": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "start": "09:15:00",
+                "end": "10:00:00",
+                "conflictWeeks": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "start": "09:30:00",
+                "end": "10:15:00",
+                "conflictWeeks": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "start": "09:45:00",
+                "end": "10:30:00",
+                "conflictWeeks": [
+                  2
+                ]
+              },
+              {
+                "start": "10:00:00",
+                "end": "10:45:00",
+                "conflictWeeks": [
+                  2
+                ]
+              },
+              {
+                "start": "10:15:00",
+                "end": "11:00:00",
+                "conflictWeeks": [
+                  2
+                ]
+              },
+              {
+                "start": "10:30:00",
+                "end": "11:15:00",
+                "conflictWeeks": [
+                  2
+                ]
+              },
+              {
+                "start": "10:45:00",
+                "end": "11:30:00",
+                "conflictWeeks": [
+                  2
+                ]
+              },
+              {
+                "start": "11:00:00",
+                "end": "11:45:00",
+                "conflictWeeks": [
+                  2
+                ]
+              },
+              {
+                "start": "11:15:00",
+                "end": "12:00:00",
+                "conflictWeeks": [
+                  2
+                ]
+              },
+              {
+                "start": "11:30:00",
+                "end": "12:15:00",
+                "conflictWeeks": [
+                  2
+                ]
+              },
+              {
+                "start": "11:45:00",
+                "end": "12:30:00",
+                "conflictWeeks": [
+                  2
+                ]
+              },
+              {
+                "start": "12:00:00",
+                "end": "12:45:00",
+                "conflictWeeks": [
+                  2
+                ]
+              },
+              {
+                "start": "12:15:00",
+                "end": "13:00:00",
+                "conflictWeeks": [
+                  2
+                ]
+              },
+              {
+                "start": "12:30:00",
+                "end": "13:15:00",
+                "conflictWeeks": [
+                  2
+                ]
+              }
+            ],
+            "approvalRequired": true,
+            "today": "2026-12-23",
+            "localTime": "19:38:42.1894211"
+          }
+        },
+        {
+          "path": "/api/schedule/suggestions",
+          "status": 200,
+          "body": {
+            "kind": "CLASS",
+            "slot": {
+              "courseId": "crs_01",
+              "date": "2027-01-06",
+              "start": "09:00",
+              "end": "09:45",
+              "roomId": "rm_a"
+            },
+            "weeks": 4
+          },
+          "result": {
+            "weeks": 4,
+            "lastDate": "2027-01-27",
+            "enrolled": 8,
+            "suitableRooms": 2,
+            "roomTooSmall": false,
+            "conflictWeeks": [
+              1,
+              2
+            ],
+            "availableStarts": 0,
+            "choices": [],
+            "sameRoom": [],
+            "spread": [],
+            "roomTimeline": [
+              {
+                "start": "06:00:00",
+                "end": "06:45:00",
+                "conflictWeeks": [
+                  2
+                ]
+              },
+              {
+                "start": "06:15:00",
+                "end": "07:00:00",
+                "conflictWeeks": [
+                  2
+                ]
+              },
+              {
+                "start": "06:30:00",
+                "end": "07:15:00",
+                "conflictWeeks": [
+                  2
+                ]
+              },
+              {
+                "start": "06:45:00",
+                "end": "07:30:00",
+                "conflictWeeks": [
+                  2
+                ]
+              },
+              {
+                "start": "07:00:00",
+                "end": "07:45:00",
+                "conflictWeeks": [
+                  2
+                ]
+              },
+              {
+                "start": "07:15:00",
+                "end": "08:00:00",
+                "conflictWeeks": [
+                  2
+                ]
+              },
+              {
+                "start": "07:30:00",
+                "end": "08:15:00",
+                "conflictWeeks": [
+                  2
+                ]
+              },
+              {
+                "start": "07:45:00",
+                "end": "08:30:00",
+                "conflictWeeks": [
+                  2
+                ]
+              },
+              {
+                "start": "08:00:00",
+                "end": "08:45:00",
+                "conflictWeeks": [
+                  2
+                ]
+              },
+              {
+                "start": "08:15:00",
+                "end": "09:00:00",
+                "conflictWeeks": [
+                  2
+                ]
+              },
+              {
+                "start": "08:30:00",
+                "end": "09:15:00",
+                "conflictWeeks": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "start": "08:45:00",
+                "end": "09:30:00",
+                "conflictWeeks": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "start": "09:00:00",
+                "end": "09:45:00",
+                "conflictWeeks": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "start": "09:15:00",
+                "end": "10:00:00",
+                "conflictWeeks": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "start": "09:30:00",
+                "end": "10:15:00",
+                "conflictWeeks": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "start": "09:45:00",
+                "end": "10:30:00",
+                "conflictWeeks": [
+                  2
+                ]
+              },
+              {
+                "start": "10:00:00",
+                "end": "10:45:00",
+                "conflictWeeks": [
+                  2
+                ]
+              },
+              {
+                "start": "10:15:00",
+                "end": "11:00:00",
+                "conflictWeeks": [
+                  2
+                ]
+              },
+              {
+                "start": "10:30:00",
+                "end": "11:15:00",
+                "conflictWeeks": [
+                  2
+                ]
+              },
+              {
+                "start": "10:45:00",
+                "end": "11:30:00",
+                "conflictWeeks": [
+                  2
+                ]
+              },
+              {
+                "start": "11:00:00",
+                "end": "11:45:00",
+                "conflictWeeks": [
+                  2
+                ]
+              },
+              {
+                "start": "11:15:00",
+                "end": "12:00:00",
+                "conflictWeeks": [
+                  2
+                ]
+              },
+              {
+                "start": "11:30:00",
+                "end": "12:15:00",
+                "conflictWeeks": [
+                  2
+                ]
+              },
+              {
+                "start": "11:45:00",
+                "end": "12:30:00",
+                "conflictWeeks": [
+                  2
+                ]
+              },
+              {
+                "start": "12:00:00",
+                "end": "12:45:00",
+                "conflictWeeks": [
+                  2
+                ]
+              }
+            ],
+            "approvalRequired": true,
+            "today": "2026-12-23",
+            "localTime": "19:38:42.1918094"
+          }
+        }
+      ],
+      "afterPreview": {
+        "f273f32de93446eb9805e697bd050274": "REJECTED",
+        "f5297ef4f6d0471c8160f3316ccb6f6a": "APPROVED",
+        "1c6bb17b7a8d458d8a4632a90f60c858": "REJECTED",
+        "31c1c582c32e492d9499fdcb1103274e": "APPROVED",
+        "544548e46dbf413f8c5facdeea3180e2": "REJECTED"
+      },
+      "unchanged": true
+    },
+    {
+      "name": "blocked-4",
+      "dates": [
+        "2027-01-07",
+        "2027-01-14",
+        "2027-01-21",
+        "2027-01-28"
+      ],
+      "minutes": 75,
+      "starts": [
+        750,
+        765,
+        795,
+        825
+      ],
+      "occupied": {
+        "1": [
+          750,
+          810
+        ],
+        "3": [
+          810,
+          855
+        ],
+        "4": [
+          645,
+          1080
+        ]
+      },
+      "enumeration": {
+        "domain": [
+          [
+            570,
+            585,
+            600,
+            615,
+            630,
+            645,
+            660,
+            675,
+            810,
+            825,
+            840,
+            855,
+            870,
+            885,
+            900,
+            915,
+            930
+          ],
+          [
+            765
+          ],
+          [
+            615,
+            630,
+            645,
+            660,
+            675,
+            690,
+            705,
+            720,
+            735,
+            855,
+            870,
+            885,
+            900,
+            915,
+            930,
+            945,
+            960,
+            975
+          ],
+          []
+        ],
+        "combinations": 0,
+        "optimum": null
+      },
+      "failedWeek": 4,
+      "issues": [],
+      "parent": "481242047f7245f3baf2978254a1b779",
+      "before": {
+        "481242047f7245f3baf2978254a1b779": "REJECTED",
+        "f273f32de93446eb9805e697bd050274": "REJECTED",
+        "f5297ef4f6d0471c8160f3316ccb6f6a": "APPROVED",
+        "1c6bb17b7a8d458d8a4632a90f60c858": "REJECTED",
+        "31c1c582c32e492d9499fdcb1103274e": "APPROVED",
+        "544548e46dbf413f8c5facdeea3180e2": "REJECTED"
+      },
+      "blockers": [
+        {
+          "courseId": "crs_02",
+          "roomId": "rm_a",
+          "date": "2027-01-07",
+          "start": "12:30",
+          "end": "13:30"
+        },
+        {
+          "courseId": "crs_02",
+          "roomId": "rm_a",
+          "date": "2027-01-21",
+          "start": "13:30",
+          "end": "14:15"
+        },
+        {
+          "courseId": "crs_02",
+          "roomId": "rm_a",
+          "date": "2027-01-28",
+          "start": "10:45",
+          "end": "18:00"
+        }
+      ],
+      "message": "第 4 周（2027-01-28）原教室没有合适空档。可手动选择前后 3 小时以外的时间。",
+      "pagePostsBeforeSubmit": [
+        {
+          "path": "/api/schedule/sessions",
+          "status": 200,
+          "body": {
+            "kind": "CLASS",
+            "rows": [
+              {
+                "courseId": "crs_01",
+                "date": "2027-01-07",
+                "start": "12:30",
+                "end": "13:45",
+                "roomId": "rm_a"
+              },
+              {
+                "courseId": "crs_01",
+                "date": "2027-01-14",
+                "start": "12:45",
+                "end": "14:00",
+                "roomId": "rm_a"
+              },
+              {
+                "courseId": "crs_01",
+                "date": "2027-01-21",
+                "start": "13:15",
+                "end": "14:30",
+                "roomId": "rm_a"
+              },
+              {
+                "courseId": "crs_01",
+                "date": "2027-01-28",
+                "start": "13:45",
+                "end": "15:00",
+                "roomId": "rm_a"
+              }
+            ],
+            "preview": true,
+            "handoff": {
+              "courseId": "crs_01",
+              "revision": 0
+            }
+          },
+          "result": {
+            "conflicts": [
+              {
+                "row": 1,
+                "proposed": "第 1 行 JAVA2026A 2027-01-07 12:30–13:45 明德楼 302",
+                "other": "WEB-101 明德楼 302 上课 2027-01-07 12:30–13:30",
+                "reasons": [
+                  "教师时间冲突",
+                  "同一教室重复安排",
+                  "4 名学生时间冲突"
+                ]
+              },
+              {
+                "row": 3,
+                "proposed": "第 3 行 JAVA2026A 2027-01-21 13:15–14:30 明德楼 302",
+                "other": "WEB-101 明德楼 302 上课 2027-01-21 13:30–14:15",
+                "reasons": [
+                  "教师时间冲突",
+                  "同一教室重复安排",
+                  "4 名学生时间冲突"
+                ]
+              },
+              {
+                "row": 4,
+                "proposed": "第 4 行 JAVA2026A 2027-01-28 13:45–15:00 明德楼 302",
+                "other": "WEB-101 明德楼 302 上课 2027-01-28 10:45–18:00",
+                "reasons": [
+                  "教师时间冲突",
+                  "同一教室重复安排",
+                  "4 名学生时间冲突"
+                ]
+              }
+            ],
+            "saved": [],
+            "approvalRows": [
+              1,
+              2,
+              3,
+              4
+            ]
+          }
+        },
+        {
+          "path": "/api/schedule/suggestions",
+          "status": 200,
+          "body": {
+            "kind": "CLASS",
+            "slot": {
+              "courseId": "crs_01",
+              "date": "2027-01-07",
+              "start": "13:15",
+              "end": "14:30",
+              "roomId": "rm_a"
+            },
+            "weeks": 4
+          },
+          "result": {
+            "weeks": 4,
+            "lastDate": "2027-01-28",
+            "enrolled": 8,
+            "suitableRooms": 2,
+            "roomTooSmall": false,
+            "conflictWeeks": [
+              1,
+              3,
+              4
+            ],
+            "availableStarts": 0,
+            "choices": [],
+            "sameRoom": [],
+            "spread": [],
+            "roomTimeline": [
+              {
+                "start": "10:15:00",
+                "end": "11:30:00",
+                "conflictWeeks": [
+                  4
+                ]
+              },
+              {
+                "start": "10:30:00",
+                "end": "11:45:00",
+                "conflictWeeks": [
+                  4
+                ]
+              },
+              {
+                "start": "10:45:00",
+                "end": "12:00:00",
+                "conflictWeeks": [
+                  4
+                ]
+              },
+              {
+                "start": "11:00:00",
+                "end": "12:15:00",
+                "conflictWeeks": [
+                  4
+                ]
+              },
+              {
+                "start": "11:15:00",
+                "end": "12:30:00",
+                "conflictWeeks": [
+                  4
+                ]
+              },
+              {
+                "start": "11:30:00",
+                "end": "12:45:00",
+                "conflictWeeks": [
+                  1,
+                  4
+                ]
+              },
+              {
+                "start": "11:45:00",
+                "end": "13:00:00",
+                "conflictWeeks": [
+                  1,
+                  4
+                ]
+              },
+              {
+                "start": "12:00:00",
+                "end": "13:15:00",
+                "conflictWeeks": [
+                  1,
+                  4
+                ]
+              },
+              {
+                "start": "12:15:00",
+                "end": "13:30:00",
+                "conflictWeeks": [
+                  1,
+                  4
+                ]
+              },
+              {
+                "start": "12:30:00",
+                "end": "13:45:00",
+                "conflictWeeks": [
+                  1,
+                  3,
+                  4
+                ]
+              },
+              {
+                "start": "12:45:00",
+                "end": "14:00:00",
+                "conflictWeeks": [
+                  1,
+                  3,
+                  4
+                ]
+              },
+              {
+                "start": "13:00:00",
+                "end": "14:15:00",
+                "conflictWeeks": [
+                  1,
+                  3,
+                  4
+                ]
+              },
+              {
+                "start": "13:15:00",
+                "end": "14:30:00",
+                "conflictWeeks": [
+                  1,
+                  3,
+                  4
+                ]
+              },
+              {
+                "start": "13:30:00",
+                "end": "14:45:00",
+                "conflictWeeks": [
+                  3,
+                  4
+                ]
+              },
+              {
+                "start": "13:45:00",
+                "end": "15:00:00",
+                "conflictWeeks": [
+                  3,
+                  4
+                ]
+              },
+              {
+                "start": "14:00:00",
+                "end": "15:15:00",
+                "conflictWeeks": [
+                  3,
+                  4
+                ]
+              },
+              {
+                "start": "14:15:00",
+                "end": "15:30:00",
+                "conflictWeeks": [
+                  4
+                ]
+              },
+              {
+                "start": "14:30:00",
+                "end": "15:45:00",
+                "conflictWeeks": [
+                  4
+                ]
+              },
+              {
+                "start": "14:45:00",
+                "end": "16:00:00",
+                "conflictWeeks": [
+                  4
+                ]
+              },
+              {
+                "start": "15:00:00",
+                "end": "16:15:00",
+                "conflictWeeks": [
+                  4
+                ]
+              },
+              {
+                "start": "15:15:00",
+                "end": "16:30:00",
+                "conflictWeeks": [
+                  4
+                ]
+              },
+              {
+                "start": "15:30:00",
+                "end": "16:45:00",
+                "conflictWeeks": [
+                  4
+                ]
+              },
+              {
+                "start": "15:45:00",
+                "end": "17:00:00",
+                "conflictWeeks": [
+                  4
+                ]
+              },
+              {
+                "start": "16:00:00",
+                "end": "17:15:00",
+                "conflictWeeks": [
+                  4
+                ]
+              },
+              {
+                "start": "16:15:00",
+                "end": "17:30:00",
+                "conflictWeeks": [
+                  4
+                ]
+              }
+            ],
+            "approvalRequired": true,
+            "today": "2026-12-23",
+            "localTime": "19:38:42.5540434"
+          }
+        },
+        {
+          "path": "/api/schedule/suggestions",
+          "status": 200,
+          "body": {
+            "kind": "CLASS",
+            "slot": {
+              "courseId": "crs_01",
+              "date": "2027-01-07",
+              "start": "12:30",
+              "end": "13:45",
+              "roomId": "rm_a"
+            },
+            "weeks": 4
+          },
+          "result": {
+            "weeks": 4,
+            "lastDate": "2027-01-28",
+            "enrolled": 8,
+            "suitableRooms": 2,
+            "roomTooSmall": false,
+            "conflictWeeks": [
+              1,
+              3,
+              4
+            ],
+            "availableStarts": 1,
+            "choices": [
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "09:30:00",
+                "end": "10:45:00",
+                "shiftMinutes": -180
+              }
+            ],
+            "sameRoom": [
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "09:30:00",
+                "end": "10:45:00",
+                "shiftMinutes": -180
+              }
+            ],
+            "spread": [
+              {
+                "roomId": "rm_a",
+                "roomName": "明德楼 302",
+                "capacity": 90,
+                "start": "09:30:00",
+                "end": "10:45:00",
+                "shiftMinutes": -180
+              }
+            ],
+            "roomTimeline": [
+              {
+                "start": "09:30:00",
+                "end": "10:45:00",
+                "conflictWeeks": []
+              },
+              {
+                "start": "09:45:00",
+                "end": "11:00:00",
+                "conflictWeeks": [
+                  4
+                ]
+              },
+              {
+                "start": "10:00:00",
+                "end": "11:15:00",
+                "conflictWeeks": [
+                  4
+                ]
+              },
+              {
+                "start": "10:15:00",
+                "end": "11:30:00",
+                "conflictWeeks": [
+                  4
+                ]
+              },
+              {
+                "start": "10:30:00",
+                "end": "11:45:00",
+                "conflictWeeks": [
+                  4
+                ]
+              },
+              {
+                "start": "10:45:00",
+                "end": "12:00:00",
+                "conflictWeeks": [
+                  4
+                ]
+              },
+              {
+                "start": "11:00:00",
+                "end": "12:15:00",
+                "conflictWeeks": [
+                  4
+                ]
+              },
+              {
+                "start": "11:15:00",
+                "end": "12:30:00",
+                "conflictWeeks": [
+                  4
+                ]
+              },
+              {
+                "start": "11:30:00",
+                "end": "12:45:00",
+                "conflictWeeks": [
+                  1,
+                  4
+                ]
+              },
+              {
+                "start": "11:45:00",
+                "end": "13:00:00",
+                "conflictWeeks": [
+                  1,
+                  4
+                ]
+              },
+              {
+                "start": "12:00:00",
+                "end": "13:15:00",
+                "conflictWeeks": [
+                  1,
+                  4
+                ]
+              },
+              {
+                "start": "12:15:00",
+                "end": "13:30:00",
+                "conflictWeeks": [
+                  1,
+                  4
+                ]
+              },
+              {
+                "start": "12:30:00",
+                "end": "13:45:00",
+                "conflictWeeks": [
+                  1,
+                  3,
+                  4
+                ]
+              },
+              {
+                "start": "12:45:00",
+                "end": "14:00:00",
+                "conflictWeeks": [
+                  1,
+                  3,
+                  4
+                ]
+              },
+              {
+                "start": "13:00:00",
+                "end": "14:15:00",
+                "conflictWeeks": [
+                  1,
+                  3,
+                  4
+                ]
+              },
+              {
+                "start": "13:15:00",
+                "end": "14:30:00",
+                "conflictWeeks": [
+                  1,
+                  3,
+                  4
+                ]
+              },
+              {
+                "start": "13:30:00",
+                "end": "14:45:00",
+                "conflictWeeks": [
+                  3,
+                  4
+                ]
+              },
+              {
+                "start": "13:45:00",
+                "end": "15:00:00",
+                "conflictWeeks": [
+                  3,
+                  4
+                ]
+              },
+              {
+                "start": "14:00:00",
+                "end": "15:15:00",
+                "conflictWeeks": [
+                  3,
+                  4
+                ]
+              },
+              {
+                "start": "14:15:00",
+                "end": "15:30:00",
+                "conflictWeeks": [
+                  4
+                ]
+              },
+              {
+                "start": "14:30:00",
+                "end": "15:45:00",
+                "conflictWeeks": [
+                  4
+                ]
+              },
+              {
+                "start": "14:45:00",
+                "end": "16:00:00",
+                "conflictWeeks": [
+                  4
+                ]
+              },
+              {
+                "start": "15:00:00",
+                "end": "16:15:00",
+                "conflictWeeks": [
+                  4
+                ]
+              },
+              {
+                "start": "15:15:00",
+                "end": "16:30:00",
+                "conflictWeeks": [
+                  4
+                ]
+              },
+              {
+                "start": "15:30:00",
+                "end": "16:45:00",
+                "conflictWeeks": [
+                  4
+                ]
+              }
+            ],
+            "approvalRequired": true,
+            "today": "2026-12-23",
+            "localTime": "19:38:42.5540434"
+          }
+        },
+        {
+          "path": "/api/schedule/suggestions",
+          "status": 200,
+          "body": {
+            "kind": "CLASS",
+            "slot": {
+              "courseId": "crs_01",
+              "date": "2027-01-07",
+              "start": "13:45",
+              "end": "15:00",
+              "roomId": "rm_a"
+            },
+            "weeks": 4
+          },
+          "result": {
+            "weeks": 4,
+            "lastDate": "2027-01-28",
+            "enrolled": 8,
+            "suitableRooms": 2,
+            "roomTooSmall": false,
+            "conflictWeeks": [
+              3,
+              4
+            ],
+            "availableStarts": 0,
+            "choices": [],
+            "sameRoom": [],
+            "spread": [],
+            "roomTimeline": [
+              {
+                "start": "10:45:00",
+                "end": "12:00:00",
+                "conflictWeeks": [
+                  4
+                ]
+              },
+              {
+                "start": "11:00:00",
+                "end": "12:15:00",
+                "conflictWeeks": [
+                  4
+                ]
+              },
+              {
+                "start": "11:15:00",
+                "end": "12:30:00",
+                "conflictWeeks": [
+                  4
+                ]
+              },
+              {
+                "start": "11:30:00",
+                "end": "12:45:00",
+                "conflictWeeks": [
+                  1,
+                  4
+                ]
+              },
+              {
+                "start": "11:45:00",
+                "end": "13:00:00",
+                "conflictWeeks": [
+                  1,
+                  4
+                ]
+              },
+              {
+                "start": "12:00:00",
+                "end": "13:15:00",
+                "conflictWeeks": [
+                  1,
+                  4
+                ]
+              },
+              {
+                "start": "12:15:00",
+                "end": "13:30:00",
+                "conflictWeeks": [
+                  1,
+                  4
+                ]
+              },
+              {
+                "start": "12:30:00",
+                "end": "13:45:00",
+                "conflictWeeks": [
+                  1,
+                  3,
+                  4
+                ]
+              },
+              {
+                "start": "12:45:00",
+                "end": "14:00:00",
+                "conflictWeeks": [
+                  1,
+                  3,
+                  4
+                ]
+              },
+              {
+                "start": "13:00:00",
+                "end": "14:15:00",
+                "conflictWeeks": [
+                  1,
+                  3,
+                  4
+                ]
+              },
+              {
+                "start": "13:15:00",
+                "end": "14:30:00",
+                "conflictWeeks": [
+                  1,
+                  3,
+                  4
+                ]
+              },
+              {
+                "start": "13:30:00",
+                "end": "14:45:00",
+                "conflictWeeks": [
+                  3,
+                  4
+                ]
+              },
+              {
+                "start": "13:45:00",
+                "end": "15:00:00",
+                "conflictWeeks": [
+                  3,
+                  4
+                ]
+              },
+              {
+                "start": "14:00:00",
+                "end": "15:15:00",
+                "conflictWeeks": [
+                  3,
+                  4
+                ]
+              },
+              {
+                "start": "14:15:00",
+                "end": "15:30:00",
+                "conflictWeeks": [
+                  4
+                ]
+              },
+              {
+                "start": "14:30:00",
+                "end": "15:45:00",
+                "conflictWeeks": [
+                  4
+                ]
+              },
+              {
+                "start": "14:45:00",
+                "end": "16:00:00",
+                "conflictWeeks": [
+                  4
+                ]
+              },
+              {
+                "start": "15:00:00",
+                "end": "16:15:00",
+                "conflictWeeks": [
+                  4
+                ]
+              },
+              {
+                "start": "15:15:00",
+                "end": "16:30:00",
+                "conflictWeeks": [
+                  4
+                ]
+              },
+              {
+                "start": "15:30:00",
+                "end": "16:45:00",
+                "conflictWeeks": [
+                  4
+                ]
+              },
+              {
+                "start": "15:45:00",
+                "end": "17:00:00",
+                "conflictWeeks": [
+                  4
+                ]
+              },
+              {
+                "start": "16:00:00",
+                "end": "17:15:00",
+                "conflictWeeks": [
+                  4
+                ]
+              },
+              {
+                "start": "16:15:00",
+                "end": "17:30:00",
+                "conflictWeeks": [
+                  4
+                ]
+              },
+              {
+                "start": "16:30:00",
+                "end": "17:45:00",
+                "conflictWeeks": [
+                  4
+                ]
+              },
+              {
+                "start": "16:45:00",
+                "end": "18:00:00",
+                "conflictWeeks": [
+                  4
+                ]
+              }
+            ],
+            "approvalRequired": true,
+            "today": "2026-12-23",
+            "localTime": "19:38:42.558052"
+          }
+        }
+      ],
+      "afterPreview": {
+        "481242047f7245f3baf2978254a1b779": "REJECTED",
+        "f273f32de93446eb9805e697bd050274": "REJECTED",
+        "f5297ef4f6d0471c8160f3316ccb6f6a": "APPROVED",
+        "1c6bb17b7a8d458d8a4632a90f60c858": "REJECTED",
+        "31c1c582c32e492d9499fdcb1103274e": "APPROVED",
+        "544548e46dbf413f8c5facdeea3180e2": "REJECTED"
+      },
+      "unchanged": true
+    }
+  ],
+  "pageErrors": [],
+  "passed": true,
+  "edge": "159.0.4402.72"
+}

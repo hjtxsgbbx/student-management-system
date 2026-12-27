@@ -28,7 +28,7 @@ const CoverPicker = (() => {
     const keys=matches(name);
     const local=automatic(name);
     const result={key:local,related:keys,source:keys.length?'课名匹配':'专属纹样'};
-    if (keys.length || !name || name.length>100) return result;
+    if (keys.length || !name || Array.from(name.trim()).length>100) return result;
     try {
       const data=await Enterprise.request(view,'POST','/api/course-covers/suggest',{name},false,3000);
       if (!data?.available || !Array.isArray(data.matches)) return result;

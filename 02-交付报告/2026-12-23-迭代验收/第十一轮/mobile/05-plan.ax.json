@@ -1,0 +1,361 @@
+[
+  {
+    "role": "status",
+    "name": "",
+    "live": "polite",
+    "atomic": true
+  },
+  {
+    "role": "status",
+    "name": "",
+    "live": "polite",
+    "atomic": true,
+    "children": [
+      {
+        "role": "none",
+        "name": "",
+        "children": [
+          {
+            "role": "StaticText",
+            "name": "本学期需教务审批。多周课表请交教务统一安排。同一教室可站内送审，换教室时请复制清单。"
+          }
+        ]
+      },
+      {
+        "role": "button",
+        "name": "生成教务清单",
+        "children": [
+          {
+            "role": "StaticText",
+            "name": "生成教务清单"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "role": "Date",
+    "name": "日期",
+    "disabled": true,
+    "children": [
+      {
+        "role": "none",
+        "name": "",
+        "children": [
+          {
+            "role": "generic",
+            "name": "",
+            "children": [
+              {
+                "role": "generic",
+                "name": "",
+                "children": [
+                  {
+                    "role": "spinbutton",
+                    "name": "年 年",
+                    "disabled": true,
+                    "children": [
+                      {
+                        "role": "StaticText",
+                        "name": "2097"
+                      }
+                    ]
+                  },
+                  {
+                    "role": "StaticText",
+                    "name": "/"
+                  },
+                  {
+                    "role": "spinbutton",
+                    "name": "月 月",
+                    "disabled": true,
+                    "children": [
+                      {
+                        "role": "StaticText",
+                        "name": "10"
+                      }
+                    ]
+                  },
+                  {
+                    "role": "StaticText",
+                    "name": "/"
+                  },
+                  {
+                    "role": "spinbutton",
+                    "name": "日 日",
+                    "disabled": true,
+                    "children": [
+                      {
+                        "role": "StaticText",
+                        "name": "04"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "role": "none",
+            "name": ""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "role": "InputTime",
+    "name": "开始时间",
+    "disabled": true,
+    "children": [
+      {
+        "role": "none",
+        "name": "",
+        "children": [
+          {
+            "role": "generic",
+            "name": "",
+            "children": [
+              {
+                "role": "generic",
+                "name": "",
+                "children": [
+                  {
+                    "role": "spinbutton",
+                    "name": "小时 小时",
+                    "disabled": true,
+                    "children": [
+                      {
+                        "role": "StaticText",
+                        "name": "10"
+                      }
+                    ]
+                  },
+                  {
+                    "role": "StaticText",
+                    "name": ":"
+                  },
+                  {
+                    "role": "spinbutton",
+                    "name": "分钟 分钟",
+                    "disabled": true,
+                    "children": [
+                      {
+                        "role": "StaticText",
+                        "name": "30"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "role": "none",
+            "name": ""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "role": "InputTime",
+    "name": "结束时间",
+    "disabled": true,
+    "children": [
+      {
+        "role": "none",
+        "name": "",
+        "children": [
+          {
+            "role": "generic",
+            "name": "",
+            "children": [
+              {
+                "role": "generic",
+                "name": "",
+                "children": [
+                  {
+                    "role": "spinbutton",
+                    "name": "小时 小时",
+                    "disabled": true,
+                    "children": [
+                      {
+                        "role": "StaticText",
+                        "name": "12"
+                      }
+                    ]
+                  },
+                  {
+                    "role": "StaticText",
+                    "name": ":"
+                  },
+                  {
+                    "role": "spinbutton",
+                    "name": "分钟 分钟",
+                    "disabled": true,
+                    "children": [
+                      {
+                        "role": "StaticText",
+                        "name": "00"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "role": "none",
+            "name": ""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "role": "button",
+    "name": "撤销回填",
+    "focused": true,
+    "children": [
+      {
+        "role": "StaticText",
+        "name": "撤销回填"
+      }
+    ]
+  },
+  {
+    "role": "list",
+    "name": "保存前逐周核对",
+    "children": [
+      {
+        "role": "listitem",
+        "name": "",
+        "children": [
+          {
+            "role": "generic",
+            "name": "",
+            "children": [
+              {
+                "role": "StaticText",
+                "name": "第 1 周 · 调整"
+              }
+            ]
+          },
+          {
+            "role": "none",
+            "name": "",
+            "children": [
+              {
+                "role": "StaticText",
+                "name": "2097-10-04 · 10:30–12:00"
+              }
+            ]
+          },
+          {
+            "role": "none",
+            "name": "",
+            "children": [
+              {
+                "role": "StaticText",
+                "name": "明德楼 302"
+              }
+            ]
+          },
+          {
+            "role": "generic",
+            "name": "",
+            "children": [
+              {
+                "role": "StaticText",
+                "name": "推后 90 分钟"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "role": "listitem",
+        "name": "",
+        "children": [
+          {
+            "role": "generic",
+            "name": "",
+            "children": [
+              {
+                "role": "StaticText",
+                "name": "第 2 周 · 调整"
+              }
+            ]
+          },
+          {
+            "role": "none",
+            "name": "",
+            "children": [
+              {
+                "role": "StaticText",
+                "name": "2097-10-11 · 07:30–09:00"
+              }
+            ]
+          },
+          {
+            "role": "none",
+            "name": "",
+            "children": [
+              {
+                "role": "StaticText",
+                "name": "明德楼 302"
+              }
+            ]
+          },
+          {
+            "role": "generic",
+            "name": "",
+            "children": [
+              {
+                "role": "StaticText",
+                "name": "提前 90 分钟"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "role": "listitem",
+        "name": "",
+        "children": [
+          {
+            "role": "generic",
+            "name": "",
+            "children": [
+              {
+                "role": "StaticText",
+                "name": "第 3 周 · 保留"
+              }
+            ]
+          },
+          {
+            "role": "none",
+            "name": "",
+            "children": [
+              {
+                "role": "StaticText",
+                "name": "2097-10-18 · 09:00–10:30"
+              }
+            ]
+          },
+          {
+            "role": "none",
+            "name": "",
+            "children": [
+              {
+                "role": "StaticText",
+                "name": "明德楼 302"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

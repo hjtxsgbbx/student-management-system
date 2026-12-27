@@ -1,0 +1,27 @@
+{
+  "sha256": "f7597a98f45dd75668ccece4b68f8ca55d540a3a4b8170e712ecae2bab97df3f",
+  "testedUtc": "2026-12-23T08:29:28+00:00",
+  "fixture": "H2 verification, one request delayed before dispatch, unmodified server responses",
+  "runs": [
+    {
+      "requestedDelayMs": 0,
+      "loginStatus": 200,
+      "identityStatus": 200,
+      "navigationVisible": true,
+      "actualDelayMs": 0,
+      "releaseToLoginMs": 640,
+      "loginToMeMs": 79,
+      "meToVisibleCheckMs": 171
+    },
+    {
+      "requestedDelayMs": 5500,
+      "loginStatus": 200,
+      "identityStatus": 200,
+      "navigationVisible": true,
+      "actualDelayMs": 5500,
+      "releaseToLoginMs": 125,
+      "loginToMeMs": 16,
+      "meToVisibleCheckMs": 125
+    }
+  ]
+}

@@ -55,6 +55,45 @@
   #catalog-results .course-card h3 {font:600 clamp(20px,1.74vw,27px)/1.34 var(--display);text-wrap:balance;letter-spacing:.01em}
   #catalog-results .course-card .course-code {font:500 12px/1.4 var(--font);letter-spacing:.13em;color:#ffe3ab}
   #catalog-results .course-card .binding-status {font-size:12px;color:#fff2d8d9;line-height:1.6}
+  #catalog-results .course-stats {
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;
+    margin:0;padding:12px 0 9px;border-bottom:1px solid var(--line);
+    font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums;
+  }
+  #catalog-results .course-stats div {
+    display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:1px 6px;min-width:0;
+  }
+  #catalog-results .course-stats div+div {border-inline-start:1px solid var(--line)}
+  #catalog-results .course-stats dd {font-size:16px;font-weight:600;color:var(--ink);margin:0;overflow-wrap:anywhere}
+  .shell[data-view=courses] #catalog-results .course-list th.num {display:table-cell;white-space:nowrap}
+  .shell[data-view=courses] #catalog-results .course-list td:last-child {min-width:129px}
+
+  /* Keep the same three numbers and labels visible when a row needs to wrap. */
+  @media (max-width:960px) {
+    .shell[data-view=courses] #catalog-results .course-list {display:block;min-width:0;width:100%}
+    .shell[data-view=courses] #catalog-results .course-list thead {
+      position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;
+    }
+    #catalog-results .course-list tbody {display:block}
+    #catalog-results .course-list tbody tr {
+      display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;
+      gap:8px 4px;padding:14px 12px;
+    }
+    #catalog-results .course-list tbody tr+tr {border-top:1px solid var(--line)}
+    .shell[data-view=courses] #catalog-results .course-list tbody tr td {
+      min-width:0;width:auto;border:0;padding:0;white-space:normal;overflow-wrap:anywhere;
+    }
+    .shell[data-view=courses] #catalog-results .course-list tbody tr td:first-child {display:none}
+    .shell[data-view=courses] #catalog-results .course-list tbody td:nth-child(2) {grid-column:1/-1;width:auto}
+    .shell[data-view=courses] #catalog-results .course-list tbody td.num {
+      display:flex;flex-wrap:wrap;gap:2px 6px;align-items:baseline;justify-content:center;
+      padding:6px 2px;background:var(--paper);font-weight:600;font-variant-numeric:tabular-nums;
+    }
+    #catalog-results .course-list tbody td.num::before {
+      content:attr(data-label);color:var(--ink-2);font:400 12px/1.5 var(--font);
+    }
+    #catalog-results .course-list tbody td:last-child {grid-column:2/-1;text-align:end}
+  }
   #catalog-results .course-card footer {display:flex;align-items:center;border:0;gap:8px;padding:10px 0;margin:0}
   #catalog-results .course-card .course-counts {
     display:grid;flex:1;gap:7px;justify-content:stretch;min-width:0;margin:0 clamp(5px,1.15vw,22px) 0 0;

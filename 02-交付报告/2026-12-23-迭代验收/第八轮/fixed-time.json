@@ -1,0 +1,36 @@
+{
+  "source": "987a9b4e61414ab8b8da464ffefb7329e7d32719",
+  "zipSHA256": "7beae648bc7f95a1b617bf3c6493f68a6bcd0618a108d3470c845a370a4f04df",
+  "tested": "d48bc81aec24b6c11e6f25a4b0f3df7ad824b3cd5b76ba84bdf64cb6e53fd22d",
+  "commands": [
+    "-o",
+    "-B",
+    "-DskipTests",
+    "-Dproject.build.outputTimestamp=1798020363",
+    "package"
+  ],
+  "scope": "Two fresh paths on one host. Tests skipped in these two packaging checks.",
+  "results": [
+    {
+      "location": "first",
+      "startedUTC": 1798021070,
+      "entries": 563,
+      "bytes": 64019531,
+      "sha256": "bd4314a0e6d05befd8f4366bd5a02611cc9e3ab4f06ec990e1a0382c9d488653",
+      "differentFromTested": [
+        "BOOT-INF/classpath.idx"
+      ]
+    },
+    {
+      "location": "another-location",
+      "startedUTC": 1798021089,
+      "entries": 563,
+      "bytes": 64019531,
+      "sha256": "bd4314a0e6d05befd8f4366bd5a02611cc9e3ab4f06ec990e1a0382c9d488653",
+      "differentFromTested": [
+        "BOOT-INF/classpath.idx"
+      ]
+    }
+  ],
+  "sameArchive": true
+}

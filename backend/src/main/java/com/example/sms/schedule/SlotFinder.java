@@ -1,5 +1,6 @@
 package com.example.sms.schedule;
 
+import com.example.sms.common.Times;
 import com.example.sms.common.ValidationEx;
 import com.example.sms.schedule.ScheduleStore.Course;
 import com.example.sms.schedule.ScheduleStore.Room;
@@ -23,13 +24,15 @@ final class SlotFinder {
     record Choice(String roomId, String roomName, int capacity, LocalTime start, LocalTime end,
                   int shiftMinutes) {}
     record RoomWindow(LocalTime start, LocalTime end, List<Integer> conflictWeeks) {}
+    record MinuteStart(int week, LocalTime start, LocalTime end) {}
     record Plan(int weeks, LocalDate lastDate, int enrolled, int suitableRooms, boolean roomTooSmall,
                 List<Integer> conflictWeeks, int availableStarts, List<Choice> choices,
-                List<Choice> sameRoom, List<Choice> spread, List<RoomWindow> roomTimeline) {}
+                List<Choice> sameRoom, List<Choice> spread, List<RoomWindow> roomTimeline, boolean approvalRequired,
+                LocalDate today, LocalTime localTime, List<MinuteStart> minuteFallback) {}
 
     private SlotFinder() {}
 
-    static Plan find(JdbcTemplate jdbc, Course course, Search search) {
+    static Plan find(JdbcTemplate jdbc, Course course, Search search, boolean approvalRequired) {
         var slot = search.slot();
         var rooms = jdbc.query("SELECT room_id,name,capacity FROM campus_room",
                 (rs, i) -> new Room(rs.getString(1), rs.getString(2), rs.getInt(3)));
@@ -74,12 +77,18 @@ final class SlotFinder {
                 search.sessionId() == null ? "" : search.sessionId(),
                 time(Math.min(LAST_MINUTE, requested + duration + RADIUS)), time(Math.max(0, requested - RADIUS)));
 
+        // Approval cannot start in the past. Keep the full room timeline for subsequent weeks.
+        var now = Times.now();
+        int earliest = 0;
+        if (approvalRequired && !slot.date().isAfter(now.toLocalDate())) {
+            earliest = slot.date().isBefore(now.toLocalDate()) ? LAST_MINUTE + 1 : minute(now.toLocalTime()) + 1;
+        }
         List<Choice> choices = new ArrayList<>();
         // One best room per time. Prefer the requested time, then later before earlier for ties.
         for (int i = 0; i <= 2 * RADIUS / STEP; i++) {
             int offset = (i + 1) / 2 * STEP * (i % 2 == 0 ? -1 : 1);
             int start = requested + offset;
-            if (start < 0 || start + duration > LAST_MINUTE || shared.get(start)) continue;
+            if (start < earliest || start + duration > LAST_MINUTE || shared.get(start)) continue;
             for (Room room : rooms) {
                 BitSet blocked = occupied.get(room.roomId());
                 if (blocked != null && blocked.get(start)) continue;
@@ -97,9 +106,40 @@ final class SlotFinder {
                 timeline.add(new RoomWindow(time(start), time(start + duration), conflictsAt(weekly, start)));
             }
         }
+        List<MinuteStart> fallback = original.capacity() < course.members() ? List.of()
+                : minuteFallback(weekly, requested, duration, earliest);
         return new Plan(search.weeks(), last, course.members(), rooms.size(), original.capacity() < course.members(),
                 conflictsAt(weekly, requested), choices.size(), choices.stream().limit(3).toList(),
-                sameRoom, spread(choices, duration), timeline);
+                sameRoom, spread(choices, duration), timeline, approvalRequired, now.toLocalDate(), now.toLocalTime(),
+                fallback);
+    }
+
+    // Only supplement weeks with no usable grid point. Keep both nearest starts on a tie
+    // so the planner can reduce changes between weeks. No extra queries or course details.
+    private static List<MinuteStart> minuteFallback(BitSet[] weekly, int requested, int duration, int earliest) {
+        List<MinuteStart> result = new ArrayList<>();
+        int upper = Math.min(LAST_MINUTE - duration, requested + RADIUS);
+        for (int i = 0; i < weekly.length; i++) {
+            int lower = Math.max(i == 0 ? earliest : 0, requested - RADIUS);
+            BitSet blocked = weekly[i];
+            boolean hasGridStart = false;
+            for (int t = requested - RADIUS; t <= upper; t += STEP) {
+                if (t >= lower && !blocked.get(t)) {
+                    hasGridStart = true;
+                    break;
+                }
+            }
+            if (hasGridStart || lower > upper) continue;
+            int before = blocked.previousClearBit(requested);
+            int after = blocked.nextClearBit(Math.max(lower, requested));
+            if (after <= upper && (before < lower || after - requested <= requested - before)) {
+                result.add(new MinuteStart(i + 1, time(after), time(after + duration)));
+            }
+            if (before >= lower && (after > upper || requested - before <= after - requested)) {
+                result.add(new MinuteStart(i + 1, time(before), time(before + duration)));
+            }
+        }
+        return result;
     }
 
     private static List<Integer> conflictsAt(BitSet[] weekly, int minute) {

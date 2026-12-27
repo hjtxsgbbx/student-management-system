@@ -1,0 +1,81 @@
+JAR SHA-256 2a1544a98fc3863a193ee5e299beafd1049a5587d4fa4179ac0697ccf44db633
+python -B -X utf8 tools/run_all_tests.py --workers 4 --build-dir target/assessment/release
+[OK]  验收工具与环境隔离：152 passed
+[OK]  JUnit：421 个用例 / 失败 0 / 错误 0
+[OK]  黑盒冒烟：通过 92 项，失败 0 项
+[OK]  原型 E2E：11 passed
+[OK]  成绩册 E2E：7 passed
+[OK]  工作区 UX：28 passed
+[OK]  录分与响应式布局：9 passed
+[OK]  课程深化 UX：43 passed
+[OK]  企业 UI：31 passed
+[OK]  目录交互：31 passed
+[OK]  目录完整流程：8 passed
+[OK]  动效 UI：22 passed
+[OK]  教学洞察：63 passed
+[OK]  导入列映射：5 passed
+[OK]  教务中心：10 passed
+[OK]  排课考勤选课：19 passed
+[OK]  排课交叉试用：14 passed
+[OK]  教务成绩：18 passed
+[OK]  教务恢复：1 passed
+[OK]  批量开课：6 passed
+[OK]  教务筛选：4 passed
+[OK]  教务申请：4 passed
+[OK]  课次学习：3 passed
+[OK]  动效时钟：2 passed
+[OK]  交互与网络：33 passed
+[OK]  慢请求竞态：6 passed
+[OK]  文档一致性：全部一致
+以上为启动测试时的工具组。将 T32、T33 加入固定工具组后单独复测，原组包含在下列结果中，数量不相加。
+197 passed in 29.71s
+PASS directory with 103 hits: page 3, transfer selected
+PASS notifications 26 hits: last page, open oldest, unread = 25
+PASS enrollment page 2, grades via navigation, unpublished score, Back preserves filter
+PASS teacher policy, extra request, row 2 blocked, admin acceptance, move prefill
+4/4 轮课表核验通过，真人记录 0 条。
+PASS offline launchers
+
+Surefire XML 摘要，依次为类、用例、失败、错误、跳过。
+com.example.sms.audit.GradeAuditApiTest 12 0 0 0
+com.example.sms.auth.AccountRecoveryTest 9 0 0 0
+com.example.sms.auth.AssistedRecoveryTest 6 0 0 0
+com.example.sms.auth.AuthApiTest 17 0 0 0
+com.example.sms.auth.AuthConcurrencyTest 8 0 0 0
+com.example.sms.auth.BrowserSessionTest 4 0 0 0
+com.example.sms.auth.EnterpriseAuthApiTest 20 0 0 0
+com.example.sms.auth.ProductionPolicyApiTest 3 0 0 0
+com.example.sms.campus.CampusApiTest 8 0 0 0
+com.example.sms.campus.CourseBatchTest 6 0 0 0
+com.example.sms.campus.CourseLifecycleTest 13 0 0 0
+com.example.sms.campus.OfficeQueriesTest 3 0 0 0
+com.example.sms.campus.ParallelSectionsTest 1 0 0 0
+com.example.sms.campus.PortalPagingTest 2 0 0 0
+com.example.sms.common.ServiceAvailabilityTest 2 0 0 0
+com.example.sms.course.CourseApiTest 14 0 0 0
+com.example.sms.course.CoverApiTest 3 0 0 0
+com.example.sms.DeleteGuardMapperTest 6 0 0 0
+com.example.sms.directory.DirectoryApiTest 23 0 0 0
+com.example.sms.directory.DirectoryOperationsTest 45 0 0 0
+com.example.sms.gradebook.GradebookApiTest 6 0 0 0
+com.example.sms.H2RuntimeIsolationTest 1 0 0 0
+com.example.sms.IdGeneratorTest 3 0 0 0
+com.example.sms.lessons.LessonFlowTest 13 0 0 0
+com.example.sms.results.PublicationRulesTest 4 0 0 0
+com.example.sms.results.ResultsApiTest 16 0 0 0
+com.example.sms.results.ResultsRaceTest 1 0 0 0
+com.example.sms.schedule.AcademicWorkflowTest 21 0 0 0
+com.example.sms.schedule.EnrollmentPreviewTest 4 0 0 0
+com.example.sms.schedule.EnrollmentRulesTest 15 0 0 0
+com.example.sms.schedule.RosterHistoryTest 6 0 0 0
+com.example.sms.schedule.ScheduleApiTest 28 0 0 0
+com.example.sms.schedule.ScheduleConcurrencyTest 3 0 0 0
+com.example.sms.schedule.SectionSwitchTest 9 0 0 0
+com.example.sms.schedule.StudentRemindersTest 3 0 0 0
+com.example.sms.schedule.WaitlistRecheckTest 9 0 0 0
+com.example.sms.student.StudentSelfApiTest 11 0 0 0
+com.example.sms.workspace.RosterAnomalyTest 11 0 0 0
+com.example.sms.workspace.RosterContentionTest 7 0 0 0
+com.example.sms.workspace.RosterIntegrityTest 8 0 0 0
+com.example.sms.workspace.WorkspaceApiTest 29 0 0 0
+com.example.sms.workspace.WriteSnapshotTest 8 0 0 0

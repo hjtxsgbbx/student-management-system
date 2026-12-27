@@ -38,6 +38,25 @@ function api(method, path, body, asBlob = false) {
 
 /* ---------------- 工具 ---------------- */
 
+// A backgrounded tab can sleep across midnight. Sample the school clock on each weekly submission.
+async function checkSchoolStart(request, first) {
+  let clock;
+  try {
+    clock = await request('GET', '/api/schedule/clock');
+  } catch {
+    return '未能核对学校时间，尚未提交。请重试。';
+  }
+  const day = clock?.today, time = clock?.localTime;
+  if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day)
+      || !Number.isFinite(Date.parse(day + 'T00:00:00Z'))
+      || new Date(day + 'T00:00:00Z').toISOString().slice(0,10) !== day
+      || typeof time !== 'string' || !/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,9})?)?$/.test(time)) {
+    return '未能核对学校时间，尚未提交。请重试。';
+  }
+  return first.date < day || (first.date === day && first.start.slice(0,5) <= time.slice(0,5))
+    ? '首周时段已开始，请重新选择时间。' : '';
+}
+
 function esc(s) {
   if (s === null || s === undefined) return '';
   return String(s)
@@ -76,25 +95,45 @@ function shortLabel(name) {
   return s.slice(0, 1);
 }
 
-function toast(msg, bad, background = false) {
+function toast(msg, bad, background = false, kind = '') {
   const host = document.getElementById('toast-host');
   const current = host.firstElementChild;
   if (background && current) {
     // Keep the user's write receipt visible for its full lifetime. A session
     // reset removes the element along with any queued background notice.
-    if (bad || !current.nextNotice?.bad) current.nextNotice = {msg, bad};
+    if (bad || !current.nextNotice?.bad) current.nextNotice = {msg, bad, kind};
     return;
   }
   const el = document.createElement('div');
   el.className = 'toast' + (bad ? ' bad' : '');
+  if (kind) el.dataset.noticeKind = kind;
   el.textContent = msg;
   if (current?.nextNotice) el.nextNotice = current.nextNotice;
   host.replaceChildren(el);
   setTimeout(() => {
     if (!el.isConnected) return;
-    el.remove();
-    if (el.nextNotice) toast(el.nextNotice.msg, el.nextNotice.bad);
+    dismissToast(el);
   }, 2600);
+}
+
+function dismissToast(el) {
+  el.remove();
+  const next = el.nextNotice;
+  if (next) toast(next.msg, next.bad, false, next.kind);
+}
+
+// Carry a still-visible or queued background update into the destination's live region.
+function moveNoticeInline(kind, status) {
+  const current = document.querySelector('#toast-host .toast');
+  if (!status || !current) return;
+  if (current.nextNotice?.kind === kind) {
+    status.textContent = current.nextNotice.msg;
+    delete current.nextNotice;
+  }
+  if (current.dataset.noticeKind === kind) {
+    if (!status.textContent) status.textContent = current.textContent;
+    dismissToast(current);
+  }
 }
 
 function nowText() {

@@ -3,6 +3,8 @@ package com.example.sms.campus;
 import com.example.sms.auth.AuthContext;
 import com.example.sms.auth.CurrentUser;
 import com.example.sms.common.Role;
+import com.example.sms.course.CourseName;
+import org.hibernate.validator.constraints.CodePointLength;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
@@ -102,11 +104,16 @@ public class CampusController {
 
     record Offering(@NotBlank @Size(max=32) String termId, @NotBlank @Size(max=32) String teacherId,
                     @NotBlank @Pattern(regexp="[A-Z0-9-]{2,20}") String code,
-                    @NotBlank @Size(max=100) String name,
+                    @NotBlank @CodePointLength(max=CourseName.MAX_CODE_POINTS, message="课程名称最多 100 个字符") String name,
                     @NotNull @Min(1) @Max(5000) Integer capacity,
                     @NotNull @Digits(integer=3,fraction=1) @DecimalMin("0.1") BigDecimal credits,
                     @Size(max=32) String existingId, String coverKey,
-                    LocalDate addOpensOn, LocalDate addClosesOn, LocalDate dropClosesOn) {}
+                    LocalDate addOpensOn, LocalDate addClosesOn, LocalDate dropClosesOn) {
+        Offering {
+            // An existing course's name is an exact concurrency check, not an edit.
+            if (existingId == null || existingId.isBlank()) name = CourseName.trim(name);
+        }
+    }
 
     @PostMapping("/offerings")
     public Map<String,String> offering(@Valid @RequestBody Offering input) {
@@ -115,10 +122,14 @@ public class CampusController {
 
     record OfferingEdit(@NotBlank @Size(max=32) String expectedTeacherId, @NotNull @Min(0) Integer revision,
                         @NotBlank @Pattern(regexp="[A-Z0-9-]{2,20}") String code,
-                        @NotBlank @Size(max=100) String name,
+                        @NotBlank @CodePointLength(max=CourseName.MAX_CODE_POINTS, message="课程名称最多 100 个字符") String name,
                         @Min(value=1,message="选课容量至少为 1 人") @Max(value=5000,message="选课容量不能超过 5000 人")
                         @Digits(integer=4,fraction=0,message="选课容量须为 1 至 5000 的整数") BigDecimal capacity,
-                        LocalDate addOpensOn, LocalDate addClosesOn, LocalDate dropClosesOn) {}
+                        LocalDate addOpensOn, LocalDate addClosesOn, LocalDate dropClosesOn) {
+        OfferingEdit {
+            name = CourseName.trim(name);
+        }
+    }
 
     @PutMapping("/offerings/{id}")
     public Map<String,Integer> editOffering(@PathVariable String id, @Valid @RequestBody OfferingEdit input) {

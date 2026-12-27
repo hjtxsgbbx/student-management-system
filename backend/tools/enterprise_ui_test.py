@@ -288,6 +288,7 @@ def auth_options(**overrides):
 
 def mock_identity(page, role="TEACHER"):
     me = {
+        "userId": "teacher-a" if role == "TEACHER" else "student-b",
         "role": role, "name": "教师甲" if role == "TEACHER" else "学生乙",
         "navigation": ([{"key": "courses", "label": "我的课程", "to": "/teacher/courses"},
                         {"key": "directory", "label": "班级与学生目录", "to": "/teacher/classes"}]
@@ -299,7 +300,7 @@ def mock_identity(page, role="TEACHER"):
     }
     page.route("**/api/auth/login", lambda route: route.fulfill(
         json={"user": me,
-              "redirectTo": "/teacher/dashboard" if role == "TEACHER" else "/student/today"}))
+              "redirectTo": "/teacher/dashboard" if role == "TEACHER" else "/student/grades"}))
     page.route("**/api/me", lambda route: route.fulfill(json=me, headers={"X-CSRF-Token": role + "-proof"}))
     page.route("**/api/campus/overview", lambda route: route.fulfill(json={"courses": [], "sessions": [], "notices": []}))
     page.route("**/api/campus/notices?size=1", lambda route: route.fulfill(json={"notices": [], "unread": 0}))
@@ -417,8 +418,8 @@ def test_client_other_tab_login_preserves_shared_session(client_page, static_bas
         tab.route("**/api/auth/options", lambda route: route.fulfill(json=auth_options()))
         if role == "STUDENT":
             tab.route("**/api/student/me", lambda route: route.fulfill(json={
-                "name": "学生乙", "sno": "20260001", "classId": None, "classLabel": "测试班"}))
-            tab.route("**/api/student/courses", lambda route: route.fulfill(json={"items": []}))
+                "studentId": "student-b", "name": "学生乙", "sno": "20260001", "classId": "class-b", "className": "测试班"}))
+            tab.route("**/api/student/courses", lambda route: route.fulfill(json={"studentId": "student-b", "items": [], "total": 0, "passLine": 60}))
     waiting.goto(static_base_url + "/#/" + public_route)
     expect(waiting.locator("#login-form" if public_route == "login" else "#register-form")).to_be_visible()
     waiting.evaluate("""() => {
@@ -433,9 +434,12 @@ def test_client_other_tab_login_preserves_shared_session(client_page, static_bas
         signing_in.click("#login-btn")
     waiting.wait_for_function("window.__sessionEvents.includes('opened')")
     assert waiting.evaluate("window.__sessionEvents") == ["opened"]
-    destination = "/#/teacher/dashboard" if role == "TEACHER" else "/#/student/today"
+    destination = "/#/teacher/dashboard" if role == "TEACHER" else "/#/student/grades"
     for tab in (waiting, signing_in):
         expect(tab).to_have_url(static_base_url + destination)
+        if role == "STUDENT":
+            expect(tab.locator(".results-list .study-kicker")).to_contain_text("20260001")
+            expect(tab.locator(".results-list")).to_contain_text("还没有加入任何课程")
         expect(tab.locator(".userbar")).to_contain_text("教师甲" if role == "TEACHER" else "学生乙")
         assert tab.evaluate("Store.csrf") == role + "-proof"
         assert tab.evaluate("localStorage.getItem('sms.token')") is None
@@ -491,11 +495,11 @@ def test_client_old_logout_cannot_clear_later_login(client_page, static_base_url
     expect(page.locator("#login-form")).to_be_visible()
     mock_identity(page, "STUDENT")
     page.route("**/api/student/me", lambda route: route.fulfill(json={
-        "name": "学生乙", "sno": "20260001", "classId": None, "classLabel": "测试班"}))
-    page.route("**/api/student/courses", lambda route: route.fulfill(json={"items": []}))
+        "studentId": "student-b", "name": "学生乙", "sno": "20260001", "classId": "class-b", "className": "测试班"}))
+    page.route("**/api/student/courses", lambda route: route.fulfill(json={"studentId": "student-b", "items": [], "total": 0, "passLine": 60}))
     login(page, STUDENT)
     finish_deferred(page, payload={"loggedOut": True}, status=status)
-    expect(page).to_have_url(static_base_url + "/#/student/today")
+    expect(page).to_have_url(static_base_url + "/#/student/grades")
     expect(page.locator(".userbar")).to_contain_text("学生乙")
     assert page.evaluate("Store.csrf") == "STUDENT-proof"
 
@@ -520,7 +524,7 @@ def test_client_old_course_response_cannot_replace_new_route(client_page, static
 @pytest.mark.parametrize("status", [200, 401])
 def test_client_old_login_response_cannot_overwrite_next_login(client_page, static_base_url, status):
     page = client_page
-    mock_identity(page)
+    teacher = mock_identity(page)
     page.goto(static_base_url + "/#/login")
     defer_fetch(page, "/api/auth/login")
     page.fill("#loginName", "old-user")
@@ -532,9 +536,9 @@ def test_client_old_login_response_cannot_overwrite_next_login(client_page, stat
     page.fill("#password", "123456")
     page.click("#login-btn")
     page.wait_for_function("window.__deferred.length === 2")
-    finish_deferred(page, index=1, payload={"user": {"role": "TEACHER"}})
+    finish_deferred(page, index=1, payload={"user": teacher})
     expect(page).to_have_url(static_base_url + "/#/teacher/dashboard")
-    finish_deferred(page, index=0, payload={"user": {"role": "STUDENT"}}, status=status)
+    finish_deferred(page, index=0, payload={"user": {"role": "STUDENT", "userId": "student-b"}}, status=status)
     assert page.evaluate("Store.csrf") == "TEACHER-proof"
     expect(page.locator(".userbar")).to_contain_text("教师甲")
 
@@ -566,12 +570,12 @@ def test_client_old_security_response_cannot_expire_new_account(client_page, sta
     expect(page.locator("#login-form")).to_be_visible()
     me = mock_identity(page, "STUDENT")
     page.route("**/api/student/me", lambda route: route.fulfill(json={
-        "name": "学生乙", "sno": "20260001", "classId": None, "classLabel": "测试班"}))
-    page.route("**/api/student/courses", lambda route: route.fulfill(json={"items": []}))
+        "studentId": "student-b", "name": "学生乙", "sno": "20260001", "classId": "class-b", "className": "测试班"}))
+    page.route("**/api/student/courses", lambda route: route.fulfill(json={"studentId": "student-b", "items": [], "total": 0, "passLine": 60}))
     login(page, STUDENT)
-    expect(page).to_have_url(static_base_url + "/#/student/today")
+    expect(page).to_have_url(static_base_url + "/#/student/grades")
     finish_deferred(page, payload={"items": []}, status=status)
-    expect(page).to_have_url(static_base_url + "/#/student/today")
+    expect(page).to_have_url(static_base_url + "/#/student/grades")
     expect(page.locator(".userbar")).to_contain_text("学生乙")
     expect(page.get_by_role("link", name="教学历史")).to_have_count(0)
     assert page.evaluate("Store.csrf") == "STUDENT-proof"

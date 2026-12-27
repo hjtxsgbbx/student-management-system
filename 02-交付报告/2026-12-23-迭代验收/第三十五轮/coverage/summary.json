@@ -1,0 +1,386 @@
+{
+  "run": {
+    "startedUtc": "2026-12-24T00:04:28+00:00",
+    "passed": true,
+    "sourceZipSha256": "73ea078ec4ee988b2510b7fbbaab33a931c38cd6eda19f8efa7c22b6aba32aa3",
+    "jarSha256": "d75f6747d23dbf2d7588247eb8e4adc51d9d33b495b1a3905f1fbe0f323b89d3",
+    "agentSha256": "3fb76eea65f81bd9415202bab34b6571728841dff1ab8e6bbe81adc2e299face",
+    "pluginVersion": "0.8.14",
+    "mode": "package",
+    "mavenArgs": [
+      "-o",
+      "-B",
+      "-Dmaven.repo.local=../repo",
+      "-DargLine=-Xms32m -Xmx512m -XX:+UseSerialGC -XX:ActiveProcessorCount=2 -javaagent:../agent.jar=destfile=target/jacoco.exec,append=false,includes=com.example.sms.*,sessionid=Folio-R35-JUnit",
+      "package",
+      "org.jacoco:jacoco-maven-plugin:0.8.14:report"
+    ],
+    "mavenExit": 0,
+    "rebuiltJarSha256": "d75f6747d23dbf2d7588247eb8e4adc51d9d33b495b1a3905f1fbe0f323b89d3",
+    "endedUtc": "2026-12-24T00:12:28+00:00"
+  },
+  "javaListSha256": "4a50950ebd78aa60bf7f31ac63de7e826d603ddd95dec874b395374431a21803",
+  "classListSha256": "3f62793bc7ec999e9cdc178835e1fae6cca8c1fde20f834d0fca2838e4f3331c",
+  "sameAsR34": {
+    "mainJavaFiles": 146,
+    "testJavaFiles": 43,
+    "classFiles": 299
+  },
+  "measurements": {
+    "overall": {
+      "INSTRUCTION": {
+        "covered": 37632,
+        "missed": 1881,
+        "total": 39513,
+        "percent": 95.24
+      },
+      "BRANCH": {
+        "covered": 3210,
+        "missed": 588,
+        "total": 3798,
+        "percent": 84.52
+      },
+      "LINE": {
+        "covered": 5296,
+        "missed": 250,
+        "total": 5546,
+        "percent": 95.49
+      },
+      "CLASS": {
+        "covered": 279,
+        "missed": 7,
+        "total": 286,
+        "percent": 97.55
+      }
+    },
+    "focus": {
+      "auth/AuthService": {
+        "INSTRUCTION": {
+          "covered": 828,
+          "missed": 23,
+          "total": 851,
+          "percent": 97.3
+        },
+        "BRANCH": {
+          "covered": 99,
+          "missed": 22,
+          "total": 121,
+          "percent": 81.82
+        },
+        "LINE": {
+          "covered": 148,
+          "missed": 1,
+          "total": 149,
+          "percent": 99.33
+        },
+        "CLASS": {
+          "covered": 1,
+          "missed": 0,
+          "total": 1,
+          "percent": 100.0
+        }
+      },
+      "directory/DirectoryOperationsService": {
+        "INSTRUCTION": {
+          "covered": 673,
+          "missed": 16,
+          "total": 689,
+          "percent": 97.68
+        },
+        "BRANCH": {
+          "covered": 62,
+          "missed": 4,
+          "total": 66,
+          "percent": 93.94
+        },
+        "LINE": {
+          "covered": 118,
+          "missed": 1,
+          "total": 119,
+          "percent": 99.16
+        },
+        "CLASS": {
+          "covered": 1,
+          "missed": 0,
+          "total": 1,
+          "percent": 100.0
+        }
+      },
+      "workspace/ScoresheetService": {
+        "INSTRUCTION": {
+          "covered": 1324,
+          "missed": 58,
+          "total": 1382,
+          "percent": 95.8
+        },
+        "BRANCH": {
+          "covered": 137,
+          "missed": 21,
+          "total": 158,
+          "percent": 86.71
+        },
+        "LINE": {
+          "covered": 236,
+          "missed": 7,
+          "total": 243,
+          "percent": 97.12
+        },
+        "CLASS": {
+          "covered": 1,
+          "missed": 0,
+          "total": 1,
+          "percent": 100.0
+        }
+      },
+      "gradebook/GradebookService": {
+        "INSTRUCTION": {
+          "covered": 372,
+          "missed": 21,
+          "total": 393,
+          "percent": 94.66
+        },
+        "BRANCH": {
+          "covered": 46,
+          "missed": 13,
+          "total": 59,
+          "percent": 77.97
+        },
+        "LINE": {
+          "covered": 57,
+          "missed": 3,
+          "total": 60,
+          "percent": 95.0
+        },
+        "CLASS": {
+          "covered": 1,
+          "missed": 0,
+          "total": 1,
+          "percent": 100.0
+        }
+      },
+      "results/ResultPublication": {
+        "INSTRUCTION": {
+          "covered": 434,
+          "missed": 7,
+          "total": 441,
+          "percent": 98.41
+        },
+        "BRANCH": {
+          "covered": 67,
+          "missed": 3,
+          "total": 70,
+          "percent": 95.71
+        },
+        "LINE": {
+          "covered": 51,
+          "missed": 1,
+          "total": 52,
+          "percent": 98.08
+        },
+        "CLASS": {
+          "covered": 3,
+          "missed": 0,
+          "total": 3,
+          "percent": 100.0
+        }
+      },
+      "results/ReviewController": {
+        "INSTRUCTION": {
+          "covered": 1066,
+          "missed": 112,
+          "total": 1178,
+          "percent": 90.49
+        },
+        "BRANCH": {
+          "covered": 90,
+          "missed": 6,
+          "total": 96,
+          "percent": 93.75
+        },
+        "LINE": {
+          "covered": 130,
+          "missed": 5,
+          "total": 135,
+          "percent": 96.3
+        },
+        "CLASS": {
+          "covered": 8,
+          "missed": 1,
+          "total": 9,
+          "percent": 88.89
+        }
+      },
+      "results/TranscriptService": {
+        "INSTRUCTION": {
+          "covered": 978,
+          "missed": 51,
+          "total": 1029,
+          "percent": 95.04
+        },
+        "BRANCH": {
+          "covered": 57,
+          "missed": 9,
+          "total": 66,
+          "percent": 86.36
+        },
+        "LINE": {
+          "covered": 111,
+          "missed": 6,
+          "total": 117,
+          "percent": 94.87
+        },
+        "CLASS": {
+          "covered": 12,
+          "missed": 0,
+          "total": 12,
+          "percent": 100.0
+        }
+      },
+      "schedule/EnrollmentService": {
+        "INSTRUCTION": {
+          "covered": 875,
+          "missed": 0,
+          "total": 875,
+          "percent": 100.0
+        },
+        "BRANCH": {
+          "covered": 98,
+          "missed": 4,
+          "total": 102,
+          "percent": 96.08
+        },
+        "LINE": {
+          "covered": 138,
+          "missed": 0,
+          "total": 138,
+          "percent": 100.0
+        },
+        "CLASS": {
+          "covered": 4,
+          "missed": 0,
+          "total": 4,
+          "percent": 100.0
+        }
+      },
+      "schedule/WaitlistRecheck": {
+        "INSTRUCTION": {
+          "covered": 86,
+          "missed": 0,
+          "total": 86,
+          "percent": 100.0
+        },
+        "BRANCH": {
+          "covered": 4,
+          "missed": 0,
+          "total": 4,
+          "percent": 100.0
+        },
+        "LINE": {
+          "covered": 17,
+          "missed": 0,
+          "total": 17,
+          "percent": 100.0
+        },
+        "CLASS": {
+          "covered": 1,
+          "missed": 0,
+          "total": 1,
+          "percent": 100.0
+        }
+      },
+      "schedule/AcademicRequests": {
+        "INSTRUCTION": {
+          "covered": 3583,
+          "missed": 205,
+          "total": 3788,
+          "percent": 94.59
+        },
+        "BRANCH": {
+          "covered": 426,
+          "missed": 131,
+          "total": 557,
+          "percent": 76.48
+        },
+        "LINE": {
+          "covered": 455,
+          "missed": 18,
+          "total": 473,
+          "percent": 96.19
+        },
+        "CLASS": {
+          "covered": 12,
+          "missed": 0,
+          "total": 12,
+          "percent": 100.0
+        }
+      },
+      "schedule/SlotFinder": {
+        "INSTRUCTION": {
+          "covered": 716,
+          "missed": 14,
+          "total": 730,
+          "percent": 98.08
+        },
+        "BRANCH": {
+          "covered": 58,
+          "missed": 6,
+          "total": 64,
+          "percent": 90.62
+        },
+        "LINE": {
+          "covered": 81,
+          "missed": 1,
+          "total": 82,
+          "percent": 98.78
+        },
+        "CLASS": {
+          "covered": 4,
+          "missed": 0,
+          "total": 4,
+          "percent": 100.0
+        }
+      },
+      "schedule/AttendanceService": {
+        "INSTRUCTION": {
+          "covered": 897,
+          "missed": 5,
+          "total": 902,
+          "percent": 99.45
+        },
+        "BRANCH": {
+          "covered": 59,
+          "missed": 1,
+          "total": 60,
+          "percent": 98.33
+        },
+        "LINE": {
+          "covered": 88,
+          "missed": 0,
+          "total": 88,
+          "percent": 100.0
+        },
+        "CLASS": {
+          "covered": 7,
+          "missed": 0,
+          "total": 7,
+          "percent": 100.0
+        }
+      }
+    },
+    "session": {
+      "id": "Folio-R35-JUnit",
+      "start": "1798070801912",
+      "dump": "1798071125385"
+    },
+    "sourceFiles": 146,
+    "xmlClasses": 297
+  },
+  "sha256": {
+    "jacoco.exec": "cf6f3bdbafa9331ecc721a2245e95b65c31d86da3d2deb562e656fd552f23153",
+    "jacoco.csv": "f3c00c8864fc6e1da2684e949210289055d61e952146b05e7a5376521f3d94a6",
+    "jacoco.xml": "1da5d319a102ef242b09d4cf0879d5867ae74ca5cf46314d6e48cb9f522b8b63",
+    "tests.json": "ffdbc3c3d683b66006fc64260949445f2487442ec3b940ceb35ccfec53329bb1",
+    "classes.json": "8bc264a4df369cfee563a6352acf10d039553e7baf5079325ebd3410791acffd",
+    "attempts.json": "1e5aa12e77ad251fba1a3ae6e397a18c15be71b62c2d0a7b0b9ea4f21f2684a4"
+  }
+}

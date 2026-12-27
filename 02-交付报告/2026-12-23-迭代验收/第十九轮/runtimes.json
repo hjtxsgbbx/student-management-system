@@ -1,0 +1,3304 @@
+{
+  "pytest": "8.3.4",
+  "suites": {
+    "academic_ui_test": {
+      "source": "f0b84231defac7a657e3a6ed4f79ab2be9fef92097d7f0af0f8875dd9410699a",
+      "tests": {
+        "test_academic_journeys": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "campus_engine"
+          ]
+        },
+        "test_teachers_review_changes_before_writing": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "campus_engine"
+          ]
+        },
+        "test_rescheduled_session_requires_reselection_before_request": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "campus_engine"
+          ]
+        },
+        "test_protected_class_requires_explicit_release": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "campus_engine"
+          ]
+        },
+        "test_roster_history_protects_old_tabs": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "campus_engine"
+          ]
+        }
+      }
+    },
+    "assisted_recovery_ui_test": {
+      "source": "40d407a5502121b4a6d16d4360ddab36d35cc04fae6ef775042675d01410a148",
+      "tests": {
+        "test_staff_issue_and_student_reset_are_separate_browser_sessions": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser"
+          ]
+        }
+      }
+    },
+    "atmosphere_ui_test": {
+      "source": "7658976074add69236cfed1bb5777476f0e9c9619d023ebe13a47d39e449c90d",
+      "tests": {
+        "test_login_has_drawn_depth_scene_without_replacing_text_or_campus": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "atmosphere_page",
+            "browser",
+            "request"
+          ]
+        },
+        "test_compact_hero_is_separate_from_real_content_and_idempotent[teacher]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "atmosphere_page",
+            "browser",
+            "kind",
+            "request"
+          ]
+        },
+        "test_compact_hero_is_separate_from_real_content_and_idempotent[student]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "atmosphere_page",
+            "browser",
+            "kind",
+            "request"
+          ]
+        },
+        "test_pause_persists_only_one_motion_setting_and_static_frame": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "atmosphere_page",
+            "browser",
+            "request"
+          ]
+        },
+        "test_live_reduced_motion_wins_over_manual_enable[atmosphere_page0]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "atmosphere_page",
+            "browser",
+            "request"
+          ]
+        },
+        "test_paused_surface_updates_system_policy_without_resuming[atmosphere_page0]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "atmosphere_page",
+            "browser",
+            "request"
+          ]
+        },
+        "test_capability_fallback_keeps_page_operable[blocked-storage]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "atmosphere_page",
+            "browser",
+            "request"
+          ]
+        },
+        "test_capability_fallback_keeps_page_operable[no-canvas]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "atmosphere_page",
+            "browser",
+            "request"
+          ]
+        },
+        "test_capability_fallback_keeps_page_operable[context-throws]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "atmosphere_page",
+            "browser",
+            "request"
+          ]
+        },
+        "test_hidden_and_out_of_view_stop_all_scene_frames": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "atmosphere_page",
+            "browser",
+            "request"
+          ]
+        },
+        "test_route_and_same_route_repaints_dispose_previous_instances": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "atmosphere_page",
+            "browser",
+            "request"
+          ]
+        },
+        "test_cards_use_individual_rotate_and_return_to_rest_without_click_interference": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "atmosphere_page",
+            "browser",
+            "request"
+          ]
+        },
+        "test_resize_and_mobile_scene_stay_inside_viewport[320]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "atmosphere_page",
+            "browser",
+            "request",
+            "width"
+          ]
+        },
+        "test_resize_and_mobile_scene_stay_inside_viewport[390]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "atmosphere_page",
+            "browser",
+            "request",
+            "width"
+          ]
+        },
+        "test_resize_and_mobile_scene_stay_inside_viewport[1440]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "atmosphere_page",
+            "browser",
+            "request",
+            "width"
+          ]
+        },
+        "test_touch_has_low_intensity_no_follow_and_capped_dpr[atmosphere_page0]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "atmosphere_page",
+            "browser",
+            "request"
+          ]
+        },
+        "test_atmosphere_javascript_syntax_and_headless_motion_policy": {
+          "runtime": "node",
+          "fixtures": []
+        },
+        "test_mock_preview_screenshots": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "atmosphere_page",
+            "browser",
+            "request"
+          ]
+        },
+        "test_context_loss_falls_back_and_restores_without_duplicate_loops": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "atmosphere_page",
+            "browser",
+            "request"
+          ]
+        },
+        "test_sprite_failure_falls_back_once_and_keeps_login_operable[atmosphere_page0]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "atmosphere_page",
+            "browser",
+            "request"
+          ]
+        },
+        "test_sprite_failure_falls_back_once_and_keeps_login_operable[atmosphere_page1]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "atmosphere_page",
+            "browser",
+            "request"
+          ]
+        },
+        "test_context_restore_keeps_observer_clipped_scene_stopped[atmosphere_page0]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "atmosphere_page",
+            "browser",
+            "request"
+          ]
+        }
+      }
+    },
+    "board_studio_ui_test": {
+      "source": "90e5ef010d6c2ebd75a77a0f1a928d8738584f7ff37bb41dd9090b34e2146950",
+      "tests": {
+        "test_board_includes_next_lesson_and_preserves_it_across_filters": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser"
+          ]
+        },
+        "test_distribution_uses_scored_count_and_keeps_queue_on_mode_changes": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser"
+          ]
+        },
+        "test_teacher_workbench_retains_legacy_contract_and_aggregate_counts": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser"
+          ]
+        },
+        "test_status_definitions_keep_empty_separate_from_ready[all-6-14 / 21]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser",
+            "count",
+            "recorded",
+            "status"
+          ]
+        },
+        "test_status_definitions_keep_empty_separate_from_ready[missing-1-3 / 10]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser",
+            "count",
+            "recorded",
+            "status"
+          ]
+        },
+        "test_status_definitions_keep_empty_separate_from_ready[ready-2-5 / 5]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser",
+            "count",
+            "recorded",
+            "status"
+          ]
+        },
+        "test_status_definitions_keep_empty_separate_from_ready[published-1-6 / 6]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser",
+            "count",
+            "recorded",
+            "status"
+          ]
+        },
+        "test_status_definitions_keep_empty_separate_from_ready[empty-2-0 / 0]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser",
+            "count",
+            "recorded",
+            "status"
+          ]
+        },
+        "test_combined_course_status_search_updates_all_visible_metrics": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser"
+          ]
+        },
+        "test_search_supports_course_class_code_and_words[A \\u6570\\u636e-2]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser",
+            "expected",
+            "query"
+          ]
+        },
+        "test_search_supports_course_class_code_and_words[  \\u8ba1\\u79d1  \\u4e8c\\u73ed  -1]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser",
+            "expected",
+            "query"
+          ]
+        },
+        "test_search_supports_course_class_code_and_words[c-b-2]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser",
+            "expected",
+            "query"
+          ]
+        },
+        "test_empty_search_is_actionable_and_reset_preserves_focus": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser"
+          ]
+        },
+        "test_sorts_are_deterministic_and_continuation_remains_prioritized[priority-g-a1]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser",
+            "first",
+            "sort"
+          ]
+        },
+        "test_sorts_are_deterministic_and_continuation_remains_prioritized[progress-g-a1]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser",
+            "first",
+            "sort"
+          ]
+        },
+        "test_sorts_are_deterministic_and_continuation_remains_prioritized[course-g-a1]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser",
+            "first",
+            "sort"
+          ]
+        },
+        "test_comparison_has_real_text_bars_and_view_survives_reload": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser"
+          ]
+        },
+        "test_url_is_shareable_without_router_remounts_or_typing_focus_loss": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser"
+          ]
+        },
+        "test_malicious_query_is_bounded_allowlisted_escaped_and_canonical[query0]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser",
+            "query"
+          ]
+        },
+        "test_malicious_query_is_bounded_allowlisted_escaped_and_canonical[query1]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser",
+            "query"
+          ]
+        },
+        "test_malicious_query_is_bounded_allowlisted_escaped_and_canonical[query2]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser",
+            "query"
+          ]
+        },
+        "test_malformed_percent_query_does_not_break_board": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser"
+          ]
+        },
+        "test_csv_contains_only_filtered_aggregate_rows_and_protects_formulas": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser"
+          ]
+        },
+        "test_no_courses_keeps_refresh_and_zero_state_operable": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser"
+          ]
+        },
+        "test_refresh_preserves_filters_focus_and_uses_latest_response[200]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser",
+            "old_status"
+          ]
+        },
+        "test_refresh_preserves_filters_focus_and_uses_latest_response[401]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser",
+            "old_status"
+          ]
+        },
+        "test_refresh_preserves_filters_focus_and_uses_latest_response[503]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser",
+            "old_status"
+          ]
+        },
+        "test_late_response_cannot_mutate_new_route_or_session[200]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser",
+            "status"
+          ]
+        },
+        "test_late_response_cannot_mutate_new_route_or_session[401]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser",
+            "status"
+          ]
+        },
+        "test_late_response_cannot_mutate_new_route_or_session[503]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser",
+            "status"
+          ]
+        },
+        "test_refresh_failure_keeps_snapshot_and_retry_filters": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser"
+          ]
+        },
+        "test_mobile_controls_comparison_keyboard_and_no_horizontal_overflow[320]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser",
+            "width"
+          ]
+        },
+        "test_mobile_controls_comparison_keyboard_and_no_horizontal_overflow[390]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser",
+            "width"
+          ]
+        },
+        "test_mobile_controls_comparison_keyboard_and_no_horizontal_overflow[1440]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser",
+            "width"
+          ]
+        },
+        "test_initial_failure_is_retryable_without_losing_url_state": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser"
+          ]
+        },
+        "test_filter_edit_during_one_refresh_keeps_response_in_scope": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser"
+          ]
+        },
+        "test_same_mount_session_change_rejects_late_unauthorized_response[token]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser",
+            "replacement"
+          ]
+        },
+        "test_same_mount_session_change_rejects_late_unauthorized_response[identity]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser",
+            "replacement"
+          ]
+        },
+        "test_same_route_remount_ignores_old_response_and_does_not_duplicate_controls": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser"
+          ]
+        },
+        "test_refresh_rejects_malformed_payload_without_erasing_valid_snapshot": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser"
+          ]
+        },
+        "test_hostile_aggregate_labels_and_group_identifiers_are_escaped": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser"
+          ]
+        },
+        "test_csv_neutralizes_each_formula_and_control_prefix[=1+1]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser",
+            "prefix"
+          ]
+        },
+        "test_csv_neutralizes_each_formula_and_control_prefix[+cmd]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser",
+            "prefix"
+          ]
+        },
+        "test_csv_neutralizes_each_formula_and_control_prefix[-42]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser",
+            "prefix"
+          ]
+        },
+        "test_csv_neutralizes_each_formula_and_control_prefix[@SUM(1,2)]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser",
+            "prefix"
+          ]
+        },
+        "test_csv_neutralizes_each_formula_and_control_prefix[ \\t=1]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser",
+            "prefix"
+          ]
+        },
+        "test_csv_neutralizes_each_formula_and_control_prefix[\\n=1]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser",
+            "prefix"
+          ]
+        },
+        "test_csv_neutralizes_each_formula_and_control_prefix[\\r+1]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser",
+            "prefix"
+          ]
+        },
+        "test_csv_neutralizes_each_formula_and_control_prefix[\\tplain]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser",
+            "prefix"
+          ]
+        },
+        "test_csv_neutralizes_each_formula_and_control_prefix[  -1]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser",
+            "prefix"
+          ]
+        },
+        "test_csv_neutralizes_each_formula_and_control_prefix[\\ufeff=1]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser",
+            "prefix"
+          ]
+        },
+        "test_csv_neutralizes_each_formula_and_control_prefix[\\x00=1]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser",
+            "prefix"
+          ]
+        },
+        "test_current_session_unauthorized_refresh_still_expires_login": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser"
+          ]
+        },
+        "test_filter_url_back_forward_uses_existing_router": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser"
+          ]
+        },
+        "test_narrow_queue_gives_course_name_a_readable_column[list-320]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser",
+            "view",
+            "width"
+          ]
+        },
+        "test_narrow_queue_gives_course_name_a_readable_column[list-390]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser",
+            "view",
+            "width"
+          ]
+        },
+        "test_narrow_queue_gives_course_name_a_readable_column[compare-320]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser",
+            "view",
+            "width"
+          ]
+        },
+        "test_narrow_queue_gives_course_name_a_readable_column[compare-390]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser",
+            "view",
+            "width"
+          ]
+        },
+        "test_published_empty_group_keeps_publication_label_filter_and_csv": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser"
+          ]
+        },
+        "test_clearing_filters_after_initial_error_keeps_unknown_data_state": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser"
+          ]
+        },
+        "test_board_pickers_follow_theme_and_keep_native_keyboard[320]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser",
+            "width"
+          ]
+        },
+        "test_board_pickers_follow_theme_and_keep_native_keyboard[1366]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser",
+            "width"
+          ]
+        },
+        "test_board_scene_and_progress_respect_display_settings": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "board_page",
+            "browser"
+          ]
+        }
+      }
+    },
+    "campus_ui_test": {
+      "source": "2ad3c6752d98fc9d4161b9018af9b43da14ea85282dd01a68a9d74df875a35cd",
+      "tests": {
+        "test_campus_menu_reveals_current_page_and_restores_keyboard_focus": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "campus_base",
+            "campus_engine",
+            "office"
+          ]
+        },
+        "test_staff_credential_receipt_and_suspend": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "campus_base",
+            "campus_engine",
+            "office"
+          ]
+        },
+        "test_repeat_course_across_terms": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "campus_base",
+            "campus_engine",
+            "office"
+          ]
+        },
+        "test_capacity_preview_includes_exam_room_and_saved_roster": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "campus_base",
+            "campus_engine",
+            "office"
+          ]
+        },
+        "test_program_search_and_transfer": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "campus_base",
+            "campus_engine",
+            "office"
+          ]
+        },
+        "test_handoff_and_notice": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "campus_base",
+            "campus_engine",
+            "office"
+          ]
+        },
+        "test_course_edits_and_full_code_across_terms": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "campus_base",
+            "campus_engine",
+            "office"
+          ]
+        },
+        "test_offering_directory_filter_keeps_form_drafts_and_focus": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "campus_base",
+            "campus_engine",
+            "office"
+          ]
+        },
+        "test_large_timetable_pages_after_date_filter_and_finds_deep_link": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "campus_base",
+            "campus_engine",
+            "office"
+          ]
+        },
+        "test_grade_pages_search_all_records_and_preserve_unsent_changes": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "campus_base",
+            "campus_engine"
+          ]
+        }
+      }
+    },
+    "course_batch_ui_test": {
+      "source": "aef19313ae5e2404e4bb8d7851c399a0796186031ba0435ac8a3934c0c6d5ffd",
+      "tests": {
+        "test_teacher_batch_maps_lines_and_keeps_edited_preview_closed": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "batch_base",
+            "browser",
+            "page"
+          ]
+        },
+        "test_office_batch_copy_is_empty_and_uses_the_new_teacher": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "batch_base",
+            "browser",
+            "page"
+          ]
+        },
+        "test_score_errors_name_the_member_and_select_the_source_line_or_cell": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "batch_base",
+            "browser",
+            "page"
+          ]
+        },
+        "test_bulk_add_keeps_the_selected_sheet_and_deep_link": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "batch_base",
+            "browser",
+            "page"
+          ]
+        },
+        "test_first_bulk_after_last_group_disappears_drops_stale_link": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "batch_base",
+            "browser",
+            "page"
+          ]
+        },
+        "test_removed_member_during_paste_marks_original_line": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "batch_base",
+            "browser",
+            "page"
+          ]
+        }
+      }
+    },
+    "directory_flow_test": {
+      "source": "592bebc7cb0f41afc4a9f82125218e0e28cd86c68de8f7882bccd46f2ffa40d2",
+      "tests": {
+        "test_renaming_a_deleted_class_notice_and_automatic_refresh": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "isolated_directory_target",
+            "page"
+          ]
+        },
+        "test_import_preview_create_credentials_and_transfer": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "isolated_directory_target",
+            "page"
+          ]
+        },
+        "test_student_search_keeps_new_input_while_previous_query_finishes": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "isolated_directory_target",
+            "page"
+          ]
+        },
+        "test_delete_class_rejection_does_not_discard_pending_search": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "isolated_directory_target",
+            "page"
+          ]
+        },
+        "test_single_account_completion_cannot_create_again_or_lose_credentials_to_preview": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "isolated_directory_target",
+            "page"
+          ]
+        },
+        "test_class_name_ime_and_repeated_enter_cannot_resubmit[#new-class-side-POST]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "button",
+            "isolated_directory_target",
+            "method",
+            "page"
+          ]
+        },
+        "test_class_name_ime_and_repeated_enter_cannot_resubmit[#rename-class-PATCH]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "button",
+            "isolated_directory_target",
+            "method",
+            "page"
+          ]
+        },
+        "test_class_name_length_blocks_writes_until_corrected[#new-class-side-POST]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "button",
+            "isolated_directory_target",
+            "method",
+            "page"
+          ]
+        },
+        "test_class_name_length_blocks_writes_until_corrected[#rename-class-PATCH]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "button",
+            "isolated_directory_target",
+            "method",
+            "page"
+          ]
+        },
+        "test_invalid_import_never_posts_commit_and_preserves_source": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "isolated_directory_target",
+            "page"
+          ]
+        },
+        "test_mobile_directory_actions_and_transfer_dialog_fit": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "isolated_directory_target",
+            "page"
+          ]
+        }
+      }
+    },
+    "directory_ui_test": {
+      "source": "277a1170ed76ef651763d2a8e60d64584027fcb1eadfb146d3314e7206b82fa5",
+      "tests": {
+        "test_import_preserves_identifiers_and_parses_quoted_records[quoted-bom-crlf]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page",
+            "students",
+            "text"
+          ]
+        },
+        "test_import_preserves_identifiers_and_parses_quoted_records[tsv]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page",
+            "students",
+            "text"
+          ]
+        },
+        "test_import_preserves_identifiers_and_parses_quoted_records[headerless]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page",
+            "students",
+            "text"
+          ]
+        },
+        "test_invalid_or_large_input_never_reaches_api[unclosed-quote]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page",
+            "error",
+            "text"
+          ]
+        },
+        "test_invalid_or_large_input_never_reaches_api[trailing-quote]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page",
+            "error",
+            "text"
+          ]
+        },
+        "test_invalid_or_large_input_never_reaches_api[extra-column]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page",
+            "error",
+            "text"
+          ]
+        },
+        "test_invalid_or_large_input_never_reaches_api[reversed-header]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page",
+            "error",
+            "text"
+          ]
+        },
+        "test_invalid_or_large_input_never_reaches_api[too-many-rows]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page",
+            "error",
+            "text"
+          ]
+        },
+        "test_invalid_or_large_input_never_reaches_api[large-ascii]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page",
+            "error",
+            "text"
+          ]
+        },
+        "test_invalid_or_large_input_never_reaches_api[large-utf8]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page",
+            "error",
+            "text"
+          ]
+        },
+        "test_server_issues_block_the_entire_batch": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page"
+          ]
+        },
+        "test_edit_invalidates_a_completed_and_an_inflight_preview": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page"
+          ]
+        },
+        "test_file_change_discards_preview_and_rejects_wrong_size_encoding": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page"
+          ]
+        },
+        "test_explicit_commit_locks_cancel_and_exports_credentials_safely": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page"
+          ]
+        },
+        "test_failed_commit_keeps_text_but_requires_a_new_preview": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page"
+          ]
+        },
+        "test_route_change_drops_late_creation_without_refresh_or_credentials": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page"
+          ]
+        },
+        "test_transfer_uses_expected_class_and_keeps_conflict_selection": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page"
+          ]
+        },
+        "test_transfer_success_closes_and_refreshes_once": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page"
+          ]
+        },
+        "test_transfer_without_other_classes_is_disabled": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page"
+          ]
+        },
+        "test_import_and_transfer_fit_mobile_viewports[320]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page",
+            "width"
+          ]
+        },
+        "test_import_and_transfer_fit_mobile_viewports[390]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page",
+            "width"
+          ]
+        },
+        "test_stale_preview_401_cannot_expire_the_current_editor": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page"
+          ]
+        },
+        "test_commit_timeout_preserves_input_and_never_retries": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page"
+          ]
+        },
+        "test_bad_success_payload_never_reenables_account_creation": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page"
+          ]
+        },
+        "test_file_read_loses_ownership_when_the_user_edits": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page"
+          ]
+        },
+        "test_same_route_repaint_preserves_created_credentials": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page"
+          ]
+        },
+        "test_failed_transfer_keeps_selection_and_remains_cancellable": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page"
+          ]
+        },
+        "test_html_in_preview_and_class_labels_is_rendered_as_text": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page"
+          ]
+        },
+        "test_live_built_directory_hooks_with_preview_only": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser"
+          ]
+        },
+        "test_same_route_repaint_preserves_pending_import_and_one_time_credentials": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page"
+          ]
+        },
+        "test_truncated_success_body_locks_import_and_refreshes_on_close": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page"
+          ]
+        }
+      }
+    },
+    "e2e_test": {
+      "source": "accc7dba4ae94216e779838015a46d8ba8f02131b680b635c88a9fd1714fb724",
+      "tests": {
+        "test_login_lands_on_role_page": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_course_list_stats": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_workspace_null_vs_zero": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_guarded_route_redirects_to_login": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_demo_chain_save_confirm_then_student_sees_score": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_directory_create_class_then_empty_state": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_directory_name_conflict_inline": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_directory_search_no_match": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_directory_delete_rejected_shows_relation": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_switch_filter_does_not_refetch": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_student_can_register_then_lands_on_today": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        }
+      }
+    },
+    "enterprise_ui_test": {
+      "source": "68dfc8483ce6fbd209a12fd29da43b5814804e41adc98931de8b727b10dee763",
+      "tests": {
+        "test_security_route_is_available_to_both_roles": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "base_url",
+            "browser",
+            "page"
+          ]
+        },
+        "test_cookie_and_single_use_recovery_work_end_to_end": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser"
+          ]
+        },
+        "test_password_form_uses_code_point_policy_and_keeps_password_values": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "base_url",
+            "browser",
+            "page"
+          ]
+        },
+        "test_teacher_audit_filters_wait_for_result_events_and_paginate": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "base_url",
+            "browser",
+            "page"
+          ]
+        },
+        "test_sessions_keep_current_visible_and_revoke_from_the_last_page": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "base_url",
+            "browser",
+            "page"
+          ]
+        },
+        "test_revoke_requires_confirmation_and_current_revocation_returns_to_login": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "base_url",
+            "browser",
+            "page"
+          ]
+        },
+        "test_client_auth_options_fail_closed[production]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page",
+            "mode",
+            "static_base_url"
+          ]
+        },
+        "test_client_auth_options_fail_closed[unavailable]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page",
+            "mode",
+            "static_base_url"
+          ]
+        },
+        "test_client_auth_options_fail_closed[malformed]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page",
+            "mode",
+            "static_base_url"
+          ]
+        },
+        "test_client_auth_options_fail_closed[unauthorized]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page",
+            "mode",
+            "static_base_url"
+          ]
+        },
+        "test_client_registration_uses_server_code_point_limits": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page",
+            "static_base_url"
+          ]
+        },
+        "test_client_navigation_preserves_business_contract_and_security_links": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page",
+            "static_base_url"
+          ]
+        },
+        "test_client_other_tab_login_preserves_shared_session[TEACHER-login]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page",
+            "public_route",
+            "role",
+            "static_base_url"
+          ]
+        },
+        "test_client_other_tab_login_preserves_shared_session[TEACHER-register]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page",
+            "public_route",
+            "role",
+            "static_base_url"
+          ]
+        },
+        "test_client_other_tab_login_preserves_shared_session[STUDENT-login]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page",
+            "public_route",
+            "role",
+            "static_base_url"
+          ]
+        },
+        "test_client_other_tab_login_preserves_shared_session[STUDENT-register]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page",
+            "public_route",
+            "role",
+            "static_base_url"
+          ]
+        },
+        "test_client_logout_finishes_after_navigation[200]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page",
+            "static_base_url",
+            "status"
+          ]
+        },
+        "test_client_logout_finishes_after_navigation[401]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page",
+            "static_base_url",
+            "status"
+          ]
+        },
+        "test_client_logout_finishes_after_navigation[503]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page",
+            "static_base_url",
+            "status"
+          ]
+        },
+        "test_client_old_logout_cannot_clear_later_login[200]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page",
+            "static_base_url",
+            "status"
+          ]
+        },
+        "test_client_old_logout_cannot_clear_later_login[401]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page",
+            "static_base_url",
+            "status"
+          ]
+        },
+        "test_client_old_course_response_cannot_replace_new_route[200]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page",
+            "static_base_url",
+            "status"
+          ]
+        },
+        "test_client_old_course_response_cannot_replace_new_route[401]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page",
+            "static_base_url",
+            "status"
+          ]
+        },
+        "test_client_old_course_response_cannot_replace_new_route[503]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page",
+            "static_base_url",
+            "status"
+          ]
+        },
+        "test_client_old_login_response_cannot_overwrite_next_login[200]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page",
+            "static_base_url",
+            "status"
+          ]
+        },
+        "test_client_old_login_response_cannot_overwrite_next_login[401]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page",
+            "static_base_url",
+            "status"
+          ]
+        },
+        "test_client_late_auth_options_cannot_open_new_registration": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page",
+            "static_base_url"
+          ]
+        },
+        "test_client_old_security_response_cannot_expire_new_account[200]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page",
+            "static_base_url",
+            "status"
+          ]
+        },
+        "test_client_old_security_response_cannot_expire_new_account[401]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page",
+            "static_base_url",
+            "status"
+          ]
+        },
+        "test_client_audit_routes_filters_and_error_retry": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page",
+            "static_base_url"
+          ]
+        },
+        "test_client_password_preserves_unicode_and_spaces_and_reauthenticates": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "client_page",
+            "static_base_url"
+          ]
+        }
+      }
+    },
+    "gradebook_e2e_test": {
+      "source": "c483c47482e86f9cd3a97c4970c1df23810adc4d23641943fc6865a32e7aec87",
+      "tests": {
+        "test_board_filters_chart_and_opens_exact_group": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_export_feedback_and_private_printable_report": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_mobile_nav_and_empty_filter": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_feedback_pending_save_and_sheet_refresh_protect_edits": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_feedback_conflict_keeps_edits_and_shows_current_note": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_publish_feedback_refresh_and_print_same_student": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_live_board_studio_filters_exports_and_restores_url": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        }
+      }
+    },
+    "import_mapping_ui_test": {
+      "source": "24008d649004e8324578906116b601606442493c575bc1de7127e0f82f10a298",
+      "tests": {
+        "test_reordered_columns_preserve_text_ids_and_stale_draft": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "importer",
+            "page"
+          ]
+        },
+        "test_no_header_manual_columns_and_mapping_invalidates_preview": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "importer",
+            "page"
+          ]
+        },
+        "test_ambiguous_score_and_inflight_remap": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "importer",
+            "page"
+          ]
+        },
+        "test_all_error_rows_download_and_navigation_are_safe[320]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "importer",
+            "page",
+            "width"
+          ]
+        },
+        "test_all_error_rows_download_and_navigation_are_safe[1366]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "importer",
+            "page",
+            "width"
+          ]
+        }
+      }
+    },
+    "interaction_race_test": {
+      "source": "0661c4dfaba9cb0f68f9c86c88081f04ca93c037d0658646263079f219f4744c",
+      "tests": {
+        "test_course_request_handshakes_survive_delayed_fetch[pending-progress-0]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "delay_ms",
+            "monkeypatch",
+            "scenario"
+          ]
+        },
+        "test_course_request_handshakes_survive_delayed_fetch[pending-progress-500]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "delay_ms",
+            "monkeypatch",
+            "scenario"
+          ]
+        },
+        "test_course_request_handshakes_survive_delayed_fetch[keyboard-selection-0]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "delay_ms",
+            "monkeypatch",
+            "scenario"
+          ]
+        },
+        "test_course_request_handshakes_survive_delayed_fetch[keyboard-selection-500]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "delay_ms",
+            "monkeypatch",
+            "scenario"
+          ]
+        },
+        "test_course_request_handshakes_survive_delayed_fetch[page-and-panel-0]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "delay_ms",
+            "monkeypatch",
+            "scenario"
+          ]
+        },
+        "test_course_request_handshakes_survive_delayed_fetch[page-and-panel-500]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "delay_ms",
+            "monkeypatch",
+            "scenario"
+          ]
+        }
+      }
+    },
+    "interaction_ui_test": {
+      "source": "bcd3cc8996f2cba0d396e51393af298a626ff0e7d0b27bf1ec371ff42f8da5f3",
+      "tests": {
+        "test_read_timeout_is_bounded_and_actionable": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_write_timeout_warns_about_unknown_result_without_retry": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_offline_request_is_actionable_and_session_survives": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_command_palette_keyboard_and_restore_focus": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_keyboard_jump_between_hash_update_and_mount": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_student_palette_excludes_teacher_routes": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_service_search_platform_hint_and_layout[Win32-Ctrl+K-Control+k]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "key",
+            "page",
+            "platform",
+            "shortcut"
+          ]
+        },
+        "test_service_search_platform_hint_and_layout[MacIntel-\\u2318K-Meta+k]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "key",
+            "page",
+            "platform",
+            "shortcut"
+          ]
+        },
+        "test_command_palette_uses_full_navigation_names[account0-commands0]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "account",
+            "browser",
+            "commands",
+            "page"
+          ]
+        },
+        "test_command_palette_uses_full_navigation_names[account1-commands1]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "account",
+            "browser",
+            "commands",
+            "page"
+          ]
+        },
+        "test_empty_catalog_hides_read_command_until_filters_are_cleared": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_palette_tracks_current_dashboard_and_grade_actions": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_palette_does_not_follow_another_class_after_board_refresh[False]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "late_courses",
+            "page"
+          ]
+        },
+        "test_palette_does_not_follow_another_class_after_board_refresh[True]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "late_courses",
+            "page"
+          ]
+        },
+        "test_directory_search_response_keeps_new_student_dialog_and_focus": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_preview_after_student_edit_cannot_restore_stale_data": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_motion_preference_and_small_viewport": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_navigation_tracks_pointer_without_moving_link_targets[account0]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "account",
+            "browser",
+            "page"
+          ]
+        },
+        "test_navigation_tracks_pointer_without_moving_link_targets[account1]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "account",
+            "browser",
+            "page"
+          ]
+        },
+        "test_page_entrance_continues_from_loading_to_real_content": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_navigation_interrupts_loading_without_replaying_on_filters": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_entrance_without_snapshots_or_worker_and_when_paused": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_command_pointer_and_keyboard_share_one_highlight": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_offline_banner_updates_without_refresh": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_malformed_course_link_recovers_instead_of_breaking_router": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_response_body_timeout_and_progress_cleanup": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_timeout_preserves_pending_dashboard_request": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_route_abort_remains_obsolete_instead_of_network_error": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_command_palette_course_lookup_and_existing_dialog_guard": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_command_palette_reaches_course_beyond_first_30_matches": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_request_progress_does_not_claim_completion": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_course_response_preserves_keyboard_selection": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_page_completion_does_not_destroy_open_command_panel": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        }
+      }
+    },
+    "learning_ui_test": {
+      "source": "bbd0a28c1141b1d9e0ddb6f17476278cbfb7a016cf51eb19ca2419b367cdfe95",
+      "tests": {
+        "test_catalog_search_filter_sort_and_view_preserve_focus": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_catalog_visible_course_statistics_including_zero[320]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page",
+            "width"
+          ]
+        },
+        "test_catalog_visible_course_statistics_including_zero[375]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page",
+            "width"
+          ]
+        },
+        "test_catalog_visible_course_statistics_including_zero[768]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page",
+            "width"
+          ]
+        },
+        "test_catalog_visible_course_statistics_including_zero[1280]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page",
+            "width"
+          ]
+        },
+        "test_shan_slow_overview_releases_cover_and_finishes_navigation": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_cover_tracks_pointer_and_resets_before_edit_actions": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_shan_catalog_card_opening_preserves_native_navigation": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_shan_return_to_scrolled_sorted_jacket": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_shan_board_turn_finishes_on_its_own": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_shan_detail_link_stays_under_pointer_during_opening[390-True]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "touch",
+            "width"
+          ]
+        },
+        "test_shan_detail_link_stays_under_pointer_during_opening[1366-False]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "touch",
+            "width"
+          ]
+        },
+        "test_shan_mobile_reader_can_be_interrupted": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_shan_each_binding_keeps_its_artwork_and_can_be_interrupted[role0-1366]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page",
+            "role",
+            "width"
+          ]
+        },
+        "test_shan_each_binding_keeps_its_artwork_and_can_be_interrupted[role1-390]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page",
+            "role",
+            "width"
+          ]
+        },
+        "test_shan_grade_ink_distinguishes_empty_zero_and_invalid_scores": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_course_overview_scopes_statistics_and_links": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_paste_validation_blocks_all_writes_and_keeps_zero": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_paste_preview_invalidates_when_text_changes": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_student_course_detail_unpublished_and_zero": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_student_course_detail_mobile_and_unknown_course": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_overview_dirty_guard_prompts_once_and_members_tab_still_works": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_paste_name_and_csv_syntax_errors_keep_input": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_editing_during_preview_does_not_restore_old_save": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_cancelled_preview_does_not_populate_reopened_dialog": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_student_lists_do_not_wait_for_the_inbox": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_student_course_selection_and_search_preserve_unaffected_rows": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_student_local_search_and_sort_do_not_refetch": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_new_surfaces_fit_narrow_screens_and_paste_controls_reachable[320]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page",
+            "width"
+          ]
+        },
+        "test_new_surfaces_fit_narrow_screens_and_paste_controls_reachable[390]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page",
+            "width"
+          ]
+        },
+        "test_new_surfaces_fit_narrow_screens_and_paste_controls_reachable[768]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page",
+            "width"
+          ]
+        },
+        "test_live_dashboard_waits_for_in_flight_grade_requests": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_late_roster_update_keeps_grade_page_and_search": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_paste_saves_across_all_pages_without_touching_other_members": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_paste_stale_version_preserves_text_and_never_overwrites": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_paste_publication_race_reports_locked_and_preserves_text": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_paste_rejects_membership_change_during_paginated_read": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_shan_daylight_scrub_and_preferences_persist": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_shan_reader_turn_drag_filter_and_close[1440-no-preference]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "motion",
+            "page",
+            "width"
+          ]
+        },
+        "test_shan_reader_turn_drag_filter_and_close[390-no-preference]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "motion",
+            "page",
+            "width"
+          ]
+        },
+        "test_shan_reader_turn_drag_filter_and_close[320-reduce]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "motion",
+            "page",
+            "width"
+          ]
+        },
+        "test_shan_page_turns_respect_input_and_motion_preferences": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_shan_new_course_keeps_its_cover_between_teacher_and_student": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_cover_picker_combines_persists_and_rejects_stale_edits": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_cover_offline_late_lookup_and_small_screen": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_every_cover_choice_draws_and_animates": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_course_art_uses_the_title_and_never_inserts_it_into_svg": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        }
+      }
+    },
+    "lessons_ui_test": {
+      "source": "e371f9b79b1dac0fea19f9020c04689da0083b000464ce612720ae62c669cd90",
+      "tests": {
+        "test_lesson_cycle": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "campus_engine"
+          ]
+        },
+        "test_background_refresh_keeps_lesson_search_and_reuse_source": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "campus_engine"
+          ]
+        },
+        "test_second_device_recovers_without_discarding_a_form": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "campus_engine"
+          ]
+        }
+      }
+    },
+    "motion_scheduler_test": {
+      "source": "e048d4348694f49dfdc8fafa2325c7a44e8b77363923ff2491c062ec949138ea",
+      "tests": {
+        "test_scheduler_tracks_60_and_120hz_without_changing_simulation_speed": {
+          "runtime": "node",
+          "fixtures": []
+        },
+        "test_slow_draws_reduce_detail_without_dropping_cadence_or_running_hidden": {
+          "runtime": "node",
+          "fixtures": []
+        }
+      }
+    },
+    "office_ui_test": {
+      "source": "b4ea137cc198883d1281565b744b6f40f34e173e8e6348b75907b071f87be3f0",
+      "tests": {
+        "test_term_paging_keeps_global_counts_and_limits_the_directory": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "office",
+            "office_base",
+            "request",
+            "tmp_path_factory"
+          ]
+        },
+        "test_scoped_alerts_open_the_correct_editors_and_clear_after_action": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "office",
+            "office_base",
+            "request",
+            "tmp_path_factory"
+          ]
+        },
+        "test_history_by_date_and_keyword_reaches_oldest[alerts-log-151]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "kind",
+            "office",
+            "office_base",
+            "request",
+            "tab",
+            "tmp_path_factory",
+            "total"
+          ]
+        },
+        "test_history_by_date_and_keyword_reaches_oldest[directory-transfers-101]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "kind",
+            "office",
+            "office_base",
+            "request",
+            "tab",
+            "tmp_path_factory",
+            "total"
+          ]
+        }
+      }
+    },
+    "results_ui_test": {
+      "source": "228428fd4242b9e7a173ecd380a8f45da86d46ce7b0d025b36e8f8acbad23a7a",
+      "tests": {
+        "test_review_reply_correction_and_versioned_transcript": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "base_url",
+            "browser",
+            "campus_engine"
+          ]
+        },
+        "test_decision_refreshes_only_submitted_record_and_survives_navigation": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "base_url",
+            "browser",
+            "campus_engine"
+          ]
+        },
+        "test_received_preview_conflict_survives_a_long_discard_prompt": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "base_url",
+            "browser",
+            "campus_engine"
+          ]
+        },
+        "test_reopened_request_is_counted_during_partial_refresh": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "base_url",
+            "browser",
+            "campus_engine"
+          ]
+        },
+        "test_older_decision_read_cannot_rewind_a_later_approval": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "base_url",
+            "browser",
+            "campus_engine"
+          ]
+        },
+        "test_late_gateway_read_cannot_reopen_a_completed_decision[newest_first]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "base_url",
+            "browser",
+            "campus_engine",
+            "read_order"
+          ]
+        },
+        "test_late_gateway_read_cannot_reopen_a_completed_decision[oldest_first]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "base_url",
+            "browser",
+            "campus_engine",
+            "read_order"
+          ]
+        },
+        "test_overlapping_reads_merge_new_answers_and_external_decisions": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "base_url",
+            "browser",
+            "campus_engine"
+          ]
+        },
+        "test_busy_decision_conflict_and_newly_published_sheet_are_reconciled": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "base_url",
+            "browser",
+            "campus_engine"
+          ]
+        },
+        "test_empty_next_opinion_and_lost_decision_receipt[disconnect]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "base_url",
+            "browser",
+            "campus_engine",
+            "failure"
+          ]
+        },
+        "test_empty_next_opinion_and_lost_decision_receipt[gateway]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "base_url",
+            "browser",
+            "campus_engine",
+            "failure"
+          ]
+        },
+        "test_component_conflict_keeps_original_roster_and_marks_until_discard": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "base_url",
+            "browser",
+            "campus_engine"
+          ]
+        },
+        "test_invalid_component_target_requires_reselection_and_dirty_guard": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "base_url",
+            "browser",
+            "campus_engine"
+          ]
+        },
+        "test_components_distinguish_absence_deferral_and_zero": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "base_url",
+            "browser",
+            "campus_engine"
+          ]
+        },
+        "test_archived_transcript_stays_available_after_last_legacy_course_moves": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "base_url",
+            "browser",
+            "campus_engine"
+          ]
+        },
+        "test_half_tenth_mean_agrees_in_editor_and_overview_regardless_of_order": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "base_url",
+            "browser",
+            "campus_engine"
+          ]
+        },
+        "test_approved_deferral_is_skipped_in_regular_grade_entry": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "base_url",
+            "browser",
+            "campus_engine"
+          ]
+        },
+        "test_deferral_approved_during_entry_requires_review_after_each_conflict": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "base_url",
+            "browser",
+            "campus_engine"
+          ]
+        },
+        "test_approved_deferral_blocks_stale_shortcuts_and_preserves_unsaved_rows": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "base_url",
+            "browser",
+            "campus_engine"
+          ]
+        },
+        "test_required_course_is_visible_before_enrollment": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "base_url",
+            "browser",
+            "campus_engine"
+          ]
+        }
+      }
+    },
+    "schedule_ui_test": {
+      "source": "201b8e7cfb6fd1bcdeb0264b81f3640209105f2743f4003827a2d63edd9489fc",
+      "tests": {
+        "test_teacher_schedules_two_weeks_and_moves_only_one": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "campus_engine",
+            "schedule_base",
+            "signed_in"
+          ]
+        },
+        "test_leave_roll_call_and_correction_preserve_private_records": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "campus_engine",
+            "schedule_base",
+            "signed_in"
+          ]
+        },
+        "test_admin_import_preflight_rechecks_and_commits": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "campus_engine",
+            "schedule_base",
+            "signed_in"
+          ]
+        },
+        "test_students_wait_for_one_place_and_receive_it_on_withdrawal": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "campus_engine",
+            "schedule_base",
+            "signed_in"
+          ]
+        },
+        "test_conflict_in_second_week_to_student_timetable": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "campus_engine",
+            "schedule_base",
+            "signed_in"
+          ]
+        },
+        "test_filtered_catalog_lazy_times_and_leave_archive": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "campus_engine",
+            "schedule_base",
+            "signed_in"
+          ]
+        },
+        "test_switch_sections_from_filtered_target_retains_original_seat_on_race": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "campus_engine",
+            "schedule_base",
+            "signed_in"
+          ]
+        },
+        "test_revised_lottery_course_accepts_versioned_conflict_request": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "campus_engine",
+            "schedule_base",
+            "signed_in"
+          ]
+        },
+        "test_conflict_waiver_from_parallel_section_keeps_source_until_switch": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "campus_engine",
+            "schedule_base",
+            "signed_in"
+          ]
+        },
+        "test_review_notes_survive_slow_decision_refresh_and_paging": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "campus_engine",
+            "schedule_base",
+            "signed_in"
+          ]
+        },
+        "test_student_preview_updates_when_schedule_changes_before_submit": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "campus_engine",
+            "schedule_base",
+            "signed_in"
+          ]
+        },
+        "test_missing_weekly_script_preserves_shared_suggestions": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "campus_engine",
+            "schedule_base",
+            "signed_in"
+          ]
+        },
+        "test_weekly_plan_no_common_start_and_student_readback": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "campus_engine",
+            "schedule_base",
+            "signed_in"
+          ]
+        },
+        "test_weekly_plan_late_conflict_is_atomic_and_explains_blocked_week": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "campus_engine",
+            "schedule_base",
+            "signed_in"
+          ]
+        },
+        "test_conflict_weeks_preserve_unaffected_sessions": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "campus_engine",
+            "schedule_base",
+            "signed_in"
+          ]
+        },
+        "test_conflict_weeks_recheck_on_race": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "campus_engine",
+            "schedule_base",
+            "signed_in"
+          ]
+        },
+        "test_conflict_weeks_scope_guards": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "campus_engine",
+            "schedule_base",
+            "signed_in"
+          ]
+        },
+        "test_conflict_weeks_adopt_room_added_after_editor_opened": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "campus_engine",
+            "schedule_base",
+            "signed_in"
+          ]
+        },
+        "test_approval_required_before_import_and_after_policy_change": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "campus_engine",
+            "schedule_base",
+            "signed_in"
+          ]
+        },
+        "test_office_rechecks_teacher_weekly_handoff": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "campus_engine",
+            "schedule_base",
+            "signed_in"
+          ]
+        },
+        "test_weekly_office_online_request": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "campus_engine",
+            "schedule_base",
+            "signed_in"
+          ]
+        },
+        "test_rejected_weeks_retry_rechecks_and_preserves_reason": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "campus_engine",
+            "schedule_base",
+            "signed_in"
+          ]
+        },
+        "test_retry_all_unavailable_dates_and_manual_recheck": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "campus_engine",
+            "schedule_base",
+            "signed_in"
+          ]
+        },
+        "test_weekly_approval_observes_school_clock": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "campus_engine",
+            "schedule_base",
+            "signed_in"
+          ]
+        },
+        "test_multi_start_retry_reuses_complete_room_windows": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "campus_engine",
+            "schedule_base",
+            "signed_in"
+          ]
+        }
+      }
+    },
+    "score_editor_ui_test": {
+      "source": "9fcb0a7959ec36e57b5cad61b6480e717b59b47051f1b4129abde9244e27f3f2",
+      "tests": {
+        "test_filters_invalid_input_undo_and_bulk_guard": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_batch_class_change_invalidates_previous_preview": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_paused_write_keeps_input_and_network_failure_is_recoverable": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_conflict_preview_preserves_draft_across_retry_and_confirmed_discard[1366]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "height",
+            "page",
+            "width"
+          ]
+        },
+        "test_conflict_preview_preserves_draft_across_retry_and_confirmed_discard[320]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "height",
+            "page",
+            "width"
+          ]
+        },
+        "test_conflict_preview_preserves_draft_across_retry_and_confirmed_discard[320x850]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "height",
+            "page",
+            "width"
+          ]
+        },
+        "test_conflict_preview_preserves_draft_across_retry_and_confirmed_discard[320x568]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "height",
+            "page",
+            "width"
+          ]
+        },
+        "test_two_reviewers_preserve_unrelated_changes_and_block_stale_publication": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_workflow_controls_are_reachable_without_horizontal_scroll[320]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page",
+            "width"
+          ]
+        },
+        "test_workflow_controls_are_reachable_without_horizontal_scroll[390]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page",
+            "width"
+          ]
+        },
+        "test_workflow_controls_are_reachable_without_horizontal_scroll[768]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page",
+            "width"
+          ]
+        },
+        "test_workflow_controls_are_reachable_without_horizontal_scroll[1366]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page",
+            "width"
+          ]
+        },
+        "test_incomplete_sheet_identifies_student_and_recovers_from_hidden_row": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        }
+      }
+    },
+    "trial_ui_test": {
+      "source": "0a7e8e706c1ee0975dd2ec3f82f518f7a00a740c416962cabd1f14729c6a95d4",
+      "tests": {
+        "test_real_api_grid_and_recording_order_are_independent_of_observed_answers": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "request",
+            "sheet",
+            "tmp_path_factory",
+            "trial"
+          ]
+        },
+        "test_a_new_observation_sheet_does_not_mix_previous_records": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "request",
+            "sheet",
+            "tmp_path",
+            "tmp_path_factory",
+            "trial"
+          ]
+        },
+        "test_misses_distinguish_wrong_order_duplicates_interruptions_and_retries": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "request",
+            "sheet",
+            "tmp_path_factory",
+            "trial"
+          ]
+        },
+        "test_each_participant_starts_with_x_and_answers_stay_hidden_while_timing": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "request",
+            "sheet",
+            "tmp_path_factory",
+            "trial"
+          ]
+        },
+        "test_paired_differences_are_reproducible_from_csv_in_both_directions": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "request",
+            "sheet",
+            "tmp_path_factory",
+            "trial"
+          ]
+        },
+        "test_missing_round_and_first_misses_survive_successful_retry": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "request",
+            "sheet",
+            "tmp_path_factory",
+            "trial"
+          ]
+        },
+        "test_reload_preserves_interruption_and_restores_stopped_draft": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "request",
+            "sheet",
+            "tmp_path_factory",
+            "trial"
+          ]
+        },
+        "test_practice_sheet_never_counts_as_field_even_with_staff_role": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "request",
+            "sheet",
+            "tmp_path",
+            "tmp_path_factory",
+            "trial"
+          ]
+        },
+        "test_restore_rechecks_answers_and_rejects_mixed_or_misordered_attempts": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "request",
+            "sheet",
+            "tmp_path_factory",
+            "trial"
+          ]
+        },
+        "test_temporary_read_failure_preserves_first_attempt_until_reload[storageKey]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "blocked_key",
+            "browser",
+            "request",
+            "sheet",
+            "tmp_path_factory",
+            "trial"
+          ]
+        },
+        "test_temporary_read_failure_preserves_first_attempt_until_reload[currentKey]": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "blocked_key",
+            "browser",
+            "request",
+            "sheet",
+            "tmp_path_factory",
+            "trial"
+          ]
+        },
+        "test_failed_write_warns_before_leaving_and_never_turns_a_saved_answer_into_interruption": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "request",
+            "sheet",
+            "tmp_path_factory",
+            "trial"
+          ]
+        },
+        "test_resume_after_temporary_storage_failure": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "request",
+            "sheet",
+            "tmp_path_factory",
+            "trial"
+          ]
+        },
+        "test_running_draft_with_outcome_or_answers_is_rejected_without_overwriting": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "request",
+            "sheet",
+            "tmp_path_factory",
+            "trial"
+          ]
+        }
+      }
+    },
+    "workspace_ui_test": {
+      "source": "ed99dc7701c7847c828720b667df30fb25d2e4146121bafe2ed7fc3b28597509",
+      "tests": {
+        "test_compact_login_keeps_demo_and_submit_in_view": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_late_demo_choices_preserve_mobile_input_and_failed_login_clears_selection": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_login_demo_and_password_controls": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_login_keeps_submitted_identity_until_the_request_finishes": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_today_keeps_day_selection_without_canvas": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_light_switch_spreads_from_both_controls": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_light_switch_reverses_without_a_second_sky_fade": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_account_light_switch_updates_paper_and_controls_in_one_frame": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_board_starts_both_reads_before_roster_and_never_shows_a_stale_sheet": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_large_teacher_lists_keep_totals_search_and_page_when_returning": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_member_paging_search_and_first_class_link_survive_reload": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_pending_sheet_page_protects_edits_and_directory_hides_stale_rows": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_reader_rapid_turns_apply_each_click_and_key": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_student_service_and_filtered_grade_return_paths": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_board_resume_scoped_and_keyboard_capture": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_staff_service_permissions_and_attendance_shortcut": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_teacher_header_and_empty_course_identify_the_bulk_target": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_teacher_audit_back_and_reset": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_course_shortcut_starts_cover_transition_before_menu_closes": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_mobile_navigation_focus_and_width": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_dirty_navigation_and_cancelled_publication": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_cancelled_leave_after_slow_save_keeps_editor_usable": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_class_filter_survives_typing_and_resize": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_locked_table_and_transcript_fit_narrow_screens": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_daybook_dates_letter_and_attendance_use_current_student": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_daybook_failures_are_independent_and_retryable": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_student_catalog_resizes_and_keeps_one_readable_cover": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        },
+        "test_daybook_rapid_dates_and_sky_drag_do_not_reset_the_selection": {
+          "runtime": "browser fixture",
+          "fixtures": [
+            "browser",
+            "page"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -53,7 +53,7 @@ public class StudentSelfService {
      * <p>未公布的成绩单，服务端连草稿分数都不下发（BR11／BR15）。
      */
     @Transactional(readOnly = true)
-    public Map<String, Object> courses(String studentId, String status) {
+    public Map<String, Object> courses(String studentId, String status, boolean includeProfile) {
         List<StudentCourseRow> rows = studentMapper.findCoursesOfStudent(studentId);
 
         List<StudentCourseItem> all = new ArrayList<>();
@@ -90,6 +90,9 @@ public class StudentSelfService {
         }
 
         Map<String, Object> body = new LinkedHashMap<>();
+        // The client can check the owner even when the course list is empty.
+        body.put("studentId", studentId);
+        if (includeProfile) body.put("profile", me(studentId));
         body.put("total", items.size());
         if (filter != null) {
             body.put("filter", filter);

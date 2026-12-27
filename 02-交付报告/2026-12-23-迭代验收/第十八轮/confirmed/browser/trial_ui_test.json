@@ -1,0 +1,84 @@
+{
+  "sha256": "c64d551e5bfd373036dc4e3af2fdde81ece1b1ffc8296bd346b0e9d843e3a59e",
+  "suite": "trial_ui_test",
+  "returnCode": 0,
+  "complete": true,
+  "python": "3.12.8",
+  "playwright": "1.58.0",
+  "pytest": "8.3.4",
+  "requestedChannel": "chromium",
+  "isolatedBrowserPath": true,
+  "utc": "2026-12-23T14:59:32+00:00",
+  "cases": [
+    {
+      "case": "test_real_api_grid_and_recording_order_are_independent_of_observed_answers",
+      "seconds": "15.150",
+      "state": "passed"
+    },
+    {
+      "case": "test_a_new_observation_sheet_does_not_mix_previous_records",
+      "seconds": "0.802",
+      "state": "passed"
+    },
+    {
+      "case": "test_misses_distinguish_wrong_order_duplicates_interruptions_and_retries",
+      "seconds": "2.078",
+      "state": "passed"
+    },
+    {
+      "case": "test_each_participant_starts_with_x_and_answers_stay_hidden_while_timing",
+      "seconds": "1.514",
+      "state": "passed"
+    },
+    {
+      "case": "test_paired_differences_are_reproducible_from_csv_in_both_directions",
+      "seconds": "1.888",
+      "state": "passed"
+    },
+    {
+      "case": "test_missing_round_and_first_misses_survive_successful_retry",
+      "seconds": "2.425",
+      "state": "passed"
+    },
+    {
+      "case": "test_reload_preserves_interruption_and_restores_stopped_draft",
+      "seconds": "2.438",
+      "state": "passed"
+    },
+    {
+      "case": "test_practice_sheet_never_counts_as_field_even_with_staff_role",
+      "seconds": "2.121",
+      "state": "passed"
+    },
+    {
+      "case": "test_restore_rechecks_answers_and_rejects_mixed_or_misordered_attempts",
+      "seconds": "1.632",
+      "state": "passed"
+    },
+    {
+      "case": "test_temporary_read_failure_preserves_first_attempt_until_reload[storageKey]",
+      "seconds": "1.342",
+      "state": "passed"
+    },
+    {
+      "case": "test_temporary_read_failure_preserves_first_attempt_until_reload[currentKey]",
+      "seconds": "1.246",
+      "state": "passed"
+    },
+    {
+      "case": "test_failed_write_warns_before_leaving_and_never_turns_a_saved_answer_into_interruption",
+      "seconds": "1.014",
+      "state": "passed"
+    },
+    {
+      "case": "test_resume_after_temporary_storage_failure",
+      "seconds": "0.766",
+      "state": "passed"
+    },
+    {
+      "case": "test_running_draft_with_outcome_or_answers_is_rejected_without_overwriting",
+      "seconds": "1.304",
+      "state": "passed"
+    }
+  ]
+}

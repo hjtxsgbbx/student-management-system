@@ -1,0 +1,2126 @@
+{
+  "jar": "1e0a751efc5f666d8964329930c653ea153e61536c040bbdcd0ab8c180384173",
+  "distribution": "cdc9910750d43daeee089898fadcffa2ed2548c4bfed12a73909f712cc898706",
+  "tests": [
+    {
+      "group": "com.example.sms.audit.GradeAuditApiTest",
+      "case": "duplicateStudentsRejectTheWholeBatchWithoutAuditOrVersionChange",
+      "time": "2.84"
+    },
+    {
+      "group": "com.example.sms.audit.GradeAuditApiTest",
+      "case": "emptyAuditHasStablePageEnvelope",
+      "time": "0.299"
+    },
+    {
+      "group": "com.example.sms.audit.GradeAuditApiTest",
+      "case": "feedbackNoopKeepsExistingVersionContractWithoutFalseChangeEvent",
+      "time": "0.179"
+    },
+    {
+      "group": "com.example.sms.audit.GradeAuditApiTest",
+      "case": "filtersPaginationBoundsAndTiesAreDeterministic",
+      "time": "0.439"
+    },
+    {
+      "group": "com.example.sms.audit.GradeAuditApiTest",
+      "case": "feedbackAuditsBeforeAfterAndItsOwnVersionWithoutChangingSheetVersion",
+      "time": "0.382"
+    },
+    {
+      "group": "com.example.sms.audit.GradeAuditApiTest",
+      "case": "surroundingTransactionRollbackRemovesBusinessWriteAndAuditTogether",
+      "time": "0.278"
+    },
+    {
+      "group": "com.example.sms.audit.GradeAuditApiTest",
+      "case": "generatesRequestIdsForSuccessAndDenialAndIgnoresClientHeader",
+      "time": "0.269"
+    },
+    {
+      "group": "com.example.sms.audit.GradeAuditApiTest",
+      "case": "publishAuditsOnceOnlyAfterWholeSheetConfirmationSucceeds",
+      "time": "0.231"
+    },
+    {
+      "group": "com.example.sms.audit.GradeAuditApiTest",
+      "case": "staleInvalidAndUnauthorizedSavesDoNotAddAuditEvents",
+      "time": "0.65"
+    },
+    {
+      "group": "com.example.sms.audit.GradeAuditApiTest",
+      "case": "emptyBatchesCannotAdvanceVersionOrInvalidateAnotherEditor",
+      "time": "0.196"
+    },
+    {
+      "group": "com.example.sms.audit.GradeAuditApiTest",
+      "case": "scoreEventsPreserveNullZeroSnapshotsVersionsAndRequestCorrelation",
+      "time": "0.378"
+    },
+    {
+      "group": "com.example.sms.audit.GradeAuditApiTest",
+      "case": "queryAndCountBothEnforceOwnershipAndRejectStudentAndExplicitOtherCourse",
+      "time": "0.924"
+    },
+    {
+      "group": "com.example.sms.auth.AccountRecoveryTest",
+      "case": "invalidInputsCannotDiscloseOrReplaceCredentials",
+      "time": "0.652"
+    },
+    {
+      "group": "com.example.sms.auth.AccountRecoveryTest",
+      "case": "limitsAreIndependentPerAccountAndActionAndExpire",
+      "time": "0.612"
+    },
+    {
+      "group": "com.example.sms.auth.AccountRecoveryTest",
+      "case": "recreatedStudentCannotInheritDeletedCredentials",
+      "time": "0.551"
+    },
+    {
+      "group": "com.example.sms.auth.AccountRecoveryTest",
+      "case": "oneAddressCannotCycleUnlimitedRecoveryNames",
+      "time": "0.244"
+    },
+    {
+      "group": "com.example.sms.auth.AccountRecoveryTest",
+      "case": "recoveryWorksOncePerRoleAndRevokesAllSessions(String)[1]",
+      "time": "0.938"
+    },
+    {
+      "group": "com.example.sms.auth.AccountRecoveryTest",
+      "case": "recoveryWorksOncePerRoleAndRevokesAllSessions(String)[2]",
+      "time": "0.635"
+    },
+    {
+      "group": "com.example.sms.auth.AccountRecoveryTest",
+      "case": "recoveryWorksOncePerRoleAndRevokesAllSessions(String)[3]",
+      "time": "0.733"
+    },
+    {
+      "group": "com.example.sms.auth.AccountRecoveryTest",
+      "case": "suspendedAccountAndExpiredCodesFailClosed",
+      "time": "0.14"
+    },
+    {
+      "group": "com.example.sms.auth.AccountRecoveryTest",
+      "case": "successfulRecoveryLetsALockedOutUserLogInWithTheirNewPassword",
+      "time": "0.807"
+    },
+    {
+      "group": "com.example.sms.auth.AssistedRecoveryTest",
+      "case": "requiresAdminAttestationAndCurrentPassword",
+      "time": "0.261"
+    },
+    {
+      "group": "com.example.sms.auth.AssistedRecoveryTest",
+      "case": "staffReauthenticationCannotBypassTheSharedPasswordLimit",
+      "time": "0.552"
+    },
+    {
+      "group": "com.example.sms.auth.AssistedRecoveryTest",
+      "case": "blocksStaleRosterMismatchesSuspendedTeachersAndUnregisteredStudents",
+      "time": "0.383"
+    },
+    {
+      "group": "com.example.sms.auth.AssistedRecoveryTest",
+      "case": "expiredAndReplacedCodesCannotResetAnAccountOrEndItsSessions",
+      "time": "0.356"
+    },
+    {
+      "group": "com.example.sms.auth.AssistedRecoveryTest",
+      "case": "auditedResetIsSingleUseAndOnlyEndsTargetSessions(String, String, String, String)[1]",
+      "time": "0.616"
+    },
+    {
+      "group": "com.example.sms.auth.AssistedRecoveryTest",
+      "case": "auditedResetIsSingleUseAndOnlyEndsTargetSessions(String, String, String, String)[2]",
+      "time": "0.618"
+    },
+    {
+      "group": "com.example.sms.auth.AuthApiTest",
+      "case": "studentNavigation",
+      "time": "0.065"
+    },
+    {
+      "group": "com.example.sms.auth.AuthApiTest",
+      "case": "registerSuccess",
+      "time": "0.216"
+    },
+    {
+      "group": "com.example.sms.auth.AuthApiTest",
+      "case": "registerNameMismatchIsRejected",
+      "time": "0.02"
+    },
+    {
+      "group": "com.example.sms.auth.AuthApiTest",
+      "case": "teacherLogin",
+      "time": "0.059"
+    },
+    {
+      "group": "com.example.sms.auth.AuthApiTest",
+      "case": "studentLogin",
+      "time": "0.069"
+    },
+    {
+      "group": "com.example.sms.auth.AuthApiTest",
+      "case": "teacherCannotCallStudentApi",
+      "time": "0.068"
+    },
+    {
+      "group": "com.example.sms.auth.AuthApiTest",
+      "case": "registerExistingStudentIsRejected",
+      "time": "0.009"
+    },
+    {
+      "group": "com.example.sms.auth.AuthApiTest",
+      "case": "teacherNavigation",
+      "time": "0.069"
+    },
+    {
+      "group": "com.example.sms.auth.AuthApiTest",
+      "case": "registerTwiceIsRejected",
+      "time": "0.064"
+    },
+    {
+      "group": "com.example.sms.auth.AuthApiTest",
+      "case": "blankLoginName",
+      "time": "0.023"
+    },
+    {
+      "group": "com.example.sms.auth.AuthApiTest",
+      "case": "studentCannotCallTeacherApi",
+      "time": "0.206"
+    },
+    {
+      "group": "com.example.sms.auth.AuthApiTest",
+      "case": "logoutInvalidatesOnlyThisToken",
+      "time": "0.158"
+    },
+    {
+      "group": "com.example.sms.auth.AuthApiTest",
+      "case": "badCredentials",
+      "time": "0.087"
+    },
+    {
+      "group": "com.example.sms.auth.AuthApiTest",
+      "case": "servesFrontend",
+      "time": "0.029"
+    },
+    {
+      "group": "com.example.sms.auth.AuthApiTest",
+      "case": "registerUnknownSnoIsRejected",
+      "time": "0.018"
+    },
+    {
+      "group": "com.example.sms.auth.AuthApiTest",
+      "case": "registerWeakPasswordIsRejected",
+      "time": "0.011"
+    },
+    {
+      "group": "com.example.sms.auth.AuthApiTest",
+      "case": "noToken",
+      "time": "0.009"
+    },
+    {
+      "group": "com.example.sms.auth.AuthConcurrencyTest",
+      "case": "successfulLoginsFromOneAddressWaitForCapacityInsteadOfExhaustingTheFailureLimit",
+      "time": "1.046"
+    },
+    {
+      "group": "com.example.sms.auth.AuthConcurrencyTest",
+      "case": "concurrentFailuresShareOneLimitAcrossIndependentTransactions",
+      "time": "0.718"
+    },
+    {
+      "group": "com.example.sms.auth.AuthConcurrencyTest",
+      "case": "studentOldCredentialCannotIssueSessionAcrossPasswordCommit",
+      "time": "0.595"
+    },
+    {
+      "group": "com.example.sms.auth.AuthConcurrencyTest",
+      "case": "saturatedLoginQueueDoesNotConsumeFailureBudgetAndRecoversWhenSlotsFree",
+      "time": "3.016"
+    },
+    {
+      "group": "com.example.sms.auth.AuthConcurrencyTest",
+      "case": "twoConcurrentRequestsCannotRedeemOneCodeTwice",
+      "time": "0.212"
+    },
+    {
+      "group": "com.example.sms.auth.AuthConcurrencyTest",
+      "case": "teacherOldCredentialCannotIssueSessionAcrossPasswordCommit",
+      "time": "0.61"
+    },
+    {
+      "group": "com.example.sms.auth.AuthConcurrencyTest",
+      "case": "assistedResetRollsBackTogetherAndOnlyOneConcurrentRedemptionCommits",
+      "time": "0.472"
+    },
+    {
+      "group": "com.example.sms.auth.AuthConcurrencyTest",
+      "case": "successfulLoginsDoNotRefundOtherAccountsFailuresOrRaiseTheAddressLimit",
+      "time": "0.039"
+    },
+    {
+      "group": "com.example.sms.auth.BrowserSessionTest",
+      "case": "noBrowserMayRequestRawBearerOrSubmitCrossSiteCredentials",
+      "time": "0.113"
+    },
+    {
+      "group": "com.example.sms.auth.BrowserSessionTest",
+      "case": "cookieIsOpaqueAndCsrfProofIsBoundToOneSession",
+      "time": "0.152"
+    },
+    {
+      "group": "com.example.sms.auth.BrowserSessionTest",
+      "case": "productionForcesSecureCookieEvenBehindTlsTerminatingProxy",
+      "time": "0.018"
+    },
+    {
+      "group": "com.example.sms.auth.BrowserSessionTest",
+      "case": "browserRegistrationUsesSameCookieFlow",
+      "time": "0.231"
+    },
+    {
+      "group": "com.example.sms.auth.EnterpriseAuthApiTest",
+      "case": "lostAccountInvalidatesOutstandingSessionsAndPreventsMutation",
+      "time": "0.109"
+    },
+    {
+      "group": "com.example.sms.auth.EnterpriseAuthApiTest",
+      "case": "changeRequiresCurrentPasswordAndStrongNewPassword",
+      "time": "0.102"
+    },
+    {
+      "group": "com.example.sms.auth.EnterpriseAuthApiTest",
+      "case": "registrationHashesCredential",
+      "time": "0.052"
+    },
+    {
+      "group": "com.example.sms.auth.EnterpriseAuthApiTest",
+      "case": "studentCanChangeOnlyOwnPassword",
+      "time": "0.362"
+    },
+    {
+      "group": "com.example.sms.auth.EnterpriseAuthApiTest",
+      "case": "revokedInFlightCallerCannotRevokeSessionsFromANewLogin",
+      "time": "0.429"
+    },
+    {
+      "group": "com.example.sms.auth.EnterpriseAuthApiTest",
+      "case": "publicOptionsExposeOnlyPolicy",
+      "time": "0.008"
+    },
+    {
+      "group": "com.example.sms.auth.EnterpriseAuthApiTest",
+      "case": "plaintextCredentialsAreNeverAccepted",
+      "time": "0.05"
+    },
+    {
+      "group": "com.example.sms.auth.EnterpriseAuthApiTest",
+      "case": "accountDeletionInvalidatesSessions",
+      "time": "0.066"
+    },
+    {
+      "group": "com.example.sms.auth.EnterpriseAuthApiTest",
+      "case": "registrationValidatesAllFieldsBeforeAllocatingAnUnusedLoginName",
+      "time": "0.19"
+    },
+    {
+      "group": "com.example.sms.auth.EnterpriseAuthApiTest",
+      "case": "individualRevokeChecksOwnershipAndCurrentSession",
+      "time": "0.185"
+    },
+    {
+      "group": "com.example.sms.auth.EnterpriseAuthApiTest",
+      "case": "revokeOthersKeepsCallingSessionAndOtherAccounts",
+      "time": "0.198"
+    },
+    {
+      "group": "com.example.sms.auth.EnterpriseAuthApiTest",
+      "case": "changeRequiresBothFieldsAndADifferentPasswordWithoutLoggingOutOnError",
+      "time": "0.518"
+    },
+    {
+      "group": "com.example.sms.auth.EnterpriseAuthApiTest",
+      "case": "missingOrMalformedTokenCannotRevokeALiveSession",
+      "time": "0.097"
+    },
+    {
+      "group": "com.example.sms.auth.EnterpriseAuthApiTest",
+      "case": "unicodePasswordLimitsCountCodePointsAndPreserveSpaces",
+      "time": "0.645"
+    },
+    {
+      "group": "com.example.sms.auth.EnterpriseAuthApiTest",
+      "case": "creationHashesOnceShownDemoCredential",
+      "time": "0.109"
+    },
+    {
+      "group": "com.example.sms.auth.EnterpriseAuthApiTest",
+      "case": "sessionConfigurationRejectsBothEndsOfEachInvalidRange",
+      "time": "0.006"
+    },
+    {
+      "group": "com.example.sms.auth.EnterpriseAuthApiTest",
+      "case": "sessionStoresOnlyDigestAndPublicMetadata",
+      "time": "0.054"
+    },
+    {
+      "group": "com.example.sms.auth.EnterpriseAuthApiTest",
+      "case": "changeRevokesEverySessionAndOldPassword",
+      "time": "0.354"
+    },
+    {
+      "group": "com.example.sms.auth.EnterpriseAuthApiTest",
+      "case": "seedsStoreArgon2InsteadOfPlaintext",
+      "time": "0.28"
+    },
+    {
+      "group": "com.example.sms.auth.EnterpriseAuthApiTest",
+      "case": "idleAndAbsoluteExpiryAreBothEnforced",
+      "time": "0.112"
+    },
+    {
+      "group": "com.example.sms.auth.ProductionPolicyApiTest",
+      "case": "disabledRegistrationCannotBeBypassedWithDirectPost",
+      "time": "0.016"
+    },
+    {
+      "group": "com.example.sms.auth.ProductionPolicyApiTest",
+      "case": "generatedInitialCredentialsAreUniqueAndShownOnlyOnCreation",
+      "time": "0.399"
+    },
+    {
+      "group": "com.example.sms.auth.ProductionPolicyApiTest",
+      "case": "optionsCannotWeakenTheSharedPasswordPolicy",
+      "time": "0.016"
+    },
+    {
+      "group": "com.example.sms.campus.CampusApiTest",
+      "case": "sameCatalogCodeCanReopenWithoutCopyingGrades",
+      "time": "0.214"
+    },
+    {
+      "group": "com.example.sms.campus.CampusApiTest",
+      "case": "adminIsNotTeacherOrStudent",
+      "time": "0.45"
+    },
+    {
+      "group": "com.example.sms.campus.CampusApiTest",
+      "case": "adminCanCreateStudentWithoutTakingAnExistingStaffLogin",
+      "time": "0.516"
+    },
+    {
+      "group": "com.example.sms.campus.CampusApiTest",
+      "case": "memberPreviewAndWritesAgreeAboutFinalizedGroups",
+      "time": "0.107"
+    },
+    {
+      "group": "com.example.sms.campus.CampusApiTest",
+      "case": "adminSecurityUsesTheOfficeAccountAndRevokesStaleSessions",
+      "time": "0.475"
+    },
+    {
+      "group": "com.example.sms.campus.CampusApiTest",
+      "case": "rosterChangeRecordedAndStaleTransferRejected",
+      "time": "0.1"
+    },
+    {
+      "group": "com.example.sms.campus.CampusApiTest",
+      "case": "handoffChangesAccessAndPreservesHistoryAndMailPrivacy",
+      "time": "0.482"
+    },
+    {
+      "group": "com.example.sms.campus.CampusApiTest",
+      "case": "disableRevokesSessionsAndRequiresHandoff",
+      "time": "0.449"
+    },
+    {
+      "group": "com.example.sms.campus.CourseBatchTest",
+      "case": "batchRolesAndAssignmentFieldsCannotBeBypassed",
+      "time": "0.256"
+    },
+    {
+      "group": "com.example.sms.campus.CourseBatchTest",
+      "case": "officeRejectsBadSeatsDecimalsSectionsAndDatesBeforeAnyNoticeOrWrite",
+      "time": "0.092"
+    },
+    {
+      "group": "com.example.sms.campus.CourseBatchTest",
+      "case": "crossTermCopyUsesNewIdsAndOnlyBasicInfoEvenForConfirmedSheets",
+      "time": "0.248"
+    },
+    {
+      "group": "com.example.sms.campus.CourseBatchTest",
+      "case": "teacherPreviewReportsEveryBadRowAndNeverWrites",
+      "time": "0.06"
+    },
+    {
+      "group": "com.example.sms.campus.CourseBatchTest",
+      "case": "validTeacherBatchIsOwnedUnassignedAndRecheckedAgainstNewConflicts",
+      "time": "0.152"
+    },
+    {
+      "group": "com.example.sms.campus.CourseBatchTest",
+      "case": "scoresIdentifyEachStudentAndReasonWithoutWritingValidRows",
+      "time": "0.115"
+    },
+    {
+      "group": "com.example.sms.campus.CourseLifecycleTest",
+      "case": "parallelSectionsCannotDuplicateMembershipOwnerOrCreditsAndReopensKeepCatalogCode",
+      "time": "0.287"
+    },
+    {
+      "group": "com.example.sms.campus.CourseLifecycleTest",
+      "case": "invalidWindowFailsBeforeCreationAndNewDatesAreStored",
+      "time": "0.09"
+    },
+    {
+      "group": "com.example.sms.campus.CourseLifecycleTest",
+      "case": "catalogRejectsUnboundedQueriesAndHidesOthersTimetablesFromTeachers",
+      "time": "0.237"
+    },
+    {
+      "group": "com.example.sms.campus.CourseLifecycleTest",
+      "case": "onlyOwnerMayCorrectUnusedUnassignedCourseAndStaleFormCannotOverwrite",
+      "time": "0.348"
+    },
+    {
+      "group": "com.example.sms.campus.CourseLifecycleTest",
+      "case": "capacityRequiresAdminValidWholeSeatsAndAnUnfinishedTerm",
+      "time": "0.54"
+    },
+    {
+      "group": "com.example.sms.campus.CourseLifecycleTest",
+      "case": "archiveRejectsStudentsAlreadyInAnotherSection",
+      "time": "0.146"
+    },
+    {
+      "group": "com.example.sms.campus.CourseLifecycleTest",
+      "case": "oldArchiveFormMustMatchCodeAndNameAndCannotAttachAnOfferingTwice",
+      "time": "0.129"
+    },
+    {
+      "group": "com.example.sms.campus.CourseLifecycleTest",
+      "case": "windowBoundariesAndInvalidTermsCannotPartiallyCreateAnOffering",
+      "time": "0.178"
+    },
+    {
+      "group": "com.example.sms.campus.CourseLifecycleTest",
+      "case": "expansionRespectsEditedDatesAndDateOnlyClientsKeepTheNewCapacity",
+      "time": "0.767"
+    },
+    {
+      "group": "com.example.sms.campus.CourseLifecycleTest",
+      "case": "expansionPromotesByTicketUpToTheSmallestExamRoomAndNotifiesOnlyOnce",
+      "time": "0.441"
+    },
+    {
+      "group": "com.example.sms.campus.CourseLifecycleTest",
+      "case": "oneSectionCannotRenameItsPeersOrRewriteARequiredOrClosedSubject",
+      "time": "0.114"
+    },
+    {
+      "group": "com.example.sms.campus.CourseLifecycleTest",
+      "case": "shrinkCannotRemoveMembersOrPartiallySaveAnotherChange",
+      "time": "0.536"
+    },
+    {
+      "group": "com.example.sms.campus.CourseLifecycleTest",
+      "case": "offeringChangesRequireRevisionAndCurrentTeacherAndPreserveInternalId",
+      "time": "0.324"
+    },
+    {
+      "group": "com.example.sms.campus.OfficeQueriesTest",
+      "case": "countsAllCoursesButReturnsOnlyOnePageAndTheActualSmallestRooms",
+      "time": "0.506"
+    },
+    {
+      "group": "com.example.sms.campus.OfficeQueriesTest",
+      "case": "fullSectionDisappearsFromBothSummaryAndDetailsAfterAnIncrease",
+      "time": "0.192"
+    },
+    {
+      "group": "com.example.sms.campus.OfficeQueriesTest",
+      "case": "historyIncludesTheOldestEntryAndUsesStableDateAndIdOrdering",
+      "time": "0.577"
+    },
+    {
+      "group": "com.example.sms.campus.ParallelSectionsTest",
+      "case": "sameTeacherUsesTwoSectionCodesWithSeparateRostersScoresAndQueues",
+      "time": "0.48"
+    },
+    {
+      "group": "com.example.sms.campus.PortalPagingTest",
+      "case": "inboxCountsAllUnreadAndFindsOlderMessagesWithinTheCurrentAccount",
+      "time": "0.132"
+    },
+    {
+      "group": "com.example.sms.campus.PortalPagingTest",
+      "case": "directoryIncludesRowsBeyondTheFirstHundredAndKeepsTheSearchAcrossPages",
+      "time": "0.136"
+    },
+    {
+      "group": "com.example.sms.common.ServiceAvailabilityTest",
+      "case": "unrelatedDatabaseErrorsDoNotAdvertiseTemporaryUnavailability",
+      "time": "0.016"
+    },
+    {
+      "group": "com.example.sms.common.ServiceAvailabilityTest",
+      "case": "lostDatabaseConnectionsWarnAgainstBlindResubmission",
+      "time": "0.006"
+    },
+    {
+      "group": "com.example.sms.course.CourseApiTest",
+      "case": "listsOnlyOwnCourses",
+      "time": "0.066"
+    },
+    {
+      "group": "com.example.sms.course.CourseApiTest",
+      "case": "cannotDeleteOthersCourse",
+      "time": "0.05"
+    },
+    {
+      "group": "com.example.sms.course.CourseApiTest",
+      "case": "requiresAuth",
+      "time": "0.01"
+    },
+    {
+      "group": "com.example.sms.course.CourseApiTest",
+      "case": "searchNoMatch",
+      "time": "0.284"
+    },
+    {
+      "group": "com.example.sms.course.CourseApiTest",
+      "case": "duplicateCodeRejected",
+      "time": "0.069"
+    },
+    {
+      "group": "com.example.sms.course.CourseApiTest",
+      "case": "deleteWithMembersRejected",
+      "time": "0.066"
+    },
+    {
+      "group": "com.example.sms.course.CourseApiTest",
+      "case": "searchByCode",
+      "time": "0.088"
+    },
+    {
+      "group": "com.example.sms.course.CourseApiTest",
+      "case": "invalidCodeFormatRejected",
+      "time": "0.073"
+    },
+    {
+      "group": "com.example.sms.course.CourseApiTest",
+      "case": "blankNameRejected",
+      "time": "0.096"
+    },
+    {
+      "group": "com.example.sms.course.CourseApiTest",
+      "case": "zeroStatsAreRealZeros",
+      "time": "0.052"
+    },
+    {
+      "group": "com.example.sms.course.CourseApiTest",
+      "case": "deleteEmptyCourse",
+      "time": "0.126"
+    },
+    {
+      "group": "com.example.sms.course.CourseApiTest",
+      "case": "createCourse",
+      "time": "0.056"
+    },
+    {
+      "group": "com.example.sms.course.CourseApiTest",
+      "case": "createdAtHasOffset",
+      "time": "0.096"
+    },
+    {
+      "group": "com.example.sms.course.CourseApiTest",
+      "case": "statsFollowBr13",
+      "time": "0.293"
+    },
+    {
+      "group": "com.example.sms.course.CoverApiTest",
+      "case": "createAndRejectInvalidTheme",
+      "time": "0.185"
+    },
+    {
+      "group": "com.example.sms.course.CoverApiTest",
+      "case": "semanticRankingWorksWithoutNetworkOrLiteralMatch",
+      "time": "0.594"
+    },
+    {
+      "group": "com.example.sms.course.CoverApiTest",
+      "case": "ownerOnlyAndNoStaleOverwrite",
+      "time": "0.736"
+    },
+    {
+      "group": "com.example.sms.DeleteGuardMapperTest",
+      "case": "studentInCourseNotDeleted",
+      "time": "0.006"
+    },
+    {
+      "group": "com.example.sms.DeleteGuardMapperTest",
+      "case": "unreferencedStudentDeleted",
+      "time": "0.004"
+    },
+    {
+      "group": "com.example.sms.DeleteGuardMapperTest",
+      "case": "classWithStudentsNotDeleted",
+      "time": "0.004"
+    },
+    {
+      "group": "com.example.sms.DeleteGuardMapperTest",
+      "case": "emptyCourseDeleted",
+      "time": "0.004"
+    },
+    {
+      "group": "com.example.sms.DeleteGuardMapperTest",
+      "case": "nonExistentIdIsNoop",
+      "time": "0.005"
+    },
+    {
+      "group": "com.example.sms.DeleteGuardMapperTest",
+      "case": "courseWithMembersNotDeleted",
+      "time": "0.005"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryApiTest",
+      "case": "blankClassName",
+      "time": "0.077"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryApiTest",
+      "case": "deleteClassInUse",
+      "time": "0.058"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryApiTest",
+      "case": "sharedAcrossTeachers",
+      "time": "0.074"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryApiTest",
+      "case": "createStudentBlankName",
+      "time": "0.077"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryApiTest",
+      "case": "loginNameGetsSuffixWhenBaseTaken",
+      "time": "0.136"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryApiTest",
+      "case": "previewAccount",
+      "time": "0.098"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryApiTest",
+      "case": "searchNoMatch",
+      "time": "0.054"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryApiTest",
+      "case": "listsSharedClasses",
+      "time": "0.061"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryApiTest",
+      "case": "studentListCarriesRegisteredFlag",
+      "time": "0.057"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryApiTest",
+      "case": "createClass",
+      "time": "0.052"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryApiTest",
+      "case": "renameClass",
+      "time": "0.07"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryApiTest",
+      "case": "snoConflict",
+      "time": "0.071"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryApiTest",
+      "case": "deleteStudentWithoutCourse",
+      "time": "0.228"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryApiTest",
+      "case": "listClassStudents",
+      "time": "0.051"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryApiTest",
+      "case": "createStudentAccount",
+      "time": "0.161"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryApiTest",
+      "case": "searchByNameFragment",
+      "time": "0.072"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryApiTest",
+      "case": "searchBySnoPrefix",
+      "time": "0.056"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryApiTest",
+      "case": "studentCannotAccessDirectory",
+      "time": "0.053"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryApiTest",
+      "case": "duplicateClassName",
+      "time": "0.06"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryApiTest",
+      "case": "renameMissingClass",
+      "time": "0.063"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryApiTest",
+      "case": "deleteStudentInCourse",
+      "time": "0.065"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryApiTest",
+      "case": "studentPaginationBounds",
+      "time": "0.067"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryApiTest",
+      "case": "deleteEmptyClass",
+      "time": "0.099"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryOperationsTest",
+      "case": "validatesDatabaseLengthsAndClassOnBothPreviewAndCommit",
+      "time": "0.412"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryOperationsTest",
+      "case": "previewCollectsMissingFieldsAndNullValuesWithoutCreatingRows",
+      "time": "0.172"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryOperationsTest",
+      "case": "classDeletionWaitsForIncomingTransferBeforeReadingAnEmptyClass",
+      "time": "0.931"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryOperationsTest",
+      "case": "duplicateWithinCommitIsValidationErrorAndDoesNotCreateFirstRow",
+      "time": "0.187"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryOperationsTest",
+      "case": "differentSnosWithSameDerivedIdBothCreateSuccessfully",
+      "time": "0.859"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryOperationsTest",
+      "case": "previewCollectsBlankDuplicateExistingAndNullRowIssues",
+      "time": "0.182"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryOperationsTest",
+      "case": "independentFallbackIdsDoNotCauseFalseSnoConflicts",
+      "time": "0.752"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryOperationsTest",
+      "case": "studentSequenceInitializesOnDemandAndSkipsLegacyIds",
+      "time": "0.165"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryOperationsTest",
+      "case": "transferUsesCanonicalTargetIdReturnedByDatabaseComparison",
+      "time": "0.1"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryOperationsTest",
+      "case": "studentCannotUseMalformedRequestsToReachEitherOperation",
+      "time": "0.085"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryOperationsTest",
+      "case": "previewAndCreateShareNormalizationForControlsAndUnicodeWhitespace",
+      "time": "0.175"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryOperationsTest",
+      "case": "accepts100RowsInPreviewAndRejects101InPreviewAndCommit",
+      "time": "0.403"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryOperationsTest",
+      "case": "commitFlattensExistingAccountResponseAndKeepsCredentialsOutOfDirectory",
+      "time": "0.427"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryOperationsTest",
+      "case": "revokedCallerCannotFinishPreparedImport",
+      "time": "0.193"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryOperationsTest",
+      "case": "uniquenessDeadlockDuringImportReturns409AndRollsBackEarlierAccounts",
+      "time": "0.436"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryOperationsTest",
+      "case": "staleTransferIs409SameClass400AndMissingStudentOrClass404",
+      "time": "0.29"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryOperationsTest",
+      "case": "previewNormalizesRowsAndNeverCreatesOrExposesCredentials",
+      "time": "0.235"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryOperationsTest",
+      "case": "controlOnlyFieldsAreInvalidBeforeAnyAccountCreation",
+      "time": "0.27"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryOperationsTest",
+      "case": "transferRejectsOverlongIdentifiers",
+      "time": "0.109"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryOperationsTest",
+      "case": "concurrentUniqueFailureReturns409AndRollsBackEarlierAccounts(String)[1]",
+      "time": "0.601"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryOperationsTest",
+      "case": "concurrentUniqueFailureReturns409AndRollsBackEarlierAccounts(String)[2]",
+      "time": "0.451"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryOperationsTest",
+      "case": "concurrentUniqueFailureReturns409AndRollsBackEarlierAccounts(String)[3]",
+      "time": "0.45"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryOperationsTest",
+      "case": "transferRequiresBodyAndExpectedClass(String)[1]",
+      "time": "0.15"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryOperationsTest",
+      "case": "transferRequiresBodyAndExpectedClass(String)[2]",
+      "time": "0.13"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryOperationsTest",
+      "case": "transferRequiresBodyAndExpectedClass(String)[3]",
+      "time": "0.181"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryOperationsTest",
+      "case": "transferRequiresBodyAndExpectedClass(String)[4]",
+      "time": "0.144"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryOperationsTest",
+      "case": "transferRequiresBodyAndExpectedClass(String)[5]",
+      "time": "0.178"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryOperationsTest",
+      "case": "transferRequiresBodyAndExpectedClass(String)[6]",
+      "time": "0.194"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryOperationsTest",
+      "case": "transferRequiresBodyAndExpectedClass(String)[7]",
+      "time": "0.194"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryOperationsTest",
+      "case": "importHashesBeforeTakingLocksAndRechecksAfterPreparation",
+      "time": "0.526"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryOperationsTest",
+      "case": "invalidCommitRejectsWholeBatchBeforeCreatingAnything",
+      "time": "0.13"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryOperationsTest",
+      "case": "transferWaitsForStudentLockAndRejectsAConcurrentClassChange",
+      "time": "0.387"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryOperationsTest",
+      "case": "transferChangesOnlyCurrentClassAndPreservesHistoricalMembershipAndGrades",
+      "time": "0.136"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryOperationsTest",
+      "case": "onlyTeachersCanPreviewCommitOrTransfer",
+      "time": "0.148"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryOperationsTest",
+      "case": "batchUsesRandomPasswordPolicyForEveryAccount",
+      "time": "0.615"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryOperationsTest",
+      "case": "commits100AccountsWithDatabaseLengthBoundaryValues",
+      "time": "10.694"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryOperationsTest",
+      "case": "malformedOrEmptyImportsAre400WithIssues(String)[1]",
+      "time": "0.062"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryOperationsTest",
+      "case": "malformedOrEmptyImportsAre400WithIssues(String)[2]",
+      "time": "0.068"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryOperationsTest",
+      "case": "malformedOrEmptyImportsAre400WithIssues(String)[3]",
+      "time": "0.068"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryOperationsTest",
+      "case": "malformedOrEmptyImportsAre400WithIssues(String)[4]",
+      "time": "0.109"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryOperationsTest",
+      "case": "malformedOrEmptyImportsAre400WithIssues(String)[5]",
+      "time": "0.064"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryOperationsTest",
+      "case": "malformedOrEmptyImportsAre400WithIssues(String)[6]",
+      "time": "0.067"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryOperationsTest",
+      "case": "malformedOrEmptyImportsAre400WithIssues(String)[7]",
+      "time": "0.074"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryOperationsTest",
+      "case": "previewRejectsAnEmptyBatchWithoutCredentials",
+      "time": "0.085"
+    },
+    {
+      "group": "com.example.sms.directory.DirectoryOperationsTest",
+      "case": "supplementaryCharactersCannotOverflowTheDatabaseColumns",
+      "time": "0.1"
+    },
+    {
+      "group": "com.example.sms.gradebook.GradebookApiTest",
+      "case": "bandsPartitionAtBoundaries",
+      "time": "0.073"
+    },
+    {
+      "group": "com.example.sms.gradebook.GradebookApiTest",
+      "case": "confirmedExportIsFullQuotedUtf8AndScoped",
+      "time": "0.296"
+    },
+    {
+      "group": "com.example.sms.gradebook.GradebookApiTest",
+      "case": "feedbackRejectsDraftWrongOwnerNonMemberAndInvalidText",
+      "time": "0.215"
+    },
+    {
+      "group": "com.example.sms.gradebook.GradebookApiTest",
+      "case": "distributionIncludesZeroButNotMissingAndKeepsEmptyCourse",
+      "time": "0.091"
+    },
+    {
+      "group": "com.example.sms.gradebook.GradebookApiTest",
+      "case": "feedbackKeepsScoresLockedAndIsVisibleOnlyToRecipient",
+      "time": "0.275"
+    },
+    {
+      "group": "com.example.sms.gradebook.GradebookApiTest",
+      "case": "boardRequiresTeacherAndScopesAtQuery",
+      "time": "0.137"
+    },
+    {
+      "group": "com.example.sms.H2RuntimeIsolationTest",
+      "case": "normalH2CreatesTablesWithoutAccountsOrTeachingData",
+      "time": "0.017"
+    },
+    {
+      "group": "com.example.sms.IdGeneratorTest",
+      "case": "sequencesAreIndependent",
+      "time": "0.006"
+    },
+    {
+      "group": "com.example.sms.IdGeneratorTest",
+      "case": "courseIdsAreSequential",
+      "time": "0.005"
+    },
+    {
+      "group": "com.example.sms.IdGeneratorTest",
+      "case": "idsNeverRepeat",
+      "time": "0.008"
+    },
+    {
+      "group": "com.example.sms.lessons.LessonFlowTest",
+      "case": "aFoldNeedsAnIndependentCorrectAttemptBeforeSmoothing",
+      "time": "0.33"
+    },
+    {
+      "group": "com.example.sms.lessons.LessonFlowTest",
+      "case": "postponedQuestionsAreHiddenAndOlderChallengesCannotBeSubmitted",
+      "time": "0.226"
+    },
+    {
+      "group": "com.example.sms.lessons.LessonFlowTest",
+      "case": "aRealPromotionAndSectionSwitchUseOnlyTheCurrentTeachersGuidance",
+      "time": "0.386"
+    },
+    {
+      "group": "com.example.sms.lessons.LessonFlowTest",
+      "case": "liveCursorsDistinguishPrivateProgressFromPublicChanges",
+      "time": "0.219"
+    },
+    {
+      "group": "com.example.sms.lessons.LessonFlowTest",
+      "case": "growthFollowsTheTermAndCurrentEnrollmentWithoutLeakingDrafts",
+      "time": "0.291"
+    },
+    {
+      "group": "com.example.sms.lessons.LessonFlowTest",
+      "case": "revisionsProtectPublicationAndKeepDraftsAndSolutionsPrivate",
+      "time": "0.2"
+    },
+    {
+      "group": "com.example.sms.lessons.LessonFlowTest",
+      "case": "feedbackIsPerQuestionAndReattemptsNeverReplaceTheFirstChoiceOrAffectGrades",
+      "time": "0.179"
+    },
+    {
+      "group": "com.example.sms.lessons.LessonFlowTest",
+      "case": "firstAttemptsAndVoluntaryFlagsHaveSeparateDenominators",
+      "time": "0.941"
+    },
+    {
+      "group": "com.example.sms.lessons.LessonFlowTest",
+      "case": "scheduleChangesInvalidateStaleActionsWithoutErasingStudentWork",
+      "time": "0.148"
+    },
+    {
+      "group": "com.example.sms.lessons.LessonFlowTest",
+      "case": "aDraftCanBeIncompleteButPublishedContentAndAnswersAreValidated",
+      "time": "0.159"
+    },
+    {
+      "group": "com.example.sms.lessons.LessonFlowTest",
+      "case": "denyAccessAcrossRolesCoursesAndRetakenSeats",
+      "time": "0.343"
+    },
+    {
+      "group": "com.example.sms.lessons.LessonFlowTest",
+      "case": "approvedLeaveHasNoReasonInLessonsAndDraftChangesDoNotBreakExistingWork",
+      "time": "0.207"
+    },
+    {
+      "group": "com.example.sms.lessons.LessonFlowTest",
+      "case": "assignmentDraftReceiptReturnAndRevisionArePrivateAndAppendOnly",
+      "time": "0.448"
+    },
+    {
+      "group": "com.example.sms.results.PublicationRulesTest",
+      "case": "weightsMustAllBeWholePercentagesAddingUpToOneHundred",
+      "time": "0.011"
+    },
+    {
+      "group": "com.example.sms.results.PublicationRulesTest",
+      "case": "zeroWeightAllowsAnEmptyCellAndOnlyTheFinalTotalRounds",
+      "time": "0.017"
+    },
+    {
+      "group": "com.example.sms.results.PublicationRulesTest",
+      "case": "publicationChecksMissingComponentRowsAndRecomputesStoredTotal",
+      "time": "0.019"
+    },
+    {
+      "group": "com.example.sms.results.PublicationRulesTest",
+      "case": "anExemptionCannotContainAnExamMarkEvenWhenItIsZero",
+      "time": "0.008"
+    },
+    {
+      "group": "com.example.sms.results.ResultsApiTest",
+      "case": "changeRequiresACurrentVersionAndAnApplicableReason",
+      "time": "0.116"
+    },
+    {
+      "group": "com.example.sms.results.ResultsApiTest",
+      "case": "changeKeepsSubmittedAndRejectedValuesOutOfPublishedResultsAndPreservesHistory",
+      "time": "0.577"
+    },
+    {
+      "group": "com.example.sms.results.ResultsApiTest",
+      "case": "deletedMembershipCannotMakeSavedComponentsDisappearOnTheNextSave",
+      "time": "0.19"
+    },
+    {
+      "group": "com.example.sms.results.ResultsApiTest",
+      "case": "anotherTermsPassChangesPreviewEvenWhenTheOriginalSheetVersionIsUnchanged",
+      "time": "0.273"
+    },
+    {
+      "group": "com.example.sms.results.ResultsApiTest",
+      "case": "supplementInsertsPreviouslyMissingRowAndMaintainsDistinctCourseCredits",
+      "time": "0.273"
+    },
+    {
+      "group": "com.example.sms.results.ResultsApiTest",
+      "case": "changedSourceGradeRequiresRejectionAndNeverAppliesAStaleApproval",
+      "time": "0.218"
+    },
+    {
+      "group": "com.example.sms.results.ResultsApiTest",
+      "case": "impactIsReadOnlyScopedAndRejectsAStaleApproval",
+      "time": "0.365"
+    },
+    {
+      "group": "com.example.sms.results.ResultsApiTest",
+      "case": "requiredCoursesRemainVisibleToStudentsWhoHaveNotEnrolled",
+      "time": "0.4"
+    },
+    {
+      "group": "com.example.sms.results.ResultsApiTest",
+      "case": "weightedSheetsRejectIncompleteMarksAndPreserveAbsenceDeferralAndZero",
+      "time": "0.905"
+    },
+    {
+      "group": "com.example.sms.results.ResultsApiTest",
+      "case": "progressSeparatesPendingFromPublishedExamStatesAndApprovedAttempts",
+      "time": "0.508"
+    },
+    {
+      "group": "com.example.sms.results.ResultsApiTest",
+      "case": "missingRequiredMarkOrBlankTextCannotEraseAnExistingOrdinaryTotal",
+      "time": "0.115"
+    },
+    {
+      "group": "com.example.sms.results.ResultsApiTest",
+      "case": "componentSaveReportsCurrentCountsWhenAbsenceIsAddedOrRemoved",
+      "time": "0.176"
+    },
+    {
+      "group": "com.example.sms.results.ResultsApiTest",
+      "case": "reviewRequiresOwnPublishedResultAndAssignedInstructorAndNeverChangesGrade",
+      "time": "0.276"
+    },
+    {
+      "group": "com.example.sms.results.ResultsApiTest",
+      "case": "omittedSavedComponentsRejectTheWholeDraftIncludingZeroAndZeroWeight",
+      "time": "0.137"
+    },
+    {
+      "group": "com.example.sms.results.ResultsApiTest",
+      "case": "mismatchedCourseCannotDropHiddenStudentComponentsWhenTheVisibleRowsAreSaved",
+      "time": "0.094"
+    },
+    {
+      "group": "com.example.sms.results.ResultsApiTest",
+      "case": "aDeferredExamAllowsMakeupButNotCorrectionOrReviewOfANumericGrade",
+      "time": "0.2"
+    },
+    {
+      "group": "com.example.sms.results.ResultsRaceTest",
+      "case": "concurrentReviewersCanApplyTheChangeOnlyOnce",
+      "time": "0.262"
+    },
+    {
+      "group": "com.example.sms.schedule.AcademicWorkflowTest",
+      "case": "staleCurriculumCannotSubstituteAnotherSubject",
+      "time": "0.283"
+    },
+    {
+      "group": "com.example.sms.schedule.AcademicWorkflowTest",
+      "case": "moveCancellationAndExtraClassAreEffectiveOnlyAfterApproval",
+      "time": "1.041"
+    },
+    {
+      "group": "com.example.sms.schedule.AcademicWorkflowTest",
+      "case": "futurePreselectionShowsOpeningAndCannotBeEnteredOrDrawnEarly",
+      "time": "0.421"
+    },
+    {
+      "group": "com.example.sms.schedule.AcademicWorkflowTest",
+      "case": "emptyClassKeepsItsProgramAndRequirements",
+      "time": "0.315"
+    },
+    {
+      "group": "com.example.sms.schedule.AcademicWorkflowTest",
+      "case": "deferralRequiresTeacherAndOfficeAndHoldsPublication",
+      "time": "0.489"
+    },
+    {
+      "group": "com.example.sms.schedule.AcademicWorkflowTest",
+      "case": "lotteryCannotBeBypassedAndLeavesOrderedWaitlist",
+      "time": "0.311"
+    },
+    {
+      "group": "com.example.sms.schedule.AcademicWorkflowTest",
+      "case": "undrawnLotteryReleasesHandoffOnlyAfterTermAndPreservesApplications",
+      "time": "0.257"
+    },
+    {
+      "group": "com.example.sms.schedule.AcademicWorkflowTest",
+      "case": "sameRankAppealsIdentifyParallelSectionsForStudentsAndReviewers",
+      "time": "0.273"
+    },
+    {
+      "group": "com.example.sms.schedule.AcademicWorkflowTest",
+      "case": "lotteryRevalidatesCreditsAndAllowsAppealsAndWithdrawal",
+      "time": "0.294"
+    },
+    {
+      "group": "com.example.sms.schedule.AcademicWorkflowTest",
+      "case": "switchWaiverChecksBothSnapshotsBeforeCreatingARequest",
+      "time": "0.412"
+    },
+    {
+      "group": "com.example.sms.schedule.AcademicWorkflowTest",
+      "case": "parallelConflictWaiverCountsCreditsOnceAndKeepsOrdinaryDuplicateBlocked",
+      "time": "0.338"
+    },
+    {
+      "group": "com.example.sms.schedule.AcademicWorkflowTest",
+      "case": "limitAppliesToTeacherAddsAndCohortOverride",
+      "time": "0.456"
+    },
+    {
+      "group": "com.example.sms.schedule.AcademicWorkflowTest",
+      "case": "sameTermSwitchAtLimitDoesNotChargeTwiceAndOtherStudentsKeepTheirCaps",
+      "time": "0.439"
+    },
+    {
+      "group": "com.example.sms.schedule.AcademicWorkflowTest",
+      "case": "conflictWaiverIsPersonalAndDoesNotOverrideDuplicateSubject",
+      "time": "0.517"
+    },
+    {
+      "group": "com.example.sms.schedule.AcademicWorkflowTest",
+      "case": "conflictingReScheduleAndRejectedOrWithdrawnRequestsLeaveNoSideEffects",
+      "time": "0.488"
+    },
+    {
+      "group": "com.example.sms.schedule.AcademicWorkflowTest",
+      "case": "archivedLeavePreventsCancellationAtSubmissionAndAfterPendingApproval",
+      "time": "0.77"
+    },
+    {
+      "group": "com.example.sms.schedule.AcademicWorkflowTest",
+      "case": "parallelWaiverRequiresThirdPartyConflictAndSameMembershipAtApproval",
+      "time": "0.789"
+    },
+    {
+      "group": "com.example.sms.schedule.AcademicWorkflowTest",
+      "case": "creditLimitAndPersonalApprovalAreEnforcedOnWriteAndPromotion",
+      "time": "0.727"
+    },
+    {
+      "group": "com.example.sms.schedule.AcademicWorkflowTest",
+      "case": "blockedTicketsAndCompletedDrawsPreventStartingAnotherLotteryOnAnEmptyRoster",
+      "time": "0.436"
+    },
+    {
+      "group": "com.example.sms.schedule.AcademicWorkflowTest",
+      "case": "deferralDeadlineAndRejectionProtectOriginalMarks",
+      "time": "0.498"
+    },
+    {
+      "group": "com.example.sms.schedule.AcademicWorkflowTest",
+      "case": "staleEnrollmentCannotBookEvenForAnOldClient",
+      "time": "0.302"
+    },
+    {
+      "group": "com.example.sms.schedule.EnrollmentPreviewTest",
+      "case": "switchingExcludesOnlyTheSourceAndCountsOnlyMyUnmarkedLeave",
+      "time": "0.423"
+    },
+    {
+      "group": "com.example.sms.schedule.EnrollmentPreviewTest",
+      "case": "newExamClashAfterPreviewRejectsAdmissionWithoutTakingASeatOrTicket",
+      "time": "0.181"
+    },
+    {
+      "group": "com.example.sms.schedule.EnrollmentPreviewTest",
+      "case": "onlyTheApplicantSeesOverlappingClassesAndExamsByTeachingWeek",
+      "time": "0.553"
+    },
+    {
+      "group": "com.example.sms.schedule.EnrollmentPreviewTest",
+      "case": "estimatesOnlyActiveTicketsAndKeepsAnExistingPosition",
+      "time": "0.302"
+    },
+    {
+      "group": "com.example.sms.schedule.EnrollmentRulesTest",
+      "case": "existingQueueGetsVacanciesInTicketOrderEvenWhenLockOrderDiffers",
+      "time": "0.264"
+    },
+    {
+      "group": "com.example.sms.schedule.EnrollmentRulesTest",
+      "case": "failedPromotionIsNotRetriedOrRenotifiedUntilApplicantReapplies",
+      "time": "0.339"
+    },
+    {
+      "group": "com.example.sms.schedule.EnrollmentRulesTest",
+      "case": "parallelSectionDuplicateIsBlockedOnApplicationAndPromotionButOtherTermsAreIndependent",
+      "time": "0.443"
+    },
+    {
+      "group": "com.example.sms.schedule.EnrollmentRulesTest",
+      "case": "returningHeadGetsTheVacancyWithoutAnotherTicketOrNotification",
+      "time": "0.243"
+    },
+    {
+      "group": "com.example.sms.schedule.EnrollmentRulesTest",
+      "case": "preassignedStudentCannotSelfDropEarlyAndClosedQueueCanBeCancelled",
+      "time": "0.539"
+    },
+    {
+      "group": "com.example.sms.schedule.EnrollmentRulesTest",
+      "case": "availableSeatSkipsQueueAndRepeatedRequestsDoNotAddRows",
+      "time": "0.146"
+    },
+    {
+      "group": "com.example.sms.schedule.EnrollmentRulesTest",
+      "case": "distinctWindowsAreInclusiveAndClosingAdmissionsStopsWithdrawalsFromPromoting",
+      "time": "0.835"
+    },
+    {
+      "group": "com.example.sms.schedule.EnrollmentRulesTest",
+      "case": "duplicateRequestKeepsTicketAndCancellationCannotUndoPromotion",
+      "time": "0.248"
+    },
+    {
+      "group": "com.example.sms.schedule.EnrollmentRulesTest",
+      "case": "nonMemberWithdrawalAndMissingClassNeverCreateHistory",
+      "time": "0.069"
+    },
+    {
+      "group": "com.example.sms.schedule.EnrollmentRulesTest",
+      "case": "manualAndBulkChangesRespectQueueAndCapacity",
+      "time": "0.137"
+    },
+    {
+      "group": "com.example.sms.schedule.EnrollmentRulesTest",
+      "case": "teacherAdmittingQueueHeadClearsTicketBeforeTheirNextWithdrawal",
+      "time": "0.184"
+    },
+    {
+      "group": "com.example.sms.schedule.EnrollmentRulesTest",
+      "case": "staleManualTicketCannotImmediatelyReadmitTheDepartingMember",
+      "time": "0.08"
+    },
+    {
+      "group": "com.example.sms.schedule.EnrollmentRulesTest",
+      "case": "expiredTermKeepsExistingRosterAndAllowsWaitlistCancellationOnly",
+      "time": "0.222"
+    },
+    {
+      "group": "com.example.sms.schedule.EnrollmentRulesTest",
+      "case": "staleTicketForCurrentMemberDoesNotConsumeVacancy",
+      "time": "0.151"
+    },
+    {
+      "group": "com.example.sms.schedule.EnrollmentRulesTest",
+      "case": "invalidHeadIsBlockedAndReapplicationGoesToTheTail",
+      "time": "0.149"
+    },
+    {
+      "group": "com.example.sms.schedule.RosterHistoryTest",
+      "case": "staleWithdrawalAndTeacherRemovalDoNotDeleteAReplacementSeatInTheSameGroup",
+      "time": "0.385"
+    },
+    {
+      "group": "com.example.sms.schedule.RosterHistoryTest",
+      "case": "staleSwitchOrJoinCannotUndoAnIntentionalChange",
+      "time": "0.489"
+    },
+    {
+      "group": "com.example.sms.schedule.RosterHistoryTest",
+      "case": "failedSwitchRollsBackAuditAndDoesNotInvalidateOriginalVersion",
+      "time": "0.331"
+    },
+    {
+      "group": "com.example.sms.schedule.RosterHistoryTest",
+      "case": "bulkReviewIsInvalidatedEvenIfASeatIsRemovedAndRestored",
+      "time": "0.371"
+    },
+    {
+      "group": "com.example.sms.schedule.RosterHistoryTest",
+      "case": "adminCanFindRelatedEventsWithoutExposingThemToOtherRoles",
+      "time": "0.271"
+    },
+    {
+      "group": "com.example.sms.schedule.RosterHistoryTest",
+      "case": "cancellingAnOldTicketPreservesNewPositionAndPromotion",
+      "time": "0.348"
+    },
+    {
+      "group": "com.example.sms.schedule.ScheduleApiTest",
+      "case": "partialPracticeMarksSurviveAttemptedWithdrawal",
+      "time": "0.218"
+    },
+    {
+      "group": "com.example.sms.schedule.ScheduleApiTest",
+      "case": "originalRoomTimelineListsEachBlockedWeekOnceAndAllowsTouchingIntervals",
+      "time": "0.278"
+    },
+    {
+      "group": "com.example.sms.schedule.ScheduleApiTest",
+      "case": "adminCanMoveToALargerRoomAndRestoreSeatsWhileStudentsCanCancelWaiting",
+      "time": "0.401"
+    },
+    {
+      "group": "com.example.sms.schedule.ScheduleApiTest",
+      "case": "roomNamesAreTrimmedAndCapacitiesAreBounded",
+      "time": "0.246"
+    },
+    {
+      "group": "com.example.sms.schedule.ScheduleApiTest",
+      "case": "timetableAndSuggestionsReturnTheServerClockUsedByRequests",
+      "time": "0.288"
+    },
+    {
+      "group": "com.example.sms.schedule.ScheduleApiTest",
+      "case": "attendanceKeepsUnmarkedAndLeaveDistinctAndRemembersMakeup",
+      "time": "0.62"
+    },
+    {
+      "group": "com.example.sms.schedule.ScheduleApiTest",
+      "case": "approvalHintsForNewAndMovedLessonsDependOnTheActor",
+      "time": "0.342"
+    },
+    {
+      "group": "com.example.sms.schedule.ScheduleApiTest",
+      "case": "frozenLeaveRemainsOnRollAndFailedWithdrawalLeavesLiveRequestUntouched",
+      "time": "0.294"
+    },
+    {
+      "group": "com.example.sms.schedule.ScheduleApiTest",
+      "case": "approvalIsRecheckedForTheWholeBatchAndReportedAlongsideConflicts",
+      "time": "0.371"
+    },
+    {
+      "group": "com.example.sms.schedule.ScheduleApiTest",
+      "case": "rejoiningCannotReviveCancelledLeaveOrAcceptStaleActions",
+      "time": "0.609"
+    },
+    {
+      "group": "com.example.sms.schedule.ScheduleApiTest",
+      "case": "moveCannotReplaceTheCourseOrOverrideRollCall",
+      "time": "0.286"
+    },
+    {
+      "group": "com.example.sms.schedule.ScheduleApiTest",
+      "case": "duplicateMarkPreservesVersionAndStudentsOnlySeeTheirOwnRedactedHistory",
+      "time": "0.351"
+    },
+    {
+      "group": "com.example.sms.schedule.ScheduleApiTest",
+      "case": "promotionRechecksCrossCourseTimingAndSkipsConflicts",
+      "time": "0.477"
+    },
+    {
+      "group": "com.example.sms.schedule.ScheduleApiTest",
+      "case": "catalogPagesVisibleSectionsAndLoadsOnlyRequestedPublicTimes",
+      "time": "0.479"
+    },
+    {
+      "group": "com.example.sms.schedule.ScheduleApiTest",
+      "case": "adjacentSessionsFitInEitherOrderAndSuggestionsStayWithinOneDay",
+      "time": "0.302"
+    },
+    {
+      "group": "com.example.sms.schedule.ScheduleApiTest",
+      "case": "rejectedLeaveAllowsRollCallButCannotBeDecidedOrRequestedTwice",
+      "time": "0.3"
+    },
+    {
+      "group": "com.example.sms.schedule.ScheduleApiTest",
+      "case": "roomOnlyConflictCanKeepTimeButFullDayBlockReturnsNoChoice",
+      "time": "0.366"
+    },
+    {
+      "group": "com.example.sms.schedule.ScheduleApiTest",
+      "case": "suggestionsRespectFrozenSessionsVersionsAndBoundaries",
+      "time": "0.334"
+    },
+    {
+      "group": "com.example.sms.schedule.ScheduleApiTest",
+      "case": "cannotSelfEnrollInLockedGroupOrWithdrawPublishedOrDraftMarks",
+      "time": "1.068"
+    },
+    {
+      "group": "com.example.sms.schedule.ScheduleApiTest",
+      "case": "alternativesKeepNearestAndSpreadAcrossTheWholeWindow",
+      "time": "0.284"
+    },
+    {
+      "group": "com.example.sms.schedule.ScheduleApiTest",
+      "case": "approvalSearchValidatesKindAndCannotOverrideStoredLessons",
+      "time": "0.369"
+    },
+    {
+      "group": "com.example.sms.schedule.ScheduleApiTest",
+      "case": "approvalPolicyNeverGrantsAccessToOtherTeachersOrStudents",
+      "time": "0.767"
+    },
+    {
+      "group": "com.example.sms.schedule.ScheduleApiTest",
+      "case": "batchReportsBothSidesAndOnlyMovesOneOccurrence",
+      "time": "0.6"
+    },
+    {
+      "group": "com.example.sms.schedule.ScheduleApiTest",
+      "case": "invalidAttendanceNeverFreezesTheLesson",
+      "time": "0.376"
+    },
+    {
+      "group": "com.example.sms.schedule.ScheduleApiTest",
+      "case": "departureArchivesPendingLeaveBeforePromotionAndReleasesLessonForMoving",
+      "time": "0.563"
+    },
+    {
+      "group": "com.example.sms.schedule.ScheduleApiTest",
+      "case": "approvalPolicyDoesNotRestrictExamCreationOrRescheduling",
+      "time": "0.256"
+    },
+    {
+      "group": "com.example.sms.schedule.ScheduleApiTest",
+      "case": "repeatedReentryPreservesLaterRollVersionAndOtherStudentsLiveLeave",
+      "time": "0.47"
+    },
+    {
+      "group": "com.example.sms.schedule.ScheduleApiTest",
+      "case": "weeklyDraftIsNotAnApprovalAndIsRecheckedAfterPreview",
+      "time": "0.345"
+    },
+    {
+      "group": "com.example.sms.schedule.ScheduleApiTest",
+      "case": "batchRejectsMalformedRowsWithoutSavingTheValidFirstRow",
+      "time": "0.251"
+    },
+    {
+      "group": "com.example.sms.schedule.ScheduleApiTest",
+      "case": "duplicateApplicationKeepsPositionAndTeacherCannotOverfillOrJumpQueue",
+      "time": "0.415"
+    },
+    {
+      "group": "com.example.sms.schedule.ScheduleApiTest",
+      "case": "suggestionsCoverEveryWeekAndSaveRechecksNewBookings",
+      "time": "0.303"
+    },
+    {
+      "group": "com.example.sms.schedule.ScheduleConcurrencyTest",
+      "case": "scheduledTaskFillsAnOpenSeatWithoutAnApiRequest",
+      "time": "0.27"
+    },
+    {
+      "group": "com.example.sms.schedule.ScheduleConcurrencyTest",
+      "case": "onlyOneOfFourConcurrentApplicantsGetsTheLastPlace",
+      "time": "0.411"
+    },
+    {
+      "group": "com.example.sms.schedule.ScheduleConcurrencyTest",
+      "case": "simultaneousParallelApplicationsLeaveOneSeatAndNoTicket",
+      "time": "0.124"
+    },
+    {
+      "group": "com.example.sms.schedule.SectionSwitchTest",
+      "case": "conflictWithAnotherExamLeavesTheOriginalSeatAndApplicationIntact",
+      "time": "0.113"
+    },
+    {
+      "group": "com.example.sms.schedule.SectionSwitchTest",
+      "case": "targetQueueHasPriorityEvenWhenItsHeadIsWaitingInBothSections",
+      "time": "0.116"
+    },
+    {
+      "group": "com.example.sms.schedule.SectionSwitchTest",
+      "case": "successReleasesOnlySourceAndPromotesInTicketOrder",
+      "time": "0.193"
+    },
+    {
+      "group": "com.example.sms.schedule.SectionSwitchTest",
+      "case": "confirmingAnOldTeacherPairNeverGivesAwayTheSourceSeat",
+      "time": "0.134"
+    },
+    {
+      "group": "com.example.sms.schedule.SectionSwitchTest",
+      "case": "fullOrQueuedTargetRollsBackPromotionLeaveAndNoticesWithoutJoiningTheQueue",
+      "time": "0.256"
+    },
+    {
+      "group": "com.example.sms.schedule.SectionSwitchTest",
+      "case": "twoSwitchesCompetingForOneSeatLeaveTheLoserAndTheirLeaveInTheSource",
+      "time": "0.181"
+    },
+    {
+      "group": "com.example.sms.schedule.SectionSwitchTest",
+      "case": "rejectsMissingStaleUnrelatedOrClosedSourceAndClosedDestination",
+      "time": "0.261"
+    },
+    {
+      "group": "com.example.sms.schedule.SectionSwitchTest",
+      "case": "filteredTargetIncludesOnlyMySourceAndRequiresExplicitConfirmation",
+      "time": "0.273"
+    },
+    {
+      "group": "com.example.sms.schedule.SectionSwitchTest",
+      "case": "incompatibleLegacyCreditsCannotBeSwitched",
+      "time": "0.093"
+    },
+    {
+      "group": "com.example.sms.schedule.StudentRemindersTest",
+      "case": "cancellingOneApplicationPreservesTheOtherReadReminderUntilAdmission",
+      "time": "0.256"
+    },
+    {
+      "group": "com.example.sms.schedule.StudentRemindersTest",
+      "case": "deadlineTargetsEligibleApplicantsAndCurriculumAndRespectsReadState",
+      "time": "0.239"
+    },
+    {
+      "group": "com.example.sms.schedule.StudentRemindersTest",
+      "case": "examsOnlyReachMembersAndMovesCancelTheOldMessageWithoutTouchingOtherMail",
+      "time": "0.117"
+    },
+    {
+      "group": "com.example.sms.schedule.WaitlistRecheckTest",
+      "case": "legacyOrphanTicketCannotBeInheritedByNewAccount",
+      "time": "0.127"
+    },
+    {
+      "group": "com.example.sms.schedule.WaitlistRecheckTest",
+      "case": "idleScanSkipsClosedFutureImmediateEndedAndBlockedQueuesWithoutLocking",
+      "time": "0.016"
+    },
+    {
+      "group": "com.example.sms.schedule.WaitlistRecheckTest",
+      "case": "twoNodesObserveTheSameVacancyBeforeEitherLocksAndCommitOnce",
+      "time": "0.027"
+    },
+    {
+      "group": "com.example.sms.schedule.WaitlistRecheckTest",
+      "case": "failedNoticeRollsBackOneCourseAndRetriesWithoutDelayingItsNeighbor",
+      "time": "0.029"
+    },
+    {
+      "group": "com.example.sms.schedule.WaitlistRecheckTest",
+      "case": "aWindowThatChangedAfterDiscoveryIsCheckedAgainUnderLock",
+      "time": "0.01"
+    },
+    {
+      "group": "com.example.sms.schedule.WaitlistRecheckTest",
+      "case": "queuedStudentCannotBeDeletedBeforeCancellingEvenABlockedTicket",
+      "time": "0.256"
+    },
+    {
+      "group": "com.example.sms.schedule.WaitlistRecheckTest",
+      "case": "firstAndLastDayIncludeFifoPromotionsUpToSmallestRoomAndSkipBlockedTickets",
+      "time": "0.016"
+    },
+    {
+      "group": "com.example.sms.schedule.WaitlistRecheckTest",
+      "case": "ticketFromBeforeCurrentAccountIsQuarantinedWithoutNotifyingTheNewOwner",
+      "time": "0.013"
+    },
+    {
+      "group": "com.example.sms.schedule.WaitlistRecheckTest",
+      "case": "boundedBatchesAdvancePastLongQueuesAndWrapAroundWithoutLosingTickets",
+      "time": "0.222"
+    },
+    {
+      "group": "com.example.sms.student.StudentSelfApiTest",
+      "case": "zeroScoreIsRealScore",
+      "time": "0.06"
+    },
+    {
+      "group": "com.example.sms.student.StudentSelfApiTest",
+      "case": "requiresAuth",
+      "time": "0.006"
+    },
+    {
+      "group": "com.example.sms.student.StudentSelfApiTest",
+      "case": "unpublishedNeverLeaksDraft",
+      "time": "0.058"
+    },
+    {
+      "group": "com.example.sms.student.StudentSelfApiTest",
+      "case": "teacherCannotReadStudentApi",
+      "time": "0.066"
+    },
+    {
+      "group": "com.example.sms.student.StudentSelfApiTest",
+      "case": "filterUnpublished",
+      "time": "0.081"
+    },
+    {
+      "group": "com.example.sms.student.StudentSelfApiTest",
+      "case": "failingScore",
+      "time": "0.06"
+    },
+    {
+      "group": "com.example.sms.student.StudentSelfApiTest",
+      "case": "filterNoMatch",
+      "time": "0.055"
+    },
+    {
+      "group": "com.example.sms.student.StudentSelfApiTest",
+      "case": "filterFailed",
+      "time": "0.055"
+    },
+    {
+      "group": "com.example.sms.student.StudentSelfApiTest",
+      "case": "listsAllJoinedCourses",
+      "time": "0.061"
+    },
+    {
+      "group": "com.example.sms.student.StudentSelfApiTest",
+      "case": "currentIdentity",
+      "time": "0.065"
+    },
+    {
+      "group": "com.example.sms.student.StudentSelfApiTest",
+      "case": "unassignedStudent",
+      "time": "0.081"
+    },
+    {
+      "group": "com.example.sms.workspace.RosterAnomalyTest",
+      "case": "aMemberOfAnotherCourseCannotCountTowardsPublication",
+      "time": "0.068"
+    },
+    {
+      "group": "com.example.sms.workspace.RosterAnomalyTest",
+      "case": "swappingTwoMembersAcrossGroupsWithEqualHeadcountsBlocksBothSheets",
+      "time": "0.083"
+    },
+    {
+      "group": "com.example.sms.workspace.RosterAnomalyTest",
+      "case": "staleClassReferenceDoesNotCreateAnOrphanGroup",
+      "time": "0.068"
+    },
+    {
+      "group": "com.example.sms.workspace.RosterAnomalyTest",
+      "case": "existingGroupWithMissingSheetDoesNotExposeOrChangeHistoricalScores",
+      "time": "0.075"
+    },
+    {
+      "group": "com.example.sms.workspace.RosterAnomalyTest",
+      "case": "anOrphanGroupCannotHideAnUngradedStudentEvenWhenNoScoreRowExists",
+      "time": "0.09"
+    },
+    {
+      "group": "com.example.sms.workspace.RosterAnomalyTest",
+      "case": "missingGroupCannotBeBypassedByRemovingTheMember",
+      "time": "0.07"
+    },
+    {
+      "group": "com.example.sms.workspace.RosterAnomalyTest",
+      "case": "anEmptyOrEntirelyUnresolvableRosterCannotBeConfirmed",
+      "time": "0.068"
+    },
+    {
+      "group": "com.example.sms.workspace.RosterAnomalyTest",
+      "case": "outOfRangeHistoricalScoresAndMissingMarksAreReportedTogetherWithoutPublishing",
+      "time": "0.066"
+    },
+    {
+      "group": "com.example.sms.workspace.RosterAnomalyTest",
+      "case": "missingStudentProfileDoesNotAllowRemovalOfAnExistingGrade",
+      "time": "0.061"
+    },
+    {
+      "group": "com.example.sms.workspace.RosterAnomalyTest",
+      "case": "missingProfileBlocksPublicationUntilTheMemberAndScoreAreRestored",
+      "time": "0.083"
+    },
+    {
+      "group": "com.example.sms.workspace.RosterAnomalyTest",
+      "case": "sheetAssignedToAnotherCourseIsUnavailableForReadingWritingAndPublication",
+      "time": "0.063"
+    },
+    {
+      "group": "com.example.sms.workspace.RosterContentionTest",
+      "case": "secondAuditSnapshotFailureRollsBackBothScoresTheVersionAndFirstEventBeforeRetry",
+      "time": "0.309"
+    },
+    {
+      "group": "com.example.sms.workspace.RosterContentionTest",
+      "case": "concurrentInsertReusesTheCommittedGroupOrSheetWithoutDuplicatingMembers(String)[1]",
+      "time": "0.244"
+    },
+    {
+      "group": "com.example.sms.workspace.RosterContentionTest",
+      "case": "concurrentInsertReusesTheCommittedGroupOrSheetWithoutDuplicatingMembers(String)[2]",
+      "time": "0.21"
+    },
+    {
+      "group": "com.example.sms.workspace.RosterContentionTest",
+      "case": "concurrentInsertReusesTheCommittedGroupOrSheetWithoutDuplicatingMembers(String)[3]",
+      "time": "0.225"
+    },
+    {
+      "group": "com.example.sms.workspace.RosterContentionTest",
+      "case": "fiveIdCollisionsRollBackTheWholeAdditionIncludingTheSequence(String)[1]",
+      "time": "3.863"
+    },
+    {
+      "group": "com.example.sms.workspace.RosterContentionTest",
+      "case": "fiveIdCollisionsRollBackTheWholeAdditionIncludingTheSequence(String)[2]",
+      "time": "3.909"
+    },
+    {
+      "group": "com.example.sms.workspace.RosterContentionTest",
+      "case": "staleSequenceRetriesWithFreshGroupAndSheetIdsWithoutOverwritingLegacyRows",
+      "time": "1.629"
+    },
+    {
+      "group": "com.example.sms.workspace.RosterIntegrityTest",
+      "case": "lockedGroupsRejectManualBulkAndPreviewChanges",
+      "time": "0.09"
+    },
+    {
+      "group": "com.example.sms.workspace.RosterIntegrityTest",
+      "case": "draftRejectsUnknownStudentMissingVersionAndExcessPrecisionWithoutPartialSave",
+      "time": "0.072"
+    },
+    {
+      "group": "com.example.sms.workspace.RosterIntegrityTest",
+      "case": "renameIsIdempotentButCannotReuseAnotherClassNameOrRemoveReferencedClasses",
+      "time": "0.059"
+    },
+    {
+      "group": "com.example.sms.workspace.RosterIntegrityTest",
+      "case": "invalidSingleAndBulkAddsLeaveTheCourseEmpty",
+      "time": "0.086"
+    },
+    {
+      "group": "com.example.sms.workspace.RosterIntegrityTest",
+      "case": "directoryAndSheetClampPaginationAndDistinguishBlankFromUnmatchedSearch",
+      "time": "0.079"
+    },
+    {
+      "group": "com.example.sms.workspace.RosterIntegrityTest",
+      "case": "batchRetriesSkipExistingStudentsAndKeepOneSheet",
+      "time": "0.094"
+    },
+    {
+      "group": "com.example.sms.workspace.RosterIntegrityTest",
+      "case": "staleSequencesRecoverWithoutOverwritingExistingClassOrCourse",
+      "time": "0.075"
+    },
+    {
+      "group": "com.example.sms.workspace.RosterIntegrityTest",
+      "case": "removingTheLastStudentRetiresTheGroupAndSheetTogether",
+      "time": "0.073"
+    },
+    {
+      "group": "com.example.sms.workspace.WorkspaceApiTest",
+      "case": "outOfRangeScoresRejected",
+      "time": "0.12"
+    },
+    {
+      "group": "com.example.sms.workspace.WorkspaceApiTest",
+      "case": "removeMemberWithDraftScore",
+      "time": "0.065"
+    },
+    {
+      "group": "com.example.sms.workspace.WorkspaceApiTest",
+      "case": "othersSheetForbidden",
+      "time": "0.072"
+    },
+    {
+      "group": "com.example.sms.workspace.WorkspaceApiTest",
+      "case": "unsupportedWritesReturnProtocolErrorsAndPreserveTheSheet",
+      "time": "0.074"
+    },
+    {
+      "group": "com.example.sms.workspace.WorkspaceApiTest",
+      "case": "removeMemberFromLockedSheet",
+      "time": "0.068"
+    },
+    {
+      "group": "com.example.sms.workspace.WorkspaceApiTest",
+      "case": "bulkExecute",
+      "time": "0.082"
+    },
+    {
+      "group": "com.example.sms.workspace.WorkspaceApiTest",
+      "case": "nullIsNotZero",
+      "time": "0.067"
+    },
+    {
+      "group": "com.example.sms.workspace.WorkspaceApiTest",
+      "case": "confirmTwiceIsRejected",
+      "time": "0.323"
+    },
+    {
+      "group": "com.example.sms.workspace.WorkspaceApiTest",
+      "case": "classFiltersUseTheWholeRosterAndPreserveWholeClassTotals",
+      "time": "0.122"
+    },
+    {
+      "group": "com.example.sms.workspace.WorkspaceApiTest",
+      "case": "confirmWithMissingScoresRejected",
+      "time": "0.068"
+    },
+    {
+      "group": "com.example.sms.workspace.WorkspaceApiTest",
+      "case": "othersCourseForbidden",
+      "time": "0.097"
+    },
+    {
+      "group": "com.example.sms.workspace.WorkspaceApiTest",
+      "case": "admissionAndReplacementInvalidatePriorReviewEvenAtTheSameHeadcount",
+      "time": "0.103"
+    },
+    {
+      "group": "com.example.sms.workspace.WorkspaceApiTest",
+      "case": "invalidScoreRejected",
+      "time": "0.142"
+    },
+    {
+      "group": "com.example.sms.workspace.WorkspaceApiTest",
+      "case": "unversionedPublicationCannotExposeANewerRevision",
+      "time": "0.1"
+    },
+    {
+      "group": "com.example.sms.workspace.WorkspaceApiTest",
+      "case": "bulkPreview",
+      "time": "0.06"
+    },
+    {
+      "group": "com.example.sms.workspace.WorkspaceApiTest",
+      "case": "onlyExplicitNullCanClearAnExistingScore",
+      "time": "0.118"
+    },
+    {
+      "group": "com.example.sms.workspace.WorkspaceApiTest",
+      "case": "rejectedWriteDoesNotPersist",
+      "time": "0.17"
+    },
+    {
+      "group": "com.example.sms.workspace.WorkspaceApiTest",
+      "case": "scoresheetPaginationBounds",
+      "time": "0.109"
+    },
+    {
+      "group": "com.example.sms.workspace.WorkspaceApiTest",
+      "case": "membersGroupedByJoinedClass",
+      "time": "0.067"
+    },
+    {
+      "group": "com.example.sms.workspace.WorkspaceApiTest",
+      "case": "confirmLocksSheet",
+      "time": "0.253"
+    },
+    {
+      "group": "com.example.sms.workspace.WorkspaceApiTest",
+      "case": "publishingChecksTheRevisionReviewedByTheTeacher",
+      "time": "0.072"
+    },
+    {
+      "group": "com.example.sms.workspace.WorkspaceApiTest",
+      "case": "publicationMustRecheckRosterWhenOnlyUnscoredStudentLeaves",
+      "time": "0.073"
+    },
+    {
+      "group": "com.example.sms.workspace.WorkspaceApiTest",
+      "case": "nullScoreRowNeverWritesOrCrashesEvenOnConflict",
+      "time": "0.066"
+    },
+    {
+      "group": "com.example.sms.workspace.WorkspaceApiTest",
+      "case": "staleVersionRejected",
+      "time": "0.13"
+    },
+    {
+      "group": "com.example.sms.workspace.WorkspaceApiTest",
+      "case": "clearingBecomesNull",
+      "time": "0.127"
+    },
+    {
+      "group": "com.example.sms.workspace.WorkspaceApiTest",
+      "case": "addExistingMemberWithNullScore",
+      "time": "0.048"
+    },
+    {
+      "group": "com.example.sms.workspace.WorkspaceApiTest",
+      "case": "addExistingMember",
+      "time": "0.063"
+    },
+    {
+      "group": "com.example.sms.workspace.WorkspaceApiTest",
+      "case": "removeMemberWithoutScore",
+      "time": "0.062"
+    },
+    {
+      "group": "com.example.sms.workspace.WorkspaceApiTest",
+      "case": "saveDraftSucceeds",
+      "time": "0.062"
+    },
+    {
+      "group": "com.example.sms.workspace.WriteSnapshotTest",
+      "case": "changedMembershipInvalidatesAdditionsEvenIfClassIsUnchanged",
+      "time": "0.12"
+    },
+    {
+      "group": "com.example.sms.workspace.WriteSnapshotTest",
+      "case": "changedClassNameAndUnscheduledCourseNameAlsoInvalidateTheReview",
+      "time": "0.104"
+    },
+    {
+      "group": "com.example.sms.workspace.WriteSnapshotTest",
+      "case": "extraClassRejectsOutdatedAndInconsistentTargets",
+      "time": "0.121"
+    },
+    {
+      "group": "com.example.sms.workspace.WriteSnapshotTest",
+      "case": "missingTamperedOrReusedPreviewCannotWrite",
+      "time": "0.175"
+    },
+    {
+      "group": "com.example.sms.workspace.WriteSnapshotTest",
+      "case": "identicalSlotCannotBeSubmittedOrApprovedAndARoomOnlyMoveIsReal",
+      "time": "0.152"
+    },
+    {
+      "group": "com.example.sms.workspace.WriteSnapshotTest",
+      "case": "replacingOneOfSixOutsideTheThreeRowSampleCannotChangeTheWrite",
+      "time": "0.155"
+    },
+    {
+      "group": "com.example.sms.workspace.WriteSnapshotTest",
+      "case": "staleCourseBlocksPreviewCommitAndSingleAddUntilRefresh",
+      "time": "0.649"
+    },
+    {
+      "group": "com.example.sms.workspace.WriteSnapshotTest",
+      "case": "extraClassIsRevalidatedWhenApproved",
+      "time": "0.096"
+    }
+  ]
+}

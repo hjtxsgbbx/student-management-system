@@ -1,0 +1,830 @@
+{
+  "inputs": {
+    "indented": {
+      "status": "APPROVED",
+      "raw": "{\n  \"retryOf\": \"<parent>\",\n  \"weeklyStarts\": [\n    540,\n    630,\n    840,\n    900\n  ],\n  \"duration\": 90,\n  \"roomId\": \"rm_a\",\n  \"firstDate\": \"2037-09-14\"\n}",
+      "revision": 0,
+      "sameTeacher": true
+    },
+    "ordinary": {
+      "status": "APPROVED",
+      "raw": "{\"firstDate\": \"2037-09-14\", \"roomId\": \"rm_a\", \"duration\": 90, \"weeklyStarts\": [540, 630, 840, 900]}",
+      "revision": 0,
+      "sameTeacher": true
+    },
+    "single": {
+      "status": "APPROVED",
+      "raw": "{\"courseId\":\"crs_01\",\"date\":\"2037-09-14\",\"start\":\"09:00\",\"end\":\"10:30\",\"roomId\":\"rm_a\"}",
+      "revision": 0,
+      "sameTeacher": true
+    },
+    "broken": {
+      "status": "APPROVED",
+      "raw": "{\"roomId\":",
+      "revision": 0,
+      "sameTeacher": true
+    },
+    "deep151": {
+      "status": "APPROVED",
+      "raw": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+      "revision": 0,
+      "sameTeacher": true
+    },
+    "missing": {
+      "status": "APPROVED",
+      "raw": "{\"firstDate\": \"2037-09-14\", \"roomId\": \"rm_a\", \"duration\": 90, \"weeklyStarts\": [540, 630, 840, 900], \"retryOf\": \"ffffffffffffffffffffffffffffffff\"}",
+      "revision": 0,
+      "sameTeacher": true
+    },
+    "upperLink": {
+      "status": "APPROVED",
+      "raw": "{\"firstDate\": \"2037-09-14\", \"roomId\": \"rm_a\", \"duration\": 90, \"weeklyStarts\": [540, 630, 840, 900], \"retryOf\": \"DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD\"}",
+      "revision": 0,
+      "sameTeacher": true
+    },
+    "lowerAlias": {
+      "status": "APPROVED",
+      "raw": "{\"firstDate\": \"2037-09-14\", \"roomId\": \"rm_a\", \"duration\": 90, \"weeklyStarts\": [540, 630, 840, 900], \"retryOf\": \"dddddddddddddddddddddddddddddddd\"}",
+      "revision": 0,
+      "sameTeacher": true
+    },
+    "extra": {
+      "status": "APPROVED",
+      "raw": "{\"firstDate\": \"2037-09-14\", \"roomId\": \"rm_a\", \"duration\": 90, \"weeklyStarts\": [540, 630, 840, 900], \"retryOf\": \"<parent>\", \"unexpected\": \"x\"}",
+      "revision": 0,
+      "sameTeacher": true
+    },
+    "duplicate": {
+      "status": "APPROVED",
+      "raw": "{\"duration\":90,\"firstDate\": \"2037-09-14\", \"roomId\": \"rm_a\", \"duration\": 90, \"weeklyStarts\": [540, 630, 840, 900], \"retryOf\": \"<parent>\"}",
+      "revision": 0,
+      "sameTeacher": true
+    },
+    "trailing": {
+      "status": "APPROVED",
+      "raw": "{\"firstDate\": \"2037-09-14\", \"roomId\": \"rm_a\", \"duration\": 90, \"weeklyStarts\": [540, 630, 840, 900], \"retryOf\": \"<parent>\"} []",
+      "revision": 0,
+      "sameTeacher": true
+    },
+    "badWeek": {
+      "status": "APPROVED",
+      "raw": "{\"firstDate\": \"2037-09-14\", \"roomId\": \"rm_a\", \"duration\": 90, \"weeklyStarts\": [540, 630, 840, 1440], \"retryOf\": \"<parent>\"}",
+      "revision": 0,
+      "sameTeacher": true
+    },
+    "wrongRoom": {
+      "status": "APPROVED",
+      "raw": "{\"firstDate\": \"2037-09-14\", \"roomId\": \"rm_x\", \"duration\": 90, \"weeklyStarts\": [540, 630, 840, 900], \"retryOf\": \"<parent>\"}",
+      "revision": 0,
+      "sameTeacher": true
+    },
+    "spectator": {
+      "status": "APPROVED",
+      "raw": "{\"firstDate\": \"2037-09-14\", \"roomId\": \"rm_a\", \"duration\": 90, \"weeklyStarts\": [540, 630, 840, 900], \"retryOf\": \"<parent>\"}",
+      "revision": 0,
+      "sameTeacher": false
+    },
+    "revision": {
+      "status": "APPROVED",
+      "raw": "{\"firstDate\": \"2037-09-14\", \"roomId\": \"rm_a\", \"duration\": 90, \"weeklyStarts\": [540, 630, 840, 900], \"retryOf\": \"<parent>\"}",
+      "revision": 1,
+      "sameTeacher": true
+    },
+    "parent": {
+      "status": "REJECTED",
+      "raw": "{\"firstDate\":\"2037-09-14\",\"roomId\":\"rm_a\",\"duration\":90,\"weeklyStarts\":[540,540,540,540]}",
+      "revision": 0,
+      "sameTeacher": true
+    },
+    "upperParent": {
+      "status": "REJECTED",
+      "raw": "{\"firstDate\":\"2037-09-14\",\"roomId\":\"rm_a\",\"duration\":90,\"weeklyStarts\":[540,540,540,540]}",
+      "revision": 0,
+      "sameTeacher": true
+    },
+    "approved": {
+      "status": "APPROVED",
+      "raw": "{\"firstDate\":\"2037-09-14\",\"roomId\":\"rm_a\",\"duration\":90,\"weeklyStarts\":[540,630,840,900],\"retryOf\":\"<parent>\"}",
+      "revision": 0,
+      "sameTeacher": true
+    }
+  },
+  "denied": {
+    "teacher": 403,
+    "student": 403
+  },
+  "states": {
+    "initial": {
+      "query": "java2026a",
+      "status": 200,
+      "page": {
+        "page": 1,
+        "size": 25,
+        "total": 4
+      },
+      "resultVersion": "c8d63e973a418ee2457fb871142deaa2a99095bb94be353c178fd6a70c063b91",
+      "hits": [
+        {
+          "label": "single",
+          "fields": [
+            "approvedDates",
+            "courseName",
+            "course_id",
+            "kind",
+            "request_id",
+            "sectionCode",
+            "status",
+            "subjectCode",
+            "submitted_at",
+            "summary"
+          ],
+          "dates": [
+            "2037-09-14"
+          ]
+        },
+        {
+          "label": "ordinary",
+          "fields": [
+            "approvedDates",
+            "courseName",
+            "course_id",
+            "kind",
+            "request_id",
+            "sectionCode",
+            "status",
+            "subjectCode",
+            "submitted_at",
+            "summary"
+          ],
+          "dates": [
+            "2037-09-14",
+            "2037-09-21",
+            "2037-09-28",
+            "2037-10-05"
+          ]
+        },
+        {
+          "label": "indented",
+          "fields": [
+            "approvedDates",
+            "courseName",
+            "course_id",
+            "kind",
+            "request_id",
+            "sectionCode",
+            "status",
+            "subjectCode",
+            "submitted_at",
+            "summary"
+          ],
+          "dates": [
+            "2037-09-14",
+            "2037-09-21",
+            "2037-09-28",
+            "2037-10-05"
+          ]
+        },
+        {
+          "label": "approved",
+          "fields": [
+            "approvedDates",
+            "courseName",
+            "course_id",
+            "kind",
+            "request_id",
+            "sectionCode",
+            "status",
+            "subjectCode",
+            "submittedCourseName",
+            "submittedSubjectCode",
+            "submitted_at",
+            "summary"
+          ],
+          "dates": [
+            "2037-09-14",
+            "2037-09-21",
+            "2037-09-28",
+            "2037-10-05"
+          ]
+        }
+      ]
+    },
+    "repeated": {
+      "query": "java2026a",
+      "status": 200,
+      "page": {
+        "page": 1,
+        "size": 25,
+        "total": 4
+      },
+      "resultVersion": "c8d63e973a418ee2457fb871142deaa2a99095bb94be353c178fd6a70c063b91",
+      "hits": [
+        {
+          "label": "single",
+          "fields": [
+            "approvedDates",
+            "courseName",
+            "course_id",
+            "kind",
+            "request_id",
+            "sectionCode",
+            "status",
+            "subjectCode",
+            "submitted_at",
+            "summary"
+          ],
+          "dates": [
+            "2037-09-14"
+          ]
+        },
+        {
+          "label": "ordinary",
+          "fields": [
+            "approvedDates",
+            "courseName",
+            "course_id",
+            "kind",
+            "request_id",
+            "sectionCode",
+            "status",
+            "subjectCode",
+            "submitted_at",
+            "summary"
+          ],
+          "dates": [
+            "2037-09-14",
+            "2037-09-21",
+            "2037-09-28",
+            "2037-10-05"
+          ]
+        },
+        {
+          "label": "indented",
+          "fields": [
+            "approvedDates",
+            "courseName",
+            "course_id",
+            "kind",
+            "request_id",
+            "sectionCode",
+            "status",
+            "subjectCode",
+            "submitted_at",
+            "summary"
+          ],
+          "dates": [
+            "2037-09-14",
+            "2037-09-21",
+            "2037-09-28",
+            "2037-10-05"
+          ]
+        },
+        {
+          "label": "approved",
+          "fields": [
+            "approvedDates",
+            "courseName",
+            "course_id",
+            "kind",
+            "request_id",
+            "sectionCode",
+            "status",
+            "subjectCode",
+            "submittedCourseName",
+            "submittedSubjectCode",
+            "submitted_at",
+            "summary"
+          ],
+          "dates": [
+            "2037-09-14",
+            "2037-09-21",
+            "2037-09-28",
+            "2037-10-05"
+          ]
+        }
+      ]
+    },
+    "secondWeek": {
+      "query": "20370921",
+      "status": 200,
+      "page": {
+        "page": 1,
+        "size": 25,
+        "total": 3
+      },
+      "resultVersion": "a38ca78eabf6e9b822740c03e2e544a612c63dc1cd48c623d4f45a3e530a3268",
+      "hits": [
+        {
+          "label": "ordinary",
+          "fields": [
+            "approvedDates",
+            "courseName",
+            "course_id",
+            "kind",
+            "request_id",
+            "sectionCode",
+            "status",
+            "subjectCode",
+            "submitted_at",
+            "summary"
+          ],
+          "dates": [
+            "2037-09-14",
+            "2037-09-21",
+            "2037-09-28",
+            "2037-10-05"
+          ]
+        },
+        {
+          "label": "indented",
+          "fields": [
+            "approvedDates",
+            "courseName",
+            "course_id",
+            "kind",
+            "request_id",
+            "sectionCode",
+            "status",
+            "subjectCode",
+            "submitted_at",
+            "summary"
+          ],
+          "dates": [
+            "2037-09-14",
+            "2037-09-21",
+            "2037-09-28",
+            "2037-10-05"
+          ]
+        },
+        {
+          "label": "approved",
+          "fields": [
+            "approvedDates",
+            "courseName",
+            "course_id",
+            "kind",
+            "request_id",
+            "sectionCode",
+            "status",
+            "subjectCode",
+            "submittedCourseName",
+            "submittedSubjectCode",
+            "submitted_at",
+            "summary"
+          ],
+          "dates": [
+            "2037-09-14",
+            "2037-09-21",
+            "2037-09-28",
+            "2037-10-05"
+          ]
+        }
+      ]
+    },
+    "otherTeacher": {
+      "query": "java2026a",
+      "status": 200,
+      "page": {
+        "page": 1,
+        "size": 25,
+        "total": 2
+      },
+      "resultVersion": "b7dc0c2527347a7f53cfda72b27b6ce10efe8f2ab5acafe37f0b95fef65cf142",
+      "hits": [
+        {
+          "label": "single",
+          "fields": [
+            "approvedDates",
+            "courseName",
+            "course_id",
+            "kind",
+            "request_id",
+            "sectionCode",
+            "status",
+            "subjectCode",
+            "submitted_at",
+            "summary"
+          ],
+          "dates": [
+            "2037-09-14"
+          ]
+        },
+        {
+          "label": "ordinary",
+          "fields": [
+            "approvedDates",
+            "courseName",
+            "course_id",
+            "kind",
+            "request_id",
+            "sectionCode",
+            "status",
+            "subjectCode",
+            "submitted_at",
+            "summary"
+          ],
+          "dates": [
+            "2037-09-14",
+            "2037-09-21",
+            "2037-09-28",
+            "2037-10-05"
+          ]
+        }
+      ]
+    },
+    "otherTeacherRestored": {
+      "query": "java2026a",
+      "status": 200,
+      "page": {
+        "page": 1,
+        "size": 25,
+        "total": 4
+      },
+      "resultVersion": "c8d63e973a418ee2457fb871142deaa2a99095bb94be353c178fd6a70c063b91",
+      "hits": [
+        {
+          "label": "single",
+          "fields": [
+            "approvedDates",
+            "courseName",
+            "course_id",
+            "kind",
+            "request_id",
+            "sectionCode",
+            "status",
+            "subjectCode",
+            "submitted_at",
+            "summary"
+          ],
+          "dates": [
+            "2037-09-14"
+          ]
+        },
+        {
+          "label": "ordinary",
+          "fields": [
+            "approvedDates",
+            "courseName",
+            "course_id",
+            "kind",
+            "request_id",
+            "sectionCode",
+            "status",
+            "subjectCode",
+            "submitted_at",
+            "summary"
+          ],
+          "dates": [
+            "2037-09-14",
+            "2037-09-21",
+            "2037-09-28",
+            "2037-10-05"
+          ]
+        },
+        {
+          "label": "indented",
+          "fields": [
+            "approvedDates",
+            "courseName",
+            "course_id",
+            "kind",
+            "request_id",
+            "sectionCode",
+            "status",
+            "subjectCode",
+            "submitted_at",
+            "summary"
+          ],
+          "dates": [
+            "2037-09-14",
+            "2037-09-21",
+            "2037-09-28",
+            "2037-10-05"
+          ]
+        },
+        {
+          "label": "approved",
+          "fields": [
+            "approvedDates",
+            "courseName",
+            "course_id",
+            "kind",
+            "request_id",
+            "sectionCode",
+            "status",
+            "subjectCode",
+            "submittedCourseName",
+            "submittedSubjectCode",
+            "submitted_at",
+            "summary"
+          ],
+          "dates": [
+            "2037-09-14",
+            "2037-09-21",
+            "2037-09-28",
+            "2037-10-05"
+          ]
+        }
+      ]
+    },
+    "withdrawn": {
+      "query": "java2026a",
+      "status": 200,
+      "page": {
+        "page": 1,
+        "size": 25,
+        "total": 2
+      },
+      "resultVersion": "b7dc0c2527347a7f53cfda72b27b6ce10efe8f2ab5acafe37f0b95fef65cf142",
+      "hits": [
+        {
+          "label": "single",
+          "fields": [
+            "approvedDates",
+            "courseName",
+            "course_id",
+            "kind",
+            "request_id",
+            "sectionCode",
+            "status",
+            "subjectCode",
+            "submitted_at",
+            "summary"
+          ],
+          "dates": [
+            "2037-09-14"
+          ]
+        },
+        {
+          "label": "ordinary",
+          "fields": [
+            "approvedDates",
+            "courseName",
+            "course_id",
+            "kind",
+            "request_id",
+            "sectionCode",
+            "status",
+            "subjectCode",
+            "submitted_at",
+            "summary"
+          ],
+          "dates": [
+            "2037-09-14",
+            "2037-09-21",
+            "2037-09-28",
+            "2037-10-05"
+          ]
+        }
+      ]
+    },
+    "withdrawnRestored": {
+      "query": "java2026a",
+      "status": 200,
+      "page": {
+        "page": 1,
+        "size": 25,
+        "total": 4
+      },
+      "resultVersion": "c8d63e973a418ee2457fb871142deaa2a99095bb94be353c178fd6a70c063b91",
+      "hits": [
+        {
+          "label": "single",
+          "fields": [
+            "approvedDates",
+            "courseName",
+            "course_id",
+            "kind",
+            "request_id",
+            "sectionCode",
+            "status",
+            "subjectCode",
+            "submitted_at",
+            "summary"
+          ],
+          "dates": [
+            "2037-09-14"
+          ]
+        },
+        {
+          "label": "ordinary",
+          "fields": [
+            "approvedDates",
+            "courseName",
+            "course_id",
+            "kind",
+            "request_id",
+            "sectionCode",
+            "status",
+            "subjectCode",
+            "submitted_at",
+            "summary"
+          ],
+          "dates": [
+            "2037-09-14",
+            "2037-09-21",
+            "2037-09-28",
+            "2037-10-05"
+          ]
+        },
+        {
+          "label": "indented",
+          "fields": [
+            "approvedDates",
+            "courseName",
+            "course_id",
+            "kind",
+            "request_id",
+            "sectionCode",
+            "status",
+            "subjectCode",
+            "submitted_at",
+            "summary"
+          ],
+          "dates": [
+            "2037-09-14",
+            "2037-09-21",
+            "2037-09-28",
+            "2037-10-05"
+          ]
+        },
+        {
+          "label": "approved",
+          "fields": [
+            "approvedDates",
+            "courseName",
+            "course_id",
+            "kind",
+            "request_id",
+            "sectionCode",
+            "status",
+            "subjectCode",
+            "submittedCourseName",
+            "submittedSubjectCode",
+            "submitted_at",
+            "summary"
+          ],
+          "dates": [
+            "2037-09-14",
+            "2037-09-21",
+            "2037-09-28",
+            "2037-10-05"
+          ]
+        }
+      ]
+    },
+    "corruptParent": {
+      "query": "java2026a",
+      "status": 200,
+      "page": {
+        "page": 1,
+        "size": 25,
+        "total": 2
+      },
+      "resultVersion": "b7dc0c2527347a7f53cfda72b27b6ce10efe8f2ab5acafe37f0b95fef65cf142",
+      "hits": [
+        {
+          "label": "single",
+          "fields": [
+            "approvedDates",
+            "courseName",
+            "course_id",
+            "kind",
+            "request_id",
+            "sectionCode",
+            "status",
+            "subjectCode",
+            "submitted_at",
+            "summary"
+          ],
+          "dates": [
+            "2037-09-14"
+          ]
+        },
+        {
+          "label": "ordinary",
+          "fields": [
+            "approvedDates",
+            "courseName",
+            "course_id",
+            "kind",
+            "request_id",
+            "sectionCode",
+            "status",
+            "subjectCode",
+            "submitted_at",
+            "summary"
+          ],
+          "dates": [
+            "2037-09-14",
+            "2037-09-21",
+            "2037-09-28",
+            "2037-10-05"
+          ]
+        }
+      ]
+    },
+    "corruptParentRestored": {
+      "query": "java2026a",
+      "status": 200,
+      "page": {
+        "page": 1,
+        "size": 25,
+        "total": 4
+      },
+      "resultVersion": "c8d63e973a418ee2457fb871142deaa2a99095bb94be353c178fd6a70c063b91",
+      "hits": [
+        {
+          "label": "single",
+          "fields": [
+            "approvedDates",
+            "courseName",
+            "course_id",
+            "kind",
+            "request_id",
+            "sectionCode",
+            "status",
+            "subjectCode",
+            "submitted_at",
+            "summary"
+          ],
+          "dates": [
+            "2037-09-14"
+          ]
+        },
+        {
+          "label": "ordinary",
+          "fields": [
+            "approvedDates",
+            "courseName",
+            "course_id",
+            "kind",
+            "request_id",
+            "sectionCode",
+            "status",
+            "subjectCode",
+            "submitted_at",
+            "summary"
+          ],
+          "dates": [
+            "2037-09-14",
+            "2037-09-21",
+            "2037-09-28",
+            "2037-10-05"
+          ]
+        },
+        {
+          "label": "indented",
+          "fields": [
+            "approvedDates",
+            "courseName",
+            "course_id",
+            "kind",
+            "request_id",
+            "sectionCode",
+            "status",
+            "subjectCode",
+            "submitted_at",
+            "summary"
+          ],
+          "dates": [
+            "2037-09-14",
+            "2037-09-21",
+            "2037-09-28",
+            "2037-10-05"
+          ]
+        },
+        {
+          "label": "approved",
+          "fields": [
+            "approvedDates",
+            "courseName",
+            "course_id",
+            "kind",
+            "request_id",
+            "sectionCode",
+            "status",
+            "subjectCode",
+            "submittedCourseName",
+            "submittedSubjectCode",
+            "submitted_at",
+            "summary"
+          ],
+          "dates": [
+            "2037-09-14",
+            "2037-09-21",
+            "2037-09-28",
+            "2037-10-05"
+          ]
+        }
+      ]
+    }
+  },
+  "sessionsAdded": 4,
+  "jar": "be7736ee9de53eb011ea84a3d5cdb9ab36d4deb38715669b599b2f8e6591ac33",
+  "script": "cf6be7738813f60447e89f8989dde499f853859b8b177480ab614d305a0511f2",
+  "helper": "635296dac8fbeaf291d37ac831f712919118415e7e501be44a88d914a0b8836c",
+  "fixture": "b06f13f79cc093cb0a81699c0f7e8a9fd4a133685703db421732bdbfd5f9e9e2",
+  "mysql": "8.4.11 Win64",
+  "utc": "2026-12-23T21:54:21+00:00"
+}

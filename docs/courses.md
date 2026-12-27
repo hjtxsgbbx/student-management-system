@@ -59,6 +59,7 @@
 - `POST /api/schedule/suggestions` 返回 `roomTimeline`。每个起点只列起止时间和冲突周次 `conflictWeeks`，第 1 周即所选日期所在周。原教室座位不足时列表为空。
 - `POST /api/schedule/enroll/{目标班}` 换班时提交查询参数 `replaceCourseId`、`expectedSourceTeacherId` 和 `expectedTargetTeacherId`，分别取自目录中对应的 `switchSources` 条目的 `courseId`、`sourceTeacherId` 和 `targetTeacherId`。成功返回 `SWITCHED`。原班或教师不匹配返回 409 `SWITCH_CHANGED`，没有可用名额返回 409 `SWITCH_UNAVAILABLE`。不带参数时沿用普通选课规则，满额可候补。
 - `GET /api/student/courses` 和 `GET /api/teacher/courses` 的 `code` 按对外科目代码返回，已归档课程另带 `termTitle`。需要区分不同的教学班时请使用 `courseId`。
+- 学生接口响应顶层的 `studentId` 是当前登录学生编号。全量、按状态筛选和空列表均返回，不允许通过请求参数指定归属。成绩、课程、今日提醒、详情、打印与快捷查找在展示前核对该值。新旧服务交替部署时先更新后端，缺少标识时新版前端会要求重试。
 - 现有 MySQL 由 [Flyway V5](../backend/src/main/resources/db/migration/V5__offerings.sql) 增加三个可空日期和版本列，并将原学期、科目唯一索引替换为普通索引。旧记录沿用默认日期。应用在同一事务持有校园互斥锁后检查教师和科目组合。外部脚本应使用应用接口维护开课，旧的无列名五列插入语句需改为显式列名。
 
 回归用例见 [CourseLifecycleTest](../backend/src/test/java/com/example/sms/campus/CourseLifecycleTest.java) 和 [教务浏览器测试](../backend/tools/campus_ui_test.py) 的 `test_course_edits_and_full_code_across_terms`。

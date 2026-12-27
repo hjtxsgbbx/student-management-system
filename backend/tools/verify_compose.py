@@ -13,7 +13,7 @@ from urllib.error import URLError
 from uuid import uuid4
 
 from run_all_tests import test_environment
-from verify_mysql import ADMIN, IMAGE, ROOT, api, check_jar, require, run
+from verify_mysql import ADMIN, APPROVAL_INDEX_SQL, IMAGE, ROOT, api, check_jar, require, run
 
 COMPOSE = ROOT / 'deploy/examples/docker-compose.mysql8.yml'
 HA = COMPOSE.with_name('docker-compose.ha.yml')
@@ -91,11 +91,12 @@ def verify(compose, jar, env, failover=False):
                        'sh', query)
 
     require(sql('SELECT GROUP_CONCAT(version ORDER BY installed_rank) '
-                'FROM flyway_schema_history WHERE success=1') == '1,2,3,4,5,6,7,8,9,10,11', 'Unexpected migration history')
+                'FROM flyway_schema_history WHERE success=1') == '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15', 'Unexpected migration history')
+    require(sql(APPROVAL_INDEX_SQL) == '1', 'Missing or invalid approval day functional index')
     require(sql('SELECT (SELECT COUNT(*) FROM teacher)+(SELECT COUNT(*) FROM student)'
                 '+(SELECT COUNT(*) FROM campus_admin)+(SELECT COUNT(*) FROM course)') == '0',
             'Unexpected teaching data')
-    print('PASS: probes, UID 10001, JAR, V1–V11, empty school and production auth flags', flush=True)
+    print('PASS: probes, UID 10001, JAR, V1–V15, empty school and production auth flags', flush=True)
 
     # Bootstrap via the same offline command and libraries as the deployed image.
     database = env['MYSQL_DATABASE']

@@ -7,18 +7,22 @@ import static com.example.sms.schedule.ScheduleStore.text;
 import com.example.sms.auth.CurrentUser;
 import com.example.sms.campus.CampusInbox;
 import com.example.sms.common.ApiException;
+import com.example.sms.common.RequestIdFilter;
+import com.example.sms.common.Times;
 import com.example.sms.common.ValidationEx;
 import com.example.sms.schedule.ScheduleStore.Course;
 import com.example.sms.schedule.ScheduleStore.Room;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -47,12 +51,17 @@ class TimetableService {
             }
         }
     }
-    record Batch(String kind, List<Slot> rows, boolean preview) {}
+    record Handoff(String courseId, Integer revision) {}
+    record Batch(String kind, List<Slot> rows, boolean preview, Handoff handoff) {
+        Batch(String kind, List<Slot> rows, boolean preview) {
+            this(kind, rows, preview, null);
+        }
+    }
     record Move(Slot slot, int version) {}
-    record Search(Slot slot, Integer weeks, String sessionId, int version) {}
+    record Search(Slot slot, Integer weeks, String sessionId, int version, String kind) {}
     private record Existing(String courseId, String kind, int version, boolean frozen, Slot slot) {}
     record Clash(int row, String proposed, String other, List<String> reasons) {}
-    record Outcome(List<Clash> conflicts, List<String> saved) {}
+    record Outcome(List<Clash> conflicts, List<String> saved, List<Integer> approvalRows) {}
     private record Candidate(Slot slot, Course course, String label) {}
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
@@ -73,6 +82,19 @@ class TimetableService {
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Outcome create(Batch batch) {
+        return createBatch(batch, null);
+    }
+
+    // Only an approved request can supply this link. Never take it from a direct scheduling payload.
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void scheduleApprovedExtra(String applicationId, List<Slot> slots) {
+        if (!ScheduleStore.admin(ScheduleStore.staff()) || applicationId == null || applicationId.isBlank()) {
+            throw new IllegalStateException("Expected an authorized approval");
+        }
+        createBatch(new Batch("CLASS", slots, false), applicationId);
+    }
+
+    private Outcome createBatch(Batch batch, String applicationId) {
         CurrentUser user = ScheduleStore.staff();
         guard.lock();
         if (!"CLASS".equals(batch.kind) && !"EXAM".equals(batch.kind)) {
@@ -83,9 +105,15 @@ class TimetableService {
         }
         List<Clash> conflicts = new ArrayList<>();
         List<Candidate> previous = new ArrayList<>();
+        // Cache only within this locked request. A later submission must read the policy again.
+        Map<String, Boolean> approvalByCourse = new HashMap<>();
+        List<Integer> approvalRows = new ArrayList<>();
         for (Slot slot : batch.rows) {
             int row = previous.size() + 1;
             Candidate candidate = inspect(slot, row, "", user, conflicts);
+            if (approvalByCourse.computeIfAbsent(candidate.course.id(), id -> requiresApproval(user, batch.kind, id))) {
+                approvalRows.add(row);
+            }
             for (Candidate other : previous) {
                 if (overlaps(slot, other.slot)) {
                     compare(row, candidate, other.course.id(), other.course.teacherId(), other.slot.roomId,
@@ -94,12 +122,14 @@ class TimetableService {
             }
             previous.add(candidate);
         }
-        if (batch.preview) return new Outcome(conflicts, List.of());
+        if (batch.handoff != null) checkHandoff(batch);
+        if (batch.preview) return new Outcome(conflicts, List.of(), approvalRows);
         rejectConflicts(conflicts);
+        if (!approvalRows.isEmpty()) {
+            throw conflict("APPROVAL_REQUIRED", "本学期请通过教务申请办理补课或由教务统一排课");
+        }
         List<String> saved = new ArrayList<>();
         for (Slot slot : batch.rows) {
-            if (user.isTeacher() && "CLASS".equals(batch.kind) && AcademicRules.approvalRequired(jdbc,slot.courseId))
-                throw conflict("APPROVAL_REQUIRED","本学期请通过教务申请办理补课或由教务统一排课");
             String sessionId = id();
             jdbc.update("""
                     INSERT INTO campus_session(session_id,course_id,room_id,kind,session_date,starts_at,ends_at)
@@ -107,8 +137,53 @@ class TimetableService {
                     """, sessionId, slot.courseId, slot.roomId, batch.kind, slot.date, slot.start, slot.end);
             saved.add(sessionId);
         }
+        recordCreation(user, applicationId, batch.kind, saved);
         batch.rows.stream().map(Slot::courseId).distinct().sorted().forEach(this::changed);
-        return new Outcome(List.of(), saved);
+        return new Outcome(List.of(), saved, List.of());
+    }
+
+    private void recordCreation(CurrentUser actor, String applicationId, String kind, List<String> saved) {
+        String requestId = RequestIdFilter.currentId();
+        if (requestId == null) {
+            throw new IllegalStateException("Missing request ID for schedule audit");
+        }
+        String details = "请求号=" + requestId + " | 申请号=" + (applicationId == null ? "-" : applicationId)
+                + " | 类型=" + kind + " | 课次=" + String.join(",", saved);
+        jdbc.update("INSERT INTO campus_log(event_id,actor,action_name,details,created_at) VALUES (?,?,?,?,?)",
+                requestId, actor.role() + " · " + actor.userId(),
+                applicationId == null ? "直接排课" : "批准补课", details, Times.now());
+        // Keep references with the audit event, even if a lesson is subsequently cancelled.
+        List<Object[]> refs = new ArrayList<>(saved.size() + 1);
+        for (String id : saved) refs.add(new Object[]{requestId, "S", id});
+        if (applicationId != null) refs.add(new Object[]{requestId, "A", applicationId});
+        jdbc.batchUpdate("INSERT INTO schedule_log_ref(event_id,ref_kind,ref_id) VALUES (?,?,?)", refs);
+    }
+
+    // The handoff is a draft. Recheck its course under the same lock as the ordinary batch.
+    private void checkHandoff(Batch batch) {
+        Handoff origin = batch.handoff;
+        if (!"CLASS".equals(batch.kind) || origin.revision == null || batch.rows.size() < 2 || batch.rows.size() > 52) {
+            throw ValidationEx.field("handoff", null, "请使用 2 至 52 周的上课清单");
+        }
+        Slot first = batch.rows.get(0);
+        int duration = first.end.toSecondOfDay() - first.start.toSecondOfDay();
+        for (int i = 0; i < batch.rows.size(); i++) {
+            Slot row = batch.rows.get(i);
+            if (!row.courseId.equals(origin.courseId)
+                    || row.date.toEpochDay() - first.date.toEpochDay() != 7L * i
+                    || row.end.toSecondOfDay() - row.start.toSecondOfDay() != duration) {
+                throw ValidationEx.field("handoff", null, "清单须为同一教学班连续各周的等时长安排");
+            }
+        }
+        Integer revision = jdbc.queryForObject("SELECT revision FROM campus_offering WHERE course_id=?",
+                Integer.class, origin.courseId);
+        if (!origin.revision.equals(revision)) {
+            throw conflict("HANDOFF_STALE", "教学班已变更，请刷新课表后重新生成教务清单");
+        }
+    }
+
+    private boolean requiresApproval(CurrentUser user, String kind, String courseId) {
+        return user.isTeacher() && "CLASS".equals(kind) && AcademicRules.approvalRequired(jdbc, courseId);
     }
 
     void changed(String courseId) {
@@ -118,17 +193,23 @@ class TimetableService {
     // Suggestions are a snapshot. Only create/move take the write lock and commit.
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public SlotFinder.Plan suggest(Search search) {
-        ScheduleStore.staff();
+        CurrentUser user = ScheduleStore.staff();
         if (search.weeks == null || search.weeks < 1 || search.weeks > 52
                 || (search.sessionId != null && search.weeks != 1)) {
             throw ValidationEx.field("weeks", search.weeks, "请选择 1 至 52 周，调课只能调整本次");
         }
-        if (search.sessionId != null) checkMove(search.sessionId, new Move(search.slot, search.version));
+        String kind = search.kind == null ? "CLASS" : search.kind;
+        if (!"CLASS".equals(kind) && !"EXAM".equals(kind)) {
+            throw ValidationEx.field("kind", kind, "请选择上课或考试");
+        }
+        if (search.sessionId != null) {
+            kind = checkMove(search.sessionId, new Move(search.slot, search.version)).kind();
+        }
         Course course = validateSlot(search.slot, 1);
         if (course.ends().toEpochDay() - search.slot.date.toEpochDay() < (search.weeks - 1) * 7L) {
             throw ValidationEx.field("weeks", search.weeks, "最后一次安排超出开课学期");
         }
-        return SlotFinder.find(jdbc, course, search);
+        return SlotFinder.find(jdbc, course, search, requiresApproval(user, kind, course.id()));
     }
 
     private Existing checkMove(String sessionId, Move request) {
@@ -161,12 +242,12 @@ class TimetableService {
         guard.lock();
         Existing session = checkMove(sessionId, request);
         Slot slot = request.slot;
-        if (user.isTeacher() && "CLASS".equals(session.kind()) && AcademicRules.approvalRequired(jdbc,slot.courseId))
+        if (requiresApproval(user, session.kind(), session.courseId()))
             throw conflict("APPROVAL_REQUIRED","本学期请通过教务申请办理调课");
         List<Clash> conflicts = new ArrayList<>();
         inspect(slot, 1, sessionId, user, conflicts);
         rejectConflicts(conflicts);
-        if (session.slot().equals(slot)) return new Outcome(List.of(), List.of(sessionId));
+        if (session.slot().equals(slot)) return new Outcome(List.of(), List.of(sessionId), List.of());
         jdbc.update("""
                 UPDATE campus_session SET room_id=?,session_date=?,starts_at=?,ends_at=?,version=version+1
                 WHERE session_id=?
@@ -183,7 +264,7 @@ class TimetableService {
             inbox.notify("STUDENT", student, note, tab, "move-" + sessionId + "-" + session.version() + "-" + student);
         }
         changed(slot.courseId);
-        return new Outcome(List.of(), List.of(sessionId));
+        return new Outcome(List.of(), List.of(sessionId), List.of());
     }
 
     private Course validateSlot(Slot slot, int row) {
@@ -250,7 +331,7 @@ class TimetableService {
         if (!reasons.isEmpty()) conflicts.add(new Clash(row, proposed.label, other, reasons));
     }
 
-    private void rejectConflicts(List<Clash> conflicts) {
+    void rejectConflicts(List<Clash> conflicts) {
         if (!conflicts.isEmpty()) {
             Clash first = conflicts.get(0);
             throw ApiException.withDetails(HttpStatus.CONFLICT, "SCHEDULE_CONFLICT",

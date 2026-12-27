@@ -1,0 +1,48 @@
+{
+  "sha256": "1d00dab1236edb653659e898fc9b473161f07ad8a30aee2b3932cffa506aed12",
+  "suite": "directory_flow_test",
+  "returnCode": 0,
+  "complete": true,
+  "cases": [
+    {
+      "case": "test_import_preview_create_credentials_and_transfer",
+      "seconds": "8.479",
+      "state": "passed"
+    },
+    {
+      "case": "test_student_search_keeps_new_input_while_previous_query_finishes",
+      "seconds": "3.284",
+      "state": "passed"
+    },
+    {
+      "case": "test_delete_class_rejection_does_not_discard_pending_search",
+      "seconds": "3.284",
+      "state": "passed"
+    },
+    {
+      "case": "test_single_account_completion_cannot_create_again_or_lose_credentials_to_preview",
+      "seconds": "5.744",
+      "state": "passed"
+    },
+    {
+      "case": "test_class_name_ime_and_repeated_enter_cannot_resubmit[#new-class-side-POST]",
+      "seconds": "1.303",
+      "state": "passed"
+    },
+    {
+      "case": "test_class_name_ime_and_repeated_enter_cannot_resubmit[#rename-class-PATCH]",
+      "seconds": "1.319",
+      "state": "passed"
+    },
+    {
+      "case": "test_invalid_import_never_posts_commit_and_preserves_source",
+      "seconds": "1.851",
+      "state": "passed"
+    },
+    {
+      "case": "test_mobile_directory_actions_and_transfer_dialog_fit",
+      "seconds": "2.261",
+      "state": "passed"
+    }
+  ]
+}

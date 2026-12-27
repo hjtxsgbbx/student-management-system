@@ -50,7 +50,7 @@
     }, 400);
   }
   function needsFrames() {
-    if (!installed || document.hidden || !motion()) return false;
+    if (!installed || routePending || document.hidden || !motion()) return false;
     return [...scenes.values()].some(scene => scene.active()) || [...cards.values()].some(card => card.active());
   }
   function schedule() {
@@ -262,6 +262,7 @@
     const light = document.createElement('span');
     light.className = 'folio-card-light'; light.setAttribute('aria-hidden','true'); element.append(light);
     element.classList.add('folio-atmosphere-card');
+    const jacket = element.querySelector('header .etch, .frame .etch');
     let x = 0, y = 0, vx = 0, vy = 0, tx = 0, ty = 0, hovering = false, focused = false, visible = true, dead = false;
     const cleanup = [];
     function eligible() { return !dead && visible && element.isConnected && motion() && !document.hidden && finePointer() && !focused; }
@@ -269,35 +270,47 @@
     function render() {
       const angle = Math.hypot(x,y);
       element.style.setProperty('--folio-card-rotate', angle > .008 ? `${x / angle} ${y / angle} 0 ${angle}deg` : 'none');
-      light.style.opacity = hovering && eligible() ? '.8' : '0';
+      if (jacket) jacket.style.setProperty('--foil-offset', `${(y*2.2).toFixed(2)}px ${(-x*1.7).toFixed(2)}px`);
+      const lit = hovering && eligible();
+      element.toggleAttribute('data-lift', lit);
+      light.style.opacity = lit ? '.8' : '0';
     }
     function reset() {
       x = y = vx = vy = tx = ty = 0; hovering = false;
+      element.removeAttribute('data-lift');
+      jacket?.style.removeProperty('--foil-offset');
       element.style.removeProperty('--folio-card-rotate'); light.style.opacity = '0';
     }
     function step(dt) {
       const steps = Math.max(1, Math.ceil(dt * 120));
       const tick = dt / steps;
       for (let i = 0; i < steps; i += 1) {
-        vx += ((tx - x) * 105 - vx * 17) * tick;
-        vy += ((ty - y) * 105 - vy * 17) * tick;
+        vx += ((tx - x) * 320 - vx * 26) * tick;
+        vy += ((ty - y) * 320 - vy * 26) * tick;
         x += vx * tick; y += vy * tick;
       }
       if (Math.abs(x - tx) + Math.abs(y - ty) + Math.abs(vx) + Math.abs(vy) <= .025) { x = tx; y = ty; vx = vy = 0; }
       render();
       if (!hovering && !active()) reset();
     }
+    function leave() {
+      hovering = false; tx = ty = 0; render(); schedule();
+    }
     cleanup.push(listen(element, 'pointermove', event => {
       if (!eligible() || event.pointerType === 'touch') return;
+      // A move from the artwork onto edit/delete must not move those buttons.
+      if (event.target.closest('footer')) { if (hovering) reset(); return; }
       hovering = true;
       const rect = element.getBoundingClientRect();
       const fx = clamp((event.clientX - rect.left) / Math.max(rect.width,1),0,1);
       const fy = clamp((event.clientY - rect.top) / Math.max(rect.height,1),0,1);
-      tx = -(fy - .5) * 4; ty = (fx - .5) * 4;
+      tx = -(fy - .5) * 5; ty = (fx - .5) * 5;
       light.style.setProperty('--folio-light-x', `${fx * 100}%`); light.style.setProperty('--folio-light-y', `${fy * 100}%`);
-      render(); schedule();
+      if (!element.hasAttribute('data-lift')) render();
+      schedule();
     }, {passive:true}));
-    cleanup.push(listen(element, 'pointerleave', () => { hovering = false; tx = ty = 0; render(); schedule(); }, {passive:true}));
+    cleanup.push(listen(element, 'pointerleave', leave, {passive:true}));
+    cleanup.push(listen(element, 'pointercancel', leave, {passive:true}));
     cleanup.push(listen(element, 'focusin', () => { focused = true; reset(); schedule(); }));
     cleanup.push(listen(element, 'focusout', event => { if (!element.contains(event.relatedTarget)) focused = false; }));
     if (window.IntersectionObserver) {
@@ -335,7 +348,12 @@
     if (!installed) install();
     routePending = false; scan();
   }
-  function routeStart() { routePending = true; clearSurfaces(); }
+  function routeStart() {
+    // Freeze the departing landscape for the page snapshot. The next scan
+    // disposes its canvases as soon as the original host leaves the DOM.
+    routePending = true;
+    cancelFrame();
+  }
   function install() {
     if (installed) return;
     root = document.getElementById('app');

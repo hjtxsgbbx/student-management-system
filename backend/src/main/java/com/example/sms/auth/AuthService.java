@@ -3,6 +3,7 @@ package com.example.sms.auth;
 import com.example.sms.auth.dto.AssistedRecoveryRequest;
 import com.example.sms.auth.dto.ChangePasswordRequest;
 import com.example.sms.campus.CampusAccounts;
+import com.example.sms.course.TeachingPolicy;
 import com.example.sms.auth.dto.LoginRequest;
 import com.example.sms.auth.dto.LoginResponse;
 import com.example.sms.auth.dto.MeResponse;
@@ -40,9 +41,10 @@ public class AuthService {
     private final Passwords passwords;
     private final AccountRecovery recovery;
     private final boolean selfRegistrationEnabled;
+    private final TeachingPolicy teachingPolicy;
 
     public AuthService(TeacherMapper teacherMapper, StudentMapper studentMapper, TokenStore tokenStore,
-                       Passwords passwords, CampusAccounts accounts, AccountRecovery recovery,
+                       Passwords passwords, CampusAccounts accounts, AccountRecovery recovery, TeachingPolicy teachingPolicy,
                        @Value("${app.auth.self-registration-enabled:false}") boolean selfRegistrationEnabled) {
         this.teacherMapper = teacherMapper;
         this.studentMapper = studentMapper;
@@ -51,6 +53,7 @@ public class AuthService {
         this.recovery = recovery;
         this.accounts = accounts;
         this.selfRegistrationEnabled = selfRegistrationEnabled;
+        this.teachingPolicy = teachingPolicy;
     }
 
     @Transactional
@@ -60,11 +63,14 @@ public class AuthService {
         if (!passwords.matches(request.password(), account == null ? null : account.hash()) || account == null) {
             throw ApiException.of(HttpStatus.UNAUTHORIZED, "BAD_CREDENTIALS", "登录名或口令不正确");
         }
-        CurrentUser user = account.user();
+        return startSession(account.user());
+    }
+
+    private LoginResponse startSession(CurrentUser user) {
         String landing = switch (user.role()) {
             case ADMIN -> "/campus/home";
             case TEACHER -> "/teacher/dashboard";
-            case STUDENT -> "/student/today";
+            case STUDENT -> "/student/grades";
         };
         return new LoginResponse(tokenStore.issue(user), UserSummary.of(user), landing);
     }
@@ -96,7 +102,7 @@ public class AuthService {
      * 学号必须已在名单中、姓名必须与名单一致，否则拒绝。这样不会被随便注册进来蹭成绩，
      * 也保留了 BR04「账号由教师掌控」的语义；区别只是口令由学生自己设。
      *
-     * <p>成功后直接返回 token（注册即登录），由服务端决定跳转，页面不自行拼路由。
+     * <p>成功后直接返回 token（注册即登录），跳转规则与普通登录一致。
      */
     @Transactional
     public LoginResponse register(RegisterRequest request) {
@@ -140,7 +146,7 @@ public class AuthService {
 
         CurrentUser user = new CurrentUser(student.getStudentId(), loginName,
                 student.getName(), Role.STUDENT, null);
-        return new LoginResponse(tokenStore.issue(user), UserSummary.of(user), "/student/today");
+        return startSession(user);
     }
 
 
@@ -285,7 +291,7 @@ public class AuthService {
     @Transactional(readOnly = true)
     public MeResponse me(CurrentUser user) {
         return new MeResponse(user.userId(), user.loginName(), user.name(), user.role().name(),
-                subtitleOf(user), navigationOf(user));
+                subtitleOf(user), navigationOf(user), teachingPolicy.coreTeaching());
     }
 
     /** 顶栏用户条的副文字：教师显示部门，学生显示当前班级。 */
@@ -307,6 +313,9 @@ public class AuthService {
             return List.of(
                     new NavigationItem("courses", "我的课程", "/teacher/courses", COURSE_STORIES),
                     new NavigationItem("directory", "班级与学生目录", "/teacher/classes", DIRECTORY_STORIES));
+        }
+        if (teachingPolicy.coreTeaching()) {
+            return List.of(new NavigationItem("grades", "成绩", "/student/grades", STUDENT_STORIES));
         }
         return List.of(
                 new NavigationItem("today", "今日", "/student/today", List.of()),

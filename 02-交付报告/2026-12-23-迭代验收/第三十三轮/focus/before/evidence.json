@@ -1,0 +1,1125 @@
+{
+  "version": "before",
+  "jar": "be7736ee9de53eb011ea84a3d5cdb9ab36d4deb38715669b599b2f8e6591ac33",
+  "script": "56735d61d6614db98db396493d0e3347ffbdab8ccb473d0d494a010b73f5bb53",
+  "fixture": "077c9cbbb50b955ff35a53e11c7984a8236797f29d756623b3992cb2a6d09880",
+  "browser": "159.0.4402.72",
+  "db": "H2",
+  "engine": "msedge",
+  "utc": "2026-12-23T22:28:20.004404+00:00",
+  "playwright": "1.65.1",
+  "visits": [
+    {
+      "width": 320,
+      "landing": {
+        "view": {
+          "route": "/student/grades",
+          "width": 320,
+          "scrollWidth": 320,
+          "active": "/student/grades"
+        },
+        "sent": [
+          "/api/student/courses",
+          "/api/student/me"
+        ],
+        "received": [
+          [
+            "/api/student/courses",
+            200
+          ],
+          [
+            "/api/student/me",
+            200
+          ]
+        ],
+        "stale": 0
+      },
+      "cases": [
+        {
+          "destination": "courses",
+          "fault": "/api/student/me",
+          "marked": {
+            "view": {
+              "route": "/student/grades",
+              "width": 320,
+              "scrollWidth": 320,
+              "active": "/student/grades"
+            },
+            "sent": [
+              "/api/student/courses",
+              "/api/student/me"
+            ],
+            "received": [
+              [
+                "/api/student/courses",
+                200
+              ],
+              [
+                "/api/student/me",
+                200
+              ]
+            ],
+            "stale": 1
+          },
+          "error": {
+            "view": {
+              "route": "/student/courses",
+              "width": 320,
+              "scrollWidth": 320,
+              "active": "/student/courses"
+            },
+            "sent": [
+              "/api/student/courses",
+              "/api/student/me"
+            ],
+            "received": [
+              [
+                "/api/student/courses",
+                200
+              ],
+              [
+                "/api/student/me",
+                503
+              ]
+            ],
+            "stale": 0,
+            "focus": "body",
+            "title": "读取失败",
+            "tabIndex": null,
+            "h1": 0,
+            "alerts": 0,
+            "message": true,
+            "description": null,
+            "rows": 0,
+            "button": {
+              "width": 48.109375,
+              "height": 40,
+              "inView": true
+            }
+          },
+          "key": {
+            "tabs": [
+              "skip",
+              "today",
+              "rail",
+              "rail",
+              "rail",
+              "other",
+              "other",
+              "other",
+              "other",
+              "other",
+              "other",
+              "retry"
+            ],
+            "visible": true
+          },
+          "retry": {
+            "view": {
+              "route": "/student/courses",
+              "width": 320,
+              "scrollWidth": 320,
+              "active": "/student/courses"
+            },
+            "sent": [
+              "/api/student/courses",
+              "/api/student/me"
+            ],
+            "received": [
+              [
+                "/api/student/courses",
+                200
+              ],
+              [
+                "/api/student/me",
+                200
+              ]
+            ],
+            "stale": 0,
+            "focus": "body",
+            "title": "我的课程",
+            "rows": [
+              [
+                "JAVA2026A",
+                "—",
+                "未公布"
+              ],
+              [
+                "WEB-101",
+                "—",
+                "未公布"
+              ],
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ],
+            "titleVisible": true,
+            "identity": null,
+            "remaining": 0
+          }
+        },
+        {
+          "destination": "grades",
+          "fault": "/api/student/me",
+          "marked": {
+            "view": {
+              "route": "/student/courses",
+              "width": 320,
+              "scrollWidth": 320,
+              "active": "/student/courses"
+            },
+            "sent": [
+              "/api/student/courses",
+              "/api/student/me"
+            ],
+            "received": [
+              [
+                "/api/student/courses",
+                200
+              ],
+              [
+                "/api/student/me",
+                200
+              ]
+            ],
+            "stale": 1
+          },
+          "error": {
+            "view": {
+              "route": "/student/grades",
+              "width": 320,
+              "scrollWidth": 320,
+              "active": "/student/grades"
+            },
+            "sent": [
+              "/api/student/courses",
+              "/api/student/me"
+            ],
+            "received": [
+              [
+                "/api/student/courses",
+                200
+              ],
+              [
+                "/api/student/me",
+                503
+              ]
+            ],
+            "stale": 0,
+            "focus": "body",
+            "title": "读取失败",
+            "tabIndex": null,
+            "h1": 0,
+            "alerts": 0,
+            "message": true,
+            "description": null,
+            "rows": 0,
+            "button": {
+              "width": 48.109375,
+              "height": 40,
+              "inView": true
+            }
+          },
+          "key": {
+            "tabs": [
+              "skip",
+              "today",
+              "rail",
+              "rail",
+              "rail",
+              "other",
+              "other",
+              "other",
+              "other",
+              "other",
+              "other",
+              "retry"
+            ],
+            "visible": true
+          },
+          "retry": {
+            "view": {
+              "route": "/student/grades",
+              "width": 320,
+              "scrollWidth": 320,
+              "active": "/student/grades"
+            },
+            "sent": [
+              "/api/student/courses",
+              "/api/student/me"
+            ],
+            "received": [
+              [
+                "/api/student/courses",
+                200
+              ],
+              [
+                "/api/student/me",
+                200
+              ]
+            ],
+            "stale": 0,
+            "focus": "body",
+            "title": "我的成绩",
+            "rows": [
+              [
+                "JAVA2026A",
+                "—",
+                "未公布"
+              ],
+              [
+                "WEB-101",
+                "—",
+                "未公布"
+              ],
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ],
+            "titleVisible": true,
+            "identity": true,
+            "remaining": 0
+          }
+        },
+        {
+          "destination": "courses",
+          "fault": "/api/student/courses",
+          "marked": {
+            "view": {
+              "route": "/student/grades",
+              "width": 320,
+              "scrollWidth": 320,
+              "active": "/student/grades"
+            },
+            "sent": [
+              "/api/student/courses",
+              "/api/student/me"
+            ],
+            "received": [
+              [
+                "/api/student/courses",
+                200
+              ],
+              [
+                "/api/student/me",
+                200
+              ]
+            ],
+            "stale": 1
+          },
+          "error": {
+            "view": {
+              "route": "/student/courses",
+              "width": 320,
+              "scrollWidth": 320,
+              "active": "/student/courses"
+            },
+            "sent": [
+              "/api/student/courses",
+              "/api/student/me"
+            ],
+            "received": [
+              [
+                "/api/student/courses",
+                503
+              ],
+              [
+                "/api/student/me",
+                200
+              ]
+            ],
+            "stale": 0,
+            "focus": "body",
+            "title": "读取失败",
+            "tabIndex": null,
+            "h1": 0,
+            "alerts": 0,
+            "message": true,
+            "description": null,
+            "rows": 0,
+            "button": {
+              "width": 48.109375,
+              "height": 40,
+              "inView": true
+            }
+          },
+          "key": {
+            "tabs": [
+              "skip",
+              "today",
+              "rail",
+              "rail",
+              "rail",
+              "other",
+              "other",
+              "other",
+              "other",
+              "other",
+              "other",
+              "retry"
+            ],
+            "visible": true
+          },
+          "retry": {
+            "view": {
+              "route": "/student/courses",
+              "width": 320,
+              "scrollWidth": 320,
+              "active": "/student/courses"
+            },
+            "sent": [
+              "/api/student/courses",
+              "/api/student/me"
+            ],
+            "received": [
+              [
+                "/api/student/courses",
+                200
+              ],
+              [
+                "/api/student/me",
+                200
+              ]
+            ],
+            "stale": 0,
+            "focus": "body",
+            "title": "我的课程",
+            "rows": [
+              [
+                "JAVA2026A",
+                "—",
+                "未公布"
+              ],
+              [
+                "WEB-101",
+                "—",
+                "未公布"
+              ],
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ],
+            "titleVisible": true,
+            "identity": null,
+            "remaining": 0
+          }
+        },
+        {
+          "destination": "grades",
+          "fault": "/api/student/courses",
+          "marked": {
+            "view": {
+              "route": "/student/courses",
+              "width": 320,
+              "scrollWidth": 320,
+              "active": "/student/courses"
+            },
+            "sent": [
+              "/api/student/courses",
+              "/api/student/me"
+            ],
+            "received": [
+              [
+                "/api/student/courses",
+                200
+              ],
+              [
+                "/api/student/me",
+                200
+              ]
+            ],
+            "stale": 1
+          },
+          "error": {
+            "view": {
+              "route": "/student/grades",
+              "width": 320,
+              "scrollWidth": 320,
+              "active": "/student/grades"
+            },
+            "sent": [
+              "/api/student/courses",
+              "/api/student/me"
+            ],
+            "received": [
+              [
+                "/api/student/courses",
+                503
+              ],
+              [
+                "/api/student/me",
+                200
+              ]
+            ],
+            "stale": 0,
+            "focus": "body",
+            "title": "读取失败",
+            "tabIndex": null,
+            "h1": 0,
+            "alerts": 0,
+            "message": true,
+            "description": null,
+            "rows": 0,
+            "button": {
+              "width": 48.109375,
+              "height": 40,
+              "inView": true
+            }
+          },
+          "key": {
+            "tabs": [
+              "skip",
+              "today",
+              "rail",
+              "rail",
+              "rail",
+              "other",
+              "other",
+              "other",
+              "other",
+              "other",
+              "other",
+              "retry"
+            ],
+            "visible": true
+          },
+          "retry": {
+            "view": {
+              "route": "/student/grades",
+              "width": 320,
+              "scrollWidth": 320,
+              "active": "/student/grades"
+            },
+            "sent": [
+              "/api/student/courses",
+              "/api/student/me"
+            ],
+            "received": [
+              [
+                "/api/student/courses",
+                200
+              ],
+              [
+                "/api/student/me",
+                200
+              ]
+            ],
+            "stale": 0,
+            "focus": "body",
+            "title": "我的成绩",
+            "rows": [
+              [
+                "JAVA2026A",
+                "—",
+                "未公布"
+              ],
+              [
+                "WEB-101",
+                "—",
+                "未公布"
+              ],
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ],
+            "titleVisible": true,
+            "identity": true,
+            "remaining": 0
+          }
+        }
+      ],
+      "repeated": [],
+      "errors": 0,
+      "photos": {
+        "courses-me-error": "e4482debd4317958fccf10d9841921cfe7dc9249fe350df9421438d7c05bea85",
+        "grades-me-error": "ce99b7615fd05560c082205612b9c6ad7729c84e565d3726edbc37b0061a5a0c",
+        "courses-courses-error": "0f52974fae8c0d46b022b3f5b15659be67a6f1d8248a0760c2e2773964e2316c",
+        "grades-courses-error": "5c8ee99cb0b7f36d196cebb7197973dc2cce6f372024ffaaffabee0f36567bcf"
+      }
+    },
+    {
+      "width": 1280,
+      "landing": {
+        "view": {
+          "route": "/student/grades",
+          "width": 1280,
+          "scrollWidth": 1280,
+          "active": "/student/grades"
+        },
+        "sent": [
+          "/api/student/courses",
+          "/api/student/me"
+        ],
+        "received": [
+          [
+            "/api/student/courses",
+            200
+          ],
+          [
+            "/api/student/me",
+            200
+          ]
+        ],
+        "stale": 0
+      },
+      "cases": [
+        {
+          "destination": "courses",
+          "fault": "/api/student/me",
+          "marked": {
+            "view": {
+              "route": "/student/grades",
+              "width": 1280,
+              "scrollWidth": 1280,
+              "active": "/student/grades"
+            },
+            "sent": [
+              "/api/student/courses",
+              "/api/student/me"
+            ],
+            "received": [
+              [
+                "/api/student/courses",
+                200
+              ],
+              [
+                "/api/student/me",
+                200
+              ]
+            ],
+            "stale": 1
+          },
+          "error": {
+            "view": {
+              "route": "/student/courses",
+              "width": 1280,
+              "scrollWidth": 1280,
+              "active": "/student/courses"
+            },
+            "sent": [
+              "/api/student/courses",
+              "/api/student/me"
+            ],
+            "received": [
+              [
+                "/api/student/courses",
+                200
+              ],
+              [
+                "/api/student/me",
+                503
+              ]
+            ],
+            "stale": 0,
+            "focus": "body",
+            "title": "读取失败",
+            "tabIndex": null,
+            "h1": 0,
+            "alerts": 0,
+            "message": true,
+            "description": null,
+            "rows": 0,
+            "button": {
+              "width": 58.109375,
+              "height": 39,
+              "inView": true
+            }
+          },
+          "key": {
+            "tabs": [
+              "skip",
+              "today",
+              "rail",
+              "rail",
+              "rail",
+              "other",
+              "other",
+              "other",
+              "other",
+              "other",
+              "other",
+              "retry"
+            ],
+            "visible": true
+          },
+          "retry": {
+            "view": {
+              "route": "/student/courses",
+              "width": 1280,
+              "scrollWidth": 1280,
+              "active": "/student/courses"
+            },
+            "sent": [
+              "/api/student/courses",
+              "/api/student/me"
+            ],
+            "received": [
+              [
+                "/api/student/courses",
+                200
+              ],
+              [
+                "/api/student/me",
+                200
+              ]
+            ],
+            "stale": 0,
+            "focus": "body",
+            "title": "我的课程",
+            "rows": [
+              [
+                "JAVA2026A",
+                "—",
+                "未公布"
+              ],
+              [
+                "WEB-101",
+                "—",
+                "未公布"
+              ],
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ],
+            "titleVisible": true,
+            "identity": null,
+            "remaining": 0
+          }
+        },
+        {
+          "destination": "grades",
+          "fault": "/api/student/me",
+          "marked": {
+            "view": {
+              "route": "/student/courses",
+              "width": 1280,
+              "scrollWidth": 1280,
+              "active": "/student/courses"
+            },
+            "sent": [
+              "/api/student/courses",
+              "/api/student/me"
+            ],
+            "received": [
+              [
+                "/api/student/courses",
+                200
+              ],
+              [
+                "/api/student/me",
+                200
+              ]
+            ],
+            "stale": 1
+          },
+          "error": {
+            "view": {
+              "route": "/student/grades",
+              "width": 1280,
+              "scrollWidth": 1280,
+              "active": "/student/grades"
+            },
+            "sent": [
+              "/api/student/courses",
+              "/api/student/me"
+            ],
+            "received": [
+              [
+                "/api/student/courses",
+                200
+              ],
+              [
+                "/api/student/me",
+                503
+              ]
+            ],
+            "stale": 0,
+            "focus": "body",
+            "title": "读取失败",
+            "tabIndex": null,
+            "h1": 0,
+            "alerts": 0,
+            "message": true,
+            "description": null,
+            "rows": 0,
+            "button": {
+              "width": 58.109375,
+              "height": 39,
+              "inView": true
+            }
+          },
+          "key": {
+            "tabs": [
+              "skip",
+              "today",
+              "rail",
+              "rail",
+              "rail",
+              "other",
+              "other",
+              "other",
+              "other",
+              "other",
+              "other",
+              "retry"
+            ],
+            "visible": true
+          },
+          "retry": {
+            "view": {
+              "route": "/student/grades",
+              "width": 1280,
+              "scrollWidth": 1280,
+              "active": "/student/grades"
+            },
+            "sent": [
+              "/api/student/courses",
+              "/api/student/me"
+            ],
+            "received": [
+              [
+                "/api/student/courses",
+                200
+              ],
+              [
+                "/api/student/me",
+                200
+              ]
+            ],
+            "stale": 0,
+            "focus": "body",
+            "title": "我的成绩",
+            "rows": [
+              [
+                "JAVA2026A",
+                "—",
+                "未公布"
+              ],
+              [
+                "WEB-101",
+                "—",
+                "未公布"
+              ],
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ],
+            "titleVisible": true,
+            "identity": true,
+            "remaining": 0
+          }
+        },
+        {
+          "destination": "courses",
+          "fault": "/api/student/courses",
+          "marked": {
+            "view": {
+              "route": "/student/grades",
+              "width": 1280,
+              "scrollWidth": 1280,
+              "active": "/student/grades"
+            },
+            "sent": [
+              "/api/student/courses",
+              "/api/student/me"
+            ],
+            "received": [
+              [
+                "/api/student/courses",
+                200
+              ],
+              [
+                "/api/student/me",
+                200
+              ]
+            ],
+            "stale": 1
+          },
+          "error": {
+            "view": {
+              "route": "/student/courses",
+              "width": 1280,
+              "scrollWidth": 1280,
+              "active": "/student/courses"
+            },
+            "sent": [
+              "/api/student/courses",
+              "/api/student/me"
+            ],
+            "received": [
+              [
+                "/api/student/courses",
+                503
+              ],
+              [
+                "/api/student/me",
+                200
+              ]
+            ],
+            "stale": 0,
+            "focus": "body",
+            "title": "读取失败",
+            "tabIndex": null,
+            "h1": 0,
+            "alerts": 0,
+            "message": true,
+            "description": null,
+            "rows": 0,
+            "button": {
+              "width": 58.109375,
+              "height": 39,
+              "inView": true
+            }
+          },
+          "key": {
+            "tabs": [
+              "skip",
+              "today",
+              "rail",
+              "rail",
+              "rail",
+              "other",
+              "other",
+              "other",
+              "other",
+              "other",
+              "other",
+              "retry"
+            ],
+            "visible": true
+          },
+          "retry": {
+            "view": {
+              "route": "/student/courses",
+              "width": 1280,
+              "scrollWidth": 1280,
+              "active": "/student/courses"
+            },
+            "sent": [
+              "/api/student/courses",
+              "/api/student/me"
+            ],
+            "received": [
+              [
+                "/api/student/courses",
+                200
+              ],
+              [
+                "/api/student/me",
+                200
+              ]
+            ],
+            "stale": 0,
+            "focus": "body",
+            "title": "我的课程",
+            "rows": [
+              [
+                "JAVA2026A",
+                "—",
+                "未公布"
+              ],
+              [
+                "WEB-101",
+                "—",
+                "未公布"
+              ],
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ],
+            "titleVisible": true,
+            "identity": null,
+            "remaining": 0
+          }
+        },
+        {
+          "destination": "grades",
+          "fault": "/api/student/courses",
+          "marked": {
+            "view": {
+              "route": "/student/courses",
+              "width": 1280,
+              "scrollWidth": 1280,
+              "active": "/student/courses"
+            },
+            "sent": [
+              "/api/student/courses",
+              "/api/student/me"
+            ],
+            "received": [
+              [
+                "/api/student/courses",
+                200
+              ],
+              [
+                "/api/student/me",
+                200
+              ]
+            ],
+            "stale": 1
+          },
+          "error": {
+            "view": {
+              "route": "/student/grades",
+              "width": 1280,
+              "scrollWidth": 1280,
+              "active": "/student/grades"
+            },
+            "sent": [
+              "/api/student/courses",
+              "/api/student/me"
+            ],
+            "received": [
+              [
+                "/api/student/courses",
+                503
+              ],
+              [
+                "/api/student/me",
+                200
+              ]
+            ],
+            "stale": 0,
+            "focus": "body",
+            "title": "读取失败",
+            "tabIndex": null,
+            "h1": 0,
+            "alerts": 0,
+            "message": true,
+            "description": null,
+            "rows": 0,
+            "button": {
+              "width": 58.109375,
+              "height": 39,
+              "inView": true
+            }
+          },
+          "key": {
+            "tabs": [
+              "skip",
+              "today",
+              "rail",
+              "rail",
+              "rail",
+              "other",
+              "other",
+              "other",
+              "other",
+              "other",
+              "other",
+              "retry"
+            ],
+            "visible": true
+          },
+          "retry": {
+            "view": {
+              "route": "/student/grades",
+              "width": 1280,
+              "scrollWidth": 1280,
+              "active": "/student/grades"
+            },
+            "sent": [
+              "/api/student/courses",
+              "/api/student/me"
+            ],
+            "received": [
+              [
+                "/api/student/courses",
+                200
+              ],
+              [
+                "/api/student/me",
+                200
+              ]
+            ],
+            "stale": 0,
+            "focus": "body",
+            "title": "我的成绩",
+            "rows": [
+              [
+                "JAVA2026A",
+                "—",
+                "未公布"
+              ],
+              [
+                "WEB-101",
+                "—",
+                "未公布"
+              ],
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ],
+            "titleVisible": true,
+            "identity": true,
+            "remaining": 0
+          }
+        }
+      ],
+      "repeated": [],
+      "errors": 0,
+      "photos": {
+        "courses-me-error": "1ef9245133cd0dc0ea22ce4927f1dc5248d059ae07c2a2952d21e2597df341e2",
+        "grades-me-error": "0b0a396ac353d112baf8b88c3a5ba429789284a6bdeace841c443e6308dafdf1",
+        "courses-courses-error": "7a7f456e4121974da875f4eda137945b1d0440e044c5f7887ce3e440d9c7fb48",
+        "grades-courses-error": "55420e13faf9684cd0ee335930bac8ea70e154731510e8f865d9ce4fbd8cf291"
+      }
+    }
+  ]
+}

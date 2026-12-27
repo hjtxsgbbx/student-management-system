@@ -117,7 +117,8 @@
 :root.changing-light :is(
   .shell,.body,button,a,input,select,option,textarea,output,summary,.btn,
   .score-box,#score-summary,.stat-card,.course-card,.library-head dl>div,
-  .edu-jump,.edu-event,.edu-notice,.band-visual tr
+  .edu-jump,.edu-event,.edu-notice,.band-visual tr,.session-record,.command-option,
+  .shell table td,.shell table th
 ) {
   transition:none!important;
 }
@@ -158,9 +159,7 @@
     }
     .shell .rail [aria-current=page] .glyph,.shell .edu-side-link[aria-current=page] .glyph {animation:seal-press .41s var(--brush-time)}
     .shell .topbar :is(.quick-jump,.display-preferences,.side-toggle):is(:hover,:focus-visible) .glyph,
-    .command-option[aria-selected=true] .glyph,.shell .input-wrap:focus-within .glyph {animation:look-closer .42s ease-out}
-    :is(.workspace-tabs,.mode-switch,.view-switch,.light-options) [aria-pressed=true],
-    .dt-steps [aria-current=step] {animation:select-wash .36s ease-out}
+    .shell .input-wrap:focus-within .glyph {animation:look-closer .28s ease-out}
     .side-context :is(.side-row,.edu-side-link) :is(.badge,.meta) {transition:translate .24s}
     .side-context :is(.side-row,.edu-side-link):is(:hover,:focus-visible) :is(.badge,.meta) {translate:3px 0}
     .shell select.input:focus-visible,.shell input.input:focus-visible,dialog .input:focus-visible {animation:focus-halo .44s ease-out}
@@ -187,7 +186,7 @@
       animation:ink-light .62s var(--brush-time)
     }
     .board-queue a .course-tile {transform-origin:left;transition:transform .38s var(--brush-time),box-shadow .38s}
-    .board-queue a:is(:hover,:focus-visible) .course-tile {transform:perspective(160px) rotateY(-29deg);box-shadow:3px 1px #d7bc8a,5px 2px var(--cloth)}
+    .board-queue a:is(:hover,:focus-visible) .course-tile {transform:perspective(160px) rotateY(-15deg);box-shadow:2px 1px #d7bc8a,3px 2px var(--cloth)}
     .band-table .bar-track,.edu-notice .letter::before,.edu-notice .letter::after {transition:scale .3s,transform .43s var(--brush-time)}
     .band-table tbody tr:hover .bar-fill {animation:ink-light .55s ease-out}
     .shell .shan-overview .metric:hover .meter {animation:ink-light .66s ease-out}
@@ -235,11 +234,10 @@
 @keyframes sway {25%{rotate:-8deg}55%{rotate:6deg}80%{rotate:-2deg}}
 @keyframes write-rule {from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes ink-sketch {from{stroke-dasharray:0 360}to{stroke-dasharray:360 360}}
-@keyframes seal-press {from{scale:1.28;rotate:-7deg;opacity:.54}64%{scale:.93;rotate:2deg}to{scale:1;rotate:0;opacity:1}}
-@keyframes select-wash {from{box-shadow:inset 0 0 0 22px #bf903f2e}to{box-shadow:inset 0 0 0 0 #bf903f00}}
+@keyframes seal-press {from{scale:1.09;rotate:-2deg;opacity:.76}64%{scale:.985}to{scale:1;rotate:0;opacity:1}}
 @keyframes focus-halo {from{box-shadow:0 0 0 0 #b7894a9c}to{box-shadow:0 0 0 7px #b7894a00}}
 @keyframes ink-warn {25%{translate:-2px 0}65%{translate:2px 0}}
-@keyframes look-closer {44%{scale:1.14;rotate:-12deg}}
+@keyframes look-closer {44%{scale:1.08;rotate:-4deg}}
 @keyframes rewind {to{rotate:360deg}}
 @keyframes fall-in {45%{translate:0 3px}70%{translate:0 -1px}}
 @keyframes quiet-boat {from{translate:-16px 0;rotate:6deg}56%{rotate:-7deg}77%{translate:2px 0;rotate:3deg}}
@@ -247,7 +245,7 @@
 @keyframes stat-lift {42%{translate:0 -3px}}
 @keyframes line-focus {from{box-shadow:inset 0 0 transparent}to{box-shadow:inset 3px 0 var(--gold)}}
 @keyframes ink-settle {from{translate:0 -5px;opacity:.72}}
-@keyframes calendar-flip {from{transform:perspective(280px) rotateX(-64deg);opacity:.45}65%{transform:perspective(280px) rotateX(9deg)}}
+@keyframes calendar-flip {from{transform:perspective(280px) rotateX(-24deg);opacity:.72}65%{transform:perspective(280px) rotateX(3deg)}}
 @keyframes post-letter {to{translate:15px -10px;rotate:-16deg;opacity:0}}
 @media print {.letter,.quiet-water,.silk-mark,.ink-gauge {display:none!important}}
 

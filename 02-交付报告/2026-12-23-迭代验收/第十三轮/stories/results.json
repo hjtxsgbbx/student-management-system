@@ -1,0 +1,1136 @@
+{
+  "round": "第十三轮",
+  "distribution": "5f8457454ccfb1d54ba63033654f1516725970a8e5bc5ea441a1f37b421a973c",
+  "counts": {
+    "部分覆盖": 17,
+    "直接覆盖": 9,
+    "挂起": 1
+  },
+  "uniqueJUnit": 51,
+  "uniqueBrowser": 16,
+  "stories": [
+    {
+      "index": 1,
+      "story": "S01a",
+      "title": "登录（未登录者）",
+      "paragraphs": [
+        4,
+        6
+      ],
+      "implementation": [
+        "backend/src/main/java/com/example/sms/auth/AuthController.java#login",
+        "backend/src/main/resources/static/app.js#renderLogin",
+        "backend/src/main/resources/static/app.js#renderPage"
+      ],
+      "evidence": [
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.auth.AuthApiTest",
+          "case": "teacherLogin",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/auth/AuthApiTest.java",
+          "seconds": 0.244
+        },
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.auth.AuthApiTest",
+          "case": "studentLogin",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/auth/AuthApiTest.java",
+          "seconds": 0.283
+        },
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.auth.AuthApiTest",
+          "case": "badCredentials",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/auth/AuthApiTest.java",
+          "seconds": 0.116
+        },
+        {
+          "manifest": "browser/e2e_test.json",
+          "suite": "e2e_test",
+          "case": "test_login_lands_on_role_page",
+          "result": "通过",
+          "testFile": "backend/tools/e2e_test.py",
+          "seconds": 10.546
+        }
+      ],
+      "scope": "部分覆盖",
+      "note": "教师进看板，错误凭据返回 401。学生进 #/student/today，原定 #/student/grades。未逐项核验空字段拦截。"
+    },
+    {
+      "index": 2,
+      "story": "S01b",
+      "title": "教师落点",
+      "paragraphs": [
+        7,
+        9
+      ],
+      "implementation": [
+        "backend/src/main/resources/static/gradebook.js#board",
+        "backend/src/main/resources/static/app.js#renderPage"
+      ],
+      "evidence": [
+        {
+          "manifest": "browser/e2e_test.json",
+          "suite": "e2e_test",
+          "case": "test_login_lands_on_role_page",
+          "result": "通过",
+          "testFile": "backend/tools/e2e_test.py",
+          "seconds": 10.546
+        },
+        {
+          "manifest": "browser/e2e_test.json",
+          "suite": "e2e_test",
+          "case": "test_guarded_route_redirects_to_login",
+          "result": "通过",
+          "testFile": "backend/tools/e2e_test.py",
+          "seconds": 1.447
+        },
+        {
+          "manifest": "browser/workspace_ui_test.json",
+          "suite": "workspace_ui_test",
+          "case": "test_board_starts_both_reads_before_roster_and_never_shows_a_stale_sheet",
+          "result": "通过",
+          "testFile": "backend/tools/workspace_ui_test.py",
+          "seconds": 6.726
+        }
+      ],
+      "scope": "部分覆盖",
+      "note": "看板加载统计与进度。原定两张等权入口卡且不读列表，此布局未覆盖。路由守卫用例未模拟身份接口 401。"
+    },
+    {
+      "index": 3,
+      "story": "S02",
+      "title": "学生落点",
+      "paragraphs": [
+        10,
+        12
+      ],
+      "implementation": [
+        "backend/src/main/resources/static/daybook.js#today",
+        "backend/src/main/resources/static/student-catalog.js#render"
+      ],
+      "evidence": [
+        {
+          "manifest": "browser/e2e_test.json",
+          "suite": "e2e_test",
+          "case": "test_login_lands_on_role_page",
+          "result": "通过",
+          "testFile": "backend/tools/e2e_test.py",
+          "seconds": 10.546
+        },
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.student.StudentSelfApiTest",
+          "case": "currentIdentity",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/student/StudentSelfApiTest.java",
+          "seconds": 0.175
+        },
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.student.StudentSelfApiTest",
+          "case": "listsAllJoinedCourses",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/student/StudentSelfApiTest.java",
+          "seconds": 0.189
+        }
+      ],
+      "scope": "部分覆盖",
+      "note": "今日、课程和成绩分页。成绩页并行读取归属与课程，未满足单一首页展示要求。"
+    },
+    {
+      "index": 4,
+      "story": "S03",
+      "title": "浏览共享目录",
+      "paragraphs": [
+        14,
+        16
+      ],
+      "implementation": [
+        "backend/src/main/java/com/example/sms/directory/ClassController.java#students",
+        "backend/src/main/resources/static/app.js#paintStudentList"
+      ],
+      "evidence": [
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.directory.DirectoryApiTest",
+          "case": "searchBySnoPrefix",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/directory/DirectoryApiTest.java",
+          "seconds": 0.142
+        },
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.directory.DirectoryApiTest",
+          "case": "searchByNameFragment",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/directory/DirectoryApiTest.java",
+          "seconds": 0.16
+        },
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.directory.DirectoryApiTest",
+          "case": "studentPaginationBounds",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/directory/DirectoryApiTest.java",
+          "seconds": 0.123
+        },
+        {
+          "manifest": "browser/e2e_test.json",
+          "suite": "e2e_test",
+          "case": "test_directory_search_no_match",
+          "result": "通过",
+          "testFile": "backend/tools/e2e_test.py",
+          "seconds": 3.78
+        }
+      ],
+      "scope": "部分覆盖",
+      "note": "检索前缀 2026010，第一页 5 人、第二页 1 人，6 个学号均命中。无匹配回显搜索词并提示 6 人中 0 人命中。空班提示语仍为“这个班还没有学生”。"
+    },
+    {
+      "index": 5,
+      "story": "S04",
+      "title": "新建班级",
+      "paragraphs": [
+        17,
+        19
+      ],
+      "implementation": [
+        "backend/src/main/java/com/example/sms/directory/ClassController.java#create",
+        "backend/src/main/resources/static/app.js#openClassModal"
+      ],
+      "evidence": [
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.directory.DirectoryApiTest",
+          "case": "createClass",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/directory/DirectoryApiTest.java",
+          "seconds": 0.147
+        },
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.directory.DirectoryApiTest",
+          "case": "duplicateClassName",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/directory/DirectoryApiTest.java",
+          "seconds": 0.138
+        },
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.directory.DirectoryApiTest",
+          "case": "blankClassName",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/directory/DirectoryApiTest.java",
+          "seconds": 0.153
+        },
+        {
+          "manifest": "browser/e2e_test.json",
+          "suite": "e2e_test",
+          "case": "test_directory_name_conflict_inline",
+          "result": "通过",
+          "testFile": "backend/tools/e2e_test.py",
+          "seconds": 3.593
+        }
+      ],
+      "scope": "部分覆盖",
+      "note": "成功 201，重名 409 NAME_TAKEN。空名实际 400 VALIDATION_FAILED，原文要求 409 NAME_TAKEN。"
+    },
+    {
+      "index": 6,
+      "story": "S05",
+      "title": "班级改名",
+      "paragraphs": [
+        20,
+        22
+      ],
+      "implementation": [
+        "backend/src/main/java/com/example/sms/directory/ClassController.java#rename",
+        "backend/src/main/resources/static/app.js#openClassModal"
+      ],
+      "evidence": [
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.directory.DirectoryApiTest",
+          "case": "renameClass",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/directory/DirectoryApiTest.java",
+          "seconds": 0.148
+        },
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.directory.DirectoryApiTest",
+          "case": "renameMissingClass",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/directory/DirectoryApiTest.java",
+          "seconds": 0.191
+        }
+      ],
+      "scope": "部分覆盖",
+      "note": "改名 ID 不变，目标消失返回 404。未联测改名后归属和历史分组。"
+    },
+    {
+      "index": 7,
+      "story": "S06",
+      "title": "删除班级",
+      "paragraphs": [
+        23,
+        25
+      ],
+      "implementation": [
+        "backend/src/main/java/com/example/sms/directory/ClassController.java#delete",
+        "backend/src/main/resources/static/app.js#openDeleteClass"
+      ],
+      "evidence": [
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.directory.DirectoryApiTest",
+          "case": "deleteEmptyClass",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/directory/DirectoryApiTest.java",
+          "seconds": 0.208
+        },
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.directory.DirectoryApiTest",
+          "case": "deleteClassInUse",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/directory/DirectoryApiTest.java",
+          "seconds": 0.251
+        },
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.workspace.RosterIntegrityTest",
+          "case": "renameIsIdempotentButCannotReuseAnotherClassNameOrRemoveReferencedClasses",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/workspace/RosterIntegrityTest.java",
+          "seconds": 0.155
+        },
+        {
+          "manifest": "browser/e2e_test.json",
+          "suite": "e2e_test",
+          "case": "test_directory_delete_rejected_shows_relation",
+          "result": "通过",
+          "testFile": "backend/tools/e2e_test.py",
+          "seconds": 2.22
+        }
+      ],
+      "scope": "直接覆盖",
+      "note": "空班可删，有学生或历史引用时拒绝并返回关联信息。"
+    },
+    {
+      "index": 8,
+      "story": "S07",
+      "title": "添加学生（原子）",
+      "paragraphs": [
+        26,
+        28
+      ],
+      "implementation": [
+        "backend/src/main/java/com/example/sms/directory/StudentAccountService.java#create",
+        "backend/src/main/resources/static/app.js#openStudentModal"
+      ],
+      "evidence": [
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.directory.DirectoryApiTest",
+          "case": "createStudentAccount",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/directory/DirectoryApiTest.java",
+          "seconds": 0.306
+        },
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.directory.DirectoryApiTest",
+          "case": "snoConflict",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/directory/DirectoryApiTest.java",
+          "seconds": 0.101
+        },
+        {
+          "manifest": "browser/directory_flow_test.json",
+          "suite": "directory_flow_test",
+          "case": "test_single_account_completion_cannot_create_again_or_lose_credentials_to_preview",
+          "result": "通过",
+          "testFile": "backend/tools/directory_flow_test.py",
+          "seconds": 10.645
+        }
+      ],
+      "scope": "部分覆盖",
+      "note": "核对一次性凭据及 409 SNO_TAKEN。冲突时断言响应中账号、档案均未创建，未再回查数据库。"
+    },
+    {
+      "index": 9,
+      "story": "S08",
+      "title": "账号名冲突自动后缀",
+      "paragraphs": [
+        29,
+        31
+      ],
+      "implementation": [
+        "backend/src/main/java/com/example/sms/directory/StudentAccountService.java#allocateLoginName"
+      ],
+      "evidence": [
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.directory.DirectoryApiTest",
+          "case": "loginNameGetsSuffixWhenBaseTaken",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/directory/DirectoryApiTest.java",
+          "seconds": 0.237
+        }
+      ],
+      "scope": "直接覆盖",
+      "note": "同规则换样本，基础名 s2026010199 被占用后分配 s2026010199-2。"
+    },
+    {
+      "index": 10,
+      "story": "S09",
+      "title": "删除学生",
+      "paragraphs": [
+        32,
+        34
+      ],
+      "implementation": [
+        "backend/src/main/java/com/example/sms/directory/StudentAccountService.java#delete",
+        "backend/src/main/resources/static/app.js#openDeleteStudent"
+      ],
+      "evidence": [
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.directory.DirectoryApiTest",
+          "case": "deleteStudentWithoutCourse",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/directory/DirectoryApiTest.java",
+          "seconds": 0.409
+        },
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.directory.DirectoryApiTest",
+          "case": "deleteStudentInCourse",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/directory/DirectoryApiTest.java",
+          "seconds": 0.127
+        }
+      ],
+      "scope": "直接覆盖",
+      "note": "无关联可删，有关联返回 409 STUDENT_IN_COURSE，列出 4 门课程。"
+    },
+    {
+      "index": 11,
+      "story": "S10",
+      "title": "查看我的课程",
+      "paragraphs": [
+        36,
+        38
+      ],
+      "implementation": [
+        "backend/src/main/java/com/example/sms/course/CourseController.java#list",
+        "backend/src/main/resources/static/app.js#renderCourses"
+      ],
+      "evidence": [
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.course.CourseApiTest",
+          "case": "listsOnlyOwnCourses",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/course/CourseApiTest.java",
+          "seconds": 0.401
+        },
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.course.CourseApiTest",
+          "case": "statsFollowBr13",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/course/CourseApiTest.java",
+          "seconds": 0.154
+        },
+        {
+          "manifest": "browser/e2e_test.json",
+          "suite": "e2e_test",
+          "case": "test_course_list_stats",
+          "result": "通过",
+          "testFile": "backend/tools/e2e_test.py",
+          "seconds": 4.717
+        },
+        {
+          "manifest": "browser/learning_ui_test.json",
+          "suite": "learning_ui_test",
+          "case": "test_catalog_visible_course_statistics_including_zero[320]",
+          "result": "通过",
+          "testFile": "backend/tools/learning_ui_test.py",
+          "seconds": 5.321
+        },
+        {
+          "manifest": "browser/learning_ui_test.json",
+          "suite": "learning_ui_test",
+          "case": "test_catalog_visible_course_statistics_including_zero[375]",
+          "result": "通过",
+          "testFile": "backend/tools/learning_ui_test.py",
+          "seconds": 3.707
+        },
+        {
+          "manifest": "browser/learning_ui_test.json",
+          "suite": "learning_ui_test",
+          "case": "test_catalog_visible_course_statistics_including_zero[768]",
+          "result": "通过",
+          "testFile": "backend/tools/learning_ui_test.py",
+          "seconds": 4.769
+        },
+        {
+          "manifest": "browser/learning_ui_test.json",
+          "suite": "learning_ui_test",
+          "case": "test_catalog_visible_course_statistics_including_zero[1280]",
+          "result": "通过",
+          "testFile": "backend/tools/learning_ui_test.py",
+          "seconds": 6.05
+        }
+      ],
+      "scope": "直接覆盖",
+      "note": "核对本人四门课程。卡片和列表在四种宽度下逐门验证学生数、未录入和不及格。含 4 / 1 / 2、0 / 0 / 0 两个原例。"
+    },
+    {
+      "index": 12,
+      "story": "S11",
+      "title": "新建课程",
+      "paragraphs": [
+        39,
+        41
+      ],
+      "implementation": [
+        "backend/src/main/java/com/example/sms/course/CourseController.java#create",
+        "backend/src/main/resources/static/app.js#openCreateCourse"
+      ],
+      "evidence": [
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.course.CourseApiTest",
+          "case": "createCourse",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/course/CourseApiTest.java",
+          "seconds": 0.491
+        },
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.course.CourseApiTest",
+          "case": "duplicateCodeRejected",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/course/CourseApiTest.java",
+          "seconds": 0.199
+        },
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.course.CourseApiTest",
+          "case": "blankNameRejected",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/course/CourseApiTest.java",
+          "seconds": 0.172
+        },
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.course.CourseApiTest",
+          "case": "zeroStatsAreRealZeros",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/course/CourseApiTest.java",
+          "seconds": 0.161
+        }
+      ],
+      "scope": "部分覆盖",
+      "note": "201、代码冲突 400 及字段错误有断言。创建响应只断言人数为零，完整零统计用既有空课验证。"
+    },
+    {
+      "index": 13,
+      "story": "S12",
+      "title": "删除课程",
+      "paragraphs": [
+        42,
+        44
+      ],
+      "implementation": [
+        "backend/src/main/java/com/example/sms/course/CourseController.java#delete",
+        "backend/src/main/resources/static/app.js#confirmDeleteCourse"
+      ],
+      "evidence": [
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.course.CourseApiTest",
+          "case": "deleteEmptyCourse",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/course/CourseApiTest.java",
+          "seconds": 0.537
+        },
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.course.CourseApiTest",
+          "case": "deleteWithMembersRejected",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/course/CourseApiTest.java",
+          "seconds": 0.174
+        }
+      ],
+      "scope": "部分覆盖",
+      "note": "空课可删，有成员返回 409 HAS_MEMBERS。未单测全员无成绩和界面二次确认。"
+    },
+    {
+      "index": 14,
+      "story": "S21",
+      "title": "学生查看课程",
+      "paragraphs": [
+        45,
+        47
+      ],
+      "implementation": [
+        "backend/src/main/java/com/example/sms/student/StudentSelfController.java#courses",
+        "backend/src/main/resources/static/student-catalog.js#render"
+      ],
+      "evidence": [
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.student.StudentSelfApiTest",
+          "case": "listsAllJoinedCourses",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/student/StudentSelfApiTest.java",
+          "seconds": 0.189
+        },
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.student.StudentSelfApiTest",
+          "case": "unpublishedNeverLeaksDraft",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/student/StudentSelfApiTest.java",
+          "seconds": 0.156
+        },
+        {
+          "manifest": "browser/learning_ui_test.json",
+          "suite": "learning_ui_test",
+          "case": "test_student_course_detail_unpublished_and_zero",
+          "result": "通过",
+          "testFile": "backend/tools/learning_ui_test.py",
+          "seconds": 3.64
+        }
+      ],
+      "scope": "部分覆盖",
+      "note": "4 门含未公布课程。界面有无课提示，所列用例未走无课分支。"
+    },
+    {
+      "index": 15,
+      "story": "S13",
+      "title": "查看课程成员",
+      "paragraphs": [
+        49,
+        51
+      ],
+      "implementation": [
+        "backend/src/main/java/com/example/sms/workspace/WorkspaceController.java#members",
+        "backend/src/main/resources/static/app.js#renderMembersTab"
+      ],
+      "evidence": [
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "membersGroupedByJoinedClass",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/workspace/WorkspaceApiTest.java",
+          "seconds": 0.241
+        },
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.directory.DirectoryOperationsTest",
+          "case": "transferChangesOnlyCurrentClassAndPreservesHistoricalMembershipAndGrades",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/directory/DirectoryOperationsTest.java",
+          "seconds": 0.115
+        }
+      ],
+      "scope": "直接覆盖",
+      "note": "8 名成员按加入时的两个班分组。转班保留原分组。"
+    },
+    {
+      "index": 16,
+      "story": "S14",
+      "title": "加入成员",
+      "paragraphs": [
+        52,
+        54
+      ],
+      "implementation": [
+        "backend/src/main/java/com/example/sms/workspace/WorkspaceController.java#addBulk",
+        "backend/src/main/java/com/example/sms/workspace/WorkspaceController.java#addOne",
+        "backend/src/main/resources/static/app.js#openBulk"
+      ],
+      "evidence": [
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "bulkPreview",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/workspace/WorkspaceApiTest.java",
+          "seconds": 0.224
+        },
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "bulkExecute",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/workspace/WorkspaceApiTest.java",
+          "seconds": 0.224
+        },
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "addExistingMember",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/workspace/WorkspaceApiTest.java",
+          "seconds": 0.234
+        }
+      ],
+      "scope": "部分覆盖",
+      "note": "预览后新增 6 人、跳过 4 人，单人重复返回 409。后加学生不自动入课的提示只核对源码。"
+    },
+    {
+      "index": 17,
+      "story": "S15",
+      "title": "移除成员",
+      "paragraphs": [
+        55,
+        57
+      ],
+      "implementation": [
+        "backend/src/main/java/com/example/sms/workspace/WorkspaceController.java#removeMember"
+      ],
+      "evidence": [
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "removeMemberWithoutScore",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/workspace/WorkspaceApiTest.java",
+          "seconds": 0.216
+        },
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "removeMemberWithDraftScore",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/workspace/WorkspaceApiTest.java",
+          "seconds": 0.204
+        },
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "removeMemberFromLockedSheet",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/workspace/WorkspaceApiTest.java",
+          "seconds": 0.194
+        }
+      ],
+      "scope": "直接覆盖",
+      "note": "无成绩可移除。草稿成绩、锁定分别触发 HAS_DRAFT_SCORE、SHEET_LOCKED。"
+    },
+    {
+      "index": 18,
+      "story": "S16",
+      "title": "录入成绩（草稿）",
+      "paragraphs": [
+        58,
+        60
+      ],
+      "implementation": [
+        "backend/src/main/java/com/example/sms/workspace/WorkspaceController.java#saveDraft",
+        "backend/src/main/resources/static/app.js#saveDraft"
+      ],
+      "evidence": [
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "saveDraftSucceeds",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/workspace/WorkspaceApiTest.java",
+          "seconds": 0.194
+        },
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "invalidScoreRejected",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/workspace/WorkspaceApiTest.java",
+          "seconds": 0.322
+        },
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "rejectedWriteDoesNotPersist",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/workspace/WorkspaceApiTest.java",
+          "seconds": 0.727
+        }
+      ],
+      "scope": "部分覆盖",
+      "note": "版本 6 升 7，非法行定位且拒写。当前仅提交修改行并保留其他页，与原定整张覆盖不同。"
+    },
+    {
+      "index": 19,
+      "story": "S17",
+      "title": "清空即恢复未录入",
+      "paragraphs": [
+        61,
+        63
+      ],
+      "implementation": [
+        "backend/src/main/java/com/example/sms/workspace/WorkspaceController.java#saveDraft",
+        "backend/src/main/resources/static/app.js#renderScoresTab"
+      ],
+      "evidence": [
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "clearingBecomesNull",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/workspace/WorkspaceApiTest.java",
+          "seconds": 0.497
+        },
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "nullIsNotZero",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/workspace/WorkspaceApiTest.java",
+          "seconds": 0.154
+        },
+        {
+          "manifest": "browser/e2e_test.json",
+          "suite": "e2e_test",
+          "case": "test_workspace_null_vs_zero",
+          "result": "通过",
+          "testFile": "backend/tools/e2e_test.py",
+          "seconds": 4.982
+        }
+      ],
+      "scope": "部分覆盖",
+      "note": "清空后读回 null，界面区分 0 与空。未联测清空后所有统计项。"
+    },
+    {
+      "index": 20,
+      "story": "S18",
+      "title": "并发冲突处理",
+      "paragraphs": [
+        64,
+        66
+      ],
+      "implementation": [
+        "backend/src/main/java/com/example/sms/workspace/WorkspaceController.java#saveDraft",
+        "backend/src/main/resources/static/score-editor.js#conflict"
+      ],
+      "evidence": [
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "staleVersionRejected",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/workspace/WorkspaceApiTest.java",
+          "seconds": 0.434
+        },
+        {
+          "manifest": "browser/score_editor_ui_test.json",
+          "suite": "score_editor_ui_test",
+          "case": "test_two_reviewers_preserve_unrelated_changes_and_block_stale_publication",
+          "result": "通过",
+          "testFile": "backend/tools/score_editor_ui_test.py",
+          "seconds": 5.698
+        }
+      ],
+      "scope": "部分覆盖",
+      "note": "旧版本返回 409 STALE_VERSION。界面提供仅暂存本次修改和放弃修改加载最新值，按钮文案有别。"
+    },
+    {
+      "index": 21,
+      "story": "S19",
+      "title": "最终确认",
+      "paragraphs": [
+        67,
+        69
+      ],
+      "implementation": [
+        "backend/src/main/java/com/example/sms/workspace/WorkspaceController.java#confirm",
+        "backend/src/main/resources/static/app.js#renderScoresTab"
+      ],
+      "evidence": [
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "confirmLocksSheet",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/workspace/WorkspaceApiTest.java",
+          "seconds": 0.751
+        },
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "confirmWithMissingScoresRejected",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/workspace/WorkspaceApiTest.java",
+          "seconds": 0.176
+        },
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.workspace.RosterAnomalyTest",
+          "case": "outOfRangeHistoricalScoresAndMissingMarksAreReportedTogetherWithoutPublishing",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/workspace/RosterAnomalyTest.java",
+          "seconds": 0.19
+        },
+        {
+          "manifest": "browser/e2e_test.json",
+          "suite": "e2e_test",
+          "case": "test_demo_chain_save_confirm_then_student_sees_score",
+          "result": "通过",
+          "testFile": "backend/tools/e2e_test.py",
+          "seconds": 9.773
+        }
+      ],
+      "scope": "部分覆盖",
+      "note": "确认后原单只读、学生可见。缺分及越界拒绝。未单独验证缺分恰在另一分页的组合。"
+    },
+    {
+      "index": 22,
+      "story": "S20",
+      "title": "锁定后拒绝写入",
+      "paragraphs": [
+        70,
+        72
+      ],
+      "implementation": [
+        "backend/src/main/java/com/example/sms/workspace/WorkspaceController.java#saveDraft",
+        "backend/src/main/java/com/example/sms/workspace/WorkspaceController.java#confirm"
+      ],
+      "evidence": [
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "confirmLocksSheet",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/workspace/WorkspaceApiTest.java",
+          "seconds": 0.751
+        }
+      ],
+      "scope": "直接覆盖",
+      "note": "原成绩单再次暂存返回 409 SHEET_LOCKED 且 noWrite 为真。审批更正另行处理。"
+    },
+    {
+      "index": 23,
+      "story": "S20",
+      "title": "锁定后拒绝写入",
+      "paragraphs": [
+        74,
+        76
+      ],
+      "implementation": [
+        "backend/src/main/java/com/example/sms/workspace/WorkspaceController.java#saveDraft",
+        "backend/src/main/java/com/example/sms/workspace/WorkspaceController.java#confirm"
+      ],
+      "evidence": [
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.workspace.WorkspaceApiTest",
+          "case": "confirmLocksSheet",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/workspace/WorkspaceApiTest.java",
+          "seconds": 0.751
+        }
+      ],
+      "scope": "直接覆盖",
+      "note": "原文重复，复用第 70–72 段的同一用例，不重复计算独立证据。"
+    },
+    {
+      "index": 24,
+      "story": "S22",
+      "title": "课程统计",
+      "paragraphs": [
+        77,
+        79
+      ],
+      "implementation": [
+        "backend/src/main/java/com/example/sms/course/CourseController.java#list",
+        "backend/src/main/resources/static/app.js#renderCourses"
+      ],
+      "evidence": [
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.course.CourseApiTest",
+          "case": "statsFollowBr13",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/course/CourseApiTest.java",
+          "seconds": 0.154
+        },
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.course.CourseApiTest",
+          "case": "zeroStatsAreRealZeros",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/course/CourseApiTest.java",
+          "seconds": 0.161
+        },
+        {
+          "manifest": "browser/e2e_test.json",
+          "suite": "e2e_test",
+          "case": "test_course_list_stats",
+          "result": "通过",
+          "testFile": "backend/tools/e2e_test.py",
+          "seconds": 4.717
+        },
+        {
+          "manifest": "browser/learning_ui_test.json",
+          "suite": "learning_ui_test",
+          "case": "test_catalog_visible_course_statistics_including_zero[320]",
+          "result": "通过",
+          "testFile": "backend/tools/learning_ui_test.py",
+          "seconds": 5.321
+        },
+        {
+          "manifest": "browser/learning_ui_test.json",
+          "suite": "learning_ui_test",
+          "case": "test_catalog_visible_course_statistics_including_zero[375]",
+          "result": "通过",
+          "testFile": "backend/tools/learning_ui_test.py",
+          "seconds": 3.707
+        },
+        {
+          "manifest": "browser/learning_ui_test.json",
+          "suite": "learning_ui_test",
+          "case": "test_catalog_visible_course_statistics_including_zero[768]",
+          "result": "通过",
+          "testFile": "backend/tools/learning_ui_test.py",
+          "seconds": 4.769
+        },
+        {
+          "manifest": "browser/learning_ui_test.json",
+          "suite": "learning_ui_test",
+          "case": "test_catalog_visible_course_statistics_including_zero[1280]",
+          "result": "通过",
+          "testFile": "backend/tools/learning_ui_test.py",
+          "seconds": 6.05
+        }
+      ],
+      "scope": "直接覆盖",
+      "note": "核对本人四门课程。卡片和列表在四种宽度下逐门验证学生数、未录入和不及格。含 4 / 1 / 2、0 / 0 / 0 两个原例。"
+    },
+    {
+      "index": 25,
+      "story": "S23",
+      "title": "修改课程信息（候选·挂起）",
+      "paragraphs": [
+        80,
+        82
+      ],
+      "implementation": [
+        "backend/src/main/java/com/example/sms/course/CourseController.java#edit",
+        "backend/src/main/resources/static/app.js#openCreateCourse"
+      ],
+      "evidence": [
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.campus.CourseLifecycleTest",
+          "case": "onlyOwnerMayCorrectUnusedUnassignedCourseAndStaleFormCannotOverwrite",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/campus/CourseLifecycleTest.java",
+          "seconds": 0.414
+        }
+      ],
+      "scope": "挂起",
+      "note": "原文 Q01 与 BR07 冲突，要求挂起。现版另有受限纠错，相关用例不计原故事验收。"
+    },
+    {
+      "index": 26,
+      "story": "S24",
+      "title": "学生查看归属",
+      "paragraphs": [
+        83,
+        85
+      ],
+      "implementation": [
+        "backend/src/main/java/com/example/sms/student/StudentSelfController.java#me",
+        "backend/src/main/resources/static/gradebook.js#transcript"
+      ],
+      "evidence": [
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.student.StudentSelfApiTest",
+          "case": "currentIdentity",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/student/StudentSelfApiTest.java",
+          "seconds": 0.175
+        },
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.student.StudentSelfApiTest",
+          "case": "unassignedStudent",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/student/StudentSelfApiTest.java",
+          "seconds": 0.164
+        }
+      ],
+      "scope": "部分覆盖",
+      "note": "接口断言学号、当前班级及未分班标签。个人成绩单有同屏显示，未单独做未分班界面断言。"
+    },
+    {
+      "index": 27,
+      "story": "S25",
+      "title": "学生查看成绩状态",
+      "paragraphs": [
+        86,
+        88
+      ],
+      "implementation": [
+        "backend/src/main/java/com/example/sms/student/StudentSelfController.java#courses",
+        "backend/src/main/resources/static/student-catalog.js#row"
+      ],
+      "evidence": [
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.student.StudentSelfApiTest",
+          "case": "failingScore",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/student/StudentSelfApiTest.java",
+          "seconds": 0.167
+        },
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.student.StudentSelfApiTest",
+          "case": "zeroScoreIsRealScore",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/student/StudentSelfApiTest.java",
+          "seconds": 0.192
+        },
+        {
+          "manifest": "JUnit.json",
+          "suite": "com.example.sms.student.StudentSelfApiTest",
+          "case": "unpublishedNeverLeaksDraft",
+          "result": "收录",
+          "testFile": "backend/src/test/java/com/example/sms/student/StudentSelfApiTest.java",
+          "seconds": 0.156
+        },
+        {
+          "manifest": "browser/learning_ui_test.json",
+          "suite": "learning_ui_test",
+          "case": "test_student_course_detail_unpublished_and_zero",
+          "result": "通过",
+          "testFile": "backend/tools/learning_ui_test.py",
+          "seconds": 3.64
+        },
+        {
+          "manifest": "browser/e2e_test.json",
+          "suite": "e2e_test",
+          "case": "test_demo_chain_save_confirm_then_student_sees_score",
+          "result": "通过",
+          "testFile": "backend/tools/e2e_test.py",
+          "seconds": 9.773
+        }
+      ],
+      "scope": "部分覆盖",
+      "note": "验证 42、0、未公布及公布后读分。演示链使用 78，未按 88.5 逐字核对列表标签。"
+    }
+  ]
+}

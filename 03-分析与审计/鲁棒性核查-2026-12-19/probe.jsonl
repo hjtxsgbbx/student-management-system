@@ -1,0 +1,10 @@
+{"db": "H2", "case": "旧页面选课", "seen": ["QA-A1", "水彩入门"], "revision": 1, "http": 200, "status": "ENROLLED", "saved": ["QA-A2", "高等代数"], "joined": true}
+{"db": "H2", "case": "已有成员后尝试再次改码", "http": 409, "error": "COURSE_HISTORY", "saved": "QA-A2"}
+{"db": "H2", "case": "旧页面列为必修", "seen": "QA-B1", "revision": 1, "http": 200, "assigned": true, "required": ["QA-B2"]}
+{"db": "H2", "case": "空班有专业和必修时删除", "beforeMajor": "应用开发", "beforeRequired": 1, "http": 200, "deleted": true, "afterClass": false, "afterRequired": 0}
+{"db": "H2", "case": "缓考后审批通过并重复提交", "approval": "APPROVED", "retry": 409, "before": "DEFERRED", "transcript": [76.0, "MAKEUP", 2], "effectiveCredits": 3, "teacher": [76.0, null], "csvContainsScore": true, "csvStillDeferred": false, "csvShowsMakeup": false}
+{"db": "MySQL", "case": "旧页面选课", "seen": ["QA-A1", "水彩入门"], "revision": 1, "http": 200, "status": "ENROLLED", "saved": ["QA-A2", "高等代数"], "joined": true}
+{"db": "MySQL", "case": "已有成员后尝试再次改码", "http": 409, "error": "COURSE_HISTORY", "saved": "QA-A2"}
+{"db": "MySQL", "case": "旧页面列为必修", "seen": "QA-B1", "revision": 1, "http": 200, "assigned": true, "required": ["QA-B2"]}
+{"db": "MySQL", "case": "空班有专业和必修时删除", "beforeMajor": "应用开发", "beforeRequired": 1, "http": 200, "deleted": true, "afterClass": false, "afterRequired": 0}
+{"db": "MySQL", "case": "缓考后审批通过并重复提交", "approval": "APPROVED", "retry": 409, "before": "DEFERRED", "transcript": [76.0, "MAKEUP", 2], "effectiveCredits": 3, "teacher": [76.0, null], "csvContainsScore": true, "csvStillDeferred": false, "csvShowsMakeup": false}

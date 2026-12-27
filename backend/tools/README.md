@@ -6,6 +6,10 @@
 
 ## 先验证当前源码
 
+排课验收先看[两周试用复算](review_observation.md)与[三周交叉试用](weekly_trial.md)。三周工具分开保存演练与现场观察，同一构建的试用目录不得重复覆盖。运行全套验收时也会执行这两个工具和本机可靠性脚本的离线测试。
+
+Windows 本机的独立 MySQL 核验见[审批与可靠性验收](../../02-交付报告/2026-12-23-迭代验收/第二轮.md)。仅使用可信的构建和本机 MySQL 程序目录。命令会另起临时实例并移除这些实例的数据，不能用现有数据目录。
+
 [版本验收](../../02-交付报告/课次学习验收-2026-12-20/README.md)区分标准回归、专项和持续集成。[12 月 16 日专项复现说明](../../02-交付报告/待办验收-2026-12-16/README.md)集中列出混合压测、概览对照、批量建档、持续写入恢复和数据库及网关切换的命令。先从当前源码打包。不要将中途构建的 JAR 与后续修改的脚本或静态文件混用。
 
 ```powershell
@@ -20,6 +24,10 @@ $jar = (Resolve-Path "$dir/student-management-system-1.0.0.jar").Path
 [依赖清单](requirements-test.txt)与 CI 共用。没有 Edge 时，先运行 `python -m playwright install chromium`，然后在当前 PowerShell 设置 `$env:SMS_BROWSER_CHANNEL = 'chromium'`。Linux 对应 `python -m playwright install --with-deps chromium` 和 `export SMS_BROWSER_CHANNEL=chromium`。
 
 [主脚本](run_all_tests.py)先检查测试工具、配置隔离和运行包约束，再运行 Maven、JUnit、独立 H2 HTTP 冒烟、浏览器与动效测试，最后检查文档。每个浏览器套件使用单独的 Python 进程。部分场景模拟 API 或时钟，旨在稳定复现断网、慢请求、竞态和渲染异常。
+
+完整运行成功后，在构建目录打开 `page-evidence.md`。每个场景对应[明确指定的用例和参数](page_evidence.py)，例如审批回查要求新旧两种到达顺序都通过。报告只使用这次 pytest 生成的 XML，核对浏览器运行前后的 JAR 摘要。测试缺项、构建变化或任一层失败均不能生成通过报告。重新构建前先另存需要保留的旧报告。CI 也会把这一页写入验证摘要。
+
+对照同一轮的 `routes.md` 时先核对 SHA-256。路由报告用于查接口，页面报告用于按角色重做关键操作。出现新功能时，应先补能验证保存及回查的用例，再登记场景。课堂原编号、功能等级和独立人工验收单独记录。
 
 | 参数 | 适用场景 |
 |---|---|
@@ -88,11 +96,14 @@ python -X utf8 tools/check_layout.py --jar $jar --output "$dir/layout"
 python -X utf8 tools/shan_audit.py --jar $jar --output "$dir/shan"
 ```
 
-- [升级回归](verify_upgrade.py)用当前 JAR 和 Flyway target=4 准备旧库，迁至 V11，检查失效请假归档与点名快照，再用教学配置在 MySQL 上逐条回查接口，验证 1,001 门课程和 1,001 条通知的首尾页与搜索。
+- [生产迁移验收](verify_mysql.py)在独立 V12 库写入直接排课、批准补课和异常日志，经过 V13 后逐项核对引用和原文，覆盖 100 课次上限、重复编号、错误角色及日志删除级联。另在 V13 旧库迁移到 V15，核验申请原文、课日索引与新增字段的空值。加 `--migrations-only` 也会执行迁移验收。
+- [升级回归](verify_upgrade.py)用当前 JAR 和 Flyway target=4 准备旧库，迁至 V15，检查失效请假归档、点名快照和原有 500 字教务日志，再用教学配置在 MySQL 上逐条回查接口，验证 1,001 门课程和 1,001 条通知的首尾页与搜索。
 - [成绩完整性回归](verify_grade_integrity.py)在一次性 MySQL 的 V4 名册中构造缺档，验证升级前后的[只读排查](../sql/check_grade_rosters.sql)、分组失效、移除拦截、修复后的公布与学生可见性，以及跨课程错组、漏传分项和主动清空的区别。
 - [接口回查](verify_routes.py)以运行时 MVC 映射为分母，包含 30 组排课排序对照、审批预览权限和批准、驳回后的回查。
 - [试用样本](prepare_observation.py)核验两份 121 人漏分样本和两组跨周排课样本。加 `--serve` 可保留本次回环服务直到在该终端按回车。详见[主持人说明](../../02-交付报告/五维进阶/试用说明.md)和[离线观察表](../../02-交付报告/五维进阶/任务观察.html)。
 - 加 `--trial-html` 只准备排课任务。50 个起点的逐周结果与建议一致后生成独立记录表。现场试用同时加 `--serve`，由主持人打开生成的文件，参见[四轮试用流程](../../02-交付报告/2026-12-16-排课交叉试用记录.md)。浏览器自动化仅测试表单，不会写入真人记录。
+- 每次选新的 HTML 文件名，和该表直接导出的 CSV 一同封存。请另一人按[离线复算说明](review_observation.md)检查网格、作答、首轮与重试记录。原表包含答案，只交给主持人及复核人。
+- 运行 `python -B -X utf8 tools/verify_weekly_plans.py --jar $jar --output "$dir/weekly.json"`，用 60 组样本核对统一起点、分周选时与真实无解。可选 `--baseline` 加旧版 JAR 路径，两版各用独立 H2 教学库，输出选新文件。需要 Node。
 - [候补容量对照](verify_waitlist.py)使用独立的 MySQL 容器。先逐次比对 1、3、5 人班的候补票与通知，再让两个独立 JVM 连接同一库，模拟开放日到达。输出仅含合成标识。
 - MySQL 各脚本用 Docker 新建一次性容器、随机回环端口和独立数据库。默认退出时清理。常规回归含生产迁移与教学流程，`--migrations-only` 仅查生产迁移和会话。用 `python -X utf8 tools/verify_mysql.py --campus-only --jar $jar` 可单独检查三端接口、双人审批和并发选课。
 - 选课并发测试从独立连接锁住课程 A，查 `performance_schema.data_locks` 确认 A 的选课请求正在等待，要求同班另一人先完成课程 B 的选课。此时排课写入必须等待。释放锁后复核两个请求均已完成，再检查同一学生的冲突课、顺序相反的两条候补队列和 10 轮最后一席竞争。

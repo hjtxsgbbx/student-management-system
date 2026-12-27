@@ -1,0 +1,317 @@
+{
+  "version": "before",
+  "jar": "004d17db43d10a3858f27690aecb129d30dbdccec4676d33d0602ccccec6f0aa",
+  "script": "d18a5f23168c8d57cd988531e037d5c956fe42533fe0382e10c0a39365957f78",
+  "fixture": "077c9cbbb50b955ff35a53e11c7984a8236797f29d756623b3992cb2a6d09880",
+  "browser": "159.0.4402.72",
+  "db": "H2",
+  "engine": "msedge",
+  "utc": "2026-12-23T21:44:25.264543+00:00",
+  "playwright": "1.65.1",
+  "students": [
+    {
+      "width": 320,
+      "redirect": "/student/today",
+      "role": "STUDENT",
+      "landing": {
+        "view": {
+          "route": "/student/today",
+          "width": 320,
+          "scrollWidth": 320,
+          "active": "今日"
+        },
+        "sent": [
+          "/api/student/courses"
+        ],
+        "received": [
+          [
+            "/api/student/courses",
+            200
+          ]
+        ],
+        "rows": 0
+      },
+      "stepsToGrades": 1,
+      "opened": {
+        "view": {
+          "route": "/student/grades",
+          "width": 320,
+          "scrollWidth": 320,
+          "active": "成绩"
+        },
+        "sent": [
+          "/api/student/courses",
+          "/api/student/me"
+        ],
+        "received": [
+          [
+            "/api/student/courses",
+            200
+          ],
+          [
+            "/api/student/me",
+            200
+          ]
+        ]
+      },
+      "reloaded": {
+        "view": {
+          "route": "/student/grades",
+          "width": 320,
+          "scrollWidth": 320,
+          "active": "成绩"
+        },
+        "sent": [
+          "/api/student/courses",
+          "/api/student/me"
+        ],
+        "received": [
+          [
+            "/api/student/courses",
+            200
+          ],
+          [
+            "/api/student/me",
+            200
+          ]
+        ],
+        "identity": {
+          "name": true,
+          "className": true,
+          "sno": false
+        }
+      },
+      "sameOnReload": true,
+      "gradeRows": [
+        [
+          "JAVA2026A",
+          "—",
+          "未公布"
+        ],
+        [
+          "WEB-101",
+          "—",
+          "未公布"
+        ],
+        [
+          "DB-201",
+          "42.0",
+          "未通过"
+        ],
+        [
+          "PY-301",
+          "0.0",
+          "未通过"
+        ]
+      ],
+      "summary": [],
+      "filtered": {
+        "view": {
+          "route": "/student/grades?status=FAILED",
+          "width": 320,
+          "scrollWidth": 320,
+          "active": "成绩"
+        },
+        "sent": [],
+        "received": [],
+        "rows": 2
+      },
+      "narrowed": {
+        "view": {
+          "route": "/student/grades?status=FAILED",
+          "width": 320,
+          "scrollWidth": 320,
+          "active": "成绩"
+        },
+        "sent": [],
+        "received": [],
+        "rows": 1,
+        "score": "0.0"
+      },
+      "all": {
+        "view": {
+          "route": "/student/grades",
+          "width": 320,
+          "scrollWidth": 320,
+          "active": "成绩"
+        },
+        "sent": [],
+        "received": [],
+        "rows": 4
+      },
+      "today": {
+        "view": {
+          "route": "/student/today",
+          "width": 320,
+          "scrollWidth": 320,
+          "active": "今日"
+        },
+        "sent": [
+          "/api/student/courses"
+        ],
+        "received": [
+          [
+            "/api/student/courses",
+            200
+          ]
+        ]
+      },
+      "photos": {
+        "landing": "71bfb6c810f6aefb18ecf340bb134323fcefa784cd5b30f8d2a500da997dd277"
+      },
+      "errors": 0
+    },
+    {
+      "width": 1280,
+      "redirect": "/student/today",
+      "role": "STUDENT",
+      "landing": {
+        "view": {
+          "route": "/student/today",
+          "width": 1280,
+          "scrollWidth": 1280,
+          "active": "今日"
+        },
+        "sent": [
+          "/api/student/courses"
+        ],
+        "received": [
+          [
+            "/api/student/courses",
+            200
+          ]
+        ],
+        "rows": 0
+      },
+      "stepsToGrades": 1,
+      "opened": {
+        "view": {
+          "route": "/student/grades",
+          "width": 1280,
+          "scrollWidth": 1280,
+          "active": "成绩"
+        },
+        "sent": [
+          "/api/student/courses",
+          "/api/student/me"
+        ],
+        "received": [
+          [
+            "/api/student/courses",
+            200
+          ],
+          [
+            "/api/student/me",
+            200
+          ]
+        ]
+      },
+      "reloaded": {
+        "view": {
+          "route": "/student/grades",
+          "width": 1280,
+          "scrollWidth": 1280,
+          "active": "成绩"
+        },
+        "sent": [
+          "/api/student/courses",
+          "/api/student/me"
+        ],
+        "received": [
+          [
+            "/api/student/courses",
+            200
+          ],
+          [
+            "/api/student/me",
+            200
+          ]
+        ],
+        "identity": {
+          "name": true,
+          "className": true,
+          "sno": false
+        }
+      },
+      "sameOnReload": true,
+      "gradeRows": [
+        [
+          "JAVA2026A",
+          "—",
+          "未公布"
+        ],
+        [
+          "WEB-101",
+          "—",
+          "未公布"
+        ],
+        [
+          "DB-201",
+          "42.0",
+          "未通过"
+        ],
+        [
+          "PY-301",
+          "0.0",
+          "未通过"
+        ]
+      ],
+      "summary": [],
+      "filtered": {
+        "view": {
+          "route": "/student/grades?status=FAILED",
+          "width": 1280,
+          "scrollWidth": 1280,
+          "active": "成绩"
+        },
+        "sent": [],
+        "received": [],
+        "rows": 2
+      },
+      "narrowed": {
+        "view": {
+          "route": "/student/grades?status=FAILED",
+          "width": 1280,
+          "scrollWidth": 1280,
+          "active": "成绩"
+        },
+        "sent": [],
+        "received": [],
+        "rows": 1,
+        "score": "0.0"
+      },
+      "all": {
+        "view": {
+          "route": "/student/grades",
+          "width": 1280,
+          "scrollWidth": 1280,
+          "active": "成绩"
+        },
+        "sent": [],
+        "received": [],
+        "rows": 4
+      },
+      "today": {
+        "view": {
+          "route": "/student/today",
+          "width": 1280,
+          "scrollWidth": 1280,
+          "active": "今日"
+        },
+        "sent": [
+          "/api/student/courses"
+        ],
+        "received": [
+          [
+            "/api/student/courses",
+            200
+          ]
+        ]
+      },
+      "photos": {
+        "landing": "69e72a08d2487cb53ee506adad924728423490374bf631a896aff25b980d5247"
+      },
+      "errors": 0
+    }
+  ]
+}

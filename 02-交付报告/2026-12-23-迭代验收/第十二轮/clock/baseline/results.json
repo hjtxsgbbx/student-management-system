@@ -1,0 +1,526 @@
+{
+  "mode": "baseline",
+  "origin": "http://127.0.0.1:58882",
+  "edge": "159.0.4402.72",
+  "assets": [
+    {
+      "url": "http://127.0.0.1:58882/weekly-planner.js?v=weekly2",
+      "sha256": "3ba06e17fbdaaf609bbaa760ffaaa5b09ec8ef36550773eb2734d6cdb37c6c4b"
+    },
+    {
+      "url": "http://127.0.0.1:58882/schedule.js?v=handoff5",
+      "sha256": "1bc8f2d61d5fd71c30e69466247bc911c425bc3917611c3b2491be285876b573"
+    }
+  ],
+  "day": "2026-12-23",
+  "courseId": "crs_06",
+  "pageErrors": [],
+  "frozenSample": 874.8999999985099,
+  "injections": [
+    {
+      "path": "/api/schedule",
+      "keys": [
+        "today",
+        "localTime"
+      ],
+      "original": {
+        "today": "2026-12-23",
+        "localTime": "19:45:57.9724022"
+      },
+      "injected": {
+        "today": "2026-12-22",
+        "localTime": "23:59:50"
+      }
+    },
+    {
+      "path": "/api/schedule/suggestions",
+      "keys": [
+        "today",
+        "localTime"
+      ],
+      "original": {
+        "today": "2026-12-23",
+        "localTime": "19:45:58.6051375"
+      },
+      "injected": {
+        "today": "2026-12-22",
+        "localTime": "23:59:50"
+      }
+    }
+  ],
+  "reason": "跨日核对两周实验室补课，保留申请理由",
+  "before": {
+    "today": "2026-12-23",
+    "localTime": "19:45:56.9554683",
+    "ledger": [],
+    "total": 0,
+    "sessions": [
+      {
+        "sessionId": "class_01",
+        "courseId": "crs_01",
+        "kind": "CLASS",
+        "date": "2026-12-14",
+        "start": "09:00:00",
+        "end": "10:30:00",
+        "roomId": "rm_a",
+        "version": 1,
+        "rollTaken": false,
+        "pending": 0,
+        "hasLeave": false,
+        "hasArchivedLeave": false
+      },
+      {
+        "sessionId": "class_02",
+        "courseId": "crs_02",
+        "kind": "CLASS",
+        "date": "2026-12-15",
+        "start": "14:00:00",
+        "end": "15:30:00",
+        "roomId": "rm_b",
+        "version": 1,
+        "rollTaken": false,
+        "pending": 0,
+        "hasLeave": false,
+        "hasArchivedLeave": false
+      },
+      {
+        "sessionId": "exam_01",
+        "courseId": "crs_01",
+        "kind": "EXAM",
+        "date": "2027-01-08",
+        "start": "09:00:00",
+        "end": "11:00:00",
+        "roomId": "rm_a",
+        "version": 1,
+        "rollTaken": false,
+        "pending": 0,
+        "hasLeave": false,
+        "hasArchivedLeave": false
+      }
+    ]
+  },
+  "observations": [
+    {
+      "message": "安排已变更、已冻结或时段无效，请核对后重新提交",
+      "reason": "跨日核对两周实验室补课，保留申请理由",
+      "focused": null,
+      "busy": null,
+      "canEdit": true,
+      "canSend": true,
+      "elapsedSample": 874.8999999985099,
+      "phase": "expired",
+      "readback": {
+        "today": "2026-12-23",
+        "localTime": "19:45:59.0724474",
+        "ledger": [],
+        "total": 0,
+        "sessions": [
+          {
+            "sessionId": "class_01",
+            "courseId": "crs_01",
+            "kind": "CLASS",
+            "date": "2026-12-14",
+            "start": "09:00:00",
+            "end": "10:30:00",
+            "roomId": "rm_a",
+            "version": 1,
+            "rollTaken": false,
+            "pending": 0,
+            "hasLeave": false,
+            "hasArchivedLeave": false
+          },
+          {
+            "sessionId": "class_02",
+            "courseId": "crs_02",
+            "kind": "CLASS",
+            "date": "2026-12-15",
+            "start": "14:00:00",
+            "end": "15:30:00",
+            "roomId": "rm_b",
+            "version": 1,
+            "rollTaken": false,
+            "pending": 0,
+            "hasLeave": false,
+            "hasArchivedLeave": false
+          },
+          {
+            "sessionId": "exam_01",
+            "courseId": "crs_01",
+            "kind": "EXAM",
+            "date": "2027-01-08",
+            "start": "09:00:00",
+            "end": "11:00:00",
+            "roomId": "rm_a",
+            "version": 1,
+            "rollTaken": false,
+            "pending": 0,
+            "hasLeave": false,
+            "hasArchivedLeave": false
+          }
+        ]
+      }
+    }
+  ],
+  "network": [
+    {
+      "phase": "prepare-2026-12-23",
+      "method": "GET",
+      "url": "http://127.0.0.1:58882/api/schedule",
+      "path": "/api/schedule",
+      "body": null,
+      "status": 200,
+      "response": {
+        "today": "2026-12-22",
+        "localTime": "23:59:50",
+        "courses": [
+          {
+            "courseId": "crs_06",
+            "code": "TIME12",
+            "name": "实验课补课",
+            "term": "跨日校时测试",
+            "startsOn": "2026-12-16",
+            "endsOn": "2027-02-06",
+            "teacher": "李明",
+            "credits": 2.0,
+            "capacity": 12,
+            "enrolled": 0,
+            "waiting": 0,
+            "roomLimit": null,
+            "joined": false,
+            "position": null,
+            "blockedReason": null,
+            "termId": "b9189353fe3f4736b7a973e13fd3b70c",
+            "addOpensOn": null,
+            "addClosesOn": "2027-02-06",
+            "dropClosesOn": "2027-02-06",
+            "sessionCount": 0,
+            "sectionCode": "TIME12",
+            "revision": 0,
+            "teacherId": "t_01",
+            "preselectThrough": null,
+            "conflictAllowed": false,
+            "conflictApproved": false,
+            "rosterVersion": "0",
+            "canStartLottery": false
+          },
+          {
+            "courseId": "crs_03",
+            "code": "DB-201",
+            "name": "数据库应用",
+            "term": "2026 秋季学期",
+            "startsOn": "2026-09-01",
+            "endsOn": "2027-01-31",
+            "teacher": "李明",
+            "credits": 3.0,
+            "capacity": 80,
+            "enrolled": 3,
+            "waiting": 0,
+            "roomLimit": null,
+            "joined": false,
+            "position": null,
+            "blockedReason": null,
+            "termId": "term_autumn",
+            "addOpensOn": null,
+            "addClosesOn": "2027-01-31",
+            "dropClosesOn": "2027-01-31",
+            "sessionCount": 0,
+            "sectionCode": "DB-201",
+            "revision": 0,
+            "teacherId": "t_01",
+            "preselectThrough": null,
+            "conflictAllowed": false,
+            "conflictApproved": false,
+            "rosterVersion": "0",
+            "canStartLottery": false
+          },
+          {
+            "courseId": "crs_01",
+            "code": "JAVA2026A",
+            "name": "JavaWeb 应用开发",
+            "term": "2026 秋季学期",
+            "startsOn": "2026-09-01",
+            "endsOn": "2027-01-31",
+            "teacher": "李明",
+            "credits": 4.0,
+            "capacity": 80,
+            "enrolled": 8,
+            "waiting": 0,
+            "roomLimit": 90,
+            "joined": false,
+            "position": null,
+            "blockedReason": null,
+            "termId": "term_autumn",
+            "addOpensOn": null,
+            "addClosesOn": "2027-01-31",
+            "dropClosesOn": "2027-01-31",
+            "sessionCount": 2,
+            "sectionCode": "JAVA2026A",
+            "revision": 0,
+            "teacherId": "t_01",
+            "preselectThrough": null,
+            "conflictAllowed": false,
+            "conflictApproved": false,
+            "rosterVersion": "0",
+            "canStartLottery": false
+          },
+          {
+            "courseId": "crs_02",
+            "code": "WEB-101",
+            "name": "Web 前端基础",
+            "term": "2026 秋季学期",
+            "startsOn": "2026-09-01",
+            "endsOn": "2027-01-31",
+            "teacher": "李明",
+            "credits": 3.0,
+            "capacity": 80,
+            "enrolled": 4,
+            "waiting": 0,
+            "roomLimit": 80,
+            "joined": false,
+            "position": null,
+            "blockedReason": null,
+            "termId": "term_autumn",
+            "addOpensOn": null,
+            "addClosesOn": "2027-01-31",
+            "dropClosesOn": "2027-01-31",
+            "sessionCount": 1,
+            "sectionCode": "WEB-101",
+            "revision": 0,
+            "teacherId": "t_01",
+            "preselectThrough": null,
+            "conflictAllowed": false,
+            "conflictApproved": false,
+            "rosterVersion": "0",
+            "canStartLottery": false
+          }
+        ],
+        "rooms": [
+          {
+            "roomId": "rm_a",
+            "name": "明德楼 302",
+            "capacity": 90
+          },
+          {
+            "roomId": "rm_b",
+            "name": "知行楼 201",
+            "capacity": 80
+          }
+        ],
+        "sessions": [
+          {
+            "sessionId": "class_01",
+            "courseId": "crs_01",
+            "kind": "CLASS",
+            "date": "2026-12-14",
+            "start": "09:00:00",
+            "end": "10:30:00",
+            "roomId": "rm_a",
+            "version": 1,
+            "rollTaken": false,
+            "pending": 0,
+            "hasLeave": false,
+            "hasArchivedLeave": false
+          },
+          {
+            "sessionId": "class_02",
+            "courseId": "crs_02",
+            "kind": "CLASS",
+            "date": "2026-12-15",
+            "start": "14:00:00",
+            "end": "15:30:00",
+            "roomId": "rm_b",
+            "version": 1,
+            "rollTaken": false,
+            "pending": 0,
+            "hasLeave": false,
+            "hasArchivedLeave": false
+          },
+          {
+            "sessionId": "exam_01",
+            "courseId": "crs_01",
+            "kind": "EXAM",
+            "date": "2027-01-08",
+            "start": "09:00:00",
+            "end": "11:00:00",
+            "roomId": "rm_a",
+            "version": 1,
+            "rollTaken": false,
+            "pending": 0,
+            "hasLeave": false,
+            "hasArchivedLeave": false
+          }
+        ]
+      }
+    },
+    {
+      "phase": "prepare-2026-12-23",
+      "method": "POST",
+      "url": "http://127.0.0.1:58882/api/schedule/suggestions",
+      "path": "/api/schedule/suggestions",
+      "body": {
+        "slot": {
+          "courseId": "crs_06",
+          "roomId": "rm_a",
+          "date": "2026-12-23",
+          "start": "00:00",
+          "end": "01:00"
+        },
+        "weeks": 2,
+        "kind": "CLASS"
+      },
+      "status": 200,
+      "response": {
+        "weeks": 2,
+        "lastDate": "2026-12-30",
+        "enrolled": 0,
+        "suitableRooms": 2,
+        "roomTooSmall": false,
+        "conflictWeeks": [],
+        "availableStarts": 0,
+        "choices": [],
+        "sameRoom": [],
+        "spread": [],
+        "roomTimeline": [
+          {
+            "start": "00:00:00",
+            "end": "01:00:00",
+            "conflictWeeks": []
+          },
+          {
+            "start": "00:15:00",
+            "end": "01:15:00",
+            "conflictWeeks": []
+          },
+          {
+            "start": "00:30:00",
+            "end": "01:30:00",
+            "conflictWeeks": []
+          },
+          {
+            "start": "00:45:00",
+            "end": "01:45:00",
+            "conflictWeeks": []
+          },
+          {
+            "start": "01:00:00",
+            "end": "02:00:00",
+            "conflictWeeks": []
+          },
+          {
+            "start": "01:15:00",
+            "end": "02:15:00",
+            "conflictWeeks": []
+          },
+          {
+            "start": "01:30:00",
+            "end": "02:30:00",
+            "conflictWeeks": []
+          },
+          {
+            "start": "01:45:00",
+            "end": "02:45:00",
+            "conflictWeeks": []
+          },
+          {
+            "start": "02:00:00",
+            "end": "03:00:00",
+            "conflictWeeks": []
+          },
+          {
+            "start": "02:15:00",
+            "end": "03:15:00",
+            "conflictWeeks": []
+          },
+          {
+            "start": "02:30:00",
+            "end": "03:30:00",
+            "conflictWeeks": []
+          },
+          {
+            "start": "02:45:00",
+            "end": "03:45:00",
+            "conflictWeeks": []
+          },
+          {
+            "start": "03:00:00",
+            "end": "04:00:00",
+            "conflictWeeks": []
+          }
+        ],
+        "approvalRequired": true,
+        "today": "2026-12-22",
+        "localTime": "23:59:50"
+      }
+    },
+    {
+      "phase": "prepare-2026-12-23",
+      "method": "POST",
+      "url": "http://127.0.0.1:58882/api/schedule/sessions",
+      "path": "/api/schedule/sessions",
+      "body": {
+        "kind": "CLASS",
+        "rows": [
+          {
+            "courseId": "crs_06",
+            "roomId": "rm_a",
+            "date": "2026-12-23",
+            "start": "00:00",
+            "end": "01:00"
+          },
+          {
+            "courseId": "crs_06",
+            "roomId": "rm_a",
+            "date": "2026-12-30",
+            "start": "00:00",
+            "end": "01:00"
+          }
+        ],
+        "preview": true,
+        "handoff": {
+          "courseId": "crs_06",
+          "revision": 0
+        }
+      },
+      "status": 200,
+      "response": {
+        "conflicts": [],
+        "saved": [],
+        "approvalRows": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "phase": "expired",
+      "method": "POST",
+      "url": "http://127.0.0.1:58882/api/academic/requests",
+      "path": "/api/academic/requests",
+      "body": {
+        "kind": "EXTRA",
+        "courseId": "crs_06",
+        "slot": {
+          "courseId": "crs_06",
+          "roomId": "rm_a",
+          "date": "2026-12-23",
+          "start": "00:00",
+          "end": "01:00"
+        },
+        "weeklyStarts": [
+          0,
+          0
+        ],
+        "expectedRevision": 0,
+        "expectedCode": "TIME12",
+        "reason": "跨日核对两周实验室补课，保留申请理由"
+      },
+      "status": 409,
+      "response": {
+        "code": 409,
+        "error": "APPLICATION_CHANGED",
+        "message": "安排已变更、已冻结或时段无效，请核对后重新提交"
+      }
+    }
+  ],
+  "jar": "16ea471955efb4824143347e4dd81d7d12316973782249d2cab8bfd96dca730c"
+}

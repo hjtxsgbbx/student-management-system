@@ -1,0 +1,262 @@
+[
+  {
+    "role": "status",
+    "name": "",
+    "live": "polite",
+    "atomic": true
+  },
+  {
+    "role": "Date",
+    "name": "日期",
+    "children": [
+      {
+        "role": "none",
+        "name": "",
+        "children": [
+          {
+            "role": "generic",
+            "name": "",
+            "children": [
+              {
+                "role": "generic",
+                "name": "",
+                "children": [
+                  {
+                    "role": "spinbutton",
+                    "name": "年 年",
+                    "children": [
+                      {
+                        "role": "StaticText",
+                        "name": "2097",
+                        "children": [
+                          {
+                            "role": "InlineTextBox",
+                            "name": "2097"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "role": "StaticText",
+                    "name": "/",
+                    "children": [
+                      {
+                        "role": "InlineTextBox",
+                        "name": "/"
+                      }
+                    ]
+                  },
+                  {
+                    "role": "spinbutton",
+                    "name": "月 月",
+                    "children": [
+                      {
+                        "role": "StaticText",
+                        "name": "10",
+                        "children": [
+                          {
+                            "role": "InlineTextBox",
+                            "name": "10"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "role": "StaticText",
+                    "name": "/",
+                    "children": [
+                      {
+                        "role": "InlineTextBox",
+                        "name": "/"
+                      }
+                    ]
+                  },
+                  {
+                    "role": "spinbutton",
+                    "name": "日 日",
+                    "focused": true,
+                    "children": [
+                      {
+                        "role": "StaticText",
+                        "name": "04",
+                        "children": [
+                          {
+                            "role": "InlineTextBox",
+                            "name": "04"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "role": "button",
+            "name": "显示日期选择器 显示日期选择器"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "role": "InputTime",
+    "name": "开始时间",
+    "children": [
+      {
+        "role": "none",
+        "name": "",
+        "children": [
+          {
+            "role": "generic",
+            "name": "",
+            "children": [
+              {
+                "role": "generic",
+                "name": "",
+                "children": [
+                  {
+                    "role": "spinbutton",
+                    "name": "小时 小时",
+                    "children": [
+                      {
+                        "role": "StaticText",
+                        "name": "09",
+                        "children": [
+                          {
+                            "role": "InlineTextBox",
+                            "name": "09"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "role": "StaticText",
+                    "name": ":",
+                    "children": [
+                      {
+                        "role": "InlineTextBox",
+                        "name": ":"
+                      }
+                    ]
+                  },
+                  {
+                    "role": "spinbutton",
+                    "name": "分钟 分钟",
+                    "children": [
+                      {
+                        "role": "StaticText",
+                        "name": "00",
+                        "children": [
+                          {
+                            "role": "InlineTextBox",
+                            "name": "00"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "role": "button",
+            "name": "显示时间选择器 显示时间选择器"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "role": "InputTime",
+    "name": "结束时间",
+    "children": [
+      {
+        "role": "none",
+        "name": "",
+        "children": [
+          {
+            "role": "generic",
+            "name": "",
+            "children": [
+              {
+                "role": "generic",
+                "name": "",
+                "children": [
+                  {
+                    "role": "spinbutton",
+                    "name": "小时 小时",
+                    "children": [
+                      {
+                        "role": "StaticText",
+                        "name": "10",
+                        "children": [
+                          {
+                            "role": "InlineTextBox",
+                            "name": "10"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "role": "StaticText",
+                    "name": ":",
+                    "children": [
+                      {
+                        "role": "InlineTextBox",
+                        "name": ":"
+                      }
+                    ]
+                  },
+                  {
+                    "role": "spinbutton",
+                    "name": "分钟 分钟",
+                    "children": [
+                      {
+                        "role": "StaticText",
+                        "name": "30",
+                        "children": [
+                          {
+                            "role": "InlineTextBox",
+                            "name": "30"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "role": "button",
+            "name": "显示时间选择器 显示时间选择器"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "role": "spinbutton",
+    "name": "日 日",
+    "focused": true,
+    "children": [
+      {
+        "role": "StaticText",
+        "name": "04",
+        "children": [
+          {
+            "role": "InlineTextBox",
+            "name": "04"
+          }
+        ]
+      }
+    ]
+  }
+]

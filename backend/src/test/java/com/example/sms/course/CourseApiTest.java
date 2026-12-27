@@ -10,6 +10,28 @@ import static org.assertj.core.api.Assertions.assertThat;
 /** E3-1 / E3-2 / E3-3：我的课程（BR02 只列本人、BR06 有成员不可删、BR13 统计口径）。 */
 class CourseApiTest extends ApiTestSupport {
 
+    @Test
+    @DisplayName("课程列表按字面匹配名称和代码中的特殊字符")
+    void literalCourseSearch() throws Exception {
+        String token = teacherToken();
+        String uri = "/api/teacher/courses";
+        for (String[] row : new String[][]{{"QT-01", "实验_课!%\\一"}, {"QT-02", "实验A课"}}) {
+            var data = om.createObjectNode().put("code", row[0]).put("name", row[1]);
+            expect(201, postReq(uri, token, data.toString()));
+        }
+        for (String input : new String[]{"实验_课", "!%", "%\\一", "QT_0", "QT%1"}) {
+            var request = org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                    .get(uri).param("q", input).header("Authorization", "Bearer " + token);
+            JsonNode items = ok(mvc.perform(request)).get("items");
+            if (input.startsWith("QT")) {
+                assertThat(items).as(input).isEmpty();
+            } else {
+                assertThat(items).as(input).hasSize(1);
+                assertThat(items.at("/0/code").asText()).isEqualTo("QT-01");
+            }
+        }
+    }
+
     private JsonNode courseById(JsonNode items, String courseId) {
         for (JsonNode item : items) {
             if (courseId.equals(item.get("courseId").asText())) {
@@ -84,6 +106,67 @@ class CourseApiTest extends ApiTestSupport {
         JsonNode body = expect(400, postReq("/api/teacher/courses", teacherToken(),
                 "{\"code\":\"NET-999\",\"name\":\"   \"}"));
         assertThat(body.get("fieldErrors").get(0).get("field").asText()).isEqualTo("name");
+    }
+
+    @Test
+    @DisplayName("S11 全角空格、不换行空格与 BOM 都不能独自作为课程名，拒绝后不占用代码")
+    void rejectsInvisibleCourseNamesWithoutWriting() throws Exception {
+        String teacher = teacherToken();
+        for (String name : new String[]{" ", "\u3000", "\u00a0", "\ufeff", "\u2007\u202f", " \u3000\u00a0 ",
+                "\u200b", " \u200c\u200d\u2060 ", "\u200e\u200f", "\u034f\ufe0f", "\u00ad\u0085",
+                "\u2800", "\u3164", "\uffa0", "\u115f\u1160"}) {
+            var result = expect(400, postReq("/api/teacher/courses", teacher,
+                    "{\"code\":\"EMPTY-47\",\"name\":\"" + name + "\"}"));
+            assertThat(result.path("fieldErrors").path(0).path("field").asText()).isEqualTo("name");
+        }
+        assertThat(ok(getReq("/api/teacher/courses", teacher)).path("items")).hasSize(4);
+        expect(201, postReq("/api/teacher/courses", teacher, "{\"code\":\"EMPTY-47\",\"name\":\"代数\"}"));
+    }
+
+    @Test
+    void aVisibleTitleRetainsMeaningfulJoinersAndCombiningMarks() throws Exception {
+        String name = "e\u0301 · 👩\u200d🔬";
+        String body = om.writeValueAsString(java.util.Map.of("code", "JOIN-49", "name", name));
+        assertThat(expect(201, postReq("/api/teacher/courses", teacherToken(), body)).path("name").asText())
+                .isEqualTo(name);
+    }
+
+    @Test
+    void courseTitleCountsSupplementaryCharactersOnceAndRoundTripsWithoutClipping() throws Exception {
+        String teacher = teacherToken();
+        String path = "/api/teacher/courses";
+        for (int n : new int[]{99,100,101}) {
+            String name = "𠮷".repeat(n-1) + "末";
+            String body = "{\"code\":\"CP-" + n + "\",\"name\":\"　" + name + "　\"}";
+            if (n == 101) {
+                expect(400, postReq(path, teacher, body));
+                assertThat(ok(getReq(path + "?q=CP-101",teacher)).path("items")).isEmpty();
+                continue;
+            }
+            var saved = expect(201, postReq(path, teacher, body));
+            String id = saved.path("courseId").asText();
+            assertThat(courseById(ok(getReq(path,teacher)).path("items"),id).path("name").asText()).isEqualTo(name);
+            String edit = om.writeValueAsString(java.util.Map.of("expectedCode","CP-"+n,"code","CP-"+n,
+                    "expectedName",name,"name","𠮷".repeat(99)+"改"));
+            ok(putReq(path+"/"+id,teacher,edit));
+            expect(400,putReq(path+"/"+id,teacher,edit.replace("改","改超")));
+            assertThat(courseById(ok(getReq(path,teacher)).path("items"),id).path("name").asText())
+                    .isEqualTo("𠮷".repeat(99)+"改");
+        }
+    }
+
+    @Test
+    @DisplayName("S11 先清理名称两端再校验长度，保留内部空格，写后读回仍为原文")
+    void checksLengthAfterTrimmingAndPreservesInteriorSpacing() throws Exception {
+        String teacher = teacherToken();
+        String name = "数\u3000学\u00a0" + "甲".repeat(96);
+        String template = "{\"code\":\"MAX-47\",\"name\":\"\u3000\u00a0%s\u202f\ufeff\"}";
+        expect(400, postReq("/api/teacher/courses", teacher, template.formatted(name + "乙")));
+        var saved = expect(201, postReq("/api/teacher/courses", teacher, template.formatted(name)));
+        assertThat(saved.path("name").asText()).isEqualTo(name);
+        var read = courseById(ok(getReq("/api/teacher/courses", teacher)).path("items"),
+                saved.path("courseId").asText());
+        assertThat(read.path("name").asText()).isEqualTo(name);
     }
 
     @Test

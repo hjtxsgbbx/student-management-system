@@ -52,14 +52,19 @@
     </select>
 
     <!-- 搜索匹配依据：学号前缀 或 姓名片段（S03） -->
+    <sql id="classStudentFilter">
+        WHERE st.class_id = #{classId}
+        <if test="q != null and q != ''">
+            AND (st.sno LIKE CONCAT(#{q}, '%') ESCAPE '!'
+                OR st.name LIKE CONCAT('%', #{q}, '%') ESCAPE '!')
+        </if>
+    </sql>
+
     <select id="searchInClass" resultType="com.example.sms.domain.Student">
         SELECT <include refid="cols"/>
         FROM student st
         LEFT JOIN school_class c ON c.class_id = st.class_id
-        WHERE st.class_id = #{classId}
-        <if test="q != null and q != ''">
-            AND (st.sno LIKE CONCAT(#{q}, '%') OR st.name LIKE CONCAT('%', #{q}, '%'))
-        </if>
+        <include refid="classStudentFilter"/>
         ORDER BY st.sno
         LIMIT #{limit} OFFSET #{offset}
     </select>
@@ -73,10 +78,7 @@
     <select id="countInClass" resultType="int">
         SELECT COUNT(*)
         FROM student st
-        WHERE st.class_id = #{classId}
-        <if test="q != null and q != ''">
-            AND (st.sno LIKE CONCAT(#{q}, '%') OR st.name LIKE CONCAT('%', #{q}, '%'))
-        </if>
+        <include refid="classStudentFilter"/>
     </select>
 
     <!-- Idempotent for existing deployments: do not reset an allocated counter. -->

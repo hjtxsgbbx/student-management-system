@@ -1,0 +1,3275 @@
+{
+  "utc": "2026-12-24T00:36:22.472217+00:00",
+  "engine": "msedge",
+  "browser": "159.0.4402.72",
+  "playwright": "1.65.1",
+  "db": "H2:mem",
+  "jar": "cf6d1670a79a6052dc65922ce4bfab0df75dd260bb107e837c69c559a82d7407",
+  "fixture": "077c9cbbb50b955ff35a53e11c7984a8236797f29d756623b3992cb2a6d09880",
+  "script": "301cac15b420f1a6e75b1336f6d578f851a12a5a2cd21635a7692c5fed5c6bcb",
+  "endpoint": "/api/student/courses",
+  "visits": [
+    {
+      "width": 320,
+      "accountMatches": true,
+      "cases": [
+        {
+          "view": "today",
+          "case": "date",
+          "fault": {
+            "http": 200,
+            "code": "DB-201",
+            "publishedAt": "2026-09-31T15:42:00+08:00",
+            "total": 4
+          },
+          "error": {
+            "focus": "BODY",
+            "pending": 0,
+            "prints": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "skeleton": 0,
+            "retry": 1,
+            "days": 7,
+            "scores": 0,
+            "articles": 0,
+            "reports": 0,
+            "envelopes": 0,
+            "printButton": 0,
+            "connectionFailure": false,
+            "heading": "读取失败",
+            "alert": "课程数据不完整或存在冲突，请重试。",
+            "role": "alert",
+            "codes": [],
+            "button": "重试",
+            "fullText": "读取失败\n\n课程数据不完整或存在冲突，请重试。\n\n重试",
+            "courseRequests": [
+              "GET"
+            ],
+            "focusVisible": true
+          },
+          "tabs": [
+            "skip-link",
+            "rail:today",
+            "rail:courses",
+            "rail:grades",
+            "rail:home",
+            "link:notices",
+            "BUTTON",
+            "BUTTON",
+            "BUTTON",
+            "link:security",
+            "BUTTON",
+            "link:courses",
+            "link:timetable",
+            "calendar-day",
+            "calendar-day",
+            "calendar-day",
+            "calendar-day",
+            "calendar-day",
+            "calendar-day",
+            "calendar-day",
+            "link:timetable",
+            "BUTTON",
+            "link:grades",
+            "#retry-letter"
+          ],
+          "recovery": {
+            "focus": "BODY",
+            "pending": 0,
+            "prints": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "skeleton": 0,
+            "retry": 0,
+            "days": 7,
+            "scores": 1,
+            "articles": 0,
+            "reports": 0,
+            "envelopes": 1,
+            "printButton": 0,
+            "connectionFailure": false,
+            "http": 200,
+            "sameCoursePayload": true,
+            "keys": [
+              [
+                "Tab",
+                "BODY",
+                true
+              ],
+              [
+                "Tab",
+                "skip-link",
+                true
+              ],
+              [
+                "Tab",
+                "rail:today",
+                true
+              ],
+              [
+                "Tab",
+                "rail:courses",
+                true
+              ],
+              [
+                "Tab",
+                "rail:grades",
+                true
+              ],
+              [
+                "Tab",
+                "rail:home",
+                true
+              ],
+              [
+                "Tab",
+                "link:notices",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "link:security",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "link:courses",
+                true
+              ],
+              [
+                "Tab",
+                "link:timetable",
+                true
+              ],
+              [
+                "Tab",
+                "calendar-day",
+                true
+              ],
+              [
+                "Tab",
+                "calendar-day",
+                true
+              ],
+              [
+                "Tab",
+                "calendar-day",
+                true
+              ],
+              [
+                "Tab",
+                "calendar-day",
+                true
+              ],
+              [
+                "Tab",
+                "calendar-day",
+                true
+              ],
+              [
+                "Tab",
+                "calendar-day",
+                true
+              ],
+              [
+                "Tab",
+                "calendar-day",
+                true
+              ],
+              [
+                "Tab",
+                "link:timetable",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "link:grades",
+                true
+              ],
+              [
+                "Enter",
+                "#retry-letter",
+                true
+              ]
+            ],
+            "courseRequests": [
+              "GET",
+              "GET"
+            ],
+            "nextTab": "#marksNote",
+            "sealed": true,
+            "reveal": "Enter",
+            "code": "DB-201",
+            "score": "42.0"
+          }
+        },
+        {
+          "view": "today",
+          "case": "503",
+          "fault": {
+            "http": 503,
+            "body": {
+              "code": 503,
+              "error": "SERVICE_UNAVAILABLE",
+              "message": "服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。"
+            }
+          },
+          "error": {
+            "focus": "BODY",
+            "pending": 0,
+            "prints": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "skeleton": 0,
+            "retry": 1,
+            "days": 7,
+            "scores": 0,
+            "articles": 0,
+            "reports": 0,
+            "envelopes": 0,
+            "printButton": 0,
+            "connectionFailure": false,
+            "heading": "读取失败",
+            "alert": "服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。\nSERVICE_UNAVAILABLE",
+            "role": "alert",
+            "codes": [
+              "SERVICE_UNAVAILABLE"
+            ],
+            "button": "重试",
+            "fullText": "读取失败\n\n服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。\nSERVICE_UNAVAILABLE\n\n重试",
+            "courseRequests": [
+              "GET"
+            ],
+            "focusVisible": true
+          },
+          "tabs": [
+            "skip-link",
+            "rail:today",
+            "rail:courses",
+            "rail:grades",
+            "rail:home",
+            "link:notices",
+            "BUTTON",
+            "BUTTON",
+            "BUTTON",
+            "link:security",
+            "BUTTON",
+            "link:courses",
+            "link:timetable",
+            "calendar-day",
+            "calendar-day",
+            "calendar-day",
+            "calendar-day",
+            "calendar-day",
+            "calendar-day",
+            "calendar-day",
+            "link:timetable",
+            "BUTTON",
+            "link:grades",
+            "#retry-letter"
+          ],
+          "recovery": {
+            "focus": "BODY",
+            "pending": 0,
+            "prints": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "skeleton": 0,
+            "retry": 0,
+            "days": 7,
+            "scores": 1,
+            "articles": 0,
+            "reports": 0,
+            "envelopes": 1,
+            "printButton": 0,
+            "connectionFailure": false,
+            "http": 200,
+            "sameCoursePayload": true,
+            "keys": [
+              [
+                "Tab",
+                "BODY",
+                true
+              ],
+              [
+                "Tab",
+                "skip-link",
+                true
+              ],
+              [
+                "Tab",
+                "rail:today",
+                true
+              ],
+              [
+                "Tab",
+                "rail:courses",
+                true
+              ],
+              [
+                "Tab",
+                "rail:grades",
+                true
+              ],
+              [
+                "Tab",
+                "rail:home",
+                true
+              ],
+              [
+                "Tab",
+                "link:notices",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "link:security",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "link:courses",
+                true
+              ],
+              [
+                "Tab",
+                "link:timetable",
+                true
+              ],
+              [
+                "Tab",
+                "calendar-day",
+                true
+              ],
+              [
+                "Tab",
+                "calendar-day",
+                true
+              ],
+              [
+                "Tab",
+                "calendar-day",
+                true
+              ],
+              [
+                "Tab",
+                "calendar-day",
+                true
+              ],
+              [
+                "Tab",
+                "calendar-day",
+                true
+              ],
+              [
+                "Tab",
+                "calendar-day",
+                true
+              ],
+              [
+                "Tab",
+                "calendar-day",
+                true
+              ],
+              [
+                "Tab",
+                "link:timetable",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "link:grades",
+                true
+              ],
+              [
+                "Enter",
+                "#retry-letter",
+                true
+              ]
+            ],
+            "courseRequests": [
+              "GET",
+              "GET"
+            ],
+            "nextTab": "#marksNote",
+            "sealed": true,
+            "reveal": "Enter",
+            "code": "DB-201",
+            "score": "42.0"
+          }
+        },
+        {
+          "view": "today",
+          "case": "disconnect",
+          "fault": {
+            "http": null,
+            "failure": "net::ERR_INTERNET_DISCONNECTED"
+          },
+          "error": {
+            "focus": "BODY",
+            "pending": 0,
+            "prints": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "skeleton": 0,
+            "retry": 1,
+            "days": 7,
+            "scores": 0,
+            "articles": 0,
+            "reports": 0,
+            "envelopes": 0,
+            "printButton": 0,
+            "connectionFailure": false,
+            "heading": "读取失败",
+            "alert": "网络连接中断，请检查网络。请恢复连接后重试。\nNETWORK_ERROR",
+            "role": "alert",
+            "codes": [
+              "NETWORK_ERROR"
+            ],
+            "button": "重试",
+            "fullText": "读取失败\n\n网络连接中断，请检查网络。请恢复连接后重试。\nNETWORK_ERROR\n\n重试",
+            "courseRequests": [
+              "GET"
+            ],
+            "focusVisible": true
+          },
+          "tabs": [
+            "skip-link",
+            "rail:today",
+            "rail:courses",
+            "rail:grades",
+            "rail:home",
+            "link:notices",
+            "BUTTON",
+            "BUTTON",
+            "BUTTON",
+            "link:security",
+            "BUTTON",
+            "link:courses",
+            "link:timetable",
+            "calendar-day",
+            "calendar-day",
+            "calendar-day",
+            "calendar-day",
+            "calendar-day",
+            "calendar-day",
+            "calendar-day",
+            "link:timetable",
+            "BUTTON",
+            "link:grades",
+            "#retry-letter"
+          ],
+          "recovery": {
+            "focus": "BODY",
+            "pending": 0,
+            "prints": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "skeleton": 0,
+            "retry": 0,
+            "days": 7,
+            "scores": 1,
+            "articles": 0,
+            "reports": 0,
+            "envelopes": 1,
+            "printButton": 0,
+            "connectionFailure": false,
+            "http": 200,
+            "sameCoursePayload": true,
+            "keys": [
+              [
+                "Tab",
+                "BODY",
+                true
+              ],
+              [
+                "Tab",
+                "skip-link",
+                true
+              ],
+              [
+                "Tab",
+                "rail:today",
+                true
+              ],
+              [
+                "Tab",
+                "rail:courses",
+                true
+              ],
+              [
+                "Tab",
+                "rail:grades",
+                true
+              ],
+              [
+                "Tab",
+                "rail:home",
+                true
+              ],
+              [
+                "Tab",
+                "link:notices",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "link:security",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "link:courses",
+                true
+              ],
+              [
+                "Tab",
+                "link:timetable",
+                true
+              ],
+              [
+                "Tab",
+                "calendar-day",
+                true
+              ],
+              [
+                "Tab",
+                "calendar-day",
+                true
+              ],
+              [
+                "Tab",
+                "calendar-day",
+                true
+              ],
+              [
+                "Tab",
+                "calendar-day",
+                true
+              ],
+              [
+                "Tab",
+                "calendar-day",
+                true
+              ],
+              [
+                "Tab",
+                "calendar-day",
+                true
+              ],
+              [
+                "Tab",
+                "calendar-day",
+                true
+              ],
+              [
+                "Tab",
+                "link:timetable",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "link:grades",
+                true
+              ],
+              [
+                "Enter",
+                "#retry-letter",
+                true
+              ]
+            ],
+            "courseRequests": [
+              "GET",
+              "GET"
+            ],
+            "nextTab": "#marksNote",
+            "sealed": true,
+            "reveal": "Enter",
+            "code": "DB-201",
+            "score": "42.0"
+          }
+        },
+        {
+          "view": "detail",
+          "case": "date",
+          "fault": {
+            "http": 200,
+            "code": "DB-201",
+            "publishedAt": "2026-09-31T15:42:00+08:00",
+            "total": 4
+          },
+          "error": {
+            "focus": "BODY",
+            "pending": 0,
+            "prints": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "skeleton": 0,
+            "retry": 1,
+            "days": 0,
+            "scores": 0,
+            "articles": 0,
+            "reports": 0,
+            "envelopes": 0,
+            "printButton": 0,
+            "connectionFailure": false,
+            "heading": "读取失败",
+            "alert": "课程数据不完整或存在冲突，请重试。",
+            "role": "alert",
+            "codes": [],
+            "button": "重试",
+            "fullText": "读取失败\n\n课程数据不完整或存在冲突，请重试。\n\n重试",
+            "courseRequests": [
+              "GET"
+            ],
+            "focusVisible": true
+          },
+          "tabs": [
+            "skip-link",
+            "rail:today",
+            "rail:courses",
+            "rail:grades",
+            "rail:home",
+            "link:notices",
+            "BUTTON",
+            "BUTTON",
+            "BUTTON",
+            "link:security",
+            "BUTTON",
+            "#retry-detail"
+          ],
+          "recovery": {
+            "focus": "BODY",
+            "pending": 0,
+            "prints": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "skeleton": 0,
+            "retry": 0,
+            "days": 0,
+            "scores": 1,
+            "articles": 1,
+            "reports": 0,
+            "envelopes": 0,
+            "printButton": 0,
+            "connectionFailure": false,
+            "http": 200,
+            "sameCoursePayload": true,
+            "keys": [
+              [
+                "Tab",
+                "BODY",
+                true
+              ],
+              [
+                "Tab",
+                "skip-link",
+                true
+              ],
+              [
+                "Tab",
+                "rail:today",
+                true
+              ],
+              [
+                "Tab",
+                "rail:courses",
+                true
+              ],
+              [
+                "Tab",
+                "rail:grades",
+                true
+              ],
+              [
+                "Tab",
+                "rail:home",
+                true
+              ],
+              [
+                "Tab",
+                "link:notices",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "link:security",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Enter",
+                "#retry-detail",
+                true
+              ]
+            ],
+            "courseRequests": [
+              "GET",
+              "GET"
+            ],
+            "nextTab": "skip-link",
+            "profileHttp": 200,
+            "sameProfile": true,
+            "nameMatches": true,
+            "snoMatches": true,
+            "code": "DB-201",
+            "score": "42.0"
+          }
+        },
+        {
+          "view": "detail",
+          "case": "503",
+          "fault": {
+            "http": 503,
+            "body": {
+              "code": 503,
+              "error": "SERVICE_UNAVAILABLE",
+              "message": "服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。"
+            }
+          },
+          "error": {
+            "focus": "BODY",
+            "pending": 0,
+            "prints": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "skeleton": 0,
+            "retry": 1,
+            "days": 0,
+            "scores": 0,
+            "articles": 0,
+            "reports": 0,
+            "envelopes": 0,
+            "printButton": 0,
+            "connectionFailure": false,
+            "heading": "读取失败",
+            "alert": "服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。\nSERVICE_UNAVAILABLE",
+            "role": "alert",
+            "codes": [
+              "SERVICE_UNAVAILABLE"
+            ],
+            "button": "重试",
+            "fullText": "读取失败\n\n服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。\nSERVICE_UNAVAILABLE\n\n重试",
+            "courseRequests": [
+              "GET"
+            ],
+            "focusVisible": true
+          },
+          "tabs": [
+            "skip-link",
+            "rail:today",
+            "rail:courses",
+            "rail:grades",
+            "rail:home",
+            "link:notices",
+            "BUTTON",
+            "BUTTON",
+            "BUTTON",
+            "link:security",
+            "BUTTON",
+            "#retry-detail"
+          ],
+          "recovery": {
+            "focus": "BODY",
+            "pending": 0,
+            "prints": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "skeleton": 0,
+            "retry": 0,
+            "days": 0,
+            "scores": 1,
+            "articles": 1,
+            "reports": 0,
+            "envelopes": 0,
+            "printButton": 0,
+            "connectionFailure": false,
+            "http": 200,
+            "sameCoursePayload": true,
+            "keys": [
+              [
+                "Tab",
+                "BODY",
+                true
+              ],
+              [
+                "Tab",
+                "skip-link",
+                true
+              ],
+              [
+                "Tab",
+                "rail:today",
+                true
+              ],
+              [
+                "Tab",
+                "rail:courses",
+                true
+              ],
+              [
+                "Tab",
+                "rail:grades",
+                true
+              ],
+              [
+                "Tab",
+                "rail:home",
+                true
+              ],
+              [
+                "Tab",
+                "link:notices",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "link:security",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Enter",
+                "#retry-detail",
+                true
+              ]
+            ],
+            "courseRequests": [
+              "GET",
+              "GET"
+            ],
+            "nextTab": "skip-link",
+            "profileHttp": 200,
+            "sameProfile": true,
+            "nameMatches": true,
+            "snoMatches": true,
+            "code": "DB-201",
+            "score": "42.0"
+          }
+        },
+        {
+          "view": "detail",
+          "case": "disconnect",
+          "fault": {
+            "http": null,
+            "failure": "net::ERR_INTERNET_DISCONNECTED"
+          },
+          "error": {
+            "focus": "BODY",
+            "pending": 0,
+            "prints": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "skeleton": 0,
+            "retry": 1,
+            "days": 0,
+            "scores": 0,
+            "articles": 0,
+            "reports": 0,
+            "envelopes": 0,
+            "printButton": 0,
+            "connectionFailure": false,
+            "heading": "读取失败",
+            "alert": "网络连接中断，请检查网络。请恢复连接后重试。\nNETWORK_ERROR",
+            "role": "alert",
+            "codes": [
+              "NETWORK_ERROR"
+            ],
+            "button": "重试",
+            "fullText": "读取失败\n\n网络连接中断，请检查网络。请恢复连接后重试。\nNETWORK_ERROR\n\n重试",
+            "courseRequests": [
+              "GET"
+            ],
+            "focusVisible": true
+          },
+          "tabs": [
+            "skip-link",
+            "rail:today",
+            "rail:courses",
+            "rail:grades",
+            "rail:home",
+            "link:notices",
+            "BUTTON",
+            "BUTTON",
+            "BUTTON",
+            "link:security",
+            "BUTTON",
+            "#retry-detail"
+          ],
+          "recovery": {
+            "focus": "BODY",
+            "pending": 0,
+            "prints": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "skeleton": 0,
+            "retry": 0,
+            "days": 0,
+            "scores": 1,
+            "articles": 1,
+            "reports": 0,
+            "envelopes": 0,
+            "printButton": 0,
+            "connectionFailure": false,
+            "http": 200,
+            "sameCoursePayload": true,
+            "keys": [
+              [
+                "Tab",
+                "BODY",
+                true
+              ],
+              [
+                "Tab",
+                "skip-link",
+                true
+              ],
+              [
+                "Tab",
+                "rail:today",
+                true
+              ],
+              [
+                "Tab",
+                "rail:courses",
+                true
+              ],
+              [
+                "Tab",
+                "rail:grades",
+                true
+              ],
+              [
+                "Tab",
+                "rail:home",
+                true
+              ],
+              [
+                "Tab",
+                "link:notices",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "link:security",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Enter",
+                "#retry-detail",
+                true
+              ]
+            ],
+            "courseRequests": [
+              "GET",
+              "GET"
+            ],
+            "nextTab": "skip-link",
+            "profileHttp": 200,
+            "sameProfile": true,
+            "nameMatches": true,
+            "snoMatches": true,
+            "code": "DB-201",
+            "score": "42.0"
+          }
+        },
+        {
+          "view": "report",
+          "case": "date",
+          "fault": {
+            "http": 200,
+            "code": "DB-201",
+            "publishedAt": "2026-09-31T15:42:00+08:00",
+            "total": 4
+          },
+          "error": {
+            "focus": "BODY",
+            "pending": 0,
+            "prints": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "skeleton": 0,
+            "retry": 1,
+            "days": 0,
+            "scores": 0,
+            "articles": 0,
+            "reports": 0,
+            "envelopes": 0,
+            "printButton": 0,
+            "connectionFailure": false,
+            "heading": "读取失败",
+            "alert": "课程数据不完整或存在冲突，请重试。",
+            "role": "alert",
+            "codes": [],
+            "button": "重试",
+            "fullText": "读取失败\n\n课程数据不完整或存在冲突，请重试。\n\n重试",
+            "courseRequests": [
+              "GET"
+            ],
+            "focusVisible": true
+          },
+          "tabs": [
+            "skip-link",
+            "rail:today",
+            "rail:courses",
+            "rail:grades",
+            "rail:home",
+            "link:notices",
+            "BUTTON",
+            "BUTTON",
+            "BUTTON",
+            "link:security",
+            "BUTTON",
+            "#retry-report"
+          ],
+          "recovery": {
+            "focus": "BODY",
+            "pending": 0,
+            "prints": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "skeleton": 0,
+            "retry": 0,
+            "days": 0,
+            "scores": 2,
+            "articles": 0,
+            "reports": 1,
+            "envelopes": 0,
+            "printButton": 1,
+            "connectionFailure": false,
+            "http": 200,
+            "sameCoursePayload": true,
+            "keys": [
+              [
+                "Tab",
+                "BODY",
+                true
+              ],
+              [
+                "Tab",
+                "skip-link",
+                true
+              ],
+              [
+                "Tab",
+                "rail:today",
+                true
+              ],
+              [
+                "Tab",
+                "rail:courses",
+                true
+              ],
+              [
+                "Tab",
+                "rail:grades",
+                true
+              ],
+              [
+                "Tab",
+                "rail:home",
+                true
+              ],
+              [
+                "Tab",
+                "link:notices",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "link:security",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Enter",
+                "#retry-report",
+                true
+              ]
+            ],
+            "courseRequests": [
+              "GET",
+              "GET"
+            ],
+            "nextTab": "skip-link",
+            "profileHttp": 200,
+            "sameProfile": true,
+            "nameMatches": true,
+            "snoMatches": true,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ]
+          }
+        },
+        {
+          "view": "report",
+          "case": "503",
+          "fault": {
+            "http": 503,
+            "body": {
+              "code": 503,
+              "error": "SERVICE_UNAVAILABLE",
+              "message": "服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。"
+            }
+          },
+          "error": {
+            "focus": "BODY",
+            "pending": 0,
+            "prints": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "skeleton": 0,
+            "retry": 1,
+            "days": 0,
+            "scores": 0,
+            "articles": 0,
+            "reports": 0,
+            "envelopes": 0,
+            "printButton": 0,
+            "connectionFailure": false,
+            "heading": "读取失败",
+            "alert": "服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。\nSERVICE_UNAVAILABLE",
+            "role": "alert",
+            "codes": [
+              "SERVICE_UNAVAILABLE"
+            ],
+            "button": "重试",
+            "fullText": "读取失败\n\n服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。\nSERVICE_UNAVAILABLE\n\n重试",
+            "courseRequests": [
+              "GET"
+            ],
+            "focusVisible": true
+          },
+          "tabs": [
+            "skip-link",
+            "rail:today",
+            "rail:courses",
+            "rail:grades",
+            "rail:home",
+            "link:notices",
+            "BUTTON",
+            "BUTTON",
+            "BUTTON",
+            "link:security",
+            "BUTTON",
+            "#retry-report"
+          ],
+          "recovery": {
+            "focus": "BODY",
+            "pending": 0,
+            "prints": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "skeleton": 0,
+            "retry": 0,
+            "days": 0,
+            "scores": 2,
+            "articles": 0,
+            "reports": 1,
+            "envelopes": 0,
+            "printButton": 1,
+            "connectionFailure": false,
+            "http": 200,
+            "sameCoursePayload": true,
+            "keys": [
+              [
+                "Tab",
+                "BODY",
+                true
+              ],
+              [
+                "Tab",
+                "skip-link",
+                true
+              ],
+              [
+                "Tab",
+                "rail:today",
+                true
+              ],
+              [
+                "Tab",
+                "rail:courses",
+                true
+              ],
+              [
+                "Tab",
+                "rail:grades",
+                true
+              ],
+              [
+                "Tab",
+                "rail:home",
+                true
+              ],
+              [
+                "Tab",
+                "link:notices",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "link:security",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Enter",
+                "#retry-report",
+                true
+              ]
+            ],
+            "courseRequests": [
+              "GET",
+              "GET"
+            ],
+            "nextTab": "skip-link",
+            "profileHttp": 200,
+            "sameProfile": true,
+            "nameMatches": true,
+            "snoMatches": true,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ]
+          }
+        },
+        {
+          "view": "report",
+          "case": "disconnect",
+          "fault": {
+            "http": null,
+            "failure": "net::ERR_INTERNET_DISCONNECTED"
+          },
+          "error": {
+            "focus": "BODY",
+            "pending": 0,
+            "prints": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "skeleton": 0,
+            "retry": 1,
+            "days": 0,
+            "scores": 0,
+            "articles": 0,
+            "reports": 0,
+            "envelopes": 0,
+            "printButton": 0,
+            "connectionFailure": false,
+            "heading": "读取失败",
+            "alert": "网络连接中断，请检查网络。请恢复连接后重试。\nNETWORK_ERROR",
+            "role": "alert",
+            "codes": [
+              "NETWORK_ERROR"
+            ],
+            "button": "重试",
+            "fullText": "读取失败\n\n网络连接中断，请检查网络。请恢复连接后重试。\nNETWORK_ERROR\n\n重试",
+            "courseRequests": [
+              "GET"
+            ],
+            "focusVisible": true
+          },
+          "tabs": [
+            "skip-link",
+            "rail:today",
+            "rail:courses",
+            "rail:grades",
+            "rail:home",
+            "link:notices",
+            "BUTTON",
+            "BUTTON",
+            "BUTTON",
+            "link:security",
+            "BUTTON",
+            "#retry-report"
+          ],
+          "recovery": {
+            "focus": "BODY",
+            "pending": 0,
+            "prints": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "skeleton": 0,
+            "retry": 0,
+            "days": 0,
+            "scores": 2,
+            "articles": 0,
+            "reports": 1,
+            "envelopes": 0,
+            "printButton": 1,
+            "connectionFailure": false,
+            "http": 200,
+            "sameCoursePayload": true,
+            "keys": [
+              [
+                "Tab",
+                "BODY",
+                true
+              ],
+              [
+                "Tab",
+                "skip-link",
+                true
+              ],
+              [
+                "Tab",
+                "rail:today",
+                true
+              ],
+              [
+                "Tab",
+                "rail:courses",
+                true
+              ],
+              [
+                "Tab",
+                "rail:grades",
+                true
+              ],
+              [
+                "Tab",
+                "rail:home",
+                true
+              ],
+              [
+                "Tab",
+                "link:notices",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "link:security",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Enter",
+                "#retry-report",
+                true
+              ]
+            ],
+            "courseRequests": [
+              "GET",
+              "GET"
+            ],
+            "nextTab": "skip-link",
+            "profileHttp": 200,
+            "sameProfile": true,
+            "nameMatches": true,
+            "snoMatches": true,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ]
+          }
+        }
+      ],
+      "errors": [],
+      "baseline": [
+        [
+          "JAVA2026A",
+          null,
+          "未公布"
+        ],
+        [
+          "WEB-101",
+          null,
+          "未公布"
+        ],
+        [
+          "DB-201",
+          42.0,
+          "未通过"
+        ],
+        [
+          "PY-301",
+          0.0,
+          "未通过"
+        ]
+      ]
+    },
+    {
+      "width": 1280,
+      "accountMatches": true,
+      "cases": [
+        {
+          "view": "today",
+          "case": "date",
+          "fault": {
+            "http": 200,
+            "code": "DB-201",
+            "publishedAt": "2026-09-31T15:42:00+08:00",
+            "total": 4
+          },
+          "error": {
+            "focus": "BODY",
+            "pending": 0,
+            "prints": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "skeleton": 0,
+            "retry": 1,
+            "days": 7,
+            "scores": 0,
+            "articles": 0,
+            "reports": 0,
+            "envelopes": 0,
+            "printButton": 0,
+            "connectionFailure": false,
+            "heading": "读取失败",
+            "alert": "课程数据不完整或存在冲突，请重试。",
+            "role": "alert",
+            "codes": [],
+            "button": "重试",
+            "fullText": "读取失败\n\n课程数据不完整或存在冲突，请重试。\n\n重试",
+            "courseRequests": [
+              "GET"
+            ],
+            "focusVisible": true
+          },
+          "tabs": [
+            "skip-link",
+            "rail:today",
+            "rail:courses",
+            "rail:grades",
+            "rail:home",
+            "link:notices",
+            "BUTTON",
+            "BUTTON",
+            "BUTTON",
+            "link:security",
+            "BUTTON",
+            "link:courses",
+            "link:timetable",
+            "calendar-day",
+            "calendar-day",
+            "calendar-day",
+            "calendar-day",
+            "calendar-day",
+            "calendar-day",
+            "calendar-day",
+            "link:timetable",
+            "BUTTON",
+            "link:grades",
+            "#retry-letter"
+          ],
+          "recovery": {
+            "focus": "BODY",
+            "pending": 0,
+            "prints": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "skeleton": 0,
+            "retry": 0,
+            "days": 7,
+            "scores": 1,
+            "articles": 0,
+            "reports": 0,
+            "envelopes": 1,
+            "printButton": 0,
+            "connectionFailure": false,
+            "http": 200,
+            "sameCoursePayload": true,
+            "keys": [
+              [
+                "Tab",
+                "BODY",
+                true
+              ],
+              [
+                "Tab",
+                "skip-link",
+                true
+              ],
+              [
+                "Tab",
+                "rail:today",
+                true
+              ],
+              [
+                "Tab",
+                "rail:courses",
+                true
+              ],
+              [
+                "Tab",
+                "rail:grades",
+                true
+              ],
+              [
+                "Tab",
+                "rail:home",
+                true
+              ],
+              [
+                "Tab",
+                "link:notices",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "link:security",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "link:courses",
+                true
+              ],
+              [
+                "Tab",
+                "link:timetable",
+                true
+              ],
+              [
+                "Tab",
+                "calendar-day",
+                true
+              ],
+              [
+                "Tab",
+                "calendar-day",
+                true
+              ],
+              [
+                "Tab",
+                "calendar-day",
+                true
+              ],
+              [
+                "Tab",
+                "calendar-day",
+                true
+              ],
+              [
+                "Tab",
+                "calendar-day",
+                true
+              ],
+              [
+                "Tab",
+                "calendar-day",
+                true
+              ],
+              [
+                "Tab",
+                "calendar-day",
+                true
+              ],
+              [
+                "Tab",
+                "link:timetable",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "link:grades",
+                true
+              ],
+              [
+                "Enter",
+                "#retry-letter",
+                true
+              ]
+            ],
+            "courseRequests": [
+              "GET",
+              "GET"
+            ],
+            "nextTab": "#marksNote",
+            "sealed": true,
+            "reveal": "Enter",
+            "code": "DB-201",
+            "score": "42.0"
+          }
+        },
+        {
+          "view": "today",
+          "case": "503",
+          "fault": {
+            "http": 503,
+            "body": {
+              "code": 503,
+              "error": "SERVICE_UNAVAILABLE",
+              "message": "服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。"
+            }
+          },
+          "error": {
+            "focus": "BODY",
+            "pending": 0,
+            "prints": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "skeleton": 0,
+            "retry": 1,
+            "days": 7,
+            "scores": 0,
+            "articles": 0,
+            "reports": 0,
+            "envelopes": 0,
+            "printButton": 0,
+            "connectionFailure": false,
+            "heading": "读取失败",
+            "alert": "服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。\nSERVICE_UNAVAILABLE",
+            "role": "alert",
+            "codes": [
+              "SERVICE_UNAVAILABLE"
+            ],
+            "button": "重试",
+            "fullText": "读取失败\n\n服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。\nSERVICE_UNAVAILABLE\n\n重试",
+            "courseRequests": [
+              "GET"
+            ],
+            "focusVisible": true
+          },
+          "tabs": [
+            "skip-link",
+            "rail:today",
+            "rail:courses",
+            "rail:grades",
+            "rail:home",
+            "link:notices",
+            "BUTTON",
+            "BUTTON",
+            "BUTTON",
+            "link:security",
+            "BUTTON",
+            "link:courses",
+            "link:timetable",
+            "calendar-day",
+            "calendar-day",
+            "calendar-day",
+            "calendar-day",
+            "calendar-day",
+            "calendar-day",
+            "calendar-day",
+            "link:timetable",
+            "BUTTON",
+            "link:grades",
+            "#retry-letter"
+          ],
+          "recovery": {
+            "focus": "BODY",
+            "pending": 0,
+            "prints": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "skeleton": 0,
+            "retry": 0,
+            "days": 7,
+            "scores": 1,
+            "articles": 0,
+            "reports": 0,
+            "envelopes": 1,
+            "printButton": 0,
+            "connectionFailure": false,
+            "http": 200,
+            "sameCoursePayload": true,
+            "keys": [
+              [
+                "Tab",
+                "BODY",
+                true
+              ],
+              [
+                "Tab",
+                "skip-link",
+                true
+              ],
+              [
+                "Tab",
+                "rail:today",
+                true
+              ],
+              [
+                "Tab",
+                "rail:courses",
+                true
+              ],
+              [
+                "Tab",
+                "rail:grades",
+                true
+              ],
+              [
+                "Tab",
+                "rail:home",
+                true
+              ],
+              [
+                "Tab",
+                "link:notices",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "link:security",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "link:courses",
+                true
+              ],
+              [
+                "Tab",
+                "link:timetable",
+                true
+              ],
+              [
+                "Tab",
+                "calendar-day",
+                true
+              ],
+              [
+                "Tab",
+                "calendar-day",
+                true
+              ],
+              [
+                "Tab",
+                "calendar-day",
+                true
+              ],
+              [
+                "Tab",
+                "calendar-day",
+                true
+              ],
+              [
+                "Tab",
+                "calendar-day",
+                true
+              ],
+              [
+                "Tab",
+                "calendar-day",
+                true
+              ],
+              [
+                "Tab",
+                "calendar-day",
+                true
+              ],
+              [
+                "Tab",
+                "link:timetable",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "link:grades",
+                true
+              ],
+              [
+                "Enter",
+                "#retry-letter",
+                true
+              ]
+            ],
+            "courseRequests": [
+              "GET",
+              "GET"
+            ],
+            "nextTab": "#marksNote",
+            "sealed": true,
+            "reveal": "Enter",
+            "code": "DB-201",
+            "score": "42.0"
+          }
+        },
+        {
+          "view": "today",
+          "case": "disconnect",
+          "fault": {
+            "http": null,
+            "failure": "net::ERR_INTERNET_DISCONNECTED"
+          },
+          "error": {
+            "focus": "BODY",
+            "pending": 0,
+            "prints": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "skeleton": 0,
+            "retry": 1,
+            "days": 7,
+            "scores": 0,
+            "articles": 0,
+            "reports": 0,
+            "envelopes": 0,
+            "printButton": 0,
+            "connectionFailure": false,
+            "heading": "读取失败",
+            "alert": "网络连接中断，请检查网络。请恢复连接后重试。\nNETWORK_ERROR",
+            "role": "alert",
+            "codes": [
+              "NETWORK_ERROR"
+            ],
+            "button": "重试",
+            "fullText": "读取失败\n\n网络连接中断，请检查网络。请恢复连接后重试。\nNETWORK_ERROR\n\n重试",
+            "courseRequests": [
+              "GET"
+            ],
+            "focusVisible": true
+          },
+          "tabs": [
+            "skip-link",
+            "rail:today",
+            "rail:courses",
+            "rail:grades",
+            "rail:home",
+            "link:notices",
+            "BUTTON",
+            "BUTTON",
+            "BUTTON",
+            "link:security",
+            "BUTTON",
+            "link:courses",
+            "link:timetable",
+            "calendar-day",
+            "calendar-day",
+            "calendar-day",
+            "calendar-day",
+            "calendar-day",
+            "calendar-day",
+            "calendar-day",
+            "link:timetable",
+            "BUTTON",
+            "link:grades",
+            "#retry-letter"
+          ],
+          "recovery": {
+            "focus": "BODY",
+            "pending": 0,
+            "prints": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "skeleton": 0,
+            "retry": 0,
+            "days": 7,
+            "scores": 1,
+            "articles": 0,
+            "reports": 0,
+            "envelopes": 1,
+            "printButton": 0,
+            "connectionFailure": false,
+            "http": 200,
+            "sameCoursePayload": true,
+            "keys": [
+              [
+                "Tab",
+                "BODY",
+                true
+              ],
+              [
+                "Tab",
+                "skip-link",
+                true
+              ],
+              [
+                "Tab",
+                "rail:today",
+                true
+              ],
+              [
+                "Tab",
+                "rail:courses",
+                true
+              ],
+              [
+                "Tab",
+                "rail:grades",
+                true
+              ],
+              [
+                "Tab",
+                "rail:home",
+                true
+              ],
+              [
+                "Tab",
+                "link:notices",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "link:security",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "link:courses",
+                true
+              ],
+              [
+                "Tab",
+                "link:timetable",
+                true
+              ],
+              [
+                "Tab",
+                "calendar-day",
+                true
+              ],
+              [
+                "Tab",
+                "calendar-day",
+                true
+              ],
+              [
+                "Tab",
+                "calendar-day",
+                true
+              ],
+              [
+                "Tab",
+                "calendar-day",
+                true
+              ],
+              [
+                "Tab",
+                "calendar-day",
+                true
+              ],
+              [
+                "Tab",
+                "calendar-day",
+                true
+              ],
+              [
+                "Tab",
+                "calendar-day",
+                true
+              ],
+              [
+                "Tab",
+                "link:timetable",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "link:grades",
+                true
+              ],
+              [
+                "Enter",
+                "#retry-letter",
+                true
+              ]
+            ],
+            "courseRequests": [
+              "GET",
+              "GET"
+            ],
+            "nextTab": "#marksNote",
+            "sealed": true,
+            "reveal": "Enter",
+            "code": "DB-201",
+            "score": "42.0"
+          }
+        },
+        {
+          "view": "detail",
+          "case": "date",
+          "fault": {
+            "http": 200,
+            "code": "DB-201",
+            "publishedAt": "2026-09-31T15:42:00+08:00",
+            "total": 4
+          },
+          "error": {
+            "focus": "BODY",
+            "pending": 0,
+            "prints": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "skeleton": 0,
+            "retry": 1,
+            "days": 0,
+            "scores": 0,
+            "articles": 0,
+            "reports": 0,
+            "envelopes": 0,
+            "printButton": 0,
+            "connectionFailure": false,
+            "heading": "读取失败",
+            "alert": "课程数据不完整或存在冲突，请重试。",
+            "role": "alert",
+            "codes": [],
+            "button": "重试",
+            "fullText": "读取失败\n\n课程数据不完整或存在冲突，请重试。\n\n重试",
+            "courseRequests": [
+              "GET"
+            ],
+            "focusVisible": true
+          },
+          "tabs": [
+            "skip-link",
+            "rail:today",
+            "rail:courses",
+            "rail:grades",
+            "rail:home",
+            "link:notices",
+            "BUTTON",
+            "BUTTON",
+            "BUTTON",
+            "link:security",
+            "BUTTON",
+            "#retry-detail"
+          ],
+          "recovery": {
+            "focus": "BODY",
+            "pending": 0,
+            "prints": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "skeleton": 0,
+            "retry": 0,
+            "days": 0,
+            "scores": 1,
+            "articles": 1,
+            "reports": 0,
+            "envelopes": 0,
+            "printButton": 0,
+            "connectionFailure": false,
+            "http": 200,
+            "sameCoursePayload": true,
+            "keys": [
+              [
+                "Tab",
+                "BODY",
+                true
+              ],
+              [
+                "Tab",
+                "skip-link",
+                true
+              ],
+              [
+                "Tab",
+                "rail:today",
+                true
+              ],
+              [
+                "Tab",
+                "rail:courses",
+                true
+              ],
+              [
+                "Tab",
+                "rail:grades",
+                true
+              ],
+              [
+                "Tab",
+                "rail:home",
+                true
+              ],
+              [
+                "Tab",
+                "link:notices",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "link:security",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Enter",
+                "#retry-detail",
+                true
+              ]
+            ],
+            "courseRequests": [
+              "GET",
+              "GET"
+            ],
+            "nextTab": "skip-link",
+            "profileHttp": 200,
+            "sameProfile": true,
+            "nameMatches": true,
+            "snoMatches": true,
+            "code": "DB-201",
+            "score": "42.0"
+          }
+        },
+        {
+          "view": "detail",
+          "case": "503",
+          "fault": {
+            "http": 503,
+            "body": {
+              "code": 503,
+              "error": "SERVICE_UNAVAILABLE",
+              "message": "服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。"
+            }
+          },
+          "error": {
+            "focus": "BODY",
+            "pending": 0,
+            "prints": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "skeleton": 0,
+            "retry": 1,
+            "days": 0,
+            "scores": 0,
+            "articles": 0,
+            "reports": 0,
+            "envelopes": 0,
+            "printButton": 0,
+            "connectionFailure": false,
+            "heading": "读取失败",
+            "alert": "服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。\nSERVICE_UNAVAILABLE",
+            "role": "alert",
+            "codes": [
+              "SERVICE_UNAVAILABLE"
+            ],
+            "button": "重试",
+            "fullText": "读取失败\n\n服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。\nSERVICE_UNAVAILABLE\n\n重试",
+            "courseRequests": [
+              "GET"
+            ],
+            "focusVisible": true
+          },
+          "tabs": [
+            "skip-link",
+            "rail:today",
+            "rail:courses",
+            "rail:grades",
+            "rail:home",
+            "link:notices",
+            "BUTTON",
+            "BUTTON",
+            "BUTTON",
+            "link:security",
+            "BUTTON",
+            "#retry-detail"
+          ],
+          "recovery": {
+            "focus": "BODY",
+            "pending": 0,
+            "prints": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "skeleton": 0,
+            "retry": 0,
+            "days": 0,
+            "scores": 1,
+            "articles": 1,
+            "reports": 0,
+            "envelopes": 0,
+            "printButton": 0,
+            "connectionFailure": false,
+            "http": 200,
+            "sameCoursePayload": true,
+            "keys": [
+              [
+                "Tab",
+                "BODY",
+                true
+              ],
+              [
+                "Tab",
+                "skip-link",
+                true
+              ],
+              [
+                "Tab",
+                "rail:today",
+                true
+              ],
+              [
+                "Tab",
+                "rail:courses",
+                true
+              ],
+              [
+                "Tab",
+                "rail:grades",
+                true
+              ],
+              [
+                "Tab",
+                "rail:home",
+                true
+              ],
+              [
+                "Tab",
+                "link:notices",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "link:security",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Enter",
+                "#retry-detail",
+                true
+              ]
+            ],
+            "courseRequests": [
+              "GET",
+              "GET"
+            ],
+            "nextTab": "skip-link",
+            "profileHttp": 200,
+            "sameProfile": true,
+            "nameMatches": true,
+            "snoMatches": true,
+            "code": "DB-201",
+            "score": "42.0"
+          }
+        },
+        {
+          "view": "detail",
+          "case": "disconnect",
+          "fault": {
+            "http": null,
+            "failure": "net::ERR_INTERNET_DISCONNECTED"
+          },
+          "error": {
+            "focus": "BODY",
+            "pending": 0,
+            "prints": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "skeleton": 0,
+            "retry": 1,
+            "days": 0,
+            "scores": 0,
+            "articles": 0,
+            "reports": 0,
+            "envelopes": 0,
+            "printButton": 0,
+            "connectionFailure": false,
+            "heading": "读取失败",
+            "alert": "网络连接中断，请检查网络。请恢复连接后重试。\nNETWORK_ERROR",
+            "role": "alert",
+            "codes": [
+              "NETWORK_ERROR"
+            ],
+            "button": "重试",
+            "fullText": "读取失败\n\n网络连接中断，请检查网络。请恢复连接后重试。\nNETWORK_ERROR\n\n重试",
+            "courseRequests": [
+              "GET"
+            ],
+            "focusVisible": true
+          },
+          "tabs": [
+            "skip-link",
+            "rail:today",
+            "rail:courses",
+            "rail:grades",
+            "rail:home",
+            "link:notices",
+            "BUTTON",
+            "BUTTON",
+            "BUTTON",
+            "link:security",
+            "BUTTON",
+            "#retry-detail"
+          ],
+          "recovery": {
+            "focus": "BODY",
+            "pending": 0,
+            "prints": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "skeleton": 0,
+            "retry": 0,
+            "days": 0,
+            "scores": 1,
+            "articles": 1,
+            "reports": 0,
+            "envelopes": 0,
+            "printButton": 0,
+            "connectionFailure": false,
+            "http": 200,
+            "sameCoursePayload": true,
+            "keys": [
+              [
+                "Tab",
+                "BODY",
+                true
+              ],
+              [
+                "Tab",
+                "skip-link",
+                true
+              ],
+              [
+                "Tab",
+                "rail:today",
+                true
+              ],
+              [
+                "Tab",
+                "rail:courses",
+                true
+              ],
+              [
+                "Tab",
+                "rail:grades",
+                true
+              ],
+              [
+                "Tab",
+                "rail:home",
+                true
+              ],
+              [
+                "Tab",
+                "link:notices",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "link:security",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Enter",
+                "#retry-detail",
+                true
+              ]
+            ],
+            "courseRequests": [
+              "GET",
+              "GET"
+            ],
+            "nextTab": "skip-link",
+            "profileHttp": 200,
+            "sameProfile": true,
+            "nameMatches": true,
+            "snoMatches": true,
+            "code": "DB-201",
+            "score": "42.0"
+          }
+        },
+        {
+          "view": "report",
+          "case": "date",
+          "fault": {
+            "http": 200,
+            "code": "DB-201",
+            "publishedAt": "2026-09-31T15:42:00+08:00",
+            "total": 4
+          },
+          "error": {
+            "focus": "BODY",
+            "pending": 0,
+            "prints": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "skeleton": 0,
+            "retry": 1,
+            "days": 0,
+            "scores": 0,
+            "articles": 0,
+            "reports": 0,
+            "envelopes": 0,
+            "printButton": 0,
+            "connectionFailure": false,
+            "heading": "读取失败",
+            "alert": "课程数据不完整或存在冲突，请重试。",
+            "role": "alert",
+            "codes": [],
+            "button": "重试",
+            "fullText": "读取失败\n\n课程数据不完整或存在冲突，请重试。\n\n重试",
+            "courseRequests": [
+              "GET"
+            ],
+            "focusVisible": true
+          },
+          "tabs": [
+            "skip-link",
+            "rail:today",
+            "rail:courses",
+            "rail:grades",
+            "rail:home",
+            "link:notices",
+            "BUTTON",
+            "BUTTON",
+            "BUTTON",
+            "link:security",
+            "BUTTON",
+            "#retry-report"
+          ],
+          "recovery": {
+            "focus": "BODY",
+            "pending": 0,
+            "prints": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "skeleton": 0,
+            "retry": 0,
+            "days": 0,
+            "scores": 2,
+            "articles": 0,
+            "reports": 1,
+            "envelopes": 0,
+            "printButton": 1,
+            "connectionFailure": false,
+            "http": 200,
+            "sameCoursePayload": true,
+            "keys": [
+              [
+                "Tab",
+                "BODY",
+                true
+              ],
+              [
+                "Tab",
+                "skip-link",
+                true
+              ],
+              [
+                "Tab",
+                "rail:today",
+                true
+              ],
+              [
+                "Tab",
+                "rail:courses",
+                true
+              ],
+              [
+                "Tab",
+                "rail:grades",
+                true
+              ],
+              [
+                "Tab",
+                "rail:home",
+                true
+              ],
+              [
+                "Tab",
+                "link:notices",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "link:security",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Enter",
+                "#retry-report",
+                true
+              ]
+            ],
+            "courseRequests": [
+              "GET",
+              "GET"
+            ],
+            "nextTab": "skip-link",
+            "profileHttp": 200,
+            "sameProfile": true,
+            "nameMatches": true,
+            "snoMatches": true,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ]
+          }
+        },
+        {
+          "view": "report",
+          "case": "503",
+          "fault": {
+            "http": 503,
+            "body": {
+              "code": 503,
+              "error": "SERVICE_UNAVAILABLE",
+              "message": "服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。"
+            }
+          },
+          "error": {
+            "focus": "BODY",
+            "pending": 0,
+            "prints": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "skeleton": 0,
+            "retry": 1,
+            "days": 0,
+            "scores": 0,
+            "articles": 0,
+            "reports": 0,
+            "envelopes": 0,
+            "printButton": 0,
+            "connectionFailure": false,
+            "heading": "读取失败",
+            "alert": "服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。\nSERVICE_UNAVAILABLE",
+            "role": "alert",
+            "codes": [
+              "SERVICE_UNAVAILABLE"
+            ],
+            "button": "重试",
+            "fullText": "读取失败\n\n服务暂时不可用，请稍后刷新。如果刚刚提交了操作，请先核对结果，避免重复提交。\nSERVICE_UNAVAILABLE\n\n重试",
+            "courseRequests": [
+              "GET"
+            ],
+            "focusVisible": true
+          },
+          "tabs": [
+            "skip-link",
+            "rail:today",
+            "rail:courses",
+            "rail:grades",
+            "rail:home",
+            "link:notices",
+            "BUTTON",
+            "BUTTON",
+            "BUTTON",
+            "link:security",
+            "BUTTON",
+            "#retry-report"
+          ],
+          "recovery": {
+            "focus": "BODY",
+            "pending": 0,
+            "prints": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "skeleton": 0,
+            "retry": 0,
+            "days": 0,
+            "scores": 2,
+            "articles": 0,
+            "reports": 1,
+            "envelopes": 0,
+            "printButton": 1,
+            "connectionFailure": false,
+            "http": 200,
+            "sameCoursePayload": true,
+            "keys": [
+              [
+                "Tab",
+                "BODY",
+                true
+              ],
+              [
+                "Tab",
+                "skip-link",
+                true
+              ],
+              [
+                "Tab",
+                "rail:today",
+                true
+              ],
+              [
+                "Tab",
+                "rail:courses",
+                true
+              ],
+              [
+                "Tab",
+                "rail:grades",
+                true
+              ],
+              [
+                "Tab",
+                "rail:home",
+                true
+              ],
+              [
+                "Tab",
+                "link:notices",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "link:security",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Enter",
+                "#retry-report",
+                true
+              ]
+            ],
+            "courseRequests": [
+              "GET",
+              "GET"
+            ],
+            "nextTab": "skip-link",
+            "profileHttp": 200,
+            "sameProfile": true,
+            "nameMatches": true,
+            "snoMatches": true,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ]
+          }
+        },
+        {
+          "view": "report",
+          "case": "disconnect",
+          "fault": {
+            "http": null,
+            "failure": "net::ERR_INTERNET_DISCONNECTED"
+          },
+          "error": {
+            "focus": "BODY",
+            "pending": 0,
+            "prints": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "skeleton": 0,
+            "retry": 1,
+            "days": 0,
+            "scores": 0,
+            "articles": 0,
+            "reports": 0,
+            "envelopes": 0,
+            "printButton": 0,
+            "connectionFailure": false,
+            "heading": "读取失败",
+            "alert": "网络连接中断，请检查网络。请恢复连接后重试。\nNETWORK_ERROR",
+            "role": "alert",
+            "codes": [
+              "NETWORK_ERROR"
+            ],
+            "button": "重试",
+            "fullText": "读取失败\n\n网络连接中断，请检查网络。请恢复连接后重试。\nNETWORK_ERROR\n\n重试",
+            "courseRequests": [
+              "GET"
+            ],
+            "focusVisible": true
+          },
+          "tabs": [
+            "skip-link",
+            "rail:today",
+            "rail:courses",
+            "rail:grades",
+            "rail:home",
+            "link:notices",
+            "BUTTON",
+            "BUTTON",
+            "BUTTON",
+            "link:security",
+            "BUTTON",
+            "#retry-report"
+          ],
+          "recovery": {
+            "focus": "BODY",
+            "pending": 0,
+            "prints": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "skeleton": 0,
+            "retry": 0,
+            "days": 0,
+            "scores": 2,
+            "articles": 0,
+            "reports": 1,
+            "envelopes": 0,
+            "printButton": 1,
+            "connectionFailure": false,
+            "http": 200,
+            "sameCoursePayload": true,
+            "keys": [
+              [
+                "Tab",
+                "BODY",
+                true
+              ],
+              [
+                "Tab",
+                "skip-link",
+                true
+              ],
+              [
+                "Tab",
+                "rail:today",
+                true
+              ],
+              [
+                "Tab",
+                "rail:courses",
+                true
+              ],
+              [
+                "Tab",
+                "rail:grades",
+                true
+              ],
+              [
+                "Tab",
+                "rail:home",
+                true
+              ],
+              [
+                "Tab",
+                "link:notices",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Tab",
+                "link:security",
+                true
+              ],
+              [
+                "Tab",
+                "BUTTON",
+                true
+              ],
+              [
+                "Enter",
+                "#retry-report",
+                true
+              ]
+            ],
+            "courseRequests": [
+              "GET",
+              "GET"
+            ],
+            "nextTab": "skip-link",
+            "profileHttp": 200,
+            "sameProfile": true,
+            "nameMatches": true,
+            "snoMatches": true,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ]
+          }
+        }
+      ],
+      "errors": [],
+      "baseline": [
+        [
+          "JAVA2026A",
+          null,
+          "未公布"
+        ],
+        [
+          "WEB-101",
+          null,
+          "未公布"
+        ],
+        [
+          "DB-201",
+          42.0,
+          "未通过"
+        ],
+        [
+          "PY-301",
+          0.0,
+          "未通过"
+        ]
+      ]
+    }
+  ]
+}

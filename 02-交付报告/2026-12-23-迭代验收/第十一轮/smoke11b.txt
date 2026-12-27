@@ -1,0 +1,105 @@
+== 认证 ==
+  PASS  E1-1 教师登录 200
+  PASS  E1-1 返回 role=TEACHER
+  PASS  E1-1 redirectTo=/teacher/dashboard
+  PASS  E1-1 错误口令 401 BAD_CREDENTIALS
+  PASS  E1-2 无 token 401 UNAUTHORIZED
+== 外壳 / 看板 ==
+  PASS  E2-1 /api/me 200
+  PASS  E2-1 教师两条导航
+  PASS  E2-1 导航顺序：课程后目录
+== P3 我的课程 ==
+  PASS  E3-1 200 且只列本人课程
+  PASS  BR13 crs_01 统计 = 8/2/3
+  PASS  P3 零值课程三个 0 都显示
+  PASS  E3-1 不含他人课程 crs_05
+  PASS  E3-2 新建课程 201
+  PASS  E3-2 归属自动为当前教师
+  PASS  E3-2 新课程统计全 0
+  PASS  E3-2 代码重复 400 VALIDATION_FAILED
+  PASS  E3-2 错误落在 code 字段
+  PASS  E3-2 名称空白 400 且落在 name 字段
+  PASS  E3-3 有成员删除被拒 409 HAS_MEMBERS
+  PASS  E3-3 拒绝时说明关联人数
+  PASS  E3-3 无成员删除成功
+== P4 班级与学生目录 ==
+  PASS  E4-1 共享目录 4 个班
+  PASS  E4-1 班级带学生数
+  PASS  E4-5 分页默认 pageSize=5
+  PASS  E4-5 该班共 6 人
+  PASS  E4-5 搜索无匹配回显搜索词
+  PASS  E4-5 搜索无匹配 total=0 且 matchedOf=6
+  PASS  E4-2 新建班级 201
+  PASS  E4-2 名称重复 409 NAME_TAKEN
+  PASS  E4-3 重命名 200
+  PASS  E4-3 目标已消失 404 NOT_FOUND
+  PASS  E4-4 有学生删除被拒 409 CLASS_IN_USE
+  PASS  E4-4 拒绝时给出关联关系
+  PASS  E4-4 空班级可删除
+  PASS  E4-6 预览不落库（返回 200）
+  PASS  E4-6 预览给出最终登录名
+  PASS  E4-6 创建学生成功
+  PASS  BR04 凭据只出现一次且 showOnce=true
+  PASS  E4-6 同学号重复创建 409 SNO_TAKEN
+  PASS  E4-6 学号冲突 409 SNO_TAKEN
+  PASS  BR04 学号冲突时不留半成品
+  PASS  E4-7 已加入课程 409 STUDENT_IN_COURSE
+  PASS  E4-7 拒绝时列出关联课程
+  PASS  E4-7 无关联学生可删除
+== P5 课程工作台 ==
+  PASS  E5-1 成员区 200
+  PASS  E5-1 两个班级分组
+  PASS  E5-1 成员总数 8
+  PASS  BR05 joinedClassName 是快照
+  PASS  E5-5 成绩单 DRAFT 且未锁定
+  PASS  E5-5 version=6
+  PASS  BR08 null 与 0 分同时存在
+  PASS  E5-6 非法分数 400 INVALID_SCORE
+  PASS  E5-6 不做部分保存
+  PASS  E5-6 点名到人
+  PASS  E5-6 暂存成功且版本 +1
+  PASS  E5-6 返回课程统计
+  PASS  BR12 旧版本 409 STALE_VERSION
+  PASS  BR12 并列给出双方的值
+  PASS  E5-7 有未录入 409 INCOMPLETE_SHEET
+  PASS  E5-7 列出未录入学生
+  PASS  E5-7 全部录入后可确认
+  PASS  E5-7 只影响本班
+  PASS  BR10 确认后再写入 409 SHEET_LOCKED
+  PASS  BR10 拒绝时不写入
+  PASS  E5-2 批量预览 200
+  PASS  E5-2 预览区分已在课程的人
+  PASS  E5-3 重复加入 409 ALREADY_MEMBER
+  PASS  E5-4 已锁定成绩单 409 SHEET_LOCKED
+  PASS  E5-4 有草稿成绩 409 HAS_DRAFT_SCORE
+== P6 学生侧 ==
+  PASS  学生登录 200 且 role=STUDENT
+  PASS  学生落点 /student/today
+  PASS  E6-1 学生身份与当前班级
+  PASS  E6-2 已加入全部 4 门课
+  PASS  BR15 未公布课程列出来但无分数
+  PASS  BR15 未公布不下发草稿值
+  PASS  BR08 0 分计为未通过且显示 0.0
+  PASS  E6-2 passLine=60.0
+  PASS  E6-2 筛选 FAILED
+  PASS  E6-2 筛选无匹配区分于无课程
+== 越权（X-01）==
+  PASS  学生调教师接口 403 FORBIDDEN
+  PASS  越权响应体不含业务数据
+  PASS  教师请求他人课程 403
+  PASS  他人课程成绩单 403 且无数据
+  PASS  教师调学生接口 403
+
+== E1-3 学生自助注册 ==
+  PASS  E1-3 待注册学生注册成功
+  PASS  E1-3 注册即登录（返回 token 与学生角色）
+  PASS  E1-3 登录名为 s+学号
+  PASS  E1-3 用自己设的口令能登录
+  PASS  E1-3 重复注册 409 ALREADY_REGISTERED
+  PASS  E1-3 学号不在名单 404 NOT_IN_ROSTER
+  PASS  E1-3 姓名不匹配 400 且点名 name 字段
+  PASS  E1-3 口令过短 400
+
+==============================================
+  通过 92 项，失败 0 项
+==============================================

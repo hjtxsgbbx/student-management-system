@@ -1,0 +1,299 @@
+{
+  "result": "PASS",
+  "scope": "第 27 轮 T95 独立增补表。原交接表未改动，所有链接按与原件同目录核查。",
+  "limitations": "核验归档及截图摘要，未重跑浏览器。工作簿经过重开、内存回算、结构检查和图像审阅。未启动桌面 Excel，未填真实成员姓名、签收或共享合入。",
+  "tool": "Artifact Tool / .NET ZIP XML",
+  "outputSha256": "8f8dc8b5d7fe55b6b54a4d939f47a2bd770c07f0c1a35c86f1177f906b83ded6",
+  "originalSha256": "83a03487dc941a5ca9a60210cfd7bd9caf7a35adda1301f87cfcf2a5d47f96be",
+  "historyMapped": 10,
+  "sourceChecks": "逐项核对原表编号、工作、版本及复核状态。对照第 26 轮前后 12 条自动键盘实录。按重建清单核对第 27 轮源码、应用摘要及本轮两组机器证据。",
+  "baseline": {
+    "source": "918c5c0b069590312fdb398b4a5e835975d2fe7e",
+    "frozen": "49c0d005d0b17e15673b94e465262b778b3d5417",
+    "jar": "ec838cb8ac6c55c6ef8c12494a0f2e4a9815df4f3c13c45ac082048012dfcb11"
+  },
+  "round27": {
+    "source": "fbf56c5a27ba8742f99f64de22dd0c478ad38763",
+    "jar": "da6b16a6d3211c572801bb798a9dc6a82df7f4e2805c3a1d1aed53e8c8430380",
+    "keyboardRoutes": 6,
+    "controlObservations": 28,
+    "approvalGets": 10,
+    "photos": 20,
+    "humanAttempts": 0
+  },
+  "worksheetChecks": [
+    {
+      "sheet": "交付与复核",
+      "structure": "sheetViews, sheetFormatPr, cols, sheetData, mergeCells, dataValidations",
+      "links": 10,
+      "cachedErrors": 0,
+      "dropdowns": "4",
+      "bodyFont": "Helvetica Neue",
+      "bodySize": "10",
+      "header": "第 12 组第 27 轮交接增补表",
+      "formulas": 18
+    },
+    {
+      "sheet": "复测对照",
+      "structure": "sheetViews, sheetFormatPr, cols, sheetData, mergeCells, conditionalFormatting, dataValidations",
+      "links": 18,
+      "cachedErrors": 0,
+      "dropdowns": "1",
+      "bodyFont": "Helvetica Neue",
+      "bodySize": "10",
+      "header": "第 27 轮排课回查复测",
+      "formulas": 27
+    },
+    {
+      "sheet": "历史对照",
+      "structure": "sheetViews, sheetFormatPr, cols, sheetData, mergeCells",
+      "links": 2,
+      "cachedErrors": 0,
+      "dropdowns": 0,
+      "bodyFont": "Helvetica Neue",
+      "bodySize": "10",
+      "header": "原交接表的十项记录",
+      "formulas": 2
+    }
+  ],
+  "testMode": "在导出的重开副本内测试，只在内存中模拟输入。未将测试值保存回工作簿。",
+  "tests": [
+    {
+      "name": "原始状态",
+      "observed": {
+        "H8": 0,
+        "I8": "待复核",
+        "I23": "待核实"
+      }
+    },
+    {
+      "name": "只有机器记录",
+      "observed": {
+        "H8": 0,
+        "I8": "待复核"
+      }
+    },
+    {
+      "name": "交付和复核同名",
+      "observed": {
+        "H8": 0,
+        "I8": "待复核",
+        "I13": "须换人复核"
+      }
+    },
+    {
+      "name": "复测版本不一致",
+      "observed": {
+        "H8": 0,
+        "B28": "版本不符"
+      }
+    },
+    {
+      "name": "异议未处置",
+      "observed": {
+        "H8": 0,
+        "B28": "待复测"
+      }
+    },
+    {
+      "name": "末项观察只有空格",
+      "observed": {
+        "H8": 0,
+        "C28": "待逐项复核"
+      }
+    },
+    {
+      "name": "刷新未通过",
+      "observed": {
+        "H8": 0,
+        "C28": "待逐项复核"
+      }
+    },
+    {
+      "name": "仅一方签收",
+      "observed": {
+        "H8": 0,
+        "I8": "待签收"
+      }
+    },
+    {
+      "name": "双方签收未共享合入",
+      "observed": {
+        "H8": 1,
+        "I8": "已签收",
+        "I23": "待核实"
+      }
+    },
+    {
+      "name": "共享检查版本不符",
+      "observed": {
+        "I23": "版本不符"
+      }
+    },
+    {
+      "name": "共享检查版本一致",
+      "observed": {
+        "I23": "同版已登记"
+      }
+    },
+    {
+      "name": "一方退回",
+      "observed": {
+        "H8": 0,
+        "I8": "待处置"
+      }
+    }
+  ],
+  "linkTargets": [
+    {
+      "sheet": "交付与复核",
+      "cell": "E8",
+      "target": "../2026-12-23-迭代验收/第二十七轮/rebuild.json"
+    },
+    {
+      "sheet": "交付与复核",
+      "cell": "F8",
+      "target": "../2026-12-23-迭代验收/第二十七轮/keyboard/after/evidence.json"
+    },
+    {
+      "sheet": "交付与复核",
+      "cell": "D28",
+      "target": "第12组交接表.xlsx"
+    },
+    {
+      "sheet": "交付与复核",
+      "cell": "E28",
+      "target": "../../SPRINT.md"
+    },
+    {
+      "sheet": "交付与复核",
+      "cell": "F28",
+      "target": "../../TODO.md"
+    },
+    {
+      "sheet": "交付与复核",
+      "cell": "H28",
+      "target": "../2026-12-23-迭代验收/第二十六轮/README.md"
+    },
+    {
+      "sheet": "交付与复核",
+      "cell": "I28",
+      "target": "../2026-12-23-迭代验收/独立评分记录.md"
+    },
+    {
+      "sheet": "交付与复核",
+      "cell": "D36",
+      "target": "../2026-12-23-迭代验收/第二十七轮/approval/report/evidence.json"
+    },
+    {
+      "sheet": "交付与复核",
+      "cell": "F36",
+      "target": "../2026-12-23-迭代验收/第二十七轮/approval/README.md"
+    },
+    {
+      "sheet": "交付与复核",
+      "cell": "H36",
+      "target": "../2026-12-23-迭代验收/第二十七轮/changes.json"
+    },
+    {
+      "sheet": "复测对照",
+      "cell": "E8",
+      "target": "../2026-12-23-迭代验收/第二十七轮/keyboard/after/evidence.json"
+    },
+    {
+      "sheet": "复测对照",
+      "cell": "E9",
+      "target": "../2026-12-23-迭代验收/第二十七轮/approval/report/evidence.json"
+    },
+    {
+      "sheet": "复测对照",
+      "cell": "E10",
+      "target": "../2026-12-23-迭代验收/第二十七轮/approval/report/evidence.json"
+    },
+    {
+      "sheet": "复测对照",
+      "cell": "E11",
+      "target": "../2026-12-23-迭代验收/第二十七轮/approval/report/evidence.json"
+    },
+    {
+      "sheet": "复测对照",
+      "cell": "E12",
+      "target": "../2026-12-23-迭代验收/第二十七轮/approval/report/evidence.json"
+    },
+    {
+      "sheet": "复测对照",
+      "cell": "E13",
+      "target": "../2026-12-23-迭代验收/第二十七轮/approval/report/evidence.json"
+    },
+    {
+      "sheet": "复测对照",
+      "cell": "E14",
+      "target": "../2026-12-23-迭代验收/第二十七轮/keyboard/after/evidence.json"
+    },
+    {
+      "sheet": "复测对照",
+      "cell": "E15",
+      "target": "../2026-12-23-迭代验收/第二十七轮/keyboard/after/evidence.json"
+    },
+    {
+      "sheet": "复测对照",
+      "cell": "E16",
+      "target": "../2026-12-23-迭代验收/第二十七轮/keyboard/after/evidence.json"
+    },
+    {
+      "sheet": "复测对照",
+      "cell": "C21",
+      "target": "../2026-12-23-迭代验收/第二十六轮/README.md"
+    },
+    {
+      "sheet": "复测对照",
+      "cell": "E21",
+      "target": "../2026-12-23-迭代验收/第二十六轮/keyboard/after/evidence.json"
+    },
+    {
+      "sheet": "复测对照",
+      "cell": "G21",
+      "target": "../2026-12-23-迭代验收/第二十六轮/keyboard/README.md"
+    },
+    {
+      "sheet": "复测对照",
+      "cell": "C22",
+      "target": "../2026-12-23-迭代验收/独立评分记录.md"
+    },
+    {
+      "sheet": "复测对照",
+      "cell": "E22",
+      "target": "../2026-12-23-迭代验收/第二十六轮/keyboard/before/evidence.json"
+    },
+    {
+      "sheet": "复测对照",
+      "cell": "G22",
+      "target": "../2026-12-23-迭代验收/第二十六轮.md"
+    },
+    {
+      "sheet": "复测对照",
+      "cell": "C23",
+      "target": "../2026-12-23-迭代验收/第二十六轮/merge.json"
+    },
+    {
+      "sheet": "复测对照",
+      "cell": "E23",
+      "target": "../2026-12-23-迭代验收/第二十六轮/changes.json"
+    },
+    {
+      "sheet": "复测对照",
+      "cell": "G23",
+      "target": "../2026-12-23-迭代验收/第二十六轮/bundle-verified.json"
+    },
+    {
+      "sheet": "历史对照",
+      "cell": "C19",
+      "target": "第12组交接表.xlsx"
+    },
+    {
+      "sheet": "历史对照",
+      "cell": "E19",
+      "target": "2026-12-23-贡献查证.md"
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "jar": "5f8457454ccfb1d54ba63033654f1516725970a8e5bc5ea441a1f37b421a973c",
+  "fixture": "077c9cbbb50b955ff35a53e11c7984a8236797f29d756623b3992cb2a6d09880",
+  "start": "2026-12-23T12:29:19.431879+00:00",
+  "edge": "159.0.4402.72",
+  "S05": {
+    "classId": "cls_01",
+    "name": "计算机一班修正",
+    "studentsBefore": [
+      "stu_0101",
+      "stu_0102",
+      "stu_0103",
+      "stu_0104",
+      "stu_0105",
+      "stu_0106"
+    ],
+    "studentsAfter": [
+      "stu_0101",
+      "stu_0102",
+      "stu_0103",
+      "stu_0104",
+      "stu_0105",
+      "stu_0106"
+    ],
+    "unchangedMembers": 8,
+    "unchangedGroups": [
+      "grp_01a",
+      "grp_01b"
+    ],
+    "afterSecondTeacherDelete": [
+      404,
+      "NOT_FOUND",
+      "该班级已被删除，请刷新"
+    ]
+  },
+  "S11": {
+    "status": 201,
+    "stats": {
+      "totalStudents": 0,
+      "notRecorded": 0,
+      "failed": 0
+    },
+    "readBack": {
+      "totalStudents": 0,
+      "notRecorded": 0,
+      "failed": 0
+    },
+    "duplicate": [
+      400,
+      "VALIDATION_FAILED",
+      "code",
+      "该课程代码已被使用"
+    ],
+    "blank": [
+      400,
+      "VALIDATION_FAILED",
+      "name"
+    ]
+  },
+  "S12": {
+    "course": "crs_04",
+    "members": 0,
+    "requests": [
+      0,
+      1
+    ],
+    "deleted": true,
+    "populated": {
+      "totalStudents": 1,
+      "notRecorded": 1,
+      "failed": 0
+    },
+    "scores": [
+      null
+    ],
+    "refused": [
+      409,
+      "HAS_MEMBERS"
+    ],
+    "preserved": true
+  },
+  "S14": {
+    "warning": "之后该班新增的学生不会自动进课。",
+    "preview": [
+      6,
+      4
+    ],
+    "previewUnchanged": true,
+    "executed": [
+      6,
+      4,
+      14
+    ],
+    "sync": false,
+    "duplicate": [
+      409,
+      "ALREADY_MEMBER"
+    ],
+    "unchanged": true,
+    "afterNewStudent": [
+      11,
+      14,
+      true
+    ]
+  },
+  "S07": {
+    "status": 201,
+    "showOnce": true,
+    "displayed": true,
+    "emptyOnReopen": true,
+    "directoryCounts": [
+      10,
+      11,
+      11
+    ],
+    "duplicate": [
+      409,
+      "SNO_TAKEN"
+    ],
+    "atomicity": {
+      "accountCreated": false,
+      "profileCreated": false
+    },
+    "dbCounts": [
+      34,
+      33,
+      1,
+      0
+    ]
+  },
+  "studentLogin": [
+    200,
+    "STUDENT",
+    true
+  ],
+  "end": "2026-12-23T12:30:03.802232+00:00"
+}

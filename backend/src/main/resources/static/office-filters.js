@@ -176,5 +176,69 @@ const OfficeFilters = (() => {
     };
     load(1,applied);
   }
-  return {query,controls,rememberDirectory,bind,tasks,history,bindHistory};
+  function creationRecord(ctx, trigger, kind, key) {
+    const {active, api, esc, root, role} = ctx;
+    if (role !== 'ADMIN' || !active() || !trigger.isConnected) return;
+    const dialog = document.createElement('dialog');
+    dialog.className = 'edu-receipt';
+    dialog.setAttribute('data-creation-record', '');
+    dialog.setAttribute('aria-labelledby', 'creation-title');
+    dialog.innerHTML = '<header><h2 id="creation-title">创建记录</h2>' +
+      '<button type="button" class="btn ghost" autofocus>关闭</button></header>' +
+      '<div role="status"></div><div data-creation-detail></div>';
+    const status = dialog.querySelector('[role=status]');
+    const detail = dialog.querySelector('[data-creation-detail]');
+    const close = dialog.querySelector('button');
+    close.onclick = () => dialog.close();
+    dialog.onclose = () => {
+      dialog.remove();
+      if (active() && trigger.isConnected) trigger.focus({preventScroll:true});
+    };
+    root.append(dialog);
+    dialog.showModal();
+
+    const current = () => active() && dialog.open && trigger.isConnected && dialog.isConnected;
+    async function load() {
+      detail.replaceChildren();
+      status.textContent = '正在查找创建记录…';
+      try {
+        const data = await api('GET', '/api/campus/history?' + new URLSearchParams({kind, q:key}));
+        if (!current()) return;
+        if (data.rows.length === 0) {
+          status.textContent = '没有找到创建记录。早期安排可能没有留存记录。';
+          return;
+        }
+        const r = data.rows[0];
+        const session = kind === 'creationSession';
+        const index = r.sessionIds.indexOf(key);
+        if (data.rows.length !== 1 || (session ? index < 0 : r.applicationId !== key)) {
+          status.textContent = '无法唯一确认创建记录，请到「异常与记录」核对。';
+          return;
+        }
+        const total = r.sessionIds.length;
+        status.textContent = r.action + ' · ' + (r.sessionType === 'EXAM' ? '考试' : '上课') +
+          ' · 共 ' + total + ' 场' + (session ? '，当前第 ' + (index + 1) + ' 场' : '');
+        const ids = r.sessionIds.map((id,i) =>
+          '<li' + (i === index ? ' aria-current="true"' : '') + '>' + esc(id) + '</li>').join('');
+        detail.innerHTML = '<dl><dt>操作人</dt><dd>' + esc(r.actor) + '</dd>' +
+          '<dt>创建时间</dt><dd>' + esc(r.createdAt.replace('T',' ')) + '</dd>' +
+          (session ? '<dt>当前课次</dt><dd>' + esc(key) + '</dd>' : '') +
+          (r.applicationId ? '<dt>申请号</dt><dd>' + esc(r.applicationId) + '</dd>' : '') +
+          '<dt>请求号</dt><dd>' + esc(r.requestId) + '</dd></dl>' +
+          '<details><summary>全部课次编号（' + total + '）</summary><ol>' + ids + '</ol></details>';
+      } catch {
+        if (!current()) return;
+        status.textContent = '创建记录读取失败，请重试。';
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'btn primary';
+        retry.textContent = '重试';
+        retry.onclick = () => { close.focus(); load(); };
+        detail.replaceChildren(retry);
+      }
+    }
+    load();
+  }
+
+  return {query,controls,rememberDirectory,bind,tasks,history,bindHistory,creationRecord};
 })();

@@ -1,0 +1,114 @@
+{
+  "sha256": "75e65befe0f61a143cf919c2ff8f826281807d01d11e61069ed3b98db3b929db",
+  "suite": "results_ui_test",
+  "returnCode": 1,
+  "complete": false,
+  "python": "3.12.8",
+  "playwright": "1.58.0",
+  "pytest": "8.3.4",
+  "requestedChannel": "chromium",
+  "isolatedBrowserPath": true,
+  "utc": "2026-12-23T16:05:25+00:00",
+  "cases": [
+    {
+      "case": "test_review_reply_correction_and_versioned_transcript",
+      "seconds": "39.652",
+      "state": "passed"
+    },
+    {
+      "case": "test_decision_refreshes_only_submitted_record_and_survives_navigation",
+      "seconds": "23.241",
+      "state": "passed"
+    },
+    {
+      "case": "test_received_preview_conflict_survives_a_long_discard_prompt",
+      "seconds": "17.649",
+      "state": "passed"
+    },
+    {
+      "case": "test_reopened_request_is_counted_during_partial_refresh",
+      "seconds": "10.841",
+      "state": "error"
+    },
+    {
+      "case": "test_older_decision_read_cannot_rewind_a_later_approval",
+      "seconds": "22.362",
+      "state": "passed"
+    },
+    {
+      "case": "test_late_gateway_read_cannot_reopen_a_completed_decision[newest_first]",
+      "seconds": "21.565",
+      "state": "passed"
+    },
+    {
+      "case": "test_late_gateway_read_cannot_reopen_a_completed_decision[oldest_first]",
+      "seconds": "23.855",
+      "state": "passed"
+    },
+    {
+      "case": "test_overlapping_reads_merge_new_answers_and_external_decisions",
+      "seconds": "28.401",
+      "state": "passed"
+    },
+    {
+      "case": "test_busy_decision_conflict_and_newly_published_sheet_are_reconciled",
+      "seconds": "26.860",
+      "state": "passed"
+    },
+    {
+      "case": "test_empty_next_opinion_and_lost_decision_receipt[disconnect]",
+      "seconds": "26.040",
+      "state": "passed"
+    },
+    {
+      "case": "test_empty_next_opinion_and_lost_decision_receipt[gateway]",
+      "seconds": "23.059",
+      "state": "passed"
+    },
+    {
+      "case": "test_component_conflict_keeps_original_roster_and_marks_until_discard",
+      "seconds": "23.552",
+      "state": "passed"
+    },
+    {
+      "case": "test_invalid_component_target_requires_reselection_and_dirty_guard",
+      "seconds": "22.021",
+      "state": "passed"
+    },
+    {
+      "case": "test_components_distinguish_absence_deferral_and_zero",
+      "seconds": "34.924",
+      "state": "passed"
+    },
+    {
+      "case": "test_archived_transcript_stays_available_after_last_legacy_course_moves",
+      "seconds": "20.653",
+      "state": "passed"
+    },
+    {
+      "case": "test_half_tenth_mean_agrees_in_editor_and_overview_regardless_of_order",
+      "seconds": "21.610",
+      "state": "passed"
+    },
+    {
+      "case": "test_approved_deferral_is_skipped_in_regular_grade_entry",
+      "seconds": "28.952",
+      "state": "passed"
+    },
+    {
+      "case": "test_deferral_approved_during_entry_requires_review_after_each_conflict",
+      "seconds": "25.729",
+      "state": "passed"
+    },
+    {
+      "case": "test_approved_deferral_blocks_stale_shortcuts_and_preserves_unsaved_rows",
+      "seconds": "23.688",
+      "state": "passed"
+    },
+    {
+      "case": "test_required_course_is_visible_before_enrollment",
+      "seconds": "21.176",
+      "state": "passed"
+    }
+  ]
+}

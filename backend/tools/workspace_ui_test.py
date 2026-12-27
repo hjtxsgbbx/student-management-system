@@ -1,7 +1,8 @@
 """学序工作区交互验收。在独立的 H2 或 MySQL 实例上运行。"""
+import pytest
 from playwright.sync_api import expect
 
-from e2e_test import BASE, STUDENT, TEACHER, browser as browser, hold_request, login, page as page, submit_login
+from e2e_test import BASE, STUDENT, TEACHER, browser as browser, hold_request, login, page as page, route_steps, submit_login
 
 
 def test_compact_login_keeps_demo_and_submit_in_view(page):
@@ -47,6 +48,13 @@ def test_late_demo_choices_preserve_mobile_input_and_failed_login_clears_selecti
     expect(page.locator('.demo-roles [aria-pressed=true]')).to_have_count(0)
 
 
+def open_today(page):
+    expect(page.locator('.rail [aria-current=page]')).to_have_text('成绩')
+    page.locator('.rail a[href="#/student/today"]').click()
+    expect(page.locator('.rail [aria-current=page]')).to_have_text('今日')
+    expect(page).to_have_url(BASE + '/#/student/today')
+
+
 def test_login_demo_and_password_controls(page):
     page.goto(BASE + '/#/login')
     page.click('#login-btn')
@@ -60,8 +68,9 @@ def test_login_demo_and_password_controls(page):
     expect(page.locator('#password')).to_have_attribute('type', 'password')
     role = submit_login(page, lambda: page.locator('#password').press('Enter'))
     assert role == 'STUDENT'
-    expect(page.locator('.rail [aria-current=page]')).to_have_text('今日')
-    expect(page).to_have_url(BASE + '/#/student/today')
+    expect(page).to_have_url(BASE + '/#/student/grades')
+    expect(page.locator('.results-list .river-art .river-boat')).to_be_visible()
+    open_today(page)
     expect(page.locator('.daybook .river-art .river-boat')).to_be_visible()
     expect(page.locator('.daybook .weather')).to_have_count(0)
 
@@ -88,6 +97,7 @@ def test_today_keeps_day_selection_without_canvas(page):
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.add_init_script('HTMLCanvasElement.prototype.getContext = () => null')
     login(page, STUDENT)
+    open_today(page)
     expect(page.locator('.landscape .weather.day .plane')).to_have_count(4)
     expect(page.locator('.landscape .river-art')).to_have_count(0)
     page.locator('[data-day="2"]').click()
@@ -333,10 +343,12 @@ def test_pending_sheet_page_protects_edits_and_directory_hides_stale_rows(page):
     def first(route):
         route.fulfill(json=dict(route.fetch().json(), total=55, pageSize=50))
 
-    page.route(sheet, first, times=1)
+    sheet_steps = route_steps(page, sheet)
+    sheet_steps.append(first)
     page.locator('#queue a[href*="grp_01b"]').click()
     page.wait_for_selector('[data-sheet-page="2"]')
-    page.route(sheet, lambda route: held.append(route), times=1)
+    assert not sheet_steps
+    sheet_steps.append(held.append)
     with page.expect_request(sheet):
         page.click('[data-sheet-page="2"]')
     expect(page.locator('.score-input').first).to_be_disabled()
@@ -348,13 +360,15 @@ def test_pending_sheet_page_protects_edits_and_directory_hides_stale_rows(page):
     page.click('.rail [data-nav="#/teacher/classes"]')
     page.wait_for_selector('#stu-search')
     students = '**/api/classes/*/students?*'
-    page.route(students, lambda route: held.append(route), times=1)
+    directory_steps = route_steps(page, students)
+    directory_steps.append(held.append)
     with page.expect_request(students):
         page.locator('[data-class]:not(.active)').first.click()
     expect(page.locator('#add-student')).to_be_disabled()
     expect(page.locator('[data-transfer-student]')).to_have_count(0)
     held.pop().continue_()
     expect(page.locator('#add-student')).to_be_enabled()
+    assert not sheet_steps and not directory_steps
 
 
 def test_reader_rapid_turns_apply_each_click_and_key(page):
@@ -579,7 +593,8 @@ def test_cancelled_leave_after_slow_save_keeps_editor_usable(page):
     path = '**/crs_01/scoresheets/grp_01b'
     page.fill('#score-search', '不匹配的学号')
     expect(page.locator('#score-reset')).to_be_visible()
-    page.route(path, lambda route: held.append(route), times=1)
+    writes = route_steps(page, path)
+    writes.append(held.append)
     with page.expect_request(path):
         page.click('#ws-save')
     expect(page.locator('#score-reset')).to_be_disabled()
@@ -599,8 +614,9 @@ def test_cancelled_leave_after_slow_save_keeps_editor_usable(page):
     # A PUT receipt alone must not attach a fresh version to the old rows.
     version = page.evaluate('ws.sheet.version')
     read_back = path + '?*'
-    page.route(path, lambda route: route.fulfill(json={'version': version + 1}), times=1)
-    page.route(read_back, lambda route: held.append(route), times=1)
+    writes.append(lambda route: route.fulfill(json={'version': version + 1}))
+    reads = route_steps(page, read_back)
+    reads.append(held.append)
     with page.expect_request(read_back):
         page.click('#ws-save')
     page.locator('.rail [data-nav="#/teacher/dashboard"]').click()
@@ -610,11 +626,13 @@ def test_cancelled_leave_after_slow_save_keeps_editor_usable(page):
     cancel.click()
     expect(page).to_have_url(url)
     expect(field).to_have_value('72.5')
-    page.route(path, lambda route: route.fulfill(status=503, json={'message': '测试终止写入'}), times=1)
+    assert not writes and not reads
+    writes.append(lambda route: route.fulfill(status=503, json={'message': '测试终止写入'}))
     with page.expect_request(path) as retry:
         page.click('#ws-save')
     assert retry.value.post_data_json['version'] == version
     expect(page.locator('#ws-msg')).to_contain_text('暂存失败')
+    assert not writes
 
 
 def test_class_filter_survives_typing_and_resize(page):
@@ -673,6 +691,7 @@ def test_daybook_dates_letter_and_attendance_use_current_student(page):
     page.clock.set_fixed_time("2026-12-14T08:00:00")
     page.set_viewport_size({'width': 390, 'height': 844})
     login(page, STUDENT)
+    open_today(page)
     days = page.locator('[data-day]')
     expect(days).to_have_count(7)
     expect(page.locator('.lead h1')).to_have_text('JavaWeb 应用开发')
@@ -718,38 +737,144 @@ def test_daybook_dates_letter_and_attendance_use_current_student(page):
 
 
 def test_daybook_failures_are_independent_and_retryable(page):
-    page.route('**/api/campus/overview', lambda route: route.abort(), times=1)
+    overview = route_steps(page, '**/api/campus/overview')
+    courses = route_steps(page, '**/api/student/courses')
+    overview.append(lambda route: route.abort())
     login(page, STUDENT)
+    open_today(page)
     expect(page.locator('#retry-day')).to_be_visible()
     expect(page.locator('#marksNote')).to_be_visible()
     page.click('#marksNote')
     page.click('#retry-day')
     expect(page.locator('#sail')).to_be_visible()
     expect(page.locator('#revealed')).to_be_visible()
-    page.route('**/api/student/courses', lambda route: route.abort(), times=1)
+    assert not overview
+    courses.append(lambda route: route.abort())
     page.reload()
     expect(page.locator('#sail')).to_be_visible()
     page.locator('[data-day="4"]').click()
     page.click('#retry-letter')
+    assert not courses
     expect(page.locator('[data-day="4"]')).to_have_attribute('aria-pressed','true')
     expect(page.locator('#marksNote')).to_be_visible()
     expect(page.locator('[data-day][aria-pressed=true]')).to_have_count(1)
 
 
+@pytest.mark.parametrize('width,height,count', [(320, 568, 0), (1280, 720, 0), (320, 920, 4), (1280, 920, 4)])
+@pytest.mark.parametrize('retry', [False, True], ids=['initial', 'retry'])
+def test_late_calendar_keeps_grade_retry_in_view(page, width, height, count, retry):
+    page.set_viewport_size({'width': width, 'height': height})
+    page.emulate_media(reduced_motion='reduce')
+    page.clock.set_fixed_time("2026-12-14T08:00:00")
+    login(page, STUDENT)
+    expect(page.locator('.results-list .student-courses')).to_be_visible()
+    overview = '**/api/campus/overview'
+    courses = '**/api/student/courses'
+    delayed = []
+
+    def visit():
+        delayed.append(hold_request(page, lambda: open_today(page), overview))
+
+    grades = hold_request(page, visit, courses)
+    calendar = delayed[0]
+    if retry:
+        calendar.abort()
+        expect(page.locator('#retry-day')).to_be_visible()
+        calendar = hold_request(page, lambda: page.locator('#retry-day').press('Enter'), overview)
+        expect(page.locator('#retry-day')).to_be_disabled()
+    grades.abort()
+    expect(page.locator('.notation h4')).to_be_focused()
+    page.keyboard.press('Tab')
+    button = page.locator('#retry-letter')
+    expect(button).to_be_focused()
+    expect(button).to_be_in_viewport(ratio=0.99)
+    sessions = [
+        {'session_id': f's{i}', 'course_id': f'c{i}', 'session_date': '2026-12-15',
+         'course_name': f'示例课程 {i}', 'room': 'A101', 'kind': 'CLASS',
+         'starts_at': f'{8 + 2*i:02}:00', 'ends_at': f'{9 + 2*i:02}:00'}
+        for i in range(count)
+    ]
+    calendar.fulfill(json={'unread': 0, 'sessions': sessions})
+    expect(page.locator('[data-day]')).to_have_count(7)
+    expect(page.locator('.agenda-row')).to_have_count(count)
+    # Read the geometry before any interaction that could scroll the target into view.
+    state = button.evaluate("""async el => {
+        await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+        const b = el.getBoundingClientRect(), body = el.closest('.body').getBoundingClientRect();
+        return {focus: el.matches(':focus-visible'), top: b.top, bottom: b.bottom,
+                min: body.top, max: body.bottom,
+                hit: el.contains(document.elementFromPoint(b.x + b.width/2, b.y + b.height/2))};
+    }""")
+    assert state['focus'] and state['hit'] and state['min'] <= state['top'] + .5 \
+        and state['bottom'] <= state['max'] + .5, state
+    route_steps(page, courses).append(lambda route: route.abort())
+    page.keyboard.press('Enter')
+    expect(page.locator('.notation h4')).to_be_focused()
+    page.keyboard.press('Tab')
+    expect(button).to_be_focused()
+    page.keyboard.press('Enter')
+    expect(page.locator('#marksNote')).to_be_focused()
+
+
+@pytest.mark.parametrize("width,height", [(320, 568), (1280, 720)])
+def test_calendar_repeated_retry_follows_new_control_only_when_still_active(page, width, height):
+    page.set_viewport_size({"width": width, "height": height})
+    page.emulate_media(reduced_motion='reduce')
+    login(page, STUDENT)
+    expect(page.locator('.results-list .student-courses')).to_be_visible()
+    pattern = '**/api/campus/overview'
+    route_steps(page, pattern).append(lambda route: route.abort())
+    open_today(page)
+    retry = page.locator('#retry-day')
+    expect(retry).to_be_enabled()
+    delayed = hold_request(page, lambda: retry.press('Enter'), pattern)
+    expect(retry).to_be_disabled()
+    delayed.abort()
+    expect(retry).to_be_enabled()
+    expect(retry).to_be_focused()
+    expect(retry).to_be_in_viewport(ratio=1)
+    page.keyboard.press('Enter')
+    active = page.locator('[data-day][aria-pressed=true]')
+    expect(active).to_be_focused()
+    expect(active).to_be_in_viewport(ratio=1)
+    page.keyboard.press('ArrowRight')
+    expect(page.locator('[data-day="1"]')).to_be_focused()
+
+
+def test_calendar_retry_leaves_keyboard_navigation_alone(page):
+    login(page, STUDENT)
+    expect(page.locator('.results-list .student-courses')).to_be_visible()
+    overview = '**/api/campus/overview'
+    route_steps(page, overview).append(lambda route: route.abort())
+    route_steps(page, '**/api/student/courses').append(lambda route: route.abort())
+    open_today(page)
+    expect(page.locator('#retry-letter')).to_be_visible()
+    calendar = hold_request(page, lambda: page.locator('#retry-day').press('Enter'), overview)
+    link = page.locator('.rail a[href="#/student/courses"]')
+    link.focus()
+    calendar.fulfill(json={'unread': 0, 'sessions': []})
+    expect(page.locator('[data-day]')).to_have_count(7)
+    expect(link).to_be_focused()
+    page.keyboard.press('Enter')
+    expect(page).to_have_url(BASE + '/#/student/courses')
+
+
 def test_student_catalog_resizes_and_keeps_one_readable_cover(page):
     page.emulate_media(reduced_motion='reduce')
     login(page, STUDENT)
+    open_today(page)
     expect(page.locator('#marksNote')).to_be_visible()
     page.click('.rail a[href="#/student/courses"]')
     expect(page.locator('.volume-cover')).to_have_count(1)
 
     def courses(route):
         response = route.fetch()
-        items = response.json()['items']
+        payload = response.json()
+        items = payload['items']
         expanded = [dict(items[i % len(items)], courseId=f'course-{i}', code=f'TEST-{i:02}',
                          name=f'跨学科人工智能与计算机辅助设计综合工程实践（双语实验班）第{i+1}卷')
                     for i in range(size)]
-        route.fulfill(response=response, json={'items': expanded})
+        route.fulfill(response=response, json={**payload, 'items': expanded, 'total': len(expanded)})
 
     page.route('**/api/student/courses', courses)
     for size, width in [(1, 320), (4, 390), (8, 768), (20, 1280), (20, 320)]:
@@ -782,6 +907,7 @@ def test_student_catalog_resizes_and_keeps_one_readable_cover(page):
 def test_daybook_rapid_dates_and_sky_drag_do_not_reset_the_selection(page):
     page.emulate_media(reduced_motion='no-preference')
     login(page, STUDENT)
+    open_today(page)
     expect(page.locator('#sail')).to_be_visible()
     for n in [1, 6, 3]:
         page.locator(f'[data-day="{n}"]').click()

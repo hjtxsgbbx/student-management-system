@@ -1,0 +1,603 @@
+{
+  "optionsStub": {
+    "demoMode": false,
+    "selfRegistrationEnabled": false,
+    "minPasswordLength": 15,
+    "maxPasswordLength": 128
+  },
+  "browser": "Microsoft Edge 159.0.4402.72",
+  "environment": "light, reduced motion, DPR 1, zh-CN, Asia/Shanghai",
+  "commits": [
+    {
+      "gitCommit": "14baa722b95ff0ec78c7b7ccafbfe23178491af8",
+      "tree": "d4fa5a09e7a17f10a0194ef268bc3d1147f57dac",
+      "path": "backend/src/main/resources/static/",
+      "resources": 60,
+      "viewports": [
+        {
+          "viewportAndScroll": [
+            1366,
+            870,
+            1366,
+            870
+          ],
+          "filename": "before-1366.png",
+          "sha256": "9943c4e6e87d6558e3a7bda6c1a66d66f5674c33a3ad8e39c91646234a4b8ea0",
+          "controls": {
+            ".plate-code": {
+              "present": true,
+              "visible": true,
+              "box": {
+                "x": 57.72,
+                "y": 154.59,
+                "width": 161.86,
+                "height": 14
+              }
+            },
+            ".plate-caption": {
+              "present": true,
+              "visible": true,
+              "box": {
+                "x": 57.72,
+                "y": 808.5,
+                "width": 143.09,
+                "height": 33.5
+              }
+            },
+            ".portal-heading h1": {
+              "present": true,
+              "visible": true,
+              "box": {
+                "x": 57.72,
+                "y": 184.59,
+                "width": 606.22,
+                "height": 81.69
+              }
+            },
+            ".campus-plate": {
+              "present": true,
+              "visible": false,
+              "box": null
+            },
+            "#loginName": {
+              "present": true,
+              "visible": true,
+              "box": {
+                "x": 861.33,
+                "y": 376.58,
+                "width": 365,
+                "height": 48
+              }
+            },
+            "#password": {
+              "present": true,
+              "visible": true,
+              "box": {
+                "x": 861.33,
+                "y": 470.58,
+                "width": 365,
+                "height": 48
+              }
+            },
+            "#login-btn": {
+              "present": true,
+              "visible": true,
+              "box": {
+                "x": 861.33,
+                "y": 546.58,
+                "width": 365,
+                "height": 48
+              }
+            }
+          },
+          "localRejections": [
+            {
+              "message": "登录名不能为空",
+              "focused": "#loginName",
+              "ariaInvalid": true
+            },
+            {
+              "message": "口令不能为空",
+              "focused": "#password",
+              "ariaInvalid": true
+            }
+          ],
+          "stubRequests": [
+            "GET /api/auth/options"
+          ],
+          "otherRequests": [],
+          "resources": [
+            "api.js",
+            "app.css",
+            "app.js",
+            "art/folio.svg",
+            "art/lucide.svg",
+            "art/shan-0-day.webp",
+            "art/shan-0-night.webp",
+            "art/shan-1-day.webp",
+            "art/shan-1-night.webp",
+            "art/shan-2-day.webp",
+            "art/shan-2-night.webp",
+            "art/shan-3-day.webp",
+            "art/shan-3-night.webp",
+            "atmosphere.css",
+            "atmosphere.js",
+            "board-studio.css",
+            "campus-lists.js",
+            "campus.css",
+            "campus.js",
+            "chapters.css",
+            "chapters.js",
+            "course-art.js",
+            "cover-picker.js",
+            "daybook.css",
+            "daybook.js",
+            "directory-tools.css",
+            "directory-tools.js",
+            "display-preferences.js",
+            "enterprise.css",
+            "enterprise.js",
+            "gradebook.css",
+            "gradebook.js",
+            "index.html",
+            "ink.css",
+            "ink.js",
+            "insights.js",
+            "interactions.css",
+            "interactions.js",
+            "journey.css",
+            "journey.js",
+            "learning.css",
+            "learning.js",
+            "library.css",
+            "mountains.css",
+            "results.css",
+            "results.js",
+            "schedule.css",
+            "schedule.js",
+            "score-editor.js",
+            "screens.css",
+            "student-catalog.js",
+            "studio.css",
+            "teaching-polish.css",
+            "volumes.js",
+            "whole-system.css",
+            "workbench.css",
+            "workspace.js"
+          ]
+        },
+        {
+          "viewportAndScroll": [
+            390,
+            844,
+            390,
+            844
+          ],
+          "filename": "before-390.png",
+          "sha256": "8e7434ba87b12252cddb0dec5eb50df872474f4e6a01b4c81e70472f11ddd51a",
+          "controls": {
+            ".plate-code": {
+              "present": true,
+              "visible": true,
+              "box": {
+                "x": 22,
+                "y": 91.52,
+                "width": 118.08,
+                "height": 11
+              }
+            },
+            ".plate-caption": {
+              "present": true,
+              "visible": false,
+              "box": null
+            },
+            ".portal-heading h1": {
+              "present": true,
+              "visible": true,
+              "box": {
+                "x": 22,
+                "y": 113.52,
+                "width": 252.58,
+                "height": 35.48
+              }
+            },
+            ".campus-plate": {
+              "present": true,
+              "visible": false,
+              "box": null
+            },
+            "#loginName": {
+              "present": true,
+              "visible": true,
+              "box": {
+                "x": 24,
+                "y": 407.34,
+                "width": 342,
+                "height": 48
+              }
+            },
+            "#password": {
+              "present": true,
+              "visible": true,
+              "box": {
+                "x": 24,
+                "y": 499.34,
+                "width": 342,
+                "height": 48
+              }
+            },
+            "#login-btn": {
+              "present": true,
+              "visible": true,
+              "box": {
+                "x": 24,
+                "y": 573.34,
+                "width": 342,
+                "height": 48
+              }
+            }
+          },
+          "localRejections": [
+            {
+              "message": "登录名不能为空",
+              "focused": "#loginName",
+              "ariaInvalid": true
+            },
+            {
+              "message": "口令不能为空",
+              "focused": "#password",
+              "ariaInvalid": true
+            }
+          ],
+          "stubRequests": [
+            "GET /api/auth/options"
+          ],
+          "otherRequests": [],
+          "resources": [
+            "api.js",
+            "app.css",
+            "app.js",
+            "art/folio.svg",
+            "art/lucide.svg",
+            "art/shan-0-day.webp",
+            "art/shan-0-night.webp",
+            "art/shan-1-day.webp",
+            "art/shan-1-night.webp",
+            "art/shan-2-day.webp",
+            "art/shan-2-night.webp",
+            "art/shan-3-day.webp",
+            "art/shan-3-night.webp",
+            "atmosphere.css",
+            "atmosphere.js",
+            "board-studio.css",
+            "campus-lists.js",
+            "campus.css",
+            "campus.js",
+            "chapters.css",
+            "chapters.js",
+            "course-art.js",
+            "cover-picker.js",
+            "daybook.css",
+            "daybook.js",
+            "directory-tools.css",
+            "directory-tools.js",
+            "display-preferences.js",
+            "enterprise.css",
+            "enterprise.js",
+            "gradebook.css",
+            "gradebook.js",
+            "index.html",
+            "ink.css",
+            "ink.js",
+            "insights.js",
+            "interactions.css",
+            "interactions.js",
+            "journey.css",
+            "journey.js",
+            "learning.css",
+            "learning.js",
+            "library.css",
+            "mountains.css",
+            "results.css",
+            "results.js",
+            "schedule.css",
+            "schedule.js",
+            "score-editor.js",
+            "screens.css",
+            "student-catalog.js",
+            "studio.css",
+            "teaching-polish.css",
+            "volumes.js",
+            "whole-system.css",
+            "workbench.css",
+            "workspace.js"
+          ]
+        }
+      ]
+    },
+    {
+      "gitCommit": "993e0fdbb0febfda02b452236bcde80c113be6ad",
+      "tree": "0eee176add032f1c0dae08bbc6fc70770f777846",
+      "path": "backend/src/main/resources/static/",
+      "resources": 60,
+      "viewports": [
+        {
+          "viewportAndScroll": [
+            1366,
+            870,
+            1366,
+            870
+          ],
+          "filename": "after-1366.png",
+          "sha256": "7755276b5c71516659075ee981cea091bd35148c0da982424798a8269057bd5f",
+          "controls": {
+            ".plate-code": {
+              "present": false
+            },
+            ".plate-caption": {
+              "present": false
+            },
+            ".portal-heading h1": {
+              "present": true,
+              "visible": true,
+              "box": {
+                "x": 57.72,
+                "y": 163.59,
+                "width": 606.22,
+                "height": 81.69
+              }
+            },
+            ".campus-plate": {
+              "present": true,
+              "visible": false,
+              "box": null
+            },
+            "#loginName": {
+              "present": true,
+              "visible": true,
+              "box": {
+                "x": 861.33,
+                "y": 376.58,
+                "width": 365,
+                "height": 48
+              }
+            },
+            "#password": {
+              "present": true,
+              "visible": true,
+              "box": {
+                "x": 861.33,
+                "y": 470.58,
+                "width": 365,
+                "height": 48
+              }
+            },
+            "#login-btn": {
+              "present": true,
+              "visible": true,
+              "box": {
+                "x": 861.33,
+                "y": 546.58,
+                "width": 365,
+                "height": 48
+              }
+            }
+          },
+          "localRejections": [
+            {
+              "message": "登录名不能为空",
+              "focused": "#loginName",
+              "ariaInvalid": true
+            },
+            {
+              "message": "口令不能为空",
+              "focused": "#password",
+              "ariaInvalid": true
+            }
+          ],
+          "stubRequests": [
+            "GET /api/auth/options"
+          ],
+          "otherRequests": [],
+          "resources": [
+            "api.js",
+            "app.css",
+            "app.js",
+            "art/folio.svg",
+            "art/lucide.svg",
+            "art/shan-0-day.webp",
+            "art/shan-0-night.webp",
+            "art/shan-1-day.webp",
+            "art/shan-1-night.webp",
+            "art/shan-2-day.webp",
+            "art/shan-2-night.webp",
+            "art/shan-3-day.webp",
+            "art/shan-3-night.webp",
+            "atmosphere.css",
+            "atmosphere.js",
+            "board-studio.css",
+            "campus-lists.js",
+            "campus.css",
+            "campus.js",
+            "chapters.css",
+            "chapters.js",
+            "course-art.js",
+            "cover-picker.js",
+            "daybook.css",
+            "daybook.js",
+            "directory-tools.css",
+            "directory-tools.js",
+            "display-preferences.js",
+            "enterprise.css",
+            "enterprise.js",
+            "gradebook.css",
+            "gradebook.js",
+            "index.html",
+            "ink.css",
+            "ink.js",
+            "insights.js",
+            "interactions.css",
+            "interactions.js",
+            "journey.css",
+            "journey.js",
+            "learning.css",
+            "learning.js",
+            "library.css",
+            "mountains.css",
+            "results.css",
+            "results.js",
+            "schedule.css",
+            "schedule.js",
+            "score-editor.js",
+            "screens.css",
+            "student-catalog.js",
+            "studio.css",
+            "teaching-polish.css",
+            "volumes.js",
+            "whole-system.css",
+            "workbench.css",
+            "workspace.js"
+          ]
+        },
+        {
+          "viewportAndScroll": [
+            390,
+            844,
+            390,
+            844
+          ],
+          "filename": "after-390.png",
+          "sha256": "4207fed67adcc1ae7cb89b04e5c422060ca9ec89616b516bf3b6a3dfdd00a9b3",
+          "controls": {
+            ".plate-code": {
+              "present": false
+            },
+            ".plate-caption": {
+              "present": false
+            },
+            ".portal-heading h1": {
+              "present": true,
+              "visible": true,
+              "box": {
+                "x": 22,
+                "y": 113.52,
+                "width": 252.58,
+                "height": 35.48
+              }
+            },
+            ".campus-plate": {
+              "present": true,
+              "visible": false,
+              "box": null
+            },
+            "#loginName": {
+              "present": true,
+              "visible": true,
+              "box": {
+                "x": 24,
+                "y": 407.34,
+                "width": 342,
+                "height": 48
+              }
+            },
+            "#password": {
+              "present": true,
+              "visible": true,
+              "box": {
+                "x": 24,
+                "y": 499.34,
+                "width": 342,
+                "height": 48
+              }
+            },
+            "#login-btn": {
+              "present": true,
+              "visible": true,
+              "box": {
+                "x": 24,
+                "y": 573.34,
+                "width": 342,
+                "height": 48
+              }
+            }
+          },
+          "localRejections": [
+            {
+              "message": "登录名不能为空",
+              "focused": "#loginName",
+              "ariaInvalid": true
+            },
+            {
+              "message": "口令不能为空",
+              "focused": "#password",
+              "ariaInvalid": true
+            }
+          ],
+          "stubRequests": [
+            "GET /api/auth/options"
+          ],
+          "otherRequests": [],
+          "resources": [
+            "api.js",
+            "app.css",
+            "app.js",
+            "art/folio.svg",
+            "art/lucide.svg",
+            "art/shan-0-day.webp",
+            "art/shan-0-night.webp",
+            "art/shan-1-day.webp",
+            "art/shan-1-night.webp",
+            "art/shan-2-day.webp",
+            "art/shan-2-night.webp",
+            "art/shan-3-day.webp",
+            "art/shan-3-night.webp",
+            "atmosphere.css",
+            "atmosphere.js",
+            "board-studio.css",
+            "campus-lists.js",
+            "campus.css",
+            "campus.js",
+            "chapters.css",
+            "chapters.js",
+            "course-art.js",
+            "cover-picker.js",
+            "daybook.css",
+            "daybook.js",
+            "directory-tools.css",
+            "directory-tools.js",
+            "display-preferences.js",
+            "enterprise.css",
+            "enterprise.js",
+            "gradebook.css",
+            "gradebook.js",
+            "index.html",
+            "ink.css",
+            "ink.js",
+            "insights.js",
+            "interactions.css",
+            "interactions.js",
+            "journey.css",
+            "journey.js",
+            "learning.css",
+            "learning.js",
+            "library.css",
+            "mountains.css",
+            "results.css",
+            "results.js",
+            "schedule.css",
+            "schedule.js",
+            "score-editor.js",
+            "screens.css",
+            "student-catalog.js",
+            "studio.css",
+            "teaching-polish.css",
+            "volumes.js",
+            "whole-system.css",
+            "workbench.css",
+            "workspace.js"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,327 @@
+{
+  "python": "3.12.8",
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "highs": "1.12.0",
+  "gridMinutes": [
+    0,
+    360,
+    15
+  ],
+  "start": "09:00",
+  "durationMinutes": 90,
+  "minimizeLexicographically": [
+    "changedWeeks",
+    "maxDelayMinutes",
+    "sumDelayMinutes",
+    "switches"
+  ],
+  "cases": [
+    {
+      "file": "common-forward.json",
+      "sha256": "1139c58d2f173686d56fe66337b3c3103872940018ad20e23956005c95d00e54",
+      "room": "rm_a",
+      "dates": [
+        "2038-01-04",
+        "2038-01-11",
+        "2038-01-18",
+        "2038-01-25"
+      ],
+      "occupancy": [
+        [
+          "2038-01-11",
+          "09:00",
+          "10:30"
+        ],
+        [
+          "2038-01-18",
+          "06:00",
+          "14:00"
+        ],
+        [
+          "2038-01-25",
+          "06:00",
+          "15:00"
+        ]
+      ],
+      "feasibleDelays": [
+        [
+          0,
+          15,
+          30,
+          45,
+          60,
+          75,
+          90,
+          105,
+          120,
+          135,
+          150,
+          165,
+          180,
+          195,
+          210,
+          225,
+          240,
+          255,
+          270,
+          285,
+          300,
+          315,
+          330,
+          345,
+          360
+        ],
+        [
+          90,
+          105,
+          120,
+          135,
+          150,
+          165,
+          180,
+          195,
+          210,
+          225,
+          240,
+          255,
+          270,
+          285,
+          300,
+          315,
+          330,
+          345,
+          360
+        ],
+        [
+          300,
+          315,
+          330,
+          345,
+          360
+        ],
+        [
+          360
+        ]
+      ],
+      "remainingCounts": [
+        2375,
+        95,
+        95,
+        1,
+        1
+      ],
+      "highs": {
+        "status": "OPTIMAL",
+        "stages": [
+          {
+            "objective": "changedWeeks",
+            "value": 3,
+            "dualBound": 3.0,
+            "gap": 0.0,
+            "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+          },
+          {
+            "objective": "maxDelayMinutes",
+            "value": 360,
+            "dualBound": 360.0,
+            "gap": 0.0,
+            "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+          },
+          {
+            "objective": "sumDelayMinutes",
+            "value": 750,
+            "dualBound": 750.0,
+            "gap": 0.0,
+            "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+          },
+          {
+            "objective": "switches",
+            "value": 3,
+            "dualBound": 3.0,
+            "gap": 0.0,
+            "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+          }
+        ],
+        "delays": [
+          0,
+          90,
+          300,
+          360
+        ],
+        "score": [
+          3,
+          360,
+          750,
+          3
+        ]
+      },
+      "app": {
+        "matchedCells": 100,
+        "previewSubmitReadbacksMatch": true,
+        "starts": [
+          "09:00",
+          "10:30",
+          "14:00",
+          "15:00"
+        ],
+        "score": [
+          3,
+          360,
+          750,
+          3
+        ],
+        "optimalMatch": true
+      },
+      "modelOnly": {
+        "lastBusyEndPlus15": {
+          "status": "INFEASIBLE",
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)"
+        },
+        "clearLastWeekDelays": [
+          0,
+          90,
+          300,
+          0
+        ]
+      }
+    },
+    {
+      "file": "paired-forward.json",
+      "sha256": "c7561d6465949dfa175d1f9a336baf1a0d103334e4e63df5ed1a3fb4393b7073",
+      "room": "rm_a",
+      "dates": [
+        "2038-01-04",
+        "2038-01-11",
+        "2038-01-18",
+        "2038-01-25"
+      ],
+      "occupancy": [
+        [
+          "2038-01-04",
+          "10:30",
+          "16:30"
+        ],
+        [
+          "2038-01-11",
+          "09:00",
+          "10:30"
+        ],
+        [
+          "2038-01-11",
+          "12:00",
+          "16:30"
+        ],
+        [
+          "2038-01-18",
+          "06:00",
+          "14:00"
+        ],
+        [
+          "2038-01-25",
+          "06:00",
+          "15:00"
+        ]
+      ],
+      "feasibleDelays": [
+        [
+          0
+        ],
+        [
+          90
+        ],
+        [
+          300,
+          315,
+          330,
+          345,
+          360
+        ],
+        [
+          360
+        ]
+      ],
+      "remainingCounts": [
+        5,
+        5,
+        5,
+        1,
+        1
+      ],
+      "highs": {
+        "status": "OPTIMAL",
+        "stages": [
+          {
+            "objective": "changedWeeks",
+            "value": 3,
+            "dualBound": 3.0,
+            "gap": 0.0,
+            "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+          },
+          {
+            "objective": "maxDelayMinutes",
+            "value": 360,
+            "dualBound": 360.0,
+            "gap": 0.0,
+            "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+          },
+          {
+            "objective": "sumDelayMinutes",
+            "value": 750,
+            "dualBound": 750.0,
+            "gap": 0.0,
+            "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+          },
+          {
+            "objective": "switches",
+            "value": 3,
+            "dualBound": 3.0,
+            "gap": 0.0,
+            "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+          }
+        ],
+        "delays": [
+          0,
+          90,
+          300,
+          360
+        ],
+        "score": [
+          3,
+          360,
+          750,
+          3
+        ]
+      },
+      "app": {
+        "matchedCells": 100,
+        "previewSubmitReadbacksMatch": true,
+        "starts": [
+          "09:00",
+          "10:30",
+          "14:00",
+          "15:00"
+        ],
+        "score": [
+          3,
+          360,
+          750,
+          3
+        ],
+        "optimalMatch": true
+      },
+      "modelOnly": {
+        "lastBusyEndPlus15": {
+          "status": "INFEASIBLE",
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)"
+        },
+        "clearLastWeekDelays": [
+          0,
+          90,
+          300,
+          0
+        ]
+      }
+    }
+  ]
+}

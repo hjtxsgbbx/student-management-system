@@ -3,7 +3,12 @@ package com.example.sms.schedule;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.example.sms.ApiTestSupport;
+import com.example.sms.common.Times;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.BooleanNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
@@ -12,6 +17,7 @@ import org.junit.jupiter.api.Test;
 class ScheduleApiTest extends ApiTestSupport {
     private static final String BASE = "/api/schedule";
     private static final String SESSIONS = BASE + "/sessions";
+    private static final String REQUESTS = "/api/academic/requests";
     private static final String ENROLL = BASE + "/enroll/";
     private static final String MEMBERS = "/api/teacher/courses/sc4/members";
     private String teacher;
@@ -37,6 +43,178 @@ class ScheduleApiTest extends ApiTestSupport {
         ok(postReq("/api/teacher/courses/sc1/members", teacher, "{\"studentId\":\"stu_0102\"}"));
     }
 
+    @Test
+    void approvalClockUsesOneFreshSchoolTimestampWithoutCourseData() throws Exception {
+        var before = Times.now();
+        JsonNode clock = ok(getReq(BASE + "/clock", teacher));
+        var after = Times.now();
+        assertThat(clock.size()).isEqualTo(2);
+        var sampled = LocalDate.parse(clock.path("today").asText())
+                .atTime(LocalTime.parse(clock.path("localTime").asText()));
+        assertThat(sampled).isBetween(before, after);
+        expect(401, getReq(BASE + "/clock", null));
+    }
+
+    private static final String LOG_QUERY = "/api/campus/history?kind=log&q=";
+    private static final String BY_SESSION = "/api/campus/history?kind=creationSession&q=";
+    private static final String BY_APPLICATION = "/api/campus/history?kind=creationApplication&q=";
+
+    private JsonNode creation(String url, String admin) throws Exception {
+        var rows = ok(getReq(url, admin)).get("rows");
+        assertThat(rows).hasSize(1);
+        return rows.get(0);
+    }
+
+    private List<String> savedIds() {
+        return jdbc.queryForList("SELECT session_id FROM campus_session WHERE course_id='sc1' ORDER BY session_date",
+                String.class);
+    }
+
+    private List<String> auditRefs(String eventId, String kind) {
+        return jdbc.queryForList("SELECT ref_id FROM schedule_log_ref WHERE event_id=? AND ref_kind=? ORDER BY ref_id",
+                String.class, eventId, kind);
+    }
+
+    private int auditCount() {
+        return jdbc.queryForObject("SELECT COUNT(*) FROM campus_log WHERE action_name IN ('直接排课','批准补课')",
+                Integer.class);
+    }
+
+    @Test
+    void scheduleAuditKeepsAllHundredLessonsInOneSearchableRecord() throws Exception {
+        String admin = login("admin01");
+        String[] rows = new String[100];
+        for (int i = 0; i < rows.length; i++) {
+            rows[i] = slot(1, 1, 1).replace("2030-03-01", LocalDate.of(2030, 3, 1).plusDays(i).toString());
+        }
+        var request = postReq(SESSIONS, teacher, batch("CLASS", false, rows));
+        JsonNode saved = ok(request).get("saved");
+        String requestId = request.andReturn().getResponse().getHeader("X-Request-ID");
+        assertThat(saved).hasSize(100);
+        assertThat(auditRefs(requestId, "S")).containsExactlyInAnyOrderElementsOf(savedIds());
+        assertThat(auditRefs(requestId, "A")).isEmpty();
+        assertThat(auditCount()).isEqualTo(1);
+        String details = "请求号=" + requestId + " | 申请号=- | 类型=CLASS | 课次=" + String.join(",", savedIds());
+        assertThat(details.length()).isBetween(3300, 4096);
+        JsonNode row = ok(getReq(LOG_QUERY + saved.get(99).asText(), admin)).at("/rows/0");
+        assertThat(row.path("event_id").asText()).isEqualTo(requestId);
+        assertThat(row.path("actor").asText()).isEqualTo("TEACHER · t_01");
+        assertThat(row.path("action_name").asText()).isEqualTo("直接排课");
+        assertThat(row.path("details").asText()).isEqualTo(details);
+        for (int index : List.of(0, 49, 99)) {
+            var entry = creation(BY_SESSION + saved.get(index).asText(), admin);
+            assertThat(entry.size()).isEqualTo(7);
+            assertThat(entry.path("requestId").asText()).isEqualTo(requestId);
+            assertThat(entry.path("actor").asText()).isEqualTo("TEACHER · t_01");
+            assertThat(entry.path("action").asText()).isEqualTo("直接排课");
+            assertThat(entry.path("createdAt").asText()).isNotBlank();
+            assertThat(entry.path("applicationId").isNull()).isTrue();
+            assertThat(entry.path("sessionIds")).isEqualTo(saved);
+            assertThat(entry.path("sessionType").asText()).isEqualTo("CLASS");
+        }
+        expect(403, getReq(LOG_QUERY + requestId, teacher));
+        expect(403, getReq(LOG_QUERY + requestId, student));
+    }
+
+    @Test
+    void scheduleAuditUsesServerIdAndRoleForDirectExam() throws Exception {
+        String forged = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+        var action = mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post(SESSIONS)
+                .header("Authorization", "Bearer " + teacher)
+                .header("X-Request-ID", forged)
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                .content(batch("EXAM", false, slot(1,1,1))));
+        String sid = ok(action).at("/saved/0").asText();
+        String requestId = action.andReturn().getResponse().getHeader("X-Request-ID");
+        assertThat(requestId).matches("[0-9a-f]{32}").isNotEqualTo(forged);
+        assertThat(auditCount()).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT details FROM campus_log WHERE event_id=? AND actor=?",
+                String.class, requestId, "TEACHER · t_01"))
+                .isEqualTo("请求号=" + requestId + " | 申请号=- | 类型=EXAM | 课次=" + sid);
+        String admin = login("admin01");
+        // An unrelated log can contain the entire audit text. A malformed audit must also be ignored.
+        for (int i = 1; i <= 4; i++) {
+            String event = String.valueOf(i).repeat(32);
+            String details = "请求号=" + (i == 2 ? forged : event) + " | 申请号=- | 类型=EXAM | 课次=" + sid;
+            jdbc.update("INSERT INTO campus_log VALUES (?, 'TEACHER · t_01', ?, ?, CURRENT_TIMESTAMP)",
+                    event, switch (i) {
+                        case 1 -> "修改未归档课程";
+                        case 3 -> "批准补课";
+                        default -> "直接排课";
+                    }, i == 4 ? details + ",bad" : details);
+            // An index hit never bypasses validation of the immutable log payload.
+            jdbc.update("INSERT INTO schedule_log_ref(event_id, ref_kind, ref_id) VALUES (?, 'S', ?)", event, sid);
+        }
+        var entry = creation(BY_SESSION + sid, admin);
+        assertThat(entry.path("requestId").asText()).isEqualTo(requestId);
+        assertThat(entry.path("sessionType").asText()).isEqualTo("EXAM");
+        assertThat(auditRefs(requestId, "S")).containsExactly(sid);
+        assertThat(ok(getReq(BY_SESSION + sid + "&end=1999-01-01", admin)).get("rows")).isEmpty();
+        jdbc.update("DELETE FROM campus_log WHERE event_id=?", requestId);
+        assertThat(auditRefs(requestId, "S")).isEmpty();
+        assertThat(ok(getReq(BY_SESSION + sid, admin)).get("rows")).isEmpty();
+        assertThat(ok(getReq(BY_SESSION + sid.substring(0, 24), admin)).get("rows")).isEmpty();
+        assertThat(ok(getReq(BY_SESSION + requestId, admin)).get("rows")).isEmpty();
+    }
+
+    @Test
+    void scheduleAuditLinksApprovedSeriesToDecisionAndNewSessions() throws Exception {
+        String admin = login("admin01");
+        requireApproval(admin);
+        String id = ok(postReq(REQUESTS, teacher, weeklyExtra("[540,795,600]").toString())).get("id").asText();
+        assertThat(auditCount()).isZero();
+        var approval = postReq(REQUESTS + "/" + id + "/decision", admin,
+                "{\"action\":\"APPROVE\",\"version\":1,\"note\":\"已核对实验室安排\"}");
+        ok(approval);
+        String requestId = approval.andReturn().getResponse().getHeader("X-Request-ID");
+        assertThat(savedIds()).hasSize(3);
+        assertThat(auditCount()).isEqualTo(1);
+        JsonNode row = ok(getReq(LOG_QUERY + id, admin)).at("/rows/0");
+        assertThat(row.path("event_id").asText()).isEqualTo(requestId);
+        assertThat(row.path("actor").asText()).isEqualTo("ADMIN · adm_01");
+        assertThat(row.path("action_name").asText()).isEqualTo("批准补课");
+        assertThat(row.path("details").asText()).isEqualTo("请求号=" + requestId
+                + " | 申请号=" + id + " | 类型=CLASS | 课次=" + String.join(",", savedIds()));
+        assertThat(auditRefs(requestId, "A")).containsExactly(id);
+        assertThat(auditRefs(requestId, "S")).containsExactlyInAnyOrderElementsOf(savedIds());
+        var entry = creation(BY_APPLICATION + id, admin);
+        assertThat(entry.path("applicationId").asText()).isEqualTo(id);
+        assertThat(entry.path("action").asText()).isEqualTo("批准补课");
+        assertThat(entry.path("actor").asText()).isEqualTo("ADMIN · adm_01");
+        assertThat(entry.path("requestId").asText()).isEqualTo(requestId);
+        assertThat(entry.path("sessionType").asText()).isEqualTo("CLASS");
+        assertThat(entry.path("sessionIds")).isEqualTo(om.valueToTree(savedIds()));
+        String sid = savedIds().get(1);
+        assertThat(creation(BY_SESSION + sid, admin)).isEqualTo(entry);
+        assertThat(ok(getReq(BY_SESSION + id, admin)).get("rows")).isEmpty();
+        assertThat(ok(getReq(BY_APPLICATION + sid, admin)).get("rows")).isEmpty();
+        decision(id, admin, "APPROVE", 409);
+        assertThat(auditCount()).isEqualTo(1);
+    }
+
+    @Test
+    void scheduleAuditSkipsPreviewAndRejectedBatch() throws Exception {
+        String admin = login("admin01");
+        for (String lookup : List.of(BY_SESSION, BY_APPLICATION)) {
+            expect(401, getReq(lookup + "ss_a", null));
+            expect(403, getReq(lookup + "ss_a", teacher));
+            expect(403, getReq(lookup + "ss_a", student));
+            assertThat(ok(getReq(lookup + "ss_a", admin)).get("rows")).isEmpty();
+            for (String invalid : List.of("", "a,b", "-", "a".repeat(33))) {
+                expect(400, getReq(lookup + invalid, admin));
+            }
+        }
+        ok(postReq(SESSIONS, teacher, batch("CLASS", true, slot(1,1,1))));
+        assertThat(auditCount()).isZero();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM schedule_log_ref", Integer.class)).isZero();
+        create(1, 1);
+        assertThat(auditCount()).isEqualTo(1);
+        expect(409, postReq(SESSIONS, teacher, batch("CLASS", false, slot(1,1,2), slot(1,1,1))));
+        assertThat(savedIds()).hasSize(1);
+        assertThat(auditCount()).isEqualTo(1);
+        assertThat(jdbc.queryForList("SELECT ref_id FROM schedule_log_ref", String.class)).isEqualTo(savedIds());
+    }
+
     private String slot(int c, int room, int day) {
         return """
                 {"courseId":"sc%d","roomId":"rm%d","date":"2030-03-%02d","start":"09:00","end":"11:00"}
@@ -49,6 +227,671 @@ class ScheduleApiTest extends ApiTestSupport {
 
     private String create(int course, int day) throws Exception {
         return ok(postReq(SESSIONS, teacher, batch("CLASS", false, slot(course,1,day)))).at("/saved/0").asText();
+    }
+
+    private void requireApproval(String admin) throws Exception {
+        ok(putReq("/api/academic/policies", admin, """
+                {"termId":"testing","version":0,"requireApproval":true}
+                """));
+    }
+
+    private String moveSearch(String id, String target) {
+        return """
+                {"slot":%s,"sessionId":"%s","weeks":1,"version":1}
+                """.formatted(target, id);
+    }
+
+    private String withKind(String query, String kind) throws Exception {
+        return ((ObjectNode) om.readTree(query)).put("kind", kind).toString();
+    }
+
+    private ObjectNode weeklyExtra(String starts) throws Exception {
+        return (ObjectNode) om.readTree("""
+                {"kind":"EXTRA","courseId":"sc1","expectedCode":"SC-1","expectedRevision":0,
+                 "slot":%s,"weeklyStarts":%s,"reason":"实验室检修后补齐实验课"}
+                """.formatted(slot(1, 1, 1), starts));
+    }
+
+    private JsonNode decision(String id, String actor, String action, int status) throws Exception {
+        return expect(status, postReq(REQUESTS + "/" + id + "/decision", actor, """
+                {"action":"%s","version":1,"note":"已核对实验室安排"}
+                """.formatted(action)));
+    }
+
+    private JsonNode deskRequest(String actor, String id) throws Exception {
+        for (JsonNode row : ok(getReq("/api/academic", actor)).get("requests")) {
+            if (row.path("request_id").asText().equals(id)) return row;
+        }
+        return null;
+    }
+
+    private void assertNoApprovalSearchFields(JsonNode row) {
+        for (String field : List.of("approvedDates", "courseName", "subjectCode", "sectionCode",
+                "course_name", "subject_code", "section_code"))
+            assertThat(row.has(field)).as(field).isFalse();
+    }
+
+    private List<String> scheduledLessons() {
+        return jdbc.query("""
+                SELECT session_date,starts_at,ends_at,room_id,kind
+                FROM campus_session WHERE course_id='sc1' ORDER BY session_date
+                """, (rs, i) -> rs.getObject(1, LocalDate.class) + " " + rs.getObject(2, LocalTime.class)
+                + "-" + rs.getObject(3, LocalTime.class) + " " + rs.getString(4) + " " + rs.getString(5));
+    }
+
+    @Test
+    void weeklyExtraIsReviewedAsOneRequestAndApprovalRechecksWeekThreeAtomically() throws Exception {
+        String admin = login("admin01");
+        requireApproval(admin);
+        String body = weeklyExtra("[540,795,600]").toString();
+        JsonNode submitted = ok(postReq(REQUESTS, teacher, body));
+        String id = submitted.get("id").asText();
+        assertThat(submitted.get("status").asText()).isEqualTo("OFFICE");
+        assertThat(scheduledLessons()).isEmpty();
+        expect(409, postReq(REQUESTS, teacher, body));
+        JsonNode review = deskRequest(admin, id);
+        assertThat(review.get("actor_id").asText()).isEqualTo("t_01");
+        assertThat(review.get("actor_name").asText()).isEqualTo("李明");
+        assertThat(review.get("actor_role").asText()).isEqualTo("TEACHER");
+        assertThat(review.get("course_id").asText()).isEqualTo("sc1");
+        assertThat(review.get("reason").asText()).isEqualTo("实验室检修后补齐实验课");
+        assertThat(review.has("proposed_slot")).isFalse();
+        assertNoApprovalSearchFields(review);
+        JsonNode weeks = review.get("weeklySlots");
+        assertThat(weeks).hasSize(3);
+        assertThat(deskRequest(teacher, id).get("weeklySlots")).isEqualTo(weeks);
+        List<LocalTime> times = List.of(LocalTime.of(9, 0), LocalTime.of(13, 15), LocalTime.of(10, 0));
+        for (int i = 0; i < times.size(); i++) {
+            JsonNode lesson = weeks.get(i);
+            assertThat(lesson.get("date").asText()).isEqualTo(LocalDate.of(2030, 3, 1).plusWeeks(i).toString());
+            assertThat(LocalTime.parse(lesson.get("start").asText())).isEqualTo(times.get(i));
+            assertThat(LocalTime.parse(lesson.get("end").asText())).isEqualTo(times.get(i).plusHours(2));
+            assertThat(lesson.get("roomId").asText()).isEqualTo("rm1");
+            assertThat(lesson.get("roomName").asText()).isEqualTo("实验室甲");
+        }
+
+        String blocker = ok(postReq(SESSIONS, admin, batch("CLASS", false, slot(5, 1, 15)))).at("/saved/0").asText();
+        JsonNode conflict = decision(id, admin, "APPROVE", 409);
+        assertThat(conflict.get("error").asText()).isEqualTo("SCHEDULE_CONFLICT");
+        assertThat(conflict.at("/conflicts/0/row").asInt()).isEqualTo(3);
+        assertThat(scheduledLessons()).isEmpty();
+        assertThat(jdbc.queryForObject("""
+                SELECT COUNT(*) FROM academic_request WHERE request_id=? AND status='OFFICE'
+                AND version=1 AND open_key IS NOT NULL AND decision IS NULL
+                """, Integer.class, id)).isOne();
+        ok(putReq(SESSIONS + "/" + blocker, admin, "{\"version\":1,\"slot\":" + slot(5, 1, 16) + "}"));
+        assertThat(decision(id, admin, "APPROVE", 200).get("status").asText()).isEqualTo("APPROVED");
+        decision(id, admin, "APPROVE", 409);
+        assertThat(scheduledLessons()).containsExactly("2030-03-01 09:00-11:00 rm1 CLASS",
+                "2030-03-08 13:15-15:15 rm1 CLASS", "2030-03-15 10:00-12:00 rm1 CLASS");
+        JsonNode approved = deskRequest(admin, id);
+        assertThat(approved.get("approvedDates")).isEqualTo(om.valueToTree(List.of("2030-03-01", "2030-03-08", "2030-03-15")));
+        assertThat(approved.get("weeklySlots")).isEqualTo(weeks);
+        JsonNode own = deskRequest(teacher, id);
+        assertNoApprovalSearchFields(own);
+        assertThat(own.get("weeklySlots")).isEqualTo(weeks);
+        for (String actor : List.of(student, teacher2Token())) assertThat(deskRequest(actor, id)).isNull();
+        jdbc.update("UPDATE academic_request SET proposed_slot=? WHERE request_id=?", """
+                {"firstDate":"2030-03-01","roomId":"rm1","duration":120,"weeklyStarts":[540,null,600]}
+                """, id);
+        JsonNode damaged = deskRequest(admin, id);
+        assertThat(damaged.has("approvedDates")).isFalse();
+        assertThat(damaged.has("weeklySlots")).isFalse();
+    }
+
+    @Test
+    void weeklyExtraLimitsAccessAndWithdrawalOrRejectionNeverSchedulesLessons() throws Exception {
+        String admin = login("admin01");
+        requireApproval(admin);
+        String body = weeklyExtra("[540,630]").toString();
+        String peer = teacher2Token();
+        for (String actor : List.of(student, peer)) expect(403, postReq(REQUESTS, actor, body));
+        String id = ok(postReq(REQUESTS, teacher, body)).get("id").asText();
+        for (String actor : List.of(student, peer)) {
+            assertThat(deskRequest(actor, id)).isNull();
+            decision(id, actor, "WITHDRAW", 403);
+        }
+        decision(id, teacher, "APPROVE", 403);
+        assertThat(decision(id, teacher, "WITHDRAW", 200).get("status").asText()).isEqualTo("WITHDRAWN");
+        decision(id, admin, "APPROVE", 409);
+        String next = ok(postReq(REQUESTS, teacher, body)).get("id").asText();
+        assertThat(decision(next, admin, "REJECT", 200).get("status").asText()).isEqualTo("REJECTED");
+        assertNoApprovalSearchFields(deskRequest(admin, id));
+        assertNoApprovalSearchFields(deskRequest(admin, next));
+        decision(next, admin, "APPROVE", 409);
+        assertThat(scheduledLessons()).isEmpty();
+    }
+
+    @Test
+    void rejectedWeeklyExtraExposesOnlyTheApplicantsOriginalRevisionAndKeepsBothReceipts() throws Exception {
+        String admin = login("admin01");
+        requireApproval(admin);
+        jdbc.update("UPDATE campus_offering SET revision=7 WHERE course_id='sc1'");
+        ObjectNode body = weeklyExtra("[540,630]").put("expectedRevision", 7);
+        ObjectNode single = body.deepCopy().without("weeklyStarts");
+        String one = ok(postReq(REQUESTS, teacher, single.toString())).get("id").asText();
+        decision(one, admin, "REJECT", 200);
+        assertThat(deskRequest(teacher, one).has("weeklyRevision")).isFalse();
+        jdbc.update("UPDATE academic_request SET proposed_slot='{}' WHERE request_id=?", one);
+        JsonNode invalid = deskRequest(teacher, one);
+        assertThat(invalid.has("weeklySlots")).isFalse();
+        assertThat(invalid.has("weeklyRevision")).isFalse();
+
+        String id = ok(postReq(REQUESTS, teacher, body.toString())).get("id").asText();
+        JsonNode pending = deskRequest(teacher, id);
+        assertThat(pending.has("weeklyRevision")).isFalse();
+        decision(id, admin, "REJECT", 200);
+        String lookup = "/api/academic?requestId=" + id;
+        JsonNode rejected = deskRequest(teacher, id);
+        assertThat(rejected.path("status").asText()).isEqualTo("REJECTED");
+        assertThat(rejected.path("weeklyRevision").isInt()).isTrue();
+        assertThat(rejected.get("weeklyRevision").intValue()).isEqualTo(7);
+        assertThat(rejected.get("weeklySlots")).hasSize(2);
+        assertThat(ok(getReq(lookup, teacher)).at("/requests/0")).isEqualTo(rejected);
+        JsonNode office = ok(getReq(lookup, admin)).at("/requests/0");
+        assertThat(office.get("weeklySlots")).isEqualTo(rejected.get("weeklySlots"));
+        assertThat(office.has("weeklyRevision")).isFalse();
+        for (JsonNode receipt : List.of(invalid, pending, rejected, office)) {
+            assertThat(receipt.has("session_version")).isFalse();
+            assertThat(receipt.has("proposed_slot")).isFalse();
+            assertThat(receipt.has("open_key")).isFalse();
+        }
+        for (String actor : List.of(student, teacher2Token()))
+            assertThat(ok(getReq(lookup, actor)).get("requests")).isEmpty();
+
+        ObjectNode revised = weeklyExtra("[540,720]").put("expectedRevision", rejected.get("weeklyRevision").intValue())
+                .put("reason", "第二周改到中午").put("retryOf", id);
+        String next = ok(postReq(REQUESTS, teacher, revised.toString())).get("id").asText();
+        assertThat(next).isNotEqualTo(id);
+        assertThat(deskRequest(teacher, next).path("status").asText()).isEqualTo("OFFICE");
+        assertThat(rejected.has("retryOf")).isFalse();
+        assertThat(deskRequest(admin, next).path("retryOf").asText()).isEqualTo(id);
+        assertThat(om.readTree(jdbc.queryForObject("SELECT proposed_slot FROM academic_request WHERE request_id=?",
+                String.class, next)).path("retryOf").asText()).isEqualTo(id);
+        assertThat(scheduledLessons()).isEmpty();
+        decision(next, admin, "APPROVE", 200);
+        assertThat(deskRequest(teacher, next).has("weeklyRevision")).isFalse();
+        for (String actor : List.of(teacher, admin))
+            assertThat(ok(getReq("/api/academic?requestId=" + next, actor)).at("/requests/0/retryOf").asText()).isEqualTo(id);
+        for (String actor : List.of(student, teacher2Token()))
+            assertThat(ok(getReq("/api/academic?requestId=" + next, actor)).get("requests")).isEmpty();
+        assertThat(scheduledLessons()).containsExactly("2030-03-01 09:00-11:00 rm1 CLASS", "2030-03-08 12:00-14:00 rm1 CLASS");
+
+        jdbc.update("UPDATE campus_offering SET revision=revision+1 WHERE course_id='sc1'");
+        assertThat(ok(getReq(lookup, teacher)).at("/requests/0")).isEqualTo(rejected);
+        assertThat(expect(409, postReq(REQUESTS, teacher, revised.toString())).path("error").asText())
+                .isEqualTo("OFFERING_CHANGED");
+        assertThat(deskRequest(teacher, id)).isEqualTo(rejected);
+    }
+
+    @Test
+    void weeklyRetryRequiresExactRejectedReceiptMatchingOwnerOfferingAndSeries() throws Exception {
+        String admin = login("admin01");
+        requireApproval(admin);
+        ObjectNode body = weeklyExtra("[540,630]");
+        ObjectNode single = body.deepCopy().without("weeklyStarts");
+        String one = ok(postReq(REQUESTS, teacher, single.toString())).get("id").asText();
+        decision(one, admin, "REJECT", 200);
+        String id = ok(postReq(REQUESTS, teacher, body.toString())).get("id").asText();
+        ObjectNode retry = weeklyExtra("[600,720]").put("retryOf", id);
+        retry.withObject("/slot").put("start", "10:00").put("end", "12:00");
+        expect(409, postReq(REQUESTS, teacher, retry.toString()));
+        decision(id, admin, "REJECT", 200);
+        expect(400, postReq(REQUESTS, teacher, single.put("retryOf", id).toString()));
+        for (String source : List.of(one, id + " ", "0".repeat(32), "A" + id.substring(1)))
+            expect(409, postReq(REQUESTS, teacher, retry.deepCopy().put("retryOf", source).toString()));
+        for (String wrong : List.of(retry.toString().replace("sc1", "sc2").replace("SC-1", "SC-2"),
+                retry.toString().replace("rm1", "rm2"), retry.toString().replace("2030-03-01", "2030-03-02"),
+                retry.toString().replace("12:00", "12:15"), retry.toString().replace("[600,720]", "[600,720,840]")))
+            expect(409, postReq(REQUESTS, teacher, wrong));
+        jdbc.update("UPDATE academic_request SET actor_id='t_02' WHERE request_id=?", id);
+        expect(409, postReq(REQUESTS, teacher, retry.toString()));
+        jdbc.update("UPDATE academic_request SET actor_id='t_01',session_version=1 WHERE request_id=?", id);
+        expect(409, postReq(REQUESTS, teacher, retry.toString()));
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM academic_request WHERE term_id='testing'", Integer.class)).isEqualTo(2);
+        jdbc.update("UPDATE academic_request SET session_version=0 WHERE request_id=?", id);
+        String next = ok(postReq(REQUESTS, teacher, retry.toString())).get("id").asText();
+        assertThat(deskRequest(teacher, next).path("retryOf").asText()).isEqualTo(id);
+        jdbc.update("UPDATE academic_request SET actor_id='t_02' WHERE request_id=?", id);
+        assertThat(deskRequest(teacher, next).has("retryOf")).isFalse();
+        decision(next, admin, "APPROVE", 409);
+        assertThat(scheduledLessons()).isEmpty();
+    }
+
+    @Test
+    void weeklyExtraRequiresCurrentOfferingAndApprovalPolicyAtSubmissionAndDecision() throws Exception {
+        String admin = login("admin01");
+        ObjectNode body = weeklyExtra("[540,630]");
+        expect(409, postReq(REQUESTS, teacher, body.toString()));
+        requireApproval(admin);
+        ObjectNode missingSource = body.deepCopy().without(List.of("expectedCode", "expectedRevision"));
+        expect(409, postReq(REQUESTS, teacher, missingSource.toString()));
+        expect(409, postReq(REQUESTS, teacher, body.deepCopy().put("expectedRevision", 1).toString()));
+        expect(409, postReq(REQUESTS, teacher, body.deepCopy().put("expectedCode", "SC-2").toString()));
+        expect(400, postReq(REQUESTS, teacher, body.deepCopy().put("reason", " ").toString()));
+        String id = ok(postReq(REQUESTS, teacher, body.toString())).get("id").asText();
+        ok(putReq("/api/academic/policies", admin, """
+                {"termId":"testing","version":1,"requireApproval":false}
+                """));
+        decision(id, admin, "APPROVE", 409);
+        ok(putReq("/api/academic/policies", admin, """
+                {"termId":"testing","version":2,"requireApproval":true}
+                """));
+        jdbc.update("UPDATE campus_offering SET revision=revision+1 WHERE course_id='sc1'");
+        decision(id, admin, "APPROVE", 409);
+        assertThat(deskRequest(admin, id).get("status").asText()).isEqualTo("OFFICE");
+        assertThat(scheduledLessons()).isEmpty();
+    }
+
+    @Test
+    void weeklyExtraRejectsInvalidMinutesAndOutOfTermTailButAcceptsAll52Weeks() throws Exception {
+        String admin = login("admin01");
+        requireApproval(admin);
+        String fullYear = "[540" + ",1200".repeat(51) + "]";
+        for (String starts : List.of("null", "[]", "[540]", "[545,600]", "[540,-1]", "[540,1320]",
+                "[540,600.5]", "[540,null]", "[540,\"600\"]", "[540" + ",600".repeat(52) + "]")) {
+            expect(400, postReq(REQUESTS, teacher, weeklyExtra(starts).toString()));
+        }
+        expect(400, postReq(REQUESTS, teacher, weeklyExtra("[540,600]").put("kind","MOVE").toString()));
+        expect(400, postReq(REQUESTS, teacher, weeklyExtra("[540,600]").toString().replace("2030-03-01","2099-12-30")));
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM academic_request WHERE course_id='sc1'", Integer.class)).isZero();
+        String id = ok(postReq(REQUESTS, teacher, weeklyExtra(fullYear).toString())).get("id").asText();
+        assertThat(deskRequest(admin, id).get("weeklySlots")).hasSize(52);
+        decision(id, admin, "REJECT", 200);
+        String retry = ok(postReq(REQUESTS, teacher, weeklyExtra(fullYear).put("retryOf", id).toString())).get("id").asText();
+        assertThat(deskRequest(admin, retry).path("retryOf").asText()).isEqualTo(id);
+        decision(retry, admin, "APPROVE", 200);
+        LocalDate first = LocalDate.of(2030, 3, 1);
+        LocalDate last = first.plusWeeks(51);
+        assertThat(scheduledLessons()).hasSize(52).endsWith(last + " 20:00-22:00 rm1 CLASS");
+        // Even when the integration database is H2, exercise all 52 possible MySQL start keys.
+        var candidates = ApprovalArchive.approvalDayKeys(last);
+        assertThat(candidates).hasSize(54).doesNotHaveDuplicates().contains("?", "D" + last)
+                .doesNotContain("D" + first, "W" + first.minusWeeks(1));
+        for (int i = 0; i < 52; i++) assertThat(candidates).contains("W" + first.plusWeeks(i));
+        assertThat(ApprovalArchive.useLiteralDayPrefilter(List.of(Map.of("table", "r", "type", "ALL")))).isTrue();
+        for (String access : List.of("range", "ref", "index")) {
+            assertThat(ApprovalArchive.useLiteralDayPrefilter(List.of(
+                    Map.of("table", "r", "type", access, "key", "open_key")))).isTrue();
+            assertThat(ApprovalArchive.useLiteralDayPrefilter(List.of(
+                    Map.of("table", "r", "type", access, "key", "idx_approval_day"),
+                    Map.of("table", "p", "type", "ref", "key", "open_key")))).isFalse();
+            assertThat(ApprovalArchive.useLiteralDayPrefilter(List.of(
+                    Map.of("table", "r", "type", access), Map.of("table", "p", "type", "ALL")))).isFalse();
+        }
+        assertThat(ApprovalArchive.useLiteralDayPrefilter(List.of(
+                Map.of("table", "r", "type", "ref", "key", "unknown", "possible_keys", "open_key")))).isFalse();
+        assertThat(ApprovalArchive.dayRead(List.of(Map.of("table","r","key","open_key","rows",1_000L))))
+                .isEqualTo(ApprovalArchive.DayRead.LITERAL_WITHOUT_OPEN_KEY);
+        assertThat(ApprovalArchive.dayRead(List.of(Map.of("table","r","key","open_key","rows",999))))
+                .isEqualTo(ApprovalArchive.DayRead.LITERAL);
+        assertThat(ApprovalArchive.dayRead(List.of(Map.of("table","r","key","open_key"))))
+                .isEqualTo(ApprovalArchive.DayRead.LITERAL);
+        assertThat(ApprovalArchive.dayRead(List.of(Map.of("table","r","type","ALL","rows",50_000),
+                Map.of("table","p","key","open_key","rows",50_000))))
+                .isEqualTo(ApprovalArchive.DayRead.LITERAL);
+        assertThat(ApprovalArchive.dayRead(List.of(Map.of("table","r","key","idx_approval_day","rows",50_000),
+                Map.of("table","p","key","open_key","rows",50_000))))
+                .isEqualTo(ApprovalArchive.DayRead.EXPRESSION);
+        assertThat(ApprovalArchive.dayRead(List.of())).isEqualTo(ApprovalArchive.DayRead.EXPRESSION);
+        String lookup = "/api/academic?approvedQuery=";
+        JsonNode hit = ok(getReq(lookup + last, admin));
+        assertThat(hit.at("/requests/0/request_id").asText()).isEqualTo(retry);
+        assertThat(hit).isEqualTo(ok(getReq(lookup + first, admin)));
+        String stored = jdbc.queryForObject("SELECT proposed_slot FROM academic_request WHERE request_id=?",
+                String.class, retry);
+        assertThat(stored).contains("retryOf");
+        jdbc.update("UPDATE academic_request SET proposed_slot=? WHERE request_id=?",
+                stored.replace("retryOf", "re\\u0074ryOf"), retry);
+        assertThat(ok(getReq(lookup + first, admin))).isEqualTo(hit);
+        assertThat(ok(getReq(lookup + last.plusWeeks(1), admin)).at("/page/total").asInt(-1)).isZero();
+        jdbc.update("UPDATE academic_request SET status='WITHDRAWN' WHERE request_id=?", id);
+        assertThat(ok(getReq(lookup + last, admin)).at("/page/total").asInt(-1)).isZero();
+        jdbc.update("UPDATE academic_request SET status='REJECTED' WHERE request_id=?", id);
+        assertThat(ok(getReq(lookup + last, admin))).isEqualTo(hit);
+        for (String missing : List.of(id, retry)) {
+            Integer revision = jdbc.queryForObject("SELECT session_version FROM academic_request WHERE request_id=?",
+                    Integer.class, missing);
+            jdbc.update("UPDATE academic_request SET session_version=NULL WHERE request_id=?", missing);
+            assertThat(ok(getReq(lookup + first, admin)).at("/page/total").asInt(-1)).isZero();
+            assertThat(ok(getReq(lookup + last, admin)).at("/page/total").asInt(-1)).isZero();
+            jdbc.update("UPDATE academic_request SET session_version=? WHERE request_id=?", revision, missing);
+            assertThat(ok(getReq(lookup + first, admin))).isEqualTo(hit);
+        }
+    }
+
+    @Test
+    void existingClashBlocksWeeklySubmissionAndDamagedProposalCannotBecomeOneLesson() throws Exception {
+        String admin = login("admin01");
+        requireApproval(admin);
+        ok(postReq(SESSIONS, admin, batch("CLASS", false, slot(5, 1, 8))));
+        JsonNode clash = expect(409, postReq(REQUESTS, teacher, weeklyExtra("[540,600]").toString()));
+        assertThat(clash.at("/conflicts/0/row").asInt()).isEqualTo(2);
+        String id = ok(postReq(REQUESTS, teacher, weeklyExtra("[540,660]").toString())).get("id").asText();
+        jdbc.update("UPDATE academic_request SET proposed_slot=? WHERE request_id=?", """
+                {"firstDate":"2030-03-01","roomId":"rm1","duration":120,"weeklyStarts":[540]}
+                """, id);
+        decision(id, admin, "APPROVE", 409);
+        JsonNode review = deskRequest(admin, id);
+        assertThat(review.get("status").asText()).isEqualTo("OFFICE");
+        assertThat(review.has("proposed_slot")).isFalse();
+        assertThat(scheduledLessons()).isEmpty();
+        decision(id, teacher, "WITHDRAW", 200);
+    }
+
+    @Test
+    void singleExtraRejectsInconsistentOwnershipBeforeWritingTheTimetable() throws Exception {
+        String admin = login("admin01");
+        requireApproval(admin);
+        jdbc.update("INSERT INTO campus_term VALUES ('other-term','另一学期','2024-01-01','2099-12-31')");
+        ObjectNode single = weeklyExtra("[540,660]").without("weeklyStarts");
+        String id = ok(postReq(REQUESTS, teacher, single.toString())).get("id").asText();
+        for (String field : List.of("teacher_id", "actor_role", "session_id", "term_id")) {
+            String previous = jdbc.queryForObject("SELECT " + field + " FROM academic_request WHERE request_id=?", String.class, id);
+            String wrong = switch (field) {
+                case "actor_role" -> "STUDENT";
+                case "term_id" -> "other-term";
+                default -> "other";
+            };
+            jdbc.update("UPDATE academic_request SET " + field + "=? WHERE request_id=?", wrong, id);
+            decision(id, admin, "APPROVE", 409);
+            assertThat(scheduledLessons()).isEmpty();
+            assertThat(deskRequest(admin, id).path("status").asText()).isEqualTo("OFFICE");
+            jdbc.update("UPDATE academic_request SET " + field + "=? WHERE request_id=?", previous, id);
+        }
+        decision(id, admin, "APPROVE", 200);
+        assertThat(scheduledLessons()).hasSize(1);
+    }
+
+    @Test
+    void unrelatedSessionCannotAppearInAnApprovedExtraSearch() throws Exception {
+        String admin = login("admin01");
+        requireApproval(admin);
+        ObjectNode single = weeklyExtra("[540,660]").without("weeklyStarts");
+        String id = ok(postReq(REQUESTS, teacher, single.toString())).get("id").asText();
+        decision(id, admin, "APPROVE", 200);
+        String path = "/api/academic?approvedQuery=2030-03-01";
+        JsonNode original = ok(getReq(path, admin));
+        assertThat(original.at("/requests/0/request_id").asText()).isEqualTo(id);
+        jdbc.update("UPDATE academic_request SET session_id='other' WHERE request_id=?", id);
+        assertThat(ok(getReq(path, admin)).at("/page/total").asInt(-1)).isZero();
+        assertThat(deskRequest(admin, id).has("approvedDates")).isFalse();
+        jdbc.update("UPDATE academic_request SET session_id=NULL WHERE request_id=?", id);
+        assertThat(ok(getReq(path, admin))).isEqualTo(original);
+    }
+
+    @Test
+    void weeklyExtraCannotShrinkToAValidShorterBatchOrSingleAndSharesOneOpenKeyScope() throws Exception {
+        String admin = login("admin01");
+        requireApproval(admin);
+        ObjectNode three = weeklyExtra("[540,660,720]");
+        ObjectNode two = weeklyExtra("[540,660]");
+        ObjectNode single = three.deepCopy().without("weeklyStarts");
+        String id = ok(postReq(REQUESTS, teacher, three.toString())).get("id").asText();
+        for (var duplicate : List.of(two, single)) {
+            assertThat(expect(409, postReq(REQUESTS, teacher, duplicate.toString())).path("error").asText())
+                    .isEqualTo("ALREADY_APPLIED");
+        }
+        String shortened = """
+                {"firstDate":"2030-03-01","roomId":"rm1","duration":120,"weeklyStarts":[540,660]}
+                """;
+        for (String damaged : List.of(shortened, slot(1, 1, 1))) {
+            jdbc.update("UPDATE academic_request SET proposed_slot=? WHERE request_id=?", damaged, id);
+            decision(id, admin, "APPROVE", 409);
+            var pending = deskRequest(admin, id);
+            assertThat(pending.path("status").asText()).isEqualTo("OFFICE");
+            assertThat(pending.path("version").asInt()).isOne();
+            assertThat(pending.has("weeklySlots")).isFalse();
+            assertThat(scheduledLessons()).isEmpty();
+        }
+        decision(id, teacher, "WITHDRAW", 200);
+        String one = ok(postReq(REQUESTS, teacher, single.toString())).get("id").asText();
+        expect(409, postReq(REQUESTS, teacher, three.toString()));
+        jdbc.update("UPDATE academic_request SET proposed_slot=? WHERE request_id=?", shortened, one);
+        decision(one, admin, "APPROVE", 409);
+        assertThat(scheduledLessons()).isEmpty();
+    }
+
+    @Test
+    void requestIdFindsOnlyTheExactVisibleReceiptIncludingClosedRequests() throws Exception {
+        String admin = login("admin01");
+        requireApproval(admin);
+        String body = weeklyExtra("[540,660,720]").toString();
+        String id = ok(postReq(REQUESTS, teacher, body)).get("id").asText();
+        decision(id, teacher, "WITHDRAW", 200);
+        ok(postReq(REQUESTS, teacher, body));
+        String lookup = "/api/academic?requestId=";
+        for (String actor : List.of(teacher, admin)) {
+            var desk = ok(getReq(lookup + id + "&page=9", actor));
+            assertThat(desk.at("/page/total").asInt()).isOne();
+            assertThat(desk.get("requests")).hasSize(1);
+            var row = desk.at("/requests/0");
+            assertThat(row.path("request_id").asText()).isEqualTo(id);
+            assertThat(row.path("status").asText()).isEqualTo("WITHDRAWN");
+            assertThat(row.get("weeklySlots")).hasSize(3);
+            assertThat(row.has("open_key")).isFalse();
+            assertThat(row.has("proposed_slot")).isFalse();
+        }
+        for (String actor : List.of(student, teacher2Token())) {
+            var hidden = ok(getReq(lookup + id, actor));
+            assertThat(hidden.at("/page/total").asInt(-1)).isZero();
+            assertThat(hidden.get("requests")).isEmpty();
+            assertThat(hidden.has("board")).isTrue();
+        }
+        assertThat(ok(getReq(lookup + id.substring(0, 16), teacher)).at("/page/total").asInt(-1)).isZero();
+    }
+
+    @Test
+    void legacyExtraStillReviewsAndSchedulesOnlyItsSingleSlot() throws Exception {
+        String admin = login("admin01");
+        jdbc.update("UPDATE campus_room SET name='2030-03-08 实验室' WHERE room_id='rm1'");
+        jdbc.update("UPDATE course SET code='LAB-01' WHERE course_id='sc1'");
+        String body = "{\"kind\":\"EXTRA\",\"reason\":\"补课\",\"slot\":" + slot(1, 1, 1) + "}";
+        String id = ok(postReq(REQUESTS, teacher, body)).get("id").asText();
+        JsonNode review = deskRequest(admin, id);
+        assertThat(review.has("weeklySlots")).isFalse();
+        assertThat(review.has("proposed_slot")).isFalse();
+        decision(id, admin, "APPROVE", 200);
+        assertThat(scheduledLessons()).containsExactly("2030-03-01 09:00-11:00 rm1 CLASS");
+        JsonNode approved = deskRequest(admin, id);
+        assertThat(approved.path("summary").asText()).contains("2030-03-08 实验室");
+        assertThat(approved.get("approvedDates")).isEqualTo(om.valueToTree(List.of("2030-03-01")));
+        assertThat(approved.path("courseName").asText()).isEqualTo("课程1");
+        assertThat(approved.path("subjectCode").asText()).isEqualTo("SC-1");
+        assertThat(approved.path("sectionCode").asText()).isEqualTo("LAB-01");
+        assertThat(approved.has("weeklySlots")).isFalse();
+        assertThat(ok(getReq("/api/academic?requestId=" + id, admin)).at("/requests/0")).isEqualTo(approved);
+        assertNoApprovalSearchFields(deskRequest(teacher, id));
+        String slot = slot(1, 1, 1);
+        String lookup = "/api/academic?approvedQuery=";
+        JsonNode hit = ok(getReq(lookup + "20300301", admin));
+        assertThat(hit.at("/requests/0/request_id").asText()).isEqualTo(id);
+        assertThat(ok(getReq(lookup + "20300308", admin)).at("/page/total").asInt(-1)).isZero();
+        // The identical JSON is valid for sc1 only. Reusing a decode must not transfer approval
+        // across courses or expose a malformed record, even within the same read batch.
+        jdbc.update("""
+                INSERT INTO academic_request(request_id,kind,actor_id,actor_role,actor_name,term_id,course_id,
+                        teacher_id,proposed_slot,summary,reason,status,version,submitted_at)
+                SELECT ?,kind,actor_id,actor_role,actor_name,term_id,'sc2',teacher_id,proposed_slot,
+                       summary,reason,status,version,submitted_at FROM academic_request WHERE request_id=?
+                """, "0".repeat(32), id);
+        assertThat(ok(getReq(lookup + "20300301", admin))).isEqualTo(hit);
+        assertThat(ok(getReq(lookup + "sc1", admin))).isEqualTo(hit);
+        assertThat(ok(getReq(lookup + "sc2", admin)).at("/page/total").asInt(-1)).isZero();
+        // A date in the stored room ID can only add a candidate. A legacy single slot needs no parent revision.
+        JsonNode noHit = ok(getReq(lookup + "20300308", admin));
+        jdbc.update("UPDATE academic_request SET proposed_slot=?,session_version=NULL WHERE request_id=?",
+                slot.replace("rm1", "2030-03-08"), id);
+        assertThat(ok(getReq(lookup + "20300308", admin))).isEqualTo(noHit);
+        assertThat(ok(getReq(lookup + "20300301", admin))).isEqualTo(hit);
+        // Escaped and legacy timestamp dates still denote the same approved day.
+        for (String value : List.of("2030-03-0\\u0031", "2030-03-01T00:00:00")) {
+            jdbc.update("UPDATE academic_request SET proposed_slot=? WHERE request_id=?", slot.replace("2030-03-01", value), id);
+            assertThat(ok(getReq(lookup + "2030-03-01", admin))).isEqualTo(hit);
+        }
+        for (String damaged : new String[] {null, "{}", slot.replace("2030-03-01", ""),
+                slot.replace("09:00", "09:60"), slot.replace("11:00", "24:00"),
+                slot.replace("09:00", "09:00:01"), slot.replace("11:00", "11:00:00.000001"),
+                slot.replace("09:00", "09x00"), slot.replace("2030-03-01", "2030-02-29"),
+                slot.replace("2030-03-01", "2030-03-32"), slot.replace("rm1", " "),
+                slot + " {}", slot.replace("09:00", "11:00"),
+                slot.substring(0, slot.length()-1), slot.replace("\"date\":", "\"date\":\"2030-03-08\",\"date\":"),
+                slot.replace("11:00", "08:00"), slot.replace("sc1", "sc2")}) {
+            jdbc.update("UPDATE academic_request SET proposed_slot=? WHERE request_id=?", damaged, id);
+            assertThat(deskRequest(admin, id).has("approvedDates")).isFalse();
+            assertThat(ok(getReq(lookup + "20300301", admin)).at("/page/total").asInt(-1)).isZero();
+            assertThat(ok(getReq(lookup + "20300308", admin))).isEqualTo(noHit);
+        }
+    }
+
+    @Test
+    void weeklyDraftIsNotAnApprovalAndIsRecheckedAfterPreview() throws Exception {
+        String admin = login("admin01");
+        requireApproval(admin);
+        int revision = jdbc.queryForObject("SELECT revision FROM campus_offering WHERE course_id='sc1'", Integer.class);
+        String rows = batch("CLASS", true, slot(1,1,1), slot(1,1,8));
+        String text = rows.replaceFirst("\\{", "{\"handoff\":{\"courseId\":\"sc1\",\"revision\":" + revision + "},");
+        String commit = text.replace("\"preview\":true", "\"preview\":false");
+        assertThat(ok(postReq(SESSIONS, teacher, text)).get("approvalRows")).isEqualTo(om.readTree("[1,2]"));
+        assertThat(expect(409, postReq(SESSIONS, teacher, commit)).path("error").asText()).isEqualTo("APPROVAL_REQUIRED");
+        expect(403, postReq(SESSIONS, student, text));
+        expect(403, postReq(SESSIONS, teacher2Token(), text));
+        expect(400, postReq(SESSIONS, admin, text.replace("2030-03-08","2030-03-09")));
+        expect(400, postReq(SESSIONS, admin, text.replace(slot(1,1,8),slot(2,1,8))));
+        expect(400, postReq(SESSIONS, admin, text.replaceFirst("11:00","11:15")));
+        expect(400, postReq(SESSIONS, admin, text.replace("CLASS","EXAM")));
+        assertThat(ok(postReq(SESSIONS, admin, text)).get("conflicts")).isEmpty();
+        jdbc.update("UPDATE campus_offering SET revision=revision+1 WHERE course_id='sc1'");
+        for (String stale : List.of(text, commit)) {
+            assertThat(expect(409, postReq(SESSIONS, admin, stale)).path("error").asText()).isEqualTo("HANDOFF_STALE");
+        }
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM campus_session WHERE course_id='sc1'", Integer.class)).isZero();
+        String fresh = commit.replace("\"revision\":" + revision, "\"revision\":" + (revision + 1));
+        assertThat(ok(postReq(SESSIONS, admin, fresh)).get("saved")).hasSize(2);
+        expect(409, postReq(SESSIONS, admin, fresh));
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM campus_session WHERE course_id='sc1'", Integer.class)).isEqualTo(2);
+    }
+
+    @Test
+    void approvalSearchValidatesKindAndCannotOverrideStoredLessons() throws Exception {
+        String path = BASE + "/suggestions";
+        String id = create(1, 1);
+        requireApproval(login("admin01"));
+        String target = slot(1, 1, 2);
+        String query = "{\"slot\":" + target + ",\"weeks\":1}";
+        String move = moveSearch(id, target);
+        for (String kind : List.of("", " ", "exam", "OTHER")) {
+            expect(400, postReq(path, teacher, withKind(query, kind)));
+            expect(400, postReq(path, teacher, withKind(move, kind)));
+        }
+        assertThat(ok(postReq(path, teacher, withKind(query, "CLASS"))).path("approvalRequired"))
+                .isEqualTo(BooleanNode.TRUE);
+        assertThat(ok(postReq(path, teacher, withKind(query, "EXAM"))).path("approvalRequired"))
+                .isEqualTo(BooleanNode.FALSE);
+        assertThat(ok(postReq(path, teacher, withKind(move, "EXAM"))).path("approvalRequired"))
+                .isEqualTo(BooleanNode.TRUE);
+        assertThat(expect(409, postReq(SESSIONS, teacher, batch("CLASS", false, target))).path("error").asText())
+                .isEqualTo("APPROVAL_REQUIRED");
+    }
+
+    @Test
+    void timetableAndSuggestionsReturnTheServerClockUsedByRequests() throws Exception {
+        var before = Times.now().withNano(0);
+        JsonNode board = ok(getReq(BASE, teacher));
+        JsonNode plan = ok(postReq(BASE + "/suggestions", teacher, "{\"slot\":" + slot(1, 1, 2) + ",\"weeks\":1}"));
+        var after = Times.now();
+        for (JsonNode response : List.of(board, plan)) {
+            LocalDate date = LocalDate.parse(response.path("today").asText());
+            LocalTime time = LocalTime.parse(response.path("localTime").asText());
+            assertThat(date.atTime(time)).isBetween(before, after);
+        }
+    }
+
+    @Test
+    void approvalHintsForNewAndMovedLessonsDependOnTheActor() throws Exception {
+        String path = BASE + "/suggestions";
+        String admin = login("admin01");
+        String target = slot(1, 1, 2);
+        String search = "{\"slot\":" + target + ",\"weeks\":2}";
+        assertThat(ok(postReq(path, teacher, search)).path("approvalRequired")).isEqualTo(BooleanNode.FALSE);
+        String id = create(1, 1);
+        String move = "{\"slot\":" + target + ",\"version\":1}";
+        requireApproval(admin);
+
+        for (String query : List.of(search, moveSearch(id, target))) {
+            JsonNode plan = ok(postReq(path, teacher, query));
+            assertThat(plan.path("approvalRequired")).isEqualTo(BooleanNode.TRUE);
+            assertThat(plan.at("/choices/0/shiftMinutes").asInt(-1)).isZero();
+            assertThat(ok(postReq(path, admin, query)).path("approvalRequired")).isEqualTo(BooleanNode.FALSE);
+        }
+        assertThat(expect(409, putReq(SESSIONS + "/" + id, teacher, move)).path("error").asText())
+                .isEqualTo("APPROVAL_REQUIRED");
+        ok(putReq(SESSIONS + "/" + id, admin, move));
+        String extra = slot(1, 1, 3);
+        assertThat(ok(postReq(SESSIONS, admin, batch("CLASS", true, extra))).get("approvalRows"))
+                .isEqualTo(om.createArrayNode());
+        assertThat(ok(postReq(SESSIONS, admin, batch("CLASS", false, extra))).get("saved")).hasSize(1);
+    }
+
+    @Test
+    void approvalPolicyDoesNotRestrictExamCreationOrRescheduling() throws Exception {
+        requireApproval(login("admin01"));
+        String exam = slot(1, 1, 1);
+        assertThat(ok(postReq(SESSIONS, teacher, batch("EXAM", true, exam))).get("approvalRows"))
+                .isEqualTo(om.createArrayNode());
+        String id = ok(postReq(SESSIONS, teacher, batch("EXAM", false, exam))).at("/saved/0").asText();
+        String target = slot(1, 1, 2);
+        assertThat(ok(postReq(BASE + "/suggestions", teacher, moveSearch(id, target))).path("approvalRequired"))
+                .isEqualTo(BooleanNode.FALSE);
+        assertThat(ok(postReq(BASE + "/suggestions", teacher, withKind(moveSearch(id, target), "CLASS")))
+                .path("approvalRequired")).isEqualTo(BooleanNode.FALSE);
+        ok(putReq(SESSIONS + "/" + id, teacher, "{\"slot\":" + target + ",\"version\":1}"));
+    }
+
+    @Test
+    void approvalIsRecheckedForTheWholeBatchAndReportedAlongsideConflicts() throws Exception {
+        String admin = login("admin01");
+        jdbc.update("INSERT INTO campus_term VALUES ('other','另一学期','2030-01-01','2030-12-31')");
+        jdbc.update("UPDATE campus_offering SET term_id='other',subject_code='SC-1' WHERE course_id='sc3'");
+        String[] rows = {slot(3, 1, 1), slot(1, 1, 2), slot(2, 1, 3), slot(1, 1, 9)};
+        JsonNode initial = ok(postReq(SESSIONS, teacher, batch("CLASS", true, rows)));
+        assertThat(initial.get("approvalRows")).isEqualTo(om.createArrayNode());
+        assertThat(initial.get("conflicts")).isEmpty();
+        requireApproval(admin);
+        assertThat(expect(409, postReq(SESSIONS, teacher, batch("CLASS", false, rows))).path("error").asText())
+                .isEqualTo("APPROVAL_REQUIRED");
+        rows[3] = rows[1];
+        JsonNode preview = ok(postReq(SESSIONS, teacher, batch("CLASS", true, rows)));
+        assertThat(preview.path("approvalRows")).isEqualTo(om.readTree("[2,3,4]"));
+        assertThat(preview.at("/conflicts/0/row").asInt()).isEqualTo(4);
+        assertThat(preview.get("saved")).isEmpty();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM campus_session WHERE course_id LIKE 'sc%'", Integer.class))
+                .isZero();
+    }
+
+    @Test
+    void approvalPolicyNeverGrantsAccessToOtherTeachersOrStudents() throws Exception {
+        String id = create(1, 1);
+        requireApproval(login("admin01"));
+        String target = slot(1, 1, 2);
+        String query = "{\"slot\":" + target + ",\"weeks\":1}";
+        String move = moveSearch(id, target);
+        String sessions = "SELECT * FROM campus_session ORDER BY session_id";
+        String requests = "SELECT * FROM academic_request ORDER BY request_id";
+        var original = jdbc.queryForList(sessions);
+        var pending = jdbc.queryForList(requests);
+        for (String actor : List.of(teacher2Token(), student)) {
+            for (String body : List.of(query, move, withKind(query, "EXAM"), withKind(move, "EXAM"))) {
+                expect(403, postReq(BASE + "/suggestions", actor, body));
+                assertThat(jdbc.queryForList(sessions)).isEqualTo(original);
+                assertThat(jdbc.queryForList(requests)).isEqualTo(pending);
+            }
+            for (boolean preview : List.of(true, false)) {
+                expect(403, postReq(SESSIONS, actor, batch("CLASS", preview, slot(5, 1, 3), target)));
+                assertThat(jdbc.queryForList(sessions)).isEqualTo(original);
+                assertThat(jdbc.queryForList(requests)).isEqualTo(pending);
+            }
+        }
     }
 
     @Test
@@ -66,6 +909,43 @@ class ScheduleApiTest extends ApiTestSupport {
         assertThat(plan.at("/spread/2/shiftMinutes").asInt()).isEqualTo(180);
         assertThat(plan.path("sameRoom")).isEqualTo(plan.path("choices"));
         assertThat(plan.path("roomTooSmall").asBoolean()).isFalse();
+    }
+
+    @Test
+    void minuteFallbackKeepsBothEquidistantStartsForConsecutiveWeeks() throws Exception {
+        String room = slot(3, 1, 3);
+        ok(postReq(SESSIONS, teacher, batch("CLASS", false,
+                room.replace("09:00", "05:00").replace("11:00", "07:58"),
+                room.replace("09:00", "08:58").replace("11:00", "10:02"),
+                room.replace("11:00", "17:00").replace("09:00", "11:02"))));
+        String query = "{\"slot\":" + slot(1,1,3).replace("11:00","10:00") + ",\"weeks\":2}";
+        JsonNode starts = ok(postReq(BASE + "/suggestions", teacher, query)).path("minuteFallback");
+        assertThat(starts.size()).isEqualTo(2);
+        assertThat(starts.at("/0/start").asText()).startsWith("10:02");
+        assertThat(starts.at("/1/start").asText()).startsWith("07:58");
+        assertThat(starts.at("/0/week").asInt()).isEqualTo(1);
+        assertThat(starts.at("/1/week").asInt()).isEqualTo(1);
+    }
+
+    @Test
+    void minuteFallbackRequiresAFullDurationWithinTheOriginalRoomAndRadius() throws Exception {
+        String[] left = {"10:02", "10:03", "10:00", "12:14"};
+        String[] right = {"11:02", "11:02", "11:00", "13:14"};
+        for (int i = 0; i < left.length; i++) {
+            String lesson = slot(3, 1, 1 + 7 * i);
+            ok(postReq(SESSIONS, teacher, batch("CLASS", false,
+                    lesson.replace("09:00","05:00").replace("11:00",left[i]),
+                    lesson.replace("11:00","17:00").replace("09:00",right[i]))));
+        }
+        String query = "{\"slot\":" + slot(1,1,1).replace("11:00","10:00") + ",\"weeks\":4}";
+        JsonNode plan = ok(postReq(BASE + "/suggestions", teacher, query));
+        assertThat(plan.path("roomTimeline").size()).isEqualTo(25);
+        assertThat(plan.path("minuteFallback").size()).isEqualTo(1);
+        JsonNode exact = plan.at("/minuteFallback/0");
+        assertThat(exact.path("week").asInt()).isEqualTo(1);
+        assertThat(exact.path("start").asText()).startsWith("10:02");
+        assertThat(exact.path("end").asText()).startsWith("11:02");
+        assertThat(exact.size()).isEqualTo(3);
     }
 
     @Test
@@ -100,6 +980,7 @@ class ScheduleApiTest extends ApiTestSupport {
         JsonNode result = ok(postReq(path, teacher, request));
         assertThat(result.get("sameRoom")).isEmpty();
         assertThat(result.get("roomTimeline")).isEmpty();
+        assertThat(result.get("minuteFallback")).isEmpty();
         assertThat(result.path("roomTooSmall").asBoolean()).isTrue();
         assertThat(result.at("/choices/0/roomId").asText()).isEqualTo("rm1");
         assertThat(result.at("/choices/0/start").asText()).startsWith("11:00");

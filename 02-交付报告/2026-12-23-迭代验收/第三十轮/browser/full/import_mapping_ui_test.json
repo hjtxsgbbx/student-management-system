@@ -1,0 +1,39 @@
+{
+  "sha256": "6a929f1edda173882f1e6c8337b3ddaa9f79a53058c124e8c304ac273839d9ae",
+  "suite": "import_mapping_ui_test",
+  "returnCode": 0,
+  "complete": true,
+  "python": "3.12.8",
+  "playwright": "1.58.0",
+  "pytest": "8.3.4",
+  "requestedChannel": "chromium",
+  "isolatedBrowserPath": true,
+  "utc": "2026-12-23T19:27:45+00:00",
+  "cases": [
+    {
+      "case": "test_reordered_columns_preserve_text_ids_and_stale_draft",
+      "seconds": "4.664",
+      "state": "passed"
+    },
+    {
+      "case": "test_no_header_manual_columns_and_mapping_invalidates_preview",
+      "seconds": "2.886",
+      "state": "passed"
+    },
+    {
+      "case": "test_ambiguous_score_and_inflight_remap",
+      "seconds": "2.708",
+      "state": "passed"
+    },
+    {
+      "case": "test_all_error_rows_download_and_navigation_are_safe[320]",
+      "seconds": "3.433",
+      "state": "passed"
+    },
+    {
+      "case": "test_all_error_rows_download_and_navigation_are_safe[1366]",
+      "seconds": "3.932",
+      "state": "passed"
+    }
+  ]
+}

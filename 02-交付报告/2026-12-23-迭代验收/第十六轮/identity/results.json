@@ -1,0 +1,252 @@
+{
+  "jar": "f3b298fa8dff7dab45386e862c15c90745b4a7a83791b150dd950795e91e6cbd",
+  "fixture": "077c9cbbb50b955ff35a53e11c7984a8236797f29d756623b3992cb2a6d09880",
+  "cases": [
+    {
+      "width": 1440,
+      "height": 900,
+      "events": [
+        [
+          "start",
+          "GET",
+          "/api/auth/options"
+        ],
+        [
+          "start",
+          "GET",
+          "/api/auth/options",
+          200
+        ],
+        [
+          "first",
+          "POST",
+          "/api/auth/login"
+        ],
+        [
+          "first",
+          "POST",
+          "/api/auth/login",
+          200
+        ],
+        [
+          "first",
+          "GET",
+          "/api/me"
+        ],
+        [
+          "first",
+          "GET",
+          "/api/me",
+          401
+        ],
+        [
+          "first",
+          "GET",
+          "/api/auth/options"
+        ],
+        [
+          "first",
+          "GET",
+          "/api/auth/options",
+          200
+        ],
+        [
+          "retry",
+          "POST",
+          "/api/auth/login"
+        ],
+        [
+          "retry",
+          "POST",
+          "/api/auth/login",
+          200
+        ],
+        [
+          "retry",
+          "GET",
+          "/api/me"
+        ],
+        [
+          "retry",
+          "GET",
+          "/api/me",
+          200
+        ],
+        [
+          "retry",
+          "GET",
+          "/api/campus/overview"
+        ],
+        [
+          "retry",
+          "GET",
+          "/api/teacher/gradebook"
+        ],
+        [
+          "retry",
+          "GET",
+          "/api/live"
+        ],
+        [
+          "retry",
+          "GET",
+          "/api/teacher/gradebook",
+          200
+        ],
+        [
+          "retry",
+          "GET",
+          "/api/campus/overview",
+          200
+        ]
+      ],
+      "simulated": 1,
+      "blocked": 0,
+      "pageErrors": 0,
+      "start": "/login",
+      "returned": {
+        "businessMounts": 0,
+        "readingMounts": 1,
+        "hashChanges": 0,
+        "businessRemaining": 0,
+        "alertInViewport": true,
+        "overflow": 0,
+        "route": "/login",
+        "form": true,
+        "ready": true,
+        "message": "登录已过期，请重新登录",
+        "imageSha256": "e0ab75185df5cca467f3bb54fd469fc11c929e02aa0a234c7e40fa5bf30b8f78"
+      },
+      "recovered": {
+        "route": "/teacher/dashboard",
+        "groups": 5,
+        "rail": true,
+        "formRemaining": 0
+      }
+    },
+    {
+      "width": 320,
+      "height": 800,
+      "events": [
+        [
+          "start",
+          "GET",
+          "/api/auth/options"
+        ],
+        [
+          "start",
+          "GET",
+          "/api/auth/options",
+          200
+        ],
+        [
+          "first",
+          "POST",
+          "/api/auth/login"
+        ],
+        [
+          "first",
+          "POST",
+          "/api/auth/login",
+          200
+        ],
+        [
+          "first",
+          "GET",
+          "/api/me"
+        ],
+        [
+          "first",
+          "GET",
+          "/api/me",
+          401
+        ],
+        [
+          "first",
+          "GET",
+          "/api/auth/options"
+        ],
+        [
+          "first",
+          "GET",
+          "/api/auth/options",
+          200
+        ],
+        [
+          "retry",
+          "POST",
+          "/api/auth/login"
+        ],
+        [
+          "retry",
+          "POST",
+          "/api/auth/login",
+          200
+        ],
+        [
+          "retry",
+          "GET",
+          "/api/me"
+        ],
+        [
+          "retry",
+          "GET",
+          "/api/me",
+          200
+        ],
+        [
+          "retry",
+          "GET",
+          "/api/campus/overview"
+        ],
+        [
+          "retry",
+          "GET",
+          "/api/teacher/gradebook"
+        ],
+        [
+          "retry",
+          "GET",
+          "/api/live"
+        ],
+        [
+          "retry",
+          "GET",
+          "/api/teacher/gradebook",
+          200
+        ],
+        [
+          "retry",
+          "GET",
+          "/api/campus/overview",
+          200
+        ]
+      ],
+      "simulated": 1,
+      "blocked": 0,
+      "pageErrors": 0,
+      "start": "/login",
+      "returned": {
+        "businessMounts": 0,
+        "readingMounts": 1,
+        "hashChanges": 0,
+        "businessRemaining": 0,
+        "alertInViewport": true,
+        "overflow": 0,
+        "route": "/login",
+        "form": true,
+        "ready": true,
+        "message": "登录已过期，请重新登录",
+        "imageSha256": "5e3254769386319f75dee612b3b0b46d7a4ec15732a7dae267608863c77c37f4"
+      },
+      "recovered": {
+        "route": "/teacher/dashboard",
+        "groups": 5,
+        "rail": true,
+        "formRemaining": 0
+      }
+    }
+  ],
+  "edge": "159.0.4402.72",
+  "sourceUnchanged": true
+}

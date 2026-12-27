@@ -3,7 +3,7 @@ import pytest
 from playwright.sync_api import expect
 
 from e2e_test import browser  # noqa: F401
-from e2e_test import submit_login
+from e2e_test import TEACHER, submit_login
 from enterprise_ui_test import login
 from campus_test_server import campus_engine, campus_server  # noqa: F401
 
@@ -228,6 +228,452 @@ def test_handoff_and_notice(office, browser, campus_base):
         assert response.value.ok
         page.goto(campus_base + '/#/campus/notices')
         expect(notice).to_contain_text('已读')
+
+
+def test_core_manual_keeps_automatic_rows_unchanged(browser):
+    import os
+    from learning_ui_test import create_course
+    from local_test_server import fixture_args, server_env, test_server as isolated
+
+    with isolated(*fixture_args(), "--app.core-teaching=true", env=server_env(os.environ, True)) as base, \
+            browser.new_context() as ctx:
+        page, other = ctx.new_page(), ctx.new_page()
+        page.set_default_timeout(15000)
+        page.goto(base + "/#/login")
+        login(page, ("teacher01", "123456"))
+        expect(page).to_have_url(base + "/#/teacher/dashboard")
+        fixture = create_course(page, 121)
+        students = fixture["students"]
+        url = base + fixture["url"]
+        route = base + "/#/teacher/courses/" + fixture["course"] + "?group=" + fixture["group"]
+        first = f'[data-student="{students[0]["studentId"]}"]'
+        page.goto(route)
+        other.goto(route)
+        expect(other.locator(first)).to_be_visible()
+        page.fill(first, "0")
+        last_page = url + "?page=2&pageSize=100"
+
+        def corrupt_last(response_route):
+            response = response_route.fetch()
+            body = response.json()
+            assert body["scores"][-1]["studentId"] == students[-1]["studentId"]
+            assert body["scores"][-1]["score"] is None
+            body["scores"][-1]["score"] = 99
+            response_route.fulfill(response=response, json=body)
+
+        def read_back():
+            data = other.evaluate("""async url=>{
+                const a=await api('GET',url+'?page=1&pageSize=100');
+                const b=await api('GET',url+'?page=2&pageSize=100');
+                return [a.version,b.version,...[...a.scores,...b.scores].map(row=>row.score)];
+            }""", fixture["url"])
+            assert data[0] == data[1] and len(data) == 123
+            return data[0], data[2:]
+
+        def save():
+            with page.expect_response(lambda r: r.url == url and r.request.method == "PUT") as sent:
+                page.click("#ws-save")
+            return sent.value
+
+        original = read_back()
+        assert original == (1, [None] * 121)
+        # A consistent version number alone cannot prove an automatically filled mark is correct.
+        page.route(last_page, corrupt_last)
+        rejected = save()
+        after = read_back()
+        assert after == original, (rejected.status, after[0], after[1][0], after[1][-1])
+        assert rejected.status == 409 and rejected.json()["error"] == "UNEXPECTED_SCORE_CHANGE"
+        expect(page.locator("#ws-msg")).to_contain_text("未编辑")
+        expect(page.locator(first)).to_have_value("0")
+        page.unroute(last_page, corrupt_last)
+        saved = save()
+        assert saved.status == 200
+        assert len(saved.request.post_data_json["scores"]) == 121
+        assert saved.request.post_data_json["editedStudentIds"] == [students[0]["studentId"]]
+        expect(page.locator("#class-progress")).to_have_text("1 / 121")
+        assert read_back() == (2, [0] + [None] * 120)
+        other.fill(first, "71")
+        with other.expect_response(lambda r: r.url == url and r.request.method == "PUT") as stale:
+            other.click("#ws-save")
+        assert stale.value.status == 409 and stale.value.json()["error"] == "STALE_VERSION"
+        expect(other.locator(first)).to_have_value("71")
+        other.click("#keep-mine")
+        with other.expect_response(lambda r: r.url == url and r.request.method == "PUT") as retry:
+            other.locator(".decision-dialog [value=accept]").click()
+        assert retry.value.status == 200 and len(retry.value.request.post_data_json["scores"]) == 121
+        page.reload()
+        expect(page.locator(first)).to_have_value("71")
+        assert read_back() == (3, [71] + [None] * 120)
+
+
+def test_core_paste_preserves_other_pages_and_rechecks_stale_preview(browser):
+    import os
+    from learning_ui_test import create_course
+    from local_test_server import fixture_args, server_env, test_server as isolated
+
+    with isolated(*fixture_args(), "--app.core-teaching=true", env=server_env(os.environ, True)) as base, \
+            browser.new_context() as ctx:
+        page = ctx.new_page()
+        page.set_default_timeout(15000)
+        page.goto(base + "/#/login")
+        login(page, ("teacher01", "123456"))
+        expect(page).to_have_url(base + "/#/teacher/dashboard")
+        fixture = create_course(page, 121)
+        students = fixture["students"]
+        url = base + fixture["url"]
+        page.goto(base + "/#/teacher/courses/" + fixture["course"] + "?group=" + fixture["group"])
+        page.get_by_role("button", name="粘贴录分", exact=True).click()
+        field = page.locator("#paste-data")
+        text = students[0]["sno"] + "\t0\n" + students[-1]["sno"] + "\t88.5"
+        field.fill(text)
+        reads = []
+
+        def inconsistent(route):
+            response = route.fetch()
+            body = response.json()
+            reads.append(body["version"])
+            if len(reads) == 2:
+                body["scores"][0]["score"] = 99
+            route.fulfill(response=response, json=body)
+
+        last_page = url + "?page=2&pageSize=100"
+        page.route(last_page, inconsistent)
+        page.click("#paste-review")
+        expect(page.locator("#paste-preview")).to_contain_text("成绩不一致")
+        assert len(reads) == 2 and reads[0] == reads[1]
+        expect(page.locator("#paste-save")).to_be_disabled()
+        expect(field).to_have_value(text)
+        page.unroute(last_page, inconsistent)
+        page.click("#paste-review")
+        expect(page.locator("#paste-preview")).to_contain_text("本班共 121 人")
+        expect(page.locator("#paste-save")).to_be_enabled()
+        # Independently save one unrelated mark on the middle page.
+        other = ctx.new_page()
+        other.goto(page.url)
+        first = other.locator(f'[data-student="{students[0]["studentId"]}"]')
+        expect(first).to_be_visible()
+        other.evaluate("""async ({url,students}) => {
+            const one=await api('GET',url+'?page=1&pageSize=100');
+            const two=await api('GET',url+'?page=2&pageSize=100');
+            const scores=[...one.scores,...two.scores].map(({studentId,score})=>({
+                studentId,score:studentId===students[50].studentId?56.2:score
+            }));
+            await api('PUT',url,{version:one.version,scores});
+        }""", fixture)
+        with page.expect_response(lambda r: r.url == url and r.request.method == "PUT") as stale:
+            page.click("#paste-save")
+        assert stale.value.status == 409
+        expect(field).to_have_value(text)
+        expect(page.locator("#paste-preview")).to_contain_text("重新预览")
+        expect(page.locator("#paste-save")).to_be_disabled()
+        page.click("#paste-review")
+        with page.expect_response(lambda r: r.url == url and r.request.method == "PUT") as retry:
+            page.click("#paste-save")
+        result = retry.value
+        assert result.status == 200, (result.status, result.json().get("error"))
+        sent = result.request.post_data_json
+        assert sent["version"] == stale.value.json()["currentVersion"]
+        assert set(sent["editedStudentIds"]) == {students[i]["studentId"] for i in (0, 120)}
+        assert len(sent["scores"]) == 121
+        assert len({s["studentId"] for s in sent["scores"]}) == 121
+        expect(page.locator("#class-progress")).to_have_text("3 / 121")
+        other.reload()
+        expect(first).to_have_value("0")
+        values = other.evaluate("""async url=>{
+            const one=await api('GET',url+'?page=1&pageSize=100');
+            const two=await api('GET',url+'?page=2&pageSize=100');
+            return Object.fromEntries([...one.scores,...two.scores].map(r=>[r.studentId,r.score]));
+        }""", fixture["url"])
+        expected = {0: 0, 50: 56.2, 120: 88.5}
+        assert values == {row["studentId"]: expected.get(i) for i, row in enumerate(students)}
+
+
+@pytest.mark.parametrize("core,width", [(True, 320), (False, 1280)])
+def test_select_conflicting_students_individually(browser, core, width):
+    import os
+    from local_test_server import fixture_args, server_env, test_server as isolated
+
+    args = (*fixture_args(), "--app.core-teaching=" + str(core).lower())
+    with isolated(*args, env=server_env(os.environ, True)) as base, \
+            browser.new_context(viewport={"width": width, "height": 720}) as ctx:
+        page, other = ctx.new_page(), ctx.new_page()
+        page.set_default_timeout(12_000)
+        other.set_default_timeout(12_000)
+        page.goto(base + "/#/login")
+        login(page, ("teacher01", "123456"))
+        expect(page).to_have_url(base + "/#/teacher/dashboard")
+        sheet = base + "/#/teacher/courses/crs_01?group=grp_01b"
+        page.goto(sheet)
+        other.goto(sheet)
+
+        def field(tab, row):
+            return tab.locator(f'[data-student="stu_020{row}"]')
+
+        for row, mine, theirs in [(1, "72", "0"), (2, "89", "83")]:
+            field(page, row).fill(mine)
+            field(other, row).fill(theirs)
+        other.click("#ws-save")
+        expect(other.locator("#draft-indicator")).to_have_text("已暂存")
+        with page.expect_response(lambda r: r.request.method == "PUT") as stale:
+            page.click("#ws-save")
+        assert stale.value.status == 409
+        version = stale.value.json()["currentVersion"]
+        choices = page.locator("[data-use-server]")
+        expect(choices).to_have_count(2)
+        expect(choices.first).to_have_accessible_name(
+            f"孙悦（2026010201）采用 v{version} 的 0，放弃我填的 72")
+        choices.first.press("Space")
+        choices.last.press("Space")
+        expect(page.locator("#keep-mine")).to_be_disabled()
+        expect(page.locator("#conflict-help")).to_contain_text("无需暂存")
+        choices.last.press("Space")
+        expect(page.locator("#keep-mine")).to_have_text("暂存我的 1 项")
+        page.keyboard.press("Control+s")
+        expect(choices.first).to_be_checked()
+        expect(choices.last).not_to_be_checked()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert page.locator(".score-conflict").evaluate("e => e.scrollWidth <= e.clientWidth + 1")
+        writes = []
+        page.on("request", lambda r: writes.append(r.post_data_json) if r.method == "PUT" else None)
+        page.click("#keep-mine")
+        question = page.locator(".decision-dialog")
+        expect(question).to_contain_text("孙悦（2026010201）保留 0")
+        expect(question).to_contain_text("周航（2026010202）")
+        expect(question).to_contain_text("覆盖这 1 项")
+        question.locator("[value=cancel]").click()
+        expect(field(page, 1)).to_have_value("72")
+        expect(choices.first).to_be_checked()
+        assert not writes
+        if core:
+            field(other, 1).fill("66")
+            other.click("#ws-save")
+            expect(other.locator("#draft-indicator")).to_have_text("已暂存")
+            page.click("#keep-mine")
+            with page.expect_response(lambda r: r.request.method == "PUT") as again:
+                question.locator("[value=accept]").click()
+            assert again.value.status == 409
+            assert writes[0]["version"] == version
+            assert {r["studentId"]: r["score"] for r in writes[0]["scores"]}["stu_0201"] == 0
+            expect(choices.first).not_to_be_checked()
+            expect(field(page, 1)).to_have_value("72")
+            choices.first.check()
+            version += 1
+        page.click("#keep-mine")
+        expected = 66 if core else 0
+        expect(question).to_contain_text(f"孙悦（2026010201）保留 {expected}")
+        question.locator("[value=accept]").click()
+        expect(page.locator("#draft-indicator")).to_have_text("已暂存")
+        assert len(writes) == (2 if core else 1)
+        assert writes[-1]["version"] == version
+        sent = {r["studentId"]: r["score"] for r in writes[-1]["scores"]}
+        assert len(sent) == (4 if core else 1) and sent["stu_0202"] == 89
+        if core:
+            assert sent["stu_0201"] == expected
+        other.reload()
+        for tab in page, other:
+            expect(field(tab, 1)).to_have_value(str(expected))
+            expect(field(tab, 2)).to_have_value("89")
+
+
+@pytest.mark.parametrize("core", [True, False], ids=["classroom", "extended"])
+def test_course_name_edges_and_length_are_checked_before_storage(browser, core):
+    """The raw pasted name must reach validation intact, including the final character."""
+    import os
+    from local_test_server import fixture_args, server_env, test_server as isolated
+
+    flag = "--app.core-teaching=" + str(core).lower()
+    with isolated(*fixture_args(), flag, env=server_env(os.environ, True)) as base, \
+            browser.new_context(viewport={"width": 360, "height": 740}) as ctx:
+        page = ctx.new_page()
+        page.goto(base + "/#/login")
+        login(page, TEACHER)
+        page.goto(base + "/#/teacher/courses")
+        for index, space in enumerate((" ", "\u3000", "\u00a0")):
+            code = f"NAME-{index}"
+            page.click("#new-course")
+            page.fill("#c-code", code)
+            card = page.locator(".course-card").filter(has_text=code)
+            title = ("甲" * 99 + "尾", "课" * 98 + "𠮷末", "𠮷" * 100)[index]
+            for invalid in (space, "\u200b", title + "超"):
+                page.fill("#c-name", invalid)
+                with page.expect_response(lambda r: r.url.endswith("/api/teacher/courses")
+                                          and r.request.method == "POST") as rejected:
+                    page.click("#c-submit")
+                assert rejected.value.status == 400
+                expect(page.locator("#c-name-err")).to_be_visible()
+                expect(page.locator("#c-name")).to_have_value(invalid)
+                expect(card).to_have_count(0)
+            page.fill("#c-name", space + title + space)
+            with page.expect_response(lambda r: r.url.endswith("/api/teacher/courses")
+                                      and r.request.method == "POST") as saved:
+                page.click("#c-submit")
+            assert saved.value.status == 201 and saved.value.json()["name"] == title
+            expect(card).to_contain_text(title)
+            page.reload()
+            expect(card).to_contain_text(title)
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+def test_core_office_preserves_long_titles_and_omits_parallel_sections(browser):
+    import os
+    from local_test_server import fixture_args, server_env, test_server as isolated
+
+    with isolated(*fixture_args(), '--app.core-teaching=true', '--sms.allow-parallel-sections=true',
+                  env=server_env(os.environ, True)) as base, browser.new_context() as ctx:
+        page = ctx.new_page()
+        page.set_default_timeout(12_000)
+        page.goto(base + '/#/login')
+        page.click('#fill-admin')
+        assert submit_login(page, lambda: page.click('#login-btn')) == 'ADMIN'
+        visit(page, 'terms')
+        term = submit(page, 'term', 'terms', title='课堂补充学期', start='2029-01-01', end='2029-06-30')
+        expect(page.locator('tr').filter(has_text='课堂补充学期')).to_have_count(1)
+        form = page.locator('[data-office="offering"]')
+        title = '课' * 98 + '𠮷末'
+        for key, value in [('teacherId','t_01'), ('termId', term['termId'])]:
+            form.locator(f'[name="{key}"]').select_option(value)
+        form.locator('[name=code]').fill('LAB-905')
+        field = form.locator('[name=name]')
+        field.fill(title + '超')
+        expect(field).to_have_value(title + '超')
+        with page.expect_response('**/api/campus/offerings') as rejected:
+            form.locator('button[type=submit]').click()
+        assert rejected.value.status == 400
+        expect(field).to_have_value(title + '超')
+        expect(page.locator('tr').filter(has_text='LAB-905')).to_have_count(0)
+        submit(page, 'offering', 'offerings', name='　' + title + '　')
+        expect(page.locator('tr').filter(has_text='LAB-905')).to_contain_text(title)
+        page.reload()
+        expect(page.locator('tr').filter(has_text='LAB-905')).to_contain_text(title)
+        expect(form.locator('[name=mode] option')).to_have_count(2)
+        expect(form.locator('[name=mode] option[value=archive]')).to_have_count(1)
+        expect(form.locator('[name=mode] option[value=repeat]')).to_have_count(0)
+        page.click('#bulk-offerings')
+        expect(page.locator('#batch-mode option[value=copy]')).to_have_count(0)
+        expect(page.locator('#batch-paste')).to_be_visible()
+
+
+def test_core_teaching_first_screen_and_immutable_identity(browser):
+    import os
+    from local_test_server import fixture_args, server_env, test_server as isolated
+
+    with isolated(*fixture_args(), '--app.core-teaching=true', env=server_env(os.environ, True)) as base, \
+            browser.new_context() as ctx:
+        page = ctx.new_page()
+        page.set_default_timeout(10_000)
+        requested = []
+        page.on("request", lambda req: requested.append(req.url) if "/api/teacher/" in req.url else None)
+        page.goto(base + "/#/login")
+        sends = []
+        page.on("request", lambda r: sends.append(r.method) if r.url == base + "/api/auth/login" else None)
+        page.click("#login-btn")
+        expect(page.locator("#loginName")).to_be_focused()
+        page.fill("#loginName", "teacher01")
+        page.click("#login-btn")
+        expect(page.locator("#password")).to_be_focused()
+        assert not sends
+        page.fill("#password", "wrong-demo-input")
+        with page.expect_response("**/api/auth/login") as denied:
+            page.evaluate("""()=>{
+                const button=document.getElementById('login-btn');
+                button.click();
+                if (!button.disabled) throw Error("登录未锁定");
+                button.form.requestSubmit();
+            }""")
+        assert denied.value.status == 401 and denied.value.json()["error"] == "BAD_CREDENTIALS"
+        expect(page.locator("#password")).to_have_value("")
+        expect(page.locator("#loginName")).to_have_value("teacher01")
+        assert sends == ["POST"]
+        login(page, ("teacher01", "123456"))
+        expect(page).to_have_url(base + "/#/teacher/dashboard")
+        cards = page.locator(".core-entries a")
+        expect(cards).to_have_count(2)
+        expect(cards.first).to_contain_text("我的课程")
+        expect(cards.last).to_contain_text("班级与学生目录")
+        first, second = cards.evaluate_all("nodes => nodes.map(node => node.getBoundingClientRect().toJSON())")
+        assert first["y"] == second["y"] and abs(first["width"] - second["width"]) <= 1
+        assert not requested
+        page.set_viewport_size({"width": 320, "height": 568})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        cards.first.press("Enter")
+        page.click("#new-course")
+        expect(page.locator(".modal")).to_contain_text("创建后不能修改")
+        page.fill("#c-code", "CORE-101")
+        page.fill("#c-name", "课程原名")
+        with page.expect_response("**/api/teacher/courses") as create:
+            page.click("#c-submit")
+        course = create.value.json()["courseId"]
+        card = page.locator(".course-card").filter(has_text="CORE-101")
+        expect(card).to_contain_text("课程原名")
+        expect(page.locator("[data-edit-course]")).to_have_count(0)
+        expect(card.locator("[data-edit-cover]")).to_have_count(1)
+        response = page.request.put(base + "/api/teacher/courses/" + course,
+                                    headers=page.evaluate("Store.headers()"),
+                                    data={"expectedCode": "CORE-101", "expectedName": "课程原名",
+                                          "code": "CORE-102", "name": "另一个课程名"})
+        assert response.status == 409 and response.json()["error"] == "COURSE_IDENTITY_LOCKED"
+        page.reload()
+        expect(card).to_contain_text("课程原名")
+        page.goto(base + "/#/teacher/dashboard")
+        cards.last.press("Enter")
+        expect(page).to_have_url(base + "/#/teacher/classes")
+        page.set_viewport_size({"width": 1280, "height": 880})
+        sheet = base + '/#/teacher/courses/crs_01?group=grp_01b'
+        page.goto(sheet)
+        other = ctx.new_page()
+        other.goto(sheet)
+        first = page.locator('[data-student="stu_0201"]')
+        second = other.locator('[data-student="stu_0202"]')
+        first.fill('78')
+        second.fill('97')
+        with other.expect_request(lambda r: r.method == 'PUT') as sent:
+            other.click('#ws-save')
+        assert len(sent.value.post_data_json["scores"]) == 4
+        expect(other.locator('#draft-indicator')).to_have_text('已暂存')
+        with page.expect_response(lambda r: r.request.method == 'PUT') as outdated:
+            page.click('#ws-save')
+        assert outdated.value.status == 409
+        expect(first).to_have_value('78')
+        page.click('#preview-latest')
+        expect(page.locator('#latest-snapshot')).to_contain_text('97')
+        with page.expect_request(lambda r: r.method == 'PUT') as retry:
+            page.click('#keep-mine')
+        scores = {r["studentId"]: r["score"] for r in retry.value.post_data_json["scores"]}
+        assert len(scores) == 4 and scores["stu_0201"] == 78 and scores["stu_0202"] == 97
+        expect(page.locator('#draft-indicator')).to_have_text('已暂存')
+        other.reload()
+        expect(other.locator('[data-student="stu_0201"]')).to_have_value('78')
+        expect(second).to_have_value('97')
+        other.close()
+        page.goto(base + "/#/teacher/dashboard")
+        expect(cards).to_have_count(2)
+        revoked = page.request.post(base + "/api/auth/logout", headers=page.evaluate("Store.headers()"))
+        assert revoked.ok
+        requested.clear()
+        with page.expect_response("**/api/me") as expired:
+            page.reload()
+        assert expired.value.status == 401
+        expect(page).to_have_url(base + "/#/login")
+        expect(cards).to_have_count(0)
+        expect(page.locator("#login-err")).to_contain_text("过期")
+        assert not requested
+        with browser.new_context() as student_ctx:
+            student = student_ctx.new_page()
+            loads = []
+            student.on("request", lambda req: loads.append(req.url) if "/api/student/" in req.url else None)
+            student.goto(base + "/#/login")
+            login(student, ("s2026010101", "123456"))
+            expect(student).to_have_url(base + "/#/student/grades")
+            expect(student.locator(".results-list .student-courses")).to_be_visible()
+            expect(student).to_have_title("我的成绩 · 基础教学 · 学序 Folio")
+            expect(student.locator(".results-list")).to_contain_text("JavaWeb 应用开发")
+            assert loads == [base + "/api/student/courses?includeProfile=true"]
+            expect(student.locator(".rail a")).to_have_count(1)
+            expect(student.locator(".results-list a")).to_have_count(0)
+            expect(student.locator(".study-kicker")).to_contain_text("2026010101")
+            student.locator("#student-status").select_option("UNPUBLISHED")
+            expect(student.locator("#student-status")).to_have_value("UNPUBLISHED")
+            assert len(loads) == 1
 
 
 def test_course_edits_and_full_code_across_terms(office, browser, campus_base):

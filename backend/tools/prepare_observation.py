@@ -76,7 +76,7 @@ def trial_sample(audit, teacher, slot):
     return {"start": slot["start"], "end": slot["end"], "grid": grid, "expected": nearest}
 
 
-def write_trial(output, digest, samples):
+def write_trial(output, digest, samples, *, field=False):
     folder = Path(__file__).resolve().parent
     try:
         version = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=folder,
@@ -87,19 +87,24 @@ def write_trial(output, digest, samples):
             version += "（本地有修改）"
     except (OSError, subprocess.CalledProcessError):
         version = "无 Git 信息"
-    data = {"samples": samples, "sha": digest, "checkout": version, "sheetId": uuid4().hex}
+    data = {"samples": samples, "sha": digest, "checkout": version, "sheetId": uuid4().hex,
+            "field": field}
     template = (folder / "trial.html").read_text(encoding="utf-8")
     encoded = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(template.replace("<!--TRIAL_DATA-->", encoded), encoding="utf-8")
+    # A second run may claim the path while the JVM is still preparing the samples.
+    with output.open("x", encoding="utf-8") as handle:
+        handle.write(template.replace("<!--TRIAL_DATA-->", encoded))
     print("50 个起点逐周预检与时段建议一致。用浏览器打开", output.resolve())
+    print("现场表，仅用于本次教学库。请在结束前导出。" if field else
+          "演练表，不计入现场结果。现场试用请加 --serve，使用新生成的表。")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--jar", type=Path, required=True)
     parser.add_argument("--serve", action="store_true", help="keep the verified fixture open until Enter")
-    parser.add_argument("--trial-html", type=Path, help="只准备排课，生成两人交叉试用的离线 HTML 记录表")
+    parser.add_argument("--trial-html", type=Path, help="新建排课演练表，加 --serve 生成现场表，不覆盖原表")
     args = parser.parse_args()
     if not __debug__:
         raise RuntimeError("Observation setup requires Python assertions enabled")
@@ -107,6 +112,9 @@ def main():
     if args.trial_html and (args.trial_html.suffix.lower() != ".html"
                             or args.trial_html.resolve() in (jar, Path(__file__).with_name("trial.html").resolve())):
         parser.error("请指定单独的 .html 输出文件")
+    collision = f"路径已存在，原表需留作复核。请为 --trial-html 指定新文件名。当前路径为 {args.trial_html}"
+    if args.trial_html and args.trial_html.exists():
+        parser.error(collision)
     assert_runtime_fixture_free(jar)
     digest = sha256(jar.read_bytes()).hexdigest()
     with test_server(*fixture_args(), "--management.endpoints.web.exposure.include=health,mappings",
@@ -124,7 +132,10 @@ def main():
             assert before == audit.call("GET", "/schedule", teacher)["sessions"]
             if sha256(jar.read_bytes()).hexdigest() != digest:
                 raise RuntimeError("试用期间构建包发生变化，请重新生成记录表")
-            write_trial(args.trial_html, digest, samples)
+            try:
+                write_trial(args.trial_html, digest, samples, field=args.serve)
+            except FileExistsError:
+                parser.error(collision)
         if args.serve:
             print("请仅在本机浏览器访问", base, "并使用教学账号 teacher01。请勿输入真实信息。")
             input("按回车结束并销毁本轮临时库。")

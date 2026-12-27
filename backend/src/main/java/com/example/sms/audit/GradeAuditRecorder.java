@@ -31,7 +31,7 @@ public class GradeAuditRecorder {
         for (ScoreInput input : inputs) {
             BigDecimal previous = before.get(input.studentId()).getScore();
             BigDecimal next = input.score();
-            if (previous == null ? next == null : next != null && previous.compareTo(next) == 0) continue;
+            if (!input.differsFrom(previous)) continue;
             write(GradeAuditAction.SCORE_CHANGED, teacherId, sheet, input.studentId(), previous, next,
                     null, null, sheet.getVersion(), sheet.getVersion() + 1, now, requestId);
         }

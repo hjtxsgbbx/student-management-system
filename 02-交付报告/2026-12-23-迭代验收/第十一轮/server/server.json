@@ -1,0 +1,57 @@
+{
+  "day": "2026-12-23",
+  "before": {},
+  "samples": [
+    {
+      "dayOffset": -1,
+      "date": "2026-12-22",
+      "sampled": "19:35:32.1566068",
+      "choices": [],
+      "available": 0,
+      "status": 409,
+      "response": {
+        "code": 409,
+        "error": "APPLICATION_CHANGED",
+        "message": "安排已变更、已冻结或时段无效，请核对后重新提交"
+      },
+      "ledger": {}
+    },
+    {
+      "dayOffset": 0,
+      "date": "2026-12-23",
+      "sampled": "19:35:32.5032053",
+      "choices": [],
+      "available": 0,
+      "status": 409,
+      "response": {
+        "code": 409,
+        "error": "APPLICATION_CHANGED",
+        "message": "安排已变更、已冻结或时段无效，请核对后重新提交"
+      },
+      "ledger": {}
+    },
+    {
+      "dayOffset": 1,
+      "date": "2026-12-24",
+      "sampled": "19:35:32.6327518",
+      "choices": [
+        "00:00",
+        "00:15",
+        "00:30"
+      ],
+      "available": 13,
+      "status": 200,
+      "response": {
+        "status": "OFFICE",
+        "id": "15def889bcb746bdaea2678e0cfa3577"
+      },
+      "ledger": {
+        "15def889bcb746bdaea2678e0cfa3577": "OFFICE"
+      }
+    }
+  ],
+  "timetableUnchanged": true,
+  "jar": "16ea471955efb4824143347e4dd81d7d12316973782249d2cab8bfd96dca730c",
+  "clockOverriddenInBrowser": false,
+  "edge": "159.0.4402.72"
+}

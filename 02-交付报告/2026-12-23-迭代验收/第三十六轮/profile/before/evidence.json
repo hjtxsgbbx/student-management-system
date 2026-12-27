@@ -1,0 +1,3884 @@
+{
+  "stage": "before",
+  "jar": "d75f6747d23dbf2d7588247eb8e4adc51d9d33b495b1a3905f1fbe0f323b89d3",
+  "fixture": "077c9cbbb50b955ff35a53e11c7984a8236797f29d756623b3992cb2a6d09880",
+  "script": "a84793c0f36d0c3269278112045d2319302345a62ed4bd7aebd983c477a6362e",
+  "browser": "159.0.4402.72",
+  "engine": "msedge",
+  "db": "H2",
+  "utc": "2026-12-24T00:25:02.307110+00:00",
+  "playwright": "1.65.1",
+  "visits": [
+    {
+      "width": 320,
+      "accountMatches": true,
+      "controls": {
+        "report": {
+          "courses": {
+            "http": 200,
+            "total": 4,
+            "filter": null,
+            "matchedOf": null
+          },
+          "profile": {
+            "http": 200,
+            "fields": {
+              "studentId": "same",
+              "name": "same",
+              "sno": "same",
+              "classId": "same",
+              "className": "same",
+              "classLabel": "absent"
+            }
+          },
+          "retry": "",
+          "warning": "",
+          "networkFailure": false,
+          "pageErrors": [],
+          "pending": 0,
+          "skeleton": 0,
+          "layout": [
+            320,
+            320
+          ],
+          "printButton": 1,
+          "printCalls": 1,
+          "papers": 1,
+          "articles": 0,
+          "scores": [
+            "42.0",
+            "0.0"
+          ],
+          "visibleScores": 2,
+          "rows": [
+            [
+              "DB-201",
+              "42.0",
+              "未通过"
+            ],
+            [
+              "PY-301",
+              "0.0",
+              "未通过"
+            ]
+          ],
+          "printRows": 2,
+          "nameShown": true,
+          "snoShown": true,
+          "affiliation": "assigned"
+        },
+        "detail": {
+          "courses": {
+            "http": 200,
+            "total": 4,
+            "filter": null,
+            "matchedOf": null
+          },
+          "profile": {
+            "http": 200,
+            "fields": {
+              "studentId": "same",
+              "name": "same",
+              "sno": "same",
+              "classId": "same",
+              "className": "same",
+              "classLabel": "absent"
+            }
+          },
+          "retry": "",
+          "warning": "",
+          "networkFailure": false,
+          "pageErrors": [],
+          "pending": 0,
+          "skeleton": 0,
+          "layout": [
+            320,
+            320
+          ],
+          "printButton": 0,
+          "printCalls": 0,
+          "papers": 0,
+          "articles": 1,
+          "scores": [
+            "42.0"
+          ],
+          "visibleScores": 1,
+          "missing": 0,
+          "codes": [
+            "DB-201"
+          ],
+          "nameShown": true,
+          "snoShown": true,
+          "affiliation": "assigned"
+        },
+        "today": {
+          "courses": {
+            "http": 200,
+            "total": 4,
+            "filter": null,
+            "matchedOf": null
+          },
+          "retry": "",
+          "warning": "",
+          "networkFailure": false,
+          "pageErrors": [],
+          "pending": 0,
+          "skeleton": 0,
+          "layout": [
+            320,
+            320
+          ],
+          "printButton": 0,
+          "printCalls": 0,
+          "papers": 0,
+          "articles": 0,
+          "scores": [
+            "42.0"
+          ],
+          "visibleScores": 1,
+          "days": 7,
+          "reminders": 1,
+          "links": [
+            "DB-201"
+          ],
+          "empty": 0
+        }
+      },
+      "observations": [
+        {
+          "view": "report",
+          "case": "noContent",
+          "attempt": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 204,
+              "fields": "noContent"
+            },
+            "retry": "重试",
+            "warning": "Cannot read properties of null (reading 'name')\n连接失败",
+            "networkFailure": true,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "printButton": 0,
+            "printCalls": 0,
+            "papers": 0,
+            "articles": 0,
+            "scores": [],
+            "visibleScores": 0,
+            "rows": [],
+            "printRows": 0,
+            "nameShown": false,
+            "snoShown": false,
+            "affiliation": "absent"
+          },
+          "method": "retry",
+          "recovery": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "printButton": 1,
+            "printCalls": 1,
+            "papers": 1,
+            "articles": 0,
+            "scores": [
+              "42.0",
+              "0.0"
+            ],
+            "visibleScores": 2,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ],
+            "printRows": 2,
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "assigned"
+          }
+        },
+        {
+          "view": "report",
+          "case": "object",
+          "attempt": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "absent",
+                "name": "absent",
+                "sno": "absent",
+                "classId": "absent",
+                "className": "absent",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "printButton": 1,
+            "printCalls": 1,
+            "papers": 1,
+            "articles": 0,
+            "scores": [
+              "42.0",
+              "0.0"
+            ],
+            "visibleScores": 2,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ],
+            "printRows": 2,
+            "nameShown": false,
+            "snoShown": false,
+            "affiliation": "unassigned"
+          },
+          "method": "reopen",
+          "recovery": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "printButton": 1,
+            "printCalls": 1,
+            "papers": 1,
+            "articles": 0,
+            "scores": [
+              "42.0",
+              "0.0"
+            ],
+            "visibleScores": 2,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ],
+            "printRows": 2,
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "assigned"
+          }
+        },
+        {
+          "view": "report",
+          "case": "noName",
+          "attempt": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "absent",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "printButton": 1,
+            "printCalls": 1,
+            "papers": 1,
+            "articles": 0,
+            "scores": [
+              "42.0",
+              "0.0"
+            ],
+            "visibleScores": 2,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ],
+            "printRows": 2,
+            "nameShown": false,
+            "snoShown": true,
+            "affiliation": "assigned"
+          },
+          "method": "reopen",
+          "recovery": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "printButton": 1,
+            "printCalls": 1,
+            "papers": 1,
+            "articles": 0,
+            "scores": [
+              "42.0",
+              "0.0"
+            ],
+            "visibleScores": 2,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ],
+            "printRows": 2,
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "assigned"
+          }
+        },
+        {
+          "view": "report",
+          "case": "emptySno",
+          "attempt": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "empty",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "printButton": 1,
+            "printCalls": 1,
+            "papers": 1,
+            "articles": 0,
+            "scores": [
+              "42.0",
+              "0.0"
+            ],
+            "visibleScores": 2,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ],
+            "printRows": 2,
+            "nameShown": true,
+            "snoShown": false,
+            "affiliation": "assigned"
+          },
+          "method": "reopen",
+          "recovery": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "printButton": 1,
+            "printCalls": 1,
+            "papers": 1,
+            "articles": 0,
+            "scores": [
+              "42.0",
+              "0.0"
+            ],
+            "visibleScores": 2,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ],
+            "printRows": 2,
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "assigned"
+          }
+        },
+        {
+          "view": "report",
+          "case": "noClass",
+          "attempt": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "null",
+                "className": "null",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "printButton": 1,
+            "printCalls": 1,
+            "papers": 1,
+            "articles": 0,
+            "scores": [
+              "42.0",
+              "0.0"
+            ],
+            "visibleScores": 2,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ],
+            "printRows": 2,
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "unassigned"
+          },
+          "method": "reopen",
+          "recovery": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "printButton": 1,
+            "printCalls": 1,
+            "papers": 1,
+            "articles": 0,
+            "scores": [
+              "42.0",
+              "0.0"
+            ],
+            "visibleScores": 2,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ],
+            "printRows": 2,
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "assigned"
+          }
+        },
+        {
+          "view": "report",
+          "case": "foreignId",
+          "attempt": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "different",
+                "name": "same",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "printButton": 1,
+            "printCalls": 1,
+            "papers": 1,
+            "articles": 0,
+            "scores": [
+              "42.0",
+              "0.0"
+            ],
+            "visibleScores": 2,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ],
+            "printRows": 2,
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "assigned"
+          },
+          "method": "reopen",
+          "recovery": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "printButton": 1,
+            "printCalls": 1,
+            "papers": 1,
+            "articles": 0,
+            "scores": [
+              "42.0",
+              "0.0"
+            ],
+            "visibleScores": 2,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ],
+            "printRows": 2,
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "assigned"
+          }
+        },
+        {
+          "view": "report",
+          "case": "classConflict",
+          "attempt": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "unassigned"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "printButton": 1,
+            "printCalls": 1,
+            "papers": 1,
+            "articles": 0,
+            "scores": [
+              "42.0",
+              "0.0"
+            ],
+            "visibleScores": 2,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ],
+            "printRows": 2,
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "assigned"
+          },
+          "method": "reopen",
+          "recovery": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "printButton": 1,
+            "printCalls": 1,
+            "papers": 1,
+            "articles": 0,
+            "scores": [
+              "42.0",
+              "0.0"
+            ],
+            "visibleScores": 2,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ],
+            "printRows": 2,
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "assigned"
+          }
+        },
+        {
+          "view": "report",
+          "case": "unassigned",
+          "attempt": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "null",
+                "className": "null",
+                "classLabel": "unassigned"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "printButton": 1,
+            "printCalls": 1,
+            "papers": 1,
+            "articles": 0,
+            "scores": [
+              "42.0",
+              "0.0"
+            ],
+            "visibleScores": 2,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ],
+            "printRows": 2,
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "unassigned"
+          }
+        },
+        {
+          "view": "report",
+          "case": "subset",
+          "attempt": {
+            "courses": {
+              "http": 200,
+              "total": 2,
+              "filter": "FAILED",
+              "matchedOf": 4
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "重试",
+            "warning": "课程数据不完整或存在冲突，请重试。\n连接失败",
+            "networkFailure": true,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "printButton": 0,
+            "printCalls": 0,
+            "papers": 0,
+            "articles": 0,
+            "scores": [],
+            "visibleScores": 0,
+            "rows": [],
+            "printRows": 0,
+            "nameShown": false,
+            "snoShown": false,
+            "affiliation": "absent"
+          },
+          "method": "retry",
+          "recovery": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "printButton": 1,
+            "printCalls": 1,
+            "papers": 1,
+            "articles": 0,
+            "scores": [
+              "42.0",
+              "0.0"
+            ],
+            "visibleScores": 2,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ],
+            "printRows": 2,
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "assigned"
+          }
+        },
+        {
+          "view": "detail",
+          "case": "noContent",
+          "attempt": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 204,
+              "fields": "noContent"
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [
+              "TypeError"
+            ],
+            "pending": 0,
+            "skeleton": 3,
+            "layout": [
+              320,
+              320
+            ],
+            "printButton": 0,
+            "printCalls": 0,
+            "papers": 0,
+            "articles": 0,
+            "scores": [],
+            "visibleScores": 0,
+            "missing": 0,
+            "codes": [],
+            "nameShown": false,
+            "snoShown": false,
+            "affiliation": "absent"
+          },
+          "method": "reopen",
+          "recovery": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "printButton": 0,
+            "printCalls": 0,
+            "papers": 0,
+            "articles": 1,
+            "scores": [
+              "42.0"
+            ],
+            "visibleScores": 1,
+            "missing": 0,
+            "codes": [
+              "DB-201"
+            ],
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "assigned"
+          }
+        },
+        {
+          "view": "detail",
+          "case": "object",
+          "attempt": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "absent",
+                "name": "absent",
+                "sno": "absent",
+                "classId": "absent",
+                "className": "absent",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "printButton": 0,
+            "printCalls": 0,
+            "papers": 0,
+            "articles": 1,
+            "scores": [
+              "42.0"
+            ],
+            "visibleScores": 1,
+            "missing": 0,
+            "codes": [
+              "DB-201"
+            ],
+            "nameShown": false,
+            "snoShown": false,
+            "affiliation": "unassigned"
+          },
+          "method": "reopen",
+          "recovery": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "printButton": 0,
+            "printCalls": 0,
+            "papers": 0,
+            "articles": 1,
+            "scores": [
+              "42.0"
+            ],
+            "visibleScores": 1,
+            "missing": 0,
+            "codes": [
+              "DB-201"
+            ],
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "assigned"
+          }
+        },
+        {
+          "view": "detail",
+          "case": "noName",
+          "attempt": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "absent",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "printButton": 0,
+            "printCalls": 0,
+            "papers": 0,
+            "articles": 1,
+            "scores": [
+              "42.0"
+            ],
+            "visibleScores": 1,
+            "missing": 0,
+            "codes": [
+              "DB-201"
+            ],
+            "nameShown": false,
+            "snoShown": true,
+            "affiliation": "assigned"
+          },
+          "method": "reopen",
+          "recovery": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "printButton": 0,
+            "printCalls": 0,
+            "papers": 0,
+            "articles": 1,
+            "scores": [
+              "42.0"
+            ],
+            "visibleScores": 1,
+            "missing": 0,
+            "codes": [
+              "DB-201"
+            ],
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "assigned"
+          }
+        },
+        {
+          "view": "detail",
+          "case": "emptySno",
+          "attempt": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "empty",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "printButton": 0,
+            "printCalls": 0,
+            "papers": 0,
+            "articles": 1,
+            "scores": [
+              "42.0"
+            ],
+            "visibleScores": 1,
+            "missing": 0,
+            "codes": [
+              "DB-201"
+            ],
+            "nameShown": true,
+            "snoShown": false,
+            "affiliation": "assigned"
+          },
+          "method": "reopen",
+          "recovery": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "printButton": 0,
+            "printCalls": 0,
+            "papers": 0,
+            "articles": 1,
+            "scores": [
+              "42.0"
+            ],
+            "visibleScores": 1,
+            "missing": 0,
+            "codes": [
+              "DB-201"
+            ],
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "assigned"
+          }
+        },
+        {
+          "view": "detail",
+          "case": "noClass",
+          "attempt": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "null",
+                "className": "null",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "printButton": 0,
+            "printCalls": 0,
+            "papers": 0,
+            "articles": 1,
+            "scores": [
+              "42.0"
+            ],
+            "visibleScores": 1,
+            "missing": 0,
+            "codes": [
+              "DB-201"
+            ],
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "unassigned"
+          },
+          "method": "reopen",
+          "recovery": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "printButton": 0,
+            "printCalls": 0,
+            "papers": 0,
+            "articles": 1,
+            "scores": [
+              "42.0"
+            ],
+            "visibleScores": 1,
+            "missing": 0,
+            "codes": [
+              "DB-201"
+            ],
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "assigned"
+          }
+        },
+        {
+          "view": "detail",
+          "case": "foreignId",
+          "attempt": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "different",
+                "name": "same",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "printButton": 0,
+            "printCalls": 0,
+            "papers": 0,
+            "articles": 1,
+            "scores": [
+              "42.0"
+            ],
+            "visibleScores": 1,
+            "missing": 0,
+            "codes": [
+              "DB-201"
+            ],
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "assigned"
+          },
+          "method": "reopen",
+          "recovery": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "printButton": 0,
+            "printCalls": 0,
+            "papers": 0,
+            "articles": 1,
+            "scores": [
+              "42.0"
+            ],
+            "visibleScores": 1,
+            "missing": 0,
+            "codes": [
+              "DB-201"
+            ],
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "assigned"
+          }
+        },
+        {
+          "view": "detail",
+          "case": "classConflict",
+          "attempt": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "unassigned"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "printButton": 0,
+            "printCalls": 0,
+            "papers": 0,
+            "articles": 1,
+            "scores": [
+              "42.0"
+            ],
+            "visibleScores": 1,
+            "missing": 0,
+            "codes": [
+              "DB-201"
+            ],
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "assigned"
+          },
+          "method": "reopen",
+          "recovery": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "printButton": 0,
+            "printCalls": 0,
+            "papers": 0,
+            "articles": 1,
+            "scores": [
+              "42.0"
+            ],
+            "visibleScores": 1,
+            "missing": 0,
+            "codes": [
+              "DB-201"
+            ],
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "assigned"
+          }
+        },
+        {
+          "view": "detail",
+          "case": "unassigned",
+          "attempt": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "null",
+                "className": "null",
+                "classLabel": "unassigned"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "printButton": 0,
+            "printCalls": 0,
+            "papers": 0,
+            "articles": 1,
+            "scores": [
+              "42.0"
+            ],
+            "visibleScores": 1,
+            "missing": 0,
+            "codes": [
+              "DB-201"
+            ],
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "unassigned"
+          }
+        },
+        {
+          "view": "detail",
+          "case": "subset",
+          "attempt": {
+            "courses": {
+              "http": 200,
+              "total": 2,
+              "filter": "FAILED",
+              "matchedOf": 4
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "重试",
+            "warning": "课程数据不完整或存在冲突，请重试。\n连接失败",
+            "networkFailure": true,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "printButton": 0,
+            "printCalls": 0,
+            "papers": 0,
+            "articles": 0,
+            "scores": [],
+            "visibleScores": 0,
+            "missing": 0,
+            "codes": [],
+            "nameShown": false,
+            "snoShown": false,
+            "affiliation": "absent"
+          },
+          "method": "retry",
+          "recovery": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "printButton": 0,
+            "printCalls": 0,
+            "papers": 0,
+            "articles": 1,
+            "scores": [
+              "42.0"
+            ],
+            "visibleScores": 1,
+            "missing": 0,
+            "codes": [
+              "DB-201"
+            ],
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "assigned"
+          }
+        },
+        {
+          "view": "today",
+          "case": "subset",
+          "attempt": {
+            "courses": {
+              "http": 200,
+              "total": 2,
+              "filter": "FAILED",
+              "matchedOf": 4
+            },
+            "retry": "重试",
+            "warning": "课程数据不完整或存在冲突，请重试。\n连接失败",
+            "networkFailure": true,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "printButton": 0,
+            "printCalls": 0,
+            "papers": 0,
+            "articles": 0,
+            "scores": [],
+            "visibleScores": 0,
+            "days": 7,
+            "reminders": 0,
+            "links": [],
+            "empty": 0
+          },
+          "method": "retry",
+          "recovery": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              320,
+              320
+            ],
+            "printButton": 0,
+            "printCalls": 0,
+            "papers": 0,
+            "articles": 0,
+            "scores": [
+              "42.0"
+            ],
+            "visibleScores": 1,
+            "days": 7,
+            "reminders": 1,
+            "links": [
+              "DB-201"
+            ],
+            "empty": 0
+          }
+        }
+      ],
+      "full": [
+        [
+          "JAVA2026A",
+          null
+        ],
+        [
+          "WEB-101",
+          null
+        ],
+        [
+          "DB-201",
+          42.0
+        ],
+        [
+          "PY-301",
+          0.0
+        ]
+      ],
+      "subset": [
+        "DB-201",
+        "PY-301"
+      ],
+      "photos": {
+        "320-object.png": "c5cf4b3f54046b59e349c8f0e1457955829e97421561830bac35c2fc53cd2206",
+        "320-recovered.png": "b708f3ffd42cff7d360514003719cd2b4f737dc2559aea459a7b55bd65bae45c"
+      },
+      "faults": []
+    },
+    {
+      "width": 1280,
+      "accountMatches": true,
+      "controls": {
+        "report": {
+          "courses": {
+            "http": 200,
+            "total": 4,
+            "filter": null,
+            "matchedOf": null
+          },
+          "profile": {
+            "http": 200,
+            "fields": {
+              "studentId": "same",
+              "name": "same",
+              "sno": "same",
+              "classId": "same",
+              "className": "same",
+              "classLabel": "absent"
+            }
+          },
+          "retry": "",
+          "warning": "",
+          "networkFailure": false,
+          "pageErrors": [],
+          "pending": 0,
+          "skeleton": 0,
+          "layout": [
+            1280,
+            1280
+          ],
+          "printButton": 1,
+          "printCalls": 1,
+          "papers": 1,
+          "articles": 0,
+          "scores": [
+            "42.0",
+            "0.0"
+          ],
+          "visibleScores": 2,
+          "rows": [
+            [
+              "DB-201",
+              "42.0",
+              "未通过"
+            ],
+            [
+              "PY-301",
+              "0.0",
+              "未通过"
+            ]
+          ],
+          "printRows": 2,
+          "nameShown": true,
+          "snoShown": true,
+          "affiliation": "assigned"
+        },
+        "detail": {
+          "courses": {
+            "http": 200,
+            "total": 4,
+            "filter": null,
+            "matchedOf": null
+          },
+          "profile": {
+            "http": 200,
+            "fields": {
+              "studentId": "same",
+              "name": "same",
+              "sno": "same",
+              "classId": "same",
+              "className": "same",
+              "classLabel": "absent"
+            }
+          },
+          "retry": "",
+          "warning": "",
+          "networkFailure": false,
+          "pageErrors": [],
+          "pending": 0,
+          "skeleton": 0,
+          "layout": [
+            1280,
+            1280
+          ],
+          "printButton": 0,
+          "printCalls": 0,
+          "papers": 0,
+          "articles": 1,
+          "scores": [
+            "42.0"
+          ],
+          "visibleScores": 1,
+          "missing": 0,
+          "codes": [
+            "DB-201"
+          ],
+          "nameShown": true,
+          "snoShown": true,
+          "affiliation": "assigned"
+        },
+        "today": {
+          "courses": {
+            "http": 200,
+            "total": 4,
+            "filter": null,
+            "matchedOf": null
+          },
+          "retry": "",
+          "warning": "",
+          "networkFailure": false,
+          "pageErrors": [],
+          "pending": 0,
+          "skeleton": 0,
+          "layout": [
+            1280,
+            1280
+          ],
+          "printButton": 0,
+          "printCalls": 0,
+          "papers": 0,
+          "articles": 0,
+          "scores": [
+            "42.0"
+          ],
+          "visibleScores": 1,
+          "days": 7,
+          "reminders": 1,
+          "links": [
+            "DB-201"
+          ],
+          "empty": 0
+        }
+      },
+      "observations": [
+        {
+          "view": "report",
+          "case": "noContent",
+          "attempt": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 204,
+              "fields": "noContent"
+            },
+            "retry": "重试",
+            "warning": "Cannot read properties of null (reading 'name')\n连接失败",
+            "networkFailure": true,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "printButton": 0,
+            "printCalls": 0,
+            "papers": 0,
+            "articles": 0,
+            "scores": [],
+            "visibleScores": 0,
+            "rows": [],
+            "printRows": 0,
+            "nameShown": false,
+            "snoShown": false,
+            "affiliation": "absent"
+          },
+          "method": "retry",
+          "recovery": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "printButton": 1,
+            "printCalls": 1,
+            "papers": 1,
+            "articles": 0,
+            "scores": [
+              "42.0",
+              "0.0"
+            ],
+            "visibleScores": 2,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ],
+            "printRows": 2,
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "assigned"
+          }
+        },
+        {
+          "view": "report",
+          "case": "object",
+          "attempt": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "absent",
+                "name": "absent",
+                "sno": "absent",
+                "classId": "absent",
+                "className": "absent",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "printButton": 1,
+            "printCalls": 1,
+            "papers": 1,
+            "articles": 0,
+            "scores": [
+              "42.0",
+              "0.0"
+            ],
+            "visibleScores": 2,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ],
+            "printRows": 2,
+            "nameShown": false,
+            "snoShown": false,
+            "affiliation": "unassigned"
+          },
+          "method": "reopen",
+          "recovery": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "printButton": 1,
+            "printCalls": 1,
+            "papers": 1,
+            "articles": 0,
+            "scores": [
+              "42.0",
+              "0.0"
+            ],
+            "visibleScores": 2,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ],
+            "printRows": 2,
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "assigned"
+          }
+        },
+        {
+          "view": "report",
+          "case": "noName",
+          "attempt": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "absent",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "printButton": 1,
+            "printCalls": 1,
+            "papers": 1,
+            "articles": 0,
+            "scores": [
+              "42.0",
+              "0.0"
+            ],
+            "visibleScores": 2,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ],
+            "printRows": 2,
+            "nameShown": false,
+            "snoShown": true,
+            "affiliation": "assigned"
+          },
+          "method": "reopen",
+          "recovery": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "printButton": 1,
+            "printCalls": 1,
+            "papers": 1,
+            "articles": 0,
+            "scores": [
+              "42.0",
+              "0.0"
+            ],
+            "visibleScores": 2,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ],
+            "printRows": 2,
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "assigned"
+          }
+        },
+        {
+          "view": "report",
+          "case": "emptySno",
+          "attempt": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "empty",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "printButton": 1,
+            "printCalls": 1,
+            "papers": 1,
+            "articles": 0,
+            "scores": [
+              "42.0",
+              "0.0"
+            ],
+            "visibleScores": 2,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ],
+            "printRows": 2,
+            "nameShown": true,
+            "snoShown": false,
+            "affiliation": "assigned"
+          },
+          "method": "reopen",
+          "recovery": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "printButton": 1,
+            "printCalls": 1,
+            "papers": 1,
+            "articles": 0,
+            "scores": [
+              "42.0",
+              "0.0"
+            ],
+            "visibleScores": 2,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ],
+            "printRows": 2,
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "assigned"
+          }
+        },
+        {
+          "view": "report",
+          "case": "noClass",
+          "attempt": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "null",
+                "className": "null",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "printButton": 1,
+            "printCalls": 1,
+            "papers": 1,
+            "articles": 0,
+            "scores": [
+              "42.0",
+              "0.0"
+            ],
+            "visibleScores": 2,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ],
+            "printRows": 2,
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "unassigned"
+          },
+          "method": "reopen",
+          "recovery": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "printButton": 1,
+            "printCalls": 1,
+            "papers": 1,
+            "articles": 0,
+            "scores": [
+              "42.0",
+              "0.0"
+            ],
+            "visibleScores": 2,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ],
+            "printRows": 2,
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "assigned"
+          }
+        },
+        {
+          "view": "report",
+          "case": "foreignId",
+          "attempt": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "different",
+                "name": "same",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "printButton": 1,
+            "printCalls": 1,
+            "papers": 1,
+            "articles": 0,
+            "scores": [
+              "42.0",
+              "0.0"
+            ],
+            "visibleScores": 2,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ],
+            "printRows": 2,
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "assigned"
+          },
+          "method": "reopen",
+          "recovery": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "printButton": 1,
+            "printCalls": 1,
+            "papers": 1,
+            "articles": 0,
+            "scores": [
+              "42.0",
+              "0.0"
+            ],
+            "visibleScores": 2,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ],
+            "printRows": 2,
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "assigned"
+          }
+        },
+        {
+          "view": "report",
+          "case": "classConflict",
+          "attempt": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "unassigned"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "printButton": 1,
+            "printCalls": 1,
+            "papers": 1,
+            "articles": 0,
+            "scores": [
+              "42.0",
+              "0.0"
+            ],
+            "visibleScores": 2,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ],
+            "printRows": 2,
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "assigned"
+          },
+          "method": "reopen",
+          "recovery": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "printButton": 1,
+            "printCalls": 1,
+            "papers": 1,
+            "articles": 0,
+            "scores": [
+              "42.0",
+              "0.0"
+            ],
+            "visibleScores": 2,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ],
+            "printRows": 2,
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "assigned"
+          }
+        },
+        {
+          "view": "report",
+          "case": "unassigned",
+          "attempt": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "null",
+                "className": "null",
+                "classLabel": "unassigned"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "printButton": 1,
+            "printCalls": 1,
+            "papers": 1,
+            "articles": 0,
+            "scores": [
+              "42.0",
+              "0.0"
+            ],
+            "visibleScores": 2,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ],
+            "printRows": 2,
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "unassigned"
+          }
+        },
+        {
+          "view": "report",
+          "case": "subset",
+          "attempt": {
+            "courses": {
+              "http": 200,
+              "total": 2,
+              "filter": "FAILED",
+              "matchedOf": 4
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "重试",
+            "warning": "课程数据不完整或存在冲突，请重试。\n连接失败",
+            "networkFailure": true,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "printButton": 0,
+            "printCalls": 0,
+            "papers": 0,
+            "articles": 0,
+            "scores": [],
+            "visibleScores": 0,
+            "rows": [],
+            "printRows": 0,
+            "nameShown": false,
+            "snoShown": false,
+            "affiliation": "absent"
+          },
+          "method": "retry",
+          "recovery": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "printButton": 1,
+            "printCalls": 1,
+            "papers": 1,
+            "articles": 0,
+            "scores": [
+              "42.0",
+              "0.0"
+            ],
+            "visibleScores": 2,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ],
+            "printRows": 2,
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "assigned"
+          }
+        },
+        {
+          "view": "detail",
+          "case": "noContent",
+          "attempt": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 204,
+              "fields": "noContent"
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [
+              "TypeError"
+            ],
+            "pending": 0,
+            "skeleton": 3,
+            "layout": [
+              1280,
+              1280
+            ],
+            "printButton": 0,
+            "printCalls": 0,
+            "papers": 0,
+            "articles": 0,
+            "scores": [],
+            "visibleScores": 0,
+            "missing": 0,
+            "codes": [],
+            "nameShown": false,
+            "snoShown": false,
+            "affiliation": "absent"
+          },
+          "method": "reopen",
+          "recovery": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "printButton": 0,
+            "printCalls": 0,
+            "papers": 0,
+            "articles": 1,
+            "scores": [
+              "42.0"
+            ],
+            "visibleScores": 1,
+            "missing": 0,
+            "codes": [
+              "DB-201"
+            ],
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "assigned"
+          }
+        },
+        {
+          "view": "detail",
+          "case": "object",
+          "attempt": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "absent",
+                "name": "absent",
+                "sno": "absent",
+                "classId": "absent",
+                "className": "absent",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "printButton": 0,
+            "printCalls": 0,
+            "papers": 0,
+            "articles": 1,
+            "scores": [
+              "42.0"
+            ],
+            "visibleScores": 1,
+            "missing": 0,
+            "codes": [
+              "DB-201"
+            ],
+            "nameShown": false,
+            "snoShown": false,
+            "affiliation": "unassigned"
+          },
+          "method": "reopen",
+          "recovery": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "printButton": 0,
+            "printCalls": 0,
+            "papers": 0,
+            "articles": 1,
+            "scores": [
+              "42.0"
+            ],
+            "visibleScores": 1,
+            "missing": 0,
+            "codes": [
+              "DB-201"
+            ],
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "assigned"
+          }
+        },
+        {
+          "view": "detail",
+          "case": "noName",
+          "attempt": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "absent",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "printButton": 0,
+            "printCalls": 0,
+            "papers": 0,
+            "articles": 1,
+            "scores": [
+              "42.0"
+            ],
+            "visibleScores": 1,
+            "missing": 0,
+            "codes": [
+              "DB-201"
+            ],
+            "nameShown": false,
+            "snoShown": true,
+            "affiliation": "assigned"
+          },
+          "method": "reopen",
+          "recovery": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "printButton": 0,
+            "printCalls": 0,
+            "papers": 0,
+            "articles": 1,
+            "scores": [
+              "42.0"
+            ],
+            "visibleScores": 1,
+            "missing": 0,
+            "codes": [
+              "DB-201"
+            ],
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "assigned"
+          }
+        },
+        {
+          "view": "detail",
+          "case": "emptySno",
+          "attempt": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "empty",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "printButton": 0,
+            "printCalls": 0,
+            "papers": 0,
+            "articles": 1,
+            "scores": [
+              "42.0"
+            ],
+            "visibleScores": 1,
+            "missing": 0,
+            "codes": [
+              "DB-201"
+            ],
+            "nameShown": true,
+            "snoShown": false,
+            "affiliation": "assigned"
+          },
+          "method": "reopen",
+          "recovery": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "printButton": 0,
+            "printCalls": 0,
+            "papers": 0,
+            "articles": 1,
+            "scores": [
+              "42.0"
+            ],
+            "visibleScores": 1,
+            "missing": 0,
+            "codes": [
+              "DB-201"
+            ],
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "assigned"
+          }
+        },
+        {
+          "view": "detail",
+          "case": "noClass",
+          "attempt": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "null",
+                "className": "null",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "printButton": 0,
+            "printCalls": 0,
+            "papers": 0,
+            "articles": 1,
+            "scores": [
+              "42.0"
+            ],
+            "visibleScores": 1,
+            "missing": 0,
+            "codes": [
+              "DB-201"
+            ],
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "unassigned"
+          },
+          "method": "reopen",
+          "recovery": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "printButton": 0,
+            "printCalls": 0,
+            "papers": 0,
+            "articles": 1,
+            "scores": [
+              "42.0"
+            ],
+            "visibleScores": 1,
+            "missing": 0,
+            "codes": [
+              "DB-201"
+            ],
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "assigned"
+          }
+        },
+        {
+          "view": "detail",
+          "case": "foreignId",
+          "attempt": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "different",
+                "name": "same",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "printButton": 0,
+            "printCalls": 0,
+            "papers": 0,
+            "articles": 1,
+            "scores": [
+              "42.0"
+            ],
+            "visibleScores": 1,
+            "missing": 0,
+            "codes": [
+              "DB-201"
+            ],
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "assigned"
+          },
+          "method": "reopen",
+          "recovery": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "printButton": 0,
+            "printCalls": 0,
+            "papers": 0,
+            "articles": 1,
+            "scores": [
+              "42.0"
+            ],
+            "visibleScores": 1,
+            "missing": 0,
+            "codes": [
+              "DB-201"
+            ],
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "assigned"
+          }
+        },
+        {
+          "view": "detail",
+          "case": "classConflict",
+          "attempt": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "unassigned"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "printButton": 0,
+            "printCalls": 0,
+            "papers": 0,
+            "articles": 1,
+            "scores": [
+              "42.0"
+            ],
+            "visibleScores": 1,
+            "missing": 0,
+            "codes": [
+              "DB-201"
+            ],
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "assigned"
+          },
+          "method": "reopen",
+          "recovery": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "printButton": 0,
+            "printCalls": 0,
+            "papers": 0,
+            "articles": 1,
+            "scores": [
+              "42.0"
+            ],
+            "visibleScores": 1,
+            "missing": 0,
+            "codes": [
+              "DB-201"
+            ],
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "assigned"
+          }
+        },
+        {
+          "view": "detail",
+          "case": "unassigned",
+          "attempt": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "null",
+                "className": "null",
+                "classLabel": "unassigned"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "printButton": 0,
+            "printCalls": 0,
+            "papers": 0,
+            "articles": 1,
+            "scores": [
+              "42.0"
+            ],
+            "visibleScores": 1,
+            "missing": 0,
+            "codes": [
+              "DB-201"
+            ],
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "unassigned"
+          }
+        },
+        {
+          "view": "detail",
+          "case": "subset",
+          "attempt": {
+            "courses": {
+              "http": 200,
+              "total": 2,
+              "filter": "FAILED",
+              "matchedOf": 4
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "重试",
+            "warning": "课程数据不完整或存在冲突，请重试。\n连接失败",
+            "networkFailure": true,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "printButton": 0,
+            "printCalls": 0,
+            "papers": 0,
+            "articles": 0,
+            "scores": [],
+            "visibleScores": 0,
+            "missing": 0,
+            "codes": [],
+            "nameShown": false,
+            "snoShown": false,
+            "affiliation": "absent"
+          },
+          "method": "retry",
+          "recovery": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "profile": {
+              "http": 200,
+              "fields": {
+                "studentId": "same",
+                "name": "same",
+                "sno": "same",
+                "classId": "same",
+                "className": "same",
+                "classLabel": "absent"
+              }
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "printButton": 0,
+            "printCalls": 0,
+            "papers": 0,
+            "articles": 1,
+            "scores": [
+              "42.0"
+            ],
+            "visibleScores": 1,
+            "missing": 0,
+            "codes": [
+              "DB-201"
+            ],
+            "nameShown": true,
+            "snoShown": true,
+            "affiliation": "assigned"
+          }
+        },
+        {
+          "view": "today",
+          "case": "subset",
+          "attempt": {
+            "courses": {
+              "http": 200,
+              "total": 2,
+              "filter": "FAILED",
+              "matchedOf": 4
+            },
+            "retry": "重试",
+            "warning": "课程数据不完整或存在冲突，请重试。\n连接失败",
+            "networkFailure": true,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "printButton": 0,
+            "printCalls": 0,
+            "papers": 0,
+            "articles": 0,
+            "scores": [],
+            "visibleScores": 0,
+            "days": 7,
+            "reminders": 0,
+            "links": [],
+            "empty": 0
+          },
+          "method": "retry",
+          "recovery": {
+            "courses": {
+              "http": 200,
+              "total": 4,
+              "filter": null,
+              "matchedOf": null
+            },
+            "retry": "",
+            "warning": "",
+            "networkFailure": false,
+            "pageErrors": [],
+            "pending": 0,
+            "skeleton": 0,
+            "layout": [
+              1280,
+              1280
+            ],
+            "printButton": 0,
+            "printCalls": 0,
+            "papers": 0,
+            "articles": 0,
+            "scores": [
+              "42.0"
+            ],
+            "visibleScores": 1,
+            "days": 7,
+            "reminders": 1,
+            "links": [
+              "DB-201"
+            ],
+            "empty": 0
+          }
+        }
+      ],
+      "full": [
+        [
+          "JAVA2026A",
+          null
+        ],
+        [
+          "WEB-101",
+          null
+        ],
+        [
+          "DB-201",
+          42.0
+        ],
+        [
+          "PY-301",
+          0.0
+        ]
+      ],
+      "subset": [
+        "DB-201",
+        "PY-301"
+      ],
+      "photos": {
+        "1280-subset.png": "bf82679e96863a681882a5968645c82e49d77334f12e381aa86e4942767c45a5"
+      },
+      "faults": []
+    }
+  ]
+}

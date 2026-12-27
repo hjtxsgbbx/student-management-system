@@ -1,0 +1,323 @@
+{
+  "sha256": "891064a596c3a65f5dba112a75fa1097c5e425d7174b9c999d50616b4823c300",
+  "suite": "board_studio_ui_test",
+  "returnCode": 1,
+  "complete": false,
+  "cases": [
+    {
+      "case": "test_board_includes_next_lesson_and_preserves_it_across_filters",
+      "seconds": "4.735",
+      "state": "passed"
+    },
+    {
+      "case": "test_distribution_uses_scored_count_and_keeps_queue_on_mode_changes",
+      "seconds": "3.650",
+      "state": "passed"
+    },
+    {
+      "case": "test_teacher_workbench_retains_legacy_contract_and_aggregate_counts",
+      "seconds": "2.261",
+      "state": "passed"
+    },
+    {
+      "case": "test_status_definitions_keep_empty_separate_from_ready[all-6-14 / 21]",
+      "seconds": "2.151",
+      "state": "passed"
+    },
+    {
+      "case": "test_status_definitions_keep_empty_separate_from_ready[missing-1-3 / 10]",
+      "seconds": "4.306",
+      "state": "failure"
+    },
+    {
+      "case": "test_status_definitions_keep_empty_separate_from_ready[ready-2-5 / 5]",
+      "seconds": "2.903",
+      "state": "passed"
+    },
+    {
+      "case": "test_status_definitions_keep_empty_separate_from_ready[published-1-6 / 6]",
+      "seconds": "2.150",
+      "state": "passed"
+    },
+    {
+      "case": "test_status_definitions_keep_empty_separate_from_ready[empty-2-0 / 0]",
+      "seconds": "2.709",
+      "state": "passed"
+    },
+    {
+      "case": "test_combined_course_status_search_updates_all_visible_metrics",
+      "seconds": "4.370",
+      "state": "failure"
+    },
+    {
+      "case": "test_search_supports_course_class_code_and_words[A \\u6570\\u636e-2]",
+      "seconds": "3.363",
+      "state": "passed"
+    },
+    {
+      "case": "test_search_supports_course_class_code_and_words[  \\u8ba1\\u79d1  \\u4e8c\\u73ed  -1]",
+      "seconds": "2.855",
+      "state": "passed"
+    },
+    {
+      "case": "test_search_supports_course_class_code_and_words[c-b-2]",
+      "seconds": "2.545",
+      "state": "passed"
+    },
+    {
+      "case": "test_empty_search_is_actionable_and_reset_preserves_focus",
+      "seconds": "3.631",
+      "state": "passed"
+    },
+    {
+      "case": "test_sorts_are_deterministic_and_continuation_remains_prioritized[priority-g-a1]",
+      "seconds": "1.881",
+      "state": "passed"
+    },
+    {
+      "case": "test_sorts_are_deterministic_and_continuation_remains_prioritized[progress-g-a1]",
+      "seconds": "1.575",
+      "state": "passed"
+    },
+    {
+      "case": "test_sorts_are_deterministic_and_continuation_remains_prioritized[course-g-a1]",
+      "seconds": "1.288",
+      "state": "passed"
+    },
+    {
+      "case": "test_comparison_has_real_text_bars_and_view_survives_reload",
+      "seconds": "3.662",
+      "state": "passed"
+    },
+    {
+      "case": "test_url_is_shareable_without_router_remounts_or_typing_focus_loss",
+      "seconds": "4.417",
+      "state": "passed"
+    },
+    {
+      "case": "test_malicious_query_is_bounded_allowlisted_escaped_and_canonical[query0]",
+      "seconds": "2.911",
+      "state": "passed"
+    },
+    {
+      "case": "test_malicious_query_is_bounded_allowlisted_escaped_and_canonical[query1]",
+      "seconds": "2.652",
+      "state": "passed"
+    },
+    {
+      "case": "test_malicious_query_is_bounded_allowlisted_escaped_and_canonical[query2]",
+      "seconds": "2.097",
+      "state": "passed"
+    },
+    {
+      "case": "test_malformed_percent_query_does_not_break_board",
+      "seconds": "4.071",
+      "state": "failure"
+    },
+    {
+      "case": "test_csv_contains_only_filtered_aggregate_rows_and_protects_formulas",
+      "seconds": "3.686",
+      "state": "passed"
+    },
+    {
+      "case": "test_no_courses_keeps_refresh_and_zero_state_operable",
+      "seconds": "2.338",
+      "state": "passed"
+    },
+    {
+      "case": "test_refresh_preserves_filters_focus_and_uses_latest_response[200]",
+      "seconds": "2.084",
+      "state": "passed"
+    },
+    {
+      "case": "test_refresh_preserves_filters_focus_and_uses_latest_response[401]",
+      "seconds": "2.211",
+      "state": "passed"
+    },
+    {
+      "case": "test_refresh_preserves_filters_focus_and_uses_latest_response[503]",
+      "seconds": "1.335",
+      "state": "passed"
+    },
+    {
+      "case": "test_late_response_cannot_mutate_new_route_or_session[200]",
+      "seconds": "1.692",
+      "state": "passed"
+    },
+    {
+      "case": "test_late_response_cannot_mutate_new_route_or_session[401]",
+      "seconds": "1.307",
+      "state": "passed"
+    },
+    {
+      "case": "test_late_response_cannot_mutate_new_route_or_session[503]",
+      "seconds": "1.555",
+      "state": "passed"
+    },
+    {
+      "case": "test_refresh_failure_keeps_snapshot_and_retry_filters",
+      "seconds": "2.309",
+      "state": "passed"
+    },
+    {
+      "case": "test_mobile_controls_comparison_keyboard_and_no_horizontal_overflow[320]",
+      "seconds": "1.574",
+      "state": "passed"
+    },
+    {
+      "case": "test_mobile_controls_comparison_keyboard_and_no_horizontal_overflow[390]",
+      "seconds": "1.824",
+      "state": "passed"
+    },
+    {
+      "case": "test_mobile_controls_comparison_keyboard_and_no_horizontal_overflow[1440]",
+      "seconds": "3.549",
+      "state": "passed"
+    },
+    {
+      "case": "test_initial_failure_is_retryable_without_losing_url_state",
+      "seconds": "2.368",
+      "state": "passed"
+    },
+    {
+      "case": "test_filter_edit_during_one_refresh_keeps_response_in_scope",
+      "seconds": "1.985",
+      "state": "passed"
+    },
+    {
+      "case": "test_same_mount_session_change_rejects_late_unauthorized_response[token]",
+      "seconds": "3.542",
+      "state": "passed"
+    },
+    {
+      "case": "test_same_mount_session_change_rejects_late_unauthorized_response[identity]",
+      "seconds": "2.316",
+      "state": "passed"
+    },
+    {
+      "case": "test_same_route_remount_ignores_old_response_and_does_not_duplicate_controls",
+      "seconds": "2.063",
+      "state": "passed"
+    },
+    {
+      "case": "test_refresh_rejects_malformed_payload_without_erasing_valid_snapshot",
+      "seconds": "1.586",
+      "state": "passed"
+    },
+    {
+      "case": "test_hostile_aggregate_labels_and_group_identifiers_are_escaped",
+      "seconds": "1.361",
+      "state": "passed"
+    },
+    {
+      "case": "test_csv_neutralizes_each_formula_and_control_prefix[=1+1]",
+      "seconds": "2.891",
+      "state": "passed"
+    },
+    {
+      "case": "test_csv_neutralizes_each_formula_and_control_prefix[+cmd]",
+      "seconds": "2.327",
+      "state": "passed"
+    },
+    {
+      "case": "test_csv_neutralizes_each_formula_and_control_prefix[-42]",
+      "seconds": "2.108",
+      "state": "passed"
+    },
+    {
+      "case": "test_csv_neutralizes_each_formula_and_control_prefix[@SUM(1,2)]",
+      "seconds": "1.573",
+      "state": "passed"
+    },
+    {
+      "case": "test_csv_neutralizes_each_formula_and_control_prefix[ \\t=1]",
+      "seconds": "1.552",
+      "state": "passed"
+    },
+    {
+      "case": "test_csv_neutralizes_each_formula_and_control_prefix[\\n=1]",
+      "seconds": "2.210",
+      "state": "passed"
+    },
+    {
+      "case": "test_csv_neutralizes_each_formula_and_control_prefix[\\r+1]",
+      "seconds": "2.469",
+      "state": "passed"
+    },
+    {
+      "case": "test_csv_neutralizes_each_formula_and_control_prefix[\\tplain]",
+      "seconds": "1.640",
+      "state": "passed"
+    },
+    {
+      "case": "test_csv_neutralizes_each_formula_and_control_prefix[  -1]",
+      "seconds": "1.603",
+      "state": "passed"
+    },
+    {
+      "case": "test_csv_neutralizes_each_formula_and_control_prefix[\\ufeff=1]",
+      "seconds": "1.457",
+      "state": "passed"
+    },
+    {
+      "case": "test_csv_neutralizes_each_formula_and_control_prefix[\\x00=1]",
+      "seconds": "1.623",
+      "state": "passed"
+    },
+    {
+      "case": "test_current_session_unauthorized_refresh_still_expires_login",
+      "seconds": "1.802",
+      "state": "passed"
+    },
+    {
+      "case": "test_filter_url_back_forward_uses_existing_router",
+      "seconds": "2.536",
+      "state": "passed"
+    },
+    {
+      "case": "test_narrow_queue_gives_course_name_a_readable_column[list-320]",
+      "seconds": "2.762",
+      "state": "passed"
+    },
+    {
+      "case": "test_narrow_queue_gives_course_name_a_readable_column[list-390]",
+      "seconds": "3.384",
+      "state": "passed"
+    },
+    {
+      "case": "test_narrow_queue_gives_course_name_a_readable_column[compare-320]",
+      "seconds": "4.273",
+      "state": "passed"
+    },
+    {
+      "case": "test_narrow_queue_gives_course_name_a_readable_column[compare-390]",
+      "seconds": "2.572",
+      "state": "passed"
+    },
+    {
+      "case": "test_published_empty_group_keeps_publication_label_filter_and_csv",
+      "seconds": "2.502",
+      "state": "passed"
+    },
+    {
+      "case": "test_clearing_filters_after_initial_error_keeps_unknown_data_state",
+      "seconds": "2.323",
+      "state": "passed"
+    },
+    {
+      "case": "test_board_pickers_follow_theme_and_keep_native_keyboard[320]",
+      "seconds": "3.928",
+      "state": "passed"
+    },
+    {
+      "case": "test_board_pickers_follow_theme_and_keep_native_keyboard[1366]",
+      "seconds": "3.260",
+      "state": "passed"
+    },
+    {
+      "case": "test_board_scene_and_progress_respect_display_settings",
+      "seconds": "4.171",
+      "state": "passed"
+    }
+  ]
+}

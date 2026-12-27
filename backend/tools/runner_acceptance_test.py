@@ -119,12 +119,84 @@ def test_pytest_requires_the_live_case_to_appear_in_execution_report(tmp_path):
     assert "test_live_built_directory_hooks_with_preview_only" in result.stderr
 
 
+def test_missing_module_cannot_borrow_a_pass_from_another_suite(tmp_path):
+    first, empty = tmp_path / "first_test.py", tmp_path / "empty_test.py"
+    first.write_text("def test_first(): pass\n", encoding="utf-8")
+    empty.write_text("def helper(): pass\n", encoding="utf-8")
+    cases = set()
+    result = runner.run_pytest(first, empty, passed_cases=cases)
+    assert result.returncode != 0 and "empty_test" in result.stderr
+    assert not cases
+
+
 def test_pytest_accepts_the_required_live_case_when_it_passes(tmp_path):
     suite = tmp_path / "directory_ui_test.py"
     suite.write_text(
         "def test_live_built_directory_hooks_with_preview_only(): pass\n", encoding="utf-8")
     result = runner.run_pytest(suite)
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_page_evidence_uses_only_complete_xml_and_retains_parameter_ids(tmp_path):
+    cases = set()
+    suite = tmp_path / "receipts_test.py"
+    suite.write_text("import pytest\n@pytest.mark.parametrize('state', ['early', 'late'])\n"
+                     "def test_check(state): pass\n", encoding="utf-8")
+    assert runner.run_pytest(suite, passed_cases=cases).returncode == 0
+    assert cases == {"receipts_test::test_check[early]", "receipts_test::test_check[late]"}
+    cases.clear()
+    suite.write_text("import pytest\ndef test_one(): pass\ndef test_two(): pytest.skip()\n",
+                     encoding="utf-8")
+    assert runner.run_pytest(suite, passed_cases=cases).returncode != 0
+    assert cases == set()
+
+
+def test_xml_archive_retains_pass_and_failure_without_reusing_an_old_receipt(tmp_path):
+    import xml.etree.ElementTree as et
+
+    suite = tmp_path / "receipt_test.py"
+    suite.write_text("def test_value(): assert True\n", encoding="utf-8")
+    first = tmp_path / "first.xml"
+    assert runner.run_pytest(suite, archive=first).returncode == 0
+    assert et.parse(first).find(".//testcase").get("name") == "test_value"
+    original = first.read_bytes()
+    suite.write_text("def test_other_value(): assert False\n", encoding="utf-8")
+    second = tmp_path / "second.xml"
+    assert runner.run_pytest(suite, archive=second).returncode != 0
+    assert et.parse(second).find(".//testcase/failure") is not None
+    assert first.read_bytes() == original
+    with pytest.raises(FileExistsError):
+        runner.run_pytest(suite, archive=first)
+
+
+def test_page_report_requires_both_response_orders_and_same_package(tmp_path):
+    from page_evidence import CHECKS, package_digest, write_evidence
+
+    jar = tmp_path / "example.jar"
+    jar.write_bytes(b"first")
+    digest = package_digest(jar)
+    report = tmp_path / "pages.md"
+    cases = {case for _, _, ids in CHECKS for case in ids}
+    delayed = 'results_ui_test::test_late_gateway_read_cannot_reopen_a_completed_decision[oldest_first]'
+    assert delayed in cases
+    for mode in ("classroom", "extended"):
+        name_check = f"campus_ui_test::test_course_name_edges_and_length_are_checked_before_storage[{mode}]"
+        assert name_check in cases
+        with pytest.raises(ValueError, match=mode):
+            write_evidence(report, jar, digest, cases - {name_check})
+        assert not report.exists()
+    with pytest.raises(ValueError, match="oldest_first"):
+        write_evidence(report, jar, digest, cases - {delayed})
+    assert not report.exists()
+    jar.write_bytes(b"changed")
+    with pytest.raises(ValueError, match="构建"):
+        write_evidence(report, jar, digest, cases)
+    assert not report.exists()
+    jar.write_bytes(b"first")
+    write_evidence(report, jar, digest, cases)
+    text = report.read_text(encoding="utf-8")
+    assert digest in text and all(case in text for case in cases)
+    assert "人工验收" in text
 
 
 @pytest.mark.parametrize("base, marker", [
@@ -156,6 +228,16 @@ def test_directory_accepts_an_explicit_matching_loopback_target(monkeypatch):
     directory_flow.isolated_directory_target.__wrapped__()
 
 
+def test_runner_protects_unrelated_file_in_custom_build_dir(monkeypatch, tmp_path):
+    report = tmp_path / "page-evidence.md"
+    report.write_text("# Manual notes", encoding="utf-8")
+    monkeypatch.chdir(runner.BACKEND)
+    monkeypatch.setattr(sys, "argv", ["run_all_tests.py", "--build-dir", str(tmp_path)])
+    monkeypatch.setattr(runner, "run_pytest", lambda *args: pytest.fail("unexpected test run"))
+    assert runner.main() == 1
+    assert report.read_text(encoding="utf-8") == "# Manual notes"
+
+
 @pytest.mark.parametrize("backend", ["h2", "mysql"])
 def test_atmosphere_gets_its_own_pytest_invocation(monkeypatch, tmp_path, backend):
     """Dry-run the real grouping logic without launching Java, Docker or browsers."""
@@ -165,8 +247,18 @@ def test_atmosphere_gets_its_own_pytest_invocation(monkeypatch, tmp_path, backen
     output = "Tests run: 1, Failures: 0, Errors: 0, Skipped: 0\n通过 1 项，失败 0 项\n✔ 通过"
     success = subprocess.CompletedProcess([], 0, output, "")
 
-    def capture_pytest(*suites, env=None):
+    archives = set()
+
+    def capture_pytest(*suites, env=None, passed_cases=None, archive=None):
+        if backend == "h2":
+            assert archive.parent.parent == tmp_path and archive.suffix == ".xml"
+            assert archive not in archives
+            archives.add(archive)
         calls.append((suites, env))
+        if passed_cases is not None:
+            from page_evidence import CHECKS
+            passed_cases.update(case for _, _, ids in CHECKS for case in ids
+                                if f"tools/{case.split('::')[0]}.py" in suites)
         return subprocess.CompletedProcess([], 0, "1 passed", "")
 
     module = runner if backend == "h2" else mysql
@@ -188,6 +280,8 @@ def test_atmosphere_gets_its_own_pytest_invocation(monkeypatch, tmp_path, backen
         monkeypatch.setenv("JAVA_TOOL_OPTIONS", "-Xmx16g")
         monkeypatch.setattr(runner, "run", capture_run)
         assert runner.main() == 0
+        assert (tmp_path / "page-evidence.md").is_file()
+        assert len(archives) == len(calls) and any(p.name == "tools.xml" for p in archives)
         assert len(maven_calls) == 1
         command, env = maven_calls[0]
         assert "-DargLine=-Xms32m -Xmx512m -XX:+UseSerialGC" in command
@@ -198,6 +292,8 @@ def test_atmosphere_gets_its_own_pytest_invocation(monkeypatch, tmp_path, backen
             output = ""
             if query == "SHOW TABLES;":
                 output = "\n".join(mysql.BUSINESS_TABLES)
+            elif query == mysql.APPROVAL_INDEX_SQL:
+                output = "1"
             elif query.startswith("SELECT COUNT(*) FROM student;"):
                 output = "33\n李明"
             return SimpleNamespace(stdout=output)
@@ -309,6 +405,20 @@ def test_check_jar_accepts_identical_text_and_nested_binary_assets(reviewed_stat
     mysql.check_jar(reviewed_static_jar())
 
 
+def test_before_and_after_jars_are_bound_to_separate_static_sources(reviewed_static_jar, tmp_path):
+    from shutil import copytree
+
+    original = copytree(mysql.STATIC, tmp_path / "old")
+    old_jar = reviewed_static_jar()
+    (mysql.STATIC / "atmosphere.js").write_bytes(b"changed")
+    mysql.check_jar(old_jar, static_root=original)
+    with pytest.raises(RuntimeError, match="atmosphere.js"):
+        mysql.check_jar(old_jar)
+    (original / "art/paper.webp").unlink()
+    with pytest.raises(RuntimeError, match="paper.webp"):
+        mysql.check_jar(old_jar, static_root=original)
+
+
 @pytest.mark.parametrize("change,target", [
     ("missing", "atmosphere.js"),
     ("missing", "board-studio.css"),
@@ -333,6 +443,8 @@ def test_mysql_pytest_failure_preserves_only_redacted_diagnostic_tail(monkeypatc
         output = ""
         if query == "SHOW TABLES;":
             output = "\n".join(mysql.BUSINESS_TABLES)
+        elif query == mysql.APPROVAL_INDEX_SQL:
+            output = "1"
         elif query.startswith("SELECT COUNT(*) FROM student;"):
             output = "33\n\u674e\u660e"
         return SimpleNamespace(stdout=output)

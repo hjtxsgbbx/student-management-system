@@ -1,0 +1,46 @@
+[
+  {
+    "role": "status",
+    "name": "",
+    "live": "polite",
+    "atomic": true
+  },
+  {
+    "role": "button",
+    "name": "确认导入",
+    "disabled": true,
+    "children": [
+      {
+        "role": "StaticText",
+        "name": "确认导入"
+      }
+    ]
+  },
+  {
+    "role": "textbox",
+    "name": "批量安排",
+    "focused": true,
+    "multiline": true,
+    "readonly": false,
+    "children": [
+      {
+        "role": "none",
+        "name": ""
+      },
+      {
+        "role": "generic",
+        "name": "",
+        "children": [
+          {
+            "role": "StaticText",
+            "name": "{\"format\":\"folio.schedule.1\",\"courseId\":\"crs_06\",\"revision\":0,\"weeks\":3,\"slots\":[{\"date\":\"2097-10-04\",\"start\":\"10:30\",\"end\":\"12:00\",\"roomId\":\"rm_a\"},{\"date\":\"2097-10-11\",\"start\":\"07:30\",\"end\":\"09:00\",\"roomId\":\"rm_a\"},{\"date\":\"2097-10-18\",\"start\":\"09:00\",\"end\":\"10:30\",\"roomId\":\"rm_a\"}]}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "role": "StaticText",
+    "name": "确认导入"
+  }
+]

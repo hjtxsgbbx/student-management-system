@@ -1,0 +1,227 @@
+{
+  "r10release": {
+    "sha": "48346023f0db1f2a590bbfe2b53b20f1716578df40e0155607163f90009fba1c",
+    "first": {
+      "emptyRoomAtStart": null,
+      "emptyRoomBefore": null,
+      "emptyRoomAfter": null,
+      "conflictOnlyLater": [
+        "10:00",
+        "10:15",
+        "10:00"
+      ]
+    },
+    "send": {
+      "same": {
+        "calls": [
+          "POST /api/academic/requests"
+        ],
+        "message": "正在提交…",
+        "reason": "reason",
+        "editable": true
+      },
+      "midnight": {
+        "calls": [
+          "POST /api/academic/requests"
+        ],
+        "message": "正在提交…",
+        "reason": "reason",
+        "editable": true
+      },
+      "frozen": {
+        "calls": [
+          "POST /api/academic/requests"
+        ],
+        "message": "server expired",
+        "reason": "reason",
+        "editable": true
+      },
+      "eligible": [
+        "POST /api/academic/requests"
+      ]
+    },
+    "merged": {
+      "clean": {
+        "queries": 13,
+        "previews": 2,
+        "result": "candidate",
+        "starts": [
+          "09:00",
+          "09:15",
+          "09:30",
+          "09:45",
+          "10:00",
+          "10:15",
+          "10:30",
+          "10:45",
+          "11:00",
+          "11:15",
+          "11:30",
+          "11:45",
+          "12:00"
+        ]
+      },
+      "overlap": {
+        "queries": 13,
+        "previews": 2,
+        "result": "candidate",
+        "starts": [
+          "09:00",
+          "09:15",
+          "09:30",
+          "09:45",
+          "10:00",
+          "10:15",
+          "10:30",
+          "10:45",
+          "11:00",
+          "11:15",
+          "11:30",
+          "11:45",
+          "12:00"
+        ]
+      },
+      "missing": {
+        "queries": 13,
+        "previews": 2,
+        "result": "candidate",
+        "starts": [
+          "09:00",
+          "09:15",
+          "09:30",
+          "09:45",
+          "10:00",
+          "10:15",
+          "10:30",
+          "10:45",
+          "11:00",
+          "11:15",
+          "11:30",
+          "11:45",
+          "12:00"
+        ]
+      },
+      "rebook": {
+        "queries": 13,
+        "previews": 2,
+        "result": "核对时空档已变化，请再次核对。"
+      },
+      "midnight": {
+        "queries": 13,
+        "previews": 2,
+        "result": "candidate",
+        "starts": [
+          "09:00",
+          "09:15",
+          "09:30",
+          "09:45",
+          "10:00",
+          "10:15",
+          "10:30",
+          "10:45",
+          "11:00",
+          "11:15",
+          "11:30",
+          "11:45",
+          "12:00"
+        ]
+      }
+    }
+  },
+  "r11brelease": {
+    "sha": "16ea471955efb4824143347e4dd81d7d12316973782249d2cab8bfd96dca730c",
+    "first": {
+      "emptyRoomAtStart": [
+        "10:15",
+        "10:00",
+        "10:00"
+      ],
+      "emptyRoomBefore": null,
+      "emptyRoomAfter": [
+        "10:30",
+        "10:00",
+        "10:00"
+      ],
+      "conflictOnlyLater": [
+        "10:15",
+        "10:15",
+        "10:00"
+      ],
+      "timelineAtStart": "10:00–11:00 · 首周已开始，请另选时段。",
+      "sameRoomDuplicatesHandled": true,
+      "delayedAdoption": "首周时段已开始，请重新查找。"
+    },
+    "send": {
+      "same": {
+        "calls": [
+          "GET "
+        ],
+        "message": "首周时段已开始，请重新选择时间。",
+        "reason": "reason",
+        "editable": true
+      },
+      "midnight": {
+        "calls": [
+          "GET "
+        ],
+        "message": "首周时段已开始，请重新选择时间。",
+        "reason": "reason",
+        "editable": true
+      },
+      "frozen": {
+        "calls": [
+          "POST /api/academic/requests"
+        ],
+        "message": "server expired",
+        "reason": "reason",
+        "editable": true
+      },
+      "eligible": [
+        "GET ",
+        "POST /api/academic/requests"
+      ]
+    },
+    "merged": {
+      "clean": {
+        "queries": 2,
+        "previews": 2,
+        "result": "candidate",
+        "starts": [
+          "09:00",
+          "09:15",
+          "09:30",
+          "09:45",
+          "10:00",
+          "10:15",
+          "10:30",
+          "10:45",
+          "11:00",
+          "11:15",
+          "11:30",
+          "11:45",
+          "12:00"
+        ]
+      },
+      "overlap": {
+        "queries": 2,
+        "previews": 1,
+        "result": "核对时空档已变化，请再次核对。"
+      },
+      "missing": {
+        "queries": 2,
+        "previews": 1,
+        "result": "核对时空档已变化，请再次核对。"
+      },
+      "rebook": {
+        "queries": 2,
+        "previews": 2,
+        "result": "核对时空档已变化，请再次核对。"
+      },
+      "midnight": {
+        "queries": 2,
+        "previews": 1,
+        "result": "第 1 周（2032-12-31）原教室没有合适空档。可手动选择前后 3 小时以外的时间。"
+      }
+    }
+  }
+}

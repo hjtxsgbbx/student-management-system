@@ -1,5 +1,9 @@
 package com.example.sms.directory;
 
+import static com.example.sms.directory.DirectoryFields.ID_LENGTH;
+import static com.example.sms.directory.DirectoryFields.SNO_LENGTH;
+import static com.example.sms.directory.DirectoryFields.NAME_LENGTH;
+
 import com.example.sms.common.ApiException;
 import com.example.sms.common.ValidationEx;
 import com.example.sms.directory.dto.AccountInfo;
@@ -33,9 +37,6 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Service
 public class DirectoryOperationsService {
     private static final int MAX_BATCH_SIZE = 100;
-    private static final int ID_LENGTH = 32;
-    private static final int SNO_LENGTH = 32;
-    private static final int NAME_LENGTH = 64;
     private final JdbcTemplate db;
     private final StudentMapper students;
     private final SchoolClassMapper classes;
@@ -191,9 +192,8 @@ public class DirectoryOperationsService {
             issues.add(issue(row, field, "字段不能为空"));
             return false;
         }
-        // A UTF-16 limit also fits H2 VARCHAR, including supplementary Unicode characters.
-        if (value.length() > maxLength) {
-            issues.add(issue(row, field, "字段不能超过 " + maxLength + " 个字符"));
+        if (DirectoryFields.tooLong(value, maxLength)) {
+            issues.add(issue(row, field, DirectoryFields.lengthMessage("字段", maxLength)));
             return false;
         }
         return true;

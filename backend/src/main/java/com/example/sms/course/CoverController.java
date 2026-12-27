@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import org.hibernate.validator.constraints.CodePointLength;
 import java.util.Map;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -23,7 +24,9 @@ public class CoverController {
         this.courses = courses;
     }
 
-    record Title(@NotBlank @Size(max=100) String name) {}
+    record Title(@NotBlank @CodePointLength(max=CourseName.MAX_CODE_POINTS) String name) {
+        Title { name = CourseName.trim(name); }
+    }
     record Change(@NotBlank @Size(max=64) String coverKey, @NotNull @Min(0) Integer coverRevision) {}
 
     @PostMapping("/api/course-covers/suggest")

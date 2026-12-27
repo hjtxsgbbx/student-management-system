@@ -1,0 +1,48 @@
+{
+  "original": {
+    "merge.json.staticChecks": {
+      "value": "false",
+      "result": "accepted"
+    },
+    "merge.json.clean": {
+      "value": "false",
+      "result": "accepted"
+    },
+    "merge.json.fsckConnectivity": {
+      "value": 1,
+      "result": "accepted"
+    },
+    "bundle-verified.json.equalSourceBytes": {
+      "value": "false",
+      "result": "accepted"
+    },
+    "rebuild.json.sourceFileBytesMatchWorktree": {
+      "value": false,
+      "result": "accepted"
+    }
+  },
+  "originalQa": "ee4ade6c3aa9b19d9da54304d28e78f0b7c4f799",
+  "originalScript": "0fb82e54add146c89721674838ade20e78adee9b22f4fb909f49f48ad59ea937",
+  "current": {
+    "merge.json.staticChecks": {
+      "value": "false",
+      "result": "rejected"
+    },
+    "merge.json.clean": {
+      "value": "false",
+      "result": "rejected"
+    },
+    "merge.json.fsckConnectivity": {
+      "value": 1,
+      "result": "rejected"
+    },
+    "bundle-verified.json.equalSourceBytes": {
+      "value": "false",
+      "result": "rejected"
+    },
+    "rebuild.json.sourceFileBytesMatchWorktree": {
+      "value": false,
+      "result": "rejected"
+    }
+  }
+}

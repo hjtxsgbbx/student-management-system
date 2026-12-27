@@ -1,0 +1,1749 @@
+{
+  "jar": "d75f6747d23dbf2d7588247eb8e4adc51d9d33b495b1a3905f1fbe0f323b89d3",
+  "fixture": "077c9cbbb50b955ff35a53e11c7984a8236797f29d756623b3992cb2a6d09880",
+  "script": "e4049bca3174443cf80d07b07dc67b314e00d58b64bbb8f38126c369fc45a95f",
+  "engine": "msedge",
+  "browser": "159.0.4402.72",
+  "playwright": "1.65.1",
+  "utc": "2026-12-24T00:05:52.117247+00:00",
+  "db": "H2",
+  "visits": [
+    {
+      "width": 320,
+      "full": {
+        "total": 4,
+        "passLine": 60.0,
+        "items": [
+          {
+            "code": "JAVA2026A",
+            "score": null,
+            "statusLabel": "未公布",
+            "publishStatus": "UNPUBLISHED",
+            "passStatus": null,
+            "publishedAt": null
+          },
+          {
+            "code": "WEB-101",
+            "score": null,
+            "statusLabel": "未公布",
+            "publishStatus": "UNPUBLISHED",
+            "passStatus": null,
+            "publishedAt": null
+          },
+          {
+            "code": "DB-201",
+            "score": 42.0,
+            "statusLabel": "未通过",
+            "publishStatus": "PUBLISHED",
+            "passStatus": "FAILED",
+            "publishedAt": "2026-09-27T15:42:00+08:00"
+          },
+          {
+            "code": "PY-301",
+            "score": 0.0,
+            "statusLabel": "未通过",
+            "publishStatus": "PUBLISHED",
+            "passStatus": "FAILED",
+            "publishedAt": "2026-09-20T10:00:00+08:00"
+          }
+        ]
+      },
+      "subset": {
+        "filter": "FAILED",
+        "matchedOf": 4,
+        "total": 2,
+        "passLine": 60.0,
+        "items": [
+          {
+            "code": "DB-201",
+            "score": 42.0,
+            "statusLabel": "未通过",
+            "publishStatus": "PUBLISHED",
+            "passStatus": "FAILED",
+            "publishedAt": "2026-09-27T15:42:00+08:00"
+          },
+          {
+            "code": "PY-301",
+            "score": 0.0,
+            "statusLabel": "未通过",
+            "publishStatus": "PUBLISHED",
+            "passStatus": "FAILED",
+            "publishedAt": "2026-09-20T10:00:00+08:00"
+          }
+        ]
+      },
+      "journeys": {
+        "report": {
+          "control": {
+            "status": 200,
+            "method": "GET",
+            "endpoint": "/api/student/courses",
+            "payload": "full",
+            "printCalls": 1,
+            "printButton": 1,
+            "papers": 1,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ],
+            "retryCount": 0,
+            "layout": [
+              320,
+              320
+            ]
+          },
+          "blocked": {
+            "status": 200,
+            "method": "GET",
+            "endpoint": "/api/student/courses",
+            "payload": "subset",
+            "retry": "重试",
+            "message": "课程数据不完整或存在冲突，请重试。",
+            "printCalls": 0,
+            "printButton": 0,
+            "papers": 0,
+            "rows": [],
+            "retryCount": 1,
+            "layout": [
+              320,
+              320
+            ]
+          },
+          "recovery": {
+            "status": 200,
+            "method": "GET",
+            "endpoint": "/api/student/courses",
+            "payload": "full",
+            "printCalls": 1,
+            "printButton": 1,
+            "papers": 1,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ],
+            "retryCount": 0,
+            "layout": [
+              320,
+              320
+            ]
+          }
+        },
+        "included": {
+          "control": {
+            "status": 200,
+            "method": "GET",
+            "endpoint": "/api/student/courses",
+            "payload": "full",
+            "target": "DB-201",
+            "articles": 1,
+            "missing": 0,
+            "code": [
+              "DB-201"
+            ],
+            "score": [
+              "42.0"
+            ],
+            "unpublished": 0,
+            "retryCount": 0,
+            "layout": [
+              320,
+              320
+            ]
+          },
+          "blocked": {
+            "status": 200,
+            "method": "GET",
+            "endpoint": "/api/student/courses",
+            "payload": "subset",
+            "retry": "重试",
+            "message": "课程数据不完整或存在冲突，请重试。",
+            "target": "DB-201",
+            "articles": 0,
+            "missing": 0,
+            "code": [],
+            "score": [],
+            "unpublished": 0,
+            "retryCount": 1,
+            "layout": [
+              320,
+              320
+            ]
+          },
+          "recovery": {
+            "status": 200,
+            "method": "GET",
+            "endpoint": "/api/student/courses",
+            "payload": "full",
+            "target": "DB-201",
+            "articles": 1,
+            "missing": 0,
+            "code": [
+              "DB-201"
+            ],
+            "score": [
+              "42.0"
+            ],
+            "unpublished": 0,
+            "retryCount": 0,
+            "layout": [
+              320,
+              320
+            ]
+          }
+        },
+        "excluded": {
+          "control": {
+            "status": 200,
+            "method": "GET",
+            "endpoint": "/api/student/courses",
+            "payload": "full",
+            "target": "JAVA2026A",
+            "articles": 1,
+            "missing": 0,
+            "code": [
+              "JAVA2026A"
+            ],
+            "score": [],
+            "unpublished": 1,
+            "retryCount": 0,
+            "layout": [
+              320,
+              320
+            ]
+          },
+          "blocked": {
+            "status": 200,
+            "method": "GET",
+            "endpoint": "/api/student/courses",
+            "payload": "subset",
+            "retry": "重试",
+            "message": "课程数据不完整或存在冲突，请重试。",
+            "target": "JAVA2026A",
+            "articles": 0,
+            "missing": 0,
+            "code": [],
+            "score": [],
+            "unpublished": 0,
+            "retryCount": 1,
+            "layout": [
+              320,
+              320
+            ]
+          },
+          "recovery": {
+            "status": 200,
+            "method": "GET",
+            "endpoint": "/api/student/courses",
+            "payload": "full",
+            "target": "JAVA2026A",
+            "articles": 1,
+            "missing": 0,
+            "code": [
+              "JAVA2026A"
+            ],
+            "score": [],
+            "unpublished": 1,
+            "retryCount": 0,
+            "layout": [
+              320,
+              320
+            ]
+          }
+        },
+        "today": {
+          "control": {
+            "status": 200,
+            "method": "GET",
+            "endpoint": "/api/student/courses",
+            "payload": "full",
+            "days": 7,
+            "reminders": 1,
+            "links": [
+              "DB-201"
+            ],
+            "scores": [
+              "42.0"
+            ],
+            "empty": 0,
+            "retryCount": 0,
+            "layout": [
+              320,
+              320
+            ]
+          },
+          "blocked": {
+            "status": 200,
+            "method": "GET",
+            "endpoint": "/api/student/courses",
+            "payload": "subset",
+            "retry": "重试",
+            "message": "课程数据不完整或存在冲突，请重试。",
+            "days": 7,
+            "reminders": 0,
+            "links": [],
+            "scores": [],
+            "empty": 0,
+            "retryCount": 1,
+            "layout": [
+              320,
+              320
+            ]
+          },
+          "recovery": {
+            "status": 200,
+            "method": "GET",
+            "endpoint": "/api/student/courses",
+            "payload": "full",
+            "days": 7,
+            "reminders": 1,
+            "links": [
+              "DB-201"
+            ],
+            "scores": [
+              "42.0"
+            ],
+            "empty": 0,
+            "retryCount": 0,
+            "layout": [
+              320,
+              320
+            ]
+          }
+        },
+        "command": {
+          "control": {
+            "status": 200,
+            "method": "GET",
+            "endpoint": "/api/student/courses",
+            "payload": "full",
+            "message": "页面与课程 · 仅当前账号可访问的内容",
+            "navigation": [
+              "我的成绩"
+            ],
+            "search": {
+              "JAVA2026A": [
+                "JAVA2026A · 课程"
+              ],
+              "WEB-101": [
+                "WEB-101 · 课程"
+              ],
+              "DB-201": [
+                "DB-201 · 课程"
+              ],
+              "PY-301": [
+                "PY-301 · 课程"
+              ]
+            },
+            "layout": [
+              320,
+              320
+            ]
+          },
+          "blocked": {
+            "status": 200,
+            "method": "GET",
+            "endpoint": "/api/student/courses",
+            "payload": "subset",
+            "message": "课程暂时无法读取，仍可跳转到上方页面。课程数据不完整或存在冲突，请重试。",
+            "navigation": [
+              "我的成绩"
+            ],
+            "search": {
+              "JAVA2026A": [],
+              "WEB-101": [],
+              "DB-201": [],
+              "PY-301": []
+            },
+            "layout": [
+              320,
+              320
+            ]
+          },
+          "recovery": {
+            "status": 200,
+            "method": "GET",
+            "endpoint": "/api/student/courses",
+            "payload": "full",
+            "message": "页面与课程 · 仅当前账号可访问的内容",
+            "navigation": [
+              "我的成绩"
+            ],
+            "search": {
+              "JAVA2026A": [
+                "JAVA2026A · 课程"
+              ],
+              "WEB-101": [
+                "WEB-101 · 课程"
+              ],
+              "DB-201": [
+                "DB-201 · 课程"
+              ],
+              "PY-301": [
+                "PY-301 · 课程"
+              ]
+            },
+            "layout": [
+              320,
+              320
+            ]
+          }
+        }
+      },
+      "late": [
+        {
+          "origin": "grades",
+          "destination": "courses",
+          "order": "newFirst",
+          "oldHTTP": 200,
+          "newHTTP": 200,
+          "waiting": {
+            "page": "grades",
+            "active": "grades",
+            "title": null,
+            "focus": "BODY",
+            "pending": 1,
+            "loading": true,
+            "search": null,
+            "errors": 0,
+            "rows": []
+          },
+          "before": {
+            "page": "courses",
+            "active": "courses",
+            "title": "我的课程",
+            "focus": "student-course-search",
+            "pending": 0,
+            "loading": false,
+            "search": "PY-301",
+            "errors": 0,
+            "rows": [
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ]
+          },
+          "trace": {
+            "events": [
+              {
+                "name": "start",
+                "page": "grades",
+                "aborted": false
+              },
+              {
+                "name": "abort",
+                "page": "courses"
+              },
+              {
+                "name": "release",
+                "page": "courses"
+              },
+              {
+                "name": "headers",
+                "page": "courses",
+                "status": 200
+              },
+              {
+                "name": "body",
+                "page": "courses",
+                "rows": [
+                  [
+                    "JAVA2026A",
+                    null
+                  ],
+                  [
+                    "WEB-101",
+                    null
+                  ],
+                  [
+                    "DB-201",
+                    42
+                  ],
+                  [
+                    "PY-301",
+                    0
+                  ]
+                ]
+              },
+              {
+                "name": "settled",
+                "page": "courses",
+                "pending": 0
+              }
+            ],
+            "focus": [],
+            "sameFocus": true,
+            "sameNode": true,
+            "edits": 0
+          },
+          "after": {
+            "page": "courses",
+            "active": "courses",
+            "title": "我的课程",
+            "focus": "student-course-search",
+            "pending": 0,
+            "loading": false,
+            "search": "PY-301",
+            "errors": 0,
+            "rows": [
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ]
+          },
+          "final": {
+            "page": "courses",
+            "active": "courses",
+            "title": "我的课程",
+            "focus": "student-course-search",
+            "pending": 0,
+            "loading": false,
+            "search": "PY-301",
+            "errors": 0,
+            "rows": [
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ]
+          }
+        },
+        {
+          "origin": "grades",
+          "destination": "courses",
+          "order": "oldFirst",
+          "oldHTTP": 200,
+          "newHTTP": 200,
+          "waiting": {
+            "page": "grades",
+            "active": "grades",
+            "title": null,
+            "focus": "BODY",
+            "pending": 1,
+            "loading": true,
+            "search": null,
+            "errors": 0,
+            "rows": []
+          },
+          "before": {
+            "page": "courses",
+            "active": "courses",
+            "title": null,
+            "focus": "today",
+            "pending": 1,
+            "loading": true,
+            "search": null,
+            "errors": 0,
+            "rows": []
+          },
+          "trace": {
+            "events": [
+              {
+                "name": "start",
+                "page": "grades",
+                "aborted": false
+              },
+              {
+                "name": "abort",
+                "page": "courses"
+              },
+              {
+                "name": "release",
+                "page": "courses"
+              },
+              {
+                "name": "headers",
+                "page": "courses",
+                "status": 200
+              },
+              {
+                "name": "body",
+                "page": "courses",
+                "rows": [
+                  [
+                    "JAVA2026A",
+                    null
+                  ],
+                  [
+                    "WEB-101",
+                    null
+                  ],
+                  [
+                    "DB-201",
+                    42
+                  ],
+                  [
+                    "PY-301",
+                    0
+                  ]
+                ]
+              },
+              {
+                "name": "settled",
+                "page": "courses",
+                "pending": 1
+              }
+            ],
+            "focus": [],
+            "sameFocus": true,
+            "sameNode": true,
+            "edits": 0
+          },
+          "after": {
+            "page": "courses",
+            "active": "courses",
+            "title": null,
+            "focus": "today",
+            "pending": 1,
+            "loading": true,
+            "search": null,
+            "errors": 0,
+            "rows": []
+          },
+          "final": {
+            "page": "courses",
+            "active": "courses",
+            "title": "我的课程",
+            "focus": "today",
+            "pending": 0,
+            "loading": false,
+            "search": "PY-301",
+            "errors": 0,
+            "rows": [
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ]
+          }
+        },
+        {
+          "origin": "courses",
+          "destination": "grades",
+          "order": "newFirst",
+          "oldHTTP": 200,
+          "newHTTP": 200,
+          "waiting": {
+            "page": "courses",
+            "active": "courses",
+            "title": null,
+            "focus": "BODY",
+            "pending": 1,
+            "loading": true,
+            "search": null,
+            "errors": 0,
+            "rows": []
+          },
+          "before": {
+            "page": "grades",
+            "active": "grades",
+            "title": "我的成绩",
+            "focus": "student-course-search",
+            "pending": 0,
+            "loading": false,
+            "search": "PY-301",
+            "errors": 0,
+            "rows": [
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ]
+          },
+          "trace": {
+            "events": [
+              {
+                "name": "start",
+                "page": "courses",
+                "aborted": false
+              },
+              {
+                "name": "abort",
+                "page": "grades"
+              },
+              {
+                "name": "release",
+                "page": "grades"
+              },
+              {
+                "name": "headers",
+                "page": "grades",
+                "status": 200
+              },
+              {
+                "name": "body",
+                "page": "grades",
+                "rows": [
+                  [
+                    "JAVA2026A",
+                    null
+                  ],
+                  [
+                    "WEB-101",
+                    null
+                  ],
+                  [
+                    "DB-201",
+                    42
+                  ],
+                  [
+                    "PY-301",
+                    0
+                  ]
+                ]
+              },
+              {
+                "name": "settled",
+                "page": "grades",
+                "pending": 0
+              }
+            ],
+            "focus": [],
+            "sameFocus": true,
+            "sameNode": true,
+            "edits": 0
+          },
+          "after": {
+            "page": "grades",
+            "active": "grades",
+            "title": "我的成绩",
+            "focus": "student-course-search",
+            "pending": 0,
+            "loading": false,
+            "search": "PY-301",
+            "errors": 0,
+            "rows": [
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ]
+          },
+          "final": {
+            "page": "grades",
+            "active": "grades",
+            "title": "我的成绩",
+            "focus": "student-course-search",
+            "pending": 0,
+            "loading": false,
+            "search": "PY-301",
+            "errors": 0,
+            "rows": [
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ]
+          }
+        },
+        {
+          "origin": "courses",
+          "destination": "grades",
+          "order": "oldFirst",
+          "oldHTTP": 200,
+          "newHTTP": 200,
+          "waiting": {
+            "page": "courses",
+            "active": "courses",
+            "title": null,
+            "focus": "BODY",
+            "pending": 1,
+            "loading": true,
+            "search": null,
+            "errors": 0,
+            "rows": []
+          },
+          "before": {
+            "page": "grades",
+            "active": "grades",
+            "title": null,
+            "focus": "today",
+            "pending": 1,
+            "loading": true,
+            "search": null,
+            "errors": 0,
+            "rows": []
+          },
+          "trace": {
+            "events": [
+              {
+                "name": "start",
+                "page": "courses",
+                "aborted": false
+              },
+              {
+                "name": "abort",
+                "page": "grades"
+              },
+              {
+                "name": "release",
+                "page": "grades"
+              },
+              {
+                "name": "headers",
+                "page": "grades",
+                "status": 200
+              },
+              {
+                "name": "body",
+                "page": "grades",
+                "rows": [
+                  [
+                    "JAVA2026A",
+                    null
+                  ],
+                  [
+                    "WEB-101",
+                    null
+                  ],
+                  [
+                    "DB-201",
+                    42
+                  ],
+                  [
+                    "PY-301",
+                    0
+                  ]
+                ]
+              },
+              {
+                "name": "settled",
+                "page": "grades",
+                "pending": 1
+              }
+            ],
+            "focus": [],
+            "sameFocus": true,
+            "sameNode": true,
+            "edits": 0
+          },
+          "after": {
+            "page": "grades",
+            "active": "grades",
+            "title": null,
+            "focus": "today",
+            "pending": 1,
+            "loading": true,
+            "search": null,
+            "errors": 0,
+            "rows": []
+          },
+          "final": {
+            "page": "grades",
+            "active": "grades",
+            "title": "我的成绩",
+            "focus": "today",
+            "pending": 0,
+            "loading": false,
+            "search": "PY-301",
+            "errors": 0,
+            "rows": [
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ]
+          }
+        }
+      ],
+      "photos": {
+        "320-report.png": "7b95bdbf8e3ecc48e9f0aad29355b23f5163ce54c1816c373792500ee2c8f4c6",
+        "320-late-grades.png": "7380100a0e6b0db46c9d73fabc74b989d24538429f3160f21ad841f6d3a61bed"
+      },
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "full": {
+        "total": 4,
+        "passLine": 60.0,
+        "items": [
+          {
+            "code": "JAVA2026A",
+            "score": null,
+            "statusLabel": "未公布",
+            "publishStatus": "UNPUBLISHED",
+            "passStatus": null,
+            "publishedAt": null
+          },
+          {
+            "code": "WEB-101",
+            "score": null,
+            "statusLabel": "未公布",
+            "publishStatus": "UNPUBLISHED",
+            "passStatus": null,
+            "publishedAt": null
+          },
+          {
+            "code": "DB-201",
+            "score": 42.0,
+            "statusLabel": "未通过",
+            "publishStatus": "PUBLISHED",
+            "passStatus": "FAILED",
+            "publishedAt": "2026-09-27T15:42:00+08:00"
+          },
+          {
+            "code": "PY-301",
+            "score": 0.0,
+            "statusLabel": "未通过",
+            "publishStatus": "PUBLISHED",
+            "passStatus": "FAILED",
+            "publishedAt": "2026-09-20T10:00:00+08:00"
+          }
+        ]
+      },
+      "subset": {
+        "filter": "FAILED",
+        "matchedOf": 4,
+        "total": 2,
+        "passLine": 60.0,
+        "items": [
+          {
+            "code": "DB-201",
+            "score": 42.0,
+            "statusLabel": "未通过",
+            "publishStatus": "PUBLISHED",
+            "passStatus": "FAILED",
+            "publishedAt": "2026-09-27T15:42:00+08:00"
+          },
+          {
+            "code": "PY-301",
+            "score": 0.0,
+            "statusLabel": "未通过",
+            "publishStatus": "PUBLISHED",
+            "passStatus": "FAILED",
+            "publishedAt": "2026-09-20T10:00:00+08:00"
+          }
+        ]
+      },
+      "journeys": {
+        "report": {
+          "control": {
+            "status": 200,
+            "method": "GET",
+            "endpoint": "/api/student/courses",
+            "payload": "full",
+            "printCalls": 1,
+            "printButton": 1,
+            "papers": 1,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ],
+            "retryCount": 0,
+            "layout": [
+              1280,
+              1280
+            ]
+          },
+          "blocked": {
+            "status": 200,
+            "method": "GET",
+            "endpoint": "/api/student/courses",
+            "payload": "subset",
+            "retry": "重试",
+            "message": "课程数据不完整或存在冲突，请重试。",
+            "printCalls": 0,
+            "printButton": 0,
+            "papers": 0,
+            "rows": [],
+            "retryCount": 1,
+            "layout": [
+              1280,
+              1280
+            ]
+          },
+          "recovery": {
+            "status": 200,
+            "method": "GET",
+            "endpoint": "/api/student/courses",
+            "payload": "full",
+            "printCalls": 1,
+            "printButton": 1,
+            "papers": 1,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ],
+            "retryCount": 0,
+            "layout": [
+              1280,
+              1280
+            ]
+          }
+        },
+        "included": {
+          "control": {
+            "status": 200,
+            "method": "GET",
+            "endpoint": "/api/student/courses",
+            "payload": "full",
+            "target": "DB-201",
+            "articles": 1,
+            "missing": 0,
+            "code": [
+              "DB-201"
+            ],
+            "score": [
+              "42.0"
+            ],
+            "unpublished": 0,
+            "retryCount": 0,
+            "layout": [
+              1280,
+              1280
+            ]
+          },
+          "blocked": {
+            "status": 200,
+            "method": "GET",
+            "endpoint": "/api/student/courses",
+            "payload": "subset",
+            "retry": "重试",
+            "message": "课程数据不完整或存在冲突，请重试。",
+            "target": "DB-201",
+            "articles": 0,
+            "missing": 0,
+            "code": [],
+            "score": [],
+            "unpublished": 0,
+            "retryCount": 1,
+            "layout": [
+              1280,
+              1280
+            ]
+          },
+          "recovery": {
+            "status": 200,
+            "method": "GET",
+            "endpoint": "/api/student/courses",
+            "payload": "full",
+            "target": "DB-201",
+            "articles": 1,
+            "missing": 0,
+            "code": [
+              "DB-201"
+            ],
+            "score": [
+              "42.0"
+            ],
+            "unpublished": 0,
+            "retryCount": 0,
+            "layout": [
+              1280,
+              1280
+            ]
+          }
+        },
+        "excluded": {
+          "control": {
+            "status": 200,
+            "method": "GET",
+            "endpoint": "/api/student/courses",
+            "payload": "full",
+            "target": "JAVA2026A",
+            "articles": 1,
+            "missing": 0,
+            "code": [
+              "JAVA2026A"
+            ],
+            "score": [],
+            "unpublished": 1,
+            "retryCount": 0,
+            "layout": [
+              1280,
+              1280
+            ]
+          },
+          "blocked": {
+            "status": 200,
+            "method": "GET",
+            "endpoint": "/api/student/courses",
+            "payload": "subset",
+            "retry": "重试",
+            "message": "课程数据不完整或存在冲突，请重试。",
+            "target": "JAVA2026A",
+            "articles": 0,
+            "missing": 0,
+            "code": [],
+            "score": [],
+            "unpublished": 0,
+            "retryCount": 1,
+            "layout": [
+              1280,
+              1280
+            ]
+          },
+          "recovery": {
+            "status": 200,
+            "method": "GET",
+            "endpoint": "/api/student/courses",
+            "payload": "full",
+            "target": "JAVA2026A",
+            "articles": 1,
+            "missing": 0,
+            "code": [
+              "JAVA2026A"
+            ],
+            "score": [],
+            "unpublished": 1,
+            "retryCount": 0,
+            "layout": [
+              1280,
+              1280
+            ]
+          }
+        },
+        "today": {
+          "control": {
+            "status": 200,
+            "method": "GET",
+            "endpoint": "/api/student/courses",
+            "payload": "full",
+            "days": 7,
+            "reminders": 1,
+            "links": [
+              "DB-201"
+            ],
+            "scores": [
+              "42.0"
+            ],
+            "empty": 0,
+            "retryCount": 0,
+            "layout": [
+              1280,
+              1280
+            ]
+          },
+          "blocked": {
+            "status": 200,
+            "method": "GET",
+            "endpoint": "/api/student/courses",
+            "payload": "subset",
+            "retry": "重试",
+            "message": "课程数据不完整或存在冲突，请重试。",
+            "days": 7,
+            "reminders": 0,
+            "links": [],
+            "scores": [],
+            "empty": 0,
+            "retryCount": 1,
+            "layout": [
+              1280,
+              1280
+            ]
+          },
+          "recovery": {
+            "status": 200,
+            "method": "GET",
+            "endpoint": "/api/student/courses",
+            "payload": "full",
+            "days": 7,
+            "reminders": 1,
+            "links": [
+              "DB-201"
+            ],
+            "scores": [
+              "42.0"
+            ],
+            "empty": 0,
+            "retryCount": 0,
+            "layout": [
+              1280,
+              1280
+            ]
+          }
+        },
+        "command": {
+          "control": {
+            "status": 200,
+            "method": "GET",
+            "endpoint": "/api/student/courses",
+            "payload": "full",
+            "message": "页面与课程 · 仅当前账号可访问的内容",
+            "navigation": [
+              "我的成绩"
+            ],
+            "search": {
+              "JAVA2026A": [
+                "JAVA2026A · 课程"
+              ],
+              "WEB-101": [
+                "WEB-101 · 课程"
+              ],
+              "DB-201": [
+                "DB-201 · 课程"
+              ],
+              "PY-301": [
+                "PY-301 · 课程"
+              ]
+            },
+            "layout": [
+              1280,
+              1280
+            ]
+          },
+          "blocked": {
+            "status": 200,
+            "method": "GET",
+            "endpoint": "/api/student/courses",
+            "payload": "subset",
+            "message": "课程暂时无法读取，仍可跳转到上方页面。课程数据不完整或存在冲突，请重试。",
+            "navigation": [
+              "我的成绩"
+            ],
+            "search": {
+              "JAVA2026A": [],
+              "WEB-101": [],
+              "DB-201": [],
+              "PY-301": []
+            },
+            "layout": [
+              1280,
+              1280
+            ]
+          },
+          "recovery": {
+            "status": 200,
+            "method": "GET",
+            "endpoint": "/api/student/courses",
+            "payload": "full",
+            "message": "页面与课程 · 仅当前账号可访问的内容",
+            "navigation": [
+              "我的成绩"
+            ],
+            "search": {
+              "JAVA2026A": [
+                "JAVA2026A · 课程"
+              ],
+              "WEB-101": [
+                "WEB-101 · 课程"
+              ],
+              "DB-201": [
+                "DB-201 · 课程"
+              ],
+              "PY-301": [
+                "PY-301 · 课程"
+              ]
+            },
+            "layout": [
+              1280,
+              1280
+            ]
+          }
+        }
+      },
+      "late": [
+        {
+          "origin": "grades",
+          "destination": "courses",
+          "order": "newFirst",
+          "oldHTTP": 200,
+          "newHTTP": 200,
+          "waiting": {
+            "page": "grades",
+            "active": "grades",
+            "title": null,
+            "focus": "BODY",
+            "pending": 1,
+            "loading": true,
+            "search": null,
+            "errors": 0,
+            "rows": []
+          },
+          "before": {
+            "page": "courses",
+            "active": "courses",
+            "title": "我的课程",
+            "focus": "student-course-search",
+            "pending": 0,
+            "loading": false,
+            "search": "PY-301",
+            "errors": 0,
+            "rows": [
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ]
+          },
+          "trace": {
+            "events": [
+              {
+                "name": "start",
+                "page": "grades",
+                "aborted": false
+              },
+              {
+                "name": "abort",
+                "page": "courses"
+              },
+              {
+                "name": "release",
+                "page": "courses"
+              },
+              {
+                "name": "headers",
+                "page": "courses",
+                "status": 200
+              },
+              {
+                "name": "body",
+                "page": "courses",
+                "rows": [
+                  [
+                    "JAVA2026A",
+                    null
+                  ],
+                  [
+                    "WEB-101",
+                    null
+                  ],
+                  [
+                    "DB-201",
+                    42
+                  ],
+                  [
+                    "PY-301",
+                    0
+                  ]
+                ]
+              },
+              {
+                "name": "settled",
+                "page": "courses",
+                "pending": 0
+              }
+            ],
+            "focus": [],
+            "sameFocus": true,
+            "sameNode": true,
+            "edits": 0
+          },
+          "after": {
+            "page": "courses",
+            "active": "courses",
+            "title": "我的课程",
+            "focus": "student-course-search",
+            "pending": 0,
+            "loading": false,
+            "search": "PY-301",
+            "errors": 0,
+            "rows": [
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ]
+          },
+          "final": {
+            "page": "courses",
+            "active": "courses",
+            "title": "我的课程",
+            "focus": "student-course-search",
+            "pending": 0,
+            "loading": false,
+            "search": "PY-301",
+            "errors": 0,
+            "rows": [
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ]
+          }
+        },
+        {
+          "origin": "grades",
+          "destination": "courses",
+          "order": "oldFirst",
+          "oldHTTP": 200,
+          "newHTTP": 200,
+          "waiting": {
+            "page": "grades",
+            "active": "grades",
+            "title": null,
+            "focus": "BODY",
+            "pending": 1,
+            "loading": true,
+            "search": null,
+            "errors": 0,
+            "rows": []
+          },
+          "before": {
+            "page": "courses",
+            "active": "courses",
+            "title": null,
+            "focus": "today",
+            "pending": 1,
+            "loading": true,
+            "search": null,
+            "errors": 0,
+            "rows": []
+          },
+          "trace": {
+            "events": [
+              {
+                "name": "start",
+                "page": "grades",
+                "aborted": false
+              },
+              {
+                "name": "abort",
+                "page": "courses"
+              },
+              {
+                "name": "release",
+                "page": "courses"
+              },
+              {
+                "name": "headers",
+                "page": "courses",
+                "status": 200
+              },
+              {
+                "name": "body",
+                "page": "courses",
+                "rows": [
+                  [
+                    "JAVA2026A",
+                    null
+                  ],
+                  [
+                    "WEB-101",
+                    null
+                  ],
+                  [
+                    "DB-201",
+                    42
+                  ],
+                  [
+                    "PY-301",
+                    0
+                  ]
+                ]
+              },
+              {
+                "name": "settled",
+                "page": "courses",
+                "pending": 1
+              }
+            ],
+            "focus": [],
+            "sameFocus": true,
+            "sameNode": true,
+            "edits": 0
+          },
+          "after": {
+            "page": "courses",
+            "active": "courses",
+            "title": null,
+            "focus": "today",
+            "pending": 1,
+            "loading": true,
+            "search": null,
+            "errors": 0,
+            "rows": []
+          },
+          "final": {
+            "page": "courses",
+            "active": "courses",
+            "title": "我的课程",
+            "focus": "today",
+            "pending": 0,
+            "loading": false,
+            "search": "PY-301",
+            "errors": 0,
+            "rows": [
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ]
+          }
+        },
+        {
+          "origin": "courses",
+          "destination": "grades",
+          "order": "newFirst",
+          "oldHTTP": 200,
+          "newHTTP": 200,
+          "waiting": {
+            "page": "courses",
+            "active": "courses",
+            "title": null,
+            "focus": "BODY",
+            "pending": 1,
+            "loading": true,
+            "search": null,
+            "errors": 0,
+            "rows": []
+          },
+          "before": {
+            "page": "grades",
+            "active": "grades",
+            "title": "我的成绩",
+            "focus": "student-course-search",
+            "pending": 0,
+            "loading": false,
+            "search": "PY-301",
+            "errors": 0,
+            "rows": [
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ]
+          },
+          "trace": {
+            "events": [
+              {
+                "name": "start",
+                "page": "courses",
+                "aborted": false
+              },
+              {
+                "name": "abort",
+                "page": "grades"
+              },
+              {
+                "name": "release",
+                "page": "grades"
+              },
+              {
+                "name": "headers",
+                "page": "grades",
+                "status": 200
+              },
+              {
+                "name": "body",
+                "page": "grades",
+                "rows": [
+                  [
+                    "JAVA2026A",
+                    null
+                  ],
+                  [
+                    "WEB-101",
+                    null
+                  ],
+                  [
+                    "DB-201",
+                    42
+                  ],
+                  [
+                    "PY-301",
+                    0
+                  ]
+                ]
+              },
+              {
+                "name": "settled",
+                "page": "grades",
+                "pending": 0
+              }
+            ],
+            "focus": [],
+            "sameFocus": true,
+            "sameNode": true,
+            "edits": 0
+          },
+          "after": {
+            "page": "grades",
+            "active": "grades",
+            "title": "我的成绩",
+            "focus": "student-course-search",
+            "pending": 0,
+            "loading": false,
+            "search": "PY-301",
+            "errors": 0,
+            "rows": [
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ]
+          },
+          "final": {
+            "page": "grades",
+            "active": "grades",
+            "title": "我的成绩",
+            "focus": "student-course-search",
+            "pending": 0,
+            "loading": false,
+            "search": "PY-301",
+            "errors": 0,
+            "rows": [
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ]
+          }
+        },
+        {
+          "origin": "courses",
+          "destination": "grades",
+          "order": "oldFirst",
+          "oldHTTP": 200,
+          "newHTTP": 200,
+          "waiting": {
+            "page": "courses",
+            "active": "courses",
+            "title": null,
+            "focus": "BODY",
+            "pending": 1,
+            "loading": true,
+            "search": null,
+            "errors": 0,
+            "rows": []
+          },
+          "before": {
+            "page": "grades",
+            "active": "grades",
+            "title": null,
+            "focus": "today",
+            "pending": 1,
+            "loading": true,
+            "search": null,
+            "errors": 0,
+            "rows": []
+          },
+          "trace": {
+            "events": [
+              {
+                "name": "start",
+                "page": "courses",
+                "aborted": false
+              },
+              {
+                "name": "abort",
+                "page": "grades"
+              },
+              {
+                "name": "release",
+                "page": "grades"
+              },
+              {
+                "name": "headers",
+                "page": "grades",
+                "status": 200
+              },
+              {
+                "name": "body",
+                "page": "grades",
+                "rows": [
+                  [
+                    "JAVA2026A",
+                    null
+                  ],
+                  [
+                    "WEB-101",
+                    null
+                  ],
+                  [
+                    "DB-201",
+                    42
+                  ],
+                  [
+                    "PY-301",
+                    0
+                  ]
+                ]
+              },
+              {
+                "name": "settled",
+                "page": "grades",
+                "pending": 1
+              }
+            ],
+            "focus": [],
+            "sameFocus": true,
+            "sameNode": true,
+            "edits": 0
+          },
+          "after": {
+            "page": "grades",
+            "active": "grades",
+            "title": null,
+            "focus": "today",
+            "pending": 1,
+            "loading": true,
+            "search": null,
+            "errors": 0,
+            "rows": []
+          },
+          "final": {
+            "page": "grades",
+            "active": "grades",
+            "title": "我的成绩",
+            "focus": "today",
+            "pending": 0,
+            "loading": false,
+            "search": "PY-301",
+            "errors": 0,
+            "rows": [
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ]
+          }
+        }
+      ],
+      "photos": {
+        "1280-command.png": "633807fb9c71eea03f29a72a14417671b3706d0a4fcb45ded4d973e48a61c0c5"
+      },
+      "errors": []
+    }
+  ]
+}

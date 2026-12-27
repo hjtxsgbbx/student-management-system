@@ -1,0 +1,231 @@
+{
+  "jar": "c64d551e5bfd373036dc4e3af2fdde81ece1b1ffc8296bd346b0e9d843e3a59e",
+  "fixture": "077c9cbbb50b955ff35a53e11c7984a8236797f29d756623b3992cb2a6d09880",
+  "before": false,
+  "edge": "159.0.4402.72",
+  "S04": {
+    "sameId": true,
+    "api": {
+      "POST": [
+        {
+          "case": "empty",
+          "status": 409,
+          "error": "NAME_TAKEN",
+          "message": "班级名称不能为空",
+          "fieldErrors": [
+            {
+              "field": "name",
+              "reason": "班级名称不能为空"
+            }
+          ],
+          "directoryUnchanged": true
+        },
+        {
+          "case": "spaces",
+          "status": 409,
+          "error": "NAME_TAKEN",
+          "message": "班级名称不能为空",
+          "fieldErrors": [
+            {
+              "field": "name",
+              "reason": "班级名称不能为空"
+            }
+          ],
+          "directoryUnchanged": true
+        },
+        {
+          "case": "ideographic",
+          "status": 409,
+          "error": "NAME_TAKEN",
+          "message": "班级名称不能为空",
+          "fieldErrors": [
+            {
+              "field": "name",
+              "reason": "班级名称不能为空"
+            }
+          ],
+          "directoryUnchanged": true
+        },
+        {
+          "case": "duplicate",
+          "status": 409,
+          "error": "NAME_TAKEN",
+          "message": "该班级名称已存在",
+          "fieldErrors": [
+            {
+              "field": "name",
+              "reason": "该班级名称已存在"
+            }
+          ],
+          "directoryUnchanged": true
+        },
+        {
+          "case": "missing",
+          "status": 400,
+          "error": "VALIDATION_FAILED",
+          "message": "请求参数不合法",
+          "fieldErrors": [
+            {
+              "field": "name",
+              "reason": "班级名称不能为空"
+            }
+          ],
+          "directoryUnchanged": true
+        },
+        {
+          "case": "null",
+          "status": 400,
+          "error": "VALIDATION_FAILED",
+          "message": "请求参数不合法",
+          "fieldErrors": [
+            {
+              "field": "name",
+              "reason": "班级名称不能为空"
+            }
+          ],
+          "directoryUnchanged": true
+        }
+      ],
+      "PATCH": [
+        {
+          "case": "empty",
+          "status": 409,
+          "error": "NAME_TAKEN",
+          "message": "班级名称不能为空",
+          "fieldErrors": [
+            {
+              "field": "name",
+              "reason": "班级名称不能为空"
+            }
+          ],
+          "directoryUnchanged": true
+        },
+        {
+          "case": "spaces",
+          "status": 409,
+          "error": "NAME_TAKEN",
+          "message": "班级名称不能为空",
+          "fieldErrors": [
+            {
+              "field": "name",
+              "reason": "班级名称不能为空"
+            }
+          ],
+          "directoryUnchanged": true
+        },
+        {
+          "case": "ideographic",
+          "status": 409,
+          "error": "NAME_TAKEN",
+          "message": "班级名称不能为空",
+          "fieldErrors": [
+            {
+              "field": "name",
+              "reason": "班级名称不能为空"
+            }
+          ],
+          "directoryUnchanged": true
+        },
+        {
+          "case": "duplicate",
+          "status": 409,
+          "error": "NAME_TAKEN",
+          "message": "该班级名称已存在",
+          "fieldErrors": [
+            {
+              "field": "name",
+              "reason": "该班级名称已存在"
+            }
+          ],
+          "directoryUnchanged": true
+        },
+        {
+          "case": "missing",
+          "status": 400,
+          "error": "VALIDATION_FAILED",
+          "message": "请求参数不合法",
+          "fieldErrors": [
+            {
+              "field": "name",
+              "reason": "班级名称不能为空"
+            }
+          ],
+          "directoryUnchanged": true
+        },
+        {
+          "case": "null",
+          "status": 400,
+          "error": "VALIDATION_FAILED",
+          "message": "请求参数不合法",
+          "fieldErrors": [
+            {
+              "field": "name",
+              "reason": "班级名称不能为空"
+            }
+          ],
+          "directoryUnchanged": true
+        }
+      ]
+    },
+    "forms": {
+      "POST": [
+        {
+          "case": "blank",
+          "message": "班级名称不能为空",
+          "focus": "cls-name",
+          "ariaInvalid": "true",
+          "ariaDescribedBy": "cls-err",
+          "writes": 0,
+          "status": null,
+          "shot": "post-blank.png"
+        },
+        {
+          "case": "duplicate",
+          "message": "该班级名称已存在",
+          "focus": "cls-name",
+          "ariaInvalid": "true",
+          "ariaDescribedBy": "cls-err",
+          "writes": 1,
+          "status": 409,
+          "shot": "post-duplicate.png"
+        }
+      ],
+      "PATCH": [
+        {
+          "case": "blank",
+          "message": "班级名称不能为空",
+          "focus": "cls-name",
+          "ariaInvalid": "true",
+          "ariaDescribedBy": "cls-err",
+          "writes": 0,
+          "status": null,
+          "shot": "patch-blank.png"
+        },
+        {
+          "case": "duplicate",
+          "message": "该班级名称已存在",
+          "focus": "cls-name",
+          "ariaInvalid": "true",
+          "ariaDescribedBy": "cls-err",
+          "writes": 1,
+          "status": 409,
+          "shot": "patch-duplicate.png"
+        }
+      ]
+    },
+    "uiDirectoryUnchanged": true
+  },
+  "S05": {
+    "status": 404,
+    "error": "NOT_FOUND",
+    "message": "该班级已被删除",
+    "directoryUnchanged": true
+  },
+  "restored": true,
+  "shots": {
+    "patch-blank.png": "cae48b1a8c61ac7d5e054b20f6cb79576303fe3d879db2ea518a95703a01ee32",
+    "patch-duplicate.png": "385d74a6416503861a6942e3acf205b65ea2f19a98e6715180ba20666f94c50c",
+    "post-blank.png": "01773c7fddca35aaa8629457b343b1ff8e6db8805d2568d13ddcd6dc753bd1a1",
+    "post-duplicate.png": "c5a81f12a344fd83a02db30cd7c95cecf048c4a0b73b63bf33cc2b462c3a51b8"
+  }
+}

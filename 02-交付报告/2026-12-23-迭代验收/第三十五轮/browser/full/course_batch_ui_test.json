@@ -1,0 +1,44 @@
+{
+  "sha256": "d75f6747d23dbf2d7588247eb8e4adc51d9d33b495b1a3905f1fbe0f323b89d3",
+  "suite": "course_batch_ui_test",
+  "returnCode": 0,
+  "complete": true,
+  "python": "3.12.8",
+  "playwright": "1.58.0",
+  "pytest": "8.3.4",
+  "requestedChannel": "chromium",
+  "isolatedBrowserPath": true,
+  "utc": "2026-12-24T00:17:00+00:00",
+  "cases": [
+    {
+      "case": "test_teacher_batch_maps_lines_and_keeps_edited_preview_closed",
+      "seconds": "25.994",
+      "state": "passed"
+    },
+    {
+      "case": "test_office_batch_copy_is_empty_and_uses_the_new_teacher",
+      "seconds": "7.103",
+      "state": "passed"
+    },
+    {
+      "case": "test_score_errors_name_the_member_and_select_the_source_line_or_cell",
+      "seconds": "4.175",
+      "state": "passed"
+    },
+    {
+      "case": "test_bulk_add_keeps_the_selected_sheet_and_deep_link",
+      "seconds": "2.657",
+      "state": "passed"
+    },
+    {
+      "case": "test_first_bulk_after_last_group_disappears_drops_stale_link",
+      "seconds": "2.377",
+      "state": "passed"
+    },
+    {
+      "case": "test_removed_member_during_paste_marks_original_line",
+      "seconds": "3.735",
+      "state": "passed"
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "jar": "5f8457454ccfb1d54ba63033654f1516725970a8e5bc5ea441a1f37b421a973c",
+  "fixture": "077c9cbbb50b955ff35a53e11c7984a8236797f29d756623b3992cb2a6d09880",
+  "browser": "159.0.4402.72",
+  "TEACHER": {
+    "empty": [
+      [
+        "loginName",
+        "登录名不能为空",
+        [],
+        "true"
+      ],
+      [
+        "password",
+        "口令不能为空",
+        [],
+        "true"
+      ]
+    ],
+    "images": {
+      "teacher.png": "c52a1ea8970454b9f2c0cb21d60e5f044731508f9ff6e0b6b16da7af65d23203",
+      "expired.png": "22183e36b218ab627872fc7fd1d05f3812fbac1e95e19aa0b54b8950221eb3d8"
+    },
+    "disabled": true,
+    "status": 200,
+    "role": "TEACHER",
+    "queueLinks": 5,
+    "landed": "/teacher/dashboard",
+    "landingRequests": [
+      "POST /api/auth/login",
+      "GET /api/me",
+      "GET /api/campus/overview",
+      "GET /api/teacher/gradebook",
+      "GET /api/live"
+    ],
+    "postCount": 1,
+    "simulatedIdentity": {
+      "status": 401,
+      "requests": [
+        "GET /api/me",
+        "GET /api/auth/options"
+      ],
+      "landed": "/login",
+      "sawBusiness": false,
+      "finalPanels": 0
+    }
+  },
+  "STUDENT": {
+    "empty": [
+      [
+        "loginName",
+        "登录名不能为空",
+        [],
+        "true"
+      ],
+      [
+        "password",
+        "口令不能为空",
+        [],
+        "true"
+      ]
+    ],
+    "images": {
+      "student.png": "8b67423f0f58ea8ff1fcda6af8c00905e8a2eae87c01b9ed90ffc71d0f356c06",
+      "grades.png": "f574770e8e11796e2f55f4667b40397985a3c36efbb2e9a8634dd4159269457c"
+    },
+    "disabled": true,
+    "status": 200,
+    "role": "STUDENT",
+    "todayGradeRows": 0,
+    "tabs": [
+      "今日",
+      "课程",
+      "成绩",
+      "服务"
+    ],
+    "landed": "/student/today",
+    "landingRequests": [
+      "POST /api/auth/login",
+      "GET /api/me",
+      "GET /api/student/courses",
+      "GET /api/campus/overview",
+      "GET /api/live"
+    ],
+    "postCount": 1,
+    "gradeRows": [
+      [
+        "JavaWeb 应用开发",
+        "—",
+        "未公布"
+      ],
+      [
+        "Web 前端基础",
+        "—",
+        "未公布"
+      ],
+      [
+        "数据库应用",
+        "42.0",
+        "未通过"
+      ],
+      [
+        "Python 程序设计（提高）",
+        "0.0",
+        "未通过"
+      ]
+    ],
+    "class": "张伟　/　2026计算机应用1班",
+    "opened": "/student/grades"
+  }
+}

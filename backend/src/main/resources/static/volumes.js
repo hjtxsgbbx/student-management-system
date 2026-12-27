@@ -82,7 +82,8 @@ const Volumes=(()=>{
      window.addEventListener(event,finish,{capture:true,passive:true,signal:controls.signal});
    }
    matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change',finish,{signal:controls.signal});
-   flight={route,layer,from,label,players,finish,reverse,deadline,compact,awaiting:!reverse};
+   flight={route,layer,from,label,players,finish,reverse,deadline,compact,awaiting:!reverse,
+     jacket:!!source.closest('.course-card')};
  }
 
  function follow(event,source,course){
@@ -146,7 +147,11 @@ const Volumes=(()=>{
    }
    const to=measure(target);
    if(!to.box.width || !to.box.height || to.box.bottom<=0 || to.box.top>=innerHeight)return finish();
-   const ms=reverse?160:210;
+   // The jacket has farther to travel than a row. Short rows shouldn't
+   // expand across a table for the full duration of a cover transition.
+   const jacket = !!(reverse ? card : f.jacket);
+   const ms=jacket ? (reverse?325:395) : (reverse?170:225);
+   const settle=jacket?'cubic-bezier(.22,.77,.18,1)':glide;
    function play(el,frames,start=0,end=1,easing=glide){
      const a=el.animate(frames,{delay:start*ms,duration:(end-start)*ms,fill:'both',easing});
      players.push(a);
@@ -157,16 +162,28 @@ const Volumes=(()=>{
    place(layer,to.box);
    const sx=from.box.width/to.box.width, sy=from.box.height/to.box.height;
    const dx=from.box.left-to.box.left, dy=from.box.top-to.box.top;
-   play(layer,[{transform:`translate(${dx}px,${dy}px) scale(${sx},${sy})`},{transform:'none'}],0,.8);
+   play(layer,[{transform:`translate(${dx}px,${dy}px) scale(${sx},${sy})`},{transform:'none'}],0,.8,settle);
    Object.assign(label.style,{left:to.x+'px',top:to.y+'px',width:Math.ceil(to.width)+'px',fontSize:to.size+'px'});
-   play(label,Array.from({length:9},(_,i)=>{
-     const t=i/8, x=sx+(1-sx)*t, y=sy+(1-sy)*t;
+   const steps=jacket?18:8;
+   play(label,Array.from({length:steps+1},(_,i)=>{
+     const t=i/steps, x=sx+(1-sx)*t, y=sy+(1-sy)*t;
      const size=from.size/to.size*(1-t)+t;
      const left=(from.x*(1-t)+to.x*t)/x-to.x, top=(from.y*(1-t)+to.y*t)/y-to.y;
      return {transform:`translate(${left}px,${top}px) scale(${size/x},${size/y})`};
-   }),0,.8);
+   }),0,.8,settle);
    const picture=layer.querySelector('.binding-art');
    const tint=picture.querySelector('.etch');
+   if(jacket){
+     // Counter the layer's non-uniform scaling so the drawing stays in proportion.
+     tint.style.transformOrigin='right center';
+     play(tint,Array.from({length:steps+1},(_,i)=>{
+       const t=i/steps;
+       return {transform:`scaleX(${(sy+(1-sy)*t)/(sx+(1-sx)*t)})`};
+     }),0,.8,settle);
+     if(!reverse)body.querySelectorAll('.overview-stats,.overview-columns').forEach((group,i)=>{
+       play(group,[{opacity:.42},{opacity:1}],.12+i*.1,.83+i*.1);
+     });
+   }
    const {motif,binding}=tint.dataset;
    picture.dataset.binding=binding;
    picture.dataset.motif=motif;

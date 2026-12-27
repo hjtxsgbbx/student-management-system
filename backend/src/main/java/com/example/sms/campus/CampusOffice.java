@@ -1,5 +1,7 @@
 package com.example.sms.campus;
 
+import com.example.sms.course.TeachingPolicy;
+
 import com.example.sms.auth.CurrentUser;
 import com.example.sms.auth.Passwords;
 import com.example.sms.common.ApiException;
@@ -25,7 +27,7 @@ public class CampusOffice {
     @org.springframework.beans.factory.annotation.Value("${sms.allow-parallel-sections:false}")
     private boolean parallelSections;
 
-    boolean allowsParallelSections() { return parallelSections; }
+    boolean allowsParallelSections() { return parallelSections && !teachingPolicy.coreTeaching(); }
 
     private final JdbcTemplate db;
     private final EnrollmentGuard guard;
@@ -33,15 +35,18 @@ public class CampusOffice {
     private final CampusInbox inbox;
     private final DirectoryOperationsService directory;
     private final Passwords passwords;
+    private final TeachingPolicy teachingPolicy;
 
     public CampusOffice(JdbcTemplate db, EnrollmentGuard guard, CourseService courses,
-                        CampusInbox inbox, DirectoryOperationsService directory, Passwords passwords) {
+                        CampusInbox inbox, DirectoryOperationsService directory, Passwords passwords,
+                        TeachingPolicy teachingPolicy) {
         this.db=db;
         this.guard=guard;
         this.courses=courses;
         this.inbox=inbox;
         this.directory=directory;
         this.passwords=passwords;
+        this.teachingPolicy=teachingPolicy;
     }
 
     private static String id() { return UUID.randomUUID().toString().replace("-", ""); }
@@ -134,7 +139,7 @@ public class CampusOffice {
 
     // All creation, archival, edits and handoffs hold the exclusive campus lock.
     private void checkSection(String termId, String code, String owner, String name, BigDecimal credits) {
-        if (!parallelSections && count("""
+        if (!allowsParallelSections() && count("""
                 SELECT COUNT(*) FROM campus_offering o JOIN course c ON c.course_id=o.course_id
                 WHERE o.term_id=? AND o.subject_code=? AND c.owner_teacher_id=?
                 """,termId,code,owner)>0)
@@ -165,6 +170,11 @@ public class CampusOffice {
     private TermInfo checkOffering(CampusController.Offering input) {
         TermInfo term=termInfo(input.termId());
         checkWindow(term.end(),input.addOpensOn(),input.addClosesOn(),input.dropClosesOn());
+        // Preview and commit use the same rule. Archiving links the existing row
+        // and verifies the original identity in offer(), without creating a code.
+        if (teachingPolicy.coreTeaching() && (input.existingId()==null || input.existingId().isBlank())
+                && courses.codeInUse(input.code()))
+            throw conflict("COURSE_CODE_IN_USE","该课程代码已被使用，请选择原课程归档或更换代码");
         checkSection(input.termId(),input.code(),input.teacherId(),input.name().strip(),input.credits());
         return term;
     }
@@ -189,9 +199,9 @@ public class CampusOffice {
         } else {
             // Legacy clients require a unique 20-character offering code. The catalog code is stable across terms.
             String code=input.code();
-            if (courses.codeInUse(code))
+            if (!teachingPolicy.coreTeaching() && courses.codeInUse(code))
                 code=code.substring(0,Math.min(11,code.length()))+"-"+id().substring(0,8).toUpperCase(java.util.Locale.ROOT);
-            courseId=courses.create(input.teacherId(),new CreateCourseRequest(code,input.name().strip(),input.coverKey())).courseId();
+            courseId=courses.create(input.teacherId(),new CreateCourseRequest(code,input.name(),input.coverKey())).courseId();
         }
         db.update("""
                 INSERT INTO campus_offering(course_id,term_id,subject_code,credits,capacity,
@@ -241,8 +251,9 @@ public class CampusOffice {
             checkCapacity(courseId,capacity);
             capacityChange=" · 选课容量 "+section.capacity()+" → "+capacity+" 人";
         }
-        String name=input.name().strip();
+        String name=input.name();
         if (!course.getName().equals(name) || !course.getCode().equals(input.code())) {
+            teachingPolicy.requireIdentityEdit();
             courses.requireNoHistory(courseId);
             if (count("SELECT COUNT(*) FROM result_required WHERE subject_code=?",course.getCode())>0)
                 throw conflict("REQUIRED_SUBJECT","科目已纳入培养清单，请保留原课程名称和代码");

@@ -1,0 +1,20 @@
+2026-12-23T13:17:53+00:00 start workspace_ui_test
+AssertionError: Locator expected to be disabled
+Actual value: enabled
+Call log:
+  - Expect "to_be_disabled" with timeout 5000ms
+  - waiting for locator(".score-input").first
+    8 × locator resolved to <input value="" title="" placeholder="未录入" aria-label="孙悦的成绩" class="score-input" inputmode="decimal" aria-invalid="false" data-student="stu_0201" aria-describedby="score-hint"/>
+      - unexpected value "enabled"
+AssertionError: Locator expected to contain text '暂存失败'
+Actual value:
+Call log:
+  - Expect "to_contain_text" with timeout 5000ms
+  - waiting for locator("#ws-msg")
+    9 × locator resolved to <div id="ws-msg" role="status"></div>
+      - unexpected value ""
+playwright._impl._errors.TimeoutError: Page.click: Timeout 10000ms exceeded.
+Call log:
+  - waiting for locator("#retry-letter")
+workspace_ui_test 25 / 28 complete False
+['test_pending_sheet_page_protects_edits_and_directory_hides_stale_rows', 'test_cancelled_leave_after_slow_save_keeps_editor_usable', 'test_daybook_failures_are_independent_and_retryable']

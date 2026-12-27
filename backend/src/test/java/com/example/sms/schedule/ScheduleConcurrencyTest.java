@@ -1,9 +1,14 @@
 package com.example.sms.schedule;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.awaitility.Awaitility.await;
 
 import com.example.sms.ApiTestSupport;
+import com.example.sms.auth.AuthInterceptor;
+import com.example.sms.common.ApiException;
+import com.example.sms.common.RequestIdFilter;
+import jakarta.servlet.FilterChain;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -12,6 +17,11 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.transaction.annotation.Propagation;
@@ -23,6 +33,74 @@ import org.springframework.transaction.annotation.Transactional;
 })
 @DirtiesContext
 class ScheduleConcurrencyTest extends ApiTestSupport {
+    @Autowired private AcademicRequests requests;
+    @Autowired private AuthInterceptor auth;
+    @Autowired private RequestIdFilter correlation;
+
+    // Keep the real authentication and audit context, with no controller or test transaction.
+    private void asUser(String token, Executable work) throws Throwable {
+        var req = new MockHttpServletRequest();
+        var res = new MockHttpServletResponse();
+        req.addHeader("Authorization", "Bearer " + token);
+        assertThat(auth.preHandle(req, res, requests)).isTrue();
+        try {
+            work.execute();
+        } finally {
+            auth.afterCompletion(req, res, requests, null);
+        }
+    }
+
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void notificationFailureRollsBackApplicationAndApprovalOutsideController() throws Throwable {
+        String teacher = teacherToken(), admin = login("admin01");
+        jdbc.update("INSERT INTO campus_term VALUES ('txn-term','审批回退','2020-01-01','2099-12-31')");
+        jdbc.update("INSERT INTO course(course_id,code,name,owner_teacher_id,created_at) VALUES ('txn','TXN','审批回退','t_01',CURRENT_TIMESTAMP)");
+        jdbc.update("INSERT INTO campus_offering(course_id,term_id,subject_code,credits,capacity) VALUES ('txn','txn-term','TXN',2,10)");
+        ok(putReq("/api/academic/policies", admin, """
+                {"termId":"txn-term","requireApproval":true,"version":0}
+                """));
+        var application = om.readValue("""
+                {"kind":"EXTRA","courseId":"txn","expectedCode":"TXN","expectedRevision":0,
+                 "slot":{"courseId":"txn","roomId":"rm_a","date":"2097-08-05","start":"09:00","end":"10:00"},
+                 "weeklyStarts":[540,601],"reason":"实验课分周补齐"}
+                """, AcademicRequests.Application.class);
+        // The last insert fails in the isolated H2 database, after domain writes have run.
+        jdbc.execute("ALTER TABLE campus_notice ADD CONSTRAINT refuse_new_notice CHECK (tab_name <> 'requests')");
+        try {
+            asUser(teacher, () -> assertThatThrownBy(() -> requests.apply(application))
+                    .isInstanceOf(DataIntegrityViolationException.class));
+            assertThat(jdbc.queryForList("SELECT request_id FROM academic_request WHERE course_id='txn'")).isEmpty();
+        } finally {
+            jdbc.execute("ALTER TABLE campus_notice DROP CONSTRAINT refuse_new_notice");
+        }
+        String id = ok(postReq("/api/academic/requests", teacher, om.writeValueAsString(application))).get("id").asText();
+        var decision = new AcademicRequests.Decision("APPROVE", 1, "核对两周课次");
+        asUser(admin, () -> {
+            FilterChain call = (req, res) -> requests.decide(id, decision);
+            jdbc.execute("ALTER TABLE campus_notice ADD CONSTRAINT refuse_decision CHECK (event_key NOT LIKE 'decision-%')");
+            try {
+                assertThatThrownBy(() -> correlation.doFilter(new MockHttpServletRequest(), new MockHttpServletResponse(), call))
+                        .isInstanceOf(DataIntegrityViolationException.class);
+            } finally {
+                jdbc.execute("ALTER TABLE campus_notice DROP CONSTRAINT refuse_decision");
+            }
+            checkApproval(id, "OFFICE", 1, 0);
+            correlation.doFilter(new MockHttpServletRequest(), new MockHttpServletResponse(), call);
+            assertThatThrownBy(() -> correlation.doFilter(new MockHttpServletRequest(), new MockHttpServletResponse(), call))
+                    .isInstanceOf(ApiException.class);
+            checkApproval(id, "APPROVED", 2, 1);
+        });
+    }
+
+    private void checkApproval(String id, String status, int version, int approvals) {
+        assertThat(jdbc.queryForObject("SELECT status FROM academic_request WHERE request_id=?", String.class, id)).isEqualTo(status);
+        assertThat(jdbc.queryForObject("SELECT version FROM academic_request WHERE request_id=?", Integer.class, id)).isEqualTo(version);
+        assertThat(jdbc.queryForList("SELECT session_id FROM campus_session WHERE course_id='txn'")).hasSize(2 * approvals);
+        assertThat(jdbc.queryForList("SELECT event_id FROM schedule_log_ref WHERE ref_kind='A' AND ref_id=?", id)).hasSize(approvals);
+        assertThat(jdbc.queryForList("SELECT notice_id FROM campus_notice WHERE event_key=?", "decision-"+id+"-1")).hasSize(approvals);
+    }
+
     @Test
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
     void scheduledTaskFillsAnOpenSeatWithoutAnApiRequest() {

@@ -1,0 +1,5073 @@
+{
+  "stage": "before",
+  "jar": "b7a113f4f064ee42c18852d8d103df43f36d16818e1cfd8f712c6b717987ca86",
+  "script": "37715ce8a58353f78c0ac981d5cf24f7460c3e53a1876d5b0a5db98c2bff2520",
+  "fixture": "077c9cbbb50b955ff35a53e11c7984a8236797f29d756623b3992cb2a6d09880",
+  "browser": "159.0.4402.72",
+  "engine": "msedge",
+  "db": "H2",
+  "utc": "2026-12-23T23:59:46.932976+00:00",
+  "playwright": "1.65.1",
+  "visits": [
+    {
+      "width": 320,
+      "routes": {
+        "grades": {
+          "entry": {
+            "calls": [
+              [
+                "GET",
+                "/api/student/courses",
+                200
+              ],
+              [
+                "GET",
+                "/api/student/me",
+                200
+              ]
+            ],
+            "response": {
+              "total": 4,
+              "passLine": 60.0,
+              "items": [
+                {
+                  "code": "JAVA2026A",
+                  "score": null,
+                  "publishStatus": "UNPUBLISHED",
+                  "passStatus": null,
+                  "statusLabel": "未公布",
+                  "serverDraftScoreHidden": true
+                },
+                {
+                  "code": "WEB-101",
+                  "score": null,
+                  "publishStatus": "UNPUBLISHED",
+                  "passStatus": null,
+                  "statusLabel": "未公布",
+                  "serverDraftScoreHidden": true
+                },
+                {
+                  "code": "DB-201",
+                  "score": 42.0,
+                  "publishStatus": "PUBLISHED",
+                  "passStatus": "FAILED",
+                  "statusLabel": "未通过"
+                },
+                {
+                  "code": "PY-301",
+                  "score": 0.0,
+                  "publishStatus": "PUBLISHED",
+                  "passStatus": "FAILED",
+                  "statusLabel": "未通过"
+                }
+              ]
+            },
+            "view": {
+              "route": "#/student/grades",
+              "width": 320,
+              "scrollWidth": 320,
+              "pending": 0,
+              "loading": 0,
+              "title": "我的成绩",
+              "focus": "body",
+              "events": [],
+              "alerts": [],
+              "retries": 0,
+              "count": "4 / 4 门",
+              "tables": 1,
+              "empty": false,
+              "enroll": 0,
+              "filter": "ALL",
+              "choices": [
+                "全部课程（4）",
+                "已公布（2）",
+                "已通过（0）",
+                "未通过（2）",
+                "未公布（2）"
+              ],
+              "breakdown": [
+                "全部课程",
+                "已通过 0",
+                "未通过 2",
+                "未公布 2"
+              ],
+              "metrics": [
+                "4",
+                "2",
+                "21.0"
+              ],
+              "search": "",
+              "rows": [
+                [
+                  "JAVA2026A",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "WEB-101",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "DB-201",
+                  "42.0",
+                  "未通过"
+                ],
+                [
+                  "PY-301",
+                  "0.0",
+                  "未通过"
+                ]
+              ]
+            }
+          },
+          "load": {
+            "emptySubset": {
+              "attempt": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "total": 0,
+                  "passLine": 60.0,
+                  "items": [],
+                  "filter": "ABSENT",
+                  "matchedOf": 4
+                },
+                "view": {
+                  "route": "#/student/grades",
+                  "width": 320,
+                  "scrollWidth": 320,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的成绩",
+                  "focus": "body",
+                  "events": [],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "0 / 0 门",
+                  "tables": 0,
+                  "empty": true,
+                  "enroll": 1,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（0）",
+                    "已公布（0）",
+                    "已通过（0）",
+                    "未通过（0）",
+                    "未公布（0）"
+                  ],
+                  "breakdown": [],
+                  "metrics": [
+                    "0",
+                    "0",
+                    "—"
+                  ],
+                  "search": "",
+                  "rows": []
+                }
+              }
+            },
+            "passedSubset": {
+              "attempt": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "total": 1,
+                  "passLine": 60.0,
+                  "items": [
+                    {
+                      "code": "DB-201",
+                      "score": 91,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "PASSED",
+                      "statusLabel": "已通过"
+                    }
+                  ],
+                  "filter": "PASSED",
+                  "matchedOf": 4
+                },
+                "view": {
+                  "route": "#/student/grades",
+                  "width": 320,
+                  "scrollWidth": 320,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的成绩",
+                  "focus": "body",
+                  "events": [],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "1 / 1 门",
+                  "tables": 1,
+                  "empty": false,
+                  "enroll": 0,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（1）",
+                    "已公布（1）",
+                    "已通过（1）",
+                    "未通过（0）",
+                    "未公布（0）"
+                  ],
+                  "breakdown": [
+                    "全部课程",
+                    "已通过 1",
+                    "未通过 0",
+                    "未公布 0"
+                  ],
+                  "metrics": [
+                    "1",
+                    "1",
+                    "91.0"
+                  ],
+                  "search": "",
+                  "rows": [
+                    [
+                      "DB-201",
+                      "91.0",
+                      "已通过"
+                    ]
+                  ]
+                }
+              }
+            },
+            "missingTotal": {
+              "attempt": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "passLine": 60.0,
+                  "items": [
+                    {
+                      "code": "JAVA2026A",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "WEB-101",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "DB-201",
+                      "score": 42.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    },
+                    {
+                      "code": "PY-301",
+                      "score": 0.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    }
+                  ]
+                },
+                "view": {
+                  "route": "#/student/grades",
+                  "width": 320,
+                  "scrollWidth": 320,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的成绩",
+                  "focus": "body",
+                  "events": [],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "4 / 4 门",
+                  "tables": 1,
+                  "empty": false,
+                  "enroll": 0,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（4）",
+                    "已公布（2）",
+                    "已通过（0）",
+                    "未通过（2）",
+                    "未公布（2）"
+                  ],
+                  "breakdown": [
+                    "全部课程",
+                    "已通过 0",
+                    "未通过 2",
+                    "未公布 2"
+                  ],
+                  "metrics": [
+                    "4",
+                    "2",
+                    "21.0"
+                  ],
+                  "search": "",
+                  "rows": [
+                    [
+                      "JAVA2026A",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "WEB-101",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "DB-201",
+                      "42.0",
+                      "未通过"
+                    ],
+                    [
+                      "PY-301",
+                      "0.0",
+                      "未通过"
+                    ]
+                  ]
+                }
+              }
+            },
+            "missingPassLine": {
+              "attempt": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "total": 4,
+                  "items": [
+                    {
+                      "code": "JAVA2026A",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "WEB-101",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "DB-201",
+                      "score": 42.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    },
+                    {
+                      "code": "PY-301",
+                      "score": 0.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    }
+                  ]
+                },
+                "view": {
+                  "route": "#/student/grades",
+                  "width": 320,
+                  "scrollWidth": 320,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的成绩",
+                  "focus": "body",
+                  "events": [],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "4 / 4 门",
+                  "tables": 1,
+                  "empty": false,
+                  "enroll": 0,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（4）",
+                    "已公布（2）",
+                    "已通过（0）",
+                    "未通过（2）",
+                    "未公布（2）"
+                  ],
+                  "breakdown": [
+                    "全部课程",
+                    "已通过 0",
+                    "未通过 2",
+                    "未公布 2"
+                  ],
+                  "metrics": [
+                    "4",
+                    "2",
+                    "21.0"
+                  ],
+                  "search": "",
+                  "rows": [
+                    [
+                      "JAVA2026A",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "WEB-101",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "DB-201",
+                      "42.0",
+                      "未通过"
+                    ],
+                    [
+                      "PY-301",
+                      "0.0",
+                      "未通过"
+                    ]
+                  ]
+                }
+              }
+            },
+            "filterOnly": {
+              "attempt": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "total": 4,
+                  "passLine": 60.0,
+                  "items": [
+                    {
+                      "code": "JAVA2026A",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "WEB-101",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "DB-201",
+                      "score": 42.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    },
+                    {
+                      "code": "PY-301",
+                      "score": 0.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    }
+                  ],
+                  "filter": "FAILED"
+                },
+                "view": {
+                  "route": "#/student/grades",
+                  "width": 320,
+                  "scrollWidth": 320,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的成绩",
+                  "focus": "body",
+                  "events": [],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "4 / 4 门",
+                  "tables": 1,
+                  "empty": false,
+                  "enroll": 0,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（4）",
+                    "已公布（2）",
+                    "已通过（0）",
+                    "未通过（2）",
+                    "未公布（2）"
+                  ],
+                  "breakdown": [
+                    "全部课程",
+                    "已通过 0",
+                    "未通过 2",
+                    "未公布 2"
+                  ],
+                  "metrics": [
+                    "4",
+                    "2",
+                    "21.0"
+                  ],
+                  "search": "",
+                  "rows": [
+                    [
+                      "JAVA2026A",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "WEB-101",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "DB-201",
+                      "42.0",
+                      "未通过"
+                    ],
+                    [
+                      "PY-301",
+                      "0.0",
+                      "未通过"
+                    ]
+                  ]
+                }
+              }
+            },
+            "matchedOnly": {
+              "attempt": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "total": 4,
+                  "passLine": 60.0,
+                  "items": [
+                    {
+                      "code": "JAVA2026A",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "WEB-101",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "DB-201",
+                      "score": 42.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    },
+                    {
+                      "code": "PY-301",
+                      "score": 0.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    }
+                  ],
+                  "matchedOf": 4
+                },
+                "view": {
+                  "route": "#/student/grades",
+                  "width": 320,
+                  "scrollWidth": 320,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的成绩",
+                  "focus": "body",
+                  "events": [],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "4 / 4 门",
+                  "tables": 1,
+                  "empty": false,
+                  "enroll": 0,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（4）",
+                    "已公布（2）",
+                    "已通过（0）",
+                    "未通过（2）",
+                    "未公布（2）"
+                  ],
+                  "breakdown": [
+                    "全部课程",
+                    "已通过 0",
+                    "未通过 2",
+                    "未公布 2"
+                  ],
+                  "metrics": [
+                    "4",
+                    "2",
+                    "21.0"
+                  ],
+                  "search": "",
+                  "rows": [
+                    [
+                      "JAVA2026A",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "WEB-101",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "DB-201",
+                      "42.0",
+                      "未通过"
+                    ],
+                    [
+                      "PY-301",
+                      "0.0",
+                      "未通过"
+                    ]
+                  ]
+                }
+              }
+            },
+            "empty": {
+              "attempt": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "total": 0,
+                  "passLine": 60.0,
+                  "items": []
+                },
+                "view": {
+                  "route": "#/student/grades",
+                  "width": 320,
+                  "scrollWidth": 320,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的成绩",
+                  "focus": "body",
+                  "events": [],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "0 / 0 门",
+                  "tables": 0,
+                  "empty": true,
+                  "enroll": 1,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（0）",
+                    "已公布（0）",
+                    "已通过（0）",
+                    "未通过（0）",
+                    "未公布（0）"
+                  ],
+                  "breakdown": [],
+                  "metrics": [
+                    "0",
+                    "0",
+                    "—"
+                  ],
+                  "search": "",
+                  "rows": []
+                }
+              }
+            },
+            "full91": {
+              "attempt": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "total": 4,
+                  "passLine": 60.0,
+                  "items": [
+                    {
+                      "code": "JAVA2026A",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "WEB-101",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "DB-201",
+                      "score": 91,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "PASSED",
+                      "statusLabel": "已通过"
+                    },
+                    {
+                      "code": "PY-301",
+                      "score": 0.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    }
+                  ]
+                },
+                "view": {
+                  "route": "#/student/grades",
+                  "width": 320,
+                  "scrollWidth": 320,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的成绩",
+                  "focus": "body",
+                  "events": [],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "4 / 4 门",
+                  "tables": 1,
+                  "empty": false,
+                  "enroll": 0,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（4）",
+                    "已公布（2）",
+                    "已通过（1）",
+                    "未通过（1）",
+                    "未公布（2）"
+                  ],
+                  "breakdown": [
+                    "全部课程",
+                    "已通过 1",
+                    "未通过 1",
+                    "未公布 2"
+                  ],
+                  "metrics": [
+                    "4",
+                    "2",
+                    "45.5"
+                  ],
+                  "search": "",
+                  "rows": [
+                    [
+                      "JAVA2026A",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "WEB-101",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "DB-201",
+                      "91.0",
+                      "已通过"
+                    ],
+                    [
+                      "PY-301",
+                      "0.0",
+                      "未通过"
+                    ]
+                  ]
+                }
+              }
+            }
+          },
+          "refresh": {
+            "emptySubset": {
+              "prior": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "total": 4,
+                  "passLine": 60.0,
+                  "items": [
+                    {
+                      "code": "JAVA2026A",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "WEB-101",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "DB-201",
+                      "score": 42.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    },
+                    {
+                      "code": "PY-301",
+                      "score": 0.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    }
+                  ]
+                },
+                "view": {
+                  "route": "#/student/grades",
+                  "width": 320,
+                  "scrollWidth": 320,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的成绩",
+                  "focus": "body",
+                  "events": [],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "4 / 4 门",
+                  "tables": 1,
+                  "empty": false,
+                  "enroll": 0,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（4）",
+                    "已公布（2）",
+                    "已通过（0）",
+                    "未通过（2）",
+                    "未公布（2）"
+                  ],
+                  "breakdown": [
+                    "全部课程",
+                    "已通过 0",
+                    "未通过 2",
+                    "未公布 2"
+                  ],
+                  "metrics": [
+                    "4",
+                    "2",
+                    "21.0"
+                  ],
+                  "search": "",
+                  "rows": [
+                    [
+                      "JAVA2026A",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "WEB-101",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "DB-201",
+                      "42.0",
+                      "未通过"
+                    ],
+                    [
+                      "PY-301",
+                      "0.0",
+                      "未通过"
+                    ]
+                  ]
+                }
+              },
+              "attempt": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "total": 0,
+                  "passLine": 60.0,
+                  "items": [],
+                  "filter": "ABSENT",
+                  "matchedOf": 4
+                },
+                "view": {
+                  "route": "#/student/grades",
+                  "width": 320,
+                  "scrollWidth": 320,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的成绩",
+                  "focus": "body",
+                  "events": [
+                    "refresh-grades"
+                  ],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "0 / 0 门",
+                  "tables": 0,
+                  "empty": true,
+                  "enroll": 1,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（0）",
+                    "已公布（0）",
+                    "已通过（0）",
+                    "未通过（0）",
+                    "未公布（0）"
+                  ],
+                  "breakdown": [],
+                  "metrics": [
+                    "0",
+                    "0",
+                    "—"
+                  ],
+                  "search": "",
+                  "rows": []
+                }
+              }
+            },
+            "passedSubset": {
+              "prior": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "total": 4,
+                  "passLine": 60.0,
+                  "items": [
+                    {
+                      "code": "JAVA2026A",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "WEB-101",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "DB-201",
+                      "score": 42.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    },
+                    {
+                      "code": "PY-301",
+                      "score": 0.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    }
+                  ]
+                },
+                "view": {
+                  "route": "#/student/grades",
+                  "width": 320,
+                  "scrollWidth": 320,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的成绩",
+                  "focus": "body",
+                  "events": [],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "4 / 4 门",
+                  "tables": 1,
+                  "empty": false,
+                  "enroll": 0,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（4）",
+                    "已公布（2）",
+                    "已通过（0）",
+                    "未通过（2）",
+                    "未公布（2）"
+                  ],
+                  "breakdown": [
+                    "全部课程",
+                    "已通过 0",
+                    "未通过 2",
+                    "未公布 2"
+                  ],
+                  "metrics": [
+                    "4",
+                    "2",
+                    "21.0"
+                  ],
+                  "search": "",
+                  "rows": [
+                    [
+                      "JAVA2026A",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "WEB-101",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "DB-201",
+                      "42.0",
+                      "未通过"
+                    ],
+                    [
+                      "PY-301",
+                      "0.0",
+                      "未通过"
+                    ]
+                  ]
+                }
+              },
+              "attempt": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "total": 1,
+                  "passLine": 60.0,
+                  "items": [
+                    {
+                      "code": "DB-201",
+                      "score": 91,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "PASSED",
+                      "statusLabel": "已通过"
+                    }
+                  ],
+                  "filter": "PASSED",
+                  "matchedOf": 4
+                },
+                "view": {
+                  "route": "#/student/grades",
+                  "width": 320,
+                  "scrollWidth": 320,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的成绩",
+                  "focus": "body",
+                  "events": [
+                    "refresh-grades"
+                  ],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "1 / 1 门",
+                  "tables": 1,
+                  "empty": false,
+                  "enroll": 0,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（1）",
+                    "已公布（1）",
+                    "已通过（1）",
+                    "未通过（0）",
+                    "未公布（0）"
+                  ],
+                  "breakdown": [
+                    "全部课程",
+                    "已通过 1",
+                    "未通过 0",
+                    "未公布 0"
+                  ],
+                  "metrics": [
+                    "1",
+                    "1",
+                    "91.0"
+                  ],
+                  "search": "",
+                  "rows": [
+                    [
+                      "DB-201",
+                      "91.0",
+                      "已通过"
+                    ]
+                  ]
+                }
+              }
+            }
+          },
+          "final": {
+            "calls": [
+              [
+                "GET",
+                "/api/student/courses",
+                200
+              ],
+              [
+                "GET",
+                "/api/student/me",
+                200
+              ]
+            ],
+            "response": {
+              "total": 4,
+              "passLine": 60.0,
+              "items": [
+                {
+                  "code": "JAVA2026A",
+                  "score": null,
+                  "publishStatus": "UNPUBLISHED",
+                  "passStatus": null,
+                  "statusLabel": "未公布",
+                  "serverDraftScoreHidden": true
+                },
+                {
+                  "code": "WEB-101",
+                  "score": null,
+                  "publishStatus": "UNPUBLISHED",
+                  "passStatus": null,
+                  "statusLabel": "未公布",
+                  "serverDraftScoreHidden": true
+                },
+                {
+                  "code": "DB-201",
+                  "score": 42.0,
+                  "publishStatus": "PUBLISHED",
+                  "passStatus": "FAILED",
+                  "statusLabel": "未通过"
+                },
+                {
+                  "code": "PY-301",
+                  "score": 0.0,
+                  "publishStatus": "PUBLISHED",
+                  "passStatus": "FAILED",
+                  "statusLabel": "未通过"
+                }
+              ]
+            },
+            "view": {
+              "route": "#/student/grades",
+              "width": 320,
+              "scrollWidth": 320,
+              "pending": 0,
+              "loading": 0,
+              "title": "我的成绩",
+              "focus": "body",
+              "events": [],
+              "alerts": [],
+              "retries": 0,
+              "count": "4 / 4 门",
+              "tables": 1,
+              "empty": false,
+              "enroll": 0,
+              "filter": "ALL",
+              "choices": [
+                "全部课程（4）",
+                "已公布（2）",
+                "已通过（0）",
+                "未通过（2）",
+                "未公布（2）"
+              ],
+              "breakdown": [
+                "全部课程",
+                "已通过 0",
+                "未通过 2",
+                "未公布 2"
+              ],
+              "metrics": [
+                "4",
+                "2",
+                "21.0"
+              ],
+              "search": "",
+              "rows": [
+                [
+                  "JAVA2026A",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "WEB-101",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "DB-201",
+                  "42.0",
+                  "未通过"
+                ],
+                [
+                  "PY-301",
+                  "0.0",
+                  "未通过"
+                ]
+              ]
+            }
+          }
+        },
+        "courses": {
+          "entry": {
+            "calls": [
+              [
+                "GET",
+                "/api/student/courses",
+                200
+              ],
+              [
+                "GET",
+                "/api/student/me",
+                200
+              ]
+            ],
+            "response": {
+              "total": 4,
+              "passLine": 60.0,
+              "items": [
+                {
+                  "code": "JAVA2026A",
+                  "score": null,
+                  "publishStatus": "UNPUBLISHED",
+                  "passStatus": null,
+                  "statusLabel": "未公布",
+                  "serverDraftScoreHidden": true
+                },
+                {
+                  "code": "WEB-101",
+                  "score": null,
+                  "publishStatus": "UNPUBLISHED",
+                  "passStatus": null,
+                  "statusLabel": "未公布",
+                  "serverDraftScoreHidden": true
+                },
+                {
+                  "code": "DB-201",
+                  "score": 42.0,
+                  "publishStatus": "PUBLISHED",
+                  "passStatus": "FAILED",
+                  "statusLabel": "未通过"
+                },
+                {
+                  "code": "PY-301",
+                  "score": 0.0,
+                  "publishStatus": "PUBLISHED",
+                  "passStatus": "FAILED",
+                  "statusLabel": "未通过"
+                }
+              ]
+            },
+            "view": {
+              "route": "#/student/courses",
+              "width": 320,
+              "scrollWidth": 320,
+              "pending": 0,
+              "loading": 0,
+              "title": "我的课程",
+              "focus": "body",
+              "events": [
+                "a"
+              ],
+              "alerts": [],
+              "retries": 0,
+              "count": "4 / 4 门",
+              "tables": 1,
+              "empty": false,
+              "enroll": 0,
+              "filter": "ALL",
+              "choices": [
+                "全部课程（4）",
+                "已公布（2）",
+                "已通过（0）",
+                "未通过（2）",
+                "未公布（2）"
+              ],
+              "breakdown": [],
+              "metrics": [],
+              "search": "",
+              "rows": [
+                [
+                  "JAVA2026A",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "WEB-101",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "DB-201",
+                  "42.0",
+                  "未通过"
+                ],
+                [
+                  "PY-301",
+                  "0.0",
+                  "未通过"
+                ]
+              ]
+            }
+          },
+          "load": {
+            "emptySubset": {
+              "attempt": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "total": 0,
+                  "passLine": 60.0,
+                  "items": [],
+                  "filter": "ABSENT",
+                  "matchedOf": 4
+                },
+                "view": {
+                  "route": "#/student/courses",
+                  "width": 320,
+                  "scrollWidth": 320,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的课程",
+                  "focus": "body",
+                  "events": [],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "0 / 0 门",
+                  "tables": 0,
+                  "empty": true,
+                  "enroll": 1,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（0）",
+                    "已公布（0）",
+                    "已通过（0）",
+                    "未通过（0）",
+                    "未公布（0）"
+                  ],
+                  "breakdown": [],
+                  "metrics": [],
+                  "search": "",
+                  "rows": []
+                }
+              }
+            },
+            "passedSubset": {
+              "attempt": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "total": 1,
+                  "passLine": 60.0,
+                  "items": [
+                    {
+                      "code": "DB-201",
+                      "score": 91,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "PASSED",
+                      "statusLabel": "已通过"
+                    }
+                  ],
+                  "filter": "PASSED",
+                  "matchedOf": 4
+                },
+                "view": {
+                  "route": "#/student/courses",
+                  "width": 320,
+                  "scrollWidth": 320,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的课程",
+                  "focus": "body",
+                  "events": [],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "1 / 1 门",
+                  "tables": 1,
+                  "empty": false,
+                  "enroll": 0,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（1）",
+                    "已公布（1）",
+                    "已通过（1）",
+                    "未通过（0）",
+                    "未公布（0）"
+                  ],
+                  "breakdown": [],
+                  "metrics": [],
+                  "search": "",
+                  "rows": [
+                    [
+                      "DB-201",
+                      "91.0",
+                      "已通过"
+                    ]
+                  ]
+                }
+              }
+            },
+            "missingTotal": {
+              "attempt": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "passLine": 60.0,
+                  "items": [
+                    {
+                      "code": "JAVA2026A",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "WEB-101",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "DB-201",
+                      "score": 42.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    },
+                    {
+                      "code": "PY-301",
+                      "score": 0.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    }
+                  ]
+                },
+                "view": {
+                  "route": "#/student/courses",
+                  "width": 320,
+                  "scrollWidth": 320,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的课程",
+                  "focus": "body",
+                  "events": [],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "4 / 4 门",
+                  "tables": 1,
+                  "empty": false,
+                  "enroll": 0,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（4）",
+                    "已公布（2）",
+                    "已通过（0）",
+                    "未通过（2）",
+                    "未公布（2）"
+                  ],
+                  "breakdown": [],
+                  "metrics": [],
+                  "search": "",
+                  "rows": [
+                    [
+                      "JAVA2026A",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "WEB-101",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "DB-201",
+                      "42.0",
+                      "未通过"
+                    ],
+                    [
+                      "PY-301",
+                      "0.0",
+                      "未通过"
+                    ]
+                  ]
+                }
+              }
+            },
+            "missingPassLine": {
+              "attempt": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "total": 4,
+                  "items": [
+                    {
+                      "code": "JAVA2026A",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "WEB-101",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "DB-201",
+                      "score": 42.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    },
+                    {
+                      "code": "PY-301",
+                      "score": 0.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    }
+                  ]
+                },
+                "view": {
+                  "route": "#/student/courses",
+                  "width": 320,
+                  "scrollWidth": 320,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的课程",
+                  "focus": "body",
+                  "events": [],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "4 / 4 门",
+                  "tables": 1,
+                  "empty": false,
+                  "enroll": 0,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（4）",
+                    "已公布（2）",
+                    "已通过（0）",
+                    "未通过（2）",
+                    "未公布（2）"
+                  ],
+                  "breakdown": [],
+                  "metrics": [],
+                  "search": "",
+                  "rows": [
+                    [
+                      "JAVA2026A",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "WEB-101",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "DB-201",
+                      "42.0",
+                      "未通过"
+                    ],
+                    [
+                      "PY-301",
+                      "0.0",
+                      "未通过"
+                    ]
+                  ]
+                }
+              }
+            },
+            "filterOnly": {
+              "attempt": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "total": 4,
+                  "passLine": 60.0,
+                  "items": [
+                    {
+                      "code": "JAVA2026A",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "WEB-101",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "DB-201",
+                      "score": 42.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    },
+                    {
+                      "code": "PY-301",
+                      "score": 0.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    }
+                  ],
+                  "filter": "FAILED"
+                },
+                "view": {
+                  "route": "#/student/courses",
+                  "width": 320,
+                  "scrollWidth": 320,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的课程",
+                  "focus": "body",
+                  "events": [],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "4 / 4 门",
+                  "tables": 1,
+                  "empty": false,
+                  "enroll": 0,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（4）",
+                    "已公布（2）",
+                    "已通过（0）",
+                    "未通过（2）",
+                    "未公布（2）"
+                  ],
+                  "breakdown": [],
+                  "metrics": [],
+                  "search": "",
+                  "rows": [
+                    [
+                      "JAVA2026A",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "WEB-101",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "DB-201",
+                      "42.0",
+                      "未通过"
+                    ],
+                    [
+                      "PY-301",
+                      "0.0",
+                      "未通过"
+                    ]
+                  ]
+                }
+              }
+            },
+            "matchedOnly": {
+              "attempt": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "total": 4,
+                  "passLine": 60.0,
+                  "items": [
+                    {
+                      "code": "JAVA2026A",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "WEB-101",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "DB-201",
+                      "score": 42.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    },
+                    {
+                      "code": "PY-301",
+                      "score": 0.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    }
+                  ],
+                  "matchedOf": 4
+                },
+                "view": {
+                  "route": "#/student/courses",
+                  "width": 320,
+                  "scrollWidth": 320,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的课程",
+                  "focus": "body",
+                  "events": [],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "4 / 4 门",
+                  "tables": 1,
+                  "empty": false,
+                  "enroll": 0,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（4）",
+                    "已公布（2）",
+                    "已通过（0）",
+                    "未通过（2）",
+                    "未公布（2）"
+                  ],
+                  "breakdown": [],
+                  "metrics": [],
+                  "search": "",
+                  "rows": [
+                    [
+                      "JAVA2026A",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "WEB-101",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "DB-201",
+                      "42.0",
+                      "未通过"
+                    ],
+                    [
+                      "PY-301",
+                      "0.0",
+                      "未通过"
+                    ]
+                  ]
+                }
+              }
+            },
+            "empty": {
+              "attempt": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "total": 0,
+                  "passLine": 60.0,
+                  "items": []
+                },
+                "view": {
+                  "route": "#/student/courses",
+                  "width": 320,
+                  "scrollWidth": 320,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的课程",
+                  "focus": "body",
+                  "events": [],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "0 / 0 门",
+                  "tables": 0,
+                  "empty": true,
+                  "enroll": 1,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（0）",
+                    "已公布（0）",
+                    "已通过（0）",
+                    "未通过（0）",
+                    "未公布（0）"
+                  ],
+                  "breakdown": [],
+                  "metrics": [],
+                  "search": "",
+                  "rows": []
+                }
+              }
+            },
+            "full91": {
+              "attempt": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "total": 4,
+                  "passLine": 60.0,
+                  "items": [
+                    {
+                      "code": "JAVA2026A",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "WEB-101",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "DB-201",
+                      "score": 91,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "PASSED",
+                      "statusLabel": "已通过"
+                    },
+                    {
+                      "code": "PY-301",
+                      "score": 0.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    }
+                  ]
+                },
+                "view": {
+                  "route": "#/student/courses",
+                  "width": 320,
+                  "scrollWidth": 320,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的课程",
+                  "focus": "body",
+                  "events": [],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "4 / 4 门",
+                  "tables": 1,
+                  "empty": false,
+                  "enroll": 0,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（4）",
+                    "已公布（2）",
+                    "已通过（1）",
+                    "未通过（1）",
+                    "未公布（2）"
+                  ],
+                  "breakdown": [],
+                  "metrics": [],
+                  "search": "",
+                  "rows": [
+                    [
+                      "JAVA2026A",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "WEB-101",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "DB-201",
+                      "91.0",
+                      "已通过"
+                    ],
+                    [
+                      "PY-301",
+                      "0.0",
+                      "未通过"
+                    ]
+                  ]
+                }
+              }
+            }
+          },
+          "refresh": {
+            "emptySubset": {
+              "prior": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "total": 4,
+                  "passLine": 60.0,
+                  "items": [
+                    {
+                      "code": "JAVA2026A",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "WEB-101",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "DB-201",
+                      "score": 42.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    },
+                    {
+                      "code": "PY-301",
+                      "score": 0.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    }
+                  ]
+                },
+                "view": {
+                  "route": "#/student/courses",
+                  "width": 320,
+                  "scrollWidth": 320,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的课程",
+                  "focus": "body",
+                  "events": [],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "4 / 4 门",
+                  "tables": 1,
+                  "empty": false,
+                  "enroll": 0,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（4）",
+                    "已公布（2）",
+                    "已通过（0）",
+                    "未通过（2）",
+                    "未公布（2）"
+                  ],
+                  "breakdown": [],
+                  "metrics": [],
+                  "search": "",
+                  "rows": [
+                    [
+                      "JAVA2026A",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "WEB-101",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "DB-201",
+                      "42.0",
+                      "未通过"
+                    ],
+                    [
+                      "PY-301",
+                      "0.0",
+                      "未通过"
+                    ]
+                  ]
+                }
+              },
+              "attempt": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "total": 0,
+                  "passLine": 60.0,
+                  "items": [],
+                  "filter": "ABSENT",
+                  "matchedOf": 4
+                },
+                "view": {
+                  "route": "#/student/courses",
+                  "width": 320,
+                  "scrollWidth": 320,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的课程",
+                  "focus": "body",
+                  "events": [
+                    "refresh-grades"
+                  ],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "0 / 0 门",
+                  "tables": 0,
+                  "empty": true,
+                  "enroll": 1,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（0）",
+                    "已公布（0）",
+                    "已通过（0）",
+                    "未通过（0）",
+                    "未公布（0）"
+                  ],
+                  "breakdown": [],
+                  "metrics": [],
+                  "search": "",
+                  "rows": []
+                }
+              }
+            },
+            "passedSubset": {
+              "prior": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "total": 4,
+                  "passLine": 60.0,
+                  "items": [
+                    {
+                      "code": "JAVA2026A",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "WEB-101",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "DB-201",
+                      "score": 42.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    },
+                    {
+                      "code": "PY-301",
+                      "score": 0.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    }
+                  ]
+                },
+                "view": {
+                  "route": "#/student/courses",
+                  "width": 320,
+                  "scrollWidth": 320,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的课程",
+                  "focus": "body",
+                  "events": [],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "4 / 4 门",
+                  "tables": 1,
+                  "empty": false,
+                  "enroll": 0,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（4）",
+                    "已公布（2）",
+                    "已通过（0）",
+                    "未通过（2）",
+                    "未公布（2）"
+                  ],
+                  "breakdown": [],
+                  "metrics": [],
+                  "search": "",
+                  "rows": [
+                    [
+                      "JAVA2026A",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "WEB-101",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "DB-201",
+                      "42.0",
+                      "未通过"
+                    ],
+                    [
+                      "PY-301",
+                      "0.0",
+                      "未通过"
+                    ]
+                  ]
+                }
+              },
+              "attempt": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "total": 1,
+                  "passLine": 60.0,
+                  "items": [
+                    {
+                      "code": "DB-201",
+                      "score": 91,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "PASSED",
+                      "statusLabel": "已通过"
+                    }
+                  ],
+                  "filter": "PASSED",
+                  "matchedOf": 4
+                },
+                "view": {
+                  "route": "#/student/courses",
+                  "width": 320,
+                  "scrollWidth": 320,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的课程",
+                  "focus": "body",
+                  "events": [
+                    "refresh-grades"
+                  ],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "1 / 1 门",
+                  "tables": 1,
+                  "empty": false,
+                  "enroll": 0,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（1）",
+                    "已公布（1）",
+                    "已通过（1）",
+                    "未通过（0）",
+                    "未公布（0）"
+                  ],
+                  "breakdown": [],
+                  "metrics": [],
+                  "search": "",
+                  "rows": [
+                    [
+                      "DB-201",
+                      "91.0",
+                      "已通过"
+                    ]
+                  ]
+                }
+              }
+            }
+          },
+          "final": {
+            "calls": [
+              [
+                "GET",
+                "/api/student/courses",
+                200
+              ],
+              [
+                "GET",
+                "/api/student/me",
+                200
+              ]
+            ],
+            "response": {
+              "total": 4,
+              "passLine": 60.0,
+              "items": [
+                {
+                  "code": "JAVA2026A",
+                  "score": null,
+                  "publishStatus": "UNPUBLISHED",
+                  "passStatus": null,
+                  "statusLabel": "未公布",
+                  "serverDraftScoreHidden": true
+                },
+                {
+                  "code": "WEB-101",
+                  "score": null,
+                  "publishStatus": "UNPUBLISHED",
+                  "passStatus": null,
+                  "statusLabel": "未公布",
+                  "serverDraftScoreHidden": true
+                },
+                {
+                  "code": "DB-201",
+                  "score": 42.0,
+                  "publishStatus": "PUBLISHED",
+                  "passStatus": "FAILED",
+                  "statusLabel": "未通过"
+                },
+                {
+                  "code": "PY-301",
+                  "score": 0.0,
+                  "publishStatus": "PUBLISHED",
+                  "passStatus": "FAILED",
+                  "statusLabel": "未通过"
+                }
+              ]
+            },
+            "view": {
+              "route": "#/student/courses",
+              "width": 320,
+              "scrollWidth": 320,
+              "pending": 0,
+              "loading": 0,
+              "title": "我的课程",
+              "focus": "body",
+              "events": [],
+              "alerts": [],
+              "retries": 0,
+              "count": "4 / 4 门",
+              "tables": 1,
+              "empty": false,
+              "enroll": 0,
+              "filter": "ALL",
+              "choices": [
+                "全部课程（4）",
+                "已公布（2）",
+                "已通过（0）",
+                "未通过（2）",
+                "未公布（2）"
+              ],
+              "breakdown": [],
+              "metrics": [],
+              "search": "",
+              "rows": [
+                [
+                  "JAVA2026A",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "WEB-101",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "DB-201",
+                  "42.0",
+                  "未通过"
+                ],
+                [
+                  "PY-301",
+                  "0.0",
+                  "未通过"
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "photos": {
+        "320-grades-emptySubset.png": "f39ed21e724dda0d9016d285f2852bb65ae7316ee28730b1767c9add7ce06a74",
+        "320-grades-empty.png": "f39ed21e724dda0d9016d285f2852bb65ae7316ee28730b1767c9add7ce06a74"
+      },
+      "faults": [
+        "request",
+        "request",
+        "request",
+        "request",
+        "request",
+        "request",
+        "request",
+        "request",
+        "request",
+        "request",
+        "request",
+        "request",
+        "request",
+        "request",
+        "request",
+        "request",
+        "request",
+        "request",
+        "request",
+        "request",
+        "request",
+        "request"
+      ]
+    },
+    {
+      "width": 1280,
+      "routes": {
+        "grades": {
+          "entry": {
+            "calls": [
+              [
+                "GET",
+                "/api/student/courses",
+                200
+              ],
+              [
+                "GET",
+                "/api/student/me",
+                200
+              ]
+            ],
+            "response": {
+              "total": 4,
+              "passLine": 60.0,
+              "items": [
+                {
+                  "code": "JAVA2026A",
+                  "score": null,
+                  "publishStatus": "UNPUBLISHED",
+                  "passStatus": null,
+                  "statusLabel": "未公布",
+                  "serverDraftScoreHidden": true
+                },
+                {
+                  "code": "WEB-101",
+                  "score": null,
+                  "publishStatus": "UNPUBLISHED",
+                  "passStatus": null,
+                  "statusLabel": "未公布",
+                  "serverDraftScoreHidden": true
+                },
+                {
+                  "code": "DB-201",
+                  "score": 42.0,
+                  "publishStatus": "PUBLISHED",
+                  "passStatus": "FAILED",
+                  "statusLabel": "未通过"
+                },
+                {
+                  "code": "PY-301",
+                  "score": 0.0,
+                  "publishStatus": "PUBLISHED",
+                  "passStatus": "FAILED",
+                  "statusLabel": "未通过"
+                }
+              ]
+            },
+            "view": {
+              "route": "#/student/grades",
+              "width": 1280,
+              "scrollWidth": 1280,
+              "pending": 0,
+              "loading": 0,
+              "title": "我的成绩",
+              "focus": "body",
+              "events": [],
+              "alerts": [],
+              "retries": 0,
+              "count": "4 / 4 门",
+              "tables": 1,
+              "empty": false,
+              "enroll": 0,
+              "filter": "ALL",
+              "choices": [
+                "全部课程（4）",
+                "已公布（2）",
+                "已通过（0）",
+                "未通过（2）",
+                "未公布（2）"
+              ],
+              "breakdown": [
+                "全部课程",
+                "已通过 0",
+                "未通过 2",
+                "未公布 2"
+              ],
+              "metrics": [
+                "4",
+                "2",
+                "21.0"
+              ],
+              "search": "",
+              "rows": [
+                [
+                  "JAVA2026A",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "WEB-101",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "DB-201",
+                  "42.0",
+                  "未通过"
+                ],
+                [
+                  "PY-301",
+                  "0.0",
+                  "未通过"
+                ]
+              ]
+            }
+          },
+          "load": {
+            "emptySubset": {
+              "attempt": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "total": 0,
+                  "passLine": 60.0,
+                  "items": [],
+                  "filter": "ABSENT",
+                  "matchedOf": 4
+                },
+                "view": {
+                  "route": "#/student/grades",
+                  "width": 1280,
+                  "scrollWidth": 1280,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的成绩",
+                  "focus": "body",
+                  "events": [],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "0 / 0 门",
+                  "tables": 0,
+                  "empty": true,
+                  "enroll": 1,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（0）",
+                    "已公布（0）",
+                    "已通过（0）",
+                    "未通过（0）",
+                    "未公布（0）"
+                  ],
+                  "breakdown": [],
+                  "metrics": [
+                    "0",
+                    "0",
+                    "—"
+                  ],
+                  "search": "",
+                  "rows": []
+                }
+              }
+            },
+            "passedSubset": {
+              "attempt": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "total": 1,
+                  "passLine": 60.0,
+                  "items": [
+                    {
+                      "code": "DB-201",
+                      "score": 91,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "PASSED",
+                      "statusLabel": "已通过"
+                    }
+                  ],
+                  "filter": "PASSED",
+                  "matchedOf": 4
+                },
+                "view": {
+                  "route": "#/student/grades",
+                  "width": 1280,
+                  "scrollWidth": 1280,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的成绩",
+                  "focus": "body",
+                  "events": [],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "1 / 1 门",
+                  "tables": 1,
+                  "empty": false,
+                  "enroll": 0,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（1）",
+                    "已公布（1）",
+                    "已通过（1）",
+                    "未通过（0）",
+                    "未公布（0）"
+                  ],
+                  "breakdown": [
+                    "全部课程",
+                    "已通过 1",
+                    "未通过 0",
+                    "未公布 0"
+                  ],
+                  "metrics": [
+                    "1",
+                    "1",
+                    "91.0"
+                  ],
+                  "search": "",
+                  "rows": [
+                    [
+                      "DB-201",
+                      "91.0",
+                      "已通过"
+                    ]
+                  ]
+                }
+              }
+            },
+            "missingTotal": {
+              "attempt": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "passLine": 60.0,
+                  "items": [
+                    {
+                      "code": "JAVA2026A",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "WEB-101",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "DB-201",
+                      "score": 42.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    },
+                    {
+                      "code": "PY-301",
+                      "score": 0.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    }
+                  ]
+                },
+                "view": {
+                  "route": "#/student/grades",
+                  "width": 1280,
+                  "scrollWidth": 1280,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的成绩",
+                  "focus": "body",
+                  "events": [],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "4 / 4 门",
+                  "tables": 1,
+                  "empty": false,
+                  "enroll": 0,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（4）",
+                    "已公布（2）",
+                    "已通过（0）",
+                    "未通过（2）",
+                    "未公布（2）"
+                  ],
+                  "breakdown": [
+                    "全部课程",
+                    "已通过 0",
+                    "未通过 2",
+                    "未公布 2"
+                  ],
+                  "metrics": [
+                    "4",
+                    "2",
+                    "21.0"
+                  ],
+                  "search": "",
+                  "rows": [
+                    [
+                      "JAVA2026A",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "WEB-101",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "DB-201",
+                      "42.0",
+                      "未通过"
+                    ],
+                    [
+                      "PY-301",
+                      "0.0",
+                      "未通过"
+                    ]
+                  ]
+                }
+              }
+            },
+            "missingPassLine": {
+              "attempt": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "total": 4,
+                  "items": [
+                    {
+                      "code": "JAVA2026A",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "WEB-101",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "DB-201",
+                      "score": 42.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    },
+                    {
+                      "code": "PY-301",
+                      "score": 0.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    }
+                  ]
+                },
+                "view": {
+                  "route": "#/student/grades",
+                  "width": 1280,
+                  "scrollWidth": 1280,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的成绩",
+                  "focus": "body",
+                  "events": [],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "4 / 4 门",
+                  "tables": 1,
+                  "empty": false,
+                  "enroll": 0,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（4）",
+                    "已公布（2）",
+                    "已通过（0）",
+                    "未通过（2）",
+                    "未公布（2）"
+                  ],
+                  "breakdown": [
+                    "全部课程",
+                    "已通过 0",
+                    "未通过 2",
+                    "未公布 2"
+                  ],
+                  "metrics": [
+                    "4",
+                    "2",
+                    "21.0"
+                  ],
+                  "search": "",
+                  "rows": [
+                    [
+                      "JAVA2026A",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "WEB-101",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "DB-201",
+                      "42.0",
+                      "未通过"
+                    ],
+                    [
+                      "PY-301",
+                      "0.0",
+                      "未通过"
+                    ]
+                  ]
+                }
+              }
+            },
+            "filterOnly": {
+              "attempt": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "total": 4,
+                  "passLine": 60.0,
+                  "items": [
+                    {
+                      "code": "JAVA2026A",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "WEB-101",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "DB-201",
+                      "score": 42.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    },
+                    {
+                      "code": "PY-301",
+                      "score": 0.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    }
+                  ],
+                  "filter": "FAILED"
+                },
+                "view": {
+                  "route": "#/student/grades",
+                  "width": 1280,
+                  "scrollWidth": 1280,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的成绩",
+                  "focus": "body",
+                  "events": [],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "4 / 4 门",
+                  "tables": 1,
+                  "empty": false,
+                  "enroll": 0,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（4）",
+                    "已公布（2）",
+                    "已通过（0）",
+                    "未通过（2）",
+                    "未公布（2）"
+                  ],
+                  "breakdown": [
+                    "全部课程",
+                    "已通过 0",
+                    "未通过 2",
+                    "未公布 2"
+                  ],
+                  "metrics": [
+                    "4",
+                    "2",
+                    "21.0"
+                  ],
+                  "search": "",
+                  "rows": [
+                    [
+                      "JAVA2026A",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "WEB-101",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "DB-201",
+                      "42.0",
+                      "未通过"
+                    ],
+                    [
+                      "PY-301",
+                      "0.0",
+                      "未通过"
+                    ]
+                  ]
+                }
+              }
+            },
+            "matchedOnly": {
+              "attempt": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "total": 4,
+                  "passLine": 60.0,
+                  "items": [
+                    {
+                      "code": "JAVA2026A",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "WEB-101",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "DB-201",
+                      "score": 42.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    },
+                    {
+                      "code": "PY-301",
+                      "score": 0.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    }
+                  ],
+                  "matchedOf": 4
+                },
+                "view": {
+                  "route": "#/student/grades",
+                  "width": 1280,
+                  "scrollWidth": 1280,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的成绩",
+                  "focus": "body",
+                  "events": [],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "4 / 4 门",
+                  "tables": 1,
+                  "empty": false,
+                  "enroll": 0,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（4）",
+                    "已公布（2）",
+                    "已通过（0）",
+                    "未通过（2）",
+                    "未公布（2）"
+                  ],
+                  "breakdown": [
+                    "全部课程",
+                    "已通过 0",
+                    "未通过 2",
+                    "未公布 2"
+                  ],
+                  "metrics": [
+                    "4",
+                    "2",
+                    "21.0"
+                  ],
+                  "search": "",
+                  "rows": [
+                    [
+                      "JAVA2026A",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "WEB-101",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "DB-201",
+                      "42.0",
+                      "未通过"
+                    ],
+                    [
+                      "PY-301",
+                      "0.0",
+                      "未通过"
+                    ]
+                  ]
+                }
+              }
+            },
+            "empty": {
+              "attempt": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "total": 0,
+                  "passLine": 60.0,
+                  "items": []
+                },
+                "view": {
+                  "route": "#/student/grades",
+                  "width": 1280,
+                  "scrollWidth": 1280,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的成绩",
+                  "focus": "body",
+                  "events": [],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "0 / 0 门",
+                  "tables": 0,
+                  "empty": true,
+                  "enroll": 1,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（0）",
+                    "已公布（0）",
+                    "已通过（0）",
+                    "未通过（0）",
+                    "未公布（0）"
+                  ],
+                  "breakdown": [],
+                  "metrics": [
+                    "0",
+                    "0",
+                    "—"
+                  ],
+                  "search": "",
+                  "rows": []
+                }
+              }
+            },
+            "full91": {
+              "attempt": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "total": 4,
+                  "passLine": 60.0,
+                  "items": [
+                    {
+                      "code": "JAVA2026A",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "WEB-101",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "DB-201",
+                      "score": 91,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "PASSED",
+                      "statusLabel": "已通过"
+                    },
+                    {
+                      "code": "PY-301",
+                      "score": 0.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    }
+                  ]
+                },
+                "view": {
+                  "route": "#/student/grades",
+                  "width": 1280,
+                  "scrollWidth": 1280,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的成绩",
+                  "focus": "body",
+                  "events": [],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "4 / 4 门",
+                  "tables": 1,
+                  "empty": false,
+                  "enroll": 0,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（4）",
+                    "已公布（2）",
+                    "已通过（1）",
+                    "未通过（1）",
+                    "未公布（2）"
+                  ],
+                  "breakdown": [
+                    "全部课程",
+                    "已通过 1",
+                    "未通过 1",
+                    "未公布 2"
+                  ],
+                  "metrics": [
+                    "4",
+                    "2",
+                    "45.5"
+                  ],
+                  "search": "",
+                  "rows": [
+                    [
+                      "JAVA2026A",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "WEB-101",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "DB-201",
+                      "91.0",
+                      "已通过"
+                    ],
+                    [
+                      "PY-301",
+                      "0.0",
+                      "未通过"
+                    ]
+                  ]
+                }
+              }
+            }
+          },
+          "refresh": {
+            "emptySubset": {
+              "prior": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "total": 4,
+                  "passLine": 60.0,
+                  "items": [
+                    {
+                      "code": "JAVA2026A",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "WEB-101",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "DB-201",
+                      "score": 42.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    },
+                    {
+                      "code": "PY-301",
+                      "score": 0.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    }
+                  ]
+                },
+                "view": {
+                  "route": "#/student/grades",
+                  "width": 1280,
+                  "scrollWidth": 1280,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的成绩",
+                  "focus": "body",
+                  "events": [],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "4 / 4 门",
+                  "tables": 1,
+                  "empty": false,
+                  "enroll": 0,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（4）",
+                    "已公布（2）",
+                    "已通过（0）",
+                    "未通过（2）",
+                    "未公布（2）"
+                  ],
+                  "breakdown": [
+                    "全部课程",
+                    "已通过 0",
+                    "未通过 2",
+                    "未公布 2"
+                  ],
+                  "metrics": [
+                    "4",
+                    "2",
+                    "21.0"
+                  ],
+                  "search": "",
+                  "rows": [
+                    [
+                      "JAVA2026A",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "WEB-101",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "DB-201",
+                      "42.0",
+                      "未通过"
+                    ],
+                    [
+                      "PY-301",
+                      "0.0",
+                      "未通过"
+                    ]
+                  ]
+                }
+              },
+              "attempt": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "total": 0,
+                  "passLine": 60.0,
+                  "items": [],
+                  "filter": "ABSENT",
+                  "matchedOf": 4
+                },
+                "view": {
+                  "route": "#/student/grades",
+                  "width": 1280,
+                  "scrollWidth": 1280,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的成绩",
+                  "focus": "body",
+                  "events": [
+                    "refresh-grades"
+                  ],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "0 / 0 门",
+                  "tables": 0,
+                  "empty": true,
+                  "enroll": 1,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（0）",
+                    "已公布（0）",
+                    "已通过（0）",
+                    "未通过（0）",
+                    "未公布（0）"
+                  ],
+                  "breakdown": [],
+                  "metrics": [
+                    "0",
+                    "0",
+                    "—"
+                  ],
+                  "search": "",
+                  "rows": []
+                }
+              }
+            },
+            "passedSubset": {
+              "prior": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "total": 4,
+                  "passLine": 60.0,
+                  "items": [
+                    {
+                      "code": "JAVA2026A",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "WEB-101",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "DB-201",
+                      "score": 42.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    },
+                    {
+                      "code": "PY-301",
+                      "score": 0.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    }
+                  ]
+                },
+                "view": {
+                  "route": "#/student/grades",
+                  "width": 1280,
+                  "scrollWidth": 1280,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的成绩",
+                  "focus": "body",
+                  "events": [],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "4 / 4 门",
+                  "tables": 1,
+                  "empty": false,
+                  "enroll": 0,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（4）",
+                    "已公布（2）",
+                    "已通过（0）",
+                    "未通过（2）",
+                    "未公布（2）"
+                  ],
+                  "breakdown": [
+                    "全部课程",
+                    "已通过 0",
+                    "未通过 2",
+                    "未公布 2"
+                  ],
+                  "metrics": [
+                    "4",
+                    "2",
+                    "21.0"
+                  ],
+                  "search": "",
+                  "rows": [
+                    [
+                      "JAVA2026A",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "WEB-101",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "DB-201",
+                      "42.0",
+                      "未通过"
+                    ],
+                    [
+                      "PY-301",
+                      "0.0",
+                      "未通过"
+                    ]
+                  ]
+                }
+              },
+              "attempt": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "total": 1,
+                  "passLine": 60.0,
+                  "items": [
+                    {
+                      "code": "DB-201",
+                      "score": 91,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "PASSED",
+                      "statusLabel": "已通过"
+                    }
+                  ],
+                  "filter": "PASSED",
+                  "matchedOf": 4
+                },
+                "view": {
+                  "route": "#/student/grades",
+                  "width": 1280,
+                  "scrollWidth": 1280,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的成绩",
+                  "focus": "body",
+                  "events": [
+                    "refresh-grades"
+                  ],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "1 / 1 门",
+                  "tables": 1,
+                  "empty": false,
+                  "enroll": 0,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（1）",
+                    "已公布（1）",
+                    "已通过（1）",
+                    "未通过（0）",
+                    "未公布（0）"
+                  ],
+                  "breakdown": [
+                    "全部课程",
+                    "已通过 1",
+                    "未通过 0",
+                    "未公布 0"
+                  ],
+                  "metrics": [
+                    "1",
+                    "1",
+                    "91.0"
+                  ],
+                  "search": "",
+                  "rows": [
+                    [
+                      "DB-201",
+                      "91.0",
+                      "已通过"
+                    ]
+                  ]
+                }
+              }
+            }
+          },
+          "final": {
+            "calls": [
+              [
+                "GET",
+                "/api/student/courses",
+                200
+              ],
+              [
+                "GET",
+                "/api/student/me",
+                200
+              ]
+            ],
+            "response": {
+              "total": 4,
+              "passLine": 60.0,
+              "items": [
+                {
+                  "code": "JAVA2026A",
+                  "score": null,
+                  "publishStatus": "UNPUBLISHED",
+                  "passStatus": null,
+                  "statusLabel": "未公布",
+                  "serverDraftScoreHidden": true
+                },
+                {
+                  "code": "WEB-101",
+                  "score": null,
+                  "publishStatus": "UNPUBLISHED",
+                  "passStatus": null,
+                  "statusLabel": "未公布",
+                  "serverDraftScoreHidden": true
+                },
+                {
+                  "code": "DB-201",
+                  "score": 42.0,
+                  "publishStatus": "PUBLISHED",
+                  "passStatus": "FAILED",
+                  "statusLabel": "未通过"
+                },
+                {
+                  "code": "PY-301",
+                  "score": 0.0,
+                  "publishStatus": "PUBLISHED",
+                  "passStatus": "FAILED",
+                  "statusLabel": "未通过"
+                }
+              ]
+            },
+            "view": {
+              "route": "#/student/grades",
+              "width": 1280,
+              "scrollWidth": 1280,
+              "pending": 0,
+              "loading": 0,
+              "title": "我的成绩",
+              "focus": "body",
+              "events": [],
+              "alerts": [],
+              "retries": 0,
+              "count": "4 / 4 门",
+              "tables": 1,
+              "empty": false,
+              "enroll": 0,
+              "filter": "ALL",
+              "choices": [
+                "全部课程（4）",
+                "已公布（2）",
+                "已通过（0）",
+                "未通过（2）",
+                "未公布（2）"
+              ],
+              "breakdown": [
+                "全部课程",
+                "已通过 0",
+                "未通过 2",
+                "未公布 2"
+              ],
+              "metrics": [
+                "4",
+                "2",
+                "21.0"
+              ],
+              "search": "",
+              "rows": [
+                [
+                  "JAVA2026A",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "WEB-101",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "DB-201",
+                  "42.0",
+                  "未通过"
+                ],
+                [
+                  "PY-301",
+                  "0.0",
+                  "未通过"
+                ]
+              ]
+            }
+          }
+        },
+        "courses": {
+          "entry": {
+            "calls": [
+              [
+                "GET",
+                "/api/student/courses",
+                200
+              ],
+              [
+                "GET",
+                "/api/student/me",
+                200
+              ]
+            ],
+            "response": {
+              "total": 4,
+              "passLine": 60.0,
+              "items": [
+                {
+                  "code": "JAVA2026A",
+                  "score": null,
+                  "publishStatus": "UNPUBLISHED",
+                  "passStatus": null,
+                  "statusLabel": "未公布",
+                  "serverDraftScoreHidden": true
+                },
+                {
+                  "code": "WEB-101",
+                  "score": null,
+                  "publishStatus": "UNPUBLISHED",
+                  "passStatus": null,
+                  "statusLabel": "未公布",
+                  "serverDraftScoreHidden": true
+                },
+                {
+                  "code": "DB-201",
+                  "score": 42.0,
+                  "publishStatus": "PUBLISHED",
+                  "passStatus": "FAILED",
+                  "statusLabel": "未通过"
+                },
+                {
+                  "code": "PY-301",
+                  "score": 0.0,
+                  "publishStatus": "PUBLISHED",
+                  "passStatus": "FAILED",
+                  "statusLabel": "未通过"
+                }
+              ]
+            },
+            "view": {
+              "route": "#/student/courses",
+              "width": 1280,
+              "scrollWidth": 1280,
+              "pending": 0,
+              "loading": 0,
+              "title": "我的课程",
+              "focus": "body",
+              "events": [
+                "a"
+              ],
+              "alerts": [],
+              "retries": 0,
+              "count": "4 / 4 门",
+              "tables": 1,
+              "empty": false,
+              "enroll": 0,
+              "filter": "ALL",
+              "choices": [
+                "全部课程（4）",
+                "已公布（2）",
+                "已通过（0）",
+                "未通过（2）",
+                "未公布（2）"
+              ],
+              "breakdown": [],
+              "metrics": [],
+              "search": "",
+              "rows": [
+                [
+                  "JAVA2026A",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "WEB-101",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "DB-201",
+                  "42.0",
+                  "未通过"
+                ],
+                [
+                  "PY-301",
+                  "0.0",
+                  "未通过"
+                ]
+              ]
+            }
+          },
+          "load": {
+            "emptySubset": {
+              "attempt": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "total": 0,
+                  "passLine": 60.0,
+                  "items": [],
+                  "filter": "ABSENT",
+                  "matchedOf": 4
+                },
+                "view": {
+                  "route": "#/student/courses",
+                  "width": 1280,
+                  "scrollWidth": 1280,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的课程",
+                  "focus": "body",
+                  "events": [],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "0 / 0 门",
+                  "tables": 0,
+                  "empty": true,
+                  "enroll": 1,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（0）",
+                    "已公布（0）",
+                    "已通过（0）",
+                    "未通过（0）",
+                    "未公布（0）"
+                  ],
+                  "breakdown": [],
+                  "metrics": [],
+                  "search": "",
+                  "rows": []
+                }
+              }
+            },
+            "passedSubset": {
+              "attempt": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "total": 1,
+                  "passLine": 60.0,
+                  "items": [
+                    {
+                      "code": "DB-201",
+                      "score": 91,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "PASSED",
+                      "statusLabel": "已通过"
+                    }
+                  ],
+                  "filter": "PASSED",
+                  "matchedOf": 4
+                },
+                "view": {
+                  "route": "#/student/courses",
+                  "width": 1280,
+                  "scrollWidth": 1280,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的课程",
+                  "focus": "body",
+                  "events": [],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "1 / 1 门",
+                  "tables": 1,
+                  "empty": false,
+                  "enroll": 0,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（1）",
+                    "已公布（1）",
+                    "已通过（1）",
+                    "未通过（0）",
+                    "未公布（0）"
+                  ],
+                  "breakdown": [],
+                  "metrics": [],
+                  "search": "",
+                  "rows": [
+                    [
+                      "DB-201",
+                      "91.0",
+                      "已通过"
+                    ]
+                  ]
+                }
+              }
+            },
+            "missingTotal": {
+              "attempt": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "passLine": 60.0,
+                  "items": [
+                    {
+                      "code": "JAVA2026A",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "WEB-101",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "DB-201",
+                      "score": 42.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    },
+                    {
+                      "code": "PY-301",
+                      "score": 0.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    }
+                  ]
+                },
+                "view": {
+                  "route": "#/student/courses",
+                  "width": 1280,
+                  "scrollWidth": 1280,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的课程",
+                  "focus": "body",
+                  "events": [],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "4 / 4 门",
+                  "tables": 1,
+                  "empty": false,
+                  "enroll": 0,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（4）",
+                    "已公布（2）",
+                    "已通过（0）",
+                    "未通过（2）",
+                    "未公布（2）"
+                  ],
+                  "breakdown": [],
+                  "metrics": [],
+                  "search": "",
+                  "rows": [
+                    [
+                      "JAVA2026A",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "WEB-101",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "DB-201",
+                      "42.0",
+                      "未通过"
+                    ],
+                    [
+                      "PY-301",
+                      "0.0",
+                      "未通过"
+                    ]
+                  ]
+                }
+              }
+            },
+            "missingPassLine": {
+              "attempt": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "total": 4,
+                  "items": [
+                    {
+                      "code": "JAVA2026A",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "WEB-101",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "DB-201",
+                      "score": 42.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    },
+                    {
+                      "code": "PY-301",
+                      "score": 0.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    }
+                  ]
+                },
+                "view": {
+                  "route": "#/student/courses",
+                  "width": 1280,
+                  "scrollWidth": 1280,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的课程",
+                  "focus": "body",
+                  "events": [],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "4 / 4 门",
+                  "tables": 1,
+                  "empty": false,
+                  "enroll": 0,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（4）",
+                    "已公布（2）",
+                    "已通过（0）",
+                    "未通过（2）",
+                    "未公布（2）"
+                  ],
+                  "breakdown": [],
+                  "metrics": [],
+                  "search": "",
+                  "rows": [
+                    [
+                      "JAVA2026A",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "WEB-101",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "DB-201",
+                      "42.0",
+                      "未通过"
+                    ],
+                    [
+                      "PY-301",
+                      "0.0",
+                      "未通过"
+                    ]
+                  ]
+                }
+              }
+            },
+            "filterOnly": {
+              "attempt": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "total": 4,
+                  "passLine": 60.0,
+                  "items": [
+                    {
+                      "code": "JAVA2026A",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "WEB-101",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "DB-201",
+                      "score": 42.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    },
+                    {
+                      "code": "PY-301",
+                      "score": 0.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    }
+                  ],
+                  "filter": "FAILED"
+                },
+                "view": {
+                  "route": "#/student/courses",
+                  "width": 1280,
+                  "scrollWidth": 1280,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的课程",
+                  "focus": "body",
+                  "events": [],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "4 / 4 门",
+                  "tables": 1,
+                  "empty": false,
+                  "enroll": 0,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（4）",
+                    "已公布（2）",
+                    "已通过（0）",
+                    "未通过（2）",
+                    "未公布（2）"
+                  ],
+                  "breakdown": [],
+                  "metrics": [],
+                  "search": "",
+                  "rows": [
+                    [
+                      "JAVA2026A",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "WEB-101",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "DB-201",
+                      "42.0",
+                      "未通过"
+                    ],
+                    [
+                      "PY-301",
+                      "0.0",
+                      "未通过"
+                    ]
+                  ]
+                }
+              }
+            },
+            "matchedOnly": {
+              "attempt": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "total": 4,
+                  "passLine": 60.0,
+                  "items": [
+                    {
+                      "code": "JAVA2026A",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "WEB-101",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "DB-201",
+                      "score": 42.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    },
+                    {
+                      "code": "PY-301",
+                      "score": 0.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    }
+                  ],
+                  "matchedOf": 4
+                },
+                "view": {
+                  "route": "#/student/courses",
+                  "width": 1280,
+                  "scrollWidth": 1280,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的课程",
+                  "focus": "body",
+                  "events": [],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "4 / 4 门",
+                  "tables": 1,
+                  "empty": false,
+                  "enroll": 0,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（4）",
+                    "已公布（2）",
+                    "已通过（0）",
+                    "未通过（2）",
+                    "未公布（2）"
+                  ],
+                  "breakdown": [],
+                  "metrics": [],
+                  "search": "",
+                  "rows": [
+                    [
+                      "JAVA2026A",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "WEB-101",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "DB-201",
+                      "42.0",
+                      "未通过"
+                    ],
+                    [
+                      "PY-301",
+                      "0.0",
+                      "未通过"
+                    ]
+                  ]
+                }
+              }
+            },
+            "empty": {
+              "attempt": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "total": 0,
+                  "passLine": 60.0,
+                  "items": []
+                },
+                "view": {
+                  "route": "#/student/courses",
+                  "width": 1280,
+                  "scrollWidth": 1280,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的课程",
+                  "focus": "body",
+                  "events": [],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "0 / 0 门",
+                  "tables": 0,
+                  "empty": true,
+                  "enroll": 1,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（0）",
+                    "已公布（0）",
+                    "已通过（0）",
+                    "未通过（0）",
+                    "未公布（0）"
+                  ],
+                  "breakdown": [],
+                  "metrics": [],
+                  "search": "",
+                  "rows": []
+                }
+              }
+            },
+            "full91": {
+              "attempt": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "total": 4,
+                  "passLine": 60.0,
+                  "items": [
+                    {
+                      "code": "JAVA2026A",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "WEB-101",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "DB-201",
+                      "score": 91,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "PASSED",
+                      "statusLabel": "已通过"
+                    },
+                    {
+                      "code": "PY-301",
+                      "score": 0.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    }
+                  ]
+                },
+                "view": {
+                  "route": "#/student/courses",
+                  "width": 1280,
+                  "scrollWidth": 1280,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的课程",
+                  "focus": "body",
+                  "events": [],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "4 / 4 门",
+                  "tables": 1,
+                  "empty": false,
+                  "enroll": 0,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（4）",
+                    "已公布（2）",
+                    "已通过（1）",
+                    "未通过（1）",
+                    "未公布（2）"
+                  ],
+                  "breakdown": [],
+                  "metrics": [],
+                  "search": "",
+                  "rows": [
+                    [
+                      "JAVA2026A",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "WEB-101",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "DB-201",
+                      "91.0",
+                      "已通过"
+                    ],
+                    [
+                      "PY-301",
+                      "0.0",
+                      "未通过"
+                    ]
+                  ]
+                }
+              }
+            }
+          },
+          "refresh": {
+            "emptySubset": {
+              "prior": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "total": 4,
+                  "passLine": 60.0,
+                  "items": [
+                    {
+                      "code": "JAVA2026A",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "WEB-101",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "DB-201",
+                      "score": 42.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    },
+                    {
+                      "code": "PY-301",
+                      "score": 0.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    }
+                  ]
+                },
+                "view": {
+                  "route": "#/student/courses",
+                  "width": 1280,
+                  "scrollWidth": 1280,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的课程",
+                  "focus": "body",
+                  "events": [],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "4 / 4 门",
+                  "tables": 1,
+                  "empty": false,
+                  "enroll": 0,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（4）",
+                    "已公布（2）",
+                    "已通过（0）",
+                    "未通过（2）",
+                    "未公布（2）"
+                  ],
+                  "breakdown": [],
+                  "metrics": [],
+                  "search": "",
+                  "rows": [
+                    [
+                      "JAVA2026A",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "WEB-101",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "DB-201",
+                      "42.0",
+                      "未通过"
+                    ],
+                    [
+                      "PY-301",
+                      "0.0",
+                      "未通过"
+                    ]
+                  ]
+                }
+              },
+              "attempt": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "total": 0,
+                  "passLine": 60.0,
+                  "items": [],
+                  "filter": "ABSENT",
+                  "matchedOf": 4
+                },
+                "view": {
+                  "route": "#/student/courses",
+                  "width": 1280,
+                  "scrollWidth": 1280,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的课程",
+                  "focus": "body",
+                  "events": [
+                    "refresh-grades"
+                  ],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "0 / 0 门",
+                  "tables": 0,
+                  "empty": true,
+                  "enroll": 1,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（0）",
+                    "已公布（0）",
+                    "已通过（0）",
+                    "未通过（0）",
+                    "未公布（0）"
+                  ],
+                  "breakdown": [],
+                  "metrics": [],
+                  "search": "",
+                  "rows": []
+                }
+              }
+            },
+            "passedSubset": {
+              "prior": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "total": 4,
+                  "passLine": 60.0,
+                  "items": [
+                    {
+                      "code": "JAVA2026A",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "WEB-101",
+                      "score": null,
+                      "publishStatus": "UNPUBLISHED",
+                      "passStatus": null,
+                      "statusLabel": "未公布",
+                      "serverDraftScoreHidden": true
+                    },
+                    {
+                      "code": "DB-201",
+                      "score": 42.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    },
+                    {
+                      "code": "PY-301",
+                      "score": 0.0,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "FAILED",
+                      "statusLabel": "未通过"
+                    }
+                  ]
+                },
+                "view": {
+                  "route": "#/student/courses",
+                  "width": 1280,
+                  "scrollWidth": 1280,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的课程",
+                  "focus": "body",
+                  "events": [],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "4 / 4 门",
+                  "tables": 1,
+                  "empty": false,
+                  "enroll": 0,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（4）",
+                    "已公布（2）",
+                    "已通过（0）",
+                    "未通过（2）",
+                    "未公布（2）"
+                  ],
+                  "breakdown": [],
+                  "metrics": [],
+                  "search": "",
+                  "rows": [
+                    [
+                      "JAVA2026A",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "WEB-101",
+                      "—",
+                      "未公布"
+                    ],
+                    [
+                      "DB-201",
+                      "42.0",
+                      "未通过"
+                    ],
+                    [
+                      "PY-301",
+                      "0.0",
+                      "未通过"
+                    ]
+                  ]
+                }
+              },
+              "attempt": {
+                "calls": [
+                  [
+                    "GET",
+                    "/api/student/courses",
+                    200
+                  ],
+                  [
+                    "GET",
+                    "/api/student/me",
+                    200
+                  ]
+                ],
+                "response": {
+                  "total": 1,
+                  "passLine": 60.0,
+                  "items": [
+                    {
+                      "code": "DB-201",
+                      "score": 91,
+                      "publishStatus": "PUBLISHED",
+                      "passStatus": "PASSED",
+                      "statusLabel": "已通过"
+                    }
+                  ],
+                  "filter": "PASSED",
+                  "matchedOf": 4
+                },
+                "view": {
+                  "route": "#/student/courses",
+                  "width": 1280,
+                  "scrollWidth": 1280,
+                  "pending": 0,
+                  "loading": 0,
+                  "title": "我的课程",
+                  "focus": "body",
+                  "events": [
+                    "refresh-grades"
+                  ],
+                  "alerts": [],
+                  "retries": 0,
+                  "count": "1 / 1 门",
+                  "tables": 1,
+                  "empty": false,
+                  "enroll": 0,
+                  "filter": "ALL",
+                  "choices": [
+                    "全部课程（1）",
+                    "已公布（1）",
+                    "已通过（1）",
+                    "未通过（0）",
+                    "未公布（0）"
+                  ],
+                  "breakdown": [],
+                  "metrics": [],
+                  "search": "",
+                  "rows": [
+                    [
+                      "DB-201",
+                      "91.0",
+                      "已通过"
+                    ]
+                  ]
+                }
+              }
+            }
+          },
+          "final": {
+            "calls": [
+              [
+                "GET",
+                "/api/student/courses",
+                200
+              ],
+              [
+                "GET",
+                "/api/student/me",
+                200
+              ]
+            ],
+            "response": {
+              "total": 4,
+              "passLine": 60.0,
+              "items": [
+                {
+                  "code": "JAVA2026A",
+                  "score": null,
+                  "publishStatus": "UNPUBLISHED",
+                  "passStatus": null,
+                  "statusLabel": "未公布",
+                  "serverDraftScoreHidden": true
+                },
+                {
+                  "code": "WEB-101",
+                  "score": null,
+                  "publishStatus": "UNPUBLISHED",
+                  "passStatus": null,
+                  "statusLabel": "未公布",
+                  "serverDraftScoreHidden": true
+                },
+                {
+                  "code": "DB-201",
+                  "score": 42.0,
+                  "publishStatus": "PUBLISHED",
+                  "passStatus": "FAILED",
+                  "statusLabel": "未通过"
+                },
+                {
+                  "code": "PY-301",
+                  "score": 0.0,
+                  "publishStatus": "PUBLISHED",
+                  "passStatus": "FAILED",
+                  "statusLabel": "未通过"
+                }
+              ]
+            },
+            "view": {
+              "route": "#/student/courses",
+              "width": 1280,
+              "scrollWidth": 1280,
+              "pending": 0,
+              "loading": 0,
+              "title": "我的课程",
+              "focus": "body",
+              "events": [],
+              "alerts": [],
+              "retries": 0,
+              "count": "4 / 4 门",
+              "tables": 1,
+              "empty": false,
+              "enroll": 0,
+              "filter": "ALL",
+              "choices": [
+                "全部课程（4）",
+                "已公布（2）",
+                "已通过（0）",
+                "未通过（2）",
+                "未公布（2）"
+              ],
+              "breakdown": [],
+              "metrics": [],
+              "search": "",
+              "rows": [
+                [
+                  "JAVA2026A",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "WEB-101",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "DB-201",
+                  "42.0",
+                  "未通过"
+                ],
+                [
+                  "PY-301",
+                  "0.0",
+                  "未通过"
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "photos": {
+        "1280-grades-passedSubset.png": "b5c517fa5839667a06f8af77a9a043485733cb4df38d3759990bb53e4bbf9ec6",
+        "1280-courses-passedSubset.png": "b34ae9f49ad594239a85fd83d6f75f812ee8c955bf3e6b3af5ab79ac4a428a77"
+      },
+      "faults": [
+        "request",
+        "request",
+        "request",
+        "request",
+        "request",
+        "request",
+        "request",
+        "request",
+        "request",
+        "request",
+        "request",
+        "request",
+        "request",
+        "request",
+        "request",
+        "request",
+        "request",
+        "request",
+        "request",
+        "request",
+        "request",
+        "request"
+      ]
+    }
+  ]
+}

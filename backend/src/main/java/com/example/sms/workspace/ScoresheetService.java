@@ -6,6 +6,7 @@ import com.example.sms.common.FieldErrors;
 import com.example.sms.common.Times;
 import com.example.sms.common.ValidationEx;
 import com.example.sms.course.CourseService;
+import com.example.sms.course.TeachingPolicy;
 import com.example.sms.domain.CourseGroup;
 import com.example.sms.domain.CourseListRow;
 import com.example.sms.domain.ScoreRow;
@@ -24,6 +25,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.springframework.http.HttpStatus;
 import com.example.sms.results.ResultPublication;
 import com.example.sms.campus.CampusInbox;
@@ -61,11 +63,13 @@ public class ScoresheetService {
     private final GradeAuditRecorder audit;
     private final ResultPublication publication;
     private final CampusInbox inbox;
+    private final TeachingPolicy teachingPolicy;
 
     public ScoresheetService(CourseService courseService, CourseGroupMapper groupMapper,
                              ScoresheetMapper scoresheetMapper, ScoreMapper scoreMapper,
                              CourseMapper courseMapper, GradeAuditRecorder audit,
-                             ResultPublication publication, CampusInbox inbox) {
+                             ResultPublication publication, CampusInbox inbox, TeachingPolicy teachingPolicy) {
+        this.teachingPolicy = teachingPolicy;
         this.publication = publication;
         this.inbox = inbox;
         this.courseService = courseService;
@@ -135,7 +139,7 @@ public class ScoresheetService {
         return body;
     }
 
-    /** E5-6：暂存（仅更新提交的行，带版本号）。 */
+    /** E5-6：基础教学模式按整班提交，扩展模式允许按行暂存。两者均校验版本。 */
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Map<String, Object> saveDraft(String teacherId, String courseId, String groupId,
                                          SaveScoresRequest request) {
@@ -172,6 +176,8 @@ public class ScoresheetService {
 
         Integer yourVersion = request.version();
         if (yourVersion == null || !yourVersion.equals(sheet.getVersion())) {
+            // Never offer a malformed value as an intentional clear in the conflict dialog.
+            if (inputs.stream().anyMatch(ScoreInput::invalidFormat)) validateScoreRows(inputs, latestById);
             throw staleVersion(sheet, yourVersion, inputs, latestById);
         }
         if (saveComponents == null && publication.usesComponents(sheet.getScoresheetId())) {
@@ -185,29 +191,36 @@ public class ScoresheetService {
         }
 
         var deferred = publication.deferred(sheet.getScoresheetId(),false);
-        if (inputs.stream().anyMatch(input->input.score()!=null && deferred.contains(input.studentId())))
+        if (inputs.stream().anyMatch(input -> !input.invalidFormat() && input.score() != null
+                && input.studentId() != null && deferred.contains(input.studentId())))
             throw ApiException.of(HttpStatus.CONFLICT,"DEFER_APPROVED","已批准缓考，请保留缓考状态，公布后通过缓考核分办理");
-        // 先整体校验：只要有一行非法，整次暂存都不生效（不做部分保存）
-        List<Map<String, Object>> fieldErrors = new ArrayList<>();
-        var seen = new HashSet<String>();
-        for (int index = 0; index < inputs.size(); index++) {
-            ScoreInput input = inputs.get(index);
-            ScoreRow known = latestById.get(input.studentId());
-            String reason = known == null ? "该学生不在本成绩单中"
-                    : !seen.add(input.studentId()) ? "同一学生的成绩重复提交" : scoreError(input.score());
-            if (reason != null) {
-                var error = FieldErrors.scoreRow(input.studentId(), known == null ? null : known.getSno(),
-                        known == null ? null : known.getName(), input.score(), reason);
-                error.put("row", index + 1);
-                fieldErrors.add(error);
+        var seen = validateScoreRows(inputs, latestById);
+
+        boolean wholeClass = saveComponents == null && teachingPolicy.coreTeaching();
+        if (wholeClass) {
+            GradeRoster roster = scoresheetMapper.inspectRoster(sheet);
+            roster.requireComplete();
+            if (seen.size() != roster.members() || !seen.equals(latestById.keySet())) {
+                throw ApiException.withDetails(HttpStatus.BAD_REQUEST, "INCOMPLETE_SHEET",
+                        "基础教学模式需提交全班名单，请重新核对后暂存", Map.of("partialSave", false));
             }
         }
-        if (!fieldErrors.isEmpty()) {
-            Map<String, Object> details = new LinkedHashMap<>();
-            details.put("fieldErrors", fieldErrors);
-            details.put("partialSave", false);
-            throw ApiException.withDetails(HttpStatus.BAD_REQUEST, "INVALID_SCORE",
-                    "存在非法分数，本次没有保存任何一行", details);
+
+        // An automatically filled page is not an instruction to change its marks.
+        if (request.editedStudentIds() != null) {
+            var selected = new HashSet<>(request.editedStudentIds());
+            if (selected.isEmpty() || selected.size() != request.editedStudentIds().size()
+                    || !seen.containsAll(selected)) {
+                throw ApiException.of(HttpStatus.BAD_REQUEST, "INVALID_EDIT_SELECTION",
+                        "修改名单为空、重复或与本次成绩不符，请核对后再暂存");
+            }
+            for (ScoreInput input : inputs) {
+                if (!selected.contains(input.studentId()) &&
+                        input.differsFrom(latestById.get(input.studentId()).getScore())) {
+                    throw ApiException.of(HttpStatus.CONFLICT, "UNEXPECTED_SCORE_CHANGE",
+                            "未编辑的学生成绩与当前记录不一致。全班均未保存，请重新核对后暂存");
+                }
+            }
         }
 
         // 乐观锁闸门：先原子地"占住"这一版，再写分数。
@@ -220,6 +233,9 @@ public class ScoresheetService {
 
         LocalDateTime now = Times.now();
         for (ScoreInput input : inputs) {
+            // Keep the full roster and revision checks above. Unchanged rows included
+            // for whole-class validation must keep their original modification times.
+            if (wholeClass && !input.differsFrom(latestById.get(input.studentId()).getScore())) continue;
             int updated = scoreMapper.updateScore(sheet.getScoresheetId(), input.studentId(),
                     input.score(), now);
             if (updated == 0) {
@@ -322,6 +338,34 @@ public class ScoresheetService {
         return body;
     }
 
+    private static Set<String> validateScoreRows(List<ScoreInput> inputs, Map<String, ScoreRow> latestById) {
+        // 先整体校验：只要有一行非法，整次暂存都不生效（不做部分保存）
+        List<Map<String, Object>> fieldErrors = new ArrayList<>();
+        var seen = new HashSet<String>();
+        for (int index = 0; index < inputs.size(); index++) {
+            ScoreInput input = inputs.get(index);
+            ScoreRow known = latestById.get(input.studentId());
+            String reason = known == null ? "该学生不在本成绩单中"
+                    : !seen.add(input.studentId()) ? "同一学生的成绩重复提交"
+                    : input.invalidFormat() ? "分数格式不正确，请输入数字或使用清空操作"
+                    : scoreError(input.score());
+            if (reason != null) {
+                var error = FieldErrors.scoreRow(input.studentId(), known == null ? null : known.getSno(),
+                        known == null ? null : known.getName(), input.score(), reason);
+                error.put("row", index + 1);
+                fieldErrors.add(error);
+            }
+        }
+        if (!fieldErrors.isEmpty()) {
+            Map<String, Object> details = new LinkedHashMap<>();
+            details.put("fieldErrors", fieldErrors);
+            details.put("partialSave", false);
+            throw ApiException.withDetails(HttpStatus.BAD_REQUEST, "INVALID_SCORE",
+                    "存在非法分数，本次没有保存任何一行", details);
+        }
+        return seen;
+    }
+
     private ApiException staleVersion(Scoresheet sheet, Integer yourVersion,
                                       List<ScoreInput> inputs,
                                       Map<String, ScoreRow> latestById) {
@@ -341,8 +385,13 @@ public class ScoresheetService {
         for (ScoreRow row : latestById.values()) {
             Map<String, Object> item = new LinkedHashMap<>();
             item.put("studentId", row.getStudentId());
+            // A later roster read may no longer include this student. Only use this sheet's rows.
+            item.put("sno", row.getSno());
             item.put("name", row.getName());
             item.put("score", row.getScore());
+            if (row.getExamState() != null) {
+                item.put("examState", row.getExamState());
+            }
             latestValues.add(item);
         }
 

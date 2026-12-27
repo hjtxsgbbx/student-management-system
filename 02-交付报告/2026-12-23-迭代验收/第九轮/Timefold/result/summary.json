@@ -1,0 +1,74 @@
+{
+  "scope": "Simulated room data. Timefold receives a schedule only. No live users or DB.",
+  "engine": [
+    "Engine timefold-solver-core-1.35.0.jar",
+    "JDK 17.0.18+8 BRUTE_FORCE seed 9001"
+  ],
+  "sourceSHA256": "28e8f77f552f0948981c032915c97975589ef8eda1d0c848ac3f015cbeee41c6",
+  "inputSHA256": "4dfb91e5f35490299c35717e69b171f6f1233fe1585f6e5dd588289716d9e3e2",
+  "modelSHA256": "6e934ebfe1159dc60d8c1487b1dee3aa3bdfb99789eef929cb03a5584355c5ed",
+  "files": {
+    "input.tsv": "8c8cb9edb55c5d936ade3eb199d01a4683fdd83248019d35f492a0ba43ce4d9d",
+    "engine.txt": "822b875248c01e4be687f1b06ac9dfc12d9524c5d1b91fb817313e2a4a19e31d",
+    "output.tsv": "162a69bc90fa0f81509e75ff474506e3cc67ceab063a82684ca57ccbfc2090fc",
+    "comparison.jsonl": "2f39c3b33e70be2b6600c223183c3eed2c87abd1227883a0a34df3116a6deb71"
+  },
+  "trials": 392,
+  "searchSpace": 2670176,
+  "legal": 674729,
+  "feasible": 389,
+  "impossible": {
+    "today-expired-options": [
+      1
+    ],
+    "over-radius": [
+      1
+    ],
+    "blocked-last": [
+      3
+    ]
+  },
+  "verified": 392,
+  "discrepancies": [],
+  "totalShift": 74760,
+  "totalSwitches": 492,
+  "example": {
+    "id": 5,
+    "name": "reviewer-example",
+    "searchSpace": 625,
+    "legal": 196,
+    "blocked": [],
+    "oracle": [
+      180,
+      0,
+      [
+        450,
+        450,
+        450
+      ]
+    ],
+    "timefold": [
+      180,
+      0,
+      [
+        450,
+        450,
+        450
+      ]
+    ],
+    "application": [
+      180,
+      0,
+      [
+        450,
+        450,
+        450
+      ]
+    ],
+    "matches": {
+      "solver": true,
+      "application": true,
+      "previousOracle": true
+    }
+  }
+}

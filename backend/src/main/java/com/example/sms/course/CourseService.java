@@ -4,6 +4,7 @@ import com.example.sms.auth.AuthContext;
 import com.example.sms.auth.CurrentUser;
 import com.example.sms.common.ApiException;
 import com.example.sms.common.IdGenerator;
+import com.example.sms.common.SearchPattern;
 import com.example.sms.common.Times;
 import com.example.sms.common.ValidationEx;
 import com.example.sms.course.dto.CourseItem;
@@ -31,19 +32,20 @@ import org.springframework.transaction.annotation.Transactional;
 public class CourseService {
 
     private static final Pattern CODE_PATTERN = Pattern.compile("^[A-Z0-9-]{2,20}$");
-    private static final int NAME_MAX = 100;
 
     private final JdbcTemplate db;
     private final CourseMapper courseMapper;
     private final TeacherMapper teacherMapper;
     private final IdGenerator idGenerator;
+    private final TeachingPolicy teachingPolicy;
 
     public CourseService(JdbcTemplate db, CourseMapper courseMapper, TeacherMapper teacherMapper,
-                         IdGenerator idGenerator) {
+                         IdGenerator idGenerator, TeachingPolicy teachingPolicy) {
         this.db = db;
         this.courseMapper = courseMapper;
         this.teacherMapper = teacherMapper;
         this.idGenerator = idGenerator;
+        this.teachingPolicy = teachingPolicy;
     }
 
     public Course requireOwnedCourseForWrite(String teacherId, String courseId) {
@@ -53,7 +55,7 @@ public class CourseService {
 
     @Transactional(readOnly = true)
     public List<CourseItem> list(String teacherId, String q) {
-        return courseMapper.findByOwner(teacherId, blankToNull(q)).stream()
+        return courseMapper.findByOwner(teacherId, SearchPattern.literal(blankToNull(q))).stream()
                 .map(CourseService::toItem)
                 .toList();
     }
@@ -71,7 +73,7 @@ public class CourseService {
         if (db.queryForObject("SELECT COUNT(*) FROM campus_hold WHERE teacher_id=?",Integer.class,teacherId) > 0)
             throw com.example.sms.auth.AuthContext.forbidden();
         String code = request.code() == null ? "" : request.code().trim();
-        String name = request.name() == null ? "" : request.name().trim();
+        String name = request.name();
 
         if (!CODE_PATTERN.matcher(code).matches()) {
             throw ValidationEx.field("code", code, "课程代码需为 2—20 位大写字母、数字或短横线");
@@ -79,8 +81,8 @@ public class CourseService {
         if (name.isEmpty()) {
             throw ValidationEx.field("name", request.name(), "课程名称不能为空（去首尾空格后判断）");
         }
-        if (name.length() > NAME_MAX) {
-            throw ValidationEx.field("name", name, "课程名称最长 " + NAME_MAX + " 个字符");
+        if (CourseName.tooLong(name)) {
+            throw ValidationEx.field("name", name, "课程名称最长 " + CourseName.MAX_CODE_POINTS + " 个字符");
         }
         if (codeInUse(code)) {
             throw ValidationEx.field("code", code, "该课程代码已被使用");
@@ -119,12 +121,13 @@ public class CourseService {
     public CourseItem edit(CurrentUser actor, String courseId, EditCourseRequest request) {
         db.queryForObject("SELECT id FROM campus_mutex WHERE id=1 FOR UPDATE", Integer.class);
         Course row = requireOwnedCourseForWrite(actor.userId(), courseId);
+        teachingPolicy.requireIdentityEdit();
         if (db.queryForObject("SELECT COUNT(*) FROM campus_offering WHERE course_id=?", Integer.class, courseId) > 0)
             throw ApiException.of(HttpStatus.CONFLICT, "ALREADY_OFFERED", "已归入学期，请联系教务员修改开课信息");
         if (!row.getCode().equals(request.expectedCode()) || !row.getName().equals(request.expectedName()))
             throw ApiException.of(HttpStatus.CONFLICT, "COURSE_CHANGED", "课程信息已变化，请刷新后再修改");
         requireNoHistory(courseId);
-        String name = request.name().strip();
+        String name = request.name();
         if (!row.getCode().equals(request.code()) && codeInUse(request.code()))
             throw ValidationEx.field("code", request.code(), "该课程代码已被使用");
         try {

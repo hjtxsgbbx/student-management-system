@@ -1,0 +1,16 @@
+PASS missing profile, restored profile without score, complete roster, duplicate confirmation
+PASS orphaned group, removal denied, no publication side effects, restored missing score
+PASS entirely missing profiles and empty roster
+PASS cross-course component loss prevented, original marks and revision intact
+PASS omitted exam column rejected atomically, explicit clear accepted
+PASS H2: 2 ordered cases, 20 races (save first 8, remove first 12)
+PASS MySQL: 2 ordered cases, 20 races (save first 7, remove first 13)
+PASS directory with 103 hits: page 3, transfer selected
+PASS notifications 26 hits: last page, open oldest, unread = 25
+PASS enrollment page 2, grades via navigation, unpublished score, Back preserves filter
+{"case": "选课", "http": 200, "result": "ENROLLED"}
+Edge 已回读 QA-A2 的退课按钮
+{"case": "列为必修", "http": 200, "assigned": true}
+Edge 已回读 QA-B2 的必修行
+PASS V4 -> V7, archived orphan leave, active request and historical roll call preserved
+PASS 1001 offerings and notices, first 20 courses in 58.6 ms, final pages, read and search

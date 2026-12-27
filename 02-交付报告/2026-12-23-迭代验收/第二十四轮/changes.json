@@ -1,0 +1,73 @@
+{
+  "files": {
+    "backend/sql/01-schema.sql": {
+      "before": "6a68cbe0942b6656b6cf1c6f977764205300f0e3bb946c7c6601e978966cdab4",
+      "after": "ab640155b16d321a15ce4e3d3daedbfea4fb8914dc17645aa1e41cd9d625ed59"
+    },
+    "backend/src/main/java/com/example/sms/schedule/AcademicRequests.java": {
+      "before": "6f13381be193bf47e2be0a7cb5a00f188fbc282b5ae781470fc1ec37b64b29df",
+      "after": "cc28fad65caa2a0e993aaf90e09fc411e59a772764a1ee5aed8f92de51ed0fe0"
+    },
+    "backend/src/main/java/com/example/sms/schedule/TimetableService.java": {
+      "before": "ea786ef9876e316c82e13ea8395f5fd8cb3c55f5a2c5e992ef4306c598a62487",
+      "after": "e234c99df19777bf1ac00d96f397c6c72b46334569c4305e61026d09c7925a3b"
+    },
+    "backend/src/main/resources/db/h2/schema.sql": {
+      "before": "cd69757c1fda49c20c095b6c89b14592b0a730ac7f32e541a5791b9579291612",
+      "after": "21c126875a417ee61f4078fc52e567c7ce73a2862d41ea3673a64d59d2b20614"
+    },
+    "backend/src/test/java/com/example/sms/schedule/ScheduleApiTest.java": {
+      "before": "861bdb2da3c8673c6da81669b114cbc9bfdb73546d661bc678ecfc13bbd2ef23",
+      "after": "c5797967a09c1c763bb063b32eb1be1476796cc5b54fa93cc598a7261bd3eabd"
+    },
+    "backend/tools/README.md": {
+      "before": "70493bb01cceb536d063c9445cc0f4eb01db96965fe4033ba8f5ea3c884bcb00",
+      "after": "8afdea57e211430465fd8c0bb59a2291c3da6c1bf1d494ae61cf0047a330ae83"
+    },
+    "backend/tools/check_docs.py": {
+      "before": "bd530bf6f969fa525b0b2b3c70b23f5fc71596077a370394cb6d441d242acc12",
+      "after": "12e5fde048cc2b5bc59c2397ec16a2fc353fd09236bfe8a57dffee8ef7293b5b"
+    },
+    "backend/tools/verify_compose.py": {
+      "before": "b12f45cef926bc1ddf7436823b97950e29622db56fb3dfe3033a364a2911d62c",
+      "after": "b51ac44668c3682a7b6f5bee724d563a472db73675c01170fd8d6d468483f279"
+    },
+    "backend/tools/verify_local_reliability.py": {
+      "before": "9c7a66d128683b3140bd866fa31eb27c80979bb80b26d2289a730519a0e6950b",
+      "after": "0bb98d4c8ea25184f75f927988fa76d4e2b45bdab4776940d1e4361bba65bff8"
+    },
+    "backend/tools/verify_local_reliability_test.py": {
+      "before": "af91cff4af58d724442e2de69587957abfd53909b6a36bb891e23858c781c43b",
+      "after": "eb03b6af1fcd253d6c69d685dc30e65f754146bf09dafe3a9c906098fc1bb27e"
+    },
+    "backend/tools/verify_mysql.py": {
+      "before": "5cef8f63c2c9b8565b2a9a5793b057af3ffa16f748186158ca058849f0a15996",
+      "after": "23f0fc2d5ff12329d9c1d3e231e9502e8173aeeb4cbc70761727998c90f4115c"
+    },
+    "backend/tools/verify_upgrade.py": {
+      "before": "e48351ea85f3b5468d2fcae9b4239ecf8d241e22cb4f0f58363b3e2a84ae758e",
+      "after": "d07cbc90a5fddedb8c92fd4885a9ac582e3dc2bfefb838b8cb69ab7644b4f529"
+    },
+    "backend/src/main/resources/db/migration/V12__schedule_log_details.sql": {
+      "before": null,
+      "after": "c52165378d04a1dca4527021b790813d262a821335128c92f4cc37c4eb4bfb07"
+    }
+  },
+  "entries": [
+    "BOOT-INF/classes/com/example/sms/schedule/AcademicRequests$Pending.class",
+    "BOOT-INF/classes/com/example/sms/schedule/AcademicRequests.class",
+    "BOOT-INF/classes/com/example/sms/schedule/TimetableService$Batch.class",
+    "BOOT-INF/classes/com/example/sms/schedule/TimetableService$Candidate.class",
+    "BOOT-INF/classes/com/example/sms/schedule/TimetableService$Clash.class",
+    "BOOT-INF/classes/com/example/sms/schedule/TimetableService$Existing.class",
+    "BOOT-INF/classes/com/example/sms/schedule/TimetableService$Handoff.class",
+    "BOOT-INF/classes/com/example/sms/schedule/TimetableService$Move.class",
+    "BOOT-INF/classes/com/example/sms/schedule/TimetableService$Outcome.class",
+    "BOOT-INF/classes/com/example/sms/schedule/TimetableService$RoomInput.class",
+    "BOOT-INF/classes/com/example/sms/schedule/TimetableService$Search.class",
+    "BOOT-INF/classes/com/example/sms/schedule/TimetableService$Slot.class",
+    "BOOT-INF/classes/com/example/sms/schedule/TimetableService.class",
+    "BOOT-INF/classes/db/h2/schema.sql",
+    "BOOT-INF/classes/db/migration/V12__schedule_log_details.sql"
+  ]
+}

@@ -33,9 +33,13 @@ class AuthApiTest extends ApiTestSupport {
     @Test
     @DisplayName("学生登录：返回 STUDENT 与学生落点")
     void studentLogin() throws Exception {
-        String token = studentToken();
-        JsonNode me = ok(getReq("/api/me", token));
+        JsonNode login = ok(postReq("/api/auth/login", null,
+                "{\"loginName\":\"s2026010101\",\"password\":\"123456\"}"));
+        assertThat(login.get("user").get("role").asText()).isEqualTo("STUDENT");
+        assertThat(login.get("redirectTo").asText()).isEqualTo("/student/grades");
+        JsonNode me = ok(getReq("/api/me", login.get("token").asText()));
         assertThat(me.get("role").asText()).isEqualTo("STUDENT");
+        assertThat(me.get("userId")).isEqualTo(login.get("user").get("userId"));
     }
 
     @Test
@@ -141,12 +145,13 @@ class AuthApiTest extends ApiTestSupport {
         assertThat(node.get("token").asText()).isNotBlank();
         assertThat(node.get("user").get("role").asText()).isEqualTo("STUDENT");
         assertThat(node.get("user").get("loginName").asText()).isEqualTo("s2026010408");
-        assertThat(node.get("redirectTo").asText()).isEqualTo("/student/today");
+        assertThat(node.get("redirectTo").asText()).isEqualTo("/student/grades");
 
         // 注册后能直接用自己设的口令登录
         JsonNode login = ok(postReq("/api/auth/login", null,
                 "{\"loginName\":\"s2026010408\",\"password\":\"abc123456789XYZ\"}"));
         assertThat(login.get("user").get("name").asText()).isEqualTo("龚悦");
+        assertThat(login.get("redirectTo")).isEqualTo(node.get("redirectTo"));
     }
 
     @Test

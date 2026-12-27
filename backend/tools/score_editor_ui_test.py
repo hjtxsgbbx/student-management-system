@@ -2,7 +2,7 @@
 import pytest
 from playwright.sync_api import expect
 
-from e2e_test import BASE, STUDENT, TEACHER, browser, login, page  # noqa: F401
+from e2e_test import BASE, STUDENT, TEACHER, browser, hold_request, login, page, route_steps  # noqa: F401
 
 SHEET = BASE + '/#/teacher/courses/crs_01?group=grp_01b'
 
@@ -122,6 +122,167 @@ def test_paused_write_keeps_input_and_network_failure_is_recoverable(page):
     expect(page.locator('#ws-save')).to_be_enabled()
 
 
+@pytest.mark.parametrize('width,height', [(1366, 820), (320, 820), (320, 850), (320, 568)], ids=['1366', '320', '320x850', '320x568'])
+def test_conflict_preview_preserves_draft_across_retry_and_confirmed_discard(page, width, height):
+    page.set_viewport_size({'width': width, 'height': height})
+    login(page, TEACHER)
+    page.goto(SHEET)
+    mine = page.locator('input[data-student="stu_0201"]')
+    peer = page.locator('input[data-student="stu_0202"]')
+    original, previous = mine.input_value(), peer.input_value()
+    first_change = '0' if previous != '0' else '65'
+    final_change = '87' if previous != '87' else '74'
+    short_screen = (width, height) == (320, 568)
+    unchanged = ('88', '45')
+    changed = ('69', '86') if short_screen else unchanged
+    mine.fill('79.5')
+    other = page.context.new_page()
+
+    def save_elsewhere(value, last_two=unchanged):
+        other.fill('input[data-student="stu_0202"]', value)
+        if short_screen:
+            other.fill('input[data-student="stu_0203"]', last_two[0])
+            other.fill('input[data-student="stu_0204"]', last_two[1])
+        other.click('#ws-save')
+        expect(other.locator('#draft-indicator')).to_have_text('已暂存')
+
+    conflict = page.locator('#ws-msg .score-conflict')
+    title = conflict.locator('#conflict-title')
+    toggle = conflict.locator('button#preview-latest')
+    keep = conflict.locator('#keep-mine')
+    discard = conflict.locator('#see-latest')
+    snapshot = conflict.locator('#latest-snapshot')
+
+    def assert_unobscured(*extra):
+        for item in (title, toggle, keep, discard, *extra):
+            expect(item).to_be_in_viewport(ratio=1)
+            if item in (toggle, keep, discard):
+                box = item.bounding_box()
+                assert box['width'] >= 24 and box['height'] >= 24, (item, box)
+            assert item.evaluate('''node => {
+                const box = node.getBoundingClientRect();
+                const x = box.x + box.width / 2;
+                return [box.top + 5, box.y + box.height / 2, box.bottom - 5]
+                  .every(y => node.contains(document.elementFromPoint(x, y)));
+            }''')
+
+    def tab_through(*items, reverse=False):
+        for item in items:
+            page.keyboard.press('Shift+Tab' if reverse else 'Tab')
+            expect(item).to_be_focused()
+
+    def inspect_last_row(region, score_column, *headings):
+        rows = region.locator('tbody tr')
+        expect(rows).to_have_count(4)
+        assert region.evaluate('el => el.scrollTop === 0 && el.scrollHeight > el.clientHeight')
+        page.keyboard.press('End')
+        page.wait_for_function('el => el.scrollHeight - el.clientHeight - el.scrollTop <= 1',
+                               arg=region.element_handle())
+        expect(region).to_be_focused()
+        cells = rows.last.locator('td')
+        expect(cells.first).to_contain_text('郑爽')
+        expect(cells.nth(score_column)).to_have_text('86')
+        assert_unobscured(*headings, region.locator('thead'), *cells.all())
+
+    def check_preview(version, latest, last_two=unchanged, keyboard=False):
+        expect(page.locator('#keep-mine')).to_be_visible()
+        expect(page.locator('#keep-mine')).to_have_text('保留我填的')
+        assert_unobscured()
+        expect(toggle).to_have_text('查看最新值')
+        expect(toggle).to_have_attribute('aria-controls', 'latest-snapshot')
+        expect(toggle).to_have_attribute('aria-expanded', 'false')
+        expect(snapshot).to_have_count(1)
+        expect(snapshot).to_be_hidden()
+        if keyboard:
+            expect(title).to_be_focused()
+            differences = conflict.get_by_role('region', name='本页成绩差异')
+            tab_through(differences)
+            inspect_last_row(differences, 2)
+            tab_through(toggle)
+        else:
+            toggle.focus()
+        page.keyboard.press('Enter')
+        expect(toggle).to_be_focused()
+        expect(toggle).to_have_attribute('aria-expanded', 'true')
+        expect(snapshot).to_be_visible()
+        expect(snapshot).to_have_accessible_name('本页最新值')
+        expect(snapshot.get_by_role('table')).to_have_accessible_name(
+            f'冲突时的服务器快照 v{version} · 本页 4 人 · 只读')
+        expect(snapshot.locator('#snapshot-version')).to_contain_text(f'v{version}')
+        expect(snapshot.locator('#snapshot-version')).to_contain_text('只读')
+        assert_unobscured()
+        expect(snapshot.locator('input, textarea, select, [contenteditable=true]')).to_have_count(0)
+        rows = snapshot.locator('tbody tr')
+        expect(rows).to_have_count(4)
+        for name, score in [('孙悦', original or '未录入'), ('周航', latest), ('吴迪', last_two[0]), ('郑爽', last_two[1])]:
+            expect(rows.filter(has_text=name).locator('td').last).to_have_text(score)
+        if keyboard:
+            tab_through(keep, discard, snapshot)
+            inspect_last_row(snapshot, 1, snapshot.locator('#snapshot-version'))
+            tab_through(discard, keep, toggle, reverse=True)
+        for selector in ('html', '.body-inner', '#latest-snapshot'):
+            assert page.locator(selector).evaluate('el => el.scrollWidth <= el.clientWidth + 1'), selector
+        expect(mine).to_have_value('79.5')
+        expect(peer).to_have_value(previous)
+        expect(page.locator('#ws-save')).to_be_enabled()
+        expect(page.locator('dialog[open]')).to_have_count(0)
+        expect(page).to_have_url(SHEET)
+
+    try:
+        other.goto(SHEET)
+        save_elsewhere(first_change, changed)
+        page.bring_to_front()
+        # The tab's live counter poll runs independently of the editor.
+        requests = []
+        page.on('request', lambda r: requests.append(r) if '/api/' in r.url and '/api/live?' not in r.url else None)
+        with page.expect_response('**/scoresheets/grp_01b') as initial:
+            page.click('#ws-save')
+        assert initial.value.status == 409
+        assert initial.value.json()['error'] == 'STALE_VERSION'
+        version = initial.value.json()['currentVersion']
+        check_preview(version, first_change, changed, keyboard=short_screen)
+        page.keyboard.press('Space')
+        expect(toggle).to_be_focused()
+        expect(toggle).to_have_attribute('aria-expanded', 'false')
+        expect(snapshot).to_be_hidden()
+        assert_unobscured()
+        expect(mine).to_have_value('79.5')
+        assert requests == [initial.value.request]
+
+        # The next save advances the version even though it restores the original score.
+        save_elsewhere(previous)
+        with page.expect_response('**/scoresheets/grp_01b') as retry:
+            page.click('#keep-mine')
+        assert retry.value.status == 409
+        assert retry.value.json()['error'] == 'STALE_VERSION'
+        assert retry.value.request.post_data_json == {
+            'version': version, 'scores': [{'studentId': 'stu_0201', 'score': 79.5}]}
+        assert retry.value.json()['currentVersion'] == version + 1
+        check_preview(version + 1, previous)
+        page.click('#see-latest')
+        dialog = page.locator('.decision-dialog')
+        expect(dialog).to_contain_text('放弃本页未暂存的修改')
+        dialog.locator('[value=cancel]').click()
+        expect(dialog).to_be_hidden()
+        expect(snapshot).to_be_visible()
+        expect(mine).to_have_value('79.5')
+        assert requests == [initial.value.request, retry.value.request]
+
+        save_elsewhere(final_change)
+        page.click('#see-latest')
+        with page.expect_response('**/scoresheets/grp_01b?*') as reload:
+            dialog.locator('[value=accept]').click()
+        assert reload.value.request.method == 'GET' and reload.value.ok
+        expect(conflict).to_have_count(0)
+        expect(mine).to_have_value(original)
+        expect(peer).to_have_value(final_change)
+        expect(page.locator('#ws-save')).to_be_disabled()
+        assert [r for r in requests if r.method != 'GET'] == [initial.value.request, retry.value.request]
+        save_elsewhere(previous)
+    finally:
+        other.close()
+
+
 def test_two_reviewers_preserve_unrelated_changes_and_block_stale_publication(page):
     login(page, TEACHER)
     page.goto(SHEET)
@@ -136,6 +297,9 @@ def test_two_reviewers_preserve_unrelated_changes_and_block_stale_publication(pa
         expect(other.locator('#draft-indicator')).to_have_text('已暂存')
         page.click('#ws-save')
         expect(page.locator('.score-conflict')).to_contain_text('97')
+        page.click('#preview-latest')
+        expect(page.locator('#latest-snapshot')).to_be_visible()
+        expect(page.locator('#keep-mine')).to_contain_text('保留我填的')
         with page.expect_request(lambda r: r.method == 'PUT') as write:
             page.click('#keep-mine')
         assert write.value.post_data_json['scores'] == [{'studentId':'stu_0201', 'score':78}]
@@ -151,6 +315,136 @@ def test_two_reviewers_preserve_unrelated_changes_and_block_stale_publication(pa
         page.click('#reload-review')
         expect(page.locator('[data-student="stu_0202"]')).to_have_value('96')
         expect(page.locator('#ws-save')).to_be_visible()
+
+        # The same student changes twice while the first teacher reviews a conflict.
+        other.reload()
+        first.fill('79.5')
+        same = other.locator('[data-student="stu_0201"]')
+        same.fill('61')
+        other.click('#ws-save')
+        expect(other.locator('#draft-indicator')).to_have_text('已暂存')
+        with page.expect_response('**/scoresheets/grp_01b') as stale:
+            page.click('#ws-save')
+        assert stale.value.status == 409
+        conflict_version = stale.value.json()['currentVersion']
+        by_id = {row['studentId']: row['sno'] for row in stale.value.json()['latestValues']}
+        assert by_id == {f'stu_020{i}': f'202601020{i}' for i in range(1, 5)}
+        same.fill('63')
+        other.click('#ws-save')
+        expect(other.locator('#draft-indicator')).to_have_text('已暂存')
+        page.set_viewport_size({'width':320, 'height':568})
+        writes = []
+        page.on('request', lambda req: writes.append(req) if req.method == 'PUT' else None)
+        refresh = page.locator('#refresh-scores')
+        expect(refresh).to_have_text('重新读取全班')
+        steps = route_steps(page, '**/scoresheets/grp_01b?*')
+        steps.append(lambda route: route.fulfill(status=503, json={'error':'OFFLINE'}))
+        refresh.click()
+        expect(page.locator('#refresh-status')).to_contain_text('未能读取')
+        expect(first).to_have_value('79.5')
+        expect(page.locator('#class-snapshot')).to_be_hidden()
+        held = hold_request(page, refresh.click, '**/scoresheets/grp_01b?*')
+        expect(page.locator('#keep-mine')).to_be_disabled()
+        first.focus()
+        held.continue_()
+        expect(page.locator('#refresh-status')).to_contain_text('未更新预览')
+        expect(first).to_be_focused()
+        expect(page.locator('#class-snapshot')).to_be_hidden()
+        refresh.press('Enter')
+        version = page.locator('#class-version')
+        expect(version).to_contain_text(f'v{conflict_version+1}')
+        expect(version).to_be_focused()
+        rows = page.locator('#class-snapshot tbody tr')
+        expect(rows).to_have_count(4)
+        assert rows.evaluate_all('rs => rs.map(r => [r.dataset.studentId, r.querySelector("small").innerText])') == [
+            [student, by_id[student]] for student in sorted(by_id)]
+        expect(rows.first.locator('td').nth(1)).to_have_text('61')
+        expect(rows.first.locator('td').nth(2)).to_have_text('63')
+
+        # The accepted preview and the unsaved draft survive inconsistent reads of the same revision.
+        def alter_read(field, value):
+            def respond(route):
+                response = route.fetch()
+                body = response.json()
+                body['scores'][0][field] = value
+                route.fulfill(response=response, json=body)
+            return respond
+
+        for field, value in [('name', '错名'), ('sno', '2026010202'), ('studentId', 'stu_0202'), ('score', 64)]:
+            steps.append(alter_read(field, value))
+            refresh.press('Enter')
+            expect(page.locator('#refresh-status')).to_contain_text('未能读取')
+            expect(rows.first).to_have_attribute('data-student-id', 'stu_0201')
+            expect(rows.first).to_contain_text('孙悦')
+            expect(rows.first.locator('small')).to_have_text('2026010201')
+            expect(rows.first.locator('td').last).to_have_text('63')
+            expect(first).to_have_value('79.5')
+            assert not steps and not writes
+        page.locator('#snapshot-changes').press('Enter')
+        expect(rows).to_have_count(1)
+        expect(rows.first).to_contain_text('孙悦')
+        for selector in ('html', '.body-inner', '#class-snapshot'):
+            assert page.locator(selector).evaluate('el => el.scrollWidth <= el.clientWidth + 1')
+        page.click('#preview-latest')
+        expect(page.locator('#snapshot-version')).to_contain_text(f'v{conflict_version}')
+        expect(page.locator('#latest-snapshot tbody tr').first.locator('td').last).to_have_text('61')
+        page.click('#keep-mine')
+        dialog = page.locator('.decision-dialog')
+        expect(dialog).to_contain_text('覆盖')
+        expect(dialog).to_contain_text('孙悦（2026010201）')
+        expect(dialog).to_contain_text('63')
+        expect(dialog).to_contain_text('79.5')
+        dialog.locator('[value=cancel]').click()
+        expect(dialog).to_have_count(0)
+        expect(first).to_have_value('79.5')
+        assert not writes
+        page.click('#keep-mine')
+        accept = dialog.locator('[value=accept]')
+        expect(accept).to_be_visible()
+        expect(accept).to_be_enabled()
+        accept.click()
+        expect(page.locator('#draft-indicator')).to_have_text('已暂存')
+        assert [req.post_data_json for req in writes] == [
+            {'version': conflict_version+1, 'scores':[{'studentId':'stu_0201','score':79.5}]}]
+        other.reload()
+        expect(same).to_have_value('79.5')
+
+        # Simulate a new conflict without changing this shared teaching fixture again.
+        preview_version = conflict_version + 3
+        example = dict(stale.value.json(), yourVersion=preview_version-1, currentVersion=preview_version)
+        example['latestValues'][0]['score'] = 31
+        example['latestValues'][1]['score'] = 32
+        page.route('**/scoresheets/grp_01b', lambda r: r.fulfill(status=409, json=example))
+        first.fill('81')
+        page.fill('[data-student="stu_0202"]', '82')
+        page.click('#ws-save')
+        page.click('#keep-mine')
+        review = dialog.get_by_role('region', name='逐人核对将覆盖的成绩')
+        expect(review).to_contain_text(f'孙悦（2026010201）在 v{preview_version} 为 31，你填的是 81')
+        expect(review).to_contain_text(f'周航（2026010202）在 v{preview_version} 为 32，你填的是 82')
+        expect(accept).to_be_in_viewport(ratio=1)
+        dialog.locator('[value=cancel]').click()
+        expect(dialog).to_have_count(0)
+
+        def with_addition(version, name):
+            def respond(route):
+                response = route.fetch()
+                body = response.json()
+                body.update(version=version, total=5, classTotal=5)
+                body['scores'].append(dict(studentId='extra', name=name, sno='2099010005', score=50))
+                route.fulfill(response=response, json=body)
+            return respond
+
+        steps.append(with_addition(preview_version+1, '新增样本'))
+        refresh.press('Enter')
+        expect(version).to_contain_text(f'v{preview_version+1}')
+        expect(rows.last).to_contain_text('新增样本')
+        steps.append(with_addition(preview_version+2, '变造'))
+        refresh.press('Enter')
+        expect(page.locator('#refresh-status')).to_contain_text('未能读取')
+        expect(version).to_contain_text(f'v{preview_version+1}')
+        expect(rows.last).to_contain_text('新增样本')
+        expect(first).to_have_value('81')
     finally:
         other.close()
 

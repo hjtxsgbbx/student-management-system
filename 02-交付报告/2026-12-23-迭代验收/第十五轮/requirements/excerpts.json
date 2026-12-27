@@ -1,0 +1,149 @@
+{
+  "working-tree:01-需求与设计/系统页面设计详情/pages/01-登录.md": {
+    "fileSHA256": "148c39f586e5b4550e5a3351d4a4df3cf944063d17780137f26df06fd2a05155",
+    "lines": {
+      "48": "| `redirectTo` | 响应 | string | 登录成功后的落点 | 教师 `/teacher/dashboard`；学生 `/student/grades` |"
+    }
+  },
+  "working-tree:01-需求与设计/系统页面设计详情/pages/02-教师看板.md": {
+    "fileSHA256": "ed8a1306fe536511be0b3b4473484903c90f2ba9690866b7eb7e026e2092bd21",
+    "lines": {
+      "6": "看板只做一件事：把**「课程」与「目录」两条并列的路**摆出来。它**不查任何列表**——所以它没有「空结果」这一态，只有「加载中」和「会话失效」。"
+    }
+  },
+  "working-tree:01-需求与设计/系统页面设计详情/pages/04-班级与学生目录.md": {
+    "fileSHA256": "ad0ddae7fa8a3d37baaa50a7ae4b46f1192bb4bf1a785a41bd8ad3fb88b374b4",
+    "lines": {
+      "63": "目标班级已被其他教师删除 → `404 NOT_FOUND`，提示「该班级已被删除」。",
+      "99": "| **P4-04** | 空 · 该班尚无学生 | 选中班级已建立但还没有任何学生 | 右侧空态「这个班还没有学生」＋ 添加入口；**同时画出 BR06 的反面（绿条：0 人 ＋ 0 引用 → 可以删除）** | `P4-04-班级与学生目录-该班尚无学生-底图.png` |",
+      "100": "| **P4-05** | 搜索无匹配 | 搜索词没有命中任何学生 | **回显搜索词 ＋ 「6 人中 0 人命中」＋ 清除筛选**；**不得显示成「该班没有学生」** | `P4-05-班级与学生目录-搜索无匹配-底图.png` |",
+      "104": "| 　（未出图） | 名称冲突 | 班级名称为空，或与已有班级重复 | `409 NAME_TAKEN`；**错误落在「班级名称」字段上**，不新增、不覆盖 | — |",
+      "105": "| 　（未出图） | 目标已消失 | 重命名的班级已被其他教师删除 | `404 NOT_FOUND`，提示「该班级已被删除」 | — |"
+    }
+  },
+  "working-tree:01-需求与设计/系统页面设计详情/mock/P4-班级与学生目录.json": {
+    "fileSHA256": "a91af25016fd6d81e9c944fbde4203ed59a8bc8d5c4bf6bfdeac6f07f27dd88a",
+    "lines": {
+      "79": "      \"response\": { \"code\": 404, \"error\": \"NOT_FOUND\", \"message\": \"该班级已被删除\" },",
+      "80": "      \"uiHint\": \"共享目录会被其他教师同时修改：必须把「目标不存在」与「名称冲突」分成两种提示\""
+    }
+  },
+  "working-tree:01-需求与设计/系统页面设计详情/pages/06-我的课程与成绩.md": {
+    "fileSHA256": "0df0b38485fde632aef0e139669b62f902fdcd5f0459c77f011b2d6452124594",
+    "lines": {
+      "22": "| **C · 分数列** | 未公布 → 一条**短横线**；已公布 → 大号分数（`88.5` / `42.0` / `0.0`） | — |",
+      "103": "7，**未公布的分数列画一条短横线**，不是画 `--` 也不是留空——留空会被读成「还没加载」。"
+    }
+  },
+  "working-tree:01-需求与设计/_scripts/gen_bases.py": {
+    "fileSHA256": "7bc50b142a0308f6b67f0f46059a24fc5000c7e5124b25d519ee78693d2db9fa",
+    "lines": {
+      "471": "    (\"JavaWeb 应用开发\", \"JAVA2026A\", 0, None, (\"未公布\", WARN, WARN_BG), \"教师尚未最终确认整班成绩单\"),",
+      "480": "    sc = f'<span style=\"width:26px;height:4px;border-radius:3px;background:{INK3};display:inline-block\"></span>' if score is None \\"
+    }
+  },
+  "working-tree:02-交付报告/实验报告-增量1-成绩录入与确认.md": {
+    "fileSHA256": "1c038663abcb7a81f9138d1499349a61fba101d899d989cb997b1c4c318ff926",
+    "lines": {
+      "49": "| E5-6 | PUT | `/api/teacher/courses/{courseId}/scoresheets/{groupId}` | 暂存（整张覆盖，带版本号） |",
+      "166": "> 并给出两个并列动作：「保留我填的（按最新版本重新暂存）」与「查看最新值」。"
+    }
+  },
+  "working-tree:02-交付报告/实验报告-增量2-学生成绩查询.md": {
+    "fileSHA256": "a27694654390c52b71e9f2cc237c93733cf3179316417f58793d471578e1fe48",
+    "lines": {
+      "26": "| 界面 | **我的课程与成绩**（`/student/grades`）——学生侧唯一界面，四块内容同屏 |",
+      "145": "> **78.0 已通过**（分数绿色 + 绿色标签）｜ **—（破折号）未公布**（黄色标签，无任何数字）｜"
+    }
+  },
+  "working-tree:docs/superpowers/specs/2026-12-12-fluid-studio.md": {
+    "fileSHA256": "bec135fab6a14a435a56e761e59cda42fce7e17d1f962256b1c76f718eb24ef5",
+    "lines": {
+      "3": "日期：2026-12-12。依据：用户要求动画更流畅、功能更丰富、画面更好看，并深度联网对标及验证鲁棒性；沿用此前 Paper Planes 空间方向和墨绿纸白视觉。用户已授权持续开发，直接实施，保留已有工作区修改。",
+      "9": "3. 功能：教师看板增加课程+状态+班级/课程搜索、排序、进度比较、列表/比较视图切换、可复现筛选URL、筛选结果CSV导出、手动刷新及明确空态。数据来自现有本人权限API，所有统计口径明确；草稿/已公布、未录/0、空课程/真实班级分组不能混淆。选择行进入对应成绩分组，显示优先待办。"
+    }
+  },
+  "working-tree:docs/README.md": {
+    "fileSHA256": "82be147e2b463ff107ac937f90409b7db91fedbbdf009f83f31676a473d358ad",
+    "lines": {
+      "38": "1. 教师在成绩册暂存修改行。页面提交已读的成绩单版本号，服务端在 [ScoresheetService](../backend/src/main/java/com/example/sms/workspace/ScoresheetService.java) 校验归属、锁定状态、成员与分数。分项计分班级从 [ComponentController](../backend/src/main/java/com/example/sms/results/ComponentController.java) 进入。"
+    }
+  },
+  "63b4695:backend/README.md": {
+    "fileSHA256": "d618cfe4c271d003d1e2a085f9a3c8eed424778109e339e6e61fd4be2d641d0a",
+    "lines": {
+      "214": "| 教师看板 | `#/teacher/dashboard` | 两张入口卡并列（权重相同）、身份块、权限说明卡；导航由 `/api/me` 下发 |"
+    }
+  },
+  "63b4695:backend/src/main/java/com/example/sms/auth/AuthService.java": {
+    "fileSHA256": "73ed0324d0aabf8eed17dcfc88ebd6af5b643ab150c77e3b9527e11b49f88d11",
+    "lines": {
+      "56": "            return new LoginResponse(tokenStore.issue(user), UserSummary.of(user), \"/student/grades\");"
+    }
+  },
+  "63b4695:backend/src/main/resources/static/app.js": {
+    "fileSHA256": "6a7ee595299ed2f7aaa0426b9f02f9481392b00bcb6ebc43cc47f4b524d87a99",
+    "lines": {
+      "1556": "      title: '这个班还没有学生',",
+      "1721": "        toast('该班级已被删除，请刷新', true);"
+    }
+  },
+  "63b4695:backend/src/main/java/com/example/sms/directory/dto/ClassRequest.java": {
+    "fileSHA256": "a88054579306e3dec83ee364aa8af2ae49d561da4c6329aebb77c1cfb4c6236f",
+    "lines": {
+      "6": "public record ClassRequest(@NotBlank(message = \"班级名称不能为空\") String name) {"
+    }
+  },
+  "63b4695:backend/src/main/java/com/example/sms/common/GlobalExceptionHandler.java": {
+    "fileSHA256": "f55668f12591fccac6f1ec34344d619d8c074304ac5e74e828663de4adb7a2e2",
+    "lines": {
+      "48": "        return ResponseEntity.status(HttpStatus.BAD_REQUEST)",
+      "49": "                .body(body(HttpStatus.BAD_REQUEST, \"VALIDATION_FAILED\", \"请求参数不合法\", details));"
+    }
+  },
+  "63b4695:backend/src/main/java/com/example/sms/directory/ClassService.java": {
+    "fileSHA256": "5d1fcd7823a2486f4770b7e8960c56c9be81671dc3605ecc3b36558f521a6548",
+    "lines": {
+      "58": "            throw ApiException.of(HttpStatus.CONFLICT, \"NAME_TAKEN\", \"该班级名称已存在\");"
+    }
+  },
+  "c89cd1b:backend/README.md": {
+    "fileSHA256": "cdb8fbba94b6bb12dd883f3e152174c946d9d87c16933dd8874895193a0f5774",
+    "lines": {
+      "148": "| E5-6 | PUT | `/api/teacher/courses/{courseId}/scoresheets/{groupId}` | 按整张版本号校验，只写提交的学生行；未提交的页不变 | `WorkspaceController.saveDraft` |"
+    }
+  },
+  "6e2be29:backend/README.md": {
+    "fileSHA256": "1af7e3edb9d62a603f5a28f0285174cb68fa2c4ac7c1ba3c5d9a1fc076ffe75d",
+    "lines": {
+      "275": "| 课程工作台 · 成绩录入 | `#/teacher/courses/{id}` | 每页 50 人，可按学号、姓名和录入状态筛选。Enter / Shift+Enter 换行，Ctrl / ⌘ + S 只暂存修改行。离开前提示，公布前复核人数和版本，缺分可定位到本页输入框 |",
+      "286": "3. **并发冲突并列两个动作**：旧版本暂存被拒时，页面列出原分、最新分和你的修改。可以放弃本页修改，或按最新版本仅重试修改行（BR12）。"
+    }
+  },
+  "6e2be29:backend/src/main/resources/static/score-editor.js": {
+    "fileSHA256": "5e27a8588ab6882dbe30e5e7155fb0e5675432936cb7d70e27e344900e69d36c",
+    "lines": {
+      "169": "      <div><button class=\"btn ghost\" id=\"see-latest\">放弃修改，加载最新成绩</button>",
+      "170": "      <button class=\"btn\" id=\"keep-mine\">仅暂存我的 ${own.size} 项修改</button></div></section>`;"
+    }
+  },
+  "1c83834:backend/README.md": {
+    "fileSHA256": "769b232ad880175ef0a67329baeffe755354c6c5ea295f9795614e6761226c8d",
+    "lines": {
+      "20": "**前端已包含**，浏览器打开 <http://127.0.0.1:8080/> 即为可交互原型：登录 →（教务）教务概览／班级目录／学期与开课／成绩审批，（教师）看板／我的课程／课程工作台（课程总览 + 成绩录入 + 成员管理）；（学生）今日课历、课程、成绩和服务。",
+      "255": "| 学生今日课历 | `#/student/today` | 按浏览器本地日期查看七天课历，用方向键换日。从当前课次进入请假，点开信封查看最近公布的成绩。课历和成绩可以分别重试 |",
+      "257": "| 学生成绩 | `#/student/grades` | 0 分计入均分，缺考、缓考和未公布分别显示。按状态、学期和名称筛选，查看分项、复核和成绩单 |",
+      "358": "| `test_login_lands_on_role_page` | 教师进入看板，学生进入今日课历。检查四个学生导航入口和当前页标记 |"
+    }
+  },
+  "1c83834:backend/src/main/java/com/example/sms/auth/AuthService.java": {
+    "fileSHA256": "daa231b1844dc5d245da811fac3bf931e4cd8307b283c8b4047b5ef8a1d66aa8",
+    "lines": {
+      "73": "            return new LoginResponse(tokenStore.issue(user), UserSummary.of(user), \"/student/today\");",
+      "235": "                new NavigationItem(\"today\", \"今日\", \"/student/today\", List.of()),",
+      "236": "                new NavigationItem(\"courses\", \"课程\", \"/student/courses\", STUDENT_STORIES),",
+      "237": "                new NavigationItem(\"grades\", \"成绩\", \"/student/grades\", STUDENT_STORIES),",
+      "238": "                new NavigationItem(\"campus\", \"服务\", \"/campus/home\", List.of()));"
+    }
+  }
+}

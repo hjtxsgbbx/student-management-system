@@ -7,6 +7,7 @@ import com.example.sms.campus.CourseBatchController.Row;
 import com.example.sms.common.ApiException;
 import com.example.sms.common.Role;
 import com.example.sms.common.ValidationEx;
+import com.example.sms.course.CourseName;
 import com.example.sms.course.CourseService;
 import com.example.sms.course.dto.CreateCourseRequest;
 import com.example.sms.schedule.EnrollmentGuard;
@@ -116,7 +117,7 @@ public class CourseBatchService {
             return new Review(index, "", "", null, null, List.of("课程行为空"));
         if (!admin && (input.sourceId() != null || input.credits() != null || input.capacity() != null
                 || input.revision() != null)) throw AuthContext.forbidden();
-        String code = text(input.code()), name = text(input.name());
+        String code = text(input.code()), name = CourseName.trim(input.name());
         BigDecimal credits = null;
         Integer capacity = null;
         if (input.sourceId() != null) {
@@ -128,7 +129,7 @@ public class CourseBatchService {
             if (input.revision() == null || input.revision() != source.revision())
                 errors.add("参考课程已变化，请重新选择");
             code = source.code();
-            name = source.name();
+            name = CourseName.trim(source.name());
             credits = source.credits();
             capacity = source.capacity();
         } else if (admin) {
@@ -143,7 +144,7 @@ public class CourseBatchService {
         }
         if (!CODE.matcher(code).matches()) errors.add("课程代码须为 2 至 20 位大写字母、数字或短横线");
         else if (!admin && courses.codeInUse(code)) errors.add("该课程代码已被使用");
-        if (name.isBlank() || name.length() > 100) errors.add("课程名称须为 1 至 100 个字符");
+        if (name.isBlank() || CourseName.tooLong(name)) errors.add("课程名称须为 1 至 100 个字符");
         var row = new Review(index, code, name, credits, capacity, errors);
         if (admin && errors.isEmpty()) {
             try {

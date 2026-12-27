@@ -248,8 +248,18 @@ CREATE TABLE IF NOT EXISTS campus_log (
     event_id VARCHAR(32) NOT NULL PRIMARY KEY,
     actor VARCHAR(100) NOT NULL,
     action_name VARCHAR(60) NOT NULL,
-    details VARCHAR(500) NOT NULL,
+    details VARCHAR(4096) NOT NULL,
     created_at DATETIME(6) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS schedule_log_ref (
+    event_id VARCHAR(32) NOT NULL,
+    ref_kind CHAR(1) NOT NULL,
+    ref_id VARCHAR(32) NOT NULL,
+    PRIMARY KEY (ref_kind,ref_id,event_id),
+    INDEX idx_schedule_log_event (event_id),
+    FOREIGN KEY (event_id) REFERENCES campus_log(event_id) ON DELETE CASCADE,
+    CHECK (ASCII(ref_kind) IN (ASCII('S'),ASCII('A')))
 );
 
 CREATE TABLE IF NOT EXISTS campus_room (
@@ -462,6 +472,19 @@ CREATE TABLE IF NOT EXISTS academic_request (
     reviewed_by VARCHAR(32) NULL,
     submitted_at DATETIME NOT NULL,
     decided_at DATETIME NULL,
+    submitted_name VARCHAR(100) NULL,
+    submitted_code VARCHAR(20) NULL,
+    INDEX idx_approval_day ((
+        CAST(CASE
+            WHEN CHAR_LENGTH(proposed_slot)-CHAR_LENGTH(REPLACE(REPLACE(proposed_slot,'[',''),'{',''))>=100 THEN '?'
+            WHEN JSON_VALID(proposed_slot) THEN CASE
+                WHEN CHAR_LENGTH(JSON_VALUE(proposed_slot,'$.date'))=10 AND JSON_VALUE(proposed_slot,'$.date') LIKE '____-__-__'
+                    THEN CONCAT('D',JSON_VALUE(proposed_slot,'$.date'))
+                WHEN CHAR_LENGTH(JSON_VALUE(proposed_slot,'$.firstDate'))=10 AND JSON_VALUE(proposed_slot,'$.firstDate') LIKE '____-__-__'
+                    THEN CONCAT('W',JSON_VALUE(proposed_slot,'$.firstDate'))
+                ELSE '?' END
+            ELSE '?' END AS CHAR(11) CHARACTER SET utf8mb4)
+    )),
     FOREIGN KEY (term_id) REFERENCES campus_term(term_id),
     CHECK (kind IN ('DEFER','CREDIT','CONFLICT','MOVE','CANCEL','EXTRA','APPEAL')),
     CHECK (status IN ('TEACHER','OFFICE','APPROVED','REJECTED','WITHDRAWN'))

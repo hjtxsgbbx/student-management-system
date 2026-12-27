@@ -50,6 +50,7 @@ def test_lesson_cycle(browser, campus_engine):
 
         teacher = signed('teacher01', 1360)
         student = signed('s2026010101', 390)
+        student.locator('.rail a[href="#/student/today"]').click()
         button(student, '翻开课程').click()
         expect(student.locator('dialog.book-reader')).to_be_visible()
         button(student, '合上成绩册').click()

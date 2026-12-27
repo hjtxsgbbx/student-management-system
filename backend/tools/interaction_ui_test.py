@@ -4,7 +4,7 @@ from uuid import uuid4
 
 import pytest
 from playwright.sync_api import expect
-from e2e_test import BASE, STUDENT, TEACHER, browser as browser, hold_request as _hold_request, login, page as page
+from e2e_test import BASE, STUDENT, TEACHER, browser as browser, hold_request as _hold_request, login, page as page, route_steps
 
 
 def _login_for_network_probe(page):
@@ -169,7 +169,12 @@ def test_command_palette_uses_full_navigation_names(page, account, commands):
 def test_empty_catalog_hides_read_command_until_filters_are_cleared(page):
     login(page, STUDENT)
     page.goto(BASE + "/#/student/courses")
-    page.fill("#student-course-search", "不可能命中的课程" + uuid4().hex)
+    # Both screens use this input ID. The URL can change before the grades DOM is replaced.
+    search = page.locator('[data-page="student-courses"] #student-course-search')
+    missing = "不可能命中的课程" + uuid4().hex
+    search.fill(missing)
+    expect(search).to_have_value(missing)
+    expect(page.locator("#student-search-empty")).to_be_visible()
     expect(page.locator("#open-volume")).to_be_disabled()
     page.keyboard.press("Control+k")
     query = page.locator("#command-query")
@@ -213,9 +218,11 @@ def test_palette_does_not_follow_another_class_after_board_refresh(page, late_co
     first = {"courseId": "crs_01", "groupId": "grp_01a", "courseName": "录分课程",
              "className": "甲班", "members": 2, "recorded": 2, "status": "DRAFT"}
     path = "**/api/teacher/gradebook"
-    page.route(path, lambda route: route.fulfill(json={"groups": [first]}), times=1)
+    initial = route_steps(page, path)
+    initial.append(lambda route: route.fulfill(json={"groups": [first]}))
     login(page, TEACHER)
     expect(page.locator("#resume-sheet")).to_have_text("去确认")
+    assert not initial
     held = _hold_request(page, page.locator("#board-refresh").click, path)
     if late_courses:
         courses = _hold_request(page, lambda: page.keyboard.press("Control+k"))
@@ -297,6 +304,160 @@ def test_motion_preference_and_small_viewport(page):
     expect(page.get_by_role("dialog", name="快捷跳转")).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert page.locator(".command-panel").evaluate("el => getComputedStyle(el).animationName") == "none"
+
+
+@pytest.mark.parametrize("account", [TEACHER, STUDENT])
+def test_navigation_tracks_pointer_without_moving_link_targets(page, account):
+    page.emulate_media(reduced_motion="no-preference")
+    login(page, account)
+    links = page.locator(".scholar-head .rail > :is(button,a)")
+    second = links.nth(1)
+    expect(second).to_be_visible()
+    bounds = second.bounding_box()
+    selected = page.locator(".rail [aria-current=page]").inner_text()
+    second.hover()
+    page.wait_for_function("""() => {
+        const link = document.querySelector('.rail > :nth-child(2)');
+        const label = link.querySelector('span');
+        const rail = link.closest('.rail');
+        const marker = getComputedStyle(rail,'::before');
+        const x = rail.getBoundingClientRect().left + new DOMMatrix(marker.transform).m41;
+        return rail.dataset.tracking === 'hover' && new DOMMatrix(getComputedStyle(label).transform).a > 1.06
+            && Math.abs(x - link.getBoundingClientRect().left) < 1;
+    }""")
+    assert second.bounding_box() == bounds
+    expect(page.locator(".rail [aria-current=page]")).to_have_text(selected, use_inner_text=True)
+    # Sample the glide itself. Checking only the final position misses overshoot.
+    page.locator(".rail").evaluate("""rail => {
+        window.markerOverflow = new Promise(resolve => rail.addEventListener('pointerleave', () => {
+            const start = performance.now();
+            let excess = 0;
+            function sample() {
+                const marker = getComputedStyle(rail, '::before');
+                const left = new DOMMatrix(marker.transform).m41;
+                const right = left + parseFloat(marker.width);
+                excess = Math.max(excess, -left, right - rail.getBoundingClientRect().width);
+                if (performance.now() - start < 320) requestAnimationFrame(sample);
+                else resolve(excess);
+            }
+            requestAnimationFrame(sample);
+        }, {once:true}));
+    }""")
+    page.mouse.move(1, 1)
+    expect(page.locator(".rail")).to_have_attribute("data-tracking", "rest")
+    assert page.evaluate("window.markerOverflow") < 1
+    page.keyboard.press("Tab")
+    second.focus()
+    expect(page.locator(".rail")).to_have_attribute("data-tracking", "focus")
+    page.emulate_media(reduced_motion="reduce")
+    expect(page.locator(".rail[data-tracking]")).to_have_count(0)
+    expect(second.locator("span")).to_have_css("transform", "none")
+    second.press("Enter")
+    expect(second).to_have_attribute("aria-current", "page")
+    expect(page.locator(".rail[data-tracking]")).to_have_count(0)
+
+
+def test_page_entrance_continues_from_loading_to_real_content(page):
+    page.emulate_media(reduced_motion="no-preference")
+    login(page, TEACHER)
+    expect(page.locator("#resume-sheet")).to_be_visible()
+    page.evaluate("""() => {
+        const animate = Element.prototype.animate;
+        window.entries = [];
+        Element.prototype.animate = function(frames, options) {
+            const a = animate.call(this, frames, options);
+            if (options?.id === 'folio-enter') {
+                a.pause();
+                a.currentTime = 130;
+                entries.push(a);
+            }
+            return a;
+        };
+    }""")
+    nav = page.locator('.rail [data-nav="#/teacher/courses"]')
+    main = page.locator("#main-content")
+    held = _hold_request(page, nav.click)
+    page.wait_for_function("entries.length === 1")
+    assert main.evaluate("el => entries[0].effect.target === el")
+    assert page.locator(".scholar-head").evaluate("el => getComputedStyle(el).opacity") == "1"
+    assert 0 < float(main.evaluate("el => getComputedStyle(el).opacity")) < 1
+    held.fulfill(response=held.fetch())
+    expect(page.locator(".course-card").first).to_be_visible()
+    assert main.evaluate("el => entries.length === 1 && entries[0].effect.target === el")
+    page.keyboard.press("Escape")
+    expect(main).to_have_css("opacity", "1")
+    expect(main).to_have_css("translate", "none")
+    expect(page.locator("html.leaving-page")).to_have_count(0)
+
+
+def test_navigation_interrupts_loading_without_replaying_on_filters(page):
+    page.emulate_media(reduced_motion="no-preference")
+    login(page, TEACHER)
+    expect(page.locator("#resume-sheet")).to_be_visible()
+    held = _hold_request(page, page.locator('.rail [data-nav="#/teacher/courses"]').click)
+    # Navigation and the live header must not wait for the outgoing snapshot.
+    page.locator('.rail [data-nav="#/teacher/classes"]').click()
+    expect(page.locator("#stu-search")).to_be_visible()
+    held.abort()
+    page.wait_for_function("""() => !document.documentElement.classList.contains('leaving-page')
+        && !document.getAnimations().some(a => a.id === 'folio-enter')""")
+    page.evaluate("""() => {
+        const animate = Element.prototype.animate;
+        window.replays = 0;
+        Element.prototype.animate = function(frames, options) {
+            if (options?.id === 'folio-enter') replays++;
+            return animate.call(this, frames, options);
+        };
+    }""")
+    page.goto(BASE + '/#/teacher/classes?q=test')
+    page.wait_for_function("document.querySelector('.shell').dataset.route === location.hash")
+    page.emulate_media(reduced_motion="reduce")
+    page.locator('.rail [data-nav="#/teacher/courses"]').click()
+    expect(page.locator(".course-card").first).to_be_visible()
+    assert page.evaluate("replays") == 0
+    expect(page.locator("html.leaving-page")).to_have_count(0)
+
+
+def test_entrance_without_snapshots_or_worker_and_when_paused(page):
+    page.add_init_script("""
+        document.startViewTransition = undefined;
+        window.Worker = undefined;
+        const animate = Element.prototype.animate;
+        window.entries = [];
+        Element.prototype.animate = function(frames, options) {
+            if (options?.id === 'folio-enter') entries.push(location.hash);
+            return animate.call(this, frames, options);
+        };
+    """)
+    page.emulate_media(reduced_motion="no-preference")
+    login(page, STUDENT)
+    page.locator('.rail a[href="#/campus/home"]').click()
+    expect(page.locator('.service-index .river-boat')).to_be_visible()
+    assert page.evaluate("entries.filter(h => h === '#/campus/home').length") == 1
+    page.evaluate("FolioAtmosphere.setMotion('paused')")
+    page.locator('.rail a[href="#/student/courses"]').click()
+    expect(page.locator('.reading-desk .river-boat')).to_be_visible()
+    assert not page.evaluate("entries.includes('#/student/courses')")
+    expect(page.locator("#main-content")).to_have_css("opacity", "1")
+    expect(page.locator("#main-content")).to_have_css("translate", "none")
+
+
+def test_command_pointer_and_keyboard_share_one_highlight(page):
+    login(page, TEACHER)
+    page.keyboard.press("Control+k")
+    query = page.locator("#command-query")
+    expect(query).to_be_focused()
+    expect(page.locator("#command-load")).to_contain_text("页面与课程")
+    row = page.locator(".command-option").nth(2)
+    row.hover()
+    expect(row).to_have_attribute("aria-selected", "true")
+    expect(query).to_have_attribute("aria-activedescendant", row.get_attribute("id"))
+    expect(query).to_be_focused()
+    query.press("ArrowUp")
+    expect(page.locator(".command-option[aria-selected=true]")).to_have_count(1)
+    expect(page.locator(".command-option").nth(1)).to_have_attribute("aria-selected", "true")
+    query.press("Escape")
+    expect(page.locator(".command-panel[open]")).to_have_count(0)
 
 
 def test_offline_banner_updates_without_refresh(page):

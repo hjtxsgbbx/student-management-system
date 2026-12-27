@@ -58,5 +58,6 @@ def test_staff_issue_and_student_reset_are_separate_browser_sessions(browser):
         student.click("#recover-form button")
         expect(student.locator("#login-err")).to_contain_text("口令已重设")
         login(student, ("s2026010101", replacement))
-        expect(student).to_have_url(base + "/#/student/today")
+        expect(student).to_have_url(base + "/#/student/grades")
+        expect(student.locator(".results-list .study-kicker")).to_contain_text("2026010101")
         assert not errors, errors

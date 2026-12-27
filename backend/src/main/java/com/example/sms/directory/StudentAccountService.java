@@ -9,7 +9,6 @@ import com.example.sms.common.IdGenerator;
 import com.example.sms.common.Ids;
 import com.example.sms.common.Role;
 import com.example.sms.common.Times;
-import com.example.sms.common.ValidationEx;
 import com.example.sms.directory.dto.AccountInfo;
 import com.example.sms.directory.dto.CreateStudentRequest;
 import com.example.sms.directory.dto.PreviewInfo;
@@ -81,19 +80,9 @@ public class StudentAccountService {
     }
 
     private Map<String, Object> create(CreateStudentRequest request, PreparedPassword prepared) {
-        String name = DirectoryFields.normalize(request.name());
-        String sno = DirectoryFields.normalize(request.sno());
-        String classId = DirectoryFields.normalize(request.classId());
-
-        if (name.isEmpty()) {
-            throw ValidationEx.field("name", request.name(), "姓名不能为空");
-        }
-        if (sno.isEmpty()) {
-            throw ValidationEx.field("sno", request.sno(), "学号不能为空");
-        }
-        if (classId.isEmpty()) {
-            throw ValidationEx.field("classId", request.classId(), "必须选择班级");
-        }
+        String name = DirectoryFields.required(request.name(), "name", "姓名", "姓名不能为空", DirectoryFields.NAME_LENGTH);
+        String sno = DirectoryFields.required(request.sno(), "sno", "学号", "学号不能为空", DirectoryFields.SNO_LENGTH);
+        String classId = DirectoryFields.required(request.classId(), "classId", "班级编号", "必须选择班级", DirectoryFields.ID_LENGTH);
 
         if (prepared == null && !Boolean.TRUE.equals(request.dryRun())) studentMapper.lockAccountNames();
         SchoolClass clazz = classMapper.findById(classId);

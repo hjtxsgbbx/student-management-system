@@ -29,8 +29,9 @@ public class StudentSelfController {
 
     /** E6-2：本人已加入的全部课程与成绩（?status=PASSED|FAILED|UNPUBLISHED）。 */
     @GetMapping("/courses")
-    public Map<String, Object> courses(@RequestParam(required = false) String status) {
+    public Map<String, Object> courses(@RequestParam(required = false) String status,
+                                       @RequestParam(defaultValue = "false") boolean includeProfile) {
         CurrentUser user = AuthContext.requireStudent();
-        return studentSelfService.courses(user.userId(), status);
+        return studentSelfService.courses(user.userId(), status, includeProfile);
     }
 }

@@ -1,4 +1,4 @@
-"""Upgrade an isolated, populated V4 database, then exercise the running V11 system."""
+"""Upgrade an isolated, populated V4 database, then exercise the running V15 system."""
 import argparse
 from hashlib import sha256
 from pathlib import Path
@@ -19,6 +19,8 @@ def previous_release(db, database, jar):
     seed = (BACKEND / "sql/02-data.sql").read_text(encoding="utf-8")
     db.sql(database, seed.replace("INSERT INTO id_seq", "REPLACE INTO id_seq"))
     db.sql(database, """
+        INSERT INTO campus_log(event_id,actor,action_name,details,created_at)
+        VALUES ('prior_log','upgrade','archive',REPEAT('旧',500),NOW(6));
         INSERT INTO campus_session(session_id,course_id,room_id,kind,session_date,starts_at,ends_at,roll_taken)
         VALUES ('prior_leave','crs_01','rm_a','CLASS','2026-09-01','08:00','09:00',0),
                ('prior_roll','crs_01','rm_a','CLASS','2026-09-02','08:00','09:00',1);
@@ -34,7 +36,11 @@ def check_archive(db, database):
     archive = db.sql(database, "SELECT session_id,student_id,version,leave_reason FROM campus_leave_archive").stdout.strip()
     require(live == ["prior_leave\tstu_0101\tPENDING", "prior_roll\tformer\tAPPROVED"]
             and archive == "prior_leave\tformer\t2\told request", "Migration lost or retained the wrong leave")
-    print("PASS V4 -> V11, archived orphan leave, active request and historical roll call preserved")
+    retained = db.sql(database, "SELECT details FROM campus_log WHERE event_id='prior_log'").stdout.strip()
+    require(retained == '旧' * 500, "Migration changed an existing audit entry")
+    require(db.sql(database, "SELECT COUNT(*) FROM schedule_log_ref WHERE event_id='prior_log'").stdout.strip() == '0',
+            "V13 must not infer schedule references from unstructured V4 logs")
+    print("PASS V4 -> V15, leave archive, active request, historical roll call and audit entry preserved")
 
 
 def large_lists(db, database, audit):
@@ -79,12 +85,22 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--jar", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--mysql-bin", type=Path,
+                        help="Run a private Windows MySQL instance from this bin directory instead of Docker")
     opts = parser.parse_args()
     jar = opts.jar.resolve(strict=True)
     check_jar(jar)
     digest = sha256(jar.read_bytes()).hexdigest()
-    with Sandbox(IMAGE, False).open() as db:
-        database = db.create_database("upgrade")
+    if opts.mysql_bin:
+        from verify_live_restore import WindowsRecovery
+        sandbox = WindowsRecovery(opts.mysql_bin)
+    else:
+        sandbox = Sandbox(IMAGE, False)
+    with sandbox.open() as db:
+        # WindowsRecovery creates one private database and permits SQL only on it.
+        database = "sms_verify_restore" if opts.mysql_bin else db.create_database("upgrade")
+        version = db.sql(database, "SELECT VERSION()").stdout.strip()
+        require(version.startswith("8.4."), "Expected MySQL 8.4")
         previous_release(db, database, jar)
         with test_server("--spring.profiles.active=prod", jar=jar, env=db.app_env(database)):
             check_schema(db, database)
@@ -93,9 +109,10 @@ def main():
                          jar=jar, env=db.app_env(database, demo=True)) as base:
             audit = exercise(base)
             elapsed = large_lists(db, database, audit)
-            summary = report(audit, digest, "隔离的 MySQL 8.4 教学库")
+            engine = "Windows 临时实例" if opts.mysql_bin else "Docker 临时容器"
+            summary = report(audit, digest, f"隔离的 MySQL {version} 教学库，{engine}")
             summary += ("\n## 迁移与大列表\n\n"
-                        "使用当前 JAR 将空库迁至 V4 并写入合成数据，随后升级至 V11。核对离班申请归档、在读申请和已点名快照。"
+                        "使用当前 JAR 将空库迁至 V4 并写入合成数据，随后升级至 V15。核对离班申请归档、在读申请、已点名快照及旧日志的 500 字详情，确认这条旧日志没有生成排课引用。"
                         "再分别新增 1,001 个教学班和 1,001 条通知。"
                         f"首批 20 门课的本机 HTTP 请求用时 {elapsed * 1000:.1f} 毫秒，"
                         "未嵌入课次。验证目录第 51 页、通知第 41 页、旧通知检索和已读后全局未读数。"

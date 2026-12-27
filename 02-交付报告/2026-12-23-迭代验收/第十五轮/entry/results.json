@@ -1,0 +1,369 @@
+{
+  "jar": "a2ff98822ab8c098831930274f74ec625b15f443c621381c5d2f651f9052d7cd",
+  "fixture": "077c9cbbb50b955ff35a53e11c7984a8236797f29d756623b3992cb2a6d09880",
+  "cases": [
+    {
+      "width": 1440,
+      "height": 900,
+      "role": "TEACHER",
+      "busy": true,
+      "landing": "/teacher/dashboard",
+      "requests": [
+        "/api/auth/login",
+        "/api/me",
+        "/api/campus/overview",
+        "/api/teacher/gradebook",
+        "/api/live"
+      ],
+      "overflow": 0,
+      "groups": 5,
+      "rail": {
+        "file": "nav-1440.png",
+        "sha256": "32d2b5a32a9db0eab3a2ee0b59d63de50f8c7e150b0445a51cd41143e14b576d"
+      },
+      "courses": {
+        "start": "/teacher/dashboard",
+        "label": "我的课程",
+        "before": {
+          "x": 581,
+          "y": 0,
+          "w": 70,
+          "h": 77,
+          "first": true
+        },
+        "clicks": 1,
+        "end": "/teacher/courses"
+      },
+      "courseCount": 4,
+      "return": {
+        "start": "/teacher/courses",
+        "label": "教学概览",
+        "before": {
+          "x": 476,
+          "y": 0,
+          "w": 70,
+          "h": 77,
+          "first": true
+        },
+        "clicks": 1,
+        "end": "/teacher/dashboard"
+      },
+      "classes": {
+        "start": "/teacher/dashboard",
+        "label": "班级目录",
+        "before": {
+          "x": 685,
+          "y": 0,
+          "w": 70,
+          "h": 77,
+          "first": true
+        },
+        "clicks": 1,
+        "end": "/teacher/classes"
+      },
+      "directoryRows": 5
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "role": "STUDENT",
+      "busy": true,
+      "landing": "/student/today",
+      "requests": [
+        "/api/auth/login",
+        "/api/me",
+        "/api/student/courses",
+        "/api/campus/overview",
+        "/api/live"
+      ],
+      "overflow": 0,
+      "reminder": {
+        "x": 993,
+        "y": 719,
+        "w": 88,
+        "h": 22,
+        "first": true
+      },
+      "reminderText": "成绩已公布",
+      "landingRows": 0,
+      "navItems": [
+        "今日",
+        "课程",
+        "成绩",
+        "服务"
+      ],
+      "grades": {
+        "start": "/student/today",
+        "label": "成绩",
+        "before": {
+          "x": 743,
+          "y": 0,
+          "w": 48,
+          "h": 77,
+          "first": true
+        },
+        "clicks": 1,
+        "end": "/student/grades"
+      },
+      "landingHasClass": false,
+      "classMatched": true,
+      "classLocation": {
+        "x": 195,
+        "y": 146,
+        "w": 252,
+        "h": 21,
+        "first": true
+      },
+      "expectedRows": 4,
+      "rows": [
+        {
+          "status": "未公布",
+          "position": {
+            "x": 1195,
+            "y": 709,
+            "w": 42,
+            "h": 21,
+            "first": true
+          },
+          "matched": true,
+          "reachable": true
+        },
+        {
+          "status": "未公布",
+          "position": {
+            "x": 1195,
+            "y": 793,
+            "w": 42,
+            "h": 21,
+            "first": true
+          },
+          "matched": true,
+          "reachable": true
+        },
+        {
+          "status": "未通过",
+          "position": {
+            "x": 1195,
+            "y": 877,
+            "w": 42,
+            "h": 21,
+            "first": true
+          },
+          "matched": true,
+          "reachable": true
+        },
+        {
+          "status": "未通过",
+          "position": {
+            "x": 1195,
+            "y": 961,
+            "w": 42,
+            "h": 21,
+            "first": false
+          },
+          "matched": true,
+          "reachable": true
+        }
+      ],
+      "table": {
+        "file": "grades-1440.png",
+        "sha256": "9607490f0a70d3209a6ae90f2d91e09b5c8c57999f393f49fb61f18d175ea8e2"
+      }
+    },
+    {
+      "width": 320,
+      "height": 800,
+      "role": "TEACHER",
+      "busy": true,
+      "landing": "/teacher/dashboard",
+      "requests": [
+        "/api/auth/login",
+        "/api/me",
+        "/api/campus/overview",
+        "/api/teacher/gradebook",
+        "/api/live"
+      ],
+      "overflow": 0,
+      "groups": 5,
+      "rail": {
+        "file": "nav-320.png",
+        "sha256": "f117df3a0c62efa98e49d65425c8ed3a52c0fd890311906064b9da7b47823893"
+      },
+      "courses": {
+        "start": "/teacher/dashboard",
+        "label": "课程",
+        "before": {
+          "x": 64,
+          "y": 745,
+          "w": 64,
+          "h": 56,
+          "first": true
+        },
+        "clicks": 1,
+        "end": "/teacher/courses"
+      },
+      "courseCount": 4,
+      "return": {
+        "start": "/teacher/courses",
+        "label": "概览",
+        "before": {
+          "x": 0,
+          "y": 745,
+          "w": 64,
+          "h": 56,
+          "first": true
+        },
+        "clicks": 1,
+        "end": "/teacher/dashboard"
+      },
+      "classes": {
+        "start": "/teacher/dashboard",
+        "label": "班级",
+        "before": {
+          "x": 128,
+          "y": 745,
+          "w": 64,
+          "h": 56,
+          "first": true
+        },
+        "clicks": 1,
+        "end": "/teacher/classes"
+      },
+      "directoryRows": 5
+    },
+    {
+      "width": 320,
+      "height": 800,
+      "role": "STUDENT",
+      "busy": true,
+      "landing": "/student/today",
+      "requests": [
+        "/api/auth/login",
+        "/api/me",
+        "/api/student/courses",
+        "/api/campus/overview",
+        "/api/live"
+      ],
+      "overflow": 0,
+      "reminder": {
+        "x": 81,
+        "y": 700,
+        "w": 77,
+        "h": 22,
+        "first": true
+      },
+      "reminderText": "成绩已公布",
+      "landingRows": 0,
+      "navItems": [
+        "今日",
+        "课程",
+        "成绩",
+        "服务"
+      ],
+      "grades": {
+        "start": "/student/today",
+        "label": "成绩",
+        "before": {
+          "x": 160,
+          "y": 745,
+          "w": 80,
+          "h": 56,
+          "first": true
+        },
+        "clicks": 1,
+        "end": "/student/grades"
+      },
+      "landingHasClass": false,
+      "classMatched": true,
+      "classLocation": {
+        "x": 17,
+        "y": 84,
+        "w": 206,
+        "h": 36,
+        "first": true
+      },
+      "expectedRows": 4,
+      "rows": [
+        {
+          "status": "未公布",
+          "position": {
+            "x": 265,
+            "y": 639,
+            "w": 36,
+            "h": 18,
+            "first": true
+          },
+          "matched": true,
+          "reachable": true
+        },
+        {
+          "status": "未公布",
+          "position": {
+            "x": 265,
+            "y": 712,
+            "w": 36,
+            "h": 18,
+            "first": true
+          },
+          "matched": true,
+          "reachable": true
+        },
+        {
+          "status": "未通过",
+          "position": {
+            "x": 265,
+            "y": 782,
+            "w": 36,
+            "h": 18,
+            "first": false
+          },
+          "matched": true,
+          "reachable": true
+        },
+        {
+          "status": "未通过",
+          "position": {
+            "x": 265,
+            "y": 852,
+            "w": 36,
+            "h": 18,
+            "first": false
+          },
+          "matched": true,
+          "reachable": true
+        }
+      ],
+      "table": {
+        "file": "grades-320.png",
+        "sha256": "421699897b5b91e348c90d37688549037a31e0d93e649ae8eed7c293932096db"
+      }
+    }
+  ],
+  "recovery": {
+    "empty": [
+      {
+        "error": "登录名不能为空",
+        "focus": "loginName",
+        "submissions": 0
+      },
+      {
+        "error": "口令不能为空",
+        "focus": "password",
+        "submissions": 0
+      }
+    ],
+    "status": 401,
+    "error": "BAD_CREDENTIALS",
+    "message": "登录名或口令不正确",
+    "retained": true,
+    "cleared": true,
+    "focus": "password",
+    "submissions": 1,
+    "evidence": {
+      "file": "error.png",
+      "sha256": "baba7614d8e87a118044c2231597516875266b896c0bac002fc0165e4f63bc2e"
+    }
+  },
+  "retainedPriorFormEvidence": true,
+  "edge": "159.0.4402.72"
+}

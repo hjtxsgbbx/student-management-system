@@ -1,0 +1,3355 @@
+{
+  "version": "before",
+  "jar": "581bcde438222d350fd00d2453743d639e38896ce24b01f08f999b6a470c4a59",
+  "script": "9d2888761ba079180ef4d68ddf0ef840564beb071b83424e81abe845e5a784a0",
+  "fixture": "077c9cbbb50b955ff35a53e11c7984a8236797f29d756623b3992cb2a6d09880",
+  "browser": "159.0.4402.72",
+  "db": "H2",
+  "engine": "msedge",
+  "utc": "2026-12-23T23:13:00.415923+00:00",
+  "playwright": "1.65.1",
+  "visits": [
+    {
+      "width": 320,
+      "results": {
+        "input": [
+          {
+            "id": 0,
+            "code": "JAVA2026A",
+            "publishStatus": "UNPUBLISHED",
+            "score": null,
+            "passStatus": null,
+            "statusLabel": "未公布",
+            "serverDraftScoreHidden": true
+          },
+          {
+            "id": 1,
+            "code": "WEB-101",
+            "publishStatus": "UNPUBLISHED",
+            "score": null,
+            "passStatus": null,
+            "statusLabel": "未公布",
+            "serverDraftScoreHidden": true
+          },
+          {
+            "id": 2,
+            "code": "DB-201",
+            "publishStatus": "PUBLISHED",
+            "score": 42.0,
+            "passStatus": "FAILED",
+            "statusLabel": "未通过"
+          },
+          {
+            "id": 3,
+            "code": "PY-301",
+            "publishStatus": "PUBLISHED",
+            "score": 0.0,
+            "passStatus": "FAILED",
+            "statusLabel": "未通过"
+          }
+        ],
+        "real": {
+          "route": "grades",
+          "focus": "body",
+          "events": [],
+          "search": "",
+          "loading": false,
+          "pending": null,
+          "width": 320,
+          "scrollWidth": 320,
+          "rows": [
+            [
+              "JAVA2026A",
+              "—",
+              "未公布"
+            ],
+            [
+              "WEB-101",
+              "—",
+              "未公布"
+            ],
+            [
+              "DB-201",
+              "42.0",
+              "未通过"
+            ],
+            [
+              "PY-301",
+              "0.0",
+              "未通过"
+            ]
+          ]
+        },
+        "failure": {
+          "route": "grades",
+          "focus": "error",
+          "events": [
+            "refresh-grades",
+            "error"
+          ],
+          "search": null,
+          "loading": false,
+          "pending": 0,
+          "width": 320,
+          "scrollWidth": 320,
+          "rows": []
+        },
+        "message": "课程暂不可用，请重试。",
+        "tab": "retry-stu",
+        "recovery": {
+          "route": "grades",
+          "focus": "title",
+          "events": [
+            "retry-stu",
+            "title"
+          ],
+          "search": "",
+          "loading": false,
+          "pending": 0,
+          "width": 320,
+          "scrollWidth": 320,
+          "rows": [
+            [
+              "JAVA2026A",
+              "—",
+              "未公布"
+            ],
+            [
+              "WEB-101",
+              "—",
+              "未公布"
+            ],
+            [
+              "DB-201",
+              "42.0",
+              "未通过"
+            ],
+            [
+              "PY-301",
+              "0.0",
+              "未通过"
+            ]
+          ]
+        },
+        "box": {
+          "top": 122,
+          "bottom": 158.390625,
+          "outline": 2,
+          "offset": 4,
+          "above": 122,
+          "below": 158.390625,
+          "visible": true
+        },
+        "grades": {
+          "published91": {
+            "input": [
+              {
+                "id": 0,
+                "code": "JAVA2026A",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 1,
+                "code": "WEB-101",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 2,
+                "code": "DB-201",
+                "publishStatus": "PUBLISHED",
+                "score": 91,
+                "passStatus": "PASSED",
+                "statusLabel": "已通过"
+              },
+              {
+                "id": 3,
+                "code": "PY-301",
+                "publishStatus": "PUBLISHED",
+                "score": 0.0,
+                "passStatus": "FAILED",
+                "statusLabel": "未通过"
+              }
+            ],
+            "observed": {
+              "route": "grades",
+              "focus": "body",
+              "events": [
+                "refresh-grades"
+              ],
+              "search": "",
+              "loading": false,
+              "pending": 0,
+              "width": 320,
+              "scrollWidth": 320,
+              "rows": [
+                [
+                  "JAVA2026A",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "WEB-101",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "DB-201",
+                  "91.0",
+                  "已通过"
+                ],
+                [
+                  "PY-301",
+                  "0.0",
+                  "未通过"
+                ]
+              ]
+            },
+            "tables": 1,
+            "alerts": 0
+          },
+          "examStates": {
+            "input": [
+              {
+                "id": 0,
+                "code": "JAVA2026A",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 1,
+                "code": "WEB-101",
+                "publishStatus": "PUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "缺考",
+                "examState": "ABSENT"
+              },
+              {
+                "id": 2,
+                "code": "DB-201",
+                "publishStatus": "PUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "缓考",
+                "examState": "DEFERRED"
+              },
+              {
+                "id": 3,
+                "code": "PY-301",
+                "publishStatus": "PUBLISHED",
+                "score": 0.0,
+                "passStatus": "FAILED",
+                "statusLabel": "未通过"
+              }
+            ],
+            "observed": {
+              "route": "grades",
+              "focus": "body",
+              "events": [
+                "refresh-grades"
+              ],
+              "search": "",
+              "loading": false,
+              "pending": 0,
+              "width": 320,
+              "scrollWidth": 320,
+              "rows": [
+                [
+                  "JAVA2026A",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "WEB-101",
+                  "—",
+                  "缺考"
+                ],
+                [
+                  "DB-201",
+                  "—",
+                  "缓考"
+                ],
+                [
+                  "PY-301",
+                  "0.0",
+                  "未通过"
+                ]
+              ]
+            },
+            "tables": 1,
+            "alerts": 0
+          },
+          "missingLabel": {
+            "input": [
+              {
+                "id": 0,
+                "code": "JAVA2026A",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 1,
+                "code": "WEB-101",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 2,
+                "code": "DB-201",
+                "publishStatus": "PUBLISHED",
+                "score": 91,
+                "passStatus": "PASSED"
+              },
+              {
+                "id": 3,
+                "code": "PY-301",
+                "publishStatus": "PUBLISHED",
+                "score": 0.0,
+                "passStatus": "FAILED",
+                "statusLabel": "未通过"
+              }
+            ],
+            "observed": {
+              "route": "grades",
+              "focus": "body",
+              "events": [
+                "refresh-grades"
+              ],
+              "search": "",
+              "loading": false,
+              "pending": 0,
+              "width": 320,
+              "scrollWidth": 320,
+              "rows": [
+                [
+                  "JAVA2026A",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "WEB-101",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "DB-201",
+                  "91.0",
+                  "未公布"
+                ],
+                [
+                  "PY-301",
+                  "0.0",
+                  "未通过"
+                ]
+              ]
+            },
+            "tables": 1,
+            "alerts": 0
+          },
+          "over100": {
+            "input": [
+              {
+                "id": 0,
+                "code": "JAVA2026A",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 1,
+                "code": "WEB-101",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 2,
+                "code": "DB-201",
+                "publishStatus": "PUBLISHED",
+                "score": 101,
+                "passStatus": "PASSED",
+                "statusLabel": "已通过"
+              },
+              {
+                "id": 3,
+                "code": "PY-301",
+                "publishStatus": "PUBLISHED",
+                "score": 0.0,
+                "passStatus": "FAILED",
+                "statusLabel": "未通过"
+              }
+            ],
+            "observed": {
+              "route": "grades",
+              "focus": "body",
+              "events": [
+                "refresh-grades"
+              ],
+              "search": "",
+              "loading": false,
+              "pending": 0,
+              "width": 320,
+              "scrollWidth": 320,
+              "rows": [
+                [
+                  "JAVA2026A",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "WEB-101",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "DB-201",
+                  "101.0",
+                  "已通过"
+                ],
+                [
+                  "PY-301",
+                  "0.0",
+                  "未通过"
+                ]
+              ]
+            },
+            "tables": 1,
+            "alerts": 0
+          },
+          "duplicateId": {
+            "input": [
+              {
+                "id": 0,
+                "code": "JAVA2026A",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 1,
+                "code": "WEB-101",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 3,
+                "code": "DB-201",
+                "publishStatus": "PUBLISHED",
+                "score": 42.0,
+                "passStatus": "FAILED",
+                "statusLabel": "未通过"
+              },
+              {
+                "id": 3,
+                "code": "PY-301",
+                "publishStatus": "PUBLISHED",
+                "score": 0.0,
+                "passStatus": "FAILED",
+                "statusLabel": "未通过"
+              }
+            ],
+            "observed": {
+              "route": "grades",
+              "focus": "body",
+              "events": [
+                "refresh-grades"
+              ],
+              "search": "",
+              "loading": false,
+              "pending": 0,
+              "width": 320,
+              "scrollWidth": 320,
+              "rows": [
+                [
+                  "JAVA2026A",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "WEB-101",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "DB-201",
+                  "42.0",
+                  "未通过"
+                ],
+                [
+                  "PY-301",
+                  "0.0",
+                  "未通过"
+                ]
+              ]
+            },
+            "tables": 1,
+            "alerts": 0
+          },
+          "unpublishedScore": {
+            "input": [
+              {
+                "id": 0,
+                "code": "JAVA2026A",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 1,
+                "code": "WEB-101",
+                "publishStatus": "UNPUBLISHED",
+                "score": 91,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 2,
+                "code": "DB-201",
+                "publishStatus": "PUBLISHED",
+                "score": 42.0,
+                "passStatus": "FAILED",
+                "statusLabel": "未通过"
+              },
+              {
+                "id": 3,
+                "code": "PY-301",
+                "publishStatus": "PUBLISHED",
+                "score": 0.0,
+                "passStatus": "FAILED",
+                "statusLabel": "未通过"
+              }
+            ],
+            "observed": {
+              "route": "grades",
+              "focus": "body",
+              "events": [
+                "refresh-grades"
+              ],
+              "search": "",
+              "loading": false,
+              "pending": 0,
+              "width": 320,
+              "scrollWidth": 320,
+              "rows": [
+                [
+                  "JAVA2026A",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "WEB-101",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "DB-201",
+                  "42.0",
+                  "未通过"
+                ],
+                [
+                  "PY-301",
+                  "0.0",
+                  "未通过"
+                ]
+              ]
+            },
+            "tables": 1,
+            "alerts": 0
+          },
+          "passConflict": {
+            "input": [
+              {
+                "id": 0,
+                "code": "JAVA2026A",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 1,
+                "code": "WEB-101",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 2,
+                "code": "DB-201",
+                "publishStatus": "PUBLISHED",
+                "score": 91,
+                "passStatus": "FAILED",
+                "statusLabel": "未通过"
+              },
+              {
+                "id": 3,
+                "code": "PY-301",
+                "publishStatus": "PUBLISHED",
+                "score": 0.0,
+                "passStatus": "FAILED",
+                "statusLabel": "未通过"
+              }
+            ],
+            "observed": {
+              "route": "grades",
+              "focus": "body",
+              "events": [
+                "refresh-grades"
+              ],
+              "search": "",
+              "loading": false,
+              "pending": 0,
+              "width": 320,
+              "scrollWidth": 320,
+              "rows": [
+                [
+                  "JAVA2026A",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "WEB-101",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "DB-201",
+                  "91.0",
+                  "未通过"
+                ],
+                [
+                  "PY-301",
+                  "0.0",
+                  "未通过"
+                ]
+              ]
+            },
+            "tables": 1,
+            "alerts": 0
+          },
+          "examConflict": {
+            "input": [
+              {
+                "id": 0,
+                "code": "JAVA2026A",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 1,
+                "code": "WEB-101",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 2,
+                "code": "DB-201",
+                "publishStatus": "PUBLISHED",
+                "score": 91,
+                "passStatus": "PASSED",
+                "statusLabel": "已通过",
+                "examState": "ABSENT"
+              },
+              {
+                "id": 3,
+                "code": "PY-301",
+                "publishStatus": "PUBLISHED",
+                "score": 0.0,
+                "passStatus": "FAILED",
+                "statusLabel": "未通过"
+              }
+            ],
+            "observed": {
+              "route": "grades",
+              "focus": "body",
+              "events": [
+                "refresh-grades"
+              ],
+              "search": "",
+              "loading": false,
+              "pending": 0,
+              "width": 320,
+              "scrollWidth": 320,
+              "rows": [
+                [
+                  "JAVA2026A",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "WEB-101",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "DB-201",
+                  "91.0",
+                  "已通过"
+                ],
+                [
+                  "PY-301",
+                  "0.0",
+                  "未通过"
+                ]
+              ]
+            },
+            "tables": 1,
+            "alerts": 0
+          }
+        },
+        "courses": {
+          "published91": {
+            "input": [
+              {
+                "id": 0,
+                "code": "JAVA2026A",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 1,
+                "code": "WEB-101",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 2,
+                "code": "DB-201",
+                "publishStatus": "PUBLISHED",
+                "score": 91,
+                "passStatus": "PASSED",
+                "statusLabel": "已通过"
+              },
+              {
+                "id": 3,
+                "code": "PY-301",
+                "publishStatus": "PUBLISHED",
+                "score": 0.0,
+                "passStatus": "FAILED",
+                "statusLabel": "未通过"
+              }
+            ],
+            "observed": {
+              "route": "courses",
+              "focus": "body",
+              "events": [
+                "refresh-grades"
+              ],
+              "search": "",
+              "loading": false,
+              "pending": 0,
+              "width": 320,
+              "scrollWidth": 320,
+              "rows": [
+                [
+                  "JAVA2026A",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "WEB-101",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "DB-201",
+                  "91.0",
+                  "已通过"
+                ],
+                [
+                  "PY-301",
+                  "0.0",
+                  "未通过"
+                ]
+              ]
+            },
+            "tables": 1,
+            "alerts": 0
+          },
+          "examStates": {
+            "input": [
+              {
+                "id": 0,
+                "code": "JAVA2026A",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 1,
+                "code": "WEB-101",
+                "publishStatus": "PUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "缺考",
+                "examState": "ABSENT"
+              },
+              {
+                "id": 2,
+                "code": "DB-201",
+                "publishStatus": "PUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "缓考",
+                "examState": "DEFERRED"
+              },
+              {
+                "id": 3,
+                "code": "PY-301",
+                "publishStatus": "PUBLISHED",
+                "score": 0.0,
+                "passStatus": "FAILED",
+                "statusLabel": "未通过"
+              }
+            ],
+            "observed": {
+              "route": "courses",
+              "focus": "body",
+              "events": [
+                "refresh-grades"
+              ],
+              "search": "",
+              "loading": false,
+              "pending": 0,
+              "width": 320,
+              "scrollWidth": 320,
+              "rows": [
+                [
+                  "JAVA2026A",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "WEB-101",
+                  "—",
+                  "缺考"
+                ],
+                [
+                  "DB-201",
+                  "—",
+                  "缓考"
+                ],
+                [
+                  "PY-301",
+                  "0.0",
+                  "未通过"
+                ]
+              ]
+            },
+            "tables": 1,
+            "alerts": 0
+          },
+          "missingLabel": {
+            "input": [
+              {
+                "id": 0,
+                "code": "JAVA2026A",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 1,
+                "code": "WEB-101",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 2,
+                "code": "DB-201",
+                "publishStatus": "PUBLISHED",
+                "score": 91,
+                "passStatus": "PASSED"
+              },
+              {
+                "id": 3,
+                "code": "PY-301",
+                "publishStatus": "PUBLISHED",
+                "score": 0.0,
+                "passStatus": "FAILED",
+                "statusLabel": "未通过"
+              }
+            ],
+            "observed": {
+              "route": "courses",
+              "focus": "body",
+              "events": [
+                "refresh-grades"
+              ],
+              "search": "",
+              "loading": false,
+              "pending": 0,
+              "width": 320,
+              "scrollWidth": 320,
+              "rows": [
+                [
+                  "JAVA2026A",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "WEB-101",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "DB-201",
+                  "91.0",
+                  "未公布"
+                ],
+                [
+                  "PY-301",
+                  "0.0",
+                  "未通过"
+                ]
+              ]
+            },
+            "tables": 1,
+            "alerts": 0
+          },
+          "over100": {
+            "input": [
+              {
+                "id": 0,
+                "code": "JAVA2026A",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 1,
+                "code": "WEB-101",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 2,
+                "code": "DB-201",
+                "publishStatus": "PUBLISHED",
+                "score": 101,
+                "passStatus": "PASSED",
+                "statusLabel": "已通过"
+              },
+              {
+                "id": 3,
+                "code": "PY-301",
+                "publishStatus": "PUBLISHED",
+                "score": 0.0,
+                "passStatus": "FAILED",
+                "statusLabel": "未通过"
+              }
+            ],
+            "observed": {
+              "route": "courses",
+              "focus": "body",
+              "events": [
+                "refresh-grades"
+              ],
+              "search": "",
+              "loading": false,
+              "pending": 0,
+              "width": 320,
+              "scrollWidth": 320,
+              "rows": [
+                [
+                  "JAVA2026A",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "WEB-101",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "DB-201",
+                  "101.0",
+                  "已通过"
+                ],
+                [
+                  "PY-301",
+                  "0.0",
+                  "未通过"
+                ]
+              ]
+            },
+            "tables": 1,
+            "alerts": 0
+          },
+          "duplicateId": {
+            "input": [
+              {
+                "id": 0,
+                "code": "JAVA2026A",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 1,
+                "code": "WEB-101",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 3,
+                "code": "DB-201",
+                "publishStatus": "PUBLISHED",
+                "score": 42.0,
+                "passStatus": "FAILED",
+                "statusLabel": "未通过"
+              },
+              {
+                "id": 3,
+                "code": "PY-301",
+                "publishStatus": "PUBLISHED",
+                "score": 0.0,
+                "passStatus": "FAILED",
+                "statusLabel": "未通过"
+              }
+            ],
+            "observed": {
+              "route": "courses",
+              "focus": "body",
+              "events": [
+                "refresh-grades"
+              ],
+              "search": "",
+              "loading": false,
+              "pending": 0,
+              "width": 320,
+              "scrollWidth": 320,
+              "rows": [
+                [
+                  "JAVA2026A",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "WEB-101",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "DB-201",
+                  "42.0",
+                  "未通过"
+                ],
+                [
+                  "PY-301",
+                  "0.0",
+                  "未通过"
+                ]
+              ]
+            },
+            "tables": 1,
+            "alerts": 0
+          },
+          "unpublishedScore": {
+            "input": [
+              {
+                "id": 0,
+                "code": "JAVA2026A",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 1,
+                "code": "WEB-101",
+                "publishStatus": "UNPUBLISHED",
+                "score": 91,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 2,
+                "code": "DB-201",
+                "publishStatus": "PUBLISHED",
+                "score": 42.0,
+                "passStatus": "FAILED",
+                "statusLabel": "未通过"
+              },
+              {
+                "id": 3,
+                "code": "PY-301",
+                "publishStatus": "PUBLISHED",
+                "score": 0.0,
+                "passStatus": "FAILED",
+                "statusLabel": "未通过"
+              }
+            ],
+            "observed": {
+              "route": "courses",
+              "focus": "body",
+              "events": [
+                "refresh-grades"
+              ],
+              "search": "",
+              "loading": false,
+              "pending": 0,
+              "width": 320,
+              "scrollWidth": 320,
+              "rows": [
+                [
+                  "JAVA2026A",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "WEB-101",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "DB-201",
+                  "42.0",
+                  "未通过"
+                ],
+                [
+                  "PY-301",
+                  "0.0",
+                  "未通过"
+                ]
+              ]
+            },
+            "tables": 1,
+            "alerts": 0
+          },
+          "passConflict": {
+            "input": [
+              {
+                "id": 0,
+                "code": "JAVA2026A",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 1,
+                "code": "WEB-101",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 2,
+                "code": "DB-201",
+                "publishStatus": "PUBLISHED",
+                "score": 91,
+                "passStatus": "FAILED",
+                "statusLabel": "未通过"
+              },
+              {
+                "id": 3,
+                "code": "PY-301",
+                "publishStatus": "PUBLISHED",
+                "score": 0.0,
+                "passStatus": "FAILED",
+                "statusLabel": "未通过"
+              }
+            ],
+            "observed": {
+              "route": "courses",
+              "focus": "body",
+              "events": [
+                "refresh-grades"
+              ],
+              "search": "",
+              "loading": false,
+              "pending": 0,
+              "width": 320,
+              "scrollWidth": 320,
+              "rows": [
+                [
+                  "JAVA2026A",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "WEB-101",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "DB-201",
+                  "91.0",
+                  "未通过"
+                ],
+                [
+                  "PY-301",
+                  "0.0",
+                  "未通过"
+                ]
+              ]
+            },
+            "tables": 1,
+            "alerts": 0
+          },
+          "examConflict": {
+            "input": [
+              {
+                "id": 0,
+                "code": "JAVA2026A",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 1,
+                "code": "WEB-101",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 2,
+                "code": "DB-201",
+                "publishStatus": "PUBLISHED",
+                "score": 91,
+                "passStatus": "PASSED",
+                "statusLabel": "已通过",
+                "examState": "ABSENT"
+              },
+              {
+                "id": 3,
+                "code": "PY-301",
+                "publishStatus": "PUBLISHED",
+                "score": 0.0,
+                "passStatus": "FAILED",
+                "statusLabel": "未通过"
+              }
+            ],
+            "observed": {
+              "route": "courses",
+              "focus": "body",
+              "events": [
+                "refresh-grades"
+              ],
+              "search": "",
+              "loading": false,
+              "pending": 0,
+              "width": 320,
+              "scrollWidth": 320,
+              "rows": [
+                [
+                  "JAVA2026A",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "WEB-101",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "DB-201",
+                  "91.0",
+                  "已通过"
+                ],
+                [
+                  "PY-301",
+                  "0.0",
+                  "未通过"
+                ]
+              ]
+            },
+            "tables": 1,
+            "alerts": 0
+          }
+        }
+      },
+      "paths": {
+        "normal": {
+          "detail": "42.0",
+          "back": {
+            "route": "courses",
+            "focus": "row",
+            "events": [
+              "row"
+            ],
+            "search": "DB-201",
+            "loading": false,
+            "pending": 0,
+            "width": 320,
+            "scrollWidth": 320,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ]
+            ]
+          },
+          "grades": {
+            "route": "grades",
+            "focus": "body",
+            "events": [
+              "grades"
+            ],
+            "search": "",
+            "loading": false,
+            "pending": 0,
+            "width": 320,
+            "scrollWidth": 320,
+            "rows": [
+              [
+                "JAVA2026A",
+                "—",
+                "未公布"
+              ],
+              [
+                "WEB-101",
+                "—",
+                "未公布"
+              ],
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ]
+          },
+          "later": {
+            "route": "courses",
+            "focus": "body",
+            "events": [
+              "courses"
+            ],
+            "search": "DB-201",
+            "loading": false,
+            "pending": 0,
+            "width": 320,
+            "scrollWidth": 320,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ]
+            ]
+          },
+          "later_row_focus": false
+        },
+        "tab": {
+          "detail": "42.0",
+          "waiting": {
+            "route": "courses",
+            "focus": "body",
+            "events": [],
+            "search": null,
+            "loading": true,
+            "pending": 1,
+            "width": 320,
+            "scrollWidth": 320,
+            "rows": []
+          },
+          "tabs": [
+            "skip",
+            "today"
+          ],
+          "beforeRelease": {
+            "route": "courses",
+            "focus": "today",
+            "events": [
+              "skip",
+              "today"
+            ],
+            "search": null,
+            "loading": true,
+            "pending": 1,
+            "width": 320,
+            "scrollWidth": 320,
+            "rows": []
+          },
+          "held": 200,
+          "back": {
+            "route": "courses",
+            "focus": "today",
+            "events": [],
+            "search": "DB-201",
+            "loading": false,
+            "pending": 0,
+            "width": 320,
+            "scrollWidth": 320,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ]
+            ]
+          },
+          "grades": {
+            "route": "grades",
+            "focus": "body",
+            "events": [
+              "grades"
+            ],
+            "search": "",
+            "loading": false,
+            "pending": 0,
+            "width": 320,
+            "scrollWidth": 320,
+            "rows": [
+              [
+                "JAVA2026A",
+                "—",
+                "未公布"
+              ],
+              [
+                "WEB-101",
+                "—",
+                "未公布"
+              ],
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ]
+          },
+          "later": {
+            "route": "courses",
+            "focus": "row",
+            "events": [
+              "courses",
+              "row"
+            ],
+            "search": "DB-201",
+            "loading": false,
+            "pending": 0,
+            "width": 320,
+            "scrollWidth": 320,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ]
+            ]
+          },
+          "later_row_focus": true
+        },
+        "leave": {
+          "detail": "42.0",
+          "waiting": {
+            "route": "courses",
+            "focus": "body",
+            "events": [],
+            "search": null,
+            "loading": true,
+            "pending": 1,
+            "width": 320,
+            "scrollWidth": 320,
+            "rows": []
+          },
+          "beforeRelease": {
+            "route": "grades",
+            "focus": "body",
+            "events": [
+              "grades"
+            ],
+            "search": "",
+            "loading": false,
+            "pending": 0,
+            "width": 320,
+            "scrollWidth": 320,
+            "rows": [
+              [
+                "JAVA2026A",
+                "—",
+                "未公布"
+              ],
+              [
+                "WEB-101",
+                "—",
+                "未公布"
+              ],
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ]
+          },
+          "held": "cancelled",
+          "grades": {
+            "route": "grades",
+            "focus": "body",
+            "events": [],
+            "search": "",
+            "loading": false,
+            "pending": 0,
+            "width": 320,
+            "scrollWidth": 320,
+            "rows": [
+              [
+                "JAVA2026A",
+                "—",
+                "未公布"
+              ],
+              [
+                "WEB-101",
+                "—",
+                "未公布"
+              ],
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ]
+          },
+          "later": {
+            "route": "courses",
+            "focus": "row",
+            "events": [
+              "courses",
+              "row"
+            ],
+            "search": "DB-201",
+            "loading": false,
+            "pending": 0,
+            "width": 320,
+            "scrollWidth": 320,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ]
+            ]
+          },
+          "later_row_focus": true
+        },
+        "direct": {
+          "detail": "42.0",
+          "grades": {
+            "route": "grades",
+            "focus": "body",
+            "events": [
+              "grades"
+            ],
+            "search": "",
+            "loading": false,
+            "pending": 0,
+            "width": 320,
+            "scrollWidth": 320,
+            "rows": [
+              [
+                "JAVA2026A",
+                "—",
+                "未公布"
+              ],
+              [
+                "WEB-101",
+                "—",
+                "未公布"
+              ],
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ]
+          },
+          "later": {
+            "route": "courses",
+            "focus": "row",
+            "events": [
+              "courses",
+              "row"
+            ],
+            "search": "DB-201",
+            "loading": false,
+            "pending": 0,
+            "width": 320,
+            "scrollWidth": 320,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ]
+            ]
+          },
+          "later_row_focus": true
+        }
+      },
+      "photos": {
+        "320-clearance.png": "70b9d68f36d312d70165eb9257d234573982ed1640b0c088708c927e22c4ce5b",
+        "320-missing.png": "382682d4476fbb58b098a3774ed8b833ec1818d98fcc095a6069e749b0d5bee1",
+        "320-tab.png": "889af53ba03bafba7ed07cc4f7cac88974e5ffe10c769b4bf6c0f493ccd62ab4"
+      },
+      "errors": 0
+    },
+    {
+      "width": 1280,
+      "results": {
+        "input": [
+          {
+            "id": 0,
+            "code": "JAVA2026A",
+            "publishStatus": "UNPUBLISHED",
+            "score": null,
+            "passStatus": null,
+            "statusLabel": "未公布",
+            "serverDraftScoreHidden": true
+          },
+          {
+            "id": 1,
+            "code": "WEB-101",
+            "publishStatus": "UNPUBLISHED",
+            "score": null,
+            "passStatus": null,
+            "statusLabel": "未公布",
+            "serverDraftScoreHidden": true
+          },
+          {
+            "id": 2,
+            "code": "DB-201",
+            "publishStatus": "PUBLISHED",
+            "score": 42.0,
+            "passStatus": "FAILED",
+            "statusLabel": "未通过"
+          },
+          {
+            "id": 3,
+            "code": "PY-301",
+            "publishStatus": "PUBLISHED",
+            "score": 0.0,
+            "passStatus": "FAILED",
+            "statusLabel": "未通过"
+          }
+        ],
+        "real": {
+          "route": "grades",
+          "focus": "body",
+          "events": [],
+          "search": "",
+          "loading": false,
+          "pending": null,
+          "width": 1280,
+          "scrollWidth": 1280,
+          "rows": [
+            [
+              "JAVA2026A",
+              "—",
+              "未公布"
+            ],
+            [
+              "WEB-101",
+              "—",
+              "未公布"
+            ],
+            [
+              "DB-201",
+              "42.0",
+              "未通过"
+            ],
+            [
+              "PY-301",
+              "0.0",
+              "未通过"
+            ]
+          ]
+        },
+        "failure": {
+          "route": "grades",
+          "focus": "error",
+          "events": [
+            "refresh-grades",
+            "error"
+          ],
+          "search": null,
+          "loading": false,
+          "pending": 0,
+          "width": 1280,
+          "scrollWidth": 1280,
+          "rows": []
+        },
+        "message": "课程暂不可用，请重试。",
+        "tab": "retry-stu",
+        "recovery": {
+          "route": "grades",
+          "focus": "title",
+          "events": [
+            "retry-stu",
+            "title"
+          ],
+          "search": "",
+          "loading": false,
+          "pending": 0,
+          "width": 1280,
+          "scrollWidth": 1280,
+          "rows": [
+            [
+              "JAVA2026A",
+              "—",
+              "未公布"
+            ],
+            [
+              "WEB-101",
+              "—",
+              "未公布"
+            ],
+            [
+              "DB-201",
+              "42.0",
+              "未通过"
+            ],
+            [
+              "PY-301",
+              "0.0",
+              "未通过"
+            ]
+          ]
+        },
+        "box": {
+          "top": 155.96875,
+          "bottom": 212.40625,
+          "outline": 2,
+          "offset": 4,
+          "above": 146.96875,
+          "below": 212.40625,
+          "visible": true
+        },
+        "grades": {
+          "published91": {
+            "input": [
+              {
+                "id": 0,
+                "code": "JAVA2026A",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 1,
+                "code": "WEB-101",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 2,
+                "code": "DB-201",
+                "publishStatus": "PUBLISHED",
+                "score": 91,
+                "passStatus": "PASSED",
+                "statusLabel": "已通过"
+              },
+              {
+                "id": 3,
+                "code": "PY-301",
+                "publishStatus": "PUBLISHED",
+                "score": 0.0,
+                "passStatus": "FAILED",
+                "statusLabel": "未通过"
+              }
+            ],
+            "observed": {
+              "route": "grades",
+              "focus": "body",
+              "events": [
+                "refresh-grades"
+              ],
+              "search": "",
+              "loading": false,
+              "pending": 0,
+              "width": 1280,
+              "scrollWidth": 1280,
+              "rows": [
+                [
+                  "JAVA2026A",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "WEB-101",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "DB-201",
+                  "91.0",
+                  "已通过"
+                ],
+                [
+                  "PY-301",
+                  "0.0",
+                  "未通过"
+                ]
+              ]
+            },
+            "tables": 1,
+            "alerts": 0
+          },
+          "examStates": {
+            "input": [
+              {
+                "id": 0,
+                "code": "JAVA2026A",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 1,
+                "code": "WEB-101",
+                "publishStatus": "PUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "缺考",
+                "examState": "ABSENT"
+              },
+              {
+                "id": 2,
+                "code": "DB-201",
+                "publishStatus": "PUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "缓考",
+                "examState": "DEFERRED"
+              },
+              {
+                "id": 3,
+                "code": "PY-301",
+                "publishStatus": "PUBLISHED",
+                "score": 0.0,
+                "passStatus": "FAILED",
+                "statusLabel": "未通过"
+              }
+            ],
+            "observed": {
+              "route": "grades",
+              "focus": "body",
+              "events": [
+                "refresh-grades"
+              ],
+              "search": "",
+              "loading": false,
+              "pending": 0,
+              "width": 1280,
+              "scrollWidth": 1280,
+              "rows": [
+                [
+                  "JAVA2026A",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "WEB-101",
+                  "—",
+                  "缺考"
+                ],
+                [
+                  "DB-201",
+                  "—",
+                  "缓考"
+                ],
+                [
+                  "PY-301",
+                  "0.0",
+                  "未通过"
+                ]
+              ]
+            },
+            "tables": 1,
+            "alerts": 0
+          },
+          "missingLabel": {
+            "input": [
+              {
+                "id": 0,
+                "code": "JAVA2026A",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 1,
+                "code": "WEB-101",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 2,
+                "code": "DB-201",
+                "publishStatus": "PUBLISHED",
+                "score": 91,
+                "passStatus": "PASSED"
+              },
+              {
+                "id": 3,
+                "code": "PY-301",
+                "publishStatus": "PUBLISHED",
+                "score": 0.0,
+                "passStatus": "FAILED",
+                "statusLabel": "未通过"
+              }
+            ],
+            "observed": {
+              "route": "grades",
+              "focus": "body",
+              "events": [
+                "refresh-grades"
+              ],
+              "search": "",
+              "loading": false,
+              "pending": 0,
+              "width": 1280,
+              "scrollWidth": 1280,
+              "rows": [
+                [
+                  "JAVA2026A",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "WEB-101",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "DB-201",
+                  "91.0",
+                  "未公布"
+                ],
+                [
+                  "PY-301",
+                  "0.0",
+                  "未通过"
+                ]
+              ]
+            },
+            "tables": 1,
+            "alerts": 0
+          },
+          "over100": {
+            "input": [
+              {
+                "id": 0,
+                "code": "JAVA2026A",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 1,
+                "code": "WEB-101",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 2,
+                "code": "DB-201",
+                "publishStatus": "PUBLISHED",
+                "score": 101,
+                "passStatus": "PASSED",
+                "statusLabel": "已通过"
+              },
+              {
+                "id": 3,
+                "code": "PY-301",
+                "publishStatus": "PUBLISHED",
+                "score": 0.0,
+                "passStatus": "FAILED",
+                "statusLabel": "未通过"
+              }
+            ],
+            "observed": {
+              "route": "grades",
+              "focus": "body",
+              "events": [
+                "refresh-grades"
+              ],
+              "search": "",
+              "loading": false,
+              "pending": 0,
+              "width": 1280,
+              "scrollWidth": 1280,
+              "rows": [
+                [
+                  "JAVA2026A",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "WEB-101",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "DB-201",
+                  "101.0",
+                  "已通过"
+                ],
+                [
+                  "PY-301",
+                  "0.0",
+                  "未通过"
+                ]
+              ]
+            },
+            "tables": 1,
+            "alerts": 0
+          },
+          "duplicateId": {
+            "input": [
+              {
+                "id": 0,
+                "code": "JAVA2026A",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 1,
+                "code": "WEB-101",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 3,
+                "code": "DB-201",
+                "publishStatus": "PUBLISHED",
+                "score": 42.0,
+                "passStatus": "FAILED",
+                "statusLabel": "未通过"
+              },
+              {
+                "id": 3,
+                "code": "PY-301",
+                "publishStatus": "PUBLISHED",
+                "score": 0.0,
+                "passStatus": "FAILED",
+                "statusLabel": "未通过"
+              }
+            ],
+            "observed": {
+              "route": "grades",
+              "focus": "body",
+              "events": [
+                "refresh-grades"
+              ],
+              "search": "",
+              "loading": false,
+              "pending": 0,
+              "width": 1280,
+              "scrollWidth": 1280,
+              "rows": [
+                [
+                  "JAVA2026A",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "WEB-101",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "DB-201",
+                  "42.0",
+                  "未通过"
+                ],
+                [
+                  "PY-301",
+                  "0.0",
+                  "未通过"
+                ]
+              ]
+            },
+            "tables": 1,
+            "alerts": 0
+          },
+          "unpublishedScore": {
+            "input": [
+              {
+                "id": 0,
+                "code": "JAVA2026A",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 1,
+                "code": "WEB-101",
+                "publishStatus": "UNPUBLISHED",
+                "score": 91,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 2,
+                "code": "DB-201",
+                "publishStatus": "PUBLISHED",
+                "score": 42.0,
+                "passStatus": "FAILED",
+                "statusLabel": "未通过"
+              },
+              {
+                "id": 3,
+                "code": "PY-301",
+                "publishStatus": "PUBLISHED",
+                "score": 0.0,
+                "passStatus": "FAILED",
+                "statusLabel": "未通过"
+              }
+            ],
+            "observed": {
+              "route": "grades",
+              "focus": "body",
+              "events": [
+                "refresh-grades"
+              ],
+              "search": "",
+              "loading": false,
+              "pending": 0,
+              "width": 1280,
+              "scrollWidth": 1280,
+              "rows": [
+                [
+                  "JAVA2026A",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "WEB-101",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "DB-201",
+                  "42.0",
+                  "未通过"
+                ],
+                [
+                  "PY-301",
+                  "0.0",
+                  "未通过"
+                ]
+              ]
+            },
+            "tables": 1,
+            "alerts": 0
+          },
+          "passConflict": {
+            "input": [
+              {
+                "id": 0,
+                "code": "JAVA2026A",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 1,
+                "code": "WEB-101",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 2,
+                "code": "DB-201",
+                "publishStatus": "PUBLISHED",
+                "score": 91,
+                "passStatus": "FAILED",
+                "statusLabel": "未通过"
+              },
+              {
+                "id": 3,
+                "code": "PY-301",
+                "publishStatus": "PUBLISHED",
+                "score": 0.0,
+                "passStatus": "FAILED",
+                "statusLabel": "未通过"
+              }
+            ],
+            "observed": {
+              "route": "grades",
+              "focus": "body",
+              "events": [
+                "refresh-grades"
+              ],
+              "search": "",
+              "loading": false,
+              "pending": 0,
+              "width": 1280,
+              "scrollWidth": 1280,
+              "rows": [
+                [
+                  "JAVA2026A",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "WEB-101",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "DB-201",
+                  "91.0",
+                  "未通过"
+                ],
+                [
+                  "PY-301",
+                  "0.0",
+                  "未通过"
+                ]
+              ]
+            },
+            "tables": 1,
+            "alerts": 0
+          },
+          "examConflict": {
+            "input": [
+              {
+                "id": 0,
+                "code": "JAVA2026A",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 1,
+                "code": "WEB-101",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 2,
+                "code": "DB-201",
+                "publishStatus": "PUBLISHED",
+                "score": 91,
+                "passStatus": "PASSED",
+                "statusLabel": "已通过",
+                "examState": "ABSENT"
+              },
+              {
+                "id": 3,
+                "code": "PY-301",
+                "publishStatus": "PUBLISHED",
+                "score": 0.0,
+                "passStatus": "FAILED",
+                "statusLabel": "未通过"
+              }
+            ],
+            "observed": {
+              "route": "grades",
+              "focus": "body",
+              "events": [
+                "refresh-grades"
+              ],
+              "search": "",
+              "loading": false,
+              "pending": 0,
+              "width": 1280,
+              "scrollWidth": 1280,
+              "rows": [
+                [
+                  "JAVA2026A",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "WEB-101",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "DB-201",
+                  "91.0",
+                  "已通过"
+                ],
+                [
+                  "PY-301",
+                  "0.0",
+                  "未通过"
+                ]
+              ]
+            },
+            "tables": 1,
+            "alerts": 0
+          }
+        },
+        "courses": {
+          "published91": {
+            "input": [
+              {
+                "id": 0,
+                "code": "JAVA2026A",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 1,
+                "code": "WEB-101",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 2,
+                "code": "DB-201",
+                "publishStatus": "PUBLISHED",
+                "score": 91,
+                "passStatus": "PASSED",
+                "statusLabel": "已通过"
+              },
+              {
+                "id": 3,
+                "code": "PY-301",
+                "publishStatus": "PUBLISHED",
+                "score": 0.0,
+                "passStatus": "FAILED",
+                "statusLabel": "未通过"
+              }
+            ],
+            "observed": {
+              "route": "courses",
+              "focus": "body",
+              "events": [
+                "refresh-grades"
+              ],
+              "search": "",
+              "loading": false,
+              "pending": 0,
+              "width": 1280,
+              "scrollWidth": 1280,
+              "rows": [
+                [
+                  "JAVA2026A",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "WEB-101",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "DB-201",
+                  "91.0",
+                  "已通过"
+                ],
+                [
+                  "PY-301",
+                  "0.0",
+                  "未通过"
+                ]
+              ]
+            },
+            "tables": 1,
+            "alerts": 0
+          },
+          "examStates": {
+            "input": [
+              {
+                "id": 0,
+                "code": "JAVA2026A",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 1,
+                "code": "WEB-101",
+                "publishStatus": "PUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "缺考",
+                "examState": "ABSENT"
+              },
+              {
+                "id": 2,
+                "code": "DB-201",
+                "publishStatus": "PUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "缓考",
+                "examState": "DEFERRED"
+              },
+              {
+                "id": 3,
+                "code": "PY-301",
+                "publishStatus": "PUBLISHED",
+                "score": 0.0,
+                "passStatus": "FAILED",
+                "statusLabel": "未通过"
+              }
+            ],
+            "observed": {
+              "route": "courses",
+              "focus": "body",
+              "events": [
+                "refresh-grades"
+              ],
+              "search": "",
+              "loading": false,
+              "pending": 0,
+              "width": 1280,
+              "scrollWidth": 1280,
+              "rows": [
+                [
+                  "JAVA2026A",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "WEB-101",
+                  "—",
+                  "缺考"
+                ],
+                [
+                  "DB-201",
+                  "—",
+                  "缓考"
+                ],
+                [
+                  "PY-301",
+                  "0.0",
+                  "未通过"
+                ]
+              ]
+            },
+            "tables": 1,
+            "alerts": 0
+          },
+          "missingLabel": {
+            "input": [
+              {
+                "id": 0,
+                "code": "JAVA2026A",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 1,
+                "code": "WEB-101",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 2,
+                "code": "DB-201",
+                "publishStatus": "PUBLISHED",
+                "score": 91,
+                "passStatus": "PASSED"
+              },
+              {
+                "id": 3,
+                "code": "PY-301",
+                "publishStatus": "PUBLISHED",
+                "score": 0.0,
+                "passStatus": "FAILED",
+                "statusLabel": "未通过"
+              }
+            ],
+            "observed": {
+              "route": "courses",
+              "focus": "body",
+              "events": [
+                "refresh-grades"
+              ],
+              "search": "",
+              "loading": false,
+              "pending": 0,
+              "width": 1280,
+              "scrollWidth": 1280,
+              "rows": [
+                [
+                  "JAVA2026A",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "WEB-101",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "DB-201",
+                  "91.0",
+                  "未公布"
+                ],
+                [
+                  "PY-301",
+                  "0.0",
+                  "未通过"
+                ]
+              ]
+            },
+            "tables": 1,
+            "alerts": 0
+          },
+          "over100": {
+            "input": [
+              {
+                "id": 0,
+                "code": "JAVA2026A",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 1,
+                "code": "WEB-101",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 2,
+                "code": "DB-201",
+                "publishStatus": "PUBLISHED",
+                "score": 101,
+                "passStatus": "PASSED",
+                "statusLabel": "已通过"
+              },
+              {
+                "id": 3,
+                "code": "PY-301",
+                "publishStatus": "PUBLISHED",
+                "score": 0.0,
+                "passStatus": "FAILED",
+                "statusLabel": "未通过"
+              }
+            ],
+            "observed": {
+              "route": "courses",
+              "focus": "body",
+              "events": [
+                "refresh-grades"
+              ],
+              "search": "",
+              "loading": false,
+              "pending": 0,
+              "width": 1280,
+              "scrollWidth": 1280,
+              "rows": [
+                [
+                  "JAVA2026A",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "WEB-101",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "DB-201",
+                  "101.0",
+                  "已通过"
+                ],
+                [
+                  "PY-301",
+                  "0.0",
+                  "未通过"
+                ]
+              ]
+            },
+            "tables": 1,
+            "alerts": 0
+          },
+          "duplicateId": {
+            "input": [
+              {
+                "id": 0,
+                "code": "JAVA2026A",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 1,
+                "code": "WEB-101",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 3,
+                "code": "DB-201",
+                "publishStatus": "PUBLISHED",
+                "score": 42.0,
+                "passStatus": "FAILED",
+                "statusLabel": "未通过"
+              },
+              {
+                "id": 3,
+                "code": "PY-301",
+                "publishStatus": "PUBLISHED",
+                "score": 0.0,
+                "passStatus": "FAILED",
+                "statusLabel": "未通过"
+              }
+            ],
+            "observed": {
+              "route": "courses",
+              "focus": "body",
+              "events": [
+                "refresh-grades"
+              ],
+              "search": "",
+              "loading": false,
+              "pending": 0,
+              "width": 1280,
+              "scrollWidth": 1280,
+              "rows": [
+                [
+                  "JAVA2026A",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "WEB-101",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "DB-201",
+                  "42.0",
+                  "未通过"
+                ],
+                [
+                  "PY-301",
+                  "0.0",
+                  "未通过"
+                ]
+              ]
+            },
+            "tables": 1,
+            "alerts": 0
+          },
+          "unpublishedScore": {
+            "input": [
+              {
+                "id": 0,
+                "code": "JAVA2026A",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 1,
+                "code": "WEB-101",
+                "publishStatus": "UNPUBLISHED",
+                "score": 91,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 2,
+                "code": "DB-201",
+                "publishStatus": "PUBLISHED",
+                "score": 42.0,
+                "passStatus": "FAILED",
+                "statusLabel": "未通过"
+              },
+              {
+                "id": 3,
+                "code": "PY-301",
+                "publishStatus": "PUBLISHED",
+                "score": 0.0,
+                "passStatus": "FAILED",
+                "statusLabel": "未通过"
+              }
+            ],
+            "observed": {
+              "route": "courses",
+              "focus": "body",
+              "events": [
+                "refresh-grades"
+              ],
+              "search": "",
+              "loading": false,
+              "pending": 0,
+              "width": 1280,
+              "scrollWidth": 1280,
+              "rows": [
+                [
+                  "JAVA2026A",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "WEB-101",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "DB-201",
+                  "42.0",
+                  "未通过"
+                ],
+                [
+                  "PY-301",
+                  "0.0",
+                  "未通过"
+                ]
+              ]
+            },
+            "tables": 1,
+            "alerts": 0
+          },
+          "passConflict": {
+            "input": [
+              {
+                "id": 0,
+                "code": "JAVA2026A",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 1,
+                "code": "WEB-101",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 2,
+                "code": "DB-201",
+                "publishStatus": "PUBLISHED",
+                "score": 91,
+                "passStatus": "FAILED",
+                "statusLabel": "未通过"
+              },
+              {
+                "id": 3,
+                "code": "PY-301",
+                "publishStatus": "PUBLISHED",
+                "score": 0.0,
+                "passStatus": "FAILED",
+                "statusLabel": "未通过"
+              }
+            ],
+            "observed": {
+              "route": "courses",
+              "focus": "body",
+              "events": [
+                "refresh-grades"
+              ],
+              "search": "",
+              "loading": false,
+              "pending": 0,
+              "width": 1280,
+              "scrollWidth": 1280,
+              "rows": [
+                [
+                  "JAVA2026A",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "WEB-101",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "DB-201",
+                  "91.0",
+                  "未通过"
+                ],
+                [
+                  "PY-301",
+                  "0.0",
+                  "未通过"
+                ]
+              ]
+            },
+            "tables": 1,
+            "alerts": 0
+          },
+          "examConflict": {
+            "input": [
+              {
+                "id": 0,
+                "code": "JAVA2026A",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 1,
+                "code": "WEB-101",
+                "publishStatus": "UNPUBLISHED",
+                "score": null,
+                "passStatus": null,
+                "statusLabel": "未公布",
+                "serverDraftScoreHidden": true
+              },
+              {
+                "id": 2,
+                "code": "DB-201",
+                "publishStatus": "PUBLISHED",
+                "score": 91,
+                "passStatus": "PASSED",
+                "statusLabel": "已通过",
+                "examState": "ABSENT"
+              },
+              {
+                "id": 3,
+                "code": "PY-301",
+                "publishStatus": "PUBLISHED",
+                "score": 0.0,
+                "passStatus": "FAILED",
+                "statusLabel": "未通过"
+              }
+            ],
+            "observed": {
+              "route": "courses",
+              "focus": "body",
+              "events": [
+                "refresh-grades"
+              ],
+              "search": "",
+              "loading": false,
+              "pending": 0,
+              "width": 1280,
+              "scrollWidth": 1280,
+              "rows": [
+                [
+                  "JAVA2026A",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "WEB-101",
+                  "—",
+                  "未公布"
+                ],
+                [
+                  "DB-201",
+                  "91.0",
+                  "已通过"
+                ],
+                [
+                  "PY-301",
+                  "0.0",
+                  "未通过"
+                ]
+              ]
+            },
+            "tables": 1,
+            "alerts": 0
+          }
+        }
+      },
+      "paths": {
+        "normal": {
+          "detail": "42.0",
+          "back": {
+            "route": "courses",
+            "focus": "row",
+            "events": [
+              "row"
+            ],
+            "search": "DB-201",
+            "loading": false,
+            "pending": 0,
+            "width": 1280,
+            "scrollWidth": 1280,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ]
+            ]
+          },
+          "grades": {
+            "route": "grades",
+            "focus": "body",
+            "events": [
+              "grades"
+            ],
+            "search": "",
+            "loading": false,
+            "pending": 0,
+            "width": 1280,
+            "scrollWidth": 1280,
+            "rows": [
+              [
+                "JAVA2026A",
+                "—",
+                "未公布"
+              ],
+              [
+                "WEB-101",
+                "—",
+                "未公布"
+              ],
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ]
+          },
+          "later": {
+            "route": "courses",
+            "focus": "body",
+            "events": [
+              "courses"
+            ],
+            "search": "DB-201",
+            "loading": false,
+            "pending": 0,
+            "width": 1280,
+            "scrollWidth": 1280,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ]
+            ]
+          },
+          "later_row_focus": false
+        },
+        "tab": {
+          "detail": "42.0",
+          "waiting": {
+            "route": "courses",
+            "focus": "body",
+            "events": [],
+            "search": null,
+            "loading": true,
+            "pending": 1,
+            "width": 1280,
+            "scrollWidth": 1280,
+            "rows": []
+          },
+          "tabs": [
+            "skip",
+            "today"
+          ],
+          "beforeRelease": {
+            "route": "courses",
+            "focus": "today",
+            "events": [
+              "skip",
+              "today"
+            ],
+            "search": null,
+            "loading": true,
+            "pending": 1,
+            "width": 1280,
+            "scrollWidth": 1280,
+            "rows": []
+          },
+          "held": 200,
+          "back": {
+            "route": "courses",
+            "focus": "today",
+            "events": [],
+            "search": "DB-201",
+            "loading": false,
+            "pending": 0,
+            "width": 1280,
+            "scrollWidth": 1280,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ]
+            ]
+          },
+          "grades": {
+            "route": "grades",
+            "focus": "body",
+            "events": [
+              "grades"
+            ],
+            "search": "",
+            "loading": false,
+            "pending": 0,
+            "width": 1280,
+            "scrollWidth": 1280,
+            "rows": [
+              [
+                "JAVA2026A",
+                "—",
+                "未公布"
+              ],
+              [
+                "WEB-101",
+                "—",
+                "未公布"
+              ],
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ]
+          },
+          "later": {
+            "route": "courses",
+            "focus": "row",
+            "events": [
+              "courses",
+              "row"
+            ],
+            "search": "DB-201",
+            "loading": false,
+            "pending": 0,
+            "width": 1280,
+            "scrollWidth": 1280,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ]
+            ]
+          },
+          "later_row_focus": true
+        },
+        "leave": {
+          "detail": "42.0",
+          "waiting": {
+            "route": "courses",
+            "focus": "body",
+            "events": [],
+            "search": null,
+            "loading": true,
+            "pending": 1,
+            "width": 1280,
+            "scrollWidth": 1280,
+            "rows": []
+          },
+          "beforeRelease": {
+            "route": "grades",
+            "focus": "body",
+            "events": [
+              "grades"
+            ],
+            "search": "",
+            "loading": false,
+            "pending": 0,
+            "width": 1280,
+            "scrollWidth": 1280,
+            "rows": [
+              [
+                "JAVA2026A",
+                "—",
+                "未公布"
+              ],
+              [
+                "WEB-101",
+                "—",
+                "未公布"
+              ],
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ]
+          },
+          "held": "cancelled",
+          "grades": {
+            "route": "grades",
+            "focus": "body",
+            "events": [],
+            "search": "",
+            "loading": false,
+            "pending": 0,
+            "width": 1280,
+            "scrollWidth": 1280,
+            "rows": [
+              [
+                "JAVA2026A",
+                "—",
+                "未公布"
+              ],
+              [
+                "WEB-101",
+                "—",
+                "未公布"
+              ],
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ]
+          },
+          "later": {
+            "route": "courses",
+            "focus": "row",
+            "events": [
+              "courses",
+              "row"
+            ],
+            "search": "DB-201",
+            "loading": false,
+            "pending": 0,
+            "width": 1280,
+            "scrollWidth": 1280,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ]
+            ]
+          },
+          "later_row_focus": true
+        },
+        "direct": {
+          "detail": "42.0",
+          "grades": {
+            "route": "grades",
+            "focus": "body",
+            "events": [
+              "grades"
+            ],
+            "search": "",
+            "loading": false,
+            "pending": 0,
+            "width": 1280,
+            "scrollWidth": 1280,
+            "rows": [
+              [
+                "JAVA2026A",
+                "—",
+                "未公布"
+              ],
+              [
+                "WEB-101",
+                "—",
+                "未公布"
+              ],
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ],
+              [
+                "PY-301",
+                "0.0",
+                "未通过"
+              ]
+            ]
+          },
+          "later": {
+            "route": "courses",
+            "focus": "row",
+            "events": [
+              "courses",
+              "row"
+            ],
+            "search": "DB-201",
+            "loading": false,
+            "pending": 0,
+            "width": 1280,
+            "scrollWidth": 1280,
+            "rows": [
+              [
+                "DB-201",
+                "42.0",
+                "未通过"
+              ]
+            ]
+          },
+          "later_row_focus": true
+        }
+      },
+      "photos": {
+        "1280-leave.png": "26a5c9a4c7276eb24b79af599841be9cf9d73ae4cc507939019d8cdc1335fc99"
+      },
+      "errors": 0
+    }
+  ]
+}

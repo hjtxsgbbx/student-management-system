@@ -1,0 +1,32 @@
+{
+  "source": "e247f7c37a8525f5b2b228c4cf95e37e2f359f7b",
+  "zipSHA256": "bc1a0695dedce85195ce9957a4d02a2e4a74a2d6367148165b3f149adc2219bb",
+  "tested": "48346023f0db1f2a590bbfe2b53b20f1716578df40e0155607163f90009fba1c",
+  "commands": [
+    "-o",
+    "-B",
+    "-DskipTests",
+    "package"
+  ],
+  "scope": "Two fresh paths on one host. Tests skipped in these two packaging checks.",
+  "results": [
+    {
+      "location": "first",
+      "startedUTC": 1798023402,
+      "entries": 563,
+      "bytes": 64021689,
+      "sha256": "48346023f0db1f2a590bbfe2b53b20f1716578df40e0155607163f90009fba1c",
+      "differentFromTested": []
+    },
+    {
+      "location": "another-location",
+      "startedUTC": 1798023439,
+      "entries": 563,
+      "bytes": 64021689,
+      "sha256": "48346023f0db1f2a590bbfe2b53b20f1716578df40e0155607163f90009fba1c",
+      "differentFromTested": []
+    }
+  ],
+  "sameAsTested": true,
+  "sameArchive": true
+}

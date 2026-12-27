@@ -25,6 +25,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--jar', type=Path, help='直接使用指定的运行包，跳过自动构建')
     parser.add_argument('--port', type=int, default=8080)
+    parser.add_argument('--core-teaching', action='store_true', help='使用双入口教学首页，锁定已建课程的名称和代码')
     options = parser.parse_args()
     jar = options.jar.resolve() if options.jar else demo_jar()
     if not jar.is_file():
@@ -33,7 +34,8 @@ def main():
         parser.error('端口必须在 1 到 65535 之间')
     assert_runtime_fixture_free(jar)
     print(f'本地教学演示 http://127.0.0.1:{options.port}/  停止后清空本次数据', flush=True)
-    return subprocess.call(['java', *TEST_JVM_OPTIONS, '-jar', str(jar), *fixture_args(),
+    teaching_args = ['--app.core-teaching=true'] if options.core_teaching else []
+    return subprocess.call(['java', *TEST_JVM_OPTIONS, '-jar', str(jar), *fixture_args(), *teaching_args,
                             '--server.address=127.0.0.1', f'--server.port={options.port}'],
                            env=server_env(os.environ, True), cwd=BACKEND)
 

@@ -1,0 +1,83 @@
+{
+  "jar": "bb7ae47cb43280e0ee86238da184101a8df402c298590b8c13a8d607b8bcc14e",
+  "fixture": "077c9cbbb50b955ff35a53e11c7984a8236797f29d756623b3992cb2a6d09880",
+  "script": "122ce293f1c5269556a46376424a9417d5ff79357daa82fdee72aa112974cc45",
+  "engine": "msedge",
+  "browser": "159.0.4402.72",
+  "playwright": "1.65.1",
+  "utc": "2026-12-23T19:04:38+00:00",
+  "db": "H2",
+  "teacher": {
+    "role": "TEACHER",
+    "progressRows": 5,
+    "shot": "bb1084495f698605fe4d6f036c793728588be53264b53f097e19ba34a4d36eda",
+    "route": "/teacher/dashboard",
+    "gets": [
+      [
+        "/api/auth/options",
+        200
+      ],
+      [
+        "/api/me",
+        200
+      ],
+      [
+        "/api/teacher/gradebook",
+        200
+      ],
+      [
+        "/api/campus/overview",
+        200
+      ]
+    ],
+    "errors": 0
+  },
+  "student": {
+    "role": "STUDENT",
+    "gradeTable": 0,
+    "reminder": "学期成绩",
+    "shot": "ca0329b0870d39345d69709fec87c34eaaff6831c06a2d038bb7cbe81cf57875",
+    "route": "/student/today",
+    "gets": [
+      [
+        "/api/me",
+        200
+      ],
+      [
+        "/api/campus/overview",
+        200
+      ],
+      [
+        "/api/student/courses",
+        200
+      ]
+    ],
+    "followUp": {
+      "route": "/student/grades",
+      "gets": [
+        [
+          "/api/student/courses",
+          200
+        ],
+        [
+          "/api/student/me",
+          200
+        ],
+        [
+          "/api/campus/notices",
+          200
+        ]
+      ],
+      "count": 4,
+      "statuses": [
+        "未公布",
+        "未公布",
+        "未通过",
+        "未通过"
+      ],
+      "affiliation": true,
+      "shot": "56df692ad2a0d2a8843c778ee8eb7a484539e04c5790cf18854441dc18379162"
+    },
+    "errors": 0
+  }
+}

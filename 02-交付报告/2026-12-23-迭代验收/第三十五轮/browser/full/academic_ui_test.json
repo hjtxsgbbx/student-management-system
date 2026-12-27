@@ -1,0 +1,39 @@
+{
+  "sha256": "d75f6747d23dbf2d7588247eb8e4adc51d9d33b495b1a3905f1fbe0f323b89d3",
+  "suite": "academic_ui_test",
+  "returnCode": 0,
+  "complete": true,
+  "python": "3.12.8",
+  "playwright": "1.58.0",
+  "pytest": "8.3.4",
+  "requestedChannel": "chromium",
+  "isolatedBrowserPath": true,
+  "utc": "2026-12-24T00:08:10+00:00",
+  "cases": [
+    {
+      "case": "test_academic_journeys",
+      "seconds": "44.677",
+      "state": "passed"
+    },
+    {
+      "case": "test_teachers_review_changes_before_writing",
+      "seconds": "42.978",
+      "state": "passed"
+    },
+    {
+      "case": "test_rescheduled_session_requires_reselection_before_request",
+      "seconds": "38.809",
+      "state": "passed"
+    },
+    {
+      "case": "test_protected_class_requires_explicit_release",
+      "seconds": "28.708",
+      "state": "passed"
+    },
+    {
+      "case": "test_roster_history_protects_old_tabs",
+      "seconds": "48.684",
+      "state": "passed"
+    }
+  ]
+}

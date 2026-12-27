@@ -1,7 +1,10 @@
 package com.example.sms.directory;
 
 import com.example.sms.common.ApiException;
+import com.example.sms.common.DisplayText;
+import com.example.sms.common.FieldErrors;
 import com.example.sms.common.IdGenerator;
+import com.example.sms.common.SearchPattern;
 import com.example.sms.common.Times;
 import com.example.sms.common.ValidationEx;
 import com.example.sms.directory.dto.ClassItem;
@@ -28,6 +31,7 @@ public class ClassService {
 
     private static final int DEFAULT_PAGE_SIZE = 5;
     private static final int MAX_PAGE_SIZE = 100;   // 防止 pageSize=1000000 这类请求
+    private static final int NAME_MAX = 100;
 
     private final SchoolClassMapper classMapper;
     private final StudentMapper studentMapper;
@@ -52,12 +56,9 @@ public class ClassService {
 
     @Transactional
     public SchoolClass create(String rawName) {
-        String name = trim(rawName);
-        if (name.isEmpty()) {
-            throw ValidationEx.field("name", rawName, "班级名称不能为空");
-        }
+        String name = className(rawName);
         if (classMapper.findByName(name) != null) {
-            throw ApiException.of(HttpStatus.CONFLICT, "NAME_TAKEN", "该班级名称已存在");
+            throw nameConflict("该班级名称已存在");
         }
 
         SchoolClass row = new SchoolClass();
@@ -71,8 +72,10 @@ public class ClassService {
                 classMapper.insert(row);
                 return row;
             } catch (DuplicateKeyException e) {
-                if (classMapper.findByName(name) != null) {
-                    throw ApiException.of(HttpStatus.CONFLICT, "NAME_TAKEN", "该班级名称已存在");
+                // MySQL 可重复读下，普通查询可能仍看不到刚刚占用该名称的事务。
+                if (!db.queryForList("SELECT class_id FROM school_class WHERE name = ? FOR UPDATE",
+                        String.class, name).isEmpty()) {
+                    throw nameConflict("该班级名称已存在");
                 }
                 if (attempt >= 5) {
                     throw e;
@@ -84,19 +87,21 @@ public class ClassService {
     /** 改名不改 classId：学生归属与课程分组都不动（P4 规则 7）。 */
     @Transactional
     public SchoolClass rename(String classId, String rawName) {
-        SchoolClass existing = requireClass(classId);
-        String name = trim(rawName);
-        if (name.isEmpty()) {
-            throw ValidationEx.field("name", rawName, "班级名称不能为空");
+        if (studentMapper.findClassByIdForUpdate(classId) == null) {
+            throw ApiException.of(HttpStatus.NOT_FOUND, "NOT_FOUND", "该班级已被删除");
         }
+        String name = className(rawName);
         SchoolClass sameName = classMapper.findByName(name);
         if (sameName != null && !sameName.getClassId().equals(classId)) {
-            throw ApiException.of(HttpStatus.CONFLICT, "NAME_TAKEN", "该班级名称已存在");
+            throw nameConflict("该班级名称已存在");
         }
 
-        classMapper.updateName(classId, name);
-        existing.setName(name);
-        return existing;
+        try {
+            classMapper.updateName(classId, name);
+        } catch (DuplicateKeyException e) {
+            throw nameConflict("该班级名称已存在");
+        }
+        return requireClass(classId);
     }
 
     /** 删除班级：仍有学生，或人数为 0 但被历史课程分组引用 → 拒绝（BR06）。 */
@@ -167,13 +172,14 @@ public class ClassService {
         String query = q == null || q.isBlank() ? null : q.trim();
         int size = pageSize == null || pageSize < 1
                 ? DEFAULT_PAGE_SIZE : Math.min(pageSize, MAX_PAGE_SIZE);
-        int total = studentMapper.countInClass(classId, query);
+        String pattern = SearchPattern.literal(query);
+        int total = studentMapper.countInClass(classId, pattern);
         // 页码夹到 [1, 总页数]，避免翻过头看到空列表却显示「第 9 / 2 页」
         int maxPage = Math.max(1, (total + size - 1) / size);
         int currentPage = page == null || page < 1 ? 1 : Math.min(page, maxPage);
         int offset = (currentPage - 1) * size;
 
-        List<Student> rows = studentMapper.searchInClass(classId, query, size, offset);
+        List<Student> rows = studentMapper.searchInClass(classId, pattern, size, offset);
 
         List<Map<String, Object>> items = new ArrayList<>();
         for (Student row : rows) {
@@ -214,7 +220,24 @@ public class ClassService {
         return clazz;
     }
 
-    private static String trim(String value) {
-        return value == null ? "" : value.trim();
+    private static String className(String value) {
+        if (value == null) {
+            throw ValidationEx.field("name", null, "班级名称不能为空");
+        }
+        String normalized = DisplayText.trim(value);
+        if (normalized.isEmpty()) {
+            throw nameConflict("班级名称不能为空");
+        }
+        // 与 H2 的 VARCHAR(100) 和浏览器的 String.length 一致，按 UTF-16 单元计数。
+        if (normalized.length() > NAME_MAX) {
+            String reason = "班级名称过长，最多 " + NAME_MAX + " 个长度单位（常用汉字占 1，表情通常占 2）";
+            throw ValidationEx.failed(reason, List.of(FieldErrors.of("name", reason)));
+        }
+        return normalized;
+    }
+
+    private static ApiException nameConflict(String reason) {
+        return ApiException.withDetails(HttpStatus.CONFLICT, "NAME_TAKEN", reason,
+                Map.of("fieldErrors", List.of(FieldErrors.of("name", reason))));
     }
 }

@@ -1,0 +1,79 @@
+{
+  "sha256": "46324fb9d6d62322064ec8ef0fcf4ca257f7c617dd48cf7bf3e29f21140748e1",
+  "suite": "score_editor_ui_test",
+  "returnCode": 0,
+  "complete": true,
+  "python": "3.12.8",
+  "playwright": "1.58.0",
+  "pytest": "8.3.4",
+  "requestedChannel": "chromium",
+  "isolatedBrowserPath": true,
+  "utc": "2026-12-23T14:46:07+00:00",
+  "cases": [
+    {
+      "case": "test_filters_invalid_input_undo_and_bulk_guard",
+      "seconds": "6.796",
+      "state": "passed"
+    },
+    {
+      "case": "test_batch_class_change_invalidates_previous_preview",
+      "seconds": "2.232",
+      "state": "passed"
+    },
+    {
+      "case": "test_paused_write_keeps_input_and_network_failure_is_recoverable",
+      "seconds": "2.233",
+      "state": "passed"
+    },
+    {
+      "case": "test_conflict_preview_preserves_draft_across_retry_and_confirmed_discard[1366]",
+      "seconds": "18.956",
+      "state": "passed"
+    },
+    {
+      "case": "test_conflict_preview_preserves_draft_across_retry_and_confirmed_discard[320]",
+      "seconds": "19.295",
+      "state": "passed"
+    },
+    {
+      "case": "test_conflict_preview_preserves_draft_across_retry_and_confirmed_discard[320x850]",
+      "seconds": "18.748",
+      "state": "passed"
+    },
+    {
+      "case": "test_conflict_preview_preserves_draft_across_retry_and_confirmed_discard[320x568]",
+      "seconds": "23.241",
+      "state": "passed"
+    },
+    {
+      "case": "test_two_reviewers_preserve_unrelated_changes_and_block_stale_publication",
+      "seconds": "3.116",
+      "state": "passed"
+    },
+    {
+      "case": "test_workflow_controls_are_reachable_without_horizontal_scroll[320]",
+      "seconds": "3.345",
+      "state": "passed"
+    },
+    {
+      "case": "test_workflow_controls_are_reachable_without_horizontal_scroll[390]",
+      "seconds": "2.899",
+      "state": "passed"
+    },
+    {
+      "case": "test_workflow_controls_are_reachable_without_horizontal_scroll[768]",
+      "seconds": "3.028",
+      "state": "passed"
+    },
+    {
+      "case": "test_workflow_controls_are_reachable_without_horizontal_scroll[1366]",
+      "seconds": "3.063",
+      "state": "passed"
+    },
+    {
+      "case": "test_incomplete_sheet_identifies_student_and_recovers_from_hidden_row",
+      "seconds": "2.319",
+      "state": "passed"
+    }
+  ]
+}

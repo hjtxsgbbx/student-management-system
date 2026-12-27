@@ -1,0 +1,181 @@
+{
+  "started": "2026-12-23T18:44:57.191291+08:00",
+  "jarSha256": "1d00dab1236edb653659e898fc9b473161f07ad8a30aee2b3932cffa506aed12",
+  "plan": {
+    "year": 2038,
+    "anchor": "2038-01-04",
+    "shiftWeeks": 574,
+    "dates": {
+      "2026-09-01": "2037-09-01",
+      "2027-01-31": "2038-01-31",
+      "2026-12-14": "2037-12-14",
+      "2026-12-15": "2037-12-15",
+      "2027-01-08": "2038-01-08",
+      "2027-01-12": "2038-01-12",
+      "2027-01-19": "2038-01-19",
+      "2027-01-26": "2038-01-26"
+    },
+    "sha256": {
+      "teaching-fixture.sql": {
+        "original": "077c9cbbb50b955ff35a53e11c7984a8236797f29d756623b3992cb2a6d09880",
+        "shifted": "d7467012fc9e7750628d621f91009979d117f08d01bd898505057537e5adb55b"
+      },
+      "real9.py": {
+        "original": "e65ac78a0cad714433159a0655edbc5c4d56a796cddbc9f72ff6ce764e861331",
+        "shifted": "0beadddfcf6d056ac344b5cba25e6807fb5a9df4665b61322b0325cbef48b2b6"
+      },
+      "keys9.py": {
+        "original": "204f0217c78ef9ac54247c0a164434889e1ee93bed85f104dd4e6eba2a6f6d61",
+        "shifted": "c01ad75d51ef8e4a493cbe7afefc23aad20dfc606e0d0b281aeb0a91ebb46f8d"
+      },
+      "tied.py": {
+        "original": "a7adb9c8affca177828d195ff07128777405d329b41939911f918fd8ed49c485",
+        "shifted": "0a4c978db73268a8bf71276b20575586b7f5321591641ff6c33d4e95fd8148ef"
+      }
+    }
+  },
+  "real9": {
+    "morning": {
+      "dates": [
+        "2038-01-04",
+        "2038-01-11",
+        "2038-01-18",
+        "2038-01-25"
+      ],
+      "combinations": 5472,
+      "optimum": [
+        165,
+        1,
+        [
+          600,
+          660,
+          660,
+          660
+        ]
+      ],
+      "blockedWeek": null
+    },
+    "afternoon": {
+      "dates": [
+        "2038-01-05",
+        "2038-01-12",
+        "2038-01-19",
+        "2038-01-26"
+      ],
+      "combinations": 2160,
+      "optimum": [
+        285,
+        0,
+        [
+          720,
+          720,
+          720,
+          720
+        ]
+      ],
+      "blockedWeek": null
+    },
+    "blocked-2": {
+      "dates": [
+        "2038-01-06",
+        "2038-01-13",
+        "2038-01-20",
+        "2038-01-27"
+      ],
+      "combinations": 0,
+      "optimum": null,
+      "blockedWeek": 2
+    },
+    "blocked-4": {
+      "dates": [
+        "2038-01-07",
+        "2038-01-14",
+        "2038-01-21",
+        "2038-01-28"
+      ],
+      "combinations": 0,
+      "optimum": null,
+      "blockedWeek": 4
+    }
+  },
+  "keys9": [
+    {
+      "courseId": "crs_01",
+      "roomId": "rm_a",
+      "date": "2038-01-12",
+      "start": "10:30",
+      "end": "12:00"
+    },
+    {
+      "courseId": "crs_01",
+      "roomId": "rm_a",
+      "date": "2038-01-19",
+      "start": "07:30",
+      "end": "09:00"
+    },
+    {
+      "courseId": "crs_01",
+      "roomId": "rm_a",
+      "date": "2038-01-26",
+      "start": "10:30",
+      "end": "12:00"
+    }
+  ],
+  "tied": [
+    [
+      "2038-01-12",
+      "07:30",
+      "09:00",
+      "rm_a"
+    ],
+    [
+      "2038-01-19",
+      "07:30",
+      "09:00",
+      "rm_a"
+    ],
+    [
+      "2038-01-26",
+      "07:30",
+      "09:00",
+      "rm_a"
+    ]
+  ],
+  "edge": {
+    "real9": "159.0.4402.72",
+    "keys9": "159.0.4402.72",
+    "tied": "159.0.4402.72"
+  },
+  "filesSha256": {
+    "real9/real9.json": "376e039c18c1e6996053d078843953703fc27b9231bd5677161eb2186b2e1f6d",
+    "real9/afternoon.png": "9c9a53ba70acfc73013e8076b0b4da3e5bb1aa8932e49bc1c260b2d043652c88",
+    "real9/blocked-2.png": "8d41cb859f91ac0d48a02cb66b982c96dd51b6413e4db795392067453dc8972e",
+    "real9/blocked-4.png": "ee0e54066a3eb62d59cc0a58b2457f35bf42b9dce31e6b7e8b46e861e0f5f939",
+    "real9/morning.png": "73205e7d43bdf1710e00b528200decdec6e5ec90bb7a28167beafd10c5f9697c",
+    "keys9/keys9.json": "e3a44880620b1a31d9c2a1ed6915af8e9e64472a98d0adc50bb62780c313620e",
+    "keys9/01-submit.png": "cff5ea04e12e8702d6f77f89efa4dd6da616f5e6ce02654d6176b3221d27b389",
+    "keys9/02-receipt.png": "68666b9822c9f4d86bf5aada160d8abaaf1cd77fdb40cf052b12b2fc8728990f",
+    "keys9/03-note.png": "f6352a4857ef73c1c8ebc60326fbdd47b1f2ed14fb8d5da1640c3984a9c43258",
+    "keys9/04-approve.png": "cde1eeaacbadf2689a51f7cb80374507fcd8125a0f02675264117cc0b2822407",
+    "keys9/05-approval-blocked.png": "a51099e0b0bcb4fedfa0b85851700bc223390eb8bf63474799b9619c8a3efc52",
+    "keys9/06-reject-note.png": "90c89755498dc0ee7f3e55c828ca6a22aa64601180800a134bf55f9563579869",
+    "keys9/07-reject.png": "059403bee1d694158146723aa3005e3aa136770f7ed8c6c74b6887a84b32f568",
+    "keys9/08-rejected.png": "1453c37d92c1ebe9af8c4f9e91371c203a989fcfae37281845fd16e4d42401c8",
+    "keys9/09-check.png": "c0b2d566138a984523903a648c9a0abb78118ba29ee9d680354e7d7d49bc91ad",
+    "keys9/10-preview.png": "b3890b9446150252eab34ea91aea0822ec74ea1eb89babbcd124fb2d64e2183f",
+    "keys9/11-reason.png": "5eabfc5eb16d4613ea8765ed310c97fd69acd6d2de8a292dcc907826822f33b4",
+    "keys9/12-submit.png": "ac117c1e69515b3665cd6ca9073d86b5987d2b2f192fc338e819e6ff309d77ae",
+    "keys9/13-retry-blocked.png": "df925ab34c74d05be85da5158bb9814b18e0b7aac703b8741b8e750436b03aea",
+    "keys9/14-preview.png": "0517e0a528042d8d57209e2f02b6a76665e901a0ba022853ffd42b01fa61fc95",
+    "keys9/15-reason.png": "35f7035f5211c33f76851b3b90f15c4c70d31cfc02c07455bc209e1d09caa91a",
+    "keys9/16-submit.png": "a408be1035de3d9eb11069ed5262ac37c6aa9b5a85e12f00dcedd90e93d44346",
+    "keys9/17-resubmitted.png": "3edd145b186c27b5040d18a3707c4f7007324635e02e2c0cfbe842e0a560aea0",
+    "keys9/18-approve-note.png": "330a877e8f887bbc1a9b4a25db5ad68b69197960335cc4a43ca90e79c81e51c6",
+    "keys9/19-approve.png": "08d3a4526fde0cd2635a853dcbc79b62ba9255e84d5d72fc071cc540d8208ec3",
+    "keys9/20-approved.png": "e33e702d95a9fb15d1b0fca06d50291d4235015057676682e8ebe49d0a2ef5ec",
+    "keys9/21-origin.png": "3cf3d8d585fb5af0d1390c54a8fa2381f86ae4a852056ade3726d2db5aec4db0",
+    "keys9/22-original.png": "8610b4cf1a5cb7f11c07396a664a59ae73addc77068d17093de4c4ddf2bddc09",
+    "tied/tied.json": "b1fa1edae6ec2098ca3b5297420f06cfe75c02b1ec5743ebd22390796c18d889",
+    "tied/three.png": "6dc77356c81e8f37513efb24fdb38a994e762b475a6bf27224adb82848827ca4"
+  }
+}

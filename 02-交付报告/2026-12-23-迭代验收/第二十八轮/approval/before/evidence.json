@@ -1,0 +1,799 @@
+{
+  "jar": "da6b16a6d3211c572801bb798a9dc6a82df7f4e2805c3a1d1aed53e8c8430380",
+  "scripts": {
+    "run.py": "cb61a164c8c74f807967b218c2fede263cf3cc9090368ae15a64e27205de37d9",
+    "sample.py": "28c4d1732880bbc0c3f8dfa75ad9a560a3bb282d9e51921f6516ab824915b6a4"
+  },
+  "fixture": "25abbd017fd1f820f4955fd7acbb55c8640b7cb3d865f1abdc9f8c9deacb4e10",
+  "store": "H2",
+  "engine": "msedge",
+  "browser": "159.0.4402.72",
+  "utc": "2026-12-23T18:28:19+00:00",
+  "pageErrors": 0,
+  "cases": {
+    "六月首条": {
+      "code": "LOOK-28A",
+      "course": "50647202a5949b9e787a6f0b355fd923c3b1504088ea125c71ec7bfce7d14d91",
+      "dates": [
+        "2097-06-01",
+        "2097-06-08",
+        "2097-06-15"
+      ],
+      "approvedDates": null,
+      "application": "da6a9dba3eae7addde4378ae40fa24b07c82f9f1842169e967b7253ef24b3056",
+      "approval": "e0682685cefdf45319b2d48eedce6a44558b7b5bb41383b72663d897608b664f",
+      "timetable": [
+        "6ddf0807d2900d90c9701e03b7868cb9184d8398f6b506775785160fb91d76d7",
+        "bf047204f28732c56869d590dcfedc87fa7240273083c77dd6e8b240186ce864",
+        "c6671fb34b3d66956e50e58a730cd1906da4daa8efeed47bc8f8fc04d6174b60"
+      ]
+    },
+    "五月第二条": {
+      "code": "LOOK-28A",
+      "course": "50647202a5949b9e787a6f0b355fd923c3b1504088ea125c71ec7bfce7d14d91",
+      "dates": [
+        "2097-05-04",
+        "2097-05-11",
+        "2097-05-18"
+      ],
+      "approvedDates": null,
+      "application": "8bc98ba993366406574c50c2d367648a867b947578eae7f9dc31b791a557a1b5",
+      "approval": "b282edbb2588fc9db7001d782b55cb2908937bad78260d2775cadcecede86405",
+      "timetable": [
+        "4479cf397289883f73d3fa87ae7138a161d4187747fd03c8b5096e3f3b87e921",
+        "ecdbde0513cc41713e3ce2b166b3c114dfecd2f3b9d5ad94bc6aa0a43f081fe8",
+        "c37ad0dc306d9b251efab07e3f66d00e5a90ac4423e4cb9cc73c6a221462bd1e"
+      ]
+    },
+    "四月单周": {
+      "code": "LOOK-28B",
+      "course": "38d786d53f424736492815b94fea1fd00558b1a93128f034e5227af67a2cae7b",
+      "dates": [
+        "2097-04-06"
+      ],
+      "approvedDates": null,
+      "application": "68d49e5439e00840e449842c5429adfb039daee203c53eb7f70812d6767f8d5e",
+      "approval": "b795708e8297a392096bb43ce6cf394bc9a82b913f26df79d3582743f7befc98",
+      "timetable": [
+        "fb26ee11eb826ef2a7871c47f69a279537a07baecbd4234f7c551e8e054c2036"
+      ]
+    },
+    "三月跨页": {
+      "code": "LOOK-28A",
+      "course": "50647202a5949b9e787a6f0b355fd923c3b1504088ea125c71ec7bfce7d14d91",
+      "dates": [
+        "2097-03-02",
+        "2097-03-09",
+        "2097-03-16"
+      ],
+      "approvedDates": null,
+      "application": "fe9b332342aaa1b0573db485f21bb2755faabdac5f22f3809849978bc5a5c997",
+      "approval": "9b3defc96599862c6dabd25f81e5316538df14962118bc6f4a33144f49fe7928",
+      "timetable": [
+        "437c28404835685be10672243ddf32bcafe803aaae96dcf0496d641a6002a3be",
+        "e93355561e94fe70ee1bc008b395d6525344719937f0728ea8a82968355c3302",
+        "5496f5808578c300512fb4f87c51d0eeacb25963781dd62ced2b7513210bbe19"
+      ]
+    }
+  },
+  "samples": [
+    {
+      "width": 320,
+      "events": [
+        {
+          "page": 1,
+          "term": "2097-05-11",
+          "status": "本页匹配 2 条",
+          "disabled": false,
+          "invalid": null,
+          "hits": [
+            {
+              "action": "enter",
+              "label": "六月首条",
+              "sent": "da6a9dba3eae7addde4378ae40fa24b07c82f9f1842169e967b7253ef24b3056",
+              "application": "da6a9dba3eae7addde4378ae40fa24b07c82f9f1842169e967b7253ef24b3056",
+              "approval": "e0682685cefdf45319b2d48eedce6a44558b7b5bb41383b72663d897608b664f",
+              "sessions": [
+                "6ddf0807d2900d90c9701e03b7868cb9184d8398f6b506775785160fb91d76d7",
+                "bf047204f28732c56869d590dcfedc87fa7240273083c77dd6e8b240186ce864",
+                "c6671fb34b3d66956e50e58a730cd1906da4daa8efeed47bc8f8fc04d6174b60"
+              ],
+              "status": 200,
+              "returned": true
+            }
+          ]
+        },
+        {
+          "page": 1,
+          "term": "20970511",
+          "status": "本页没有匹配的已通过补课",
+          "disabled": true,
+          "invalid": null,
+          "hits": []
+        },
+        {
+          "page": 1,
+          "term": "2097-12-24",
+          "status": "本页匹配 3 条",
+          "disabled": false,
+          "invalid": null,
+          "hits": [
+            {
+              "action": "enter",
+              "label": "六月首条",
+              "sent": "da6a9dba3eae7addde4378ae40fa24b07c82f9f1842169e967b7253ef24b3056",
+              "application": "da6a9dba3eae7addde4378ae40fa24b07c82f9f1842169e967b7253ef24b3056",
+              "approval": "e0682685cefdf45319b2d48eedce6a44558b7b5bb41383b72663d897608b664f",
+              "sessions": [
+                "6ddf0807d2900d90c9701e03b7868cb9184d8398f6b506775785160fb91d76d7",
+                "bf047204f28732c56869d590dcfedc87fa7240273083c77dd6e8b240186ce864",
+                "c6671fb34b3d66956e50e58a730cd1906da4daa8efeed47bc8f8fc04d6174b60"
+              ],
+              "status": 200,
+              "returned": true
+            }
+          ]
+        },
+        {
+          "page": 1,
+          "term": "2097-02-29",
+          "status": "本页匹配 3 条",
+          "disabled": false,
+          "invalid": null,
+          "hits": [
+            {
+              "action": "enter",
+              "label": "六月首条",
+              "sent": "da6a9dba3eae7addde4378ae40fa24b07c82f9f1842169e967b7253ef24b3056",
+              "application": "da6a9dba3eae7addde4378ae40fa24b07c82f9f1842169e967b7253ef24b3056",
+              "approval": "e0682685cefdf45319b2d48eedce6a44558b7b5bb41383b72663d897608b664f",
+              "sessions": [
+                "6ddf0807d2900d90c9701e03b7868cb9184d8398f6b506775785160fb91d76d7",
+                "bf047204f28732c56869d590dcfedc87fa7240273083c77dd6e8b240186ce864",
+                "c6671fb34b3d66956e50e58a730cd1906da4daa8efeed47bc8f8fc04d6174b60"
+              ],
+              "status": 200,
+              "returned": true
+            }
+          ]
+        },
+        {
+          "page": 1,
+          "term": "2097-12-29",
+          "status": "本页没有匹配的已通过补课",
+          "disabled": true,
+          "invalid": null,
+          "hits": []
+        },
+        {
+          "page": 1,
+          "term": "2097-04-06",
+          "status": "本页匹配 1 条",
+          "disabled": false,
+          "invalid": null,
+          "hits": [
+            {
+              "action": "enter",
+              "label": "四月单周",
+              "sent": "68d49e5439e00840e449842c5429adfb039daee203c53eb7f70812d6767f8d5e",
+              "application": "68d49e5439e00840e449842c5429adfb039daee203c53eb7f70812d6767f8d5e",
+              "approval": "b795708e8297a392096bb43ce6cf394bc9a82b913f26df79d3582743f7befc98",
+              "sessions": [
+                "fb26ee11eb826ef2a7871c47f69a279537a07baecbd4234f7c551e8e054c2036"
+              ],
+              "status": 200,
+              "returned": true
+            }
+          ]
+        },
+        {
+          "page": 1,
+          "term": "2097-06-15",
+          "status": "本页匹配 1 条",
+          "disabled": false,
+          "invalid": null,
+          "hits": [
+            {
+              "action": "enter",
+              "label": "六月首条",
+              "sent": "da6a9dba3eae7addde4378ae40fa24b07c82f9f1842169e967b7253ef24b3056",
+              "application": "da6a9dba3eae7addde4378ae40fa24b07c82f9f1842169e967b7253ef24b3056",
+              "approval": "e0682685cefdf45319b2d48eedce6a44558b7b5bb41383b72663d897608b664f",
+              "sessions": [
+                "6ddf0807d2900d90c9701e03b7868cb9184d8398f6b506775785160fb91d76d7",
+                "bf047204f28732c56869d590dcfedc87fa7240273083c77dd6e8b240186ce864",
+                "c6671fb34b3d66956e50e58a730cd1906da4daa8efeed47bc8f8fc04d6174b60"
+              ],
+              "status": 200,
+              "returned": true
+            }
+          ]
+        },
+        {
+          "page": 1,
+          "term": "20970229",
+          "status": "本页没有匹配的已通过补课",
+          "disabled": true,
+          "invalid": null,
+          "hits": []
+        },
+        {
+          "page": 1,
+          "term": "20970406",
+          "status": "本页没有匹配的已通过补课",
+          "disabled": true,
+          "invalid": null,
+          "hits": []
+        },
+        {
+          "page": 1,
+          "term": "#2097-12-24",
+          "status": "本页没有匹配的已通过补课",
+          "disabled": true,
+          "invalid": null,
+          "hits": []
+        },
+        {
+          "page": 1,
+          "term": "明德楼 302",
+          "status": "本页匹配 2 条",
+          "disabled": false,
+          "invalid": null,
+          "hits": [
+            {
+              "action": "enter",
+              "label": "六月首条",
+              "sent": "da6a9dba3eae7addde4378ae40fa24b07c82f9f1842169e967b7253ef24b3056",
+              "application": "da6a9dba3eae7addde4378ae40fa24b07c82f9f1842169e967b7253ef24b3056",
+              "approval": "e0682685cefdf45319b2d48eedce6a44558b7b5bb41383b72663d897608b664f",
+              "sessions": [
+                "6ddf0807d2900d90c9701e03b7868cb9184d8398f6b506775785160fb91d76d7",
+                "bf047204f28732c56869d590dcfedc87fa7240273083c77dd6e8b240186ce864",
+                "c6671fb34b3d66956e50e58a730cd1906da4daa8efeed47bc8f8fc04d6174b60"
+              ],
+              "status": 200,
+              "returned": true
+            }
+          ]
+        },
+        {
+          "page": 1,
+          "term": "look-28b",
+          "status": "本页匹配 1 条",
+          "disabled": false,
+          "invalid": null,
+          "hits": [
+            {
+              "action": "enter",
+              "label": "四月单周",
+              "sent": "68d49e5439e00840e449842c5429adfb039daee203c53eb7f70812d6767f8d5e",
+              "application": "68d49e5439e00840e449842c5429adfb039daee203c53eb7f70812d6767f8d5e",
+              "approval": "b795708e8297a392096bb43ce6cf394bc9a82b913f26df79d3582743f7befc98",
+              "sessions": [
+                "fb26ee11eb826ef2a7871c47f69a279537a07baecbd4234f7c551e8e054c2036"
+              ],
+              "status": 200,
+              "returned": true
+            }
+          ]
+        },
+        {
+          "page": 1,
+          "term": "38d786d53f424736492815b94fea1fd00558b1a93128f034e5227af67a2cae7b",
+          "status": "本页匹配 1 条",
+          "disabled": false,
+          "invalid": null,
+          "hits": [
+            {
+              "action": "enter",
+              "label": "四月单周",
+              "sent": "68d49e5439e00840e449842c5429adfb039daee203c53eb7f70812d6767f8d5e",
+              "application": "68d49e5439e00840e449842c5429adfb039daee203c53eb7f70812d6767f8d5e",
+              "approval": "b795708e8297a392096bb43ce6cf394bc9a82b913f26df79d3582743f7befc98",
+              "sessions": [
+                "fb26ee11eb826ef2a7871c47f69a279537a07baecbd4234f7c551e8e054c2036"
+              ],
+              "status": 200,
+              "returned": true
+            }
+          ]
+        },
+        {
+          "page": 1,
+          "term": "分周实验",
+          "status": "本页匹配 3 条",
+          "disabled": false,
+          "invalid": null,
+          "hits": [
+            {
+              "action": "enter",
+              "label": "六月首条",
+              "sent": "da6a9dba3eae7addde4378ae40fa24b07c82f9f1842169e967b7253ef24b3056",
+              "application": "da6a9dba3eae7addde4378ae40fa24b07c82f9f1842169e967b7253ef24b3056",
+              "approval": "e0682685cefdf45319b2d48eedce6a44558b7b5bb41383b72663d897608b664f",
+              "sessions": [
+                "6ddf0807d2900d90c9701e03b7868cb9184d8398f6b506775785160fb91d76d7",
+                "bf047204f28732c56869d590dcfedc87fa7240273083c77dd6e8b240186ce864",
+                "c6671fb34b3d66956e50e58a730cd1906da4daa8efeed47bc8f8fc04d6174b60"
+              ],
+              "status": 200,
+              "returned": true
+            },
+            {
+              "action": "next",
+              "label": "五月第二条",
+              "sent": "8bc98ba993366406574c50c2d367648a867b947578eae7f9dc31b791a557a1b5",
+              "application": "8bc98ba993366406574c50c2d367648a867b947578eae7f9dc31b791a557a1b5",
+              "approval": "b282edbb2588fc9db7001d782b55cb2908937bad78260d2775cadcecede86405",
+              "sessions": [
+                "4479cf397289883f73d3fa87ae7138a161d4187747fd03c8b5096e3f3b87e921",
+                "ecdbde0513cc41713e3ce2b166b3c114dfecd2f3b9d5ad94bc6aa0a43f081fe8",
+                "c37ad0dc306d9b251efab07e3f66d00e5a90ac4423e4cb9cc73c6a221462bd1e"
+              ],
+              "status": 200,
+              "returned": true
+            },
+            {
+              "action": "prev",
+              "label": "六月首条",
+              "sent": "da6a9dba3eae7addde4378ae40fa24b07c82f9f1842169e967b7253ef24b3056",
+              "application": "da6a9dba3eae7addde4378ae40fa24b07c82f9f1842169e967b7253ef24b3056",
+              "approval": "e0682685cefdf45319b2d48eedce6a44558b7b5bb41383b72663d897608b664f",
+              "sessions": [
+                "6ddf0807d2900d90c9701e03b7868cb9184d8398f6b506775785160fb91d76d7",
+                "bf047204f28732c56869d590dcfedc87fa7240273083c77dd6e8b240186ce864",
+                "c6671fb34b3d66956e50e58a730cd1906da4daa8efeed47bc8f8fc04d6174b60"
+              ],
+              "status": 200,
+              "returned": true
+            }
+          ]
+        },
+        {
+          "page": 2,
+          "term": "分周实验",
+          "status": "本页匹配 1 条",
+          "disabled": false,
+          "invalid": null,
+          "hits": [
+            {
+              "action": "enter",
+              "label": "三月跨页",
+              "sent": "fe9b332342aaa1b0573db485f21bb2755faabdac5f22f3809849978bc5a5c997",
+              "application": "fe9b332342aaa1b0573db485f21bb2755faabdac5f22f3809849978bc5a5c997",
+              "approval": "9b3defc96599862c6dabd25f81e5316538df14962118bc6f4a33144f49fe7928",
+              "sessions": [
+                "437c28404835685be10672243ddf32bcafe803aaae96dcf0496d641a6002a3be",
+                "e93355561e94fe70ee1bc008b395d6525344719937f0728ea8a82968355c3302",
+                "5496f5808578c300512fb4f87c51d0eeacb25963781dd62ced2b7513210bbe19"
+              ],
+              "status": 200,
+              "returned": true
+            }
+          ]
+        },
+        {
+          "page": 2,
+          "term": "2097-03-09",
+          "status": "本页匹配 1 条",
+          "disabled": false,
+          "invalid": null,
+          "hits": [
+            {
+              "action": "enter",
+              "label": "三月跨页",
+              "sent": "fe9b332342aaa1b0573db485f21bb2755faabdac5f22f3809849978bc5a5c997",
+              "application": "fe9b332342aaa1b0573db485f21bb2755faabdac5f22f3809849978bc5a5c997",
+              "approval": "9b3defc96599862c6dabd25f81e5316538df14962118bc6f4a33144f49fe7928",
+              "sessions": [
+                "437c28404835685be10672243ddf32bcafe803aaae96dcf0496d641a6002a3be",
+                "e93355561e94fe70ee1bc008b395d6525344719937f0728ea8a82968355c3302",
+                "5496f5808578c300512fb4f87c51d0eeacb25963781dd62ced2b7513210bbe19"
+              ],
+              "status": 200,
+              "returned": true
+            }
+          ]
+        },
+        {
+          "page": 1,
+          "term": "2097-03-09",
+          "status": "本页没有匹配的已通过补课",
+          "disabled": true,
+          "invalid": null,
+          "hits": []
+        },
+        {
+          "page": 1,
+          "term": "2097-05-11",
+          "status": "本页匹配 2 条",
+          "disabled": false,
+          "invalid": null,
+          "hits": [
+            {
+              "action": "enter",
+              "label": "六月首条",
+              "sent": "da6a9dba3eae7addde4378ae40fa24b07c82f9f1842169e967b7253ef24b3056",
+              "application": "da6a9dba3eae7addde4378ae40fa24b07c82f9f1842169e967b7253ef24b3056",
+              "approval": "e0682685cefdf45319b2d48eedce6a44558b7b5bb41383b72663d897608b664f",
+              "sessions": [
+                "6ddf0807d2900d90c9701e03b7868cb9184d8398f6b506775785160fb91d76d7",
+                "bf047204f28732c56869d590dcfedc87fa7240273083c77dd6e8b240186ce864",
+                "c6671fb34b3d66956e50e58a730cd1906da4daa8efeed47bc8f8fc04d6174b60"
+              ],
+              "status": 200,
+              "returned": true
+            }
+          ]
+        }
+      ],
+      "gets": 14,
+      "draftKept": true,
+      "refreshFocus": true,
+      "pagingFocus": true,
+      "screenshots": {
+        "320-date.png": "5eeafe7d533892f7cf6073452746efc2c2534376da7172326a4ddf9e650433db",
+        "320-focus.png": "5aaa7c9a439d7b0c917f2d50645a82b909dbbb7e51f412061bc0a1dde90637e2",
+        "320-compact.png": "fec722a2186b41805b966ee10915c86642983336e0c77163bf2a5c11bda3ad92"
+      }
+    },
+    {
+      "width": 1280,
+      "events": [
+        {
+          "page": 1,
+          "term": "2097-05-11",
+          "status": "本页匹配 2 条",
+          "disabled": false,
+          "invalid": null,
+          "hits": [
+            {
+              "action": "enter",
+              "label": "六月首条",
+              "sent": "da6a9dba3eae7addde4378ae40fa24b07c82f9f1842169e967b7253ef24b3056",
+              "application": "da6a9dba3eae7addde4378ae40fa24b07c82f9f1842169e967b7253ef24b3056",
+              "approval": "e0682685cefdf45319b2d48eedce6a44558b7b5bb41383b72663d897608b664f",
+              "sessions": [
+                "6ddf0807d2900d90c9701e03b7868cb9184d8398f6b506775785160fb91d76d7",
+                "bf047204f28732c56869d590dcfedc87fa7240273083c77dd6e8b240186ce864",
+                "c6671fb34b3d66956e50e58a730cd1906da4daa8efeed47bc8f8fc04d6174b60"
+              ],
+              "status": 200,
+              "returned": true
+            }
+          ]
+        },
+        {
+          "page": 1,
+          "term": "20970511",
+          "status": "本页没有匹配的已通过补课",
+          "disabled": true,
+          "invalid": null,
+          "hits": []
+        },
+        {
+          "page": 1,
+          "term": "2097-12-24",
+          "status": "本页匹配 3 条",
+          "disabled": false,
+          "invalid": null,
+          "hits": [
+            {
+              "action": "enter",
+              "label": "六月首条",
+              "sent": "da6a9dba3eae7addde4378ae40fa24b07c82f9f1842169e967b7253ef24b3056",
+              "application": "da6a9dba3eae7addde4378ae40fa24b07c82f9f1842169e967b7253ef24b3056",
+              "approval": "e0682685cefdf45319b2d48eedce6a44558b7b5bb41383b72663d897608b664f",
+              "sessions": [
+                "6ddf0807d2900d90c9701e03b7868cb9184d8398f6b506775785160fb91d76d7",
+                "bf047204f28732c56869d590dcfedc87fa7240273083c77dd6e8b240186ce864",
+                "c6671fb34b3d66956e50e58a730cd1906da4daa8efeed47bc8f8fc04d6174b60"
+              ],
+              "status": 200,
+              "returned": true
+            }
+          ]
+        },
+        {
+          "page": 1,
+          "term": "2097-02-29",
+          "status": "本页匹配 3 条",
+          "disabled": false,
+          "invalid": null,
+          "hits": [
+            {
+              "action": "enter",
+              "label": "六月首条",
+              "sent": "da6a9dba3eae7addde4378ae40fa24b07c82f9f1842169e967b7253ef24b3056",
+              "application": "da6a9dba3eae7addde4378ae40fa24b07c82f9f1842169e967b7253ef24b3056",
+              "approval": "e0682685cefdf45319b2d48eedce6a44558b7b5bb41383b72663d897608b664f",
+              "sessions": [
+                "6ddf0807d2900d90c9701e03b7868cb9184d8398f6b506775785160fb91d76d7",
+                "bf047204f28732c56869d590dcfedc87fa7240273083c77dd6e8b240186ce864",
+                "c6671fb34b3d66956e50e58a730cd1906da4daa8efeed47bc8f8fc04d6174b60"
+              ],
+              "status": 200,
+              "returned": true
+            }
+          ]
+        },
+        {
+          "page": 1,
+          "term": "2097-12-29",
+          "status": "本页没有匹配的已通过补课",
+          "disabled": true,
+          "invalid": null,
+          "hits": []
+        },
+        {
+          "page": 1,
+          "term": "2097-04-06",
+          "status": "本页匹配 1 条",
+          "disabled": false,
+          "invalid": null,
+          "hits": [
+            {
+              "action": "enter",
+              "label": "四月单周",
+              "sent": "68d49e5439e00840e449842c5429adfb039daee203c53eb7f70812d6767f8d5e",
+              "application": "68d49e5439e00840e449842c5429adfb039daee203c53eb7f70812d6767f8d5e",
+              "approval": "b795708e8297a392096bb43ce6cf394bc9a82b913f26df79d3582743f7befc98",
+              "sessions": [
+                "fb26ee11eb826ef2a7871c47f69a279537a07baecbd4234f7c551e8e054c2036"
+              ],
+              "status": 200,
+              "returned": true
+            }
+          ]
+        },
+        {
+          "page": 1,
+          "term": "2097-06-15",
+          "status": "本页匹配 1 条",
+          "disabled": false,
+          "invalid": null,
+          "hits": [
+            {
+              "action": "enter",
+              "label": "六月首条",
+              "sent": "da6a9dba3eae7addde4378ae40fa24b07c82f9f1842169e967b7253ef24b3056",
+              "application": "da6a9dba3eae7addde4378ae40fa24b07c82f9f1842169e967b7253ef24b3056",
+              "approval": "e0682685cefdf45319b2d48eedce6a44558b7b5bb41383b72663d897608b664f",
+              "sessions": [
+                "6ddf0807d2900d90c9701e03b7868cb9184d8398f6b506775785160fb91d76d7",
+                "bf047204f28732c56869d590dcfedc87fa7240273083c77dd6e8b240186ce864",
+                "c6671fb34b3d66956e50e58a730cd1906da4daa8efeed47bc8f8fc04d6174b60"
+              ],
+              "status": 200,
+              "returned": true
+            }
+          ]
+        },
+        {
+          "page": 1,
+          "term": "20970229",
+          "status": "本页没有匹配的已通过补课",
+          "disabled": true,
+          "invalid": null,
+          "hits": []
+        },
+        {
+          "page": 1,
+          "term": "20970406",
+          "status": "本页没有匹配的已通过补课",
+          "disabled": true,
+          "invalid": null,
+          "hits": []
+        },
+        {
+          "page": 1,
+          "term": "#2097-12-24",
+          "status": "本页没有匹配的已通过补课",
+          "disabled": true,
+          "invalid": null,
+          "hits": []
+        },
+        {
+          "page": 1,
+          "term": "明德楼 302",
+          "status": "本页匹配 2 条",
+          "disabled": false,
+          "invalid": null,
+          "hits": [
+            {
+              "action": "enter",
+              "label": "六月首条",
+              "sent": "da6a9dba3eae7addde4378ae40fa24b07c82f9f1842169e967b7253ef24b3056",
+              "application": "da6a9dba3eae7addde4378ae40fa24b07c82f9f1842169e967b7253ef24b3056",
+              "approval": "e0682685cefdf45319b2d48eedce6a44558b7b5bb41383b72663d897608b664f",
+              "sessions": [
+                "6ddf0807d2900d90c9701e03b7868cb9184d8398f6b506775785160fb91d76d7",
+                "bf047204f28732c56869d590dcfedc87fa7240273083c77dd6e8b240186ce864",
+                "c6671fb34b3d66956e50e58a730cd1906da4daa8efeed47bc8f8fc04d6174b60"
+              ],
+              "status": 200,
+              "returned": true
+            }
+          ]
+        },
+        {
+          "page": 1,
+          "term": "look-28b",
+          "status": "本页匹配 1 条",
+          "disabled": false,
+          "invalid": null,
+          "hits": [
+            {
+              "action": "enter",
+              "label": "四月单周",
+              "sent": "68d49e5439e00840e449842c5429adfb039daee203c53eb7f70812d6767f8d5e",
+              "application": "68d49e5439e00840e449842c5429adfb039daee203c53eb7f70812d6767f8d5e",
+              "approval": "b795708e8297a392096bb43ce6cf394bc9a82b913f26df79d3582743f7befc98",
+              "sessions": [
+                "fb26ee11eb826ef2a7871c47f69a279537a07baecbd4234f7c551e8e054c2036"
+              ],
+              "status": 200,
+              "returned": true
+            }
+          ]
+        },
+        {
+          "page": 1,
+          "term": "38d786d53f424736492815b94fea1fd00558b1a93128f034e5227af67a2cae7b",
+          "status": "本页匹配 1 条",
+          "disabled": false,
+          "invalid": null,
+          "hits": [
+            {
+              "action": "enter",
+              "label": "四月单周",
+              "sent": "68d49e5439e00840e449842c5429adfb039daee203c53eb7f70812d6767f8d5e",
+              "application": "68d49e5439e00840e449842c5429adfb039daee203c53eb7f70812d6767f8d5e",
+              "approval": "b795708e8297a392096bb43ce6cf394bc9a82b913f26df79d3582743f7befc98",
+              "sessions": [
+                "fb26ee11eb826ef2a7871c47f69a279537a07baecbd4234f7c551e8e054c2036"
+              ],
+              "status": 200,
+              "returned": true
+            }
+          ]
+        },
+        {
+          "page": 1,
+          "term": "分周实验",
+          "status": "本页匹配 3 条",
+          "disabled": false,
+          "invalid": null,
+          "hits": [
+            {
+              "action": "enter",
+              "label": "六月首条",
+              "sent": "da6a9dba3eae7addde4378ae40fa24b07c82f9f1842169e967b7253ef24b3056",
+              "application": "da6a9dba3eae7addde4378ae40fa24b07c82f9f1842169e967b7253ef24b3056",
+              "approval": "e0682685cefdf45319b2d48eedce6a44558b7b5bb41383b72663d897608b664f",
+              "sessions": [
+                "6ddf0807d2900d90c9701e03b7868cb9184d8398f6b506775785160fb91d76d7",
+                "bf047204f28732c56869d590dcfedc87fa7240273083c77dd6e8b240186ce864",
+                "c6671fb34b3d66956e50e58a730cd1906da4daa8efeed47bc8f8fc04d6174b60"
+              ],
+              "status": 200,
+              "returned": true
+            },
+            {
+              "action": "next",
+              "label": "五月第二条",
+              "sent": "8bc98ba993366406574c50c2d367648a867b947578eae7f9dc31b791a557a1b5",
+              "application": "8bc98ba993366406574c50c2d367648a867b947578eae7f9dc31b791a557a1b5",
+              "approval": "b282edbb2588fc9db7001d782b55cb2908937bad78260d2775cadcecede86405",
+              "sessions": [
+                "4479cf397289883f73d3fa87ae7138a161d4187747fd03c8b5096e3f3b87e921",
+                "ecdbde0513cc41713e3ce2b166b3c114dfecd2f3b9d5ad94bc6aa0a43f081fe8",
+                "c37ad0dc306d9b251efab07e3f66d00e5a90ac4423e4cb9cc73c6a221462bd1e"
+              ],
+              "status": 200,
+              "returned": true
+            },
+            {
+              "action": "prev",
+              "label": "六月首条",
+              "sent": "da6a9dba3eae7addde4378ae40fa24b07c82f9f1842169e967b7253ef24b3056",
+              "application": "da6a9dba3eae7addde4378ae40fa24b07c82f9f1842169e967b7253ef24b3056",
+              "approval": "e0682685cefdf45319b2d48eedce6a44558b7b5bb41383b72663d897608b664f",
+              "sessions": [
+                "6ddf0807d2900d90c9701e03b7868cb9184d8398f6b506775785160fb91d76d7",
+                "bf047204f28732c56869d590dcfedc87fa7240273083c77dd6e8b240186ce864",
+                "c6671fb34b3d66956e50e58a730cd1906da4daa8efeed47bc8f8fc04d6174b60"
+              ],
+              "status": 200,
+              "returned": true
+            }
+          ]
+        },
+        {
+          "page": 2,
+          "term": "分周实验",
+          "status": "本页匹配 1 条",
+          "disabled": false,
+          "invalid": null,
+          "hits": [
+            {
+              "action": "enter",
+              "label": "三月跨页",
+              "sent": "fe9b332342aaa1b0573db485f21bb2755faabdac5f22f3809849978bc5a5c997",
+              "application": "fe9b332342aaa1b0573db485f21bb2755faabdac5f22f3809849978bc5a5c997",
+              "approval": "9b3defc96599862c6dabd25f81e5316538df14962118bc6f4a33144f49fe7928",
+              "sessions": [
+                "437c28404835685be10672243ddf32bcafe803aaae96dcf0496d641a6002a3be",
+                "e93355561e94fe70ee1bc008b395d6525344719937f0728ea8a82968355c3302",
+                "5496f5808578c300512fb4f87c51d0eeacb25963781dd62ced2b7513210bbe19"
+              ],
+              "status": 200,
+              "returned": true
+            }
+          ]
+        },
+        {
+          "page": 2,
+          "term": "2097-03-09",
+          "status": "本页匹配 1 条",
+          "disabled": false,
+          "invalid": null,
+          "hits": [
+            {
+              "action": "enter",
+              "label": "三月跨页",
+              "sent": "fe9b332342aaa1b0573db485f21bb2755faabdac5f22f3809849978bc5a5c997",
+              "application": "fe9b332342aaa1b0573db485f21bb2755faabdac5f22f3809849978bc5a5c997",
+              "approval": "9b3defc96599862c6dabd25f81e5316538df14962118bc6f4a33144f49fe7928",
+              "sessions": [
+                "437c28404835685be10672243ddf32bcafe803aaae96dcf0496d641a6002a3be",
+                "e93355561e94fe70ee1bc008b395d6525344719937f0728ea8a82968355c3302",
+                "5496f5808578c300512fb4f87c51d0eeacb25963781dd62ced2b7513210bbe19"
+              ],
+              "status": 200,
+              "returned": true
+            }
+          ]
+        },
+        {
+          "page": 1,
+          "term": "2097-03-09",
+          "status": "本页没有匹配的已通过补课",
+          "disabled": true,
+          "invalid": null,
+          "hits": []
+        },
+        {
+          "page": 1,
+          "term": "2097-05-11",
+          "status": "本页匹配 2 条",
+          "disabled": false,
+          "invalid": null,
+          "hits": [
+            {
+              "action": "enter",
+              "label": "六月首条",
+              "sent": "da6a9dba3eae7addde4378ae40fa24b07c82f9f1842169e967b7253ef24b3056",
+              "application": "da6a9dba3eae7addde4378ae40fa24b07c82f9f1842169e967b7253ef24b3056",
+              "approval": "e0682685cefdf45319b2d48eedce6a44558b7b5bb41383b72663d897608b664f",
+              "sessions": [
+                "6ddf0807d2900d90c9701e03b7868cb9184d8398f6b506775785160fb91d76d7",
+                "bf047204f28732c56869d590dcfedc87fa7240273083c77dd6e8b240186ce864",
+                "c6671fb34b3d66956e50e58a730cd1906da4daa8efeed47bc8f8fc04d6174b60"
+              ],
+              "status": 200,
+              "returned": true
+            }
+          ]
+        }
+      ],
+      "gets": 14,
+      "draftKept": true,
+      "refreshFocus": true,
+      "pagingFocus": true,
+      "screenshots": {
+        "1280-date.png": "c33e778aabcf0d42edaede71a4746368871ea26509f4a9d2c3cb5b39e59a0170"
+      }
+    }
+  ]
+}

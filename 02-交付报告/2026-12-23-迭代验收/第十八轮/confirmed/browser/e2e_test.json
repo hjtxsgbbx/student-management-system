@@ -1,0 +1,69 @@
+{
+  "sha256": "c64d551e5bfd373036dc4e3af2fdde81ece1b1ffc8296bd346b0e9d843e3a59e",
+  "suite": "e2e_test",
+  "returnCode": 0,
+  "complete": true,
+  "python": "3.12.8",
+  "playwright": "1.58.0",
+  "pytest": "8.3.4",
+  "requestedChannel": "chromium",
+  "isolatedBrowserPath": true,
+  "utc": "2026-12-23T14:56:28+00:00",
+  "cases": [
+    {
+      "case": "test_login_lands_on_role_page",
+      "seconds": "3.478",
+      "state": "passed"
+    },
+    {
+      "case": "test_course_list_stats",
+      "seconds": "1.726",
+      "state": "passed"
+    },
+    {
+      "case": "test_workspace_null_vs_zero",
+      "seconds": "1.605",
+      "state": "passed"
+    },
+    {
+      "case": "test_guarded_route_redirects_to_login",
+      "seconds": "0.885",
+      "state": "passed"
+    },
+    {
+      "case": "test_demo_chain_save_confirm_then_student_sees_score",
+      "seconds": "3.353",
+      "state": "passed"
+    },
+    {
+      "case": "test_directory_create_class_then_empty_state",
+      "seconds": "2.914",
+      "state": "passed"
+    },
+    {
+      "case": "test_directory_name_conflict_inline",
+      "seconds": "2.178",
+      "state": "passed"
+    },
+    {
+      "case": "test_directory_search_no_match",
+      "seconds": "2.652",
+      "state": "passed"
+    },
+    {
+      "case": "test_directory_delete_rejected_shows_relation",
+      "seconds": "2.044",
+      "state": "passed"
+    },
+    {
+      "case": "test_switch_filter_does_not_refetch",
+      "seconds": "2.306",
+      "state": "passed"
+    },
+    {
+      "case": "test_student_can_register_then_lands_on_today",
+      "seconds": "1.891",
+      "state": "passed"
+    }
+  ]
+}

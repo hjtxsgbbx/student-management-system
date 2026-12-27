@@ -1,20 +1,33 @@
 package com.example.sms.directory;
 
-/** Shared input boundaries for preview and account creation. */
+import com.example.sms.common.DisplayText;
+import com.example.sms.common.ValidationEx;
+
+/** Shared input boundaries for preview, account creation and batch imports. */
 final class DirectoryFields {
-    private DirectoryFields() {
-    }
+    static final int ID_LENGTH = 32;
+    static final int SNO_LENGTH = 32;
+    static final int NAME_LENGTH = 64;
+
+    private DirectoryFields() {}
 
     static String normalize(String value) {
-        if (value == null) return "";
-        int start = 0;
-        int end = value.length();
-        while (start < end && isBoundary(value.charAt(start))) start++;
-        while (end > start && isBoundary(value.charAt(end - 1))) end--;
-        return value.substring(start, end);
+        return DisplayText.trim(value);
     }
 
-    private static boolean isBoundary(char value) {
-        return value <= ' ' || Character.isWhitespace(value);
+    static String required(String raw, String field, String label, String missing, int limit) {
+        String value = normalize(raw);
+        if (value.isEmpty()) throw ValidationEx.field(field, raw, missing);
+        if (tooLong(value, limit)) throw ValidationEx.field(field, raw, lengthMessage(label, limit));
+        return value;
+    }
+
+    static boolean tooLong(String value, int limit) {
+        // Match H2 VARCHAR and JavaScript String.length, including supplementary characters.
+        return value.length() > limit;
+    }
+
+    static String lengthMessage(String label, int limit) {
+        return label + "不能超过 " + limit + " 个长度单位（常用汉字占 1，生僻字可能占 2）";
     }
 }

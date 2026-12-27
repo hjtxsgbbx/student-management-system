@@ -5,6 +5,13 @@
    ============================================================ */
 
 const app = document.getElementById('app');
+// A failed optional shortcut script must not hide a saved approval or draft.
+if (typeof Interactions === 'undefined') {
+  window.Interactions = {
+    controls:()=>'', bind:()=>{}, modifierKey:key=>/Mac|iPhone|iPad/.test(navigator.platform)?'⌘'+key:'Ctrl+'+key,
+    feedback:()=>'<div class="notice warn" role="status">快捷导航未加载。仍可通过页面菜单操作，刷新可重试。</div>'
+  };
+}
 function resetClientSession() {
   FolioLive.stop();
   Store.live=null;
@@ -23,6 +30,11 @@ function resetClientSession() {
   document.getElementById('toast-host').replaceChildren();
 }
 
+// Use the verified identity for sign-in, registration and session changes in another tab.
+function openHome(role) {
+  go(role === 'ADMIN' ? '#/campus/home' : role === 'TEACHER' ? '#/teacher/dashboard' : '#/student/grades');
+}
+
 async function completeAuthentication(result, view) {
   if (!view.current()) return;
   if (!result?.user?.role) throw new Error('服务未返回有效登录，请重试。');
@@ -37,7 +49,7 @@ async function completeAuthentication(result, view) {
     if (me.role !== result.user.role || me.userId !== result.user.userId) throw new Error('登录账号已改变，请刷新页面。');
     Store.me = me;
     sessionEvents?.postMessage('opened');
-    go(me.role === 'ADMIN' ? '#/campus/home' : me.role === 'TEACHER' ? '#/teacher/dashboard' : '#/student/today');
+    openHome(me.role);
   } catch (error) {
     if (!identity.current()) return;
     resetClientSession();
@@ -75,6 +87,7 @@ window.navigation?.addEventListener('navigate', event => {
 function bindShell() {
   Volumes.arrive();
   const shell = app.querySelector('.shell');
+  PageMotion.bindShell(shell);
   Interactions.bind();
   if (shell.classList.contains('scholar')) Daybook.updateInbox();
   Chapters.bind(shell);
@@ -138,8 +151,8 @@ function errorState(err, retryActionId) {
   <div class="empty">
     <div class="brick" style="color:var(--bad-fg)">${ICON.alert}</div>
     <h4>读取失败</h4>
-    <p>${esc(err.message || '服务暂时不可用')}<br>
-       <span class="err-code">${esc(err.error || '连接失败')}</span></p>
+    <p role="alert">${esc(err.message || '服务暂时不可用')}${
+      err.error && err.error!=='ERROR' ? `<br><span class="err-code">${esc(err.error)}</span>` : ''}</p>
     <button class="btn" id="${retryActionId}">重试</button>
   </div>`;
 }
@@ -366,7 +379,7 @@ function openCreateCourse(course = null) {
   mask.innerHTML = `
     <div class="modal">
       <h3>${course?'修改课程':'新建课程'}</h3>
-      <div class="sub">未归入学期且无教学记录时可由本人修改。进入选课目录需由教务员安排开课。</div>
+      <div class="sub">${Store.me.coreTeaching?'课程代码和名称创建后不能修改，请先核对。':'未归入学期且无教学记录时可由本人修改。'}进入选课目录需由教务员安排开课。</div>
       ${course?'':'<div class="course-preview" aria-hidden="true"></div>'}
       <div class="field">
         <label for="c-code">课程代码</label>
@@ -375,8 +388,8 @@ function openCreateCourse(course = null) {
       </div>
       <div class="field">
         <label for="c-name">课程名称</label>
-        <input class="input" id="c-name" maxlength="100" placeholder="如 计算机网络基础">
-        <div class="err" id="c-name-err" style="display:none"></div>
+        <input class="input" id="c-name" aria-describedby="c-name-err" placeholder="如 计算机网络基础，最多 100 个字符">
+        <div class="err" role="alert" id="c-name-err" style="display:none"></div>
       </div>
       <div class="actions">
         <button class="btn ghost" id="c-cancel">取消</button>
@@ -419,6 +432,7 @@ function openCreateCourse(course = null) {
     nameErr.style.display = 'none';
     codeEl.classList.remove('invalid');
     nameEl.classList.remove('invalid');
+    nameEl.removeAttribute('aria-invalid');
     const restore = lockModalWrite(mask);
     try {
       const body = {code: codeEl.value.trim(), name: nameEl.value.trim()};
@@ -444,6 +458,7 @@ function openCreateCourse(course = null) {
           codeErr.textContent = fe.reason;
         } else if (fe.field === 'name') {
           nameEl.classList.add('invalid');
+          nameEl.setAttribute('aria-invalid', 'true');
           nameErr.style.display = 'block';
           nameErr.textContent = fe.reason;
         }
@@ -872,7 +887,7 @@ function reviewPublication() {
   d.querySelector('#publish-now').onclick = () => { d.close(); confirmSheet(); };
 }
 
-async function saveDraft(version = ws.sheet.version) {
+async function saveDraft(version = ws.sheet.version, excluded = null) {
   if (app.firstElementChild?.hasAttribute('aria-busy')) return;
   const msg = document.getElementById('ws-msg'), view = Enterprise.scope(app.firstElementChild);
   msg.innerHTML = '';
@@ -888,7 +903,11 @@ async function saveDraft(version = ws.sheet.version) {
     return;
   }
 
-  const submitted = ScoreEditor.edits();
+  // A new conflict must present all unsaved edits, even those excluded from this attempt.
+  const draft = ScoreEditor.edits();
+  // Both the toolbar and Ctrl+S must reopen the review before a stale retry.
+  if (!excluded && draft.length && ScoreEditor.reviewConflict(msg, draft)) return;
+  const submitted = excluded ? draft.filter(row => !excluded.has(row.studentId)) : draft;
   if (!submitted.length) return;
   const position = ScoreEditor.position();
   const restore = ScoreEditor.busy();
@@ -896,9 +915,12 @@ async function saveDraft(version = ws.sheet.version) {
   const label = saveBtn.innerHTML;
   saveBtn.textContent = '暂存中…';
   try {
+    const sheet = ws.sheet;
+    const scores = await ScoreEditor.submission(view, sheet, version, submitted);
+    if (!view.current() || !msg.isConnected || sheet !== ws.sheet) return;
     const res = await api('PUT',
       `/api/teacher/courses/${encodeURIComponent(ws.courseId)}/scoresheets/${encodeURIComponent(ws.groupId)}`,
-      { version, scores: submitted });
+      ScoreEditor.saveRequest(version, scores, submitted));
     if (!view.current() || !msg.isConnected) return;
     if (!Number.isInteger(res?.version) || res.version !== version + 1) {
       throw new Error('未能核实保存结果，请重新核对成绩。');
@@ -910,7 +932,7 @@ async function saveDraft(version = ws.sheet.version) {
   } catch (e) {
     if (!view.current() || !msg.isConnected) return;
     if (e.error === 'STALE_VERSION' && Array.isArray(e.body.latestValues)) {
-      ScoreEditor.conflict(msg, e.body, submitted);
+      ScoreEditor.conflict(msg, e.body, draft);
       return;
     }
     if (e.error === 'INVALID_SCORE' && e.body?.fieldErrors?.length) {
@@ -1557,7 +1579,7 @@ function studentsBodyHtml(d, current, pages, countLine) {
       icon: ICON.search,
       tone: 'search',
       title: '没有匹配的学生',
-      desc: `搜索「${esc(dir.q)}」没有命中。本班共 ${d.matchedOf} 名学生，0 人匹配。`,
+      desc: `搜索「${esc(dir.q)}」，${d.matchedOf} 人中 0 人命中。`,
       action: '清除筛选',
       actionId: 'clear-q'
     });
@@ -1668,6 +1690,15 @@ function bindDirectorySide() {
 
 /* ---- 新建 / 重命名班级 ---- */
 
+function trimClassName(value) {
+  // 与 ClassService 一致，除浏览器 trim 的空白外还去掉首尾的 ASCII 控制字符。
+  const padding = /[\s\x00-\x1f]/;
+  let start = 0, end = value.length;
+  while (start < end && padding.test(value[start])) start++;
+  while (end > start && padding.test(value[end - 1])) end--;
+  return value.slice(start, end);
+}
+
 function openClassModal(mode, current) {
   const isCreate = mode === 'create';
   const mask = document.createElement('dialog');
@@ -1678,8 +1709,8 @@ function openClassModal(mode, current) {
       <div class="sub">${isCreate ? '班级是全体教师共享的目录，名称必须全局唯一。' : '只改名称，不改班级标识；学生归属与课程分组都不动。'}</div>
       <div class="field">
         <label for="cls-name">班级名称</label>
-        <input class="input" id="cls-name" placeholder="如 2026计算机应用3班" value="${isCreate ? '' : esc(current.name)}">
-        <div class="err" id="cls-err" style="display:none"></div>
+        <input class="input" id="cls-name" aria-describedby="cls-err" placeholder="如 2026计算机应用3班" value="${isCreate ? '' : esc(current.name)}">
+        <div class="err" id="cls-err" role="alert" hidden></div>
       </div>
       <div class="actions">
         <button class="btn ghost" id="cls-cancel">取消</button>
@@ -1697,17 +1728,27 @@ function openClassModal(mode, current) {
   cancelBtn.addEventListener('click', close);
   mask.addEventListener('click', e => { if (e.target === mask) cancelBtn.click(); });
 
+  function clearNameError() {
+    nameEl.classList.remove('invalid');
+    nameEl.removeAttribute('aria-invalid');
+    errEl.hidden = true;
+    errEl.textContent = '';
+  }
+  function showNameError(message) {
+    nameEl.classList.add('invalid');
+    nameEl.setAttribute('aria-invalid', 'true');
+    errEl.hidden = false;
+    errEl.textContent = message;
+    nameEl.focus();
+  }
+  nameEl.addEventListener('input', clearNameError);
+
   async function submit() {
     if (okBtn.disabled || !mask.open || !view.current()) return;
-    errEl.style.display = 'none';
-    nameEl.classList.remove('invalid');
-    const name = nameEl.value.trim();
-    if (!name) {
-      nameEl.classList.add('invalid');
-      errEl.style.display = 'block';
-      errEl.textContent = '班级名称不能为空';
-      return;
-    }
+    clearNameError();
+    const name = trimClassName(nameEl.value);
+    if (!name) return showNameError('班级名称不能为空');
+    if (name.length > 100) return showNameError('班级名称过长，最多 100 个长度单位（常用汉字占 1，表情通常占 2）');
     okBtn.disabled = cancelBtn.disabled = nameEl.readOnly = true;
     mask.setAttribute('data-writing', '');
     try {
@@ -1737,15 +1778,13 @@ function openClassModal(mode, current) {
       mask.removeAttribute('data-writing');
       // 名称冲突与「目标已消失」必须是两种提示
       if (e.error === 'NAME_TAKEN' || e.error === 'VALIDATION_FAILED') {
-        nameEl.classList.add('invalid');
-        errEl.style.display = 'block';
-        errEl.textContent = e.message;
+        showNameError(e.message);
       } else if (e.error === 'NOT_FOUND') {
         close();
-        toast('该班级已被删除，请刷新', true);
+        toast('该班级已被删除', true);
         renderDirectory();
       } else {
-        errEl.style.display = 'block';
+        errEl.hidden = false;
         errEl.textContent = e.message;
       }
     }
@@ -1773,13 +1812,13 @@ function openStudentModal(classId, className) {
       <div class="sub">目标班级：<b>${esc(className)}</b>　学号由学校给定，账号名由系统生成。</div>
       <div class="field">
         <label for="stu-sno">学号</label>
-        <input class="input" id="stu-sno" placeholder="如 2026010107" inputmode="numeric">
-        <div class="err" id="sno-err" style="display:none"></div>
+        <input class="input" id="stu-sno" aria-describedby="sno-err" placeholder="如 2026010107" inputmode="numeric">
+        <div class="err" id="sno-err" role="alert" hidden></div>
       </div>
       <div class="field">
         <label for="stu-name">姓名</label>
-        <input class="input" id="stu-name" placeholder="如 孙悦">
-        <div class="err" id="name-err" style="display:none"></div>
+        <input class="input" id="stu-name" aria-describedby="name-err" placeholder="如 孙悦">
+        <div class="err" id="name-err" role="alert" hidden></div>
       </div>
       <div class="field">
         <div style="font-size:12.5px;font-weight:600;color:var(--ink-2);margin-bottom:2px">初始口令</div>
@@ -1838,29 +1877,38 @@ function openStudentModal(classId, className) {
     revision++;
     previewBtn.disabled = false;
     resultBox.replaceChildren();
-    snoErr.style.display = 'none';
-    nameErr.style.display = 'none';
-    snoEl.classList.remove('invalid');
-    nameEl.classList.remove('invalid');
+    for (const [input, error] of [[snoEl, snoErr], [nameEl, nameErr]]) {
+      error.hidden = true;
+      error.textContent = '';
+      input.classList.remove('invalid');
+      input.removeAttribute('aria-invalid');
+    }
   }
   snoEl.addEventListener('input', invalidatePreview);
   nameEl.addEventListener('input', invalidatePreview);
 
+  function showFieldError(input, error, reason) {
+    input.classList.add('invalid');
+    input.setAttribute('aria-invalid', 'true');
+    error.textContent = reason;
+    error.hidden = false;
+  }
+
   function showErr(e) {
     if (e.error === 'SNO_TAKEN') {
       const c = e.body.conflictWith || {};
-      snoEl.classList.add('invalid');
-      snoErr.style.display = 'block';
-      snoErr.textContent = `该学号已存在：${c.name || ''}（${c.sno || ''}）`;
+      showFieldError(snoEl, snoErr, `该学号已存在：${c.name || ''}（${c.sno || ''}）`);
+      snoEl.focus();
       return;
     }
     if (e.error === 'VALIDATION_FAILED') {
       const fes = e.body.fieldErrors || [];
       fes.forEach(fe => {
-        if (fe.field === 'sno') { snoEl.classList.add('invalid'); snoErr.style.display = 'block'; snoErr.textContent = fe.reason; }
-        if (fe.field === 'name') { nameEl.classList.add('invalid'); nameErr.style.display = 'block'; nameErr.textContent = fe.reason; }
+        if (fe.field === 'sno') showFieldError(snoEl, snoErr, fe.reason);
+        if (fe.field === 'name') showFieldError(nameEl, nameErr, fe.reason);
       });
-      if (fes.some(fe => fe.field === 'sno' || fe.field === 'name')) return;
+      if (!snoErr.hidden) return snoEl.focus();
+      if (!nameErr.hidden) return nameEl.focus();
     }
     resultBox.innerHTML = `<div class="notice bad" style="margin-bottom:0">${esc(e.message)}</div>`;
   }
@@ -2184,6 +2232,10 @@ async function renderPage(hash, routeView) {
   const me = Store.me;
   FolioLive.start();
   if (hash === '#/account/security') { return Enterprise.security(); }
+  if (me.role === 'STUDENT' && me.coreTeaching && hash.split('?')[0] !== '#/student/grades') {
+    go('#/student/grades');
+    return;
+  }
   if (hash === '#/campus/roster' && me.role === 'ADMIN') { await renderDirectory(); return; }
   if (hash.startsWith('#/campus/')) { await CampusUI.render(hash.split('?')[0].slice(9)); return; }
   if (me.role === 'ADMIN') { go('#/campus/home'); return; }
@@ -2243,7 +2295,7 @@ async function renderPage(hash, routeView) {
     return StudentCatalog.render(status);
   }
 
-  go(me.role === 'ADMIN' ? '#/campus/home' : me.role === 'TEACHER' ? '#/teacher/dashboard' : '#/student/today');
+  openHome(me.role);
 }
 
 sessionEvents?.addEventListener('message', event => {

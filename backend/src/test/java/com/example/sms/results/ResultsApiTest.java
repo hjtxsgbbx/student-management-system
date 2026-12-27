@@ -180,7 +180,7 @@ class ResultsApiTest extends ApiTestSupport {
         ok(postReq(path + "/" + id + "/decision", admin, APPROVE.replace("true", "false")));
         assertThat(score("sh_03a", "stu_0101")).isEqualByComparingTo("42");
         id = ok(postReq(path, teacher, PROPOSAL)).path("id").asText();
-        ok(postReq(path + "/" + id + "/decision", admin, APPROVE));
+        approveCurrent(id, admin);
         assertThat(score("sh_03a", "stu_0101")).isEqualByComparingTo("82");
         assertThat(score("sh_03a", "stu_0105")).isEqualByComparingTo("90.5");
         assertThat(jdbc.queryForObject("SELECT status FROM scoresheet WHERE scoresheet_id='sh_03a'", String.class))
@@ -193,6 +193,47 @@ class ResultsApiTest extends ApiTestSupport {
         expect(403, getReq(API + "/transcript", admin));
         assertThat(ok(getReq(API + "/transcript", student)).path("progress").path("earned").asDouble()).isEqualTo(3.0);
         expect(409, postReq(path + "/" + id + "/decision", admin, APPROVE));
+    }
+
+    private void approveCurrent(String id, String admin) throws Exception {
+        String path = API + "/changes/" + id;
+        JsonNode preview = ok(getReq(path + "/impact", admin));
+        ok(postReq(path + "/decision", admin, APPROVE.replace("{", "{\"preview\":" + preview + ",")));
+    }
+
+    @Test void omittingThePreviewCannotApproveAStaleRequest() throws Exception {
+        String teacher = teacherToken(), admin = login("admin01"), student = studentToken();
+        String changes = API + "/changes";
+        String first = ok(postReq(changes, teacher, PROPOSAL)).path("id").asText();
+        String second = ok(postReq(changes, teacher, PROPOSAL.replace("0101", "0105")
+                .replace("\"score\":82", "\"score\":91"))).path("id").asText();
+        String path = changes + "/" + first;
+        String endpoint = path + "/decision";
+        JsonNode old = ok(getReq(path + "/impact", admin));
+        assertThat(old.path("version").asInt()).isEqualTo(5);
+        approveCurrent(second, admin);
+        JsonNode current = ok(getReq(path + "/impact", admin));
+        assertThat(current.path("version").asInt()).isEqualTo(6);
+        for (String body : new String[]{APPROVE.replace("{", "{\"preview\":" + old + ","),
+                APPROVE, APPROVE.replace("{", "{\"preview\":null,")}) {
+            JsonNode error = expect(409, postReq(endpoint, admin, body));
+            assertThat(error.path("error").asText()).isEqualTo("RESULT_CONFLICT");
+            assertThat(error.path("message").asText()).contains("预览");
+            assertThat(ok(getReq(path + "/impact", admin))).isEqualTo(current);
+            assertThat(score("sh_03a", "stu_0101")).isEqualByComparingTo("42");
+            assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM result_transcript WHERE student_id='stu_0101'",
+                    Integer.class)).isZero();
+            assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM grade_audit_event WHERE request_id=?",
+                    Integer.class, first)).isZero();
+            assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM campus_notice WHERE event_key IN (?,?)",
+                    Integer.class, "approved:" + first, "decision:" + first)).isZero();
+        }
+        approveCurrent(first, admin);
+        assertThat(ok(getReq(API + "/transcript/term_autumn/2", student)).at("/courses/0/score").asInt()).isEqualTo(82);
+        assertThat(jdbc.queryForObject("SELECT version FROM scoresheet WHERE scoresheet_id='sh_03a'",
+                Integer.class)).isEqualTo(7);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM campus_notice WHERE event_key IN (?,?)",
+                Integer.class, "approved:" + first, "decision:" + first)).isEqualTo(2);
     }
 
     @Test void impactIsReadOnlyScopedAndRejectsAStaleApproval() throws Exception {
@@ -262,7 +303,7 @@ class ResultsApiTest extends ApiTestSupport {
                 """;
         String id = ok(postReq(API + "/changes", teacher, makeup)).path("id").asText();
         assertThat(webProgress(absent).path("status").asText()).isEqualTo("ABSENT");
-        ok(postReq(API + "/changes/" + id + "/decision", login("admin01"), APPROVE));
+        approveCurrent(id, login("admin01"));
         assertThat(webProgress(absent).path("status").asText()).isEqualTo("PASSED");
         assertThat(webProgress(absent).path("earned").asInt(-1)).isEqualTo(3);
         assertThat(webProgress(absent).path("score").asInt()).isEqualTo(77);
@@ -328,7 +369,7 @@ class ResultsApiTest extends ApiTestSupport {
                 """;
         expect(409, postReq(API + "/changes", teacher, makeup.replace("MAKEUP", "SUPPLEMENT")));
         String id = ok(postReq(API + "/changes", teacher, makeup)).path("id").asText();
-        ok(postReq(API + "/changes/" + id + "/decision", login("admin01"), APPROVE));
+        approveCurrent(id, login("admin01"));
         JsonNode line = ok(getReq(API + "/transcript", absent)).path("terms").get(0).path("courses").get(0);
         assertThat(line.path("attempts").asInt()).isEqualTo(2);
         assertThat(line.path("state").asText()).isEqualTo("MAKEUP");
@@ -348,7 +389,7 @@ class ResultsApiTest extends ApiTestSupport {
                 """);
         String supplement = PROPOSAL.replace("stu_0101", "stu_0102").replace("CORRECTION", "SUPPLEMENT");
         String id = ok(postReq(API + "/changes", teacher, supplement)).path("id").asText();
-        ok(postReq(API + "/changes/" + id + "/decision", admin, APPROVE));
+        approveCurrent(id, admin);
         assertThat(score("sh_03a", "stu_0102")).isEqualByComparingTo("82");
         jdbc.update("INSERT INTO campus_term VALUES('test_spring','春季测试','2027-02-01','2027-05-01')");
         jdbc.update("UPDATE campus_offering SET subject_code='DB-201',term_id='test_spring' WHERE course_id='crs_02'");

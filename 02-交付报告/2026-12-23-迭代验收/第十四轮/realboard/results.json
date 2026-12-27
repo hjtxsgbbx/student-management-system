@@ -1,0 +1,7235 @@
+{
+  "jar": "a2ff98822ab8c098831930274f74ec625b15f443c621381c5d2f651f9052d7cd",
+  "python": "3.12.8",
+  "playwright": "1.65.1",
+  "rows": [
+    {
+      "cycle": 1,
+      "width": 1,
+      "lane": 1,
+      "case": "login",
+      "errors": 0,
+      "external": 0,
+      "requests": 81,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "all",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            5,
+            5,
+            4,
+            4
+          ],
+          "progress": "12 / 15",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a",
+            "#/teacher/courses/crs_03?group=grp_03a",
+            "#/teacher/courses/crs_04"
+          ],
+          "labels": true,
+          "bands": [
+            6,
+            2,
+            2,
+            2
+          ],
+          "empty": false
+        }
+      ],
+      "http": {
+        "login": [
+          [
+            "POST",
+            200
+          ]
+        ],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 12098145,
+      "load": 12874995,
+      "doc": 200,
+      "click": 12971942,
+      "visible": 13910947,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 4277,
+      "end": 13934538
+    },
+    {
+      "cycle": 1,
+      "width": 1,
+      "lane": 1,
+      "case": "missing",
+      "errors": 0,
+      "external": 0,
+      "requests": 74,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "missing",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            3,
+            5,
+            3,
+            2
+          ],
+          "progress": "9 / 12",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a"
+          ],
+          "labels": true,
+          "bands": [
+            5,
+            2,
+            1,
+            1
+          ],
+          "empty": false
+        }
+      ],
+      "http": {
+        "login": [],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 14201701,
+      "load": 14458842,
+      "doc": 200,
+      "visible": 14835787,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 300,
+      "end": 14859044
+    },
+    {
+      "cycle": 1,
+      "width": 1,
+      "lane": 1,
+      "case": "combined",
+      "errors": 0,
+      "external": 0,
+      "requests": 78,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "all",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            5,
+            5,
+            4,
+            4
+          ],
+          "progress": "12 / 15",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a",
+            "#/teacher/courses/crs_03?group=grp_03a",
+            "#/teacher/courses/crs_04"
+          ],
+          "labels": true,
+          "bands": [
+            6,
+            2,
+            2,
+            2
+          ],
+          "empty": false
+        },
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "crs_01",
+          "status": "missing",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            2,
+            5,
+            2,
+            1
+          ],
+          "progress": "6 / 8",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b"
+          ],
+          "labels": true,
+          "bands": [
+            3,
+            1,
+            1,
+            1
+          ],
+          "empty": false
+        },
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "crs_01",
+          "status": "missing",
+          "search": "target",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            1,
+            5,
+            1,
+            1
+          ],
+          "progress": "3 / 4",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01b"
+          ],
+          "labels": true,
+          "bands": [
+            1,
+            0,
+            1,
+            1
+          ],
+          "empty": false
+        },
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "crs_01",
+          "status": "missing",
+          "search": "target",
+          "mode": "published",
+          "view": "list",
+          "counts": [
+            1,
+            5,
+            1,
+            1
+          ],
+          "progress": "3 / 4",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01b"
+          ],
+          "labels": true,
+          "bands": [],
+          "empty": true
+        }
+      ],
+      "http": {
+        "login": [],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 15155699,
+      "load": 15368044,
+      "doc": 200,
+      "visible": 15720538,
+      "edit": 15726950,
+      "edited": 15903126,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 300,
+      "end": 15912688
+    },
+    {
+      "cycle": 1,
+      "width": 1,
+      "lane": 1,
+      "case": "malformed",
+      "errors": 0,
+      "external": 0,
+      "requests": 75,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "all",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            5,
+            5,
+            4,
+            4
+          ],
+          "progress": "12 / 15",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a",
+            "#/teacher/courses/crs_03?group=grp_03a",
+            "#/teacher/courses/crs_04"
+          ],
+          "labels": true,
+          "bands": [
+            6,
+            2,
+            2,
+            2
+          ],
+          "empty": false
+        }
+      ],
+      "http": {
+        "login": [],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 16118159,
+      "load": 16242251,
+      "doc": 200,
+      "visible": 16567774,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 0,
+      "end": 16594435
+    },
+    {
+      "cycle": 1,
+      "width": 3,
+      "lane": 1,
+      "case": "login",
+      "errors": 0,
+      "external": 0,
+      "requests": 80,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "all",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            5,
+            5,
+            4,
+            4
+          ],
+          "progress": "12 / 15",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a",
+            "#/teacher/courses/crs_03?group=grp_03a",
+            "#/teacher/courses/crs_04"
+          ],
+          "labels": true,
+          "bands": [
+            6,
+            2,
+            2,
+            2
+          ],
+          "empty": false
+        }
+      ],
+      "http": {
+        "login": [
+          [
+            "POST",
+            200
+          ]
+        ],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 17231461,
+      "load": 18202898,
+      "doc": 200,
+      "click": 18308142,
+      "visible": 19240693,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 4277,
+      "end": 19269066
+    },
+    {
+      "cycle": 1,
+      "width": 3,
+      "lane": 2,
+      "case": "login",
+      "errors": 0,
+      "external": 0,
+      "requests": 80,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "all",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            5,
+            5,
+            4,
+            4
+          ],
+          "progress": "12 / 15",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a",
+            "#/teacher/courses/crs_03?group=grp_03a",
+            "#/teacher/courses/crs_04"
+          ],
+          "labels": true,
+          "bands": [
+            6,
+            2,
+            2,
+            2
+          ],
+          "empty": false
+        }
+      ],
+      "http": {
+        "login": [
+          [
+            "POST",
+            200
+          ]
+        ],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 17231803,
+      "load": 18203241,
+      "doc": 200,
+      "click": 18320372,
+      "visible": 19241003,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 4277,
+      "end": 19268951
+    },
+    {
+      "cycle": 1,
+      "width": 3,
+      "lane": 3,
+      "case": "login",
+      "errors": 0,
+      "external": 0,
+      "requests": 80,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "all",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            5,
+            5,
+            4,
+            4
+          ],
+          "progress": "12 / 15",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a",
+            "#/teacher/courses/crs_03?group=grp_03a",
+            "#/teacher/courses/crs_04"
+          ],
+          "labels": true,
+          "bands": [
+            6,
+            2,
+            2,
+            2
+          ],
+          "empty": false
+        }
+      ],
+      "http": {
+        "login": [
+          [
+            "POST",
+            200
+          ]
+        ],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 17232006,
+      "load": 18186684,
+      "doc": 200,
+      "click": 18308492,
+      "visible": 19209903,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 4277,
+      "end": 19229149
+    },
+    {
+      "cycle": 1,
+      "width": 3,
+      "lane": 1,
+      "case": "missing",
+      "errors": 0,
+      "external": 0,
+      "requests": 74,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "missing",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            3,
+            5,
+            3,
+            2
+          ],
+          "progress": "9 / 12",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a"
+          ],
+          "labels": true,
+          "bands": [
+            5,
+            2,
+            1,
+            1
+          ],
+          "empty": false
+        }
+      ],
+      "http": {
+        "login": [],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 20025398,
+      "load": 20444981,
+      "doc": 200,
+      "visible": 20822575,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 300,
+      "end": 20902112
+    },
+    {
+      "cycle": 1,
+      "width": 3,
+      "lane": 2,
+      "case": "missing",
+      "errors": 0,
+      "external": 0,
+      "requests": 74,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "missing",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            3,
+            5,
+            3,
+            2
+          ],
+          "progress": "9 / 12",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a"
+          ],
+          "labels": true,
+          "bands": [
+            5,
+            2,
+            1,
+            1
+          ],
+          "empty": false
+        }
+      ],
+      "http": {
+        "login": [],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 20025610,
+      "load": 20444669,
+      "doc": 200,
+      "visible": 20864832,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 300,
+      "end": 20917793
+    },
+    {
+      "cycle": 1,
+      "width": 3,
+      "lane": 3,
+      "case": "missing",
+      "errors": 0,
+      "external": 0,
+      "requests": 74,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "missing",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            3,
+            5,
+            3,
+            2
+          ],
+          "progress": "9 / 12",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a"
+          ],
+          "labels": true,
+          "bands": [
+            5,
+            2,
+            1,
+            1
+          ],
+          "empty": false
+        }
+      ],
+      "http": {
+        "login": [],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 20025769,
+      "load": 20451300,
+      "doc": 200,
+      "visible": 20882894,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 300,
+      "end": 20933654
+    },
+    {
+      "cycle": 1,
+      "width": 3,
+      "lane": 1,
+      "case": "combined",
+      "errors": 0,
+      "external": 0,
+      "requests": 78,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "all",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            5,
+            5,
+            4,
+            4
+          ],
+          "progress": "12 / 15",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a",
+            "#/teacher/courses/crs_03?group=grp_03a",
+            "#/teacher/courses/crs_04"
+          ],
+          "labels": true,
+          "bands": [
+            6,
+            2,
+            2,
+            2
+          ],
+          "empty": false
+        },
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "crs_01",
+          "status": "missing",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            2,
+            5,
+            2,
+            1
+          ],
+          "progress": "6 / 8",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b"
+          ],
+          "labels": true,
+          "bands": [
+            3,
+            1,
+            1,
+            1
+          ],
+          "empty": false
+        },
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "crs_01",
+          "status": "missing",
+          "search": "target",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            1,
+            5,
+            1,
+            1
+          ],
+          "progress": "3 / 4",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01b"
+          ],
+          "labels": true,
+          "bands": [
+            1,
+            0,
+            1,
+            1
+          ],
+          "empty": false
+        },
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "crs_01",
+          "status": "missing",
+          "search": "target",
+          "mode": "published",
+          "view": "list",
+          "counts": [
+            1,
+            5,
+            1,
+            1
+          ],
+          "progress": "3 / 4",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01b"
+          ],
+          "labels": true,
+          "bands": [],
+          "empty": true
+        }
+      ],
+      "http": {
+        "login": [],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 21645516,
+      "load": 22192029,
+      "doc": 200,
+      "visible": 22514477,
+      "edit": 22523402,
+      "edited": 22856522,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 0,
+      "end": 22887174
+    },
+    {
+      "cycle": 1,
+      "width": 3,
+      "lane": 2,
+      "case": "combined",
+      "errors": 0,
+      "external": 0,
+      "requests": 78,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "all",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            5,
+            5,
+            4,
+            4
+          ],
+          "progress": "12 / 15",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a",
+            "#/teacher/courses/crs_03?group=grp_03a",
+            "#/teacher/courses/crs_04"
+          ],
+          "labels": true,
+          "bands": [
+            6,
+            2,
+            2,
+            2
+          ],
+          "empty": false
+        },
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "crs_01",
+          "status": "missing",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            2,
+            5,
+            2,
+            1
+          ],
+          "progress": "6 / 8",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b"
+          ],
+          "labels": true,
+          "bands": [
+            3,
+            1,
+            1,
+            1
+          ],
+          "empty": false
+        },
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "crs_01",
+          "status": "missing",
+          "search": "target",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            1,
+            5,
+            1,
+            1
+          ],
+          "progress": "3 / 4",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01b"
+          ],
+          "labels": true,
+          "bands": [
+            1,
+            0,
+            1,
+            1
+          ],
+          "empty": false
+        },
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "crs_01",
+          "status": "missing",
+          "search": "target",
+          "mode": "published",
+          "view": "list",
+          "counts": [
+            1,
+            5,
+            1,
+            1
+          ],
+          "progress": "3 / 4",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01b"
+          ],
+          "labels": true,
+          "bands": [],
+          "empty": true
+        }
+      ],
+      "http": {
+        "login": [],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 21645862,
+      "load": 22194233,
+      "doc": 200,
+      "visible": 22557167,
+      "edit": 22586216,
+      "edited": 22892070,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 300,
+      "end": 22910472
+    },
+    {
+      "cycle": 1,
+      "width": 3,
+      "lane": 3,
+      "case": "combined",
+      "errors": 0,
+      "external": 0,
+      "requests": 78,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "all",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            5,
+            5,
+            4,
+            4
+          ],
+          "progress": "12 / 15",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a",
+            "#/teacher/courses/crs_03?group=grp_03a",
+            "#/teacher/courses/crs_04"
+          ],
+          "labels": true,
+          "bands": [
+            6,
+            2,
+            2,
+            2
+          ],
+          "empty": false
+        },
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "crs_01",
+          "status": "missing",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            2,
+            5,
+            2,
+            1
+          ],
+          "progress": "6 / 8",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b"
+          ],
+          "labels": true,
+          "bands": [
+            3,
+            1,
+            1,
+            1
+          ],
+          "empty": false
+        },
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "crs_01",
+          "status": "missing",
+          "search": "target",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            1,
+            5,
+            1,
+            1
+          ],
+          "progress": "3 / 4",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01b"
+          ],
+          "labels": true,
+          "bands": [
+            1,
+            0,
+            1,
+            1
+          ],
+          "empty": false
+        },
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "crs_01",
+          "status": "missing",
+          "search": "target",
+          "mode": "published",
+          "view": "list",
+          "counts": [
+            1,
+            5,
+            1,
+            1
+          ],
+          "progress": "3 / 4",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01b"
+          ],
+          "labels": true,
+          "bands": [],
+          "empty": true
+        }
+      ],
+      "http": {
+        "login": [],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 21646203,
+      "load": 22196036,
+      "doc": 200,
+      "visible": 22586611,
+      "edit": 22591774,
+      "edited": 22920852,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 300,
+      "end": 22934637
+    },
+    {
+      "cycle": 1,
+      "width": 3,
+      "lane": 1,
+      "case": "malformed",
+      "errors": 0,
+      "external": 0,
+      "requests": 75,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "all",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            5,
+            5,
+            4,
+            4
+          ],
+          "progress": "12 / 15",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a",
+            "#/teacher/courses/crs_03?group=grp_03a",
+            "#/teacher/courses/crs_04"
+          ],
+          "labels": true,
+          "bands": [
+            6,
+            2,
+            2,
+            2
+          ],
+          "empty": false
+        }
+      ],
+      "http": {
+        "login": [],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 23664508,
+      "load": 24073770,
+      "doc": 200,
+      "visible": 24404705,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 300,
+      "end": 24431093
+    },
+    {
+      "cycle": 1,
+      "width": 3,
+      "lane": 2,
+      "case": "malformed",
+      "errors": 0,
+      "external": 0,
+      "requests": 75,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "all",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            5,
+            5,
+            4,
+            4
+          ],
+          "progress": "12 / 15",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a",
+            "#/teacher/courses/crs_03?group=grp_03a",
+            "#/teacher/courses/crs_04"
+          ],
+          "labels": true,
+          "bands": [
+            6,
+            2,
+            2,
+            2
+          ],
+          "empty": false
+        }
+      ],
+      "http": {
+        "login": [],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 23664790,
+      "load": 24074210,
+      "doc": 200,
+      "visible": 24384303,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 0,
+      "end": 24407254
+    },
+    {
+      "cycle": 1,
+      "width": 3,
+      "lane": 3,
+      "case": "malformed",
+      "errors": 0,
+      "external": 0,
+      "requests": 75,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "all",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            5,
+            5,
+            4,
+            4
+          ],
+          "progress": "12 / 15",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a",
+            "#/teacher/courses/crs_03?group=grp_03a",
+            "#/teacher/courses/crs_04"
+          ],
+          "labels": true,
+          "bands": [
+            6,
+            2,
+            2,
+            2
+          ],
+          "empty": false
+        }
+      ],
+      "http": {
+        "login": [],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 23665385,
+      "load": 24074909,
+      "doc": 200,
+      "visible": 24405856,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 0,
+      "end": 24435097
+    },
+    {
+      "cycle": 2,
+      "width": 1,
+      "lane": 1,
+      "case": "login",
+      "errors": 0,
+      "external": 0,
+      "requests": 80,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "all",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            5,
+            5,
+            4,
+            4
+          ],
+          "progress": "12 / 15",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a",
+            "#/teacher/courses/crs_03?group=grp_03a",
+            "#/teacher/courses/crs_04"
+          ],
+          "labels": true,
+          "bands": [
+            6,
+            2,
+            2,
+            2
+          ],
+          "empty": false
+        }
+      ],
+      "http": {
+        "login": [
+          [
+            "POST",
+            200
+          ]
+        ],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 24821412,
+      "load": 25272391,
+      "doc": 200,
+      "click": 25352813,
+      "visible": 25734349,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 4277,
+      "end": 25746758
+    },
+    {
+      "cycle": 2,
+      "width": 1,
+      "lane": 1,
+      "case": "combined",
+      "errors": 0,
+      "external": 0,
+      "requests": 78,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "all",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            5,
+            5,
+            4,
+            4
+          ],
+          "progress": "12 / 15",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a",
+            "#/teacher/courses/crs_03?group=grp_03a",
+            "#/teacher/courses/crs_04"
+          ],
+          "labels": true,
+          "bands": [
+            6,
+            2,
+            2,
+            2
+          ],
+          "empty": false
+        },
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "crs_01",
+          "status": "missing",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            2,
+            5,
+            2,
+            1
+          ],
+          "progress": "6 / 8",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b"
+          ],
+          "labels": true,
+          "bands": [
+            3,
+            1,
+            1,
+            1
+          ],
+          "empty": false
+        },
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "crs_01",
+          "status": "missing",
+          "search": "target",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            1,
+            5,
+            1,
+            1
+          ],
+          "progress": "3 / 4",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01b"
+          ],
+          "labels": true,
+          "bands": [
+            1,
+            0,
+            1,
+            1
+          ],
+          "empty": false
+        },
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "crs_01",
+          "status": "missing",
+          "search": "target",
+          "mode": "published",
+          "view": "list",
+          "counts": [
+            1,
+            5,
+            1,
+            1
+          ],
+          "progress": "3 / 4",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01b"
+          ],
+          "labels": true,
+          "bands": [],
+          "empty": true
+        }
+      ],
+      "http": {
+        "login": [],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 25958916,
+      "load": 26094455,
+      "doc": 200,
+      "visible": 26405220,
+      "edit": 26411320,
+      "edited": 26600178,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 0,
+      "end": 26610587
+    },
+    {
+      "cycle": 2,
+      "width": 1,
+      "lane": 1,
+      "case": "malformed",
+      "errors": 0,
+      "external": 0,
+      "requests": 76,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "all",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            5,
+            5,
+            4,
+            4
+          ],
+          "progress": "12 / 15",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a",
+            "#/teacher/courses/crs_03?group=grp_03a",
+            "#/teacher/courses/crs_04"
+          ],
+          "labels": true,
+          "bands": [
+            6,
+            2,
+            2,
+            2
+          ],
+          "empty": false
+        }
+      ],
+      "http": {
+        "login": [],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 26831894,
+      "load": 26989744,
+      "doc": 200,
+      "visible": 27308889,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 0,
+      "end": 27323975
+    },
+    {
+      "cycle": 2,
+      "width": 1,
+      "lane": 1,
+      "case": "missing",
+      "errors": 0,
+      "external": 0,
+      "requests": 74,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "missing",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            3,
+            5,
+            3,
+            2
+          ],
+          "progress": "9 / 12",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a"
+          ],
+          "labels": true,
+          "bands": [
+            5,
+            2,
+            1,
+            1
+          ],
+          "empty": false
+        }
+      ],
+      "http": {
+        "login": [],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 27557346,
+      "load": 27799541,
+      "doc": 200,
+      "visible": 28027859,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 300,
+      "end": 28043597
+    },
+    {
+      "cycle": 2,
+      "width": 3,
+      "lane": 1,
+      "case": "login",
+      "errors": 0,
+      "external": 0,
+      "requests": 80,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "all",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            5,
+            5,
+            4,
+            4
+          ],
+          "progress": "12 / 15",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a",
+            "#/teacher/courses/crs_03?group=grp_03a",
+            "#/teacher/courses/crs_04"
+          ],
+          "labels": true,
+          "bands": [
+            6,
+            2,
+            2,
+            2
+          ],
+          "empty": false
+        }
+      ],
+      "http": {
+        "login": [
+          [
+            "POST",
+            200
+          ]
+        ],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 28684472,
+      "load": 29585890,
+      "doc": 200,
+      "click": 29743349,
+      "visible": 30204045,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 4277,
+      "end": 30220454
+    },
+    {
+      "cycle": 2,
+      "width": 3,
+      "lane": 2,
+      "case": "login",
+      "errors": 0,
+      "external": 0,
+      "requests": 80,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "all",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            5,
+            5,
+            4,
+            4
+          ],
+          "progress": "12 / 15",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a",
+            "#/teacher/courses/crs_03?group=grp_03a",
+            "#/teacher/courses/crs_04"
+          ],
+          "labels": true,
+          "bands": [
+            6,
+            2,
+            2,
+            2
+          ],
+          "empty": false
+        }
+      ],
+      "http": {
+        "login": [
+          [
+            "POST",
+            200
+          ]
+        ],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 28684711,
+      "load": 29604205,
+      "doc": 200,
+      "click": 29744141,
+      "visible": 30719485,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 4277,
+      "end": 30732725
+    },
+    {
+      "cycle": 2,
+      "width": 3,
+      "lane": 3,
+      "case": "login",
+      "errors": 0,
+      "external": 0,
+      "requests": 80,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "all",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            5,
+            5,
+            4,
+            4
+          ],
+          "progress": "12 / 15",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a",
+            "#/teacher/courses/crs_03?group=grp_03a",
+            "#/teacher/courses/crs_04"
+          ],
+          "labels": true,
+          "bands": [
+            6,
+            2,
+            2,
+            2
+          ],
+          "empty": false
+        }
+      ],
+      "http": {
+        "login": [
+          [
+            "POST",
+            200
+          ]
+        ],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 28684910,
+      "load": 29628826,
+      "doc": 200,
+      "click": 29781719,
+      "visible": 30719008,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 4277,
+      "end": 30732882
+    },
+    {
+      "cycle": 2,
+      "width": 3,
+      "lane": 1,
+      "case": "combined",
+      "errors": 0,
+      "external": 0,
+      "requests": 78,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "all",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            5,
+            5,
+            4,
+            4
+          ],
+          "progress": "12 / 15",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a",
+            "#/teacher/courses/crs_03?group=grp_03a",
+            "#/teacher/courses/crs_04"
+          ],
+          "labels": true,
+          "bands": [
+            6,
+            2,
+            2,
+            2
+          ],
+          "empty": false
+        },
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "crs_01",
+          "status": "missing",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            2,
+            5,
+            2,
+            1
+          ],
+          "progress": "6 / 8",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b"
+          ],
+          "labels": true,
+          "bands": [
+            3,
+            1,
+            1,
+            1
+          ],
+          "empty": false
+        },
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "crs_01",
+          "status": "missing",
+          "search": "target",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            1,
+            5,
+            1,
+            1
+          ],
+          "progress": "3 / 4",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01b"
+          ],
+          "labels": true,
+          "bands": [
+            1,
+            0,
+            1,
+            1
+          ],
+          "empty": false
+        },
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "crs_01",
+          "status": "missing",
+          "search": "target",
+          "mode": "published",
+          "view": "list",
+          "counts": [
+            1,
+            5,
+            1,
+            1
+          ],
+          "progress": "3 / 4",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01b"
+          ],
+          "labels": true,
+          "bands": [],
+          "empty": true
+        }
+      ],
+      "http": {
+        "login": [],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 31470955,
+      "load": 32152633,
+      "doc": 200,
+      "visible": 32445327,
+      "edit": 32472516,
+      "edited": 33045149,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 0,
+      "end": 33081643
+    },
+    {
+      "cycle": 2,
+      "width": 3,
+      "lane": 2,
+      "case": "combined",
+      "errors": 0,
+      "external": 0,
+      "requests": 78,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "all",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            5,
+            5,
+            4,
+            4
+          ],
+          "progress": "12 / 15",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a",
+            "#/teacher/courses/crs_03?group=grp_03a",
+            "#/teacher/courses/crs_04"
+          ],
+          "labels": true,
+          "bands": [
+            6,
+            2,
+            2,
+            2
+          ],
+          "empty": false
+        },
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "crs_01",
+          "status": "missing",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            2,
+            5,
+            2,
+            1
+          ],
+          "progress": "6 / 8",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b"
+          ],
+          "labels": true,
+          "bands": [
+            3,
+            1,
+            1,
+            1
+          ],
+          "empty": false
+        },
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "crs_01",
+          "status": "missing",
+          "search": "target",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            1,
+            5,
+            1,
+            1
+          ],
+          "progress": "3 / 4",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01b"
+          ],
+          "labels": true,
+          "bands": [
+            1,
+            0,
+            1,
+            1
+          ],
+          "empty": false
+        },
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "crs_01",
+          "status": "missing",
+          "search": "target",
+          "mode": "published",
+          "view": "list",
+          "counts": [
+            1,
+            5,
+            1,
+            1
+          ],
+          "progress": "3 / 4",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01b"
+          ],
+          "labels": true,
+          "bands": [],
+          "empty": true
+        }
+      ],
+      "http": {
+        "login": [],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 31471295,
+      "load": 32153278,
+      "doc": 200,
+      "visible": 32451435,
+      "edit": 32469026,
+      "edited": 33046757,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 0,
+      "end": 33084100
+    },
+    {
+      "cycle": 2,
+      "width": 3,
+      "lane": 3,
+      "case": "combined",
+      "errors": 0,
+      "external": 0,
+      "requests": 78,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "all",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            5,
+            5,
+            4,
+            4
+          ],
+          "progress": "12 / 15",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a",
+            "#/teacher/courses/crs_03?group=grp_03a",
+            "#/teacher/courses/crs_04"
+          ],
+          "labels": true,
+          "bands": [
+            6,
+            2,
+            2,
+            2
+          ],
+          "empty": false
+        },
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "crs_01",
+          "status": "missing",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            2,
+            5,
+            2,
+            1
+          ],
+          "progress": "6 / 8",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b"
+          ],
+          "labels": true,
+          "bands": [
+            3,
+            1,
+            1,
+            1
+          ],
+          "empty": false
+        },
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "crs_01",
+          "status": "missing",
+          "search": "target",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            1,
+            5,
+            1,
+            1
+          ],
+          "progress": "3 / 4",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01b"
+          ],
+          "labels": true,
+          "bands": [
+            1,
+            0,
+            1,
+            1
+          ],
+          "empty": false
+        },
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "crs_01",
+          "status": "missing",
+          "search": "target",
+          "mode": "published",
+          "view": "list",
+          "counts": [
+            1,
+            5,
+            1,
+            1
+          ],
+          "progress": "3 / 4",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01b"
+          ],
+          "labels": true,
+          "bands": [],
+          "empty": true
+        }
+      ],
+      "http": {
+        "login": [],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 31471478,
+      "load": 32155127,
+      "doc": 200,
+      "visible": 32471708,
+      "edit": 32477502,
+      "edited": 33087939,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 0,
+      "end": 33099514
+    },
+    {
+      "cycle": 2,
+      "width": 3,
+      "lane": 1,
+      "case": "malformed",
+      "errors": 0,
+      "external": 0,
+      "requests": 75,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "all",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            5,
+            5,
+            4,
+            4
+          ],
+          "progress": "12 / 15",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a",
+            "#/teacher/courses/crs_03?group=grp_03a",
+            "#/teacher/courses/crs_04"
+          ],
+          "labels": true,
+          "bands": [
+            6,
+            2,
+            2,
+            2
+          ],
+          "empty": false
+        }
+      ],
+      "http": {
+        "login": [],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 33809234,
+      "load": 34294546,
+      "doc": 200,
+      "visible": 34681040,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 300,
+      "end": 34746977
+    },
+    {
+      "cycle": 2,
+      "width": 3,
+      "lane": 2,
+      "case": "malformed",
+      "errors": 0,
+      "external": 0,
+      "requests": 75,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "all",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            5,
+            5,
+            4,
+            4
+          ],
+          "progress": "12 / 15",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a",
+            "#/teacher/courses/crs_03?group=grp_03a",
+            "#/teacher/courses/crs_04"
+          ],
+          "labels": true,
+          "bands": [
+            6,
+            2,
+            2,
+            2
+          ],
+          "empty": false
+        }
+      ],
+      "http": {
+        "login": [],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 33809429,
+      "load": 34294033,
+      "doc": 200,
+      "visible": 34682480,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 300,
+      "end": 34747241
+    },
+    {
+      "cycle": 2,
+      "width": 3,
+      "lane": 3,
+      "case": "malformed",
+      "errors": 0,
+      "external": 0,
+      "requests": 75,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "all",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            5,
+            5,
+            4,
+            4
+          ],
+          "progress": "12 / 15",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a",
+            "#/teacher/courses/crs_03?group=grp_03a",
+            "#/teacher/courses/crs_04"
+          ],
+          "labels": true,
+          "bands": [
+            6,
+            2,
+            2,
+            2
+          ],
+          "empty": false
+        }
+      ],
+      "http": {
+        "login": [],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 33809564,
+      "load": 34294987,
+      "doc": 200,
+      "visible": 34669414,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 300,
+      "end": 34744174
+    },
+    {
+      "cycle": 2,
+      "width": 3,
+      "lane": 1,
+      "case": "missing",
+      "errors": 0,
+      "external": 0,
+      "requests": 74,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "missing",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            3,
+            5,
+            3,
+            2
+          ],
+          "progress": "9 / 12",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a"
+          ],
+          "labels": true,
+          "bands": [
+            5,
+            2,
+            1,
+            1
+          ],
+          "empty": false
+        }
+      ],
+      "http": {
+        "login": [],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 35592146,
+      "load": 36181433,
+      "doc": 200,
+      "visible": 36457340,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 0,
+      "end": 36524321
+    },
+    {
+      "cycle": 2,
+      "width": 3,
+      "lane": 2,
+      "case": "missing",
+      "errors": 0,
+      "external": 0,
+      "requests": 74,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "missing",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            3,
+            5,
+            3,
+            2
+          ],
+          "progress": "9 / 12",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a"
+          ],
+          "labels": true,
+          "bands": [
+            5,
+            2,
+            1,
+            1
+          ],
+          "empty": false
+        }
+      ],
+      "http": {
+        "login": [],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 35592512,
+      "load": 36183718,
+      "doc": 200,
+      "visible": 36509015,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 0,
+      "end": 36530417
+    },
+    {
+      "cycle": 2,
+      "width": 3,
+      "lane": 3,
+      "case": "missing",
+      "errors": 0,
+      "external": 0,
+      "requests": 74,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "missing",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            3,
+            5,
+            3,
+            2
+          ],
+          "progress": "9 / 12",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a"
+          ],
+          "labels": true,
+          "bands": [
+            5,
+            2,
+            1,
+            1
+          ],
+          "empty": false
+        }
+      ],
+      "http": {
+        "login": [],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 35592674,
+      "load": 36186751,
+      "doc": 200,
+      "visible": 36511533,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 0,
+      "end": 36546176
+    },
+    {
+      "cycle": 3,
+      "width": 1,
+      "lane": 1,
+      "case": "login",
+      "errors": 0,
+      "external": 0,
+      "requests": 80,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "all",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            5,
+            5,
+            4,
+            4
+          ],
+          "progress": "12 / 15",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a",
+            "#/teacher/courses/crs_03?group=grp_03a",
+            "#/teacher/courses/crs_04"
+          ],
+          "labels": true,
+          "bands": [
+            6,
+            2,
+            2,
+            2
+          ],
+          "empty": false
+        }
+      ],
+      "http": {
+        "login": [
+          [
+            "POST",
+            200
+          ]
+        ],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 36933414,
+      "load": 37491301,
+      "doc": 200,
+      "click": 37587140,
+      "visible": 37919380,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 4277,
+      "end": 37936151
+    },
+    {
+      "cycle": 3,
+      "width": 1,
+      "lane": 1,
+      "case": "malformed",
+      "errors": 0,
+      "external": 0,
+      "requests": 75,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "all",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            5,
+            5,
+            4,
+            4
+          ],
+          "progress": "12 / 15",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a",
+            "#/teacher/courses/crs_03?group=grp_03a",
+            "#/teacher/courses/crs_04"
+          ],
+          "labels": true,
+          "bands": [
+            6,
+            2,
+            2,
+            2
+          ],
+          "empty": false
+        }
+      ],
+      "http": {
+        "login": [],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 38132304,
+      "load": 38272186,
+      "doc": 200,
+      "visible": 38561809,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 0,
+      "end": 38573473
+    },
+    {
+      "cycle": 3,
+      "width": 1,
+      "lane": 1,
+      "case": "missing",
+      "errors": 0,
+      "external": 0,
+      "requests": 74,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "missing",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            3,
+            5,
+            3,
+            2
+          ],
+          "progress": "9 / 12",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a"
+          ],
+          "labels": true,
+          "bands": [
+            5,
+            2,
+            1,
+            1
+          ],
+          "empty": false
+        }
+      ],
+      "http": {
+        "login": [],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 38749241,
+      "load": 38902159,
+      "doc": 200,
+      "visible": 39113067,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 0,
+      "end": 39126294
+    },
+    {
+      "cycle": 3,
+      "width": 1,
+      "lane": 1,
+      "case": "combined",
+      "errors": 0,
+      "external": 0,
+      "requests": 78,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "all",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            5,
+            5,
+            4,
+            4
+          ],
+          "progress": "12 / 15",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a",
+            "#/teacher/courses/crs_03?group=grp_03a",
+            "#/teacher/courses/crs_04"
+          ],
+          "labels": true,
+          "bands": [
+            6,
+            2,
+            2,
+            2
+          ],
+          "empty": false
+        },
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "crs_01",
+          "status": "missing",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            2,
+            5,
+            2,
+            1
+          ],
+          "progress": "6 / 8",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b"
+          ],
+          "labels": true,
+          "bands": [
+            3,
+            1,
+            1,
+            1
+          ],
+          "empty": false
+        },
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "crs_01",
+          "status": "missing",
+          "search": "target",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            1,
+            5,
+            1,
+            1
+          ],
+          "progress": "3 / 4",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01b"
+          ],
+          "labels": true,
+          "bands": [
+            1,
+            0,
+            1,
+            1
+          ],
+          "empty": false
+        },
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "crs_01",
+          "status": "missing",
+          "search": "target",
+          "mode": "published",
+          "view": "list",
+          "counts": [
+            1,
+            5,
+            1,
+            1
+          ],
+          "progress": "3 / 4",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01b"
+          ],
+          "labels": true,
+          "bands": [],
+          "empty": true
+        }
+      ],
+      "http": {
+        "login": [],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 39282220,
+      "load": 39385346,
+      "doc": 200,
+      "visible": 39643226,
+      "edit": 39647080,
+      "edited": 39805986,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 0,
+      "end": 39811709
+    },
+    {
+      "cycle": 3,
+      "width": 3,
+      "lane": 1,
+      "case": "login",
+      "errors": 0,
+      "external": 0,
+      "requests": 80,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "all",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            5,
+            5,
+            4,
+            4
+          ],
+          "progress": "12 / 15",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a",
+            "#/teacher/courses/crs_03?group=grp_03a",
+            "#/teacher/courses/crs_04"
+          ],
+          "labels": true,
+          "bands": [
+            6,
+            2,
+            2,
+            2
+          ],
+          "empty": false
+        }
+      ],
+      "http": {
+        "login": [
+          [
+            "POST",
+            200
+          ]
+        ],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 40306165,
+      "load": 41073290,
+      "doc": 200,
+      "click": 41241072,
+      "visible": 41723750,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 4277,
+      "end": 41752416
+    },
+    {
+      "cycle": 3,
+      "width": 3,
+      "lane": 2,
+      "case": "login",
+      "errors": 0,
+      "external": 0,
+      "requests": 80,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "all",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            5,
+            5,
+            4,
+            4
+          ],
+          "progress": "12 / 15",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a",
+            "#/teacher/courses/crs_03?group=grp_03a",
+            "#/teacher/courses/crs_04"
+          ],
+          "labels": true,
+          "bands": [
+            6,
+            2,
+            2,
+            2
+          ],
+          "empty": false
+        }
+      ],
+      "http": {
+        "login": [
+          [
+            "POST",
+            200
+          ]
+        ],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 40306728,
+      "load": 41098596,
+      "doc": 200,
+      "click": 41241535,
+      "visible": 42253887,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 4277,
+      "end": 42267309
+    },
+    {
+      "cycle": 3,
+      "width": 3,
+      "lane": 3,
+      "case": "login",
+      "errors": 0,
+      "external": 0,
+      "requests": 80,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "all",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            5,
+            5,
+            4,
+            4
+          ],
+          "progress": "12 / 15",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a",
+            "#/teacher/courses/crs_03?group=grp_03a",
+            "#/teacher/courses/crs_04"
+          ],
+          "labels": true,
+          "bands": [
+            6,
+            2,
+            2,
+            2
+          ],
+          "empty": false
+        }
+      ],
+      "http": {
+        "login": [
+          [
+            "POST",
+            200
+          ]
+        ],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 40306945,
+      "load": 41098018,
+      "doc": 200,
+      "click": 41233892,
+      "visible": 42180271,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 4277,
+      "end": 42198780
+    },
+    {
+      "cycle": 3,
+      "width": 3,
+      "lane": 1,
+      "case": "malformed",
+      "errors": 0,
+      "external": 0,
+      "requests": 75,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "all",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            5,
+            5,
+            4,
+            4
+          ],
+          "progress": "12 / 15",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a",
+            "#/teacher/courses/crs_03?group=grp_03a",
+            "#/teacher/courses/crs_04"
+          ],
+          "labels": true,
+          "bands": [
+            6,
+            2,
+            2,
+            2
+          ],
+          "empty": false
+        }
+      ],
+      "http": {
+        "login": [],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 43054875,
+      "load": 43514452,
+      "doc": 200,
+      "visible": 43806508,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 0,
+      "end": 43836090
+    },
+    {
+      "cycle": 3,
+      "width": 3,
+      "lane": 2,
+      "case": "malformed",
+      "errors": 0,
+      "external": 0,
+      "requests": 75,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "all",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            5,
+            5,
+            4,
+            4
+          ],
+          "progress": "12 / 15",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a",
+            "#/teacher/courses/crs_03?group=grp_03a",
+            "#/teacher/courses/crs_04"
+          ],
+          "labels": true,
+          "bands": [
+            6,
+            2,
+            2,
+            2
+          ],
+          "empty": false
+        }
+      ],
+      "http": {
+        "login": [],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 43055147,
+      "load": 43512607,
+      "doc": 200,
+      "visible": 43821888,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 0,
+      "end": 43840061
+    },
+    {
+      "cycle": 3,
+      "width": 3,
+      "lane": 3,
+      "case": "malformed",
+      "errors": 0,
+      "external": 0,
+      "requests": 75,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "all",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            5,
+            5,
+            4,
+            4
+          ],
+          "progress": "12 / 15",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a",
+            "#/teacher/courses/crs_03?group=grp_03a",
+            "#/teacher/courses/crs_04"
+          ],
+          "labels": true,
+          "bands": [
+            6,
+            2,
+            2,
+            2
+          ],
+          "empty": false
+        }
+      ],
+      "http": {
+        "login": [],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 43055628,
+      "load": 43517712,
+      "doc": 200,
+      "visible": 43796934,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 0,
+      "end": 43840159
+    },
+    {
+      "cycle": 3,
+      "width": 3,
+      "lane": 1,
+      "case": "missing",
+      "errors": 0,
+      "external": 0,
+      "requests": 74,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "missing",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            3,
+            5,
+            3,
+            2
+          ],
+          "progress": "9 / 12",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a"
+          ],
+          "labels": true,
+          "bands": [
+            5,
+            2,
+            1,
+            1
+          ],
+          "empty": false
+        }
+      ],
+      "http": {
+        "login": [],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 44508276,
+      "load": 45002996,
+      "doc": 200,
+      "visible": 45269055,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 300,
+      "end": 45292670
+    },
+    {
+      "cycle": 3,
+      "width": 3,
+      "lane": 2,
+      "case": "missing",
+      "errors": 0,
+      "external": 0,
+      "requests": 74,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "missing",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            3,
+            5,
+            3,
+            2
+          ],
+          "progress": "9 / 12",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a"
+          ],
+          "labels": true,
+          "bands": [
+            5,
+            2,
+            1,
+            1
+          ],
+          "empty": false
+        }
+      ],
+      "http": {
+        "login": [],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 44508534,
+      "load": 45003703,
+      "doc": 200,
+      "visible": 45276007,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 300,
+      "end": 45292805
+    },
+    {
+      "cycle": 3,
+      "width": 3,
+      "lane": 3,
+      "case": "missing",
+      "errors": 0,
+      "external": 0,
+      "requests": 74,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "missing",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            3,
+            5,
+            3,
+            2
+          ],
+          "progress": "9 / 12",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a"
+          ],
+          "labels": true,
+          "bands": [
+            5,
+            2,
+            1,
+            1
+          ],
+          "empty": false
+        }
+      ],
+      "http": {
+        "login": [],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 44508840,
+      "load": 45004442,
+      "doc": 200,
+      "visible": 45293287,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 300,
+      "end": 45322121
+    },
+    {
+      "cycle": 3,
+      "width": 3,
+      "lane": 1,
+      "case": "combined",
+      "errors": 0,
+      "external": 0,
+      "requests": 78,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "all",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            5,
+            5,
+            4,
+            4
+          ],
+          "progress": "12 / 15",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a",
+            "#/teacher/courses/crs_03?group=grp_03a",
+            "#/teacher/courses/crs_04"
+          ],
+          "labels": true,
+          "bands": [
+            6,
+            2,
+            2,
+            2
+          ],
+          "empty": false
+        },
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "crs_01",
+          "status": "missing",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            2,
+            5,
+            2,
+            1
+          ],
+          "progress": "6 / 8",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b"
+          ],
+          "labels": true,
+          "bands": [
+            3,
+            1,
+            1,
+            1
+          ],
+          "empty": false
+        },
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "crs_01",
+          "status": "missing",
+          "search": "target",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            1,
+            5,
+            1,
+            1
+          ],
+          "progress": "3 / 4",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01b"
+          ],
+          "labels": true,
+          "bands": [
+            1,
+            0,
+            1,
+            1
+          ],
+          "empty": false
+        },
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "crs_01",
+          "status": "missing",
+          "search": "target",
+          "mode": "published",
+          "view": "list",
+          "counts": [
+            1,
+            5,
+            1,
+            1
+          ],
+          "progress": "3 / 4",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01b"
+          ],
+          "labels": true,
+          "bands": [],
+          "empty": true
+        }
+      ],
+      "http": {
+        "login": [],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 46007577,
+      "load": 46422443,
+      "doc": 200,
+      "visible": 46790875,
+      "edit": 46820173,
+      "edited": 47245693,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 0,
+      "end": 47256378
+    },
+    {
+      "cycle": 3,
+      "width": 3,
+      "lane": 2,
+      "case": "combined",
+      "errors": 0,
+      "external": 0,
+      "requests": 78,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "all",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            5,
+            5,
+            4,
+            4
+          ],
+          "progress": "12 / 15",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a",
+            "#/teacher/courses/crs_03?group=grp_03a",
+            "#/teacher/courses/crs_04"
+          ],
+          "labels": true,
+          "bands": [
+            6,
+            2,
+            2,
+            2
+          ],
+          "empty": false
+        },
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "crs_01",
+          "status": "missing",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            2,
+            5,
+            2,
+            1
+          ],
+          "progress": "6 / 8",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b"
+          ],
+          "labels": true,
+          "bands": [
+            3,
+            1,
+            1,
+            1
+          ],
+          "empty": false
+        },
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "crs_01",
+          "status": "missing",
+          "search": "target",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            1,
+            5,
+            1,
+            1
+          ],
+          "progress": "3 / 4",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01b"
+          ],
+          "labels": true,
+          "bands": [
+            1,
+            0,
+            1,
+            1
+          ],
+          "empty": false
+        },
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "crs_01",
+          "status": "missing",
+          "search": "target",
+          "mode": "published",
+          "view": "list",
+          "counts": [
+            1,
+            5,
+            1,
+            1
+          ],
+          "progress": "3 / 4",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01b"
+          ],
+          "labels": true,
+          "bands": [],
+          "empty": true
+        }
+      ],
+      "http": {
+        "login": [],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 46007827,
+      "load": 46423146,
+      "doc": 200,
+      "visible": 46790209,
+      "edit": 46819419,
+      "edited": 47246212,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 0,
+      "end": 47256181
+    },
+    {
+      "cycle": 3,
+      "width": 3,
+      "lane": 3,
+      "case": "combined",
+      "errors": 0,
+      "external": 0,
+      "requests": 78,
+      "states": [
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "",
+          "status": "all",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            5,
+            5,
+            4,
+            4
+          ],
+          "progress": "12 / 15",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b",
+            "#/teacher/courses/crs_02?group=grp_02a",
+            "#/teacher/courses/crs_03?group=grp_03a",
+            "#/teacher/courses/crs_04"
+          ],
+          "labels": true,
+          "bands": [
+            6,
+            2,
+            2,
+            2
+          ],
+          "empty": false
+        },
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "crs_01",
+          "status": "missing",
+          "search": "",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            2,
+            5,
+            2,
+            1
+          ],
+          "progress": "6 / 8",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01a",
+            "#/teacher/courses/crs_01?group=grp_01b"
+          ],
+          "labels": true,
+          "bands": [
+            3,
+            1,
+            1,
+            1
+          ],
+          "empty": false
+        },
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "crs_01",
+          "status": "missing",
+          "search": "target",
+          "mode": "all",
+          "view": "list",
+          "counts": [
+            1,
+            5,
+            1,
+            1
+          ],
+          "progress": "3 / 4",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01b"
+          ],
+          "labels": true,
+          "bands": [
+            1,
+            0,
+            1,
+            1
+          ],
+          "empty": false
+        },
+        {
+          "visible": true,
+          "normalized": true,
+          "clean": true,
+          "course": "crs_01",
+          "status": "missing",
+          "search": "target",
+          "mode": "published",
+          "view": "list",
+          "counts": [
+            1,
+            5,
+            1,
+            1
+          ],
+          "progress": "3 / 4",
+          "links": [
+            "#/teacher/courses/crs_01?group=grp_01b"
+          ],
+          "labels": true,
+          "bands": [],
+          "empty": true
+        }
+      ],
+      "http": {
+        "login": [],
+        "me": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "board": [
+          [
+            "GET",
+            200
+          ]
+        ],
+        "overview": [
+          [
+            "GET",
+            200
+          ]
+        ]
+      },
+      "start": 46008016,
+      "load": 46423867,
+      "doc": 200,
+      "visible": 46769436,
+      "edit": 46782917,
+      "edited": 47194838,
+      "teacher": true,
+      "groups": [
+        [
+          "crs_01",
+          "grp_01a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_01",
+          "grp_01b",
+          "DRAFT",
+          3,
+          4,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_02",
+          "grp_02a",
+          "DRAFT",
+          3,
+          4,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          "crs_03",
+          "grp_03a",
+          "CONFIRMED",
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "crs_04",
+          "",
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "schedule": true,
+      "bytes": 0,
+      "end": 47244645
+    }
+  ],
+  "run": "cf6dbd3efb4e9c790b805cde56447945e4996d357b072a432de517f593fdc73d",
+  "seed": "077c9cbbb50b955ff35a53e11c7984a8236797f29d756623b3992cb2a6d09880",
+  "server": "beeb99e3528b14ba5609a5e4d7696e3e2297ecb3b34bd5036bb93ecc97491eef",
+  "edge": "159.0.4402.72"
+}

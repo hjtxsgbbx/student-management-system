@@ -1,0 +1,80 @@
+{
+  "jarSha256": "f7597a98f45dd75668ccece4b68f8ca55d540a3a4b8170e712ecae2bab97df3f",
+  "toolSha256": "b81612d50c6c95f9a8400e3ca51abb35fa8e9adea6920575a5e93c7a0838e55c",
+  "passed": true,
+  "events": [
+    {
+      "utc": "2026-12-23T08:29:54.983+00:00",
+      "event": "private_empty_schema",
+      "engine": "8.4.11 Win64"
+    },
+    {
+      "utc": "2026-12-23T08:30:08.190+00:00",
+      "event": "local_fixture",
+      "courses": 2,
+      "students": 5,
+      "workerLimit": 2
+    },
+    {
+      "utc": "2026-12-23T08:30:10.056+00:00",
+      "event": "course_A_row_lock_granted",
+      "held": 1
+    },
+    {
+      "utc": "2026-12-23T08:30:10.125+00:00",
+      "event": "course_A_waiting",
+      "waiting": 1
+    },
+    {
+      "utc": "2026-12-23T08:30:10.445+00:00",
+      "event": "course_B_committed",
+      "membersB": 1,
+      "membersA": 0,
+      "heldA": 1,
+      "waitingA": 1,
+      "httpB": 200
+    },
+    {
+      "utc": "2026-12-23T08:30:10.565+00:00",
+      "event": "course_A_resumed",
+      "membersA": 1,
+      "httpA": 200,
+      "elapsedWithInjectedWaitMs": 500.0
+    },
+    {
+      "utc": "2026-12-23T08:30:10.816+00:00",
+      "event": "course_A_full",
+      "capacity": 1,
+      "members": 1,
+      "tickets": [
+        1,
+        2,
+        3
+      ],
+      "head": 1
+    },
+    {
+      "utc": "2026-12-23T08:30:11.217+00:00",
+      "event": "course_A_promoted",
+      "withdrawalHTTP": 200,
+      "promotedTicket": 1,
+      "remainingTickets": [
+        2,
+        3
+      ],
+      "membersA": 1,
+      "membersB": 1
+    },
+    {
+      "utc": "2026-12-23T08:30:11.408+00:00",
+      "event": "history_verified",
+      "eventsA": 6,
+      "eventsB": 1,
+      "withdrawalAndPromotionShareRequest": true
+    },
+    {
+      "utc": "2026-12-23T08:30:12.859+00:00",
+      "event": "temporary_services_stopped"
+    }
+  ]
+}

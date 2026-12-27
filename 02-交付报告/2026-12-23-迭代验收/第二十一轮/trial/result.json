@@ -1,0 +1,113 @@
+{
+  "syntheticOnly": true,
+  "actualHumanFirstAttempts": 0,
+  "zipSha256": {
+    "r20": "1d6efc41bc237c9ac059ecc9338b2f47e5283d954f9587a95fc63f8564763cd0",
+    "r21": "c34d26dd1701a4fec8dcbb8c88f8bf8c21d6e9c7fa277dd25ad4cc4974e449c4"
+  },
+  "weeklyTrialSha256": {
+    "r20": "4fa29d1afad1ab55315a8d86f39de04ea6de5fed54a6609a464e87848fa318ed",
+    "r21": "37bd348d8edd1ea3d474bd75dc6e0d0a6bae8deabc5ea8138008e0a3b35a9fdb"
+  },
+  "cases": {
+    "duplicateHelp": {
+      "r20": {
+        "exit": 0,
+        "pairs": [
+          "X",
+          "Y"
+        ],
+        "legacyPairs": []
+      },
+      "r21": {
+        "exit": 1,
+        "stdoutEmpty": true,
+        "error": "T32 未完成，保留已有记录。记录含重复字段 help"
+      }
+    },
+    "missingDigests": {
+      "r20": {
+        "exit": 0,
+        "pairs": [
+          "X",
+          "Y"
+        ],
+        "legacyPairs": []
+      },
+      "r21": {
+        "exit": 1,
+        "stdoutEmpty": true,
+        "error": "T32 未完成，保留已有记录。试验标识缺失或格式错误 jarSha256"
+      }
+    },
+    "help": {
+      "r20": {
+        "exit": 0,
+        "pairs": [
+          "Y"
+        ],
+        "legacyPairs": []
+      },
+      "r21": {
+        "exit": 0,
+        "pairs": [
+          "Y"
+        ],
+        "legacyPairs": []
+      }
+    },
+    "normal": {
+      "r20": {
+        "exit": 0,
+        "pairs": [
+          "X",
+          "Y"
+        ],
+        "legacyPairs": []
+      },
+      "r21": {
+        "exit": 0,
+        "pairs": [
+          "X",
+          "Y"
+        ],
+        "legacyPairs": []
+      }
+    },
+    "legacy": {
+      "r20": {
+        "exit": 0,
+        "pairs": [],
+        "legacyPairs": [
+          "X",
+          "Y"
+        ]
+      },
+      "r21": {
+        "exit": 0,
+        "pairs": [],
+        "legacyPairs": [
+          "X",
+          "Y"
+        ]
+      }
+    },
+    "drill": {
+      "r20": {
+        "exit": 0,
+        "pairs": [],
+        "legacyPairs": [],
+        "first": 0,
+        "eligible": 0
+      },
+      "r21": {
+        "exit": 0,
+        "pairs": [],
+        "legacyPairs": [],
+        "first": 0,
+        "eligible": 0
+      }
+    }
+  },
+  "recordsUnchanged": true
+}

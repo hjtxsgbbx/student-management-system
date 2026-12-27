@@ -1,0 +1,179 @@
+{
+  "sha256": "ec838cb8ac6c55c6ef8c12494a0f2e4a9815df4f3c13c45ac082048012dfcb11",
+  "suite": "interaction_ui_test",
+  "returnCode": 0,
+  "complete": true,
+  "python": "3.12.8",
+  "playwright": "1.58.0",
+  "pytest": "8.3.4",
+  "requestedChannel": "chromium",
+  "isolatedBrowserPath": true,
+  "utc": "2026-12-23T17:53:03+00:00",
+  "cases": [
+    {
+      "case": "test_read_timeout_is_bounded_and_actionable",
+      "seconds": "3.585",
+      "state": "passed"
+    },
+    {
+      "case": "test_write_timeout_warns_about_unknown_result_without_retry",
+      "seconds": "1.170",
+      "state": "passed"
+    },
+    {
+      "case": "test_offline_request_is_actionable_and_session_survives",
+      "seconds": "1.269",
+      "state": "passed"
+    },
+    {
+      "case": "test_command_palette_keyboard_and_restore_focus",
+      "seconds": "1.702",
+      "state": "passed"
+    },
+    {
+      "case": "test_keyboard_jump_between_hash_update_and_mount",
+      "seconds": "1.702",
+      "state": "passed"
+    },
+    {
+      "case": "test_student_palette_excludes_teacher_routes",
+      "seconds": "1.340",
+      "state": "passed"
+    },
+    {
+      "case": "test_service_search_platform_hint_and_layout[Win32-Ctrl+K-Control+k]",
+      "seconds": "1.849",
+      "state": "passed"
+    },
+    {
+      "case": "test_service_search_platform_hint_and_layout[MacIntel-\\u2318K-Meta+k]",
+      "seconds": "1.995",
+      "state": "passed"
+    },
+    {
+      "case": "test_command_palette_uses_full_navigation_names[account0-commands0]",
+      "seconds": "1.781",
+      "state": "passed"
+    },
+    {
+      "case": "test_command_palette_uses_full_navigation_names[account1-commands1]",
+      "seconds": "2.071",
+      "state": "passed"
+    },
+    {
+      "case": "test_empty_catalog_hides_read_command_until_filters_are_cleared",
+      "seconds": "1.877",
+      "state": "passed"
+    },
+    {
+      "case": "test_palette_tracks_current_dashboard_and_grade_actions",
+      "seconds": "6.477",
+      "state": "passed"
+    },
+    {
+      "case": "test_palette_does_not_follow_another_class_after_board_refresh[False]",
+      "seconds": "1.955",
+      "state": "passed"
+    },
+    {
+      "case": "test_palette_does_not_follow_another_class_after_board_refresh[True]",
+      "seconds": "1.976",
+      "state": "passed"
+    },
+    {
+      "case": "test_directory_search_response_keeps_new_student_dialog_and_focus",
+      "seconds": "3.054",
+      "state": "passed"
+    },
+    {
+      "case": "test_preview_after_student_edit_cannot_restore_stale_data",
+      "seconds": "2.542",
+      "state": "passed"
+    },
+    {
+      "case": "test_motion_preference_and_small_viewport",
+      "seconds": "1.068",
+      "state": "passed"
+    },
+    {
+      "case": "test_navigation_tracks_pointer_without_moving_link_targets[account0]",
+      "seconds": "2.068",
+      "state": "passed"
+    },
+    {
+      "case": "test_navigation_tracks_pointer_without_moving_link_targets[account1]",
+      "seconds": "2.063",
+      "state": "passed"
+    },
+    {
+      "case": "test_page_entrance_continues_from_loading_to_real_content",
+      "seconds": "2.661",
+      "state": "passed"
+    },
+    {
+      "case": "test_navigation_interrupts_loading_without_replaying_on_filters",
+      "seconds": "3.522",
+      "state": "passed"
+    },
+    {
+      "case": "test_entrance_without_snapshots_or_worker_and_when_paused",
+      "seconds": "1.493",
+      "state": "passed"
+    },
+    {
+      "case": "test_command_pointer_and_keyboard_share_one_highlight",
+      "seconds": "1.761",
+      "state": "passed"
+    },
+    {
+      "case": "test_offline_banner_updates_without_refresh",
+      "seconds": "1.281",
+      "state": "passed"
+    },
+    {
+      "case": "test_malformed_course_link_recovers_instead_of_breaking_router",
+      "seconds": "1.140",
+      "state": "passed"
+    },
+    {
+      "case": "test_response_body_timeout_and_progress_cleanup",
+      "seconds": "1.425",
+      "state": "passed"
+    },
+    {
+      "case": "test_timeout_preserves_pending_dashboard_request",
+      "seconds": "1.545",
+      "state": "passed"
+    },
+    {
+      "case": "test_route_abort_remains_obsolete_instead_of_network_error",
+      "seconds": "1.395",
+      "state": "passed"
+    },
+    {
+      "case": "test_command_palette_course_lookup_and_existing_dialog_guard",
+      "seconds": "2.063",
+      "state": "passed"
+    },
+    {
+      "case": "test_command_palette_reaches_course_beyond_first_30_matches",
+      "seconds": "3.210",
+      "state": "passed"
+    },
+    {
+      "case": "test_request_progress_does_not_claim_completion",
+      "seconds": "3.075",
+      "state": "passed"
+    },
+    {
+      "case": "test_course_response_preserves_keyboard_selection",
+      "seconds": "2.690",
+      "state": "passed"
+    },
+    {
+      "case": "test_page_completion_does_not_destroy_open_command_panel",
+      "seconds": "3.506",
+      "state": "passed"
+    }
+  ]
+}

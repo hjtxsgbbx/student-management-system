@@ -1,6 +1,7 @@
 package com.example.sms.audit;
 
 import com.example.sms.auth.AuthContext;
+import com.example.sms.common.SearchPattern;
 import com.example.sms.common.ValidationEx;
 import com.example.sms.course.CourseService;
 import com.example.sms.mapper.GradeAuditMapper;
@@ -34,8 +35,7 @@ public class GradeAuditService {
                 throw ValidationEx.field("action", action, "请选择有效的审计动作");
             }
         }
-        String query = trimmed(q);
-        if (query != null) query = query.replace("!", "!!").replace("%", "!%").replace("_", "!_");
+        String query = SearchPattern.literal(trimmed(q));
         int size = pageSize == null || pageSize < 1 ? DEFAULT_PAGE_SIZE : Math.min(pageSize, MAX_PAGE_SIZE);
         long total = audits.countOwned(teacherId, course, kind, query);
         long maxPage = total == 0 ? 1 : (total - 1) / size + 1;

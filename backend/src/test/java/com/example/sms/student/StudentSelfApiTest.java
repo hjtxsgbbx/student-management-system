@@ -55,11 +55,18 @@ class StudentSelfApiTest extends ApiTestSupport {
     void listsAllJoinedCourses() throws Exception {
         JsonNode body = ok(getReq("/api/student/courses", studentToken()));
 
+        assertThat(body.path("studentId").asText()).isEqualTo("stu_0101");
         assertThat(body.get("total").asInt()).isEqualTo(4);
         assertThat(body.get("passLine").asDouble()).isEqualTo(60.0);
         assertThat(body.get("items")).hasSize(4);
         assertThat(itemByCourse(body.get("items"), "crs_03").path("publishedAt").asText()).isNotBlank();
         assertThat(itemByCourse(body.get("items"), "crs_01").has("publishedAt")).isFalse();
+
+        // A second student with no memberships must still receive their own identifier.
+        JsonNode empty = ok(getReq("/api/student/courses?studentId=stu_0101", login("s2026010205")));
+        assertThat(empty.path("studentId").asText()).isEqualTo("stu_0205");
+        assertThat(empty.get("total").asInt()).isZero();
+        assertThat(empty.get("items")).isEmpty();
     }
 
     @Test
@@ -102,6 +109,7 @@ class StudentSelfApiTest extends ApiTestSupport {
     void filterFailed() throws Exception {
         JsonNode body = ok(getReq("/api/student/courses?status=FAILED", studentToken()));
 
+        assertThat(body.path("studentId").asText()).isEqualTo("stu_0101");
         assertThat(body.get("filter").asText()).isEqualTo("FAILED");
         assertThat(body.get("total").asInt()).isEqualTo(2);
         assertThat(body.get("matchedOf").asInt()).isEqualTo(4);
@@ -111,7 +119,10 @@ class StudentSelfApiTest extends ApiTestSupport {
     @DisplayName("E6-2 筛选无匹配：total=0 但 matchedOf=4，与「无课程」区分开")
     void filterNoMatch() throws Exception {
         // 种子数据里张伟没有已通过的课程
-        JsonNode body = ok(getReq("/api/student/courses?status=PASSED", studentToken()));
+        JsonNode body = ok(getReq("/api/student/courses?status=PASSED&studentId=stu_0102", studentToken()));
+
+        // A supplied query string must not override the authenticated student, even for empty results.
+        assertThat(body.path("studentId").asText()).isEqualTo("stu_0101");
 
         assertThat(body.get("total").asInt()).isZero();
         assertThat(body.get("matchedOf").asInt()).isEqualTo(4);
@@ -129,6 +140,7 @@ class StudentSelfApiTest extends ApiTestSupport {
     @DisplayName("X-01 教师调学生接口：403")
     void teacherCannotReadStudentApi() throws Exception {
         expect(403, getReq("/api/student/me", teacherToken()));
+        expect(403, getReq("/api/student/courses?studentId=stu_0101", teacherToken()));
     }
 
     @Test

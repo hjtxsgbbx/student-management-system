@@ -16,6 +16,7 @@ window.ScheduleUI = (() => {
 
   const minutes = text => Number(text.slice(0,2))*60 + Number(text.slice(3,5));
   const shiftText = diff => diff ? `${diff>0?'推后':'提前'} ${Math.abs(diff)} 分钟` : '时间不变';
+  const weeklyRows = (slot, weeks) => Array.from({length:weeks}, (_,i)=>({...slot,date:shifted(slot.date,i*7)}));
 
   function comparison(slot, items, esc) {
     const all = [slot, ...items];
@@ -41,15 +42,17 @@ window.ScheduleUI = (() => {
   function roomTimeline(host, plan, slot, original, esc, apply) {
     const windows = plan.roomTimeline;
     if (!windows?.length) return;
-    const free = windows.filter(w=>!w.conflictWeeks.length).length;
+    const expired = w => plan.approvalRequired && (slot.date < plan.today ||
+      (slot.date === plan.today && w.start.slice(0,5) <= plan.localTime.slice(0,5)));
+    const free = windows.filter(w=>!expired(w) && !w.conflictWeeks.length).length;
     host.innerHTML = `<details data-timeline>
-      <summary>原教室全部时段 · ${esc(original.name)} · ${free} / ${windows.length} 可用</summary>
+      <summary>原教室常规时段 · ${esc(original.name)} · ${free} / ${windows.length} 可用</summary>
       <p>选择起点查看整段时间和冲突日期。每格相隔 15 分钟，保留原时长。</p>
       <div class="room-grid" role="group" aria-label="原教室可选起点">${windows.map(w=>{
         const n = w.conflictWeeks.length;
         const time = w.start.slice(0,5);
-        const status = n===0?'可用':n===1?`第 ${w.conflictWeeks[0]} 周冲突`:`共 ${n} 周冲突`;
-        return `<button type="button" data-start="${esc(time)}" class="${n?'blocked':''}">
+        const status = expired(w)?'已开始':n===0?'可用':n===1?`第 ${w.conflictWeeks[0]} 周冲突`:`共 ${n} 周冲突`;
+        return `<button type="button" data-start="${esc(time)}" class="${n || expired(w)?'blocked':''}">
           <b>${esc(time)}</b><span>${esc(status)}</span></button>`;
       }).join('')}</div>
       <div class="slot-summary"><span role="status"></span>
@@ -61,10 +64,10 @@ window.ScheduleUI = (() => {
     function select(w) {
       buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.start===w.start.slice(0,5))));
       const dates = w.conflictWeeks.map(i=>`第 ${i} 周（${shifted(slot.date,7*(i-1))}）`);
-      message.textContent = span(w)+' · '+(dates.length ? dates.join('、')+' 有冲突' :
+      message.textContent = span(w)+' · '+(expired(w)?'首周已开始，请另选时段。':dates.length ? dates.join('、')+' 有冲突' :
         plan.weeks===1?'当日可用':`连续 ${plan.weeks} 周均可用`);
-      adopt.disabled = dates.length>0;
-      adopt.onclick = dates.length ? null : ()=>apply({...w,roomId:slot.roomId,roomName:original.name});
+      adopt.disabled = expired(w) || dates.length>0;
+      adopt.onclick = adopt.disabled ? null : ()=>apply({...w,roomId:slot.roomId,roomName:original.name});
     }
     buttons.forEach((b,i)=>b.onclick=()=>select(windows[i]));
     select(windows.find(w=>w.start.slice(0,5)===slot.start.slice(0,5)));
@@ -86,7 +89,7 @@ window.ScheduleUI = (() => {
       tabs.forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.mode===mode)));
       const items = plan[mode];
       if (!items.length) {
-        chart.innerHTML = `<p>${plan.roomTooSmall?'原教室座位不足。':'原教室没有连续可用的空档。'}请切换其他策略查看可替代的教室。</p>`;
+        chart.innerHTML = `<p>${plan.roomTooSmall?'原教室座位不足。':'原教室没有各周通用的常规时段。'}请切换其他策略查看可替代的教室。</p>`;
         return;
       }
       chart.innerHTML = `<div class="slot-tip"><span>${explanations[mode]}</span>
@@ -113,7 +116,23 @@ window.ScheduleUI = (() => {
     show('spread');
   }
 
-  async function render(ctx, previousOffering) {
+  // Restore the current student view on refresh. A different deep link owns its own selection.
+  function rememberCalendar(app) {
+    const shell = app.querySelector('.shell.scholar');
+    if (shell?.dataset.route !== location.hash) return null;
+    const dates = shell.querySelector('.sc-dates');
+    const week = shell.querySelector('[data-week]');
+    if (!week || !dates) return null;
+    return {
+      week: week.value,
+      date: dates.querySelector('[aria-pressed=true]')?.dataset.date || '',
+      page: Number(shell.querySelector('[data-list]')?.dataset.page) || 1,
+      scroll: dates.scrollTop,
+      focusedDate: dates.querySelector('button:focus')?.dataset.date
+    };
+  }
+
+  async function render(ctx, previousOffering, calendar = null) {
     const {root, tab, role, api, esc, active, reload, toast} = ctx;
     const student = role === 'STUDENT';
     const exam = tab === 'exams';
@@ -126,10 +145,24 @@ window.ScheduleUI = (() => {
     const data = await api('GET', BASE + (tab === 'enroll' ? '/enroll' + (query.size ? '?' + query : '') : ''));
     if (!active()) return;
     const {today, courses, sessions, rooms} = data;
+    // Use the school's wall clock even if the browser is in another time zone.
+    let schoolTime, sampledAt;
+    function updateClock(board) {
+      if (!board.today || !board.localTime) return;
+      schoolTime = Date.parse(board.today + 'T' + board.localTime + 'Z');
+      sampledAt = performance.now();
+    }
+    updateClock(data);
+    function upcoming(row) {
+      if (!Number.isFinite(schoolTime)) return row.date > today;
+      const startsAt = Date.parse(row.date + 'T' + row.start + 'Z');
+      return startsAt > schoolTime + (performance.now() - sampledAt);
+    }
     const courseMap = new Map(courses.map(c=>[c.courseId,c]));
     const roomMap = new Map(rooms?.map(r=>[r.roomId,r]));
     const course = id => courseMap.get(id);
     const room = id => roomMap.get(id);
+    const roomLabel = r => r.name+' · '+r.capacity+' 座';
     const sectionName = c => c.name + ' · 班号 ' + c.sectionCode;
     const title = c => esc(c.code + ' · ' + c.name);
     const option = (value, label, selected) => `<option value="${esc(value)}" ${value===selected?'selected':''}>${esc(label)}</option>`;
@@ -416,12 +449,59 @@ window.ScheduleUI = (() => {
           <button type="button"><selectedcontent></selectedcontent></button>
           ${visible.map(s=>option(s.sessionId,lessonLabel(s),next.sessionId)).join('')}</select></label>
         <div class="sc-lesson"></div>
+        <div class="reading-note" role="status" data-attendance-status></div>
+        <div data-attendance-drafts></div>
         <div data-roster aria-live="polite"></div></section>`;
       const select = find('select');
       const area = find('[data-roster]');
+      const notice = find('[data-attendance-status]');
+      const held = find('[data-attendance-drafts]');
+      // Never persist leave or correction reasons in browser storage. The drafts live only in this view.
+      const drafts = new Map();
+      const forLesson = () => [...drafts.values()].filter(d=>d.session===select.value);
+      function draftKey(session,form) {
+        return JSON.stringify([session,form.dataset.student,form.dataset.version,form.querySelector('button')?.value]);
+      }
+      area.addEventListener('input', e=>{
+        const field = e.target;
+        if (field.name!=='reason' || !field.form) return;
+        const key = draftKey(select.value,field.form);
+        if (!field.value) drafts.delete(key);
+        else drafts.set(key, {key,session:select.value,text:field.value,
+          who:field.closest('tr').querySelector('td b').textContent,
+          action:field.closest('details').querySelector('summary').textContent});
+      });
+      function restoreDrafts() {
+        held.replaceChildren();
+        const editable = new Map([...area.querySelectorAll('input[name=reason]')].map(field=>
+          [draftKey(select.value,field.form),field]));
+        for (const draft of forLesson()) {
+          const field = editable.get(draft.key);
+          if (field) {
+            field.value = draft.text;
+            field.closest('details').open = true;
+            continue;
+          }
+          // The same student's action can have reversed. Keep the reason available for review only.
+          const warning = document.createElement('div');
+          warning.className = 'notice warn';
+          warning.dataset.heldReason = '';
+          const text = document.createElement('span');
+          text.textContent = `${draft.who}的考勤已变化。原“${draft.action}”理由未再提交，请核对记录。草稿内容为“${draft.text}”`;
+          const discard = document.createElement('button');
+          discard.type = 'button';
+          discard.className = 'btn ghost';
+          discard.textContent = '放弃这份草稿';
+          discard.onclick = () => { drafts.delete(draft.key); warning.remove(); };
+          warning.append(text,discard);
+          held.append(warning);
+        }
+      }
       let request = 0;
       async function loadRoster() {
         const current = ++request;
+        notice.textContent = '';
+        held.replaceChildren();
         const lesson = visible[select.selectedIndex];
         find('.sc-lesson').innerHTML = `${glyph('book-open')}<div><b>${esc(sectionName(course(lesson.courseId)))}</b>
           <span>${esc(room(lesson.roomId).name)} · ${esc(dateText(lesson.date))} · ${esc(span(lesson))}</span></div>`;
@@ -455,6 +535,7 @@ window.ScheduleUI = (() => {
             changes.map(m=>`<tr><td>${esc(students.find(s=>s.studentId===m.studentId)?.name)}</td>
               <td>${esc(labels[m.oldMark])}</td><td>${esc(labels[m.newMark])}</td><td>${esc(m.reason)}</td>
               <td>${esc(m.changedAt.slice(0,16).replace('T',' '))}</td></tr>`).join(''))}` : ''}`;
+        restoreDrafts();
       }
       select.addEventListener('change',loadRoster);
       area.addEventListener('click', e => {
@@ -467,16 +548,33 @@ window.ScheduleUI = (() => {
         const isMark = ['PRESENT','ABSENT'].includes(value);
         const session = visible.find(s=>s.sessionId===select.value);
         run(async()=>{
+          const key = draftKey(session.sessionId,form);
+          const controls = [...area.querySelectorAll('form button:enabled, form input:enabled')];
           select.disabled = true;
+          controls.forEach(control=>{control.disabled=true;});
+          notice.textContent = '正在保存考勤，请稍候…';
           try {
             const result = await call('POST','/attendance/'+encodeURIComponent(session.sessionId),
               {studentId:form.dataset.student, version:Number(form.dataset.version), sessionVersion:session.version,
                 action:isMark?'MARK':value, mark:isMark?value:null, reason:form.elements.reason?.value});
             if (live()) {
+              drafts.delete(key);
+              notice.textContent = '';
               drawRoster(result);
               toast(value==='LEAVE'?'请假申请已提交':'考勤已更新');
             }
-          } finally {select.disabled=false;}
+          } catch (error) {
+            if (live() && error.error==='STALE_ATTENDANCE') {
+              await loadRoster();
+              notice.textContent = '另一窗口已更新考勤。本次未保存，请核对最新状态和原因。';
+              return;
+            }
+            if (live()) notice.textContent = '未能确认保存结果，输入已保留。请核对记录后再操作。';
+            throw error;
+          } finally {
+            select.disabled=false;
+            controls.forEach(control=>{control.disabled=false;});
+          }
         });
       });
       await loadRoster();
@@ -505,12 +603,18 @@ window.ScheduleUI = (() => {
     const weekStart = date => shifted(date,-((new Date(date+'T12:00:00Z').getUTCDay()+6)%7));
     const weeks = [...new Set(visible.map(s=>weekStart(s.date)))];
     mount.innerHTML = `<section class="edu-card">
-      <div class="sc-head"><h2>${exam?'考试安排':'课次一览'}</h2>
+      <div class="sc-head"><h2 tabindex="-1">${exam?'考试安排':'课次一览'}</h2>
         <div class="edu-toolbar">
+          <form class="sc-jump" aria-label="直达日期">
+            <input type="text" aria-label="查找日期" class="input" inputmode="numeric" autocomplete="off"
+              maxlength="12" placeholder="如 20261216" aria-describedby="sc-jump-feedback">
+            <button type="submit" class="btn ghost">定位日期</button>
+          </form>
           <select aria-label="按周筛选" class="input" data-week><option value="">所有周次</option>${weeks.map(w=>option(w,w+' 至 '+shifted(w,6))).join('')}</select>
           ${student?'':'<button type="button" class="btn primary" data-new>新增安排</button>'}
         </div>
       </div>
+      <div id="sc-jump-feedback" role="status"></div>
       <div data-editor></div>
       <div class="sc-dates" role="group" aria-label="按日期筛选"></div>
       <div data-list></div>
@@ -522,17 +626,18 @@ window.ScheduleUI = (() => {
           <label><span>座位数</span><input name="capacity" class="input" type="number" min="1" max="100000" required></label>
           <button class="btn ghost" type="submit">登记教室</button>
         </form>
-        <div class="edu-toolbar">${rooms.map(r=>tag(esc(r.name+' · '+r.capacity+' 座'))).join('')}</div>
+        <div class="edu-toolbar" data-room-list>${rooms.map(r=>tag(esc(roomLabel(r)))).join('')}</div>
       </details>
       <details class="edu-card"><summary>批量导入${scheduleName}安排</summary>
+        ${exam?'':'<p>收到教务清单时，直接粘贴整份清单。检查冲突后，逐周核对教师、课程、时间和教室。</p>'}
         <p>每行按开课编号、日期、开始时间、结束时间、教室名称排列，使用制表符或逗号分隔。最多 100 行。</p>
         <form data-batch class="edu-form">
           <label><span>粘贴表格内容</span>
             <textarea class="input" required rows="5" aria-label="批量安排" placeholder="${esc([courses[0]?.courseId||'开课编号',courses[0]?.startsOn||today,'09:00','10:30',rooms[0]?.name||'教室名称'].join(','))}" name="lines"></textarea>
           </label>
           <div class="edu-toolbar"><button type="submit" value="preview" class="btn ghost">检查冲突</button>
+            <div role="status" data-preview tabindex="-1"></div>
             <button type="submit" value="save" class="btn primary" disabled>确认导入</button></div>
-          <div role="status" data-preview></div>
         </form>
         <details><summary>查看开课编号</summary>
           ${table(['开课编号','课程','学期','教师'],courses.map(c=>`<tr><td>${esc(c.courseId)}</td><td>${title(c)}<small>班号 ${esc(c.sectionCode)}</small></td><td>${esc(c.term)}</td><td>${esc(c.teacher)}</td></tr>`).join(''))}</details>
@@ -542,7 +647,7 @@ window.ScheduleUI = (() => {
     const dates = find('.sc-dates');
     const listing = find('[data-list]');
     let weekRows, dateRows;
-    function showWeek(focus = null) {
+    function showWeek(focus = null, previous = null) {
       const week = find('[data-week]').value;
       weekRows = visible.filter(s=>!week || weekStart(s.date)===week);
       const days = new Map();
@@ -567,16 +672,25 @@ window.ScheduleUI = (() => {
             title="${esc(span(s)+' · '+sectionName(course(s.courseId)))}"
             style="left:${percent(minutes(s.start)-low)};width:${percent(minutes(s.end)-minutes(s.start))}"></i>`).join('')}</span>
           <small>${sessions.length} 场</small></button>`).join('');
-      dates.scrollTop = 0;
-      list(focus?.date || '', focus);
+      const expired = previous?.date && !days.has(previous.date);
+      dates.scrollTop = previous?.scroll || 0;
+      list(focus?.date || (expired ? '' : previous?.date) || '', focus, expired ? 1 : previous?.page);
+      if (expired) feedback.textContent = previous.date + ' 的安排已变更，已显示当前范围内的全部日期。';
+      if (previous?.focusedDate !== undefined && document.activeElement===document.body) {
+        const focused = [...dates.querySelectorAll('button')].find(b=>b.dataset.date===previous.focusedDate);
+        const target = dates.hidden ? week : (focused || dates.querySelector('[aria-pressed=true]'));
+        target.focus({preventScroll:true});
+        target.scrollIntoView({block:'nearest'});
+      }
     }
-    function list(date, focus) {
+    function list(date, focus, page = 1) {
       dates.querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.date === date)));
       dateRows = date ? weekRows.filter(s=>s.date===date) : weekRows;
-      showPage(1, focus ? dateRows.indexOf(focus) : -1);
+      showPage(page, focus ? dateRows.indexOf(focus) : -1);
     }
     function showPage(page, index) {
-      const {start, end, controls} = CampusLists.pageWindow(dateRows.length, page, index);
+      const {start, end, controls, page: current} = CampusLists.pageWindow(dateRows.length, page, index);
+      listing.dataset.page = String(current);
       const rows = dateRows.slice(start, end);
       listing.innerHTML = rows.length ? controls + table(['日期','时间','课程 / 学期','任课教师',exam?'考场':'教室',...(student ? [] : ['操作'])],rows.map(s=>{
         const c=course(s.courseId);
@@ -587,10 +701,13 @@ window.ScheduleUI = (() => {
           <td>${esc(c.teacher)}</td>
           <td>${esc(room(s.roomId).name)}${student?'':`<small>${esc(c.enrolled+' 人 / '+room(s.roomId).capacity+' 座')}</small>`}</td>
           ${student?'':`<td><div class="edu-toolbar">${s.rollTaken?tag('已点名'):s.hasLeave?tag('已有请假记录'):`<button type="button" class="btn ghost" data-move="${esc(s.sessionId)}">${exam?'调整':'调课'}</button>`}
+            ${role==='ADMIN'?`<button type="button" class="btn ghost" data-creation-session="${esc(s.sessionId)}">查创建记录</button>`:''}
             ${exam?'':`<a href="#/campus/attendance?session=${encodeURIComponent(s.sessionId)}">${s.pending?'请假待审 '+esc(s.pending):'考勤'}</a>`}</div></td>`}</tr>`;
       }).join('')) : empty(student?'本周次暂无'+scheduleName+'安排':'暂无'+scheduleName+'安排，可新增单次安排或批量导入');
     }
     listing.onclick = event => {
+      const audit = event.target.closest('[data-creation-session]');
+      if (audit) return OfficeFilters.creationRecord(ctx, audit, 'creationSession', audit.dataset.creationSession);
       const button = event.target.closest('[data-list-page]');
       if (!button || button.disabled) return;
       showPage(Number(button.dataset.listPage));
@@ -599,14 +716,61 @@ window.ScheduleUI = (() => {
     dates.onclick = event => {
       const button = event.target.closest('[data-date]');
       if (!button || button.getAttribute('aria-pressed')==='true') return;
+      jump.reset();
+      resetJump();
       list(button.dataset.date);
       button.scrollIntoView({block:'nearest', inline:'nearest'});
     };
-    const focusSession = visible.find(s=>s.sessionId===sessionId);
-    if (focusSession) find('[data-week]').value=weekStart(focusSession.date);
-    showWeek(focusSession);
+    const week = find('[data-week]');
+    const jump = find('.sc-jump');
+    const input = jump.querySelector('input');
+    const feedback = find('#sc-jump-feedback');
+    function resetJump() {
+      input.removeAttribute('aria-invalid');
+      feedback.textContent = '';
+    }
+    input.addEventListener('input', resetJump);
+    jump.addEventListener('submit', event => {
+      event.preventDefault();
+      const date = input.value.trim().replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date)) || shifted(date,0) !== date) {
+        input.setAttribute('aria-invalid','true');
+        feedback.textContent = '请填入有效日期，如 20261216 或 2026-12-16。';
+        input.select();
+        return;
+      }
+      input.removeAttribute('aria-invalid');
+      const hit = visible.find(s => s.date === date);
+      if (!hit) {
+        feedback.textContent = date + ' 没有' + scheduleName + '安排，保留当前筛选。';
+        input.select();
+        return;
+      }
+      input.value = date;
+      week.value = weekStart(date);
+      showWeek(hit);
+      feedback.textContent = dateText(date) + ' · ' + dateRows.length + ' 场';
+      dates.querySelector('[aria-pressed=true]').scrollIntoView({block:'nearest'});
+      const region = listing.querySelector('[role=region]');
+      region.focus({preventScroll:true});
+      region.scrollIntoView({block:'nearest'});
+    });
+    const focusSession = !calendar && visible.find(s=>s.sessionId===sessionId);
+    if (focusSession) week.value=weekStart(focusSession.date);
+    if (calendar?.week) {
+      if (weeks.includes(calendar.week)) week.value=calendar.week;
+      else feedback.textContent = '原周次已无安排，已显示所有周次。';
+    }
+    showWeek(focusSession, calendar);
     if (focusSession) dates.querySelector('button[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
-    find('[data-week]').addEventListener('change', () => showWeek());
+    else if (role==='ADMIN' && document.activeElement===document.body) {
+      find('.sc-head h2').focus({preventScroll:true});
+    }
+    week.addEventListener('change', () => {
+      jump.reset();
+      resetJump();
+      showWeek();
+    });
     if (student) return;
     const editor = find('[data-editor]');
     const errors = find('[data-errors]');
@@ -615,6 +779,14 @@ window.ScheduleUI = (() => {
       errors.innerHTML = `<section class="edu-card"><h3>发现 ${items.length} 处冲突</h3>
         ${table(['本次安排','冲突对象','原因'], items.map(c=>`<tr><td>${esc(c.proposed)}</td><td>${esc(c.other)}</td><td>${esc(c.reasons.join('、'))}</td></tr>`).join(''))}</section>`;
       if (scroll) errors.scrollIntoView({block:'nearest'});
+    }
+    function handoffSummary(rows) {
+      const c=course(rows[0].courseId);
+      return `<strong>${title(c)} · ${esc(c.sectionCode)} · ${esc(c.teacher)}</strong>
+        <p>${esc(c.term)} · 连续 ${rows.length} 周</p>
+        <ol class="weekly-checks" aria-label="教务逐周核对">${rows.map((r,i)=>
+          `<li><b>第 ${i+1} 周</b><span>${esc(r.date)} · ${esc(span(r))}</span><span>${esc(room(r.roomId).name)}</span></li>`
+        ).join('')}</ol>`;
     }
     function showEditor(s) {
       errors.replaceChildren();
@@ -627,16 +799,19 @@ window.ScheduleUI = (() => {
         <label><span>教学班</span>
           <select name="courseId" class="input" ${s?'disabled':''}>${courses.map(c=>option(c.courseId,c.term+' · '+c.code+' '+sectionName(c)+' · '+c.teacher+' · '+c.courseId,s?.courseId)).join('')}</select></label>
         <label><span>教室</span>
-          <select name="roomId" class="input">${rooms.map(r=>option(r.roomId,r.name+' · '+r.capacity+' 座',s?.roomId)).join('')}</select></label>
+          <select name="roomId" class="input" required>${rooms.map(r=>option(r.roomId,roomLabel(r),s?.roomId)).join('')}</select></label>
         <label><span>日期</span><input name="date" class="input" type="date" required></label>
         <label><span>开始时间</span><input name="start" class="input" type="time" value="${esc(s?.start.slice(0,5)||'09:00')}" required></label>
         <label><span>结束时间</span><input name="end" class="input" type="time" value="${esc(s?.end.slice(0,5)||'10:30')}" required></label>
         ${s || exam ? '' : '<label><span>连续周数</span><input type="number" name="weeks" min="1" max="52" value="1" required class="input"></label>'}
         <section class="slot-finder">
           <header><button type="button" class="btn ghost" data-find-slots>${glyph('calendar-days')}查找可用时段</button>
-            <span>同日提前或推后 3 小时内，每 15 分钟比较一次，保持时长${s||exam?'':'和连续周次'}。</span></header>
+            <span>同日提前或推后 3 小时内，每 15 分钟比较一次，保持时长${s||exam?'':'和连续周次'}。原教室当周没有常规空档时，按分钟补查。</span></header>
           <div data-slots aria-live="polite"></div>
         </section>
+        <div role="status" tabindex="-1" data-approval></div>
+        <div data-handoff></div>
+        <div data-online></div>
         <div class="edu-toolbar">
           <button type="submit" class="btn primary">${s?'仅调整本次':'保存安排'}</button>
           <button type="button" class="btn ghost" data-dismiss>取消</button></div>
@@ -653,16 +828,382 @@ window.ScheduleUI = (() => {
       fields.courseId.addEventListener('change',setDate);
       const choices = form.querySelector('[data-slots]');
       const finder = form.querySelector('[data-find-slots]');
+      const submit = form.querySelector('[type=submit]');
+      const approval = form.querySelector('[data-approval]');
+      const handoff = form.querySelector('[data-handoff]');
+      const online = form.querySelector('[data-online]');
       const readSlot = () => ({courseId:fields.courseId.value,roomId:fields.roomId.value,date:fields.date.value,
         start:fields.start.value,end:fields.end.value});
+      function clearHandoff() {
+        handoff.replaceChildren();
+        online.replaceChildren();
+      }
+      function offerOnline(rows, origin) {
+        const first=rows[0];
+        if (rows.some(r=>r.roomId!==first.roomId)) return;
+        const previous=online.querySelector('textarea')?.value || '';
+        online.innerHTML='<strong>站内送审</strong><p>同一教室的连续安排可以一次提交。教务将看到你的姓名、理由和每周明细，批准后才写入课表。</p>'+
+          '<label>申请理由<textarea class="input" rows="2" maxlength="500" aria-required="true" placeholder="说明为什么需要这组安排"></textarea></label>'+
+          '<div class="edu-toolbar"><button class="btn primary" type="button">提交教务审批</button><span role="status"></span></div>';
+        const reason=online.querySelector('textarea');
+        reason.value=previous;
+        const send=online.querySelector('button');
+        const status=online.querySelector('[role=status]');
+        reason.oninput=()=>{
+          if (reason.value.trim() && reason.hasAttribute('aria-invalid')) {
+            reason.removeAttribute('aria-invalid');
+            status.textContent='';
+          }
+        };
+        send.onclick=()=>run(async()=>{
+          if (!reason.value.trim()) {
+            reason.setAttribute('aria-invalid','true');
+            status.textContent='请填写申请理由。';
+            reason.focus();
+            return;
+          }
+          const weeklyStarts=rows.map(({start})=>Number(start.slice(0,2))*60+Number(start.slice(3,5)));
+          const request={kind:'EXTRA',courseId:first.courseId,slot:first,weeklyStarts,
+            expectedRevision:origin.revision,expectedCode:course(first.courseId).code,reason:reason.value.trim()};
+          const controls=Array.from(form.elements).filter(el=>!el.disabled);
+          controls.forEach(el=>el.disabled=true);
+          status.textContent='正在核对学校时间…';
+          online.setAttribute('aria-busy','true');
+          let receipt;
+          try {
+            const problem=await checkSchoolStart(api,first);
+            if (!live() || !send.isConnected) return;
+            if (problem) {
+              controls.forEach(el=>el.disabled=false);
+              status.textContent=problem;
+              send.focus();
+              return;
+            }
+            status.textContent='正在提交…';
+            receipt=await api('POST','/api/academic/requests',request);
+          } catch (error) {
+            if (!live() || !send.isConnected) return;
+            controls.forEach(el=>el.disabled=false);
+            status.textContent=error.message || '未确认提交结果，请先查看教务申请记录。';
+            if (error.body?.conflicts) displayConflicts(error.body.conflicts);
+            return;
+          } finally {
+            online.removeAttribute('aria-busy');
+          }
+          if (!live() || !send.isConnected) return;
+          controls.forEach(el=>el.disabled=false);
+          if (receipt?.status!=='OFFICE' || typeof receipt.id!=='string' || !receipt.id.trim()) {
+            status.textContent='提交结果待核实。请先查看教务申请，勿重复提交。';
+            send.disabled=true;
+            const link=document.createElement('a');
+            link.href='#/campus/requests?view=inbox';
+            link.textContent='在新窗口查看全部申请';
+            link.target='_blank';
+            link.rel='noopener';
+            online.append(link);
+            link.focus();
+            return;
+          }
+          handoff.innerHTML=handoffSummary(rows);
+          approval.replaceChildren();
+          online.innerHTML='<p role="status">已提交教务审批，审核通过前不会写入课表。无需再复制清单。</p>'+
+            '<a class="btn ghost" href="#/campus/requests?view=inbox">查看申请或撤回</a>';
+          const link=online.querySelector('a');
+          if (receipt?.id) link.href+='&requestId='+encodeURIComponent(receipt.id);
+          link.focus();
+          form.querySelectorAll('[name], [data-find-slots], [data-slots] button').forEach(el=>el.disabled=true);
+        });
+      }
+      function showApproval(required) {
+        clearHandoff();
+        submit.disabled=!!required && !exam && role==='TEACHER';
+        const multiple = Number(fields.weeks?.value || 1)>1;
+        // A change on blur can fire between pointerdown and click on this button.
+        if (submit.disabled && multiple && approval.querySelector('button')) return;
+        approval.replaceChildren();
+        if (!submit.disabled) return;
+        const slot=readSlot();
+        const message = document.createElement('span');
+        message.textContent = '本学期需教务审批。'+(multiple
+          ? '多周课表请交教务统一安排。同一教室可站内送审，换教室时请复制清单。'
+          : '所选时段尚未保存。可在新标签页填写申请，当前草稿已保留。');
+        approval.append(message);
+        if (multiple) {
+          const generate=document.createElement('button');
+          generate.type='button';
+          generate.className='btn ghost';
+          generate.textContent='生成教务清单';
+          generate.onclick=()=>{if (form.reportValidity()) run(()=>prepareHandoff(generate));};
+          approval.append(generate);
+          return;
+        }
+        if (!upcoming(slot) || (s && !upcoming(s))) {
+          message.textContent = '本学期需教务审批。原课次或所选时间已开始，请联系教务办理。';
+          return;
+        }
+        const link=document.createElement('a');
+        const query=new URLSearchParams({view:'apply',schedule:s?'MOVE':'EXTRA',...slot});
+        if (s) {
+          query.set('sessionId',s.sessionId);
+          query.set('version',s.version);
+        }
+        link.className='btn ghost';
+        link.textContent=s?'填写调课申请':'填写补课申请';
+        link.target='_blank';
+        link.rel='noopener';
+        link.href='#/campus/requests?'+query;
+        link.addEventListener('click', event=>{
+          if (upcoming(slot) && (!s || upcoming(s))) return;
+          event.preventDefault();
+          showApproval(true);
+          focusApproval();
+        });
+        approval.append(link);
+      }
+      // A live update can be visible over the last rows when tabbing through a long plan.
+      form.addEventListener('focusin',event=>{
+        if (event.target.matches('button:focus-visible,a:focus-visible')
+            && event.target.closest('[data-approval],[data-handoff],[data-online]')) {
+          event.target.scrollIntoView({block:'center',behavior:'instant'});
+        } else if (event.target.matches('[name]:focus-visible:not(:active), [data-online] textarea:focus-visible:not(:active)')) {
+          // Reserve space above the bottom navigation for a possible live notice.
+          const body=mount.closest('.body');
+          const bounds=body.getBoundingClientRect();
+          const rect=event.target.getBoundingClientRect();
+          const bottom=Math.min(bounds.bottom,window.innerHeight)-Math.min(150,bounds.height/4);
+          const top=Math.max(bounds.top,0)+12;
+          if (rect.bottom>bottom || rect.top<top) {
+            body.scrollBy({top:rect.bottom>bottom?rect.bottom-bottom:rect.top-top,behavior:'instant'});
+          }
+        }
+      });
+      function focusApproval() {
+        const target = approval.querySelector('a,button') || approval;
+        target.focus({preventScroll:true});
+        target.scrollIntoView({block:'center',behavior:'instant'});
+      }
+      function ensureSuggestedRoom({roomId,roomName,capacity}) {
+        // A room registered after this page loaded may already be in the server's recommendations.
+        if (!roomId) return false;
+        if (!room(roomId)) {
+          if (!roomName || !Number.isInteger(capacity) || capacity < 1) return false;
+          const added = {roomId,name:roomName,capacity};
+          roomMap.set(roomId,added);
+          rooms.push(added);
+          const list = find('[data-room-list]');
+          list.insertAdjacentHTML('beforeend',tag(esc(roomLabel(added))));
+          list.closest('details').querySelector('summary').textContent = `登记教室 · 现有 ${rooms.length} 间`;
+        }
+        if (![...fields.roomId.options].some(o=>o.value===roomId)) {
+          fields.roomId.add(new Option(roomLabel(room(roomId)),roomId));
+        }
+        return true;
+      }
+      function fill(source) {
+        fields.roomId.value=source.roomId;
+        fields.start.value=source.start.slice(0,5);
+        fields.end.value=source.end.slice(0,5);
+      }
       let revision = 0;
+      let splitRows = null;
+      async function prepareHandoff(trigger) {
+        handoff.replaceChildren();
+        const oldSend=online.querySelector('button');
+        if (oldSend) oldSend.disabled=true;
+        errors.replaceChildren();
+        const slot = readSlot();
+        const rows = splitRows || weeklyRows(slot,Number(fields.weeks.value));
+        const origin = {courseId:slot.courseId,revision:course(slot.courseId).revision};
+        const requestedRevision=revision;
+        const check = await call('POST','/sessions',{kind:'CLASS',rows,preview:true,handoff:origin});
+        if (!live() || !trigger.isConnected || requestedRevision!==revision) return;
+        const keepFocus=document.activeElement===trigger;
+        const required=!!check.approvalRows?.length;
+        if (!required) showApproval(false);
+        if (check.conflicts.length) {
+          handoff.textContent=required
+            ? '当前时段仍有冲突。请重新查找时段，采用可行方案后再生成清单。'
+            : '已无需审批，但当前时段仍有冲突。请重新查找时段。';
+          displayConflicts(check.conflicts,keepFocus);
+          return;
+        }
+        if (!required) {
+          toast('审批规则已变化，请重新核对后保存。');
+          if (keepFocus) submit.focus();
+          return;
+        }
+        const draft={format:'folio.schedule.1',...origin,weeks:rows.length,
+          slots:rows.map(({date,start,end,roomId})=>({date,start,end,roomId}))};
+        handoff.innerHTML=handoffSummary(rows)+`
+          <p>还未提交或保存。${rows.every(r=>r.roomId===rows[0].roomId)
+            ? '可在下方填写理由直接送审，或复制原文交教务批量导入。请选择一种方式。'
+            : '各周教室不同，暂不支持站内送审。请复制清单交教务核对导入。'}</p>
+          <label>教务清单原文<textarea class="input" rows="3" readonly></textarea></label>
+          <div class="edu-toolbar"><button type="button" class="btn ghost">复制清单</button><span role="status"></span></div>`;
+        const output=handoff.querySelector('textarea');
+        output.value=JSON.stringify(draft);
+        const copy=handoff.querySelector('button');
+        const feedback=handoff.querySelector('[role=status]');
+        copy.onclick=async()=>{
+          try {
+            await navigator.clipboard.writeText(output.value);
+            feedback.textContent='已复制清单，请交给教务核对。';
+          } catch {
+            if (document.activeElement!==copy) {
+              feedback.textContent='自动复制未成功，请手动复制清单原文。';
+              return;
+            }
+            output.focus({preventScroll:true});
+            output.scrollIntoView({block:'center',behavior:'instant'});
+            output.select();
+            feedback.textContent='已选中原文，请使用系统复制命令。';
+          }
+        };
+        offerOnline(rows,origin);
+        if (keepFocus) {
+          copy.focus({preventScroll:true});
+          copy.scrollIntoView({block:'center',behavior:'instant'});
+        }
+      }
+      let splitWarning = '';
+      function setSplit(rows) {
+        splitRows = rows;
+        // One set of inputs cannot represent mixed weeks. Lock it until the scope changes or is undone.
+        form.querySelectorAll('[name], [data-find-slots]').forEach(field=>field.disabled=!!rows);
+      }
       function invalidate() {
         revision++;
+        splitWarning = '';
+        if (splitRows) setSplit(null);
         choices.replaceChildren();
         errors.replaceChildren();
       }
-      form.addEventListener('input',invalidate);
-      form.addEventListener('change',invalidate);
+      function edit(event) {
+        if (online.contains(event.target)) return;
+        invalidate();
+        showApproval(event.target!==fields.courseId && submit.disabled);
+      }
+      form.addEventListener('input',edit);
+      form.addEventListener('change',edit);
+      function previewRows(rows, changed, offsets) {
+        return `<div class="slot-conflict" role="alert">${esc(splitWarning)}</div>
+          <ol class="weekly-checks" aria-label="保存前逐周核对">${rows.map((row,i)=>
+          `<li class="${changed.has(i+1)?'changed':''}"><b>第 ${i+1} 周 · ${changed.has(i+1)?'调整':'保留'}</b>
+            <span>${esc(row.date)} · ${esc(span(row))}</span><span>${esc(room(row.roomId).name)}</span>
+            ${offsets && changed.has(i+1)?`<small>${esc(shiftText(offsets[i].shiftMinutes))}</small>`:''}</li>`
+        ).join('')}</ol>`;
+      }
+      function undoableSummary(message, original) {
+        invalidate();
+        choices.innerHTML=`<div class="slot-summary"><span>${message}</span>
+          <button type="button" class="btn ghost" data-undo>撤销回填</button></div>`;
+        const undo = choices.querySelector('[data-undo]');
+        showApproval(submit.disabled);
+        undo.onclick=()=>run(async()=>{
+          invalidate();
+          fill(original);
+          showApproval(submit.disabled);
+          finder.focus();
+          await suggest();
+        });
+        return undo;
+      }
+      function offerWeekScope(original, plan) {
+        const {weeks, conflictWeeks} = plan;
+        if (plan.roomTooSmall || !conflictWeeks.length || conflictWeeks.length >= weeks) return;
+        const adopted = readSlot();
+        const changed = new Set(conflictWeeks);
+        if (plan.approvalRequired && !changed.has(1) && !upcoming(original)) return;
+        const rows = weeklyRows(original,weeks).map((row,i)=>changed.has(i+1) ? {...adopted,date:row.date} : row);
+        const switches = rows.slice(1).filter((row,i)=>row.start!==rows[i].start).length;
+        const extra = weeks-changed.size;
+        const offset = Math.abs(minutes(adopted.start)-minutes(original.start));
+        const cost = switches && offset && adopted.roomId===original.roomId
+          ? `<p data-week-cost>与仅调整冲突周相比，全部周一起调整可少换时 ${switches} 次，但会多调整 ${extra} 周，共多移 ${offset*extra} 分钟。</p>` : '';
+        const summary = choices.querySelector('.slot-summary span');
+        const fullText = [...summary.childNodes];
+        choices.insertAdjacentHTML('beforeend', `
+          ${cost}<div class="slot-switch week-scope" role="group" aria-label="采用范围">
+            <button type="button" aria-pressed="true">全部 ${weeks} 周</button>
+            <button type="button" aria-pressed="false">仅调整冲突周</button>
+          </div>
+          <div data-week-preview></div>`);
+        const preview = choices.querySelector('[data-week-preview]');
+        const buttons = choices.querySelectorAll('.week-scope button');
+        buttons.forEach((button,index)=>button.onclick=()=>{
+          if (busy || !live() || !form.isConnected || button.getAttribute('aria-pressed')==='true') return;
+          const split = index === 1;
+          fill(split ? rows[0] : adopted);
+          setSplit(split ? rows : null);
+          clearHandoff();
+          buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+          errors.replaceChildren();
+          if (split) summary.textContent = `调整 ${changed.size} 周，另 ${weeks-changed.size} 周保留原安排。请核对以下 ${weeks} 场。`;
+          else summary.replaceChildren(...fullText);
+          preview.innerHTML = split ? previewRows(rows,changed) : '';
+        });
+      }
+      function planDetail(solution) {
+        const moved = solution.slots.filter(s=>s.shiftMinutes).length;
+        return `保留 ${solution.slots.length-moved} 周，调整 ${moved} 周 · 共调整 ${solution.totalShift} 分钟`;
+      }
+      function compareWeeks(nearest, stable, date) {
+        if (!stable) return '';
+        const extra = stable.slots.filter(s=>s.shiftMinutes).length - nearest.slots.filter(s=>s.shiftMinutes).length;
+        const minutes = stable.totalShift - nearest.totalShift;
+        const differences = stable.slots.map((after,i)=>{
+          const before = nearest.slots[i];
+          if (before.start===after.start) return '';
+          return `<li><b>第 ${i+1} 周 · ${esc(shifted(date,7*i))}</b>${before.shiftMinutes?'':'<small>原本无冲突</small>'}
+            <span>就近　${esc(span(before))}</span><span>少换时　${esc(span(after))}</span></li>`;
+        }).join('');
+        return `<details class="week-compare">
+          <summary>少换时 ${nearest.switches-stable.switches} 次 · ${extra?`多调整 ${extra} 周`:'调整周数不变'} · ${minutes?`多移 ${minutes} 分钟`:'总分钟数不变'}</summary>
+          <p>${planDetail(stable)}。单周最多调整 ${stable.maxShift} 分钟，相邻周换时 ${stable.switches} 次。以下只列出与就近方案不同的周次。</p>
+          <ol class="weekly-checks" aria-label="与就近方案不同的周次">${differences}</ol>
+          <button type="button" class="btn ghost" data-stable>采用少换时方案</button>
+        </details>`;
+      }
+      function offerFlexiblePlan(solution, slot, plan, snapshot) {
+        const picker = choices.querySelector('[data-picker]');
+        if (solution.blockedWeeks.length) {
+          const dates = solution.blockedWeeks.map(i=>`第 ${i} 周（${shifted(slot.date,7*(i-1))}）`);
+          picker.insertAdjacentHTML('beforebegin',`<div data-flex class="unavailable">
+            原教室在${esc(dates.join('、'))}的查找范围内没有可用时段。请尝试其他教室或调整查找时间。</div>`);
+          return;
+        }
+        const {slots,maxShift,switches} = solution;
+        // Do not offer a duplicate when the existing single-time picker can make the same plan.
+        const shifts = new Set(slots.filter(s=>s.shiftMinutes).map(s=>s.shiftMinutes));
+        const adjustedByPicker = !plan.approvalRequired || upcoming(slot) || plan.conflictWeeks.includes(1);
+        if (shifts.size===1 && adjustedByPicker && plan.sameRoom.some(s=>shifts.has(s.shiftMinutes))) return;
+        const stable = switches ? window.WeeklyPlanner?.alternative?.(plan,slot) : null;
+        const extra = slots.flatMap((s,i)=>s.shiftMinutes%15 ? [`第 ${i+1} 周 ${span(s)}`] : []);
+        picker.insertAdjacentHTML('beforebegin',`<div data-flex>
+          <div class="slot-summary"><div><strong>原教室分周安排 · ${esc(room(slot.roomId).name)}</strong>
+            <span>${planDetail(solution)}</span></div><button type="button" class="btn primary" data-nearest>采用分周方案</button></div>
+          ${extra.length ? `<p>按分钟补查到的空档为${esc(extra.join('、'))}。采用后请逐周核对。</p>` : ''}
+          <p>各周优先使用最近的常规空档，距离相同时尽量保持相邻周同一时间。单周最多调整 ${maxShift} 分钟，相邻周换时 ${switches} 次。</p>
+          ${compareWeeks(solution,stable,slot.date)}
+        </div>`);
+        function adopt(selected, label) {
+          if (busy || snapshot!==revision || !live() || !form.isConnected) return;
+          const {slots} = selected;
+          const changed = new Set(slots.flatMap((s,i)=>s.shiftMinutes?[i+1]:[]));
+          const rows = weeklyRows(slot,plan.weeks).map((row,i)=>({...row,start:slots[i].start,end:slots[i].end}));
+          if (plan.approvalRequired && !upcoming(rows[0])) {
+            toast('首周时段已开始，请重新查找。',true);
+            return;
+          }
+          const undo = undoableSummary(`<b>${label}</b> · ${planDetail(selected)}。请逐周核对。`,slot);
+          fill(rows[0]);
+          setSplit(rows);
+          choices.insertAdjacentHTML('beforeend',`<div data-week-preview>${previewRows(rows,changed,slots)}</div>`);
+          undo.focus();
+        }
+        choices.querySelector('[data-nearest]').onclick=()=>adopt(solution,'分周安排');
+        if (stable) choices.querySelector('[data-stable]').onclick=()=>adopt(stable,'少换时方案');
+      }
       async function suggest(reason = '') {
         const snapshot = ++revision;
         const slot = readSlot();
@@ -672,41 +1213,59 @@ window.ScheduleUI = (() => {
         choices.innerHTML = warning + '<p>正在核对课表、考场和学生名单…</p>';
         let plan;
         try {
-          plan = await call('POST','/suggestions',{slot,weeks,sessionId:s?.sessionId,version:s?.version});
+          plan = await call('POST','/suggestions',{slot,weeks,kind:exam?'EXAM':'CLASS',sessionId:s?.sessionId,version:s?.version});
         } catch (error) {
           if (live() && snapshot===revision) choices.innerHTML = warning + `<p class="slot-conflict">${esc(error.message || '查询失败，请重试')}</p>`;
           return;
         }
         if (!live() || snapshot!==revision || !form.isConnected) return;
+        updateClock(plan);
+        showApproval(plan.approvalRequired);
         const scope = weeks===1 ? slot.date : `${slot.date} 至 ${plan.lastDate} · 连续 ${weeks} 周`;
+        const elapsed = plan.approvalRequired && !upcoming(slot);
         const conflict = plan.conflictWeeks.length ? `原安排在第 ${plan.conflictWeeks.join('、')} 周有冲突。` : '';
-        const status = plan.availableStarts ? `${plan.availableStarts} 个可行起点 · 采用后仍需保存`
+        const solution = (weeks>1 || plan.minuteFallback?.length) && plan.weeks===weeks
+          ? window.WeeklyPlanner?.solve(plan,slot) : null;
+        const single = weeks===1 && solution?.slots?.[0];
+        const status = plan.availableStarts ? `${plan.availableStarts} 个可行起点 · ${submit.disabled?'需教务审批':'采用后仍需保存'}`
+          : single ? '原教室有可用空档，请核对后回填。'
+          : solution?.slots ? '没有共同的常规时段，可在原教室分周安排。'
           : plan.suitableRooms ? '没有共同空档，请更改日期、时间或周数后重试。' : '没有足够座位，请先登记更大的教室。';
         const strip = weeks < 2 ? '' : `<ol class="weekly-checks" aria-label="原安排逐周核对">${
           Array.from({length:weeks},(_,i)=>{
             const busy = plan.conflictWeeks.includes(i+1);
-            return `<li${busy?' class="clash"':''}><b>第 ${i+1} 周</b><span>${shifted(slot.date,i*7).slice(5)} · ${busy?'冲突':'无冲突'}</span></li>`;
+            const past = i===0 && elapsed;
+            return `<li${busy || past?' class="clash"':''}><b>第 ${i+1} 周</b><span>${shifted(slot.date,i*7).slice(5)} · ${past?'已开始':busy?'冲突':'无冲突'}</span></li>`;
           }).join('')}</ol>`;
-        choices.innerHTML = warning + `<div class="slot-summary"><span>${esc(scope)} · ${plan.enrolled} 人</span>
+        const timing = elapsed ? '<p class="slot-conflict">首周原时段已开始，请改用学校当前时间之后的起点。</p>' : '';
+        choices.innerHTML = warning + timing + `<div class="slot-summary"><span>${esc(scope)} · ${plan.enrolled} 人</span>
           <b>${status}</b></div>${!reason && conflict?`<p class="slot-conflict">${esc(conflict)}</p>`:''}${strip}<div data-picker></div><div data-windows></div>`;
+        if (weeks>1 && !window.WeeklyPlanner) {
+          choices.insertAdjacentHTML('afterbegin','<p role="status">分周工具未加载，仍可查找共同空档。请刷新页面重试。</p>');
+        }
         const apply = item=>{
           if (busy || snapshot!==revision || !live() || !form.isConnected) return;
-          const fill = source=>{
-            fields.roomId.value=source.roomId;
-            fields.start.value=source.start.slice(0,5);
-            fields.end.value=source.end.slice(0,5);
-          };
+          if (plan.approvalRequired && !upcoming({...slot,start:item.start})) {
+            toast('首周时段已开始，请重新查找。',true);
+            return;
+          }
+          if (!ensureSuggestedRoom(item)) {
+            toast('教室信息不完整，已保留原安排。请重新查找可用时段。',true);
+            return;
+          }
           fill(item);
-          invalidate();
-          choices.innerHTML=`<div class="slot-summary"><span>已回填 <b>${esc(span(item))}</b> · ${esc(item.roomName)}，请核对后保存。</span>
-            <button type="button" class="btn ghost" data-undo>撤销回填</button></div>`;
-          choices.querySelector('[data-undo]').onclick=()=>run(async()=>{
-            fill(slot);
-            finder.focus();
-            await suggest();
-          });
-          form.querySelector('[type=submit]').focus();
+          undoableSummary(`已回填 <b>${esc(span(item))}</b> · ${esc(item.roomName)}，${submit.disabled?'请按学期规则办理。':'请核对后保存。'}`,slot);
+          offerWeekScope(slot, plan);
+          (choices.querySelector('.week-scope [aria-pressed=true]') || approval.querySelector('a')
+            || (submit.disabled ? choices.querySelector('[data-undo]') : submit)).focus();
         };
+        if (single) {
+          const original = room(slot.roomId);
+          choices.querySelector('[data-picker]').insertAdjacentHTML('beforebegin',`<div class="slot-summary" data-flex>
+            <span>按分钟补查 · ${esc(original.name)} · ${esc(span(single))}</span>
+            <button type="button" class="btn primary" data-precise>回填此空档</button></div>`);
+          choices.querySelector('[data-precise]').onclick=()=>apply({...single, roomId:slot.roomId, roomName:original.name});
+        } else if (solution && weeks>1) offerFlexiblePlan(solution,slot,plan,snapshot);
         if (plan.availableStarts) slotPicker(choices.querySelector('[data-picker]'),plan,slot,esc,apply);
         roomTimeline(choices.querySelector('[data-windows]'),plan,slot,room(slot.roomId),esc,apply);
         choices.scrollIntoView({block:'nearest'});
@@ -714,8 +1273,9 @@ window.ScheduleUI = (() => {
       finder.onclick=()=>{if (form.reportValidity()) run(()=>suggest());};
       form.addEventListener('submit',e=>{
         e.preventDefault();
+        if (submit.disabled) return;
         run(async()=>{
-          invalidate();
+          if (!splitRows) invalidate();
           const slot = readSlot();
           const weeks = Number(fields.weeks?.value||1);
           const inputs = [...form.elements].filter(el=>!el.disabled);
@@ -725,21 +1285,35 @@ window.ScheduleUI = (() => {
               await call('PUT','/sessions/'+encodeURIComponent(s.sessionId), {slot,version:s.version});
               done('本次安排已更新');
             } else {
-              const rows=Array.from({length:weeks},(_,index)=>({...slot,date:shifted(slot.date,7*index)}));
+              const rows=splitRows || weeklyRows(slot,weeks);
               await call('POST','/sessions',{kind:exam?'EXAM':'CLASS',rows});
               done('已保存 '+rows.length+' 场安排');
             }
           } catch (error) {
+            if (live() && error.body?.error==='APPROVAL_REQUIRED') {
+              showApproval(true);
+              focusApproval();
+              return;
+            }
             if (!live() || !error.body?.conflicts?.length) throw error;
             const conflicts = error.body.conflicts;
             const first = conflicts[0];
             const date = shifted(slot.date, (first.row - 1) * 7);
             const when = weeks > 1 ? `第 ${first.row} 周（${date}）` : date + ' ';
             const more = conflicts.length > 1 ? `，另有 ${conflicts.length - 1} 处冲突` : '';
-            await suggest(when + first.reasons.join('、') + more + '。本次未保存。');
+            const message = when + first.reasons.join('、') + more + '。本次未保存。';
+            if (splitRows) {
+              const warning = choices.querySelector('.slot-conflict');
+              splitWarning = message + '撤销回填可重新查找。';
+              warning.textContent = splitWarning;
+              warning.scrollIntoView({block:'center',behavior:'instant'});
+            } else await suggest(message);
             displayConflicts(conflicts, false);
           } finally {
-            inputs.forEach(el=>el.disabled=false);
+            inputs.forEach(el=>el.disabled=el===submit && approval.hasChildNodes());
+            if (splitRows && splitWarning && form.isConnected && live()) {
+              choices.querySelector('[data-undo]').focus({preventScroll:true});
+            }
           }
         });
       });
@@ -763,7 +1337,31 @@ window.ScheduleUI = (() => {
     const batch = find('[data-batch]');
     const save = batch.querySelector('[value=save]');
     const description = find('[data-preview]');
+    let checkedText = null;
+    function parseHandoff(text) {
+      if (exam) throw new Error('教务清单仅用于上课安排，请切换到课表。');
+      if (text.length>60000) throw new Error('清单过长，请重新生成。');
+      let draft;
+      try { draft=JSON.parse(text); }
+      catch { throw new Error('清单格式不完整，请重新复制全部原文。'); }
+      const {format,courseId,revision,weeks,slots}=draft;
+      if (format!=='folio.schedule.1' || !Number.isInteger(weeks) || weeks<2 || weeks>52
+          || !Array.isArray(slots) || slots.length!==weeks || !Number.isInteger(revision)) {
+        throw new Error('清单格式或周数不正确，请重新生成。');
+      }
+      if (course(courseId)?.revision!==revision) throw new Error('教学班已变化或不可用，请刷新并重新核对清单。');
+      const rows=slots.map((item,i)=>{
+        const {date,start,end,roomId}=item || {};
+        if (!room(roomId) || typeof date!=='string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)
+            || ![start,end].every(t=>typeof t==='string' && /^\d{2}:\d{2}$/.test(t))) {
+          throw new Error('请核对清单第 '+(i+1)+' 周的日期、时间或教室。');
+        }
+        return {courseId,date,start,end,roomId};
+      });
+      return {rows,handoff:{courseId,revision}};
+    }
     batch.elements.lines.addEventListener('input',()=>{
+      checkedText=null;
       save.disabled=true;
       description.replaceChildren();
       errors.replaceChildren();
@@ -773,7 +1371,20 @@ window.ScheduleUI = (() => {
       run(async()=>{
         const preview=e.submitter?.value!=='save';
         const raw=batch.elements.lines.value;
-        const rows=raw.trim().split(/\r?\n/).map((line,i)=>{
+        if (!preview && checkedText!==raw) return;
+        checkedText=null;
+        save.disabled=true;
+        description.replaceChildren();
+        let draft;
+        if (raw.trimStart().startsWith('{')) {
+          try { draft=parseHandoff(raw); }
+          catch (error) {
+            description.textContent=error.message;
+            batch.elements.lines.focus();
+            return;
+          }
+        }
+        const rows=draft?.rows || raw.trim().split(/\r?\n/).map((line,i)=>{
           const fields=line.split(/[\t,，]/).map(s=>s.trim());
           const [courseId,date,start,end,name]=fields;
           const target=rooms.find(r=>r.name===name);
@@ -783,23 +1394,48 @@ window.ScheduleUI = (() => {
           }
           return {courseId,roomId:target.roomId,date,start,end};
         });
-        save.disabled=true;
         errors.replaceChildren();
-        const result=await call('POST','/sessions',{kind:exam?'EXAM':'CLASS',rows,preview});
+        let result;
+        if (!preview) batch.elements.lines.readOnly=true;
+        try {
+          result=await call('POST','/sessions',{kind:exam?'EXAM':'CLASS',rows,preview,handoff:draft?.handoff});
+        } catch (error) {
+          if (!live() || (preview && raw!==batch.elements.lines.value)) return;
+          if (error.body?.error==='APPROVAL_REQUIRED' && raw===batch.elements.lines.value) {
+            description.textContent='学期规则已变更，需教务审批。整批未保存，请重新检查并交教务办理。';
+            return;
+          }
+          if (draft && raw===batch.elements.lines.value) description.textContent=error.message;
+          throw error;
+        } finally {
+          if (!preview) batch.elements.lines.readOnly=false;
+        }
         if (!live()) return;
         if(!preview) return done('已导入 '+result.saved.length+' 场安排');
         if(raw!==batch.elements.lines.value) return;
-        if(result.conflicts.length) {
+        const reviewing=document.activeElement===e.submitter;
+        if(result.approvalRows?.length) {
+          description.textContent='第 '+result.approvalRows.join('、')+' 行需教务审批。整批未保存。请交教务统一排课，或在教务申请中办理单次补课。';
+          if (result.conflicts.length) displayConflicts(result.conflicts,reviewing);
+        } else if(result.conflicts.length) {
           description.textContent='请修正后重新检查。';
-          displayConflicts(result.conflicts);
+          displayConflicts(result.conflicts,reviewing);
         } else {
           description.textContent='已核对 '+rows.length+' 场，未发现冲突。';
+          if (draft) description.insertAdjacentHTML('beforeend',`<div class="handoff-check">${handoffSummary(rows)}
+            <p>清单未认证来源，请与授课教师核对后再确认导入。</p></div>`);
+          checkedText=raw;
           save.disabled=false;
+          if (draft && reviewing) {
+            description.focus({preventScroll:true});
+            const tall=description.offsetHeight>window.innerHeight-180;
+            description.scrollIntoView({block:tall?'start':'center',behavior:'instant'});
+          }
         }
       });
     });
   }
 
-  return {render};
+  return {render, rememberCalendar};
 })();
 

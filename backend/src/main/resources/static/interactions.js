@@ -113,6 +113,7 @@ const Interactions = (() => {
   });
 
   function open() {
+    if (Store.me?.role==='STUDENT' && Store.me.coreTeaching) return;
     if (!Store.token || !Store.me || document.querySelector('dialog[open]')) return;
     // close() clears open synchronously, but its cleanup event runs later.
     document.querySelector('dialog.command-panel:not([open])')?.remove();
@@ -171,16 +172,23 @@ const Interactions = (() => {
           ${item.key ? `<kbd>${item.key}</kbd>` : ''}
         </div>`).join('') : `<p class="command-empty">${local?'没有匹配的本页操作':'没有匹配的页面或课程，试试课程代码。'}</p>`;
     }
-    function select(index, refresh = false) {
+    function select(index, refresh = false, byPointer = false) {
       const oldStart = pageStart();
       selected = filtered.length ? (index + filtered.length) % filtered.length : 0;
       if (refresh || pageStart() !== oldStart) renderPage();
       if (!filtered.length) { input.removeAttribute('aria-activedescendant'); return; }
-      results.querySelector('[aria-selected=true]')?.setAttribute('aria-selected','false');
+      const previous = results.querySelector('[aria-selected=true]');
       const row = results.children[selected - pageStart()];
+      // A page change or a new query has no previous highlight to follow.
+      if (previous === row) return;
+      if (previous && document.documentElement.dataset.motion === 'auto') {
+        const dy = previous.offsetTop-row.offsetTop;
+        row.style.setProperty('--option-from', Math.abs(dy) <= row.offsetHeight*2 ? dy+'px' : '0px');
+      }
+      previous?.setAttribute('aria-selected','false');
       row.setAttribute('aria-selected','true');
       input.setAttribute('aria-activedescendant', row.id);
-      row.scrollIntoView({block:'nearest'});
+      if (!byPointer) row.scrollIntoView({block:'nearest'});
     }
     function choose(index) {
       const item = filtered[index];
@@ -220,6 +228,11 @@ const Interactions = (() => {
       if (view.token === Store.token && location.hash === view.route && document.activeElement === document.body) document.querySelector('.quick-jump')?.focus({preventScroll:true});
     }, {once:true});
     results.onclick = event => { const row = event.target.closest('[data-index]'); if (row) choose(Number(row.dataset.index)); };
+    results.addEventListener('pointermove', event => {
+      if (event.pointerType !== 'mouse' || event.buttons || (!event.movementX && !event.movementY)) return;
+      const row = event.target.closest('[data-index]');
+      if (row && Number(row.dataset.index) !== selected) select(Number(row.dataset.index),false,true);
+    }, {passive:true});
     input.oninput = () => paint();
     input.onkeydown = event => {
       if (event.isComposing || event.keyCode === 229) return;
@@ -237,7 +250,8 @@ const Interactions = (() => {
     const teacher = Store.me.role === 'TEACHER';
     Enterprise.request(view, 'GET', teacher ? '/api/teacher/courses' : '/api/student/courses').then(data => {
       if (!view.current()) return;
-      courses = (data.items || []).map(course => ({label:course.name || course.courseName, hint:`${course.code || course.courseCode || ''} · 课程`, to:teacher ? `#/teacher/courses/${encodeURIComponent(course.courseId)}?view=overview` : `#/student/courses/${encodeURIComponent(course.courseId)}`, icon:'book-open'}));
+      const items = teacher ? (data.items || []) : StudentCatalog.requireFullCourses(data);
+      courses = items.map(course => ({label:course.name || course.courseName, hint:`${course.code || course.courseCode || ''} · 课程`, to:teacher ? `#/teacher/courses/${encodeURIComponent(course.courseId)}?view=overview` : `#/student/courses/${encodeURIComponent(course.courseId)}`, icon:'book-open'}));
       mask.querySelector('#command-load').textContent = '页面与课程 · 仅当前账号可访问的内容';
       paint(true);
     }).catch(error => {

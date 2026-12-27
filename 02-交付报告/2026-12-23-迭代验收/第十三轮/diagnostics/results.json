@@ -1,0 +1,1459 @@
+{
+  "python": "3.12.8",
+  "playwright": "1.65.1",
+  "pytest": "9.2.0",
+  "sources": {
+    "tools/board_studio_ui_test.py": "90e5ef010d6c2ebd75a77a0f1a928d8738584f7ff37bb41dd9090b34e2146950",
+    "tools/e2e_test.py": "bff1eef58a7552cf24b50f7fba70999b2d6d937c5ab7c14361839910e32eddc2",
+    "tools/pytest_entry.py": "be30f400fbbfb6b725f92e4283ee2df4a76350812ea506658089b3a85e8e12f9",
+    "src/main/resources/static/academic.css": "75a78472e7593016a58b6a35a366b6b24570fadf7aa387ec2ca579ca2329a50f",
+    "src/main/resources/static/academic.js": "38347d1eb15d6b91161ce1072e60eb9ec477b6b6fac778e4bced4fa13bc0d706",
+    "src/main/resources/static/api.js": "da90b5e7f261fd3d4af770e2926b48626994a1ddd0f972c6ead4eff66b4819ad",
+    "src/main/resources/static/app.css": "a98c6f631d0d2944dff3e385a1a63e0e0641f242403d49fc2e3f42a49f9c698a",
+    "src/main/resources/static/app.js": "b78efc3a342a1e0367794f3cabab0f3c8b7e61cf9dbe5aae8f339b8963613647",
+    "src/main/resources/static/art/folio.svg": "a799b751d520025114a5ab95e78ff529154a6c9ad189a408c57ade93e3fa3575",
+    "src/main/resources/static/art/LUCIDE-LICENSE.txt": "1e7290b35280a048667bbf0ebabac1c7fd52a75300e8b2946ac165715997f2bc",
+    "src/main/resources/static/art/lucide.svg": "6ab7f5e40bfe5f58a220ac1eb0641359d6d94c5adb407b8e0d78c50b863be6e6",
+    "src/main/resources/static/art/reading-room.webp": "ae989b4ee5b3ee74b9ff67db4e392450fe0d43145d77b5014cc19b6fc2322c07",
+    "src/main/resources/static/art/shan-0-day.webp": "76d2485208bd42ba2883618168df65378554a3a7f2f126db7827a4fe04cb538b",
+    "src/main/resources/static/art/shan-0-night.webp": "744ceaafe0122ff3aed9dfd35c49be962fc358a8e1620f7e6faa308e3218b07e",
+    "src/main/resources/static/art/shan-1-day.webp": "868dcc142d164fbd8dbad14eaa7c45f9bcaba9650ddfd59b425ea38b7fb2f3b5",
+    "src/main/resources/static/art/shan-1-night.webp": "58d54dcd60fead9d82217eb4c6ebdbdd0d76913b22c52a8334b817dff679f455",
+    "src/main/resources/static/art/shan-2-day.webp": "e309dc7018170c789fb7549340de4fcc3f33c8f234eda20e67ee0ec495e2d71d",
+    "src/main/resources/static/art/shan-2-night.webp": "9fa0ce59b30a954a14603b1a6a8ce2e2778a9173e680c4a916989f3452a08616",
+    "src/main/resources/static/art/shan-3-day.webp": "1e45f672eb0785d931305dc4cd61aca77ef9f4adbf4851d4a7b831236e0b24b0",
+    "src/main/resources/static/art/shan-3-night.webp": "a99b418f54cb959fa32ea48be0034638c03db4ab6aecd0891149dc9c044a960e",
+    "src/main/resources/static/atmosphere.css": "0075f334009b4464f9e30733355629b92d8176dbe20c01e66c289a6b4fa35059",
+    "src/main/resources/static/atmosphere.js": "ac66dee5877b79342bcbc0ef84e362d904c62513249c940e26f84d094201a16b",
+    "src/main/resources/static/board-studio.css": "1307ba147fe5c9e6fb6b8bef87a2d7a7d0a45dbc669f6588aebffef5c5d6a8cd",
+    "src/main/resources/static/bulk-courses.css": "cb5f0a599e786ad569c828541da2a02d568487f85c64e514ef74bff27a344f27",
+    "src/main/resources/static/bulk-courses.js": "22a20c7ff2af8ea388f561b16f414194af233a030ba58d9d538b9dc6d63d4406",
+    "src/main/resources/static/campus-lists.js": "3ffccb681512448745181b79290d01895c95195133e32642eb106d1a1dc5b0a5",
+    "src/main/resources/static/campus.css": "639ba5772d7faa1800db8349be31f76958c5748b42d756632333e8b869a90487",
+    "src/main/resources/static/campus.js": "440978d265162a7d9cea6c2a2df79c5ee6209ad40ac79b546d227f807787a1b0",
+    "src/main/resources/static/campus.webp": "6bf9910934cba5c629e0a2fb8a806a2d1b75f9bb87dcedccb1524f2cddaa76a3",
+    "src/main/resources/static/chapters.css": "453c6ecdbb63508c00c12fb51e1c897dc98d3aebb0f9d62d64115c6a894ad4b6",
+    "src/main/resources/static/chapters.js": "2063e715772d23836efa81ab757ba347c9888867525af9b84e47713f697feee2",
+    "src/main/resources/static/course-art.js": "6dfab616c99c45f110b4784b33f7b0b684233534b4257314c4075bb4e52300be",
+    "src/main/resources/static/cover-picker.js": "5d45f6b75689105e46e24021394d6ebe980e0955e986892c42fce3ff7e599402",
+    "src/main/resources/static/daybook.css": "f09045debe295393e57db460a8035abb52a4855ff599d537a78a78b64a1b3439",
+    "src/main/resources/static/daybook.js": "cf454de17cd332fbde83b2720557832731d4d770a60f84d21adc75ecc15886b8",
+    "src/main/resources/static/directory-tools.css": "2fe5982e148cd2a0643113cbd75274ce67164250fa1c3fa7208a670e46105793",
+    "src/main/resources/static/directory-tools.js": "4bb8a62707bc69d68c0955de0491e43c40c051c2951f697a5dabfdcb9060b4cf",
+    "src/main/resources/static/display-preferences.js": "929efd4e6abb2ddacb5411c4f72de617d171d112ee98777984beffd39bc07f7b",
+    "src/main/resources/static/enterprise.css": "78f9d2f0bd7ccbcae7ae157dbba6228b3356cffee1e6962bdb44285d947bd602",
+    "src/main/resources/static/enterprise.js": "ac289db2e7ad7a7d64b5865c960bea6fcb8ccb8e8bece17dd6cb204c68f4d20e",
+    "src/main/resources/static/gradebook.css": "545e50f269a9f332b21c25b640db86fb7d5b7f5dd5961b39c818c2bf0c94d39c",
+    "src/main/resources/static/gradebook.js": "635720ea2056fe2030b2a88cbeb4aff02d4d71c7bcb72e338731aad39df28412",
+    "src/main/resources/static/growth.js": "dee1cd4102dd68131ba32ab69e6438c4542e9a5de9f07d28d71a43bf24137aed",
+    "src/main/resources/static/index.html": "4e5e4696029cf89e65d6af66918a484e124e374ac11a3ef0784ceb7e82440024",
+    "src/main/resources/static/ink.css": "c40599cd1c76f3065275d8350002d178d11c2f38f15bebf21f4562d31a00b0e3",
+    "src/main/resources/static/ink.js": "e3457346aaa361760fa6f235c7dd1296d6ec7b63521b589bbc09b23c64738902",
+    "src/main/resources/static/insights.js": "4395f456610a7deed4061a1dc6c28fb85e8477155f6da3e64b2d937d59b0d70c",
+    "src/main/resources/static/interactions.css": "49e42d48655191bb25f75c38c8cd847dd951243d4e6f4ddf01e13c52644d07bb",
+    "src/main/resources/static/interactions.js": "0cc1d592e9e57278a2d24d8b6436b3738c7c22d87d48d001d1aa3b8642e05c0b",
+    "src/main/resources/static/journey.css": "8729de0ea31112b7d7b87d57133a8c821e41aa67adf3aa2e0dc42029c7d2736e",
+    "src/main/resources/static/journey.js": "f095db43512b279dd09c3640d47d842f83577123e4f6ee72a1d7fa44c33e4bd2",
+    "src/main/resources/static/learning.css": "a6b5ef933bb8f00f97b2d3ab337a9c69fdf9657c0bb15523c01b0d39c3dbec69",
+    "src/main/resources/static/learning.js": "41cc7627ea986cf492c8c06683b5212e899dfe34709f12a79f076b4362bc3b90",
+    "src/main/resources/static/lessons.css": "9266c5d03ceefbf8b69f4b1974a50d8e06d16c11e90e64b0d0283b1bf2a14de8",
+    "src/main/resources/static/lessons.js": "f3224b7b215fe662ba10cde0b9ccf8ae359a3766b393f7b22404d451b4392ad6",
+    "src/main/resources/static/library.css": "e436ea6b253d506e66515cdc547f8af8dc3290078cff66a5ae5edaff9d631464",
+    "src/main/resources/static/live.js": "7144fd79dee8ba61cf9587d6508203ec85e0c05b242ba0e4a29712232b857279",
+    "src/main/resources/static/mountains.css": "0aa734c2746853885767d17301dfe1941b54dcfedd036b557fc5c8e468c42b7e",
+    "src/main/resources/static/office-filters.js": "356c4915e701c71e162f703acb154d1a7afeea6d27a909ad695c17216d0e8a45",
+    "src/main/resources/static/results.css": "3b3543b954520610275d4f588a1981d3ddcd7a0577f90978ee0aa5840a999146",
+    "src/main/resources/static/results.js": "41eb57e838bedc48d6fa460308cece38bbaeb1e695f214c45f2d5d8290b8e1fc",
+    "src/main/resources/static/revisions.js": "0ee5d33ccc07a40991deb28e14e5a20fd09165582d2e01e46ec3f78bd5ffb3cc",
+    "src/main/resources/static/river-art.js": "8a0b2ed6306833ff3ee1b35191c823c91256ec2439b61bc8e302c92112f191c5",
+    "src/main/resources/static/river.css": "2d19f555f514945827288522466d28db1495f3ab50d28eed33083fa414943c70",
+    "src/main/resources/static/river.js": "e981af716fc8a410ffc355d2d9ef707f6f126b933957908513522af2485bf9dc",
+    "src/main/resources/static/schedule.css": "a7fd1f82868e8f918f7c151ef8b0f08ef89e82b5757155abece5f6a7dfe7b474",
+    "src/main/resources/static/schedule.js": "a5b11202e3043c8e873817af45e7096bf8f279d7eed7b9c60b5cf7e2de8b82bf",
+    "src/main/resources/static/score-editor.js": "e1e7ae927ae4816c3e1e15c1335249e7c4c37e91a6eed36c78c2bb59a5c2fd10",
+    "src/main/resources/static/screens.css": "6cd7cab39232d302fa93bc8862f49ae0aa02bb8f137190bb02ba42cd44cca2ed",
+    "src/main/resources/static/staff-campus.css": "85069c2bc395a6cfe8b4a308b9cd1ef7f6b638c679ba8799726547f250e3fc2d",
+    "src/main/resources/static/staff-recovery.js": "463d5c57f6f21ee6dac960833eb532a657d186c4d72e692be094bc2b386daab6",
+    "src/main/resources/static/staff.css": "926836d3e47351b44c787e01357c2e70e968c680128e9dad9f3ec48df70076b7",
+    "src/main/resources/static/staff.js": "2fb212ce45bb75211e687c33c19d78a00ccd7b106f5592189973b9546d7622c2",
+    "src/main/resources/static/student-catalog.js": "e8c24d2b64917c595d5316ed37f3006d4fb6705cf833b0f704523320e2db8da2",
+    "src/main/resources/static/studio.css": "b2683b8c909eacfcf4bab78f7a1ba8ec6c687ebe6d5bcde7c3da00e60b4abd64",
+    "src/main/resources/static/teacher-studio.css": "9dcf84c77acf06939a14c2a375939d966ff890a73cfbfd309c4e30fb1edc3bba",
+    "src/main/resources/static/teaching-polish.css": "f25cacaaab9ed7b67317e2d5a7c263feddf33c4d230f3c9bcdf9344303b8e885",
+    "src/main/resources/static/volumes.js": "90ef403e2201f49c9fb9585706f2912930cd636a1e03a6e6ad504447cf295a47",
+    "src/main/resources/static/weekly-planner.js": "3ba06e17fbdaaf609bbaa760ffaaa5b09ec8ef36550773eb2734d6cdb37c6c4b",
+    "src/main/resources/static/whole-system.css": "e7328a9e38b7d2c28ee0e40a0884621a34f31cc8ef340eb532f1ab5c160f3c4f",
+    "src/main/resources/static/workbench.css": "c8331728845fd597e998ae31411a5042f28c1b4df9ea4c6ad2438bf1cfdaf97b",
+    "src/main/resources/static/workspace.js": "b3c18149b6e83fa059fcce348af2c3a60dd497c8e4403ef3909f65de67c7ff48"
+  },
+  "script": "2b3c7e3a4257d056328962727b8d96224bfbc4092b8781c125549bc275ed9a60",
+  "probe": "e136c5a21140736f112383399a05639c1473d0b407a7c0d28decb3c2fe2bec0b",
+  "trials": [
+    {
+      "key": "serial-1",
+      "pid": 9420,
+      "startNs": 1798028281068381200,
+      "endNs": 1798028300205983600,
+      "exit": 0,
+      "calls": [
+        {
+          "case": "test_status_definitions_keep_empty_separate_from_ready[missing-1-3 / 10]",
+          "startNs": 1798028290765982900,
+          "endNs": 1798028292795219500,
+          "edge": "159.0.4402.72",
+          "requests": 74,
+          "api": [
+            [
+              "GET",
+              "/api/me"
+            ],
+            [
+              "GET",
+              "/api/campus/overview"
+            ],
+            [
+              "GET",
+              "/api/teacher/gradebook"
+            ]
+          ],
+          "lastPaths": [
+            "/api/campus/overview",
+            "/api/teacher/gradebook",
+            "/art/folio.svg",
+            "/art/lucide.svg"
+          ],
+          "errors": [],
+          "failed": false
+        },
+        {
+          "case": "test_combined_course_status_search_updates_all_visible_metrics",
+          "startNs": 1798028293781379600,
+          "endNs": 1798028295828478100,
+          "edge": "159.0.4402.72",
+          "requests": 82,
+          "api": [
+            [
+              "GET",
+              "/api/me"
+            ],
+            [
+              "GET",
+              "/api/campus/overview"
+            ],
+            [
+              "GET",
+              "/api/teacher/gradebook"
+            ]
+          ],
+          "lastPaths": [
+            "/art/lucide.svg",
+            "/art/folio.svg",
+            "/art/lucide.svg",
+            "/art/folio.svg"
+          ],
+          "errors": [],
+          "failed": false
+        },
+        {
+          "case": "test_malformed_percent_query_does_not_break_board",
+          "startNs": 1798028296492978300,
+          "endNs": 1798028297545429200,
+          "edge": "159.0.4402.72",
+          "requests": 75,
+          "api": [
+            [
+              "GET",
+              "/api/me"
+            ],
+            [
+              "GET",
+              "/api/campus/overview"
+            ],
+            [
+              "GET",
+              "/api/teacher/gradebook"
+            ]
+          ],
+          "lastPaths": [
+            "/api/teacher/gradebook",
+            "/art/folio.svg",
+            "/art/lucide.svg",
+            "/art/folio.svg"
+          ],
+          "errors": [],
+          "failed": false
+        }
+      ],
+      "cases": [
+        {
+          "case": "test_status_definitions_keep_empty_separate_from_ready[missing-1-3 / 10]",
+          "seconds": 5.246,
+          "state": "passed",
+          "error": null
+        },
+        {
+          "case": "test_combined_course_status_search_updates_all_visible_metrics",
+          "seconds": 3.021,
+          "state": "passed",
+          "error": null
+        },
+        {
+          "case": "test_malformed_percent_query_does_not_break_board",
+          "seconds": 2.766,
+          "state": "passed",
+          "error": null
+        }
+      ],
+      "output": null
+    },
+    {
+      "key": "parallel-1-1",
+      "pid": 13656,
+      "startNs": 1798028300238676200,
+      "endNs": 1798028325819366000,
+      "exit": 1,
+      "calls": [
+        {
+          "case": "test_status_definitions_keep_empty_separate_from_ready[missing-1-3 / 10]",
+          "startNs": 1798028314516573100,
+          "endNs": 1798028317048282900,
+          "edge": "159.0.4402.72",
+          "requests": 66,
+          "api": [],
+          "lastPaths": [
+            "/student-catalog.js",
+            "/staff.js",
+            "/app.js",
+            "/atmosphere.js"
+          ],
+          "errors": [],
+          "failed": true
+        },
+        {
+          "case": "test_combined_course_status_search_updates_all_visible_metrics",
+          "startNs": 1798028321117493300,
+          "endNs": 1798028322630376400,
+          "edge": "159.0.4402.72",
+          "requests": 82,
+          "api": [
+            [
+              "GET",
+              "/api/me"
+            ],
+            [
+              "GET",
+              "/api/campus/overview"
+            ],
+            [
+              "GET",
+              "/api/teacher/gradebook"
+            ]
+          ],
+          "lastPaths": [
+            "/art/lucide.svg",
+            "/art/folio.svg",
+            "/art/lucide.svg",
+            "/art/folio.svg"
+          ],
+          "errors": [],
+          "failed": false
+        },
+        {
+          "case": "test_malformed_percent_query_does_not_break_board",
+          "startNs": 1798028323071210000,
+          "endNs": 1798028323717352200,
+          "edge": "159.0.4402.72",
+          "requests": 74,
+          "api": [
+            [
+              "GET",
+              "/api/me"
+            ],
+            [
+              "GET",
+              "/api/campus/overview"
+            ],
+            [
+              "GET",
+              "/api/teacher/gradebook"
+            ]
+          ],
+          "lastPaths": [
+            "/api/campus/overview",
+            "/api/teacher/gradebook",
+            "/art/folio.svg",
+            "/art/lucide.svg"
+          ],
+          "errors": [],
+          "failed": false
+        }
+      ],
+      "cases": [
+        {
+          "case": "test_status_definitions_keep_empty_separate_from_ready[missing-1-3 / 10]",
+          "seconds": 6.763,
+          "state": "failure",
+          "error": "page = <Page url='http://folio-board.test/#/teacher/dashboard?status=missing'>\nurl = 'http://folio-board.test/#/teacher/dashboard?status=missing'\n\n    def navigate(page, url):\n        offset = len(page.board_requests)\n        try:\n>           page.goto(url)\n\ntools\\board_studio_ui_test.py:126: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <Page url='http://folio-board.test/#/teacher/dashboard?status=missing'>\nurl = 'http://folio-board.test/#/teacher/dashboard?status=missing'\nreferer = None, timeout = None, wait_until = None\n\n    def goto(\n        self,\n        url: str,\n        *,\n        referer: typing.Optional[str] = None,\n        timeout: typing.Optional[typing.Union[float, datetime.timedelta]] = None,\n        wait_until: typing.Optional[\n            Literal[\"commit\", \"domcontentloaded\", \"load\", \"networkidle\"]\n        ] = None,\n    ) -> typing.Optional[\"Response\"]:\n        \"\"\"Page.goto\n    \n        Returns the main resource response. In case of multiple redirects, the navigation will resolve with the first\n        non-redirect response.\n    \n        The method will throw an error if:\n        - there's an SSL error (e.g. in case of self-signed certificates).\n        - target URL is invalid.\n        - the `timeout` is exceeded during navigation.\n        - the remote server does not respond or is unreachable.\n        - the main resource failed to load.\n    \n        The method will not throw an error when any valid HTTP status code is returned by the remote server, including 404\n        \\\"Not Found\\\" and 500 \\\"Internal Server Error\\\".  The status code for such responses can be retrieved by calling\n        `response.status`.\n    \n        **NOTE** The method either throws an error or returns a main resource response. The only exceptions are navigation\n        to `about:blank` or navigation to the same URL with a different hash, which would succeed and return `null`.\n    \n        **NOTE** Headless mode doesn't support navigation to a PDF document. See the\n        [upstream issue](https://bugs.chromium.org/p/chromium/issues/detail?id=761295).\n    \n        Parameters\n        ----------\n        url : str\n            URL to navigate page to. The url should include scheme, e.g. `https://`. When a `base_url` via the context options\n            was provided and the passed URL is a path, it gets merged via the\n            [`new URL()`](https://developer.mozilla.org/en-US/docs/Web/API/URL/URL) constructor.\n        referer : Union[str, None]\n            Referer header value. If provided it will take preference over the referer header value set by\n            `page.set_extra_http_headers()`.\n        timeout : Union[float, None]\n            Maximum operation time in milliseconds, defaults to 30 seconds, pass `0` to disable timeout. The default value can\n            be changed by using the `browser_context.set_default_navigation_timeout()`,\n            `browser_context.set_default_timeout()`, `page.set_default_navigation_timeout()` or `page.set_default_timeout()`\n            methods.\n        wait_until : Union[\"commit\", \"domcontentloaded\", \"load\", \"networkidle\", None]\n            When to consider operation succeeded, defaults to `load`. Events can be either:\n            - `'domcontentloaded'` - consider operation to be finished when the `DOMContentLoaded` event is fired.\n            - `'load'` - consider operation to be finished when the `load` event is fired.\n            - `'networkidle'` - **DISCOURAGED** consider operation to be finished when there are no network connections for\n              at least `500` ms. Don't use this method for testing, rely on web assertions to assess readiness instead.\n            - `'commit'` - consider operation to be finished when network response is received and the document started\n              loading.\n    \n        Returns\n        -------\n        Union[Response, None]\n        \"\"\"\n    \n        return mapping.from_impl_nullable(\n>           self._sync(\n                self._impl_obj.goto(\n                    url=url,\n                    referer=referer,\n                    timeout=to_milliseconds(timeout),\n                    wait_until=wait_until,\n                )\n            )\n        )\n\n<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\playwright\\sync_api\\_generated.py:18561: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <Page url='http://folio-board.test/#/teacher/dashboard?status=missing'>\nurl = 'http://folio-board.test/#/teacher/dashboard?status=missing'\ntimeout = None, wait_until = None, referer = None\n\n    async def goto(\n        self,\n        url: str,\n        timeout: Optional[float],\n        wait_until: Optional[DocumentLoadState],\n        referer: Optional[str],\n    ) -> Optional[Response]:\n>       return await self._main_frame.goto(\n            url=url, timeout=timeout, wait_until=wait_until, referer=referer\n        )\n\n<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\playwright\\_impl\\page.py:600: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <Frame name= url='http://folio-board.test/#/teacher/dashboard?status=missing'>\nurl = 'http://folio-board.test/#/teacher/dashboard?status=missing'\ntimeout = None, wait_until = 'load', referer = None\n\n    async def goto(\n        self,\n        url: str,\n        timeout: Optional[float],\n        wait_until: Optional[LifecycleEvent],\n        referer: Optional[str],\n    ) -> Optional[\"network.Response\"]:\n        # Python: the message names the Python option, wait_until, as the tests\n        # assert.\n        wait_until = verify_load_state(\n            \"wait_until\", \"load\" if wait_until is None else wait_until\n        )\n        return network.Response.from_nullable(\n            (\n>               await self._channel.goto(\n                    url=url,\n                    waitUntil=wait_until,\n                    referer=referer,\n                    timeout=self._navigation_timeout(timeout),\n                )\n            )[\"response\"]\n        )\n\n<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\playwright\\_impl\\frame.py:217: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nawaitable = <coroutine object ChannelOwner._wrap_api_call.<locals>.finish at 0x0000016021395E40>\nmapper = <function FrameChannel.goto.<locals>.<lambda> at 0x00000160219B7880>\n\n    async def _mapped(awaitable: Awaitable[Any], mapper: Callable[[Any], Any]) -> Any:\n        # Python: the result of a channel call, mapped by the generated channel method.\n>       return mapper(await awaitable)\n                      ^^^^^^^^^^^^^^^\n\n<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\playwright\\_impl\\channel_owner.py:398: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def finish() -> R:\n        try:\n            result = await zone.run_async(lambda: awaitable)\n            if not (options and options.internal):\n                log_api_call(logger, f\"<= {api_zone.api_name} succeeded\")\n                self._instrumentation.on_api_call_end(api_zone)\n            return result\n        except asyncio.CancelledError:\n            # Python: the task that awaits the call was cancelled, and the call\n            # is aborted; upstream sees an AbortError.\n            if not (options and options.internal):\n                log_api_call(logger, f\"<= {api_zone.api_name} failed\")\n                self._instrumentation.on_api_call_end(api_zone)\n            raise\n        except Exception as e:\n            stack = getattr(e, \"_stack\", None)\n            inner_error = (\n                \"\\n<inner error>\\n\" + stack\n                if (show_internal_stack_frames() or is_under_test()) and stack\n                else \"\"\n            )\n            # Python: a lambda is the anonymous function.\n            if (\n                api_zone.api_name\n                and \"<anonymous>\" not in api_zone.api_name\n                and \"<lambda>\" not in api_zone.api_name\n            ):\n                e = rewrite_error_message(e, api_zone.api_name + \": \" + str(e))\n            stack_frames = (\n                \"\\n\" + \"\\n\".join(stringify_stack_frames(stack_trace[\"frames\"]))\n            ) + inner_error\n            if isinstance(e, Error):\n                e._stack = str(e) + stack_frames if stack_frames.strip() else \"\"\n            if not (options and options.internal):\n                api_zone.error = e\n                log_api_call(logger, f\"<= {api_zone.api_name} failed\")\n                self._instrumentation.on_api_call_end(api_zone)\n>           raise e from None\n\n<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\playwright\\_impl\\channel_owner.py:387: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def finish() -> R:\n        try:\n>           result = await zone.run_async(lambda: awaitable)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\n<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\playwright\\_impl\\channel_owner.py:352: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <playwright._impl.utils.zones.Zone object at 0x0000016021A2C0B0>\nfunc = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x00000160218F7A60>\n\n    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:\n        # Python: run() of an async function. The coroutine runs when it is awaited,\n        # so the zone must be current while it is awaited, not while it is created.\n        token = _async_local_storage.set(self)\n        try:\n>           return await func()\n                   ^^^^^^^^^^^^\nE           playwright._impl._errors.TimeoutError: Page.goto: Timeout 2500ms exceeded.\nE           Call log:\nE             - navigating to \"http://folio-board.test/#/teacher/dashboard?status=missing\", waiting until \"load\"\n\n<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\playwright\\_impl\\utils\\zones.py:58: TimeoutError\n\nThe above exception was the direct cause of the following exception:\n\nboard_page = <Page url='http://folio-board.test/#/teacher/dashboard?status=missing'>\nstatus = 'missing', count = 1, recorded = '3 / 10'\n\n    @pytest.mark.parametrize('status,count,recorded', [\n        ('all', 6, '14 / 21'), ('missing', 1, '3 / 10'), ('ready', 2, '5 / 5'),\n        ('published', 1, '6 / 6'), ('empty', 2, '0 / 0'),\n    ])\n    def test_status_definitions_keep_empty_separate_from_ready(board_page, status, count, recorded):\n        page = board_page\n>       open_board(page, status=status)\n\ntools\\board_studio_ui_test.py:202: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\npage = <Page url='http://folio-board.test/#/teacher/dashboard?status=missing'>\nquery = {'status': 'missing'}\n\n    def open_board(page, **query):\n>       navigate(page, BOARD + ('?' + urlencode(query) if query else ''))\n\ntools\\board_studio_ui_test.py:136: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\npage = <Page url='http://folio-board.test/#/teacher/dashboard?status=missing'>\nurl = 'http://folio-board.test/#/teacher/dashboard?status=missing'\n\n    def navigate(page, url):\n        offset = len(page.board_requests)\n        try:\n            page.goto(url)\n        except PlaywrightTimeoutError as exc:\n            paths = [urlsplit(item).path for item in page.board_requests[offset:]]\n>           raise AssertionError(\n                f'Board navigation timeout: {len(paths)} requests, last paths={paths[-3:]}, '\n                f'API calls={page.board_api_calls}, page errors={page.board_errors}'\n            ) from exc\nE           AssertionError: Board navigation timeout: 66 requests, last paths=['/staff.js', '/app.js', '/atmosphere.js'], API calls=[], page errors=[]\n\ntools\\board_studio_ui_test.py:129: AssertionError"
+        },
+        {
+          "case": "test_combined_course_status_search_updates_all_visible_metrics",
+          "seconds": 2.272,
+          "state": "passed",
+          "error": null
+        },
+        {
+          "case": "test_malformed_percent_query_does_not_break_board",
+          "seconds": 2.116,
+          "state": "passed",
+          "error": null
+        }
+      ],
+      "output": "F..                                                                      [100%]\r\n================================== FAILURES ===================================\r\n__ test_status_definitions_keep_empty_separate_from_ready[missing-1-3 / 10] ___\r\n\r\npage = <Page url='http://folio-board.test/#/teacher/dashboard?status=missing'>\r\nurl = 'http://folio-board.test/#/teacher/dashboard?status=missing'\r\n\r\n    def navigate(page, url):\r\n        offset = len(page.board_requests)\r\n        try:\r\n>           page.goto(url)\r\n\r\ntools\\board_studio_ui_test.py:126: \r\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\r\n\r\nself = <Page url='http://folio-board.test/#/teacher/dashboard?status=missing'>\r\nurl = 'http://folio-board.test/#/teacher/dashboard?status=missing'\r\nreferer = None, timeout = None, wait_until = None\r\n\r\n    def goto(\r\n        self,\r\n        url: str,\r\n        *,\r\n        referer: typing.Optional[str] = None,\r\n        timeout: typing.Optional[typing.Union[float, datetime.timedelta]] = None,\r\n        wait_until: typing.Optional[\r\n            Literal[\"commit\", \"domcontentloaded\", \"load\", \"networkidle\"]\r\n        ] = None,\r\n    ) -> typing.Optional[\"Response\"]:\r\n        \"\"\"Page.goto\r\n    \r\n        Returns the main resource response. In case of multiple redirects, the navigation will resolve with the first\r\n        non-redirect response.\r\n    \r\n        The method will throw an error if:\r\n        - there's an SSL error (e.g. in case of self-signed certificates).\r\n        - target URL is invalid.\r\n        - the `timeout` is exceeded during navigation.\r\n        - the remote server does not respond or is unreachable.\r\n        - the main resource failed to load.\r\n    \r\n        The method will not throw an error when any valid HTTP status code is returned by the remote server, including 404\r\n        \\\"Not Found\\\" and 500 \\\"Internal Server Error\\\".  The status code for such responses can be retrieved by calling\r\n        `response.status`.\r\n    \r\n        **NOTE** The method either throws an error or returns a main resource response. The only exceptions are navigation\r\n        to `about:blank` or navigation to the same URL with a different hash, which would succeed and return `null`.\r\n    \r\n        **NOTE** Headless mode doesn't support navigation to a PDF document. See the\r\n        [upstream issue](https://bugs.chromium.org/p/chromium/issues/detail?id=761295).\r\n    \r\n        Parameters\r\n        ----------\r\n        url : str\r\n            URL to navigate page to. The url should include scheme, e.g. `https://`. When a `base_url` via the context options\r\n            was provided and the passed URL is a path, it gets merged via the\r\n            [`new URL()`](https://developer.mozilla.org/en-US/docs/Web/API/URL/URL) constructor.\r\n        referer : Union[str, None]\r\n            Referer header value. If provided it will take preference over the referer header value set by\r\n            `page.set_extra_http_headers()`.\r\n        timeout : Union[float, None]\r\n            Maximum operation time in milliseconds, defaults to 30 seconds, pass `0` to disable timeout. The default value can\r\n            be changed by using the `browser_context.set_default_navigation_timeout()`,\r\n            `browser_context.set_default_timeout()`, `page.set_default_navigation_timeout()` or `page.set_default_timeout()`\r\n            methods.\r\n        wait_until : Union[\"commit\", \"domcontentloaded\", \"load\", \"networkidle\", None]\r\n            When to consider operation succeeded, defaults to `load`. Events can be either:\r\n            - `'domcontentloaded'` - consider operation to be finished when the `DOMContentLoaded` event is fired.\r\n            - `'load'` - consider operation to be finished when the `load` event is fired.\r\n            - `'networkidle'` - **DISCOURAGED** consider operation to be finished when there are no network connections for\r\n              at least `500` ms. Don't use this method for testing, rely on web assertions to assess readiness instead.\r\n            - `'commit'` - consider operation to be finished when network response is received and the document started\r\n              loading.\r\n    \r\n        Returns\r\n        -------\r\n        Union[Response, None]\r\n        \"\"\"\r\n    \r\n        return mapping.from_impl_nullable(\r\n>           self._sync(\r\n                self._impl_obj.goto(\r\n                    url=url,\r\n                    referer=referer,\r\n                    timeout=to_milliseconds(timeout),\r\n                    wait_until=wait_until,\r\n                )\r\n            )\r\n        )\r\n\r\n<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\playwright\\sync_api\\_generated.py:18561: \r\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\r\n\r\nself = <Page url='http://folio-board.test/#/teacher/dashboard?status=missing'>\r\nurl = 'http://folio-board.test/#/teacher/dashboard?status=missing'\r\ntimeout = None, wait_until = None, referer = None\r\n\r\n    async def goto(\r\n        self,\r\n        url: str,\r\n        timeout: Optional[float],\r\n        wait_until: Optional[DocumentLoadState],\r\n        referer: Optional[str],\r\n    ) -> Optional[Response]:\r\n>       return await self._main_frame.goto(\r\n            url=url, timeout=timeout, wait_until=wait_until, referer=referer\r\n        )\r\n\r\n<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\playwright\\_impl\\page.py:600: \r\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\r\n\r\nself = <Frame name= url='http://folio-board.test/#/teacher/dashboard?status=missing'>\r\nurl = 'http://folio-board.test/#/teacher/dashboard?status=missing'\r\ntimeout = None, wait_until = 'load', referer = None\r\n\r\n    async def goto(\r\n        self,\r\n        url: str,\r\n        timeout: Optional[float],\r\n        wait_until: Optional[LifecycleEvent],\r\n        referer: Optional[str],\r\n    ) -> Optional[\"network.Response\"]:\r\n        # Python: the message names the Python option, wait_until, as the tests\r\n        # assert.\r\n        wait_until = verify_load_state(\r\n            \"wait_until\", \"load\" if wait_until is None else wait_until\r\n        )\r\n        return network.Response.from_nullable(\r\n            (\r\n>               await self._channel.goto(\r\n                    url=url,\r\n                    waitUntil=wait_until,\r\n                    referer=referer,\r\n                    timeout=self._navigation_timeout(timeout),\r\n                )\r\n            )[\"response\"]\r\n        )\r\n\r\n<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\playwright\\_impl\\frame.py:217: \r\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\r\n\r\nawaitable = <coroutine object ChannelOwner._wrap_api_call.<locals>.finish at 0x0000016021395E40>\r\nmapper = <function FrameChannel.goto.<locals>.<lambda> at 0x00000160219B7880>\r\n\r\n    async def _mapped(awaitable: Awaitable[Any], mapper: Callable[[Any], Any]) -> Any:\r\n        # Python: the result of a channel call, mapped by the generated channel method.\r\n>       return mapper(await awaitable)\r\n                      ^^^^^^^^^^^^^^^\r\n\r\n<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\playwright\\_impl\\channel_owner.py:398: \r\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\r\n\r\n    async def finish() -> R:\r\n        try:\r\n            result = await zone.run_async(lambda: awaitable)\r\n            if not (options and options.internal):\r\n                log_api_call(logger, f\"<= {api_zone.api_name} succeeded\")\r\n                self._instrumentation.on_api_call_end(api_zone)\r\n            return result\r\n        except asyncio.CancelledError:\r\n            # Python: the task that awaits the call was cancelled, and the call\r\n            # is aborted; upstream sees an AbortError.\r\n            if not (options and options.internal):\r\n                log_api_call(logger, f\"<= {api_zone.api_name} failed\")\r\n                self._instrumentation.on_api_call_end(api_zone)\r\n            raise\r\n        except Exception as e:\r\n            stack = getattr(e, \"_stack\", None)\r\n            inner_error = (\r\n                \"\\n<inner error>\\n\" + stack\r\n                if (show_internal_stack_frames() or is_under_test()) and stack\r\n                else \"\"\r\n            )\r\n            # Python: a lambda is the anonymous function.\r\n            if (\r\n                api_zone.api_name\r\n                and \"<anonymous>\" not in api_zone.api_name\r\n                and \"<lambda>\" not in api_zone.api_name\r\n            ):\r\n                e = rewrite_error_message(e, api_zone.api_name + \": \" + str(e))\r\n            stack_frames = (\r\n                \"\\n\" + \"\\n\".join(stringify_stack_frames(stack_trace[\"frames\"]))\r\n            ) + inner_error\r\n            if isinstance(e, Error):\r\n                e._stack = str(e) + stack_frames if stack_frames.strip() else \"\"\r\n            if not (options and options.internal):\r\n                api_zone.error = e\r\n                log_api_call(logger, f\"<= {api_zone.api_name} failed\")\r\n                self._instrumentation.on_api_call_end(api_zone)\r\n>           raise e from None\r\n\r\n<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\playwright\\_impl\\channel_owner.py:387: \r\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\r\n\r\n    async def finish() -> R:\r\n        try:\r\n>           result = await zone.run_async(lambda: awaitable)\r\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n\r\n<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\playwright\\_impl\\channel_owner.py:352: \r\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\r\n\r\nself = <playwright._impl.utils.zones.Zone object at 0x0000016021A2C0B0>\r\nfunc = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x00000160218F7A60>\r\n\r\n    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:\r\n        # Python: run() of an async function. The coroutine runs when it is awaited,\r\n        # so the zone must be current while it is awaited, not while it is created.\r\n        token = _async_local_storage.set(self)\r\n        try:\r\n>           return await func()\r\n                   ^^^^^^^^^^^^\r\nE           playwright._impl._errors.TimeoutError: Page.goto: Timeout 2500ms exceeded.\r\nE           Call log:\r\nE             - navigating to \"http://folio-board.test/#/teacher/dashboard?status=missing\", waiting until \"load\"\r\n\r\n<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\playwright\\_impl\\utils\\zones.py:58: TimeoutError\r\n\r\nThe above exception was the direct cause of the following exception:\r\n\r\nboard_page = <Page url='http://folio-board.test/#/teacher/dashboard?status=missing'>\r\nstatus = 'missing', count = 1, recorded = '3 / 10'\r\n\r\n    @pytest.mark.parametrize('status,count,recorded', [\r\n        ('all', 6, '14 / 21'), ('missing', 1, '3 / 10'), ('ready', 2, '5 / 5'),\r\n        ('published', 1, '6 / 6'), ('empty', 2, '0 / 0'),\r\n    ])\r\n    def test_status_definitions_keep_empty_separate_from_ready(board_page, status, count, recorded):\r\n        page = board_page\r\n>       open_board(page, status=status)\r\n\r\ntools\\board_studio_ui_test.py:202: \r\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\r\n\r\npage = <Page url='http://folio-board.test/#/teacher/dashboard?status=missing'>\r\nquery = {'status': 'missing'}\r\n\r\n    def open_board(page, **query):\r\n>       navigate(page, BOARD + ('?' + urlencode(query) if query else ''))\r\n\r\ntools\\board_studio_ui_test.py:136: \r\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\r\n\r\npage = <Page url='http://folio-board.test/#/teacher/dashboard?status=missing'>\r\nurl = 'http://folio-board.test/#/teacher/dashboard?status=missing'\r\n\r\n    def navigate(page, url):\r\n        offset = len(page.board_requests)\r\n        try:\r\n            page.goto(url)\r\n        except PlaywrightTimeoutError as exc:\r\n            paths = [urlsplit(item).path for item in page.board_requests[offset:]]\r\n>           raise AssertionError(\r\n                f'Board navigation timeout: {len(paths)} requests, last paths={paths[-3:]}, '\r\n                f'API calls={page.board_api_calls}, page errors={page.board_errors}'\r\n            ) from exc\r\nE           AssertionError: Board navigation timeout: 66 requests, last paths=['/staff.js', '/app.js', '/atmosphere.js'], API calls=[], page errors=[]\r\n\r\ntools\\board_studio_ui_test.py:129: AssertionError\r\n=========================== short test summary info ===========================\r\nFAILED tools/board_studio_ui_test.py::test_status_definitions_keep_empty_separate_from_ready[missing-1-3 / 10]\r\n1 failed, 2 passed in 16.90s\r\n"
+    },
+    {
+      "key": "parallel-1-2",
+      "pid": 23032,
+      "startNs": 1798028300246106600,
+      "endNs": 1798028322903191700,
+      "exit": 0,
+      "calls": [
+        {
+          "case": "test_status_definitions_keep_empty_separate_from_ready[missing-1-3 / 10]",
+          "startNs": 1798028313760205700,
+          "endNs": 1798028315716341100,
+          "edge": "159.0.4402.72",
+          "requests": 74,
+          "api": [
+            [
+              "GET",
+              "/api/me"
+            ],
+            [
+              "GET",
+              "/api/campus/overview"
+            ],
+            [
+              "GET",
+              "/api/teacher/gradebook"
+            ]
+          ],
+          "lastPaths": [
+            "/api/campus/overview",
+            "/api/teacher/gradebook",
+            "/art/folio.svg",
+            "/art/lucide.svg"
+          ],
+          "errors": [],
+          "failed": false
+        },
+        {
+          "case": "test_combined_course_status_search_updates_all_visible_metrics",
+          "startNs": 1798028316829500300,
+          "endNs": 1798028318418724600,
+          "edge": "159.0.4402.72",
+          "requests": 82,
+          "api": [
+            [
+              "GET",
+              "/api/me"
+            ],
+            [
+              "GET",
+              "/api/campus/overview"
+            ],
+            [
+              "GET",
+              "/api/teacher/gradebook"
+            ]
+          ],
+          "lastPaths": [
+            "/art/lucide.svg",
+            "/art/folio.svg",
+            "/art/lucide.svg",
+            "/art/folio.svg"
+          ],
+          "errors": [],
+          "failed": false
+        },
+        {
+          "case": "test_malformed_percent_query_does_not_break_board",
+          "startNs": 1798028319067317000,
+          "endNs": 1798028320201351200,
+          "edge": "159.0.4402.72",
+          "requests": 75,
+          "api": [
+            [
+              "GET",
+              "/api/me"
+            ],
+            [
+              "GET",
+              "/api/campus/overview"
+            ],
+            [
+              "GET",
+              "/api/teacher/gradebook"
+            ]
+          ],
+          "lastPaths": [
+            "/api/teacher/gradebook",
+            "/art/folio.svg",
+            "/art/lucide.svg",
+            "/art/folio.svg"
+          ],
+          "errors": [],
+          "failed": false
+        }
+      ],
+      "cases": [
+        {
+          "case": "test_status_definitions_keep_empty_separate_from_ready[missing-1-3 / 10]",
+          "seconds": 5.802,
+          "state": "passed",
+          "error": null
+        },
+        {
+          "case": "test_combined_course_status_search_updates_all_visible_metrics",
+          "seconds": 2.58,
+          "state": "passed",
+          "error": null
+        },
+        {
+          "case": "test_malformed_percent_query_does_not_break_board",
+          "seconds": 3.198,
+          "state": "passed",
+          "error": null
+        }
+      ],
+      "output": null
+    },
+    {
+      "key": "parallel-1-3",
+      "pid": 12684,
+      "startNs": 1798028300244727900,
+      "endNs": 1798028322779203300,
+      "exit": 0,
+      "calls": [
+        {
+          "case": "test_status_definitions_keep_empty_separate_from_ready[missing-1-3 / 10]",
+          "startNs": 1798028313608714600,
+          "endNs": 1798028316066055600,
+          "edge": "159.0.4402.72",
+          "requests": 74,
+          "api": [
+            [
+              "GET",
+              "/api/me"
+            ],
+            [
+              "GET",
+              "/api/campus/overview"
+            ],
+            [
+              "GET",
+              "/api/teacher/gradebook"
+            ]
+          ],
+          "lastPaths": [
+            "/api/campus/overview",
+            "/api/teacher/gradebook",
+            "/art/folio.svg",
+            "/art/lucide.svg"
+          ],
+          "errors": [],
+          "failed": false
+        },
+        {
+          "case": "test_combined_course_status_search_updates_all_visible_metrics",
+          "startNs": 1798028316750986200,
+          "endNs": 1798028318430262100,
+          "edge": "159.0.4402.72",
+          "requests": 82,
+          "api": [
+            [
+              "GET",
+              "/api/me"
+            ],
+            [
+              "GET",
+              "/api/campus/overview"
+            ],
+            [
+              "GET",
+              "/api/teacher/gradebook"
+            ]
+          ],
+          "lastPaths": [
+            "/art/lucide.svg",
+            "/art/folio.svg",
+            "/art/lucide.svg",
+            "/art/folio.svg"
+          ],
+          "errors": [],
+          "failed": false
+        },
+        {
+          "case": "test_malformed_percent_query_does_not_break_board",
+          "startNs": 1798028318923297500,
+          "endNs": 1798028319646843200,
+          "edge": "159.0.4402.72",
+          "requests": 74,
+          "api": [
+            [
+              "GET",
+              "/api/me"
+            ],
+            [
+              "GET",
+              "/api/campus/overview"
+            ],
+            [
+              "GET",
+              "/api/teacher/gradebook"
+            ]
+          ],
+          "lastPaths": [
+            "/api/campus/overview",
+            "/api/teacher/gradebook",
+            "/art/folio.svg",
+            "/art/lucide.svg"
+          ],
+          "errors": [],
+          "failed": false
+        }
+      ],
+      "cases": [
+        {
+          "case": "test_status_definitions_keep_empty_separate_from_ready[missing-1-3 / 10]",
+          "seconds": 5.966,
+          "state": "passed",
+          "error": null
+        },
+        {
+          "case": "test_combined_course_status_search_updates_all_visible_metrics",
+          "seconds": 2.329,
+          "state": "passed",
+          "error": null
+        },
+        {
+          "case": "test_malformed_percent_query_does_not_break_board",
+          "seconds": 2.938,
+          "state": "passed",
+          "error": null
+        }
+      ],
+      "output": null
+    },
+    {
+      "key": "serial-2",
+      "pid": 39520,
+      "startNs": 1798028325986035600,
+      "endNs": 1798028344860620400,
+      "exit": 0,
+      "calls": [
+        {
+          "case": "test_status_definitions_keep_empty_separate_from_ready[missing-1-3 / 10]",
+          "startNs": 1798028337236582300,
+          "endNs": 1798028339216913400,
+          "edge": "159.0.4402.72",
+          "requests": 74,
+          "api": [
+            [
+              "GET",
+              "/api/me"
+            ],
+            [
+              "GET",
+              "/api/campus/overview"
+            ],
+            [
+              "GET",
+              "/api/teacher/gradebook"
+            ]
+          ],
+          "lastPaths": [
+            "/api/campus/overview",
+            "/api/teacher/gradebook",
+            "/art/folio.svg",
+            "/art/lucide.svg"
+          ],
+          "errors": [],
+          "failed": false
+        },
+        {
+          "case": "test_combined_course_status_search_updates_all_visible_metrics",
+          "startNs": 1798028339617283900,
+          "endNs": 1798028341296567400,
+          "edge": "159.0.4402.72",
+          "requests": 82,
+          "api": [
+            [
+              "GET",
+              "/api/me"
+            ],
+            [
+              "GET",
+              "/api/campus/overview"
+            ],
+            [
+              "GET",
+              "/api/teacher/gradebook"
+            ]
+          ],
+          "lastPaths": [
+            "/art/lucide.svg",
+            "/art/folio.svg",
+            "/art/lucide.svg",
+            "/art/folio.svg"
+          ],
+          "errors": [],
+          "failed": false
+        },
+        {
+          "case": "test_malformed_percent_query_does_not_break_board",
+          "startNs": 1798028341727014800,
+          "endNs": 1798028342655409700,
+          "edge": "159.0.4402.72",
+          "requests": 75,
+          "api": [
+            [
+              "GET",
+              "/api/me"
+            ],
+            [
+              "GET",
+              "/api/campus/overview"
+            ],
+            [
+              "GET",
+              "/api/teacher/gradebook"
+            ]
+          ],
+          "lastPaths": [
+            "/api/teacher/gradebook",
+            "/art/folio.svg",
+            "/art/lucide.svg",
+            "/art/folio.svg"
+          ],
+          "errors": [],
+          "failed": false
+        }
+      ],
+      "cases": [
+        {
+          "case": "test_status_definitions_keep_empty_separate_from_ready[missing-1-3 / 10]",
+          "seconds": 4.798,
+          "state": "passed",
+          "error": null
+        },
+        {
+          "case": "test_combined_course_status_search_updates_all_visible_metrics",
+          "seconds": 2.06,
+          "state": "passed",
+          "error": null
+        },
+        {
+          "case": "test_malformed_percent_query_does_not_break_board",
+          "seconds": 2.544,
+          "state": "passed",
+          "error": null
+        }
+      ],
+      "output": null
+    },
+    {
+      "key": "parallel-2-1",
+      "pid": 43276,
+      "startNs": 1798028344915026000,
+      "endNs": 1798028370959208200,
+      "exit": 1,
+      "calls": [
+        {
+          "case": "test_status_definitions_keep_empty_separate_from_ready[missing-1-3 / 10]",
+          "startNs": 1798028356562749500,
+          "endNs": 1798028360115356000,
+          "edge": "159.0.4402.72",
+          "requests": 66,
+          "api": [],
+          "lastPaths": [
+            "/student-catalog.js",
+            "/staff.js",
+            "/app.js",
+            "/atmosphere.js"
+          ],
+          "errors": [],
+          "failed": true
+        },
+        {
+          "case": "test_combined_course_status_search_updates_all_visible_metrics",
+          "startNs": 1798028364591698300,
+          "endNs": 1798028366743522600,
+          "edge": "159.0.4402.72",
+          "requests": 82,
+          "api": [
+            [
+              "GET",
+              "/api/me"
+            ],
+            [
+              "GET",
+              "/api/campus/overview"
+            ],
+            [
+              "GET",
+              "/api/teacher/gradebook"
+            ]
+          ],
+          "lastPaths": [
+            "/art/lucide.svg",
+            "/art/folio.svg",
+            "/art/lucide.svg",
+            "/art/folio.svg"
+          ],
+          "errors": [],
+          "failed": false
+        },
+        {
+          "case": "test_malformed_percent_query_does_not_break_board",
+          "startNs": 1798028367308919400,
+          "endNs": 1798028368244542800,
+          "edge": "159.0.4402.72",
+          "requests": 74,
+          "api": [
+            [
+              "GET",
+              "/api/me"
+            ],
+            [
+              "GET",
+              "/api/campus/overview"
+            ],
+            [
+              "GET",
+              "/api/teacher/gradebook"
+            ]
+          ],
+          "lastPaths": [
+            "/api/campus/overview",
+            "/api/teacher/gradebook",
+            "/art/folio.svg",
+            "/art/lucide.svg"
+          ],
+          "errors": [],
+          "failed": false
+        }
+      ],
+      "cases": [
+        {
+          "case": "test_status_definitions_keep_empty_separate_from_ready[missing-1-3 / 10]",
+          "seconds": 8.539,
+          "state": "failure",
+          "error": "page = <Page url='http://folio-board.test/#/teacher/dashboard?status=missing'>\nurl = 'http://folio-board.test/#/teacher/dashboard?status=missing'\n\n    def navigate(page, url):\n        offset = len(page.board_requests)\n        try:\n>           page.goto(url)\n\ntools\\board_studio_ui_test.py:126: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <Page url='http://folio-board.test/#/teacher/dashboard?status=missing'>\nurl = 'http://folio-board.test/#/teacher/dashboard?status=missing'\nreferer = None, timeout = None, wait_until = None\n\n    def goto(\n        self,\n        url: str,\n        *,\n        referer: typing.Optional[str] = None,\n        timeout: typing.Optional[typing.Union[float, datetime.timedelta]] = None,\n        wait_until: typing.Optional[\n            Literal[\"commit\", \"domcontentloaded\", \"load\", \"networkidle\"]\n        ] = None,\n    ) -> typing.Optional[\"Response\"]:\n        \"\"\"Page.goto\n    \n        Returns the main resource response. In case of multiple redirects, the navigation will resolve with the first\n        non-redirect response.\n    \n        The method will throw an error if:\n        - there's an SSL error (e.g. in case of self-signed certificates).\n        - target URL is invalid.\n        - the `timeout` is exceeded during navigation.\n        - the remote server does not respond or is unreachable.\n        - the main resource failed to load.\n    \n        The method will not throw an error when any valid HTTP status code is returned by the remote server, including 404\n        \\\"Not Found\\\" and 500 \\\"Internal Server Error\\\".  The status code for such responses can be retrieved by calling\n        `response.status`.\n    \n        **NOTE** The method either throws an error or returns a main resource response. The only exceptions are navigation\n        to `about:blank` or navigation to the same URL with a different hash, which would succeed and return `null`.\n    \n        **NOTE** Headless mode doesn't support navigation to a PDF document. See the\n        [upstream issue](https://bugs.chromium.org/p/chromium/issues/detail?id=761295).\n    \n        Parameters\n        ----------\n        url : str\n            URL to navigate page to. The url should include scheme, e.g. `https://`. When a `base_url` via the context options\n            was provided and the passed URL is a path, it gets merged via the\n            [`new URL()`](https://developer.mozilla.org/en-US/docs/Web/API/URL/URL) constructor.\n        referer : Union[str, None]\n            Referer header value. If provided it will take preference over the referer header value set by\n            `page.set_extra_http_headers()`.\n        timeout : Union[float, None]\n            Maximum operation time in milliseconds, defaults to 30 seconds, pass `0` to disable timeout. The default value can\n            be changed by using the `browser_context.set_default_navigation_timeout()`,\n            `browser_context.set_default_timeout()`, `page.set_default_navigation_timeout()` or `page.set_default_timeout()`\n            methods.\n        wait_until : Union[\"commit\", \"domcontentloaded\", \"load\", \"networkidle\", None]\n            When to consider operation succeeded, defaults to `load`. Events can be either:\n            - `'domcontentloaded'` - consider operation to be finished when the `DOMContentLoaded` event is fired.\n            - `'load'` - consider operation to be finished when the `load` event is fired.\n            - `'networkidle'` - **DISCOURAGED** consider operation to be finished when there are no network connections for\n              at least `500` ms. Don't use this method for testing, rely on web assertions to assess readiness instead.\n            - `'commit'` - consider operation to be finished when network response is received and the document started\n              loading.\n    \n        Returns\n        -------\n        Union[Response, None]\n        \"\"\"\n    \n        return mapping.from_impl_nullable(\n>           self._sync(\n                self._impl_obj.goto(\n                    url=url,\n                    referer=referer,\n                    timeout=to_milliseconds(timeout),\n                    wait_until=wait_until,\n                )\n            )\n        )\n\n<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\playwright\\sync_api\\_generated.py:18561: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <Page url='http://folio-board.test/#/teacher/dashboard?status=missing'>\nurl = 'http://folio-board.test/#/teacher/dashboard?status=missing'\ntimeout = None, wait_until = None, referer = None\n\n    async def goto(\n        self,\n        url: str,\n        timeout: Optional[float],\n        wait_until: Optional[DocumentLoadState],\n        referer: Optional[str],\n    ) -> Optional[Response]:\n>       return await self._main_frame.goto(\n            url=url, timeout=timeout, wait_until=wait_until, referer=referer\n        )\n\n<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\playwright\\_impl\\page.py:600: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <Frame name= url='http://folio-board.test/#/teacher/dashboard?status=missing'>\nurl = 'http://folio-board.test/#/teacher/dashboard?status=missing'\ntimeout = None, wait_until = 'load', referer = None\n\n    async def goto(\n        self,\n        url: str,\n        timeout: Optional[float],\n        wait_until: Optional[LifecycleEvent],\n        referer: Optional[str],\n    ) -> Optional[\"network.Response\"]:\n        # Python: the message names the Python option, wait_until, as the tests\n        # assert.\n        wait_until = verify_load_state(\n            \"wait_until\", \"load\" if wait_until is None else wait_until\n        )\n        return network.Response.from_nullable(\n            (\n>               await self._channel.goto(\n                    url=url,\n                    waitUntil=wait_until,\n                    referer=referer,\n                    timeout=self._navigation_timeout(timeout),\n                )\n            )[\"response\"]\n        )\n\n<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\playwright\\_impl\\frame.py:217: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nawaitable = <coroutine object ChannelOwner._wrap_api_call.<locals>.finish at 0x0000026A2A781E40>\nmapper = <function FrameChannel.goto.<locals>.<lambda> at 0x0000026A2ADA77E0>\n\n    async def _mapped(awaitable: Awaitable[Any], mapper: Callable[[Any], Any]) -> Any:\n        # Python: the result of a channel call, mapped by the generated channel method.\n>       return mapper(await awaitable)\n                      ^^^^^^^^^^^^^^^\n\n<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\playwright\\_impl\\channel_owner.py:398: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def finish() -> R:\n        try:\n            result = await zone.run_async(lambda: awaitable)\n            if not (options and options.internal):\n                log_api_call(logger, f\"<= {api_zone.api_name} succeeded\")\n                self._instrumentation.on_api_call_end(api_zone)\n            return result\n        except asyncio.CancelledError:\n            # Python: the task that awaits the call was cancelled, and the call\n            # is aborted; upstream sees an AbortError.\n            if not (options and options.internal):\n                log_api_call(logger, f\"<= {api_zone.api_name} failed\")\n                self._instrumentation.on_api_call_end(api_zone)\n            raise\n        except Exception as e:\n            stack = getattr(e, \"_stack\", None)\n            inner_error = (\n                \"\\n<inner error>\\n\" + stack\n                if (show_internal_stack_frames() or is_under_test()) and stack\n                else \"\"\n            )\n            # Python: a lambda is the anonymous function.\n            if (\n                api_zone.api_name\n                and \"<anonymous>\" not in api_zone.api_name\n                and \"<lambda>\" not in api_zone.api_name\n            ):\n                e = rewrite_error_message(e, api_zone.api_name + \": \" + str(e))\n            stack_frames = (\n                \"\\n\" + \"\\n\".join(stringify_stack_frames(stack_trace[\"frames\"]))\n            ) + inner_error\n            if isinstance(e, Error):\n                e._stack = str(e) + stack_frames if stack_frames.strip() else \"\"\n            if not (options and options.internal):\n                api_zone.error = e\n                log_api_call(logger, f\"<= {api_zone.api_name} failed\")\n                self._instrumentation.on_api_call_end(api_zone)\n>           raise e from None\n\n<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\playwright\\_impl\\channel_owner.py:387: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def finish() -> R:\n        try:\n>           result = await zone.run_async(lambda: awaitable)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\n<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\playwright\\_impl\\channel_owner.py:352: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <playwright._impl.utils.zones.Zone object at 0x0000026A2AE18470>\nfunc = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x0000026A2ADE9F80>\n\n    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:\n        # Python: run() of an async function. The coroutine runs when it is awaited,\n        # so the zone must be current while it is awaited, not while it is created.\n        token = _async_local_storage.set(self)\n        try:\n>           return await func()\n                   ^^^^^^^^^^^^\nE           playwright._impl._errors.TimeoutError: Page.goto: Timeout 2500ms exceeded.\nE           Call log:\nE             - navigating to \"http://folio-board.test/#/teacher/dashboard?status=missing\", waiting until \"load\"\n\n<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\playwright\\_impl\\utils\\zones.py:58: TimeoutError\n\nThe above exception was the direct cause of the following exception:\n\nboard_page = <Page url='http://folio-board.test/#/teacher/dashboard?status=missing'>\nstatus = 'missing', count = 1, recorded = '3 / 10'\n\n    @pytest.mark.parametrize('status,count,recorded', [\n        ('all', 6, '14 / 21'), ('missing', 1, '3 / 10'), ('ready', 2, '5 / 5'),\n        ('published', 1, '6 / 6'), ('empty', 2, '0 / 0'),\n    ])\n    def test_status_definitions_keep_empty_separate_from_ready(board_page, status, count, recorded):\n        page = board_page\n>       open_board(page, status=status)\n\ntools\\board_studio_ui_test.py:202: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\npage = <Page url='http://folio-board.test/#/teacher/dashboard?status=missing'>\nquery = {'status': 'missing'}\n\n    def open_board(page, **query):\n>       navigate(page, BOARD + ('?' + urlencode(query) if query else ''))\n\ntools\\board_studio_ui_test.py:136: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\npage = <Page url='http://folio-board.test/#/teacher/dashboard?status=missing'>\nurl = 'http://folio-board.test/#/teacher/dashboard?status=missing'\n\n    def navigate(page, url):\n        offset = len(page.board_requests)\n        try:\n            page.goto(url)\n        except PlaywrightTimeoutError as exc:\n            paths = [urlsplit(item).path for item in page.board_requests[offset:]]\n>           raise AssertionError(\n                f'Board navigation timeout: {len(paths)} requests, last paths={paths[-3:]}, '\n                f'API calls={page.board_api_calls}, page errors={page.board_errors}'\n            ) from exc\nE           AssertionError: Board navigation timeout: 66 requests, last paths=['/staff.js', '/app.js', '/atmosphere.js'], API calls=[], page errors=[]\n\ntools\\board_studio_ui_test.py:129: AssertionError"
+        },
+        {
+          "case": "test_combined_course_status_search_updates_all_visible_metrics",
+          "seconds": 3.089,
+          "state": "passed",
+          "error": null
+        },
+        {
+          "case": "test_malformed_percent_query_does_not_break_board",
+          "seconds": 2.62,
+          "state": "passed",
+          "error": null
+        }
+      ],
+      "output": "F..                                                                      [100%]\r\n================================== FAILURES ===================================\r\n__ test_status_definitions_keep_empty_separate_from_ready[missing-1-3 / 10] ___\r\n\r\npage = <Page url='http://folio-board.test/#/teacher/dashboard?status=missing'>\r\nurl = 'http://folio-board.test/#/teacher/dashboard?status=missing'\r\n\r\n    def navigate(page, url):\r\n        offset = len(page.board_requests)\r\n        try:\r\n>           page.goto(url)\r\n\r\ntools\\board_studio_ui_test.py:126: \r\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\r\n\r\nself = <Page url='http://folio-board.test/#/teacher/dashboard?status=missing'>\r\nurl = 'http://folio-board.test/#/teacher/dashboard?status=missing'\r\nreferer = None, timeout = None, wait_until = None\r\n\r\n    def goto(\r\n        self,\r\n        url: str,\r\n        *,\r\n        referer: typing.Optional[str] = None,\r\n        timeout: typing.Optional[typing.Union[float, datetime.timedelta]] = None,\r\n        wait_until: typing.Optional[\r\n            Literal[\"commit\", \"domcontentloaded\", \"load\", \"networkidle\"]\r\n        ] = None,\r\n    ) -> typing.Optional[\"Response\"]:\r\n        \"\"\"Page.goto\r\n    \r\n        Returns the main resource response. In case of multiple redirects, the navigation will resolve with the first\r\n        non-redirect response.\r\n    \r\n        The method will throw an error if:\r\n        - there's an SSL error (e.g. in case of self-signed certificates).\r\n        - target URL is invalid.\r\n        - the `timeout` is exceeded during navigation.\r\n        - the remote server does not respond or is unreachable.\r\n        - the main resource failed to load.\r\n    \r\n        The method will not throw an error when any valid HTTP status code is returned by the remote server, including 404\r\n        \\\"Not Found\\\" and 500 \\\"Internal Server Error\\\".  The status code for such responses can be retrieved by calling\r\n        `response.status`.\r\n    \r\n        **NOTE** The method either throws an error or returns a main resource response. The only exceptions are navigation\r\n        to `about:blank` or navigation to the same URL with a different hash, which would succeed and return `null`.\r\n    \r\n        **NOTE** Headless mode doesn't support navigation to a PDF document. See the\r\n        [upstream issue](https://bugs.chromium.org/p/chromium/issues/detail?id=761295).\r\n    \r\n        Parameters\r\n        ----------\r\n        url : str\r\n            URL to navigate page to. The url should include scheme, e.g. `https://`. When a `base_url` via the context options\r\n            was provided and the passed URL is a path, it gets merged via the\r\n            [`new URL()`](https://developer.mozilla.org/en-US/docs/Web/API/URL/URL) constructor.\r\n        referer : Union[str, None]\r\n            Referer header value. If provided it will take preference over the referer header value set by\r\n            `page.set_extra_http_headers()`.\r\n        timeout : Union[float, None]\r\n            Maximum operation time in milliseconds, defaults to 30 seconds, pass `0` to disable timeout. The default value can\r\n            be changed by using the `browser_context.set_default_navigation_timeout()`,\r\n            `browser_context.set_default_timeout()`, `page.set_default_navigation_timeout()` or `page.set_default_timeout()`\r\n            methods.\r\n        wait_until : Union[\"commit\", \"domcontentloaded\", \"load\", \"networkidle\", None]\r\n            When to consider operation succeeded, defaults to `load`. Events can be either:\r\n            - `'domcontentloaded'` - consider operation to be finished when the `DOMContentLoaded` event is fired.\r\n            - `'load'` - consider operation to be finished when the `load` event is fired.\r\n            - `'networkidle'` - **DISCOURAGED** consider operation to be finished when there are no network connections for\r\n              at least `500` ms. Don't use this method for testing, rely on web assertions to assess readiness instead.\r\n            - `'commit'` - consider operation to be finished when network response is received and the document started\r\n              loading.\r\n    \r\n        Returns\r\n        -------\r\n        Union[Response, None]\r\n        \"\"\"\r\n    \r\n        return mapping.from_impl_nullable(\r\n>           self._sync(\r\n                self._impl_obj.goto(\r\n                    url=url,\r\n                    referer=referer,\r\n                    timeout=to_milliseconds(timeout),\r\n                    wait_until=wait_until,\r\n                )\r\n            )\r\n        )\r\n\r\n<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\playwright\\sync_api\\_generated.py:18561: \r\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\r\n\r\nself = <Page url='http://folio-board.test/#/teacher/dashboard?status=missing'>\r\nurl = 'http://folio-board.test/#/teacher/dashboard?status=missing'\r\ntimeout = None, wait_until = None, referer = None\r\n\r\n    async def goto(\r\n        self,\r\n        url: str,\r\n        timeout: Optional[float],\r\n        wait_until: Optional[DocumentLoadState],\r\n        referer: Optional[str],\r\n    ) -> Optional[Response]:\r\n>       return await self._main_frame.goto(\r\n            url=url, timeout=timeout, wait_until=wait_until, referer=referer\r\n        )\r\n\r\n<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\playwright\\_impl\\page.py:600: \r\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\r\n\r\nself = <Frame name= url='http://folio-board.test/#/teacher/dashboard?status=missing'>\r\nurl = 'http://folio-board.test/#/teacher/dashboard?status=missing'\r\ntimeout = None, wait_until = 'load', referer = None\r\n\r\n    async def goto(\r\n        self,\r\n        url: str,\r\n        timeout: Optional[float],\r\n        wait_until: Optional[LifecycleEvent],\r\n        referer: Optional[str],\r\n    ) -> Optional[\"network.Response\"]:\r\n        # Python: the message names the Python option, wait_until, as the tests\r\n        # assert.\r\n        wait_until = verify_load_state(\r\n            \"wait_until\", \"load\" if wait_until is None else wait_until\r\n        )\r\n        return network.Response.from_nullable(\r\n            (\r\n>               await self._channel.goto(\r\n                    url=url,\r\n                    waitUntil=wait_until,\r\n                    referer=referer,\r\n                    timeout=self._navigation_timeout(timeout),\r\n                )\r\n            )[\"response\"]\r\n        )\r\n\r\n<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\playwright\\_impl\\frame.py:217: \r\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\r\n\r\nawaitable = <coroutine object ChannelOwner._wrap_api_call.<locals>.finish at 0x0000026A2A781E40>\r\nmapper = <function FrameChannel.goto.<locals>.<lambda> at 0x0000026A2ADA77E0>\r\n\r\n    async def _mapped(awaitable: Awaitable[Any], mapper: Callable[[Any], Any]) -> Any:\r\n        # Python: the result of a channel call, mapped by the generated channel method.\r\n>       return mapper(await awaitable)\r\n                      ^^^^^^^^^^^^^^^\r\n\r\n<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\playwright\\_impl\\channel_owner.py:398: \r\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\r\n\r\n    async def finish() -> R:\r\n        try:\r\n            result = await zone.run_async(lambda: awaitable)\r\n            if not (options and options.internal):\r\n                log_api_call(logger, f\"<= {api_zone.api_name} succeeded\")\r\n                self._instrumentation.on_api_call_end(api_zone)\r\n            return result\r\n        except asyncio.CancelledError:\r\n            # Python: the task that awaits the call was cancelled, and the call\r\n            # is aborted; upstream sees an AbortError.\r\n            if not (options and options.internal):\r\n                log_api_call(logger, f\"<= {api_zone.api_name} failed\")\r\n                self._instrumentation.on_api_call_end(api_zone)\r\n            raise\r\n        except Exception as e:\r\n            stack = getattr(e, \"_stack\", None)\r\n            inner_error = (\r\n                \"\\n<inner error>\\n\" + stack\r\n                if (show_internal_stack_frames() or is_under_test()) and stack\r\n                else \"\"\r\n            )\r\n            # Python: a lambda is the anonymous function.\r\n            if (\r\n                api_zone.api_name\r\n                and \"<anonymous>\" not in api_zone.api_name\r\n                and \"<lambda>\" not in api_zone.api_name\r\n            ):\r\n                e = rewrite_error_message(e, api_zone.api_name + \": \" + str(e))\r\n            stack_frames = (\r\n                \"\\n\" + \"\\n\".join(stringify_stack_frames(stack_trace[\"frames\"]))\r\n            ) + inner_error\r\n            if isinstance(e, Error):\r\n                e._stack = str(e) + stack_frames if stack_frames.strip() else \"\"\r\n            if not (options and options.internal):\r\n                api_zone.error = e\r\n                log_api_call(logger, f\"<= {api_zone.api_name} failed\")\r\n                self._instrumentation.on_api_call_end(api_zone)\r\n>           raise e from None\r\n\r\n<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\playwright\\_impl\\channel_owner.py:387: \r\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\r\n\r\n    async def finish() -> R:\r\n        try:\r\n>           result = await zone.run_async(lambda: awaitable)\r\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n\r\n<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\playwright\\_impl\\channel_owner.py:352: \r\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\r\n\r\nself = <playwright._impl.utils.zones.Zone object at 0x0000026A2AE18470>\r\nfunc = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x0000026A2ADE9F80>\r\n\r\n    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:\r\n        # Python: run() of an async function. The coroutine runs when it is awaited,\r\n        # so the zone must be current while it is awaited, not while it is created.\r\n        token = _async_local_storage.set(self)\r\n        try:\r\n>           return await func()\r\n                   ^^^^^^^^^^^^\r\nE           playwright._impl._errors.TimeoutError: Page.goto: Timeout 2500ms exceeded.\r\nE           Call log:\r\nE             - navigating to \"http://folio-board.test/#/teacher/dashboard?status=missing\", waiting until \"load\"\r\n\r\n<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\playwright\\_impl\\utils\\zones.py:58: TimeoutError\r\n\r\nThe above exception was the direct cause of the following exception:\r\n\r\nboard_page = <Page url='http://folio-board.test/#/teacher/dashboard?status=missing'>\r\nstatus = 'missing', count = 1, recorded = '3 / 10'\r\n\r\n    @pytest.mark.parametrize('status,count,recorded', [\r\n        ('all', 6, '14 / 21'), ('missing', 1, '3 / 10'), ('ready', 2, '5 / 5'),\r\n        ('published', 1, '6 / 6'), ('empty', 2, '0 / 0'),\r\n    ])\r\n    def test_status_definitions_keep_empty_separate_from_ready(board_page, status, count, recorded):\r\n        page = board_page\r\n>       open_board(page, status=status)\r\n\r\ntools\\board_studio_ui_test.py:202: \r\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\r\n\r\npage = <Page url='http://folio-board.test/#/teacher/dashboard?status=missing'>\r\nquery = {'status': 'missing'}\r\n\r\n    def open_board(page, **query):\r\n>       navigate(page, BOARD + ('?' + urlencode(query) if query else ''))\r\n\r\ntools\\board_studio_ui_test.py:136: \r\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\r\n\r\npage = <Page url='http://folio-board.test/#/teacher/dashboard?status=missing'>\r\nurl = 'http://folio-board.test/#/teacher/dashboard?status=missing'\r\n\r\n    def navigate(page, url):\r\n        offset = len(page.board_requests)\r\n        try:\r\n            page.goto(url)\r\n        except PlaywrightTimeoutError as exc:\r\n            paths = [urlsplit(item).path for item in page.board_requests[offset:]]\r\n>           raise AssertionError(\r\n                f'Board navigation timeout: {len(paths)} requests, last paths={paths[-3:]}, '\r\n                f'API calls={page.board_api_calls}, page errors={page.board_errors}'\r\n            ) from exc\r\nE           AssertionError: Board navigation timeout: 66 requests, last paths=['/staff.js', '/app.js', '/atmosphere.js'], API calls=[], page errors=[]\r\n\r\ntools\\board_studio_ui_test.py:129: AssertionError\r\n=========================== short test summary info ===========================\r\nFAILED tools/board_studio_ui_test.py::test_status_definitions_keep_empty_separate_from_ready[missing-1-3 / 10]\r\n1 failed, 2 passed in 18.70s\r\n"
+    },
+    {
+      "key": "parallel-2-2",
+      "pid": 34152,
+      "startNs": 1798028344932166500,
+      "endNs": 1798028370039908800,
+      "exit": 0,
+      "calls": [
+        {
+          "case": "test_status_definitions_keep_empty_separate_from_ready[missing-1-3 / 10]",
+          "startNs": 1798028359709140600,
+          "endNs": 1798028362373721900,
+          "edge": "159.0.4402.72",
+          "requests": 74,
+          "api": [
+            [
+              "GET",
+              "/api/me"
+            ],
+            [
+              "GET",
+              "/api/campus/overview"
+            ],
+            [
+              "GET",
+              "/api/teacher/gradebook"
+            ]
+          ],
+          "lastPaths": [
+            "/api/campus/overview",
+            "/api/teacher/gradebook",
+            "/art/folio.svg",
+            "/art/lucide.svg"
+          ],
+          "errors": [],
+          "failed": false
+        },
+        {
+          "case": "test_combined_course_status_search_updates_all_visible_metrics",
+          "startNs": 1798028363297837500,
+          "endNs": 1798028365250373100,
+          "edge": "159.0.4402.72",
+          "requests": 82,
+          "api": [
+            [
+              "GET",
+              "/api/me"
+            ],
+            [
+              "GET",
+              "/api/campus/overview"
+            ],
+            [
+              "GET",
+              "/api/teacher/gradebook"
+            ]
+          ],
+          "lastPaths": [
+            "/art/lucide.svg",
+            "/art/folio.svg",
+            "/art/lucide.svg",
+            "/art/folio.svg"
+          ],
+          "errors": [],
+          "failed": false
+        },
+        {
+          "case": "test_malformed_percent_query_does_not_break_board",
+          "startNs": 1798028365896862500,
+          "endNs": 1798028367193959200,
+          "edge": "159.0.4402.72",
+          "requests": 74,
+          "api": [
+            [
+              "GET",
+              "/api/me"
+            ],
+            [
+              "GET",
+              "/api/campus/overview"
+            ],
+            [
+              "GET",
+              "/api/teacher/gradebook"
+            ]
+          ],
+          "lastPaths": [
+            "/api/campus/overview",
+            "/api/teacher/gradebook",
+            "/art/folio.svg",
+            "/art/lucide.svg"
+          ],
+          "errors": [],
+          "failed": false
+        }
+      ],
+      "cases": [
+        {
+          "case": "test_status_definitions_keep_empty_separate_from_ready[missing-1-3 / 10]",
+          "seconds": 10.81,
+          "state": "passed",
+          "error": null
+        },
+        {
+          "case": "test_combined_course_status_search_updates_all_visible_metrics",
+          "seconds": 2.828,
+          "state": "passed",
+          "error": null
+        },
+        {
+          "case": "test_malformed_percent_query_does_not_break_board",
+          "seconds": 3.382,
+          "state": "passed",
+          "error": null
+        }
+      ],
+      "output": null
+    },
+    {
+      "key": "parallel-2-3",
+      "pid": 44680,
+      "startNs": 1798028344962448800,
+      "endNs": 1798028371155818800,
+      "exit": 1,
+      "calls": [
+        {
+          "case": "test_status_definitions_keep_empty_separate_from_ready[missing-1-3 / 10]",
+          "startNs": 1798028356795431100,
+          "endNs": 1798028360113910300,
+          "edge": "159.0.4402.72",
+          "requests": 66,
+          "api": [],
+          "lastPaths": [
+            "/student-catalog.js",
+            "/staff.js",
+            "/app.js",
+            "/atmosphere.js"
+          ],
+          "errors": [],
+          "failed": true
+        },
+        {
+          "case": "test_combined_course_status_search_updates_all_visible_metrics",
+          "startNs": 1798028364379962400,
+          "endNs": 1798028366723994200,
+          "edge": "159.0.4402.72",
+          "requests": 82,
+          "api": [
+            [
+              "GET",
+              "/api/me"
+            ],
+            [
+              "GET",
+              "/api/campus/overview"
+            ],
+            [
+              "GET",
+              "/api/teacher/gradebook"
+            ]
+          ],
+          "lastPaths": [
+            "/art/lucide.svg",
+            "/art/folio.svg",
+            "/art/lucide.svg",
+            "/art/folio.svg"
+          ],
+          "errors": [],
+          "failed": false
+        },
+        {
+          "case": "test_malformed_percent_query_does_not_break_board",
+          "startNs": 1798028367340193100,
+          "endNs": 1798028368245756200,
+          "edge": "159.0.4402.72",
+          "requests": 74,
+          "api": [
+            [
+              "GET",
+              "/api/me"
+            ],
+            [
+              "GET",
+              "/api/campus/overview"
+            ],
+            [
+              "GET",
+              "/api/teacher/gradebook"
+            ]
+          ],
+          "lastPaths": [
+            "/api/campus/overview",
+            "/api/teacher/gradebook",
+            "/art/folio.svg",
+            "/art/lucide.svg"
+          ],
+          "errors": [],
+          "failed": false
+        }
+      ],
+      "cases": [
+        {
+          "case": "test_status_definitions_keep_empty_separate_from_ready[missing-1-3 / 10]",
+          "seconds": 8.535,
+          "state": "failure",
+          "error": "page = <Page url='http://folio-board.test/#/teacher/dashboard?status=missing'>\nurl = 'http://folio-board.test/#/teacher/dashboard?status=missing'\n\n    def navigate(page, url):\n        offset = len(page.board_requests)\n        try:\n>           page.goto(url)\n\ntools\\board_studio_ui_test.py:126: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <Page url='http://folio-board.test/#/teacher/dashboard?status=missing'>\nurl = 'http://folio-board.test/#/teacher/dashboard?status=missing'\nreferer = None, timeout = None, wait_until = None\n\n    def goto(\n        self,\n        url: str,\n        *,\n        referer: typing.Optional[str] = None,\n        timeout: typing.Optional[typing.Union[float, datetime.timedelta]] = None,\n        wait_until: typing.Optional[\n            Literal[\"commit\", \"domcontentloaded\", \"load\", \"networkidle\"]\n        ] = None,\n    ) -> typing.Optional[\"Response\"]:\n        \"\"\"Page.goto\n    \n        Returns the main resource response. In case of multiple redirects, the navigation will resolve with the first\n        non-redirect response.\n    \n        The method will throw an error if:\n        - there's an SSL error (e.g. in case of self-signed certificates).\n        - target URL is invalid.\n        - the `timeout` is exceeded during navigation.\n        - the remote server does not respond or is unreachable.\n        - the main resource failed to load.\n    \n        The method will not throw an error when any valid HTTP status code is returned by the remote server, including 404\n        \\\"Not Found\\\" and 500 \\\"Internal Server Error\\\".  The status code for such responses can be retrieved by calling\n        `response.status`.\n    \n        **NOTE** The method either throws an error or returns a main resource response. The only exceptions are navigation\n        to `about:blank` or navigation to the same URL with a different hash, which would succeed and return `null`.\n    \n        **NOTE** Headless mode doesn't support navigation to a PDF document. See the\n        [upstream issue](https://bugs.chromium.org/p/chromium/issues/detail?id=761295).\n    \n        Parameters\n        ----------\n        url : str\n            URL to navigate page to. The url should include scheme, e.g. `https://`. When a `base_url` via the context options\n            was provided and the passed URL is a path, it gets merged via the\n            [`new URL()`](https://developer.mozilla.org/en-US/docs/Web/API/URL/URL) constructor.\n        referer : Union[str, None]\n            Referer header value. If provided it will take preference over the referer header value set by\n            `page.set_extra_http_headers()`.\n        timeout : Union[float, None]\n            Maximum operation time in milliseconds, defaults to 30 seconds, pass `0` to disable timeout. The default value can\n            be changed by using the `browser_context.set_default_navigation_timeout()`,\n            `browser_context.set_default_timeout()`, `page.set_default_navigation_timeout()` or `page.set_default_timeout()`\n            methods.\n        wait_until : Union[\"commit\", \"domcontentloaded\", \"load\", \"networkidle\", None]\n            When to consider operation succeeded, defaults to `load`. Events can be either:\n            - `'domcontentloaded'` - consider operation to be finished when the `DOMContentLoaded` event is fired.\n            - `'load'` - consider operation to be finished when the `load` event is fired.\n            - `'networkidle'` - **DISCOURAGED** consider operation to be finished when there are no network connections for\n              at least `500` ms. Don't use this method for testing, rely on web assertions to assess readiness instead.\n            - `'commit'` - consider operation to be finished when network response is received and the document started\n              loading.\n    \n        Returns\n        -------\n        Union[Response, None]\n        \"\"\"\n    \n        return mapping.from_impl_nullable(\n>           self._sync(\n                self._impl_obj.goto(\n                    url=url,\n                    referer=referer,\n                    timeout=to_milliseconds(timeout),\n                    wait_until=wait_until,\n                )\n            )\n        )\n\n<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\playwright\\sync_api\\_generated.py:18561: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <Page url='http://folio-board.test/#/teacher/dashboard?status=missing'>\nurl = 'http://folio-board.test/#/teacher/dashboard?status=missing'\ntimeout = None, wait_until = None, referer = None\n\n    async def goto(\n        self,\n        url: str,\n        timeout: Optional[float],\n        wait_until: Optional[DocumentLoadState],\n        referer: Optional[str],\n    ) -> Optional[Response]:\n>       return await self._main_frame.goto(\n            url=url, timeout=timeout, wait_until=wait_until, referer=referer\n        )\n\n<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\playwright\\_impl\\page.py:600: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <Frame name= url='http://folio-board.test/#/teacher/dashboard?status=missing'>\nurl = 'http://folio-board.test/#/teacher/dashboard?status=missing'\ntimeout = None, wait_until = 'load', referer = None\n\n    async def goto(\n        self,\n        url: str,\n        timeout: Optional[float],\n        wait_until: Optional[LifecycleEvent],\n        referer: Optional[str],\n    ) -> Optional[\"network.Response\"]:\n        # Python: the message names the Python option, wait_until, as the tests\n        # assert.\n        wait_until = verify_load_state(\n            \"wait_until\", \"load\" if wait_until is None else wait_until\n        )\n        return network.Response.from_nullable(\n            (\n>               await self._channel.goto(\n                    url=url,\n                    waitUntil=wait_until,\n                    referer=referer,\n                    timeout=self._navigation_timeout(timeout),\n                )\n            )[\"response\"]\n        )\n\n<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\playwright\\_impl\\frame.py:217: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nawaitable = <coroutine object ChannelOwner._wrap_api_call.<locals>.finish at 0x00000204EC301E40>\nmapper = <function FrameChannel.goto.<locals>.<lambda> at 0x00000204EC968A40>\n\n    async def _mapped(awaitable: Awaitable[Any], mapper: Callable[[Any], Any]) -> Any:\n        # Python: the result of a channel call, mapped by the generated channel method.\n>       return mapper(await awaitable)\n                      ^^^^^^^^^^^^^^^\n\n<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\playwright\\_impl\\channel_owner.py:398: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def finish() -> R:\n        try:\n            result = await zone.run_async(lambda: awaitable)\n            if not (options and options.internal):\n                log_api_call(logger, f\"<= {api_zone.api_name} succeeded\")\n                self._instrumentation.on_api_call_end(api_zone)\n            return result\n        except asyncio.CancelledError:\n            # Python: the task that awaits the call was cancelled, and the call\n            # is aborted; upstream sees an AbortError.\n            if not (options and options.internal):\n                log_api_call(logger, f\"<= {api_zone.api_name} failed\")\n                self._instrumentation.on_api_call_end(api_zone)\n            raise\n        except Exception as e:\n            stack = getattr(e, \"_stack\", None)\n            inner_error = (\n                \"\\n<inner error>\\n\" + stack\n                if (show_internal_stack_frames() or is_under_test()) and stack\n                else \"\"\n            )\n            # Python: a lambda is the anonymous function.\n            if (\n                api_zone.api_name\n                and \"<anonymous>\" not in api_zone.api_name\n                and \"<lambda>\" not in api_zone.api_name\n            ):\n                e = rewrite_error_message(e, api_zone.api_name + \": \" + str(e))\n            stack_frames = (\n                \"\\n\" + \"\\n\".join(stringify_stack_frames(stack_trace[\"frames\"]))\n            ) + inner_error\n            if isinstance(e, Error):\n                e._stack = str(e) + stack_frames if stack_frames.strip() else \"\"\n            if not (options and options.internal):\n                api_zone.error = e\n                log_api_call(logger, f\"<= {api_zone.api_name} failed\")\n                self._instrumentation.on_api_call_end(api_zone)\n>           raise e from None\n\n<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\playwright\\_impl\\channel_owner.py:387: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n    async def finish() -> R:\n        try:\n>           result = await zone.run_async(lambda: awaitable)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\n<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\playwright\\_impl\\channel_owner.py:352: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <playwright._impl.utils.zones.Zone object at 0x00000204EC998920>\nfunc = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x00000204EC3193A0>\n\n    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:\n        # Python: run() of an async function. The coroutine runs when it is awaited,\n        # so the zone must be current while it is awaited, not while it is created.\n        token = _async_local_storage.set(self)\n        try:\n>           return await func()\n                   ^^^^^^^^^^^^\nE           playwright._impl._errors.TimeoutError: Page.goto: Timeout 2500ms exceeded.\nE           Call log:\nE             - navigating to \"http://folio-board.test/#/teacher/dashboard?status=missing\", waiting until \"load\"\n\n<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\playwright\\_impl\\utils\\zones.py:58: TimeoutError\n\nThe above exception was the direct cause of the following exception:\n\nboard_page = <Page url='http://folio-board.test/#/teacher/dashboard?status=missing'>\nstatus = 'missing', count = 1, recorded = '3 / 10'\n\n    @pytest.mark.parametrize('status,count,recorded', [\n        ('all', 6, '14 / 21'), ('missing', 1, '3 / 10'), ('ready', 2, '5 / 5'),\n        ('published', 1, '6 / 6'), ('empty', 2, '0 / 0'),\n    ])\n    def test_status_definitions_keep_empty_separate_from_ready(board_page, status, count, recorded):\n        page = board_page\n>       open_board(page, status=status)\n\ntools\\board_studio_ui_test.py:202: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\npage = <Page url='http://folio-board.test/#/teacher/dashboard?status=missing'>\nquery = {'status': 'missing'}\n\n    def open_board(page, **query):\n>       navigate(page, BOARD + ('?' + urlencode(query) if query else ''))\n\ntools\\board_studio_ui_test.py:136: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\npage = <Page url='http://folio-board.test/#/teacher/dashboard?status=missing'>\nurl = 'http://folio-board.test/#/teacher/dashboard?status=missing'\n\n    def navigate(page, url):\n        offset = len(page.board_requests)\n        try:\n            page.goto(url)\n        except PlaywrightTimeoutError as exc:\n            paths = [urlsplit(item).path for item in page.board_requests[offset:]]\n>           raise AssertionError(\n                f'Board navigation timeout: {len(paths)} requests, last paths={paths[-3:]}, '\n                f'API calls={page.board_api_calls}, page errors={page.board_errors}'\n            ) from exc\nE           AssertionError: Board navigation timeout: 66 requests, last paths=['/staff.js', '/app.js', '/atmosphere.js'], API calls=[], page errors=[]\n\ntools\\board_studio_ui_test.py:129: AssertionError"
+        },
+        {
+          "case": "test_combined_course_status_search_updates_all_visible_metrics",
+          "seconds": 3.003,
+          "state": "passed",
+          "error": null
+        },
+        {
+          "case": "test_malformed_percent_query_does_not_break_board",
+          "seconds": 2.956,
+          "state": "passed",
+          "error": null
+        }
+      ],
+      "output": "F..                                                                      [100%]\r\n================================== FAILURES ===================================\r\n__ test_status_definitions_keep_empty_separate_from_ready[missing-1-3 / 10] ___\r\n\r\npage = <Page url='http://folio-board.test/#/teacher/dashboard?status=missing'>\r\nurl = 'http://folio-board.test/#/teacher/dashboard?status=missing'\r\n\r\n    def navigate(page, url):\r\n        offset = len(page.board_requests)\r\n        try:\r\n>           page.goto(url)\r\n\r\ntools\\board_studio_ui_test.py:126: \r\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\r\n\r\nself = <Page url='http://folio-board.test/#/teacher/dashboard?status=missing'>\r\nurl = 'http://folio-board.test/#/teacher/dashboard?status=missing'\r\nreferer = None, timeout = None, wait_until = None\r\n\r\n    def goto(\r\n        self,\r\n        url: str,\r\n        *,\r\n        referer: typing.Optional[str] = None,\r\n        timeout: typing.Optional[typing.Union[float, datetime.timedelta]] = None,\r\n        wait_until: typing.Optional[\r\n            Literal[\"commit\", \"domcontentloaded\", \"load\", \"networkidle\"]\r\n        ] = None,\r\n    ) -> typing.Optional[\"Response\"]:\r\n        \"\"\"Page.goto\r\n    \r\n        Returns the main resource response. In case of multiple redirects, the navigation will resolve with the first\r\n        non-redirect response.\r\n    \r\n        The method will throw an error if:\r\n        - there's an SSL error (e.g. in case of self-signed certificates).\r\n        - target URL is invalid.\r\n        - the `timeout` is exceeded during navigation.\r\n        - the remote server does not respond or is unreachable.\r\n        - the main resource failed to load.\r\n    \r\n        The method will not throw an error when any valid HTTP status code is returned by the remote server, including 404\r\n        \\\"Not Found\\\" and 500 \\\"Internal Server Error\\\".  The status code for such responses can be retrieved by calling\r\n        `response.status`.\r\n    \r\n        **NOTE** The method either throws an error or returns a main resource response. The only exceptions are navigation\r\n        to `about:blank` or navigation to the same URL with a different hash, which would succeed and return `null`.\r\n    \r\n        **NOTE** Headless mode doesn't support navigation to a PDF document. See the\r\n        [upstream issue](https://bugs.chromium.org/p/chromium/issues/detail?id=761295).\r\n    \r\n        Parameters\r\n        ----------\r\n        url : str\r\n            URL to navigate page to. The url should include scheme, e.g. `https://`. When a `base_url` via the context options\r\n            was provided and the passed URL is a path, it gets merged via the\r\n            [`new URL()`](https://developer.mozilla.org/en-US/docs/Web/API/URL/URL) constructor.\r\n        referer : Union[str, None]\r\n            Referer header value. If provided it will take preference over the referer header value set by\r\n            `page.set_extra_http_headers()`.\r\n        timeout : Union[float, None]\r\n            Maximum operation time in milliseconds, defaults to 30 seconds, pass `0` to disable timeout. The default value can\r\n            be changed by using the `browser_context.set_default_navigation_timeout()`,\r\n            `browser_context.set_default_timeout()`, `page.set_default_navigation_timeout()` or `page.set_default_timeout()`\r\n            methods.\r\n        wait_until : Union[\"commit\", \"domcontentloaded\", \"load\", \"networkidle\", None]\r\n            When to consider operation succeeded, defaults to `load`. Events can be either:\r\n            - `'domcontentloaded'` - consider operation to be finished when the `DOMContentLoaded` event is fired.\r\n            - `'load'` - consider operation to be finished when the `load` event is fired.\r\n            - `'networkidle'` - **DISCOURAGED** consider operation to be finished when there are no network connections for\r\n              at least `500` ms. Don't use this method for testing, rely on web assertions to assess readiness instead.\r\n            - `'commit'` - consider operation to be finished when network response is received and the document started\r\n              loading.\r\n    \r\n        Returns\r\n        -------\r\n        Union[Response, None]\r\n        \"\"\"\r\n    \r\n        return mapping.from_impl_nullable(\r\n>           self._sync(\r\n                self._impl_obj.goto(\r\n                    url=url,\r\n                    referer=referer,\r\n                    timeout=to_milliseconds(timeout),\r\n                    wait_until=wait_until,\r\n                )\r\n            )\r\n        )\r\n\r\n<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\playwright\\sync_api\\_generated.py:18561: \r\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\r\n\r\nself = <Page url='http://folio-board.test/#/teacher/dashboard?status=missing'>\r\nurl = 'http://folio-board.test/#/teacher/dashboard?status=missing'\r\ntimeout = None, wait_until = None, referer = None\r\n\r\n    async def goto(\r\n        self,\r\n        url: str,\r\n        timeout: Optional[float],\r\n        wait_until: Optional[DocumentLoadState],\r\n        referer: Optional[str],\r\n    ) -> Optional[Response]:\r\n>       return await self._main_frame.goto(\r\n            url=url, timeout=timeout, wait_until=wait_until, referer=referer\r\n        )\r\n\r\n<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\playwright\\_impl\\page.py:600: \r\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\r\n\r\nself = <Frame name= url='http://folio-board.test/#/teacher/dashboard?status=missing'>\r\nurl = 'http://folio-board.test/#/teacher/dashboard?status=missing'\r\ntimeout = None, wait_until = 'load', referer = None\r\n\r\n    async def goto(\r\n        self,\r\n        url: str,\r\n        timeout: Optional[float],\r\n        wait_until: Optional[LifecycleEvent],\r\n        referer: Optional[str],\r\n    ) -> Optional[\"network.Response\"]:\r\n        # Python: the message names the Python option, wait_until, as the tests\r\n        # assert.\r\n        wait_until = verify_load_state(\r\n            \"wait_until\", \"load\" if wait_until is None else wait_until\r\n        )\r\n        return network.Response.from_nullable(\r\n            (\r\n>               await self._channel.goto(\r\n                    url=url,\r\n                    waitUntil=wait_until,\r\n                    referer=referer,\r\n                    timeout=self._navigation_timeout(timeout),\r\n                )\r\n            )[\"response\"]\r\n        )\r\n\r\n<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\playwright\\_impl\\frame.py:217: \r\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\r\n\r\nawaitable = <coroutine object ChannelOwner._wrap_api_call.<locals>.finish at 0x00000204EC301E40>\r\nmapper = <function FrameChannel.goto.<locals>.<lambda> at 0x00000204EC968A40>\r\n\r\n    async def _mapped(awaitable: Awaitable[Any], mapper: Callable[[Any], Any]) -> Any:\r\n        # Python: the result of a channel call, mapped by the generated channel method.\r\n>       return mapper(await awaitable)\r\n                      ^^^^^^^^^^^^^^^\r\n\r\n<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\playwright\\_impl\\channel_owner.py:398: \r\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\r\n\r\n    async def finish() -> R:\r\n        try:\r\n            result = await zone.run_async(lambda: awaitable)\r\n            if not (options and options.internal):\r\n                log_api_call(logger, f\"<= {api_zone.api_name} succeeded\")\r\n                self._instrumentation.on_api_call_end(api_zone)\r\n            return result\r\n        except asyncio.CancelledError:\r\n            # Python: the task that awaits the call was cancelled, and the call\r\n            # is aborted; upstream sees an AbortError.\r\n            if not (options and options.internal):\r\n                log_api_call(logger, f\"<= {api_zone.api_name} failed\")\r\n                self._instrumentation.on_api_call_end(api_zone)\r\n            raise\r\n        except Exception as e:\r\n            stack = getattr(e, \"_stack\", None)\r\n            inner_error = (\r\n                \"\\n<inner error>\\n\" + stack\r\n                if (show_internal_stack_frames() or is_under_test()) and stack\r\n                else \"\"\r\n            )\r\n            # Python: a lambda is the anonymous function.\r\n            if (\r\n                api_zone.api_name\r\n                and \"<anonymous>\" not in api_zone.api_name\r\n                and \"<lambda>\" not in api_zone.api_name\r\n            ):\r\n                e = rewrite_error_message(e, api_zone.api_name + \": \" + str(e))\r\n            stack_frames = (\r\n                \"\\n\" + \"\\n\".join(stringify_stack_frames(stack_trace[\"frames\"]))\r\n            ) + inner_error\r\n            if isinstance(e, Error):\r\n                e._stack = str(e) + stack_frames if stack_frames.strip() else \"\"\r\n            if not (options and options.internal):\r\n                api_zone.error = e\r\n                log_api_call(logger, f\"<= {api_zone.api_name} failed\")\r\n                self._instrumentation.on_api_call_end(api_zone)\r\n>           raise e from None\r\n\r\n<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\playwright\\_impl\\channel_owner.py:387: \r\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\r\n\r\n    async def finish() -> R:\r\n        try:\r\n>           result = await zone.run_async(lambda: awaitable)\r\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n\r\n<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\playwright\\_impl\\channel_owner.py:352: \r\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\r\n\r\nself = <playwright._impl.utils.zones.Zone object at 0x00000204EC998920>\r\nfunc = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x00000204EC3193A0>\r\n\r\n    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:\r\n        # Python: run() of an async function. The coroutine runs when it is awaited,\r\n        # so the zone must be current while it is awaited, not while it is created.\r\n        token = _async_local_storage.set(self)\r\n        try:\r\n>           return await func()\r\n                   ^^^^^^^^^^^^\r\nE           playwright._impl._errors.TimeoutError: Page.goto: Timeout 2500ms exceeded.\r\nE           Call log:\r\nE             - navigating to \"http://folio-board.test/#/teacher/dashboard?status=missing\", waiting until \"load\"\r\n\r\n<HOME>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\playwright\\_impl\\utils\\zones.py:58: TimeoutError\r\n\r\nThe above exception was the direct cause of the following exception:\r\n\r\nboard_page = <Page url='http://folio-board.test/#/teacher/dashboard?status=missing'>\r\nstatus = 'missing', count = 1, recorded = '3 / 10'\r\n\r\n    @pytest.mark.parametrize('status,count,recorded', [\r\n        ('all', 6, '14 / 21'), ('missing', 1, '3 / 10'), ('ready', 2, '5 / 5'),\r\n        ('published', 1, '6 / 6'), ('empty', 2, '0 / 0'),\r\n    ])\r\n    def test_status_definitions_keep_empty_separate_from_ready(board_page, status, count, recorded):\r\n        page = board_page\r\n>       open_board(page, status=status)\r\n\r\ntools\\board_studio_ui_test.py:202: \r\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\r\n\r\npage = <Page url='http://folio-board.test/#/teacher/dashboard?status=missing'>\r\nquery = {'status': 'missing'}\r\n\r\n    def open_board(page, **query):\r\n>       navigate(page, BOARD + ('?' + urlencode(query) if query else ''))\r\n\r\ntools\\board_studio_ui_test.py:136: \r\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\r\n\r\npage = <Page url='http://folio-board.test/#/teacher/dashboard?status=missing'>\r\nurl = 'http://folio-board.test/#/teacher/dashboard?status=missing'\r\n\r\n    def navigate(page, url):\r\n        offset = len(page.board_requests)\r\n        try:\r\n            page.goto(url)\r\n        except PlaywrightTimeoutError as exc:\r\n            paths = [urlsplit(item).path for item in page.board_requests[offset:]]\r\n>           raise AssertionError(\r\n                f'Board navigation timeout: {len(paths)} requests, last paths={paths[-3:]}, '\r\n                f'API calls={page.board_api_calls}, page errors={page.board_errors}'\r\n            ) from exc\r\nE           AssertionError: Board navigation timeout: 66 requests, last paths=['/staff.js', '/app.js', '/atmosphere.js'], API calls=[], page errors=[]\r\n\r\ntools\\board_studio_ui_test.py:129: AssertionError\r\n=========================== short test summary info ===========================\r\nFAILED tools/board_studio_ui_test.py::test_status_definitions_keep_empty_separate_from_ready[missing-1-3 / 10]\r\n1 failed, 2 passed in 18.90s\r\n"
+    },
+    {
+      "key": "serial-3",
+      "pid": 47624,
+      "startNs": 1798028371330000700,
+      "endNs": 1798028403921499100,
+      "exit": 0,
+      "calls": [
+        {
+          "case": "test_status_definitions_keep_empty_separate_from_ready[missing-1-3 / 10]",
+          "startNs": 1798028388591049400,
+          "endNs": 1798028390399893500,
+          "edge": "159.0.4402.72",
+          "requests": 74,
+          "api": [
+            [
+              "GET",
+              "/api/me"
+            ],
+            [
+              "GET",
+              "/api/campus/overview"
+            ],
+            [
+              "GET",
+              "/api/teacher/gradebook"
+            ]
+          ],
+          "lastPaths": [
+            "/api/campus/overview",
+            "/api/teacher/gradebook",
+            "/art/folio.svg",
+            "/art/lucide.svg"
+          ],
+          "errors": [],
+          "failed": false
+        },
+        {
+          "case": "test_combined_course_status_search_updates_all_visible_metrics",
+          "startNs": 1798028391142956900,
+          "endNs": 1798028392602652700,
+          "edge": "159.0.4402.72",
+          "requests": 82,
+          "api": [
+            [
+              "GET",
+              "/api/me"
+            ],
+            [
+              "GET",
+              "/api/campus/overview"
+            ],
+            [
+              "GET",
+              "/api/teacher/gradebook"
+            ]
+          ],
+          "lastPaths": [
+            "/art/lucide.svg",
+            "/art/folio.svg",
+            "/art/lucide.svg",
+            "/art/folio.svg"
+          ],
+          "errors": [],
+          "failed": false
+        },
+        {
+          "case": "test_malformed_percent_query_does_not_break_board",
+          "startNs": 1798028393520463200,
+          "endNs": 1798028394581273100,
+          "edge": "159.0.4402.72",
+          "requests": 75,
+          "api": [
+            [
+              "GET",
+              "/api/me"
+            ],
+            [
+              "GET",
+              "/api/campus/overview"
+            ],
+            [
+              "GET",
+              "/api/teacher/gradebook"
+            ]
+          ],
+          "lastPaths": [
+            "/api/teacher/gradebook",
+            "/art/folio.svg",
+            "/art/lucide.svg",
+            "/art/folio.svg"
+          ],
+          "errors": [],
+          "failed": false
+        }
+      ],
+      "cases": [
+        {
+          "case": "test_status_definitions_keep_empty_separate_from_ready[missing-1-3 / 10]",
+          "seconds": 5.284,
+          "state": "passed",
+          "error": null
+        },
+        {
+          "case": "test_combined_course_status_search_updates_all_visible_metrics",
+          "seconds": 2.135,
+          "state": "passed",
+          "error": null
+        },
+        {
+          "case": "test_malformed_percent_query_does_not_break_board",
+          "seconds": 9.629,
+          "state": "passed",
+          "error": null
+        }
+      ],
+      "output": null
+    },
+    {
+      "key": "parallel-3-1",
+      "pid": 40452,
+      "startNs": 1798028404005590800,
+      "endNs": 1798028424244411100,
+      "exit": 0,
+      "calls": [
+        {
+          "case": "test_status_definitions_keep_empty_separate_from_ready[missing-1-3 / 10]",
+          "startNs": 1798028413065889500,
+          "endNs": 1798028414935300000,
+          "edge": "159.0.4402.72",
+          "requests": 74,
+          "api": [
+            [
+              "GET",
+              "/api/me"
+            ],
+            [
+              "GET",
+              "/api/campus/overview"
+            ],
+            [
+              "GET",
+              "/api/teacher/gradebook"
+            ]
+          ],
+          "lastPaths": [
+            "/api/campus/overview",
+            "/api/teacher/gradebook",
+            "/art/folio.svg",
+            "/art/lucide.svg"
+          ],
+          "errors": [],
+          "failed": false
+        },
+        {
+          "case": "test_combined_course_status_search_updates_all_visible_metrics",
+          "startNs": 1798028415831183000,
+          "endNs": 1798028417845953000,
+          "edge": "159.0.4402.72",
+          "requests": 82,
+          "api": [
+            [
+              "GET",
+              "/api/me"
+            ],
+            [
+              "GET",
+              "/api/campus/overview"
+            ],
+            [
+              "GET",
+              "/api/teacher/gradebook"
+            ]
+          ],
+          "lastPaths": [
+            "/art/lucide.svg",
+            "/art/folio.svg",
+            "/art/lucide.svg",
+            "/art/folio.svg"
+          ],
+          "errors": [],
+          "failed": false
+        },
+        {
+          "case": "test_malformed_percent_query_does_not_break_board",
+          "startNs": 1798028418565611400,
+          "endNs": 1798028419376067400,
+          "edge": "159.0.4402.72",
+          "requests": 74,
+          "api": [
+            [
+              "GET",
+              "/api/me"
+            ],
+            [
+              "GET",
+              "/api/campus/overview"
+            ],
+            [
+              "GET",
+              "/api/teacher/gradebook"
+            ]
+          ],
+          "lastPaths": [
+            "/api/campus/overview",
+            "/api/teacher/gradebook",
+            "/art/folio.svg",
+            "/art/lucide.svg"
+          ],
+          "errors": [],
+          "failed": false
+        }
+      ],
+      "cases": [
+        {
+          "case": "test_status_definitions_keep_empty_separate_from_ready[missing-1-3 / 10]",
+          "seconds": 5.242,
+          "state": "passed",
+          "error": null
+        },
+        {
+          "case": "test_combined_course_status_search_updates_all_visible_metrics",
+          "seconds": 2.885,
+          "state": "passed",
+          "error": null
+        },
+        {
+          "case": "test_malformed_percent_query_does_not_break_board",
+          "seconds": 5.299,
+          "state": "passed",
+          "error": null
+        }
+      ],
+      "output": null
+    },
+    {
+      "key": "parallel-3-2",
+      "pid": 30532,
+      "startNs": 1798028404013013200,
+      "endNs": 1798028423926259000,
+      "exit": 0,
+      "calls": [
+        {
+          "case": "test_status_definitions_keep_empty_separate_from_ready[missing-1-3 / 10]",
+          "startNs": 1798028412689850100,
+          "endNs": 1798028414982011100,
+          "edge": "159.0.4402.72",
+          "requests": 74,
+          "api": [
+            [
+              "GET",
+              "/api/me"
+            ],
+            [
+              "GET",
+              "/api/campus/overview"
+            ],
+            [
+              "GET",
+              "/api/teacher/gradebook"
+            ]
+          ],
+          "lastPaths": [
+            "/api/teacher/gradebook",
+            "/art/folio.svg",
+            "/art/folio.svg",
+            "/art/lucide.svg"
+          ],
+          "errors": [],
+          "failed": false
+        },
+        {
+          "case": "test_combined_course_status_search_updates_all_visible_metrics",
+          "startNs": 1798028415859263300,
+          "endNs": 1798028418094328600,
+          "edge": "159.0.4402.72",
+          "requests": 82,
+          "api": [
+            [
+              "GET",
+              "/api/me"
+            ],
+            [
+              "GET",
+              "/api/campus/overview"
+            ],
+            [
+              "GET",
+              "/api/teacher/gradebook"
+            ]
+          ],
+          "lastPaths": [
+            "/art/lucide.svg",
+            "/art/folio.svg",
+            "/art/lucide.svg",
+            "/art/folio.svg"
+          ],
+          "errors": [],
+          "failed": false
+        },
+        {
+          "case": "test_malformed_percent_query_does_not_break_board",
+          "startNs": 1798028419130216500,
+          "endNs": 1798028420327513700,
+          "edge": "159.0.4402.72",
+          "requests": 75,
+          "api": [
+            [
+              "GET",
+              "/api/me"
+            ],
+            [
+              "GET",
+              "/api/campus/overview"
+            ],
+            [
+              "GET",
+              "/api/teacher/gradebook"
+            ]
+          ],
+          "lastPaths": [
+            "/api/teacher/gradebook",
+            "/art/folio.svg",
+            "/art/lucide.svg",
+            "/art/folio.svg"
+          ],
+          "errors": [],
+          "failed": false
+        }
+      ],
+      "cases": [
+        {
+          "case": "test_status_definitions_keep_empty_separate_from_ready[missing-1-3 / 10]",
+          "seconds": 5.43,
+          "state": "passed",
+          "error": null
+        },
+        {
+          "case": "test_combined_course_status_search_updates_all_visible_metrics",
+          "seconds": 3.097,
+          "state": "passed",
+          "error": null
+        },
+        {
+          "case": "test_malformed_percent_query_does_not_break_board",
+          "seconds": 4.575,
+          "state": "passed",
+          "error": null
+        }
+      ],
+      "output": null
+    },
+    {
+      "key": "parallel-3-3",
+      "pid": 34944,
+      "startNs": 1798028404010983800,
+      "endNs": 1798028424031464600,
+      "exit": 0,
+      "calls": [
+        {
+          "case": "test_status_definitions_keep_empty_separate_from_ready[missing-1-3 / 10]",
+          "startNs": 1798028414764805500,
+          "endNs": 1798028416541512500,
+          "edge": "159.0.4402.72",
+          "requests": 74,
+          "api": [
+            [
+              "GET",
+              "/api/me"
+            ],
+            [
+              "GET",
+              "/api/campus/overview"
+            ],
+            [
+              "GET",
+              "/api/teacher/gradebook"
+            ]
+          ],
+          "lastPaths": [
+            "/api/campus/overview",
+            "/api/teacher/gradebook",
+            "/art/folio.svg",
+            "/art/lucide.svg"
+          ],
+          "errors": [],
+          "failed": false
+        },
+        {
+          "case": "test_combined_course_status_search_updates_all_visible_metrics",
+          "startNs": 1798028417284861300,
+          "endNs": 1798028419717867700,
+          "edge": "159.0.4402.72",
+          "requests": 82,
+          "api": [
+            [
+              "GET",
+              "/api/me"
+            ],
+            [
+              "GET",
+              "/api/campus/overview"
+            ],
+            [
+              "GET",
+              "/api/teacher/gradebook"
+            ]
+          ],
+          "lastPaths": [
+            "/art/lucide.svg",
+            "/art/folio.svg",
+            "/art/lucide.svg",
+            "/art/folio.svg"
+          ],
+          "errors": [],
+          "failed": false
+        },
+        {
+          "case": "test_malformed_percent_query_does_not_break_board",
+          "startNs": 1798028420515062700,
+          "endNs": 1798028421333669200,
+          "edge": "159.0.4402.72",
+          "requests": 74,
+          "api": [
+            [
+              "GET",
+              "/api/me"
+            ],
+            [
+              "GET",
+              "/api/campus/overview"
+            ],
+            [
+              "GET",
+              "/api/teacher/gradebook"
+            ]
+          ],
+          "lastPaths": [
+            "/api/campus/overview",
+            "/api/teacher/gradebook",
+            "/art/folio.svg",
+            "/art/lucide.svg"
+          ],
+          "errors": [],
+          "failed": false
+        }
+      ],
+      "cases": [
+        {
+          "case": "test_status_definitions_keep_empty_separate_from_ready[missing-1-3 / 10]",
+          "seconds": 5.687,
+          "state": "passed",
+          "error": null
+        },
+        {
+          "case": "test_combined_course_status_search_updates_all_visible_metrics",
+          "seconds": 3.154,
+          "state": "passed",
+          "error": null
+        },
+        {
+          "case": "test_malformed_percent_query_does_not_break_board",
+          "seconds": 3.249,
+          "state": "passed",
+          "error": null
+        }
+      ],
+      "output": null
+    }
+  ],
+  "unchanged": true
+}

@@ -150,6 +150,10 @@ class DirectoryOperationsTest extends ApiTestSupport {
         for (boolean preview : List.of(true, false)) {
             JsonNode body = expect(preview ? 200 : 400, postReq(IMPORT, token,
                     request("x".repeat(33), preview, List.of(row("s".repeat(33), "名".repeat(65))))));
+            JsonNode hidden = expect(preview ? 200 : 400, postReq(IMPORT, token,
+                    request("cls_01", preview, List.of(row("\u200b", "\u2060\u00a0")))));
+            assertIssue(hidden, 1, "sno");
+            assertIssue(hidden, 1, "name");
             assertIssue(body, 0, "classId");
             assertIssue(body, 1, "sno");
             assertIssue(body, 1, "name");

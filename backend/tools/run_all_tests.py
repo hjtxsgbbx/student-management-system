@@ -22,6 +22,7 @@ import tempfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from local_test_server import BACKEND, TEST_JVM_OPTIONS, test_server, assert_runtime_fixture_free
+from page_evidence import package_digest, write_evidence
 
 # IntelliJ 自带的 Maven（本机没配 PATH 时用它）
 IDEA_MVN = (r"C:\Program Files\JetBrains\IntelliJ IDEA Community Edition 2025.2"
@@ -53,8 +54,10 @@ def clean_pytest_environment(source):
     return env
 
 
-def run_pytest(*suites, env=None, timeout=900):
+def run_pytest(*suites, env=None, timeout=900, passed_cases=None, archive=None):
     """Require complete execution and recorded passes for mandatory live cases."""
+    if archive is not None and archive.exists():
+        raise FileExistsError(archive)
     env = clean_pytest_environment(test_environment() if env is None else env)
     # Nested self-tests live outside the checkout. Without an explicit root
     # pytest can walk the shared OS temp directory as browsers remove profiles.
@@ -68,6 +71,9 @@ def run_pytest(*suites, env=None, timeout=900):
                       '-p', 'no:cacheprovider', f'--rootdir={root}', f'--confcutdir={root}',
                       f'--junitxml={report}', f'--basetemp={scratch}',
                       *map(str, suites)], BACKEND, timeout=timeout, env=env)
+        if archive is not None and report.is_file():
+            with archive.open('xb') as saved:
+                saved.write(report.read_bytes())
         if result.returncode:
             return result
         output = result.stdout + result.stderr
@@ -82,17 +88,22 @@ def run_pytest(*suites, env=None, timeout=900):
                             for tag in ('skipped', 'failure', 'error')):
             problems.append('pytest execution report is missing or incomplete')
         for suite in suites:
-            name = Path(suite).stem
+            name = Path(str(suite).split("::", 1)[0]).stem
             passed = {case.get('name') for case in cases
                       if case.get('classname', '').split('.')[-1] == name
                       and not any(case.find(tag) is not None
                                   for tag in ('skipped', 'failure', 'error'))}
+            if not passed:
+                problems.append(f"No passing test cases recorded for {name}")
             missing = REQUIRED_PYTEST_CASES.get(name, set()) - passed
             if missing:
                 problems.append('Required live cases did not pass: ' + ', '.join(sorted(missing)))
         if problems:
             return subprocess.CompletedProcess(result.args, 1, result.stdout,
                                                result.stderr + '\n' + '\n'.join(problems))
+        if passed_cases is not None:
+            passed_cases.update(case.get('classname', '').split('.')[-1] + '::' + case.get('name', '')
+                                for case in cases)
         return result
 
 
@@ -131,12 +142,26 @@ def main():
     os.chdir(BACKEND)
     build_dir = args.build_dir.resolve()
     jar = build_dir / 'student-management-system-1.0.0.jar'
+    page_report = build_dir / 'page-evidence.md'
+    # A partial or failed rerun must not leave the previous build's receipt in place.
+    if page_report.exists():
+        with page_report.open(encoding="utf-8") as previous:
+            if previous.readline().rstrip() != "# 关键页面操作与回查":
+                print(f"已有同名文件，请指定其他 --build-dir 目录 {page_report}", file=sys.stderr)
+                return 1
+        page_report.unlink()
     results = []          # (层, 是否通过, 摘要)
 
+    # One directory per invocation. Keep the original XML even when a suite fails.
+    build_dir.mkdir(parents=True, exist_ok=True)
+    reports = Path(tempfile.mkdtemp(prefix='pytest-reports-', dir=build_dir))
+    print("pytest XML", reports)
     isolation = run_pytest('tools/runner_isolation_test.py', 'tools/runner_acceptance_test.py',
                            'tools/verification_fixture_test.py', 'tools/check_docs_test.py',
                            'tools/verify_waitlist_test.py', 'tools/verify_live_restore_test.py',
-                           'tools/verify_enrollment_load_test.py')
+                           'tools/verify_enrollment_load_test.py', 'tools/weekly_planner_test.py',
+                           'tools/review_observation_test.py', 'tools/weekly_trial_test.py',
+                           'tools/verify_local_reliability_test.py', archive=reports/'tools.xml')
     isolation_output = isolation.stdout + isolation.stderr
     isolation_match = re.search(r'\d+ passed', isolation_output)
     isolation_ok = isolation.returncode == 0 and bool(isolation_match)
@@ -176,11 +201,14 @@ def main():
         return 1
 
     assert_runtime_fixture_free(jar)
+    digest = package_digest(jar)
     # ---------- 2) 冒烟 + 3) E2E ----------
     layers = [('黑盒冒烟', ['tools/smoke_test.py'], r'通过 \d+ 项，失败 0 项')]
     if not args.skip_e2e:
         layers.extend((name, ['-m', 'pytest', '-q', 'tools/' + file], r'\d+ passed') for name, file in
-                      [('原型 E2E', 'e2e_test.py'), ('成绩册 E2E', 'gradebook_e2e_test.py'),
+                      # Each results case starts a JVM. Start this long suite early to overlap other browsers.
+                      [('教务成绩','results_ui_test.py'),
+                       ('原型 E2E', 'e2e_test.py'), ('成绩册 E2E', 'gradebook_e2e_test.py'),
                        ('工作区 UX', 'workspace_ui_test.py'), ('录分与响应式布局', 'score_editor_ui_test.py'), ('课程深化 UX', 'learning_ui_test.py'),
                        ('企业 UI', 'enterprise_ui_test.py'), ('目录交互', 'directory_ui_test.py'),
                         ('目录完整流程', 'directory_flow_test.py'),
@@ -188,7 +216,6 @@ def main():
                        ('教学洞察', 'board_studio_ui_test.py'),
                        ('导入列映射','import_mapping_ui_test.py'), ('教务中心','campus_ui_test.py'),
                        ('排课考勤选课','schedule_ui_test.py'), ('排课交叉试用','trial_ui_test.py'),
-                       ('教务成绩','results_ui_test.py'),
                        ('教务恢复','assisted_recovery_ui_test.py'), ('批量开课','course_batch_ui_test.py'),
                        ('教务筛选','office_ui_test.py'),
                        ('教务申请','academic_ui_test.py'), ('课次学习','lessons_ui_test.py'), ('动效时钟', 'motion_scheduler_test.py')])
@@ -198,19 +225,24 @@ def main():
     isolated_env = test_environment()
     isolated_env.pop('SMS_CAMPUS_DOCKER', None)
     isolated_env.update(SPRING_PROFILES_ACTIVE='h2', SMS_TEST_JAR=str(jar), PYTHONIOENCODING='utf-8')
+    # Each parallel worker owns one set. Only the main thread publishes results.
+    passed = {name: set() for name, _, _ in layers}
+
     def run_layer(layer):
         name, cmd, expected = layer
         try:
             if name in ('企业 UI', '教务中心', '排课考勤选课', '排课交叉试用', '教务成绩',
                         '教务恢复', '批量开课', '教务筛选', '教务申请', '课次学习'):
                 # The enterprise fixture starts its own JVM; do not nest another test_server.
-                r = run_pytest(*cmd[3:], env=isolated_env)
+                r = run_pytest(*cmd[3:], env=isolated_env, passed_cases=passed[name],
+                               archive=reports/(Path(cmd[3]).stem + '.xml'))
             else:
                 with test_server(verification_fixture=True, jar=jar, env=isolated_env) as base:
                     client_env = {**isolated_env, 'SMS_BASE_URL': base,
                                   'SMS_ISOLATED_BASE_URL': base, 'SMS_DIRECTORY_LIVE_TESTS': '1'}
                     if cmd[:2] == ['-m', 'pytest']:
-                        r = run_pytest(*cmd[3:], env=client_env)
+                        r = run_pytest(*cmd[3:], env=client_env, passed_cases=passed[name],
+                                       archive=reports/(Path(cmd[3]).stem + '.xml'))
                     else:
                         r = run([sys.executable, *cmd], BACKEND, env=client_env)
             out = r.stdout + r.stderr
@@ -233,6 +265,13 @@ def main():
     detail = "全部一致" if ok else out.strip()[-1700:]
     results.append(("文档一致性", ok, detail))
     print("  " + detail)
+
+    if not args.skip_e2e and all(success for _, success, _ in results):
+        try:
+            write_evidence(page_report, jar, digest, set().union(*passed.values()))
+            results.append(("页面回查", True, str(page_report)))
+        except (ValueError, OSError) as failure:
+            results.append(("页面回查", False, str(failure)))
 
     return summarize(results)
 

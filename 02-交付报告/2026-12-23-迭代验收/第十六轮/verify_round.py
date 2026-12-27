@@ -1,0 +1,150 @@
+"""Check offline delivery records. Use Python 3.12 without -O."""
+from collections import Counter
+from pathlib import Path
+from hashlib import sha256
+import json
+import subprocess
+import sys
+
+HERE = Path(__file__).resolve().parent
+PREV = HERE.parent / "第十五轮"
+JAR = "f3b298fa8dff7dab45386e862c15c90745b4a7a83791b150dd950795e91e6cbd"
+SOURCE = "eb0ac8d477250111842a4cebc9952dd99c821711"
+
+
+def get(relative):
+    return json.loads((HERE/relative).read_text(encoding="utf8"))
+
+
+def check_build():
+    manifest = get("rebuild.json")
+    assert manifest["commit"] == SOURCE and manifest["sourceFiles"] == 397
+    assert manifest["jarSha256"] == manifest["rebuildSha256"] == JAR
+    assert not manifest["differences"] and manifest["comparedEntries"] == 564
+    merge = get("merge.json")
+    bundle = get("bundle-verified.json")
+    assert merge["source"] == bundle["sourceCommit"] == SOURCE
+    assert merge["sourceSHA256"] == manifest["sourceZipSha256"]
+    assert merge["commits"] == 62 and merge["byteIdentical"] == 274 and len(merge["onlyLineEndings"]) == 123
+    assert merge["staticChecks"] and merge["fsckConnectivity"] and merge["clean"] and not merge["different"]
+    assert bundle["standaloneFiles"] == 397 and bundle["fsck"] == "passed" and not bundle["gitPrerequisites"]
+    assert bundle["equalSourceBytes"] and not bundle["usesAlternateObjectStore"]
+    def hashes(folder):
+        lines = (folder/"contents.sha256").read_text(encoding="utf8").splitlines()
+        mapping = {name:val for val,name in (line.split("  ",1) for line in lines)}
+        assert len(mapping)==len(lines)==564
+        return mapping
+    latest, previous = hashes(HERE), hashes(PREV)
+    assert latest.keys()==previous.keys()
+    changed = get("changes.json")
+    assert sorted(name for name in latest if latest[name]!=previous[name]) == changed["entries"]
+    assert len(changed["entries"])==5 and len(changed["files"])==8
+    assert all(row["before"]!=row["after"] for row in changed["files"].values())
+    assert "211 passed" in (HERE/"unit16.txt").read_text(encoding="utf8")
+    print("PASS source export, merge drill and five changed JAR entries")
+
+
+def check_visuals():
+    for folder, height in [("standard",850),("tall",1120)]:
+        data = get(f"conflict/{folder}/results.json")
+        assert data["jar"]==JAR and data["fixture"]=="077c9cbbb50b955ff35a53e11c7984a8236797f29d756623b3992cb2a6d09880"
+        assert [r["width"] for r in data["cases"]]==[1366,320]
+        for row in data["cases"]:
+            assert row.get("height",850)==height and row["conflict"]==409
+            assert row["observedVersion"]==4 and row["savedVersion"]==5
+            assert row["preview"]==["未录入","0","88","45"]
+            assert row["changes"]==1 and row["previewSheetRequests"]==0
+            assert row["sheetRequests"]==["PUT","PUT","GET","GET"] and row["readback"]==[79.5,0]
+            for state in ["collapsed","expanded"]:
+                file = row[state]
+                assert file["file"] == f"{state}-{row['width']}.png"
+                assert sha256((HERE/"conflict"/folder/file["file"]).read_bytes()).hexdigest() == file["sha256"]
+    print("PASS S18 two widths, two heights, conflict, preview, retry, reload")
+
+
+def check_original():
+    facts = get("original/results.json")
+    assert facts["jar"]==JAR and facts["fixture"]==get("conflict/standard/results.json")["fixture"]
+    assert facts["S05"]==dict(sameId=True,unchanged=[6,2,8],status=404,error="NOT_FOUND",
+                              message="该班级已被删除",refreshStatus=200,deletedVisible=False)
+    assert facts["S18"]==dict(initial=[4,5,6],sent=6,latest=7,status=409,error="STALE_VERSION",
+                              controls=["保留我填的，仅暂存我的 1 项修改","查看最新值"],previewReads=0,
+                              retryRows=1,saved=8,readback=["79.5","0"])
+    assert set(facts["shots"])=={"conflict-v7.png","deleted.png"}
+    for key,digest in facts["shots"].items():
+        assert sha256((HERE/"original"/key).read_bytes()).hexdigest()==digest
+    raw=(HERE/"routes.md").read_text(encoding="utf8")
+    rows=[line.split("|")[1:-1] for line in raw.splitlines() if line.startswith("| ") and "/api/" in line]
+    assert JAR in raw and "104 / 104" in raw
+    assert len(rows)==len({(r[0],r[1]) for r in rows})==104
+    assert all(r[3].strip().startswith("2") for r in rows)
+    print("PASS S05, S18 v6/v7/v8 and 104 API routes")
+
+
+def check_tests():
+    preflight = get("confirmed/preflight.json")
+    assert preflight["channel"]=="chromium" and preflight["jar"]==JAR and preflight["version"]=="145.0.7632.6"
+    assert preflight["ready"] and preflight["usesBrowserDirectory"] and preflight["files"]==397
+    assert preflight["packages"]=={"playwright":"1.58.0","pytest":"8.3.4"}
+    before = get(PREV/"current-runtimes.json")["suites"]
+    after = get("runtimes.json")["suites"]
+    assert len(before)==23 and after.keys()==before.keys()
+    delta = set()
+    counts = Counter()
+    failures = {}
+    tests = get("changes.json")["files"]
+    def inspect(report, name):
+        assert report["sha256"]==JAR and report["suite"]==name
+        assert report["requestedChannel"]=="chromium" and report["isolatedBrowserPath"]
+        assert report["python"]=="3.12.8" and report["playwright"]=="1.58.0" and report["pytest"]=="8.3.4"
+        rows = {case["case"]:case["state"] for case in report["cases"]}
+        assert rows.keys()==after[name]["tests"].keys() and len(rows)==len(report["cases"])
+        assert set(rows.values()) <= {"passed","failure","error","skipped"}
+        assert report["complete"]==(report["returnCode"]==0)==(set(rows.values())=={"passed"})
+        return rows
+
+    assert set(after)=={p.stem for p in (HERE/"confirmed/browser").glob("*.json")}
+    for name, suite in after.items():
+        old = before[name]
+        key = "backend/tools/"+name+".py"
+        if key in tests:
+            assert tests[key]=={"before":old["source"],"after":suite["source"]}
+        else:
+            assert suite==old
+        assert all(suite["tests"][k]==v for k,v in old["tests"].items())
+        delta.update(set(suite["tests"])-set(old["tests"]))
+        states = inspect(get(f"confirmed/browser/{name}.json"),name)
+        for case,state in states.items():
+            counts[suite["tests"][case]["runtime"],state] += 1
+            if state!="passed":
+                failures.setdefault(name,{})[case]=state
+    assert delta=={"test_renaming_a_deleted_class_notice_and_automatic_refresh",
+                   "test_conflict_preview_preserves_draft_across_retry_and_confirmed_discard[1366]",
+                   "test_conflict_preview_preserves_draft_across_retry_and_confirmed_discard[320]"}
+    assert sum(counts.values())==392 and counts["node","passed"]==3
+    summary = get("confirmed/summary.json")
+    assert summary["failures"]==failures and summary["sha256"]==JAR
+    assert summary["passed"]==counts["browser fixture","passed"]+3
+    assert summary["browserPassed"]==counts["browser fixture","passed"] and summary["browserCases"]==389
+    reruns = set()
+    for f in (HERE/"confirmed/recheck").glob("*/*.json"):
+        assert f.stem in failures
+        if set(inspect(get(f),f.stem).values())=={"passed"}:
+            reruns.add(f.stem)
+    assert failures.keys()==reruns==set(summary["successfulSeparateRechecks"])
+    for name in ("score_editor_ui_test","directory_flow_test"):
+        assert set(inspect(get(f"candidate/{name}.json"),name).values())=={"passed"}
+    print("Full run",dict(counts),"separate successful reruns",sorted(reruns))
+
+
+if __name__ == "__main__":
+    if not __debug__:
+        raise RuntimeError("Run without -O")
+    check_build()
+    check_visuals()
+    check_original()
+    check_tests()
+    for folder, name in [(HERE,"java_check.py"), (HERE,"classify.py"), (HERE/"identity","verify.py"),
+                         (HERE/"firstopen","verify.py"), (PREV,"verify_round.py")]:
+        subprocess.run([sys.executable,"-B","-X","utf8",name],cwd=folder,check=True)
+    print("PASS R16 offline records and earlier evidence")

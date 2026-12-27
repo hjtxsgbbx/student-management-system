@@ -4,13 +4,14 @@ Run serially: python tools/pytest_entry.py tools/board_studio_ui_test.py -q
 No HTTP server, database, remote asset, or student record is used.
 """
 import csv
+from functools import lru_cache
 import io
 import mimetypes
 from pathlib import Path
 from urllib.parse import unquote, urlencode, urlsplit
 
 import pytest
-from playwright.sync_api import expect
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError, expect
 
 from e2e_test import browser  # noqa: F401
 
@@ -53,6 +54,20 @@ DEFER = """() => {
 }"""
 
 
+# Cache only the immutable files of this suite's build. Every context still
+# fetches the actual index, scripts and styles. API state stays per test.
+@lru_cache(maxsize=96)
+def static_asset(path):
+    asset = (STATIC / (unquote(path).lstrip('/') or 'index.html')).resolve()
+    if not asset.is_relative_to(STATIC) or not asset.is_file():
+        return None
+    if asset.name == 'index.html':
+        html = asset.read_text(encoding='utf-8')
+        assert 'href="board-studio.css?' in html, 'Production index must wire the board stylesheet'
+        return html, 'text/html'
+    return asset.read_bytes(), mimetypes.guess_type(str(asset))[0] or 'application/octet-stream'
+
+
 @pytest.fixture()
 def board_page(browser):
     context = browser.new_context(viewport={'width': 1440, 'height': 1000},
@@ -82,20 +97,19 @@ def board_page(browser):
             else:
                 route.fulfill(status=404, json={'message': 'Unexpected test API'})
             return
-        asset = (STATIC / (unquote(url.path).lstrip('/') or 'index.html')).resolve()
-        if not asset.is_relative_to(STATIC) or not asset.is_file():
+        resource = static_asset(url.path)
+        if resource is None:
             route.fulfill(status=404, body='Unexpected test asset')
-        elif asset.name == 'index.html':
-            html = asset.read_text(encoding='utf-8')
-            assert 'href="board-studio.css?' in html, 'Production index must wire the board stylesheet'
-            route.fulfill(body=html, content_type='text/html')
         else:
-            route.fulfill(path=str(asset), content_type=mimetypes.guess_type(str(asset))[0] or 'application/octet-stream')
+            body, content_type = resource
+            route.fulfill(body=body, content_type=content_type)
 
     context.route('**/*', serve)
     page = context.new_page()
     page.board_data = data
     page.board_api_calls = api_calls
+    page.board_requests = requests
+    page.board_errors = errors
     try:
         yield page
         assert not errors, errors
@@ -106,8 +120,20 @@ def board_page(browser):
         context.close()
 
 
+def navigate(page, url):
+    offset = len(page.board_requests)
+    try:
+        page.goto(url)
+    except PlaywrightTimeoutError as exc:
+        paths = [urlsplit(item).path for item in page.board_requests[offset:]]
+        raise AssertionError(
+            f'Board navigation timeout: {len(paths)} requests, last paths={paths[-3:]}, '
+            f'API calls={page.board_api_calls}, page errors={page.board_errors}'
+        ) from exc
+
+
 def open_board(page, **query):
-    page.goto(BOARD + ('?' + urlencode(query) if query else ''))
+    navigate(page, BOARD + ('?' + urlencode(query) if query else ''))
     expect(page.locator('#board-course')).to_be_visible()
     expect(page.locator('#board-data')).not_to_have_attribute('aria-busy', 'true')
 
@@ -259,10 +285,10 @@ def test_url_is_shareable_without_router_remounts_or_typing_focus_loss(board_pag
     assert page.board_api_calls.count(('GET', '/api/teacher/gradebook')) == 1
     url = page.url
     assert 'course=c-a' in url and 'status=ready' in url and 'sort=progress' in url and 'q=' in url
-    page.goto(url)
+    navigate(page, url)
     expect(page.locator('#board-search')).to_have_value('计科二班')
     expect(page.locator('#queue a')).to_have_count(1)
-    page.goto(BOARD + '?status=published')
+    navigate(page, BOARD + '?status=published')
     expect(page.locator('#board-status')).to_have_value('published')
     expect(page.locator('#metric-recorded')).to_have_text('6 / 6')
 
@@ -285,7 +311,7 @@ def test_malicious_query_is_bounded_allowlisted_escaped_and_canonical(board_page
 
 def test_malformed_percent_query_does_not_break_board(board_page):
     page = board_page
-    page.goto(BOARD + '?course=%E0%A4%A&status=%&view=%ZZ')
+    navigate(page, BOARD + '?course=%E0%A4%A&status=%&view=%ZZ')
     expect(page.locator('#board-status')).to_have_value('all')
     expect(page.locator('#queue a')).to_have_count(6)
 
@@ -313,7 +339,7 @@ def test_csv_contains_only_filtered_aggregate_rows_and_protects_formulas(board_p
 def test_no_courses_keeps_refresh_and_zero_state_operable(board_page):
     page = board_page
     page.board_data['groups'] = []
-    page.goto(BOARD)
+    navigate(page, BOARD)
     expect(page.get_by_text('还没有任教课程', exact=True)).to_be_visible()
     expect(page.locator('#board-export')).to_be_disabled()
     expect(page.locator('#metric-recorded')).to_have_text('0 / 0')
@@ -350,7 +376,7 @@ def test_late_response_cannot_mutate_new_route_or_session(board_page, status):
     page.evaluate(DEFER)
     page.locator('#board-refresh').click()
     page.wait_for_function('boardReplies.length === 1')
-    page.goto(ORIGIN + '/#/login')
+    navigate(page, ORIGIN + '/#/login')
     expect(page.locator('#login-form')).to_be_visible()
     page.evaluate("Store.start()")
     page.evaluate('(status) => boardReplies[0]({groups:[], message:"OLD RESPONSE"}, status)', status)
@@ -395,7 +421,7 @@ def test_mobile_controls_comparison_keyboard_and_no_horizontal_overflow(board_pa
 def test_initial_failure_is_retryable_without_losing_url_state(board_page):
     page = board_page
     page.board_data['status'] = 503
-    page.goto(BOARD + '?course=c-a&status=ready')
+    navigate(page, BOARD + '?course=c-a&status=ready')
     expect(page.locator('#board-notice')).to_contain_text('暂时无法读取')
     page.board_data['status'] = 200
     page.locator('#board-refresh').click()
@@ -505,7 +531,7 @@ def test_filter_url_back_forward_uses_existing_router(board_page):
     page = board_page
     open_board(page, course='c-a', status='ready', mode='published', view='compare')
     expect(page.locator('[data-mode="published"]')).to_have_attribute('aria-pressed', 'true')
-    page.goto(BOARD + '?status=published')
+    navigate(page, BOARD + '?status=published')
     expect(page.locator('#board-status')).to_have_value('published')
     page.go_back()
     expect(page.locator('#board-course')).to_have_value('c-a')
@@ -549,7 +575,7 @@ def test_published_empty_group_keeps_publication_label_filter_and_csv(board_page
 def test_clearing_filters_after_initial_error_keeps_unknown_data_state(board_page):
     page = board_page
     page.board_data['status'] = 503
-    page.goto(BOARD + '?course=c-a&status=ready')
+    navigate(page, BOARD + '?course=c-a&status=ready')
     expect(page.locator('#board-notice')).to_have_attribute('data-error', 'true')
     page.click('#board-reset')
     expect(page.locator('#queue')).to_contain_text('尚未读取教学数据')

@@ -95,7 +95,10 @@ class WorkspaceApiTest extends ApiTestSupport {
             JsonNode error = expect(400, putReq(SHEET, token, """
                     {"version":7,"scores":[{"studentId":"stu_0101","score":71},{"studentId":"stu_0102"%s}]}
                     """.formatted(field)));
-            assertThat(error.get("error").asText()).isEqualTo("INVALID_REQUEST");
+            assertThat(error.get("error").asText()).isEqualTo("INVALID_SCORE");
+            assertThat(error.at("/fieldErrors/0/row").asInt()).isEqualTo(2);
+            assertThat(error.at("/fieldErrors/0/name").asText()).isEqualTo("李静");
+            assertThat(error.path("partialSave").asBoolean(true)).isFalse();
             assertThat(ok(getReq(SHEET, token))).isEqualTo(before);
         }
         ok(putReq(SHEET, token, """
@@ -105,6 +108,25 @@ class WorkspaceApiTest extends ApiTestSupport {
         assertThat(after.get("version").asInt()).isEqualTo(8);
         assertThat(scoreOf(after, "stu_0102").get("score").isNull()).isTrue();
         assertThat(scoreOf(after, "stu_0101").get("score").decimalValue()).isZero();
+    }
+
+    @Test
+    void malformedSubmissionCannotPoseAsARequestedClearOrRevealAnotherRoster() throws Exception {
+        String token = teacherToken();
+        JsonNode before = ok(getReq(SHEET, token));
+        String request = """
+                {"version":5,"scores":[{"score":"错分","invalidFormat":false,"studentId":"stu_0101"},
+                  {"studentId":"stu_0102","score":" ","score":null}]}
+                """;
+        JsonNode other = expect(403, putReq("/api/teacher/courses/crs_05/scoresheets/grp_05a", token, request));
+        assertThat(other.has("fieldErrors")).isFalse();
+        JsonNode error = expect(400, putReq(SHEET, token, request));
+        assertThat(error.path("error").asText()).isEqualTo("INVALID_SCORE");
+        assertThat(error.has("yourValues")).isFalse();
+        assertThat(error.path("fieldErrors")).hasSize(2);
+        assertThat(error.at("/fieldErrors/0/row").asInt()).isOne();
+        assertThat(error.at("/fieldErrors/1/row").asInt()).isEqualTo(2);
+        assertThat(ok(getReq(SHEET, token))).isEqualTo(before);
     }
 
     @Test
@@ -181,6 +203,7 @@ class WorkspaceApiTest extends ApiTestSupport {
     @Test
     @DisplayName("BR12 旧版本号暂存：409 STALE_VERSION，并列双方的值，且拒绝写入")
     void staleVersionRejected() throws Exception {
+        jdbc.update("UPDATE student SET name = '张伟' WHERE student_id = 'stu_0102'");
         // 先让版本从 6 走到 7
         ok(putReq(SHEET, teacherToken(),
                 "{\"version\":6,\"scores\":[{\"studentId\":\"stu_0101\",\"score\":78}]}"));
@@ -194,6 +217,31 @@ class WorkspaceApiTest extends ApiTestSupport {
         assertThat(body.get("rejectedWrite").asBoolean()).isTrue();
         assertThat(body.get("yourValues").get(0).get("score").asDouble()).isEqualTo(85.0);
         assertThat(body.get("latestValues")).hasSize(4);
+        JsonNode latest = body.get("latestValues");
+        JsonNode current = ok(getReq(SHEET, teacherToken()));
+        for (JsonNode student : current.get("scores")) {
+            JsonNode row = memberById(latest, student.get("studentId").asText());
+            assertThat(row).isNotNull();
+            assertThat(row.get("sno")).isEqualTo(student.get("sno"));
+            assertThat(row.get("name")).isEqualTo(student.get("name"));
+            assertThat(row.get("score")).isEqualTo(student.get("score"));
+            assertThat(row.has("feedback")).isFalse();
+        }
+        assertThat(memberById(latest, "stu_0101").get("sno").asText()).isEqualTo("2026010101");
+        assertThat(memberById(latest, "stu_0102").get("sno").asText()).isEqualTo("2026010102");
+
+        // A stale request cannot look up another group's student or reveal this sheet to other users.
+        String outside = "{\"version\":6,\"scores\":[{\"studentId\":\"stu_0201\",\"score\":77}]}";
+        JsonNode foreign = expect(409, putReq(SHEET, teacherToken(), outside));
+        assertThat(memberById(foreign.get("latestValues"), "stu_0201")).isNull();
+        JsonNode echoed = foreign.get("yourValues").get(0);
+        assertThat(echoed.path("name").asText("")).isEmpty();
+        assertThat(echoed.path("sno").asText("")).isEmpty();
+        for (String token : java.util.List.of(studentToken(), teacher2Token())) {
+            JsonNode denied = expect(403, putReq(SHEET, token, outside));
+            assertThat(denied.has("latestValues")).isFalse();
+            assertThat(denied.has("yourValues")).isFalse();
+        }
     }
 
     @Test

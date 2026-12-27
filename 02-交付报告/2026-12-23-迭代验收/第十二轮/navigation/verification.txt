@@ -1,0 +1,13 @@
+original/keys-first 2026-12-23T11:31:26.900533+00:00 passed = False errors = [['/api/teacher/gradebook', 'net::ERR_ABORTED']]
+original/keys 2026-12-23T11:35:37.025976+00:00 passed = True errors = []
+pristine 2026-12-23T11:45:21.708988+00:00 passed = True errors = []
+held/flow 2026-12-23T11:47:06.888994+00:00 passed = False errors = [['/api/teacher/gradebook', 'net::ERR_ABORTED']]
+held 35936.165 net::ERR_ABORTED 75.63 ms #/campus/timetable
+switch 26372.165 net::ERR_ABORTED 801.07 ms #/campus/timetable
+wait 42464.165 HTTP 200
+http503 43836.165 HTTP 503
+disconnect 34864.165 net::ERR_CONNECTION_RESET 608.82 ms #/teacher/dashboard
+timeout 33104.165 net::ERR_ABORTED 15009.31 ms #/teacher/dashboard
+switch-overview 30588.164 net::ERR_ABORTED 611.69 ms #/campus/timetable
+wait-overview 17736.164 HTTP 200
+Offline evidence consistent. Original failure remains unclassified.

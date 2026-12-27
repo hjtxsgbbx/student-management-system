@@ -1,0 +1,1097 @@
+{
+  "study": "synthetic-script",
+  "humanAttempts": 0,
+  "createdUtc": "2026-12-23T08:22:37.601574+00:00",
+  "planned": 4,
+  "jarSha256": "f7597a98f45dd75668ccece4b68f8ca55d540a3a4b8170e712ecae2bab97df3f",
+  "fixtureSha256": "077c9cbbb50b955ff35a53e11c7984a8236797f29d756623b3992cb2a6d09880",
+  "toolSha256": "67f237587e29dd3fad8770fb5ca713849f0530587fba60a14bba707ac1da5d76",
+  "attempts": [
+    {
+      "sample": "X",
+      "method": "manual",
+      "stage": "verified",
+      "passed": true,
+      "inputRows": [
+        {
+          "courseId": "crs_01",
+          "roomId": "rm_a",
+          "date": "2026-11-05",
+          "start": "09:00",
+          "end": "10:30"
+        },
+        {
+          "courseId": "crs_01",
+          "roomId": "rm_a",
+          "date": "2026-11-12",
+          "start": "09:00",
+          "end": "10:30"
+        },
+        {
+          "courseId": "crs_01",
+          "roomId": "rm_a",
+          "date": "2026-11-19",
+          "start": "09:00",
+          "end": "10:30"
+        }
+      ],
+      "inputBlocks": [
+        {
+          "courseId": "crs_02",
+          "roomId": "rm_a",
+          "date": "2026-11-05",
+          "start": "06:00",
+          "end": "10:30"
+        },
+        {
+          "courseId": "crs_02",
+          "roomId": "rm_a",
+          "date": "2026-11-12",
+          "start": "09:00",
+          "end": "13:30"
+        }
+      ],
+      "baselineCount": 5,
+      "expected": [
+        {
+          "courseId": "crs_01",
+          "roomId": "rm_a",
+          "date": "2026-11-05",
+          "start": "10:30",
+          "end": "12:00"
+        },
+        {
+          "courseId": "crs_01",
+          "roomId": "rm_a",
+          "date": "2026-11-12",
+          "start": "07:30",
+          "end": "09:00"
+        },
+        {
+          "courseId": "crs_01",
+          "roomId": "rm_a",
+          "date": "2026-11-19",
+          "start": "09:00",
+          "end": "10:30"
+        }
+      ],
+      "actions": [
+        {
+          "phase": "enter",
+          "label": "打开教师课表",
+          "completed": true
+        },
+        {
+          "phase": "preview",
+          "label": "展开批量导入",
+          "completed": true
+        },
+        {
+          "phase": "preview",
+          "label": "整段填入初稿",
+          "completed": true
+        },
+        {
+          "phase": "preview",
+          "label": "检查冲突",
+          "completed": true
+        },
+        {
+          "phase": "save",
+          "label": "确认导入",
+          "completed": true
+        },
+        {
+          "phase": "readback",
+          "label": "teacher 刷新",
+          "completed": true
+        },
+        {
+          "phase": "readback",
+          "label": "teacher 核对 2026-11-05",
+          "completed": true
+        },
+        {
+          "phase": "readback",
+          "label": "teacher 核对 2026-11-12",
+          "completed": true
+        },
+        {
+          "phase": "readback",
+          "label": "teacher 核对 2026-11-19",
+          "completed": true
+        },
+        {
+          "phase": "readback",
+          "label": "打开学生课表",
+          "completed": true
+        },
+        {
+          "phase": "readback",
+          "label": "student 刷新",
+          "completed": true
+        },
+        {
+          "phase": "readback",
+          "label": "student 核对 2026-11-05",
+          "completed": true
+        },
+        {
+          "phase": "readback",
+          "label": "student 核对 2026-11-12",
+          "completed": true
+        },
+        {
+          "phase": "readback",
+          "label": "student 核对 2026-11-19",
+          "completed": true
+        }
+      ],
+      "http": [
+        {
+          "phase": "enter",
+          "method": "GET",
+          "path": "/api/schedule",
+          "status": 200
+        },
+        {
+          "phase": "preview",
+          "method": "POST",
+          "path": "/api/schedule/sessions",
+          "status": 200,
+          "preview": true,
+          "rows": [
+            {
+              "courseId": "crs_01",
+              "roomId": "rm_a",
+              "date": "2026-11-05",
+              "start": "10:30",
+              "end": "12:00"
+            },
+            {
+              "courseId": "crs_01",
+              "roomId": "rm_a",
+              "date": "2026-11-12",
+              "start": "07:30",
+              "end": "09:00"
+            },
+            {
+              "courseId": "crs_01",
+              "roomId": "rm_a",
+              "date": "2026-11-19",
+              "start": "09:00",
+              "end": "10:30"
+            }
+          ]
+        },
+        {
+          "phase": "save",
+          "method": "POST",
+          "path": "/api/schedule/sessions",
+          "status": 200,
+          "preview": false,
+          "rows": [
+            {
+              "courseId": "crs_01",
+              "roomId": "rm_a",
+              "date": "2026-11-05",
+              "start": "10:30",
+              "end": "12:00"
+            },
+            {
+              "courseId": "crs_01",
+              "roomId": "rm_a",
+              "date": "2026-11-12",
+              "start": "07:30",
+              "end": "09:00"
+            },
+            {
+              "courseId": "crs_01",
+              "roomId": "rm_a",
+              "date": "2026-11-19",
+              "start": "09:00",
+              "end": "10:30"
+            }
+          ]
+        },
+        {
+          "phase": "save",
+          "method": "GET",
+          "path": "/api/schedule",
+          "status": 200
+        },
+        {
+          "phase": "readback",
+          "method": "GET",
+          "path": "/api/schedule",
+          "status": 200
+        }
+      ],
+      "ms": {
+        "open": 148.633,
+        "draft": 14.367,
+        "preview": 420.486,
+        "save": 79.441,
+        "openThroughSave": 662.978,
+        "readback": 1030.151,
+        "openThroughReadback": 1693.167
+      },
+      "skippedDefaults": [],
+      "writtenCsvFields": 15,
+      "csvCharacters": 113,
+      "actionsThroughSave": 5,
+      "postCountThroughSave": 2,
+      "originalIntact": true,
+      "savedRows": [
+        {
+          "courseId": "crs_01",
+          "roomId": "rm_a",
+          "date": "2026-11-05",
+          "start": "10:30",
+          "end": "12:00"
+        },
+        {
+          "courseId": "crs_01",
+          "roomId": "rm_a",
+          "date": "2026-11-12",
+          "start": "07:30",
+          "end": "09:00"
+        },
+        {
+          "courseId": "crs_01",
+          "roomId": "rm_a",
+          "date": "2026-11-19",
+          "start": "09:00",
+          "end": "10:30"
+        }
+      ],
+      "teacherChecked": [
+        "2026-11-05",
+        "2026-11-12",
+        "2026-11-19"
+      ],
+      "studentChecked": [
+        "2026-11-05",
+        "2026-11-12",
+        "2026-11-19"
+      ],
+      "actionsThroughReadback": 14
+    },
+    {
+      "sample": "Y",
+      "method": "weekly",
+      "stage": "verified",
+      "passed": true,
+      "inputRows": [
+        {
+          "courseId": "crs_01",
+          "roomId": "rm_a",
+          "date": "2026-11-06",
+          "start": "15:00",
+          "end": "16:30"
+        },
+        {
+          "courseId": "crs_01",
+          "roomId": "rm_a",
+          "date": "2026-11-13",
+          "start": "15:00",
+          "end": "16:30"
+        },
+        {
+          "courseId": "crs_01",
+          "roomId": "rm_a",
+          "date": "2026-11-20",
+          "start": "15:00",
+          "end": "16:30"
+        }
+      ],
+      "inputBlocks": [
+        {
+          "courseId": "crs_02",
+          "roomId": "rm_a",
+          "date": "2026-11-06",
+          "start": "15:00",
+          "end": "19:30"
+        },
+        {
+          "courseId": "crs_02",
+          "roomId": "rm_a",
+          "date": "2026-11-13",
+          "start": "12:00",
+          "end": "16:30"
+        }
+      ],
+      "baselineCount": 5,
+      "expected": [
+        {
+          "courseId": "crs_01",
+          "roomId": "rm_a",
+          "date": "2026-11-06",
+          "start": "13:30",
+          "end": "15:00"
+        },
+        {
+          "courseId": "crs_01",
+          "roomId": "rm_a",
+          "date": "2026-11-13",
+          "start": "16:30",
+          "end": "18:00"
+        },
+        {
+          "courseId": "crs_01",
+          "roomId": "rm_a",
+          "date": "2026-11-20",
+          "start": "15:00",
+          "end": "16:30"
+        }
+      ],
+      "actions": [
+        {
+          "phase": "enter",
+          "label": "打开教师课表",
+          "completed": true
+        },
+        {
+          "phase": "draft",
+          "label": "新增安排",
+          "completed": true
+        },
+        {
+          "phase": "draft",
+          "label": "设置 courseId",
+          "completed": true
+        },
+        {
+          "phase": "draft",
+          "label": "设置 date",
+          "completed": true
+        },
+        {
+          "phase": "draft",
+          "label": "设置 start",
+          "completed": true
+        },
+        {
+          "phase": "draft",
+          "label": "设置 end",
+          "completed": true
+        },
+        {
+          "phase": "draft",
+          "label": "设置 weeks",
+          "completed": true
+        },
+        {
+          "phase": "preview",
+          "label": "查找可用时段",
+          "completed": true
+        },
+        {
+          "phase": "preview",
+          "label": "采用分周方案",
+          "completed": true
+        },
+        {
+          "phase": "save",
+          "label": "保存安排",
+          "completed": true
+        },
+        {
+          "phase": "readback",
+          "label": "teacher 刷新",
+          "completed": true
+        },
+        {
+          "phase": "readback",
+          "label": "teacher 核对 2026-11-06",
+          "completed": true
+        },
+        {
+          "phase": "readback",
+          "label": "teacher 核对 2026-11-13",
+          "completed": true
+        },
+        {
+          "phase": "readback",
+          "label": "teacher 核对 2026-11-20",
+          "completed": true
+        },
+        {
+          "phase": "readback",
+          "label": "打开学生课表",
+          "completed": true
+        },
+        {
+          "phase": "readback",
+          "label": "student 刷新",
+          "completed": true
+        },
+        {
+          "phase": "readback",
+          "label": "student 核对 2026-11-06",
+          "completed": true
+        },
+        {
+          "phase": "readback",
+          "label": "student 核对 2026-11-13",
+          "completed": true
+        },
+        {
+          "phase": "readback",
+          "label": "student 核对 2026-11-20",
+          "completed": true
+        }
+      ],
+      "http": [
+        {
+          "phase": "enter",
+          "method": "GET",
+          "path": "/api/schedule",
+          "status": 200
+        },
+        {
+          "phase": "preview",
+          "method": "POST",
+          "path": "/api/schedule/suggestions",
+          "status": 200
+        },
+        {
+          "phase": "save",
+          "method": "POST",
+          "path": "/api/schedule/sessions",
+          "status": 200,
+          "preview": false,
+          "rows": [
+            {
+              "courseId": "crs_01",
+              "roomId": "rm_a",
+              "date": "2026-11-06",
+              "start": "13:30",
+              "end": "15:00"
+            },
+            {
+              "courseId": "crs_01",
+              "roomId": "rm_a",
+              "date": "2026-11-13",
+              "start": "16:30",
+              "end": "18:00"
+            },
+            {
+              "courseId": "crs_01",
+              "roomId": "rm_a",
+              "date": "2026-11-20",
+              "start": "15:00",
+              "end": "16:30"
+            }
+          ]
+        },
+        {
+          "phase": "save",
+          "method": "GET",
+          "path": "/api/schedule",
+          "status": 200
+        },
+        {
+          "phase": "readback",
+          "method": "GET",
+          "path": "/api/schedule",
+          "status": 200
+        }
+      ],
+      "ms": {
+        "open": 219.777,
+        "draft": 317.291,
+        "preview": 507.949,
+        "save": 165.025,
+        "openThroughSave": 1210.1,
+        "readback": 1377.78,
+        "openThroughReadback": 2587.943
+      },
+      "skippedDefaults": [
+        "roomId"
+      ],
+      "actionsThroughSave": 10,
+      "postCountThroughSave": 2,
+      "originalIntact": true,
+      "savedRows": [
+        {
+          "courseId": "crs_01",
+          "roomId": "rm_a",
+          "date": "2026-11-06",
+          "start": "13:30",
+          "end": "15:00"
+        },
+        {
+          "courseId": "crs_01",
+          "roomId": "rm_a",
+          "date": "2026-11-13",
+          "start": "16:30",
+          "end": "18:00"
+        },
+        {
+          "courseId": "crs_01",
+          "roomId": "rm_a",
+          "date": "2026-11-20",
+          "start": "15:00",
+          "end": "16:30"
+        }
+      ],
+      "teacherChecked": [
+        "2026-11-06",
+        "2026-11-13",
+        "2026-11-20"
+      ],
+      "studentChecked": [
+        "2026-11-06",
+        "2026-11-13",
+        "2026-11-20"
+      ],
+      "actionsThroughReadback": 19
+    },
+    {
+      "sample": "X",
+      "method": "weekly",
+      "stage": "verified",
+      "passed": true,
+      "inputRows": [
+        {
+          "courseId": "crs_01",
+          "roomId": "rm_a",
+          "date": "2026-11-05",
+          "start": "09:00",
+          "end": "10:30"
+        },
+        {
+          "courseId": "crs_01",
+          "roomId": "rm_a",
+          "date": "2026-11-12",
+          "start": "09:00",
+          "end": "10:30"
+        },
+        {
+          "courseId": "crs_01",
+          "roomId": "rm_a",
+          "date": "2026-11-19",
+          "start": "09:00",
+          "end": "10:30"
+        }
+      ],
+      "inputBlocks": [
+        {
+          "courseId": "crs_02",
+          "roomId": "rm_a",
+          "date": "2026-11-05",
+          "start": "06:00",
+          "end": "10:30"
+        },
+        {
+          "courseId": "crs_02",
+          "roomId": "rm_a",
+          "date": "2026-11-12",
+          "start": "09:00",
+          "end": "13:30"
+        }
+      ],
+      "baselineCount": 5,
+      "expected": [
+        {
+          "courseId": "crs_01",
+          "roomId": "rm_a",
+          "date": "2026-11-05",
+          "start": "10:30",
+          "end": "12:00"
+        },
+        {
+          "courseId": "crs_01",
+          "roomId": "rm_a",
+          "date": "2026-11-12",
+          "start": "07:30",
+          "end": "09:00"
+        },
+        {
+          "courseId": "crs_01",
+          "roomId": "rm_a",
+          "date": "2026-11-19",
+          "start": "09:00",
+          "end": "10:30"
+        }
+      ],
+      "actions": [
+        {
+          "phase": "enter",
+          "label": "打开教师课表",
+          "completed": true
+        },
+        {
+          "phase": "draft",
+          "label": "新增安排",
+          "completed": true
+        },
+        {
+          "phase": "draft",
+          "label": "设置 courseId",
+          "completed": true
+        },
+        {
+          "phase": "draft",
+          "label": "设置 date",
+          "completed": true
+        },
+        {
+          "phase": "draft",
+          "label": "设置 weeks",
+          "completed": true
+        },
+        {
+          "phase": "preview",
+          "label": "查找可用时段",
+          "completed": true
+        },
+        {
+          "phase": "preview",
+          "label": "采用分周方案",
+          "completed": true
+        },
+        {
+          "phase": "save",
+          "label": "保存安排",
+          "completed": true
+        },
+        {
+          "phase": "readback",
+          "label": "teacher 刷新",
+          "completed": true
+        },
+        {
+          "phase": "readback",
+          "label": "teacher 核对 2026-11-05",
+          "completed": true
+        },
+        {
+          "phase": "readback",
+          "label": "teacher 核对 2026-11-12",
+          "completed": true
+        },
+        {
+          "phase": "readback",
+          "label": "teacher 核对 2026-11-19",
+          "completed": true
+        },
+        {
+          "phase": "readback",
+          "label": "打开学生课表",
+          "completed": true
+        },
+        {
+          "phase": "readback",
+          "label": "student 刷新",
+          "completed": true
+        },
+        {
+          "phase": "readback",
+          "label": "student 核对 2026-11-05",
+          "completed": true
+        },
+        {
+          "phase": "readback",
+          "label": "student 核对 2026-11-12",
+          "completed": true
+        },
+        {
+          "phase": "readback",
+          "label": "student 核对 2026-11-19",
+          "completed": true
+        }
+      ],
+      "http": [
+        {
+          "phase": "enter",
+          "method": "GET",
+          "path": "/api/schedule",
+          "status": 200
+        },
+        {
+          "phase": "preview",
+          "method": "POST",
+          "path": "/api/schedule/suggestions",
+          "status": 200
+        },
+        {
+          "phase": "save",
+          "method": "POST",
+          "path": "/api/schedule/sessions",
+          "status": 200,
+          "preview": false,
+          "rows": [
+            {
+              "courseId": "crs_01",
+              "roomId": "rm_a",
+              "date": "2026-11-05",
+              "start": "10:30",
+              "end": "12:00"
+            },
+            {
+              "courseId": "crs_01",
+              "roomId": "rm_a",
+              "date": "2026-11-12",
+              "start": "07:30",
+              "end": "09:00"
+            },
+            {
+              "courseId": "crs_01",
+              "roomId": "rm_a",
+              "date": "2026-11-19",
+              "start": "09:00",
+              "end": "10:30"
+            }
+          ]
+        },
+        {
+          "phase": "save",
+          "method": "GET",
+          "path": "/api/schedule",
+          "status": 200
+        },
+        {
+          "phase": "readback",
+          "method": "GET",
+          "path": "/api/schedule",
+          "status": 200
+        }
+      ],
+      "ms": {
+        "open": 123.38,
+        "draft": 269.242,
+        "preview": 506.098,
+        "save": 128.478,
+        "openThroughSave": 1027.292,
+        "readback": 1228.751,
+        "openThroughReadback": 2256.1
+      },
+      "skippedDefaults": [
+        "roomId",
+        "start",
+        "end"
+      ],
+      "actionsThroughSave": 8,
+      "postCountThroughSave": 2,
+      "originalIntact": true,
+      "savedRows": [
+        {
+          "courseId": "crs_01",
+          "roomId": "rm_a",
+          "date": "2026-11-05",
+          "start": "10:30",
+          "end": "12:00"
+        },
+        {
+          "courseId": "crs_01",
+          "roomId": "rm_a",
+          "date": "2026-11-12",
+          "start": "07:30",
+          "end": "09:00"
+        },
+        {
+          "courseId": "crs_01",
+          "roomId": "rm_a",
+          "date": "2026-11-19",
+          "start": "09:00",
+          "end": "10:30"
+        }
+      ],
+      "teacherChecked": [
+        "2026-11-05",
+        "2026-11-12",
+        "2026-11-19"
+      ],
+      "studentChecked": [
+        "2026-11-05",
+        "2026-11-12",
+        "2026-11-19"
+      ],
+      "actionsThroughReadback": 17
+    },
+    {
+      "sample": "Y",
+      "method": "manual",
+      "stage": "verified",
+      "passed": true,
+      "inputRows": [
+        {
+          "courseId": "crs_01",
+          "roomId": "rm_a",
+          "date": "2026-11-06",
+          "start": "15:00",
+          "end": "16:30"
+        },
+        {
+          "courseId": "crs_01",
+          "roomId": "rm_a",
+          "date": "2026-11-13",
+          "start": "15:00",
+          "end": "16:30"
+        },
+        {
+          "courseId": "crs_01",
+          "roomId": "rm_a",
+          "date": "2026-11-20",
+          "start": "15:00",
+          "end": "16:30"
+        }
+      ],
+      "inputBlocks": [
+        {
+          "courseId": "crs_02",
+          "roomId": "rm_a",
+          "date": "2026-11-06",
+          "start": "15:00",
+          "end": "19:30"
+        },
+        {
+          "courseId": "crs_02",
+          "roomId": "rm_a",
+          "date": "2026-11-13",
+          "start": "12:00",
+          "end": "16:30"
+        }
+      ],
+      "baselineCount": 5,
+      "expected": [
+        {
+          "courseId": "crs_01",
+          "roomId": "rm_a",
+          "date": "2026-11-06",
+          "start": "13:30",
+          "end": "15:00"
+        },
+        {
+          "courseId": "crs_01",
+          "roomId": "rm_a",
+          "date": "2026-11-13",
+          "start": "16:30",
+          "end": "18:00"
+        },
+        {
+          "courseId": "crs_01",
+          "roomId": "rm_a",
+          "date": "2026-11-20",
+          "start": "15:00",
+          "end": "16:30"
+        }
+      ],
+      "actions": [
+        {
+          "phase": "enter",
+          "label": "打开教师课表",
+          "completed": true
+        },
+        {
+          "phase": "preview",
+          "label": "展开批量导入",
+          "completed": true
+        },
+        {
+          "phase": "preview",
+          "label": "整段填入初稿",
+          "completed": true
+        },
+        {
+          "phase": "preview",
+          "label": "检查冲突",
+          "completed": true
+        },
+        {
+          "phase": "save",
+          "label": "确认导入",
+          "completed": true
+        },
+        {
+          "phase": "readback",
+          "label": "teacher 刷新",
+          "completed": true
+        },
+        {
+          "phase": "readback",
+          "label": "teacher 核对 2026-11-06",
+          "completed": true
+        },
+        {
+          "phase": "readback",
+          "label": "teacher 核对 2026-11-13",
+          "completed": true
+        },
+        {
+          "phase": "readback",
+          "label": "teacher 核对 2026-11-20",
+          "completed": true
+        },
+        {
+          "phase": "readback",
+          "label": "打开学生课表",
+          "completed": true
+        },
+        {
+          "phase": "readback",
+          "label": "student 刷新",
+          "completed": true
+        },
+        {
+          "phase": "readback",
+          "label": "student 核对 2026-11-06",
+          "completed": true
+        },
+        {
+          "phase": "readback",
+          "label": "student 核对 2026-11-13",
+          "completed": true
+        },
+        {
+          "phase": "readback",
+          "label": "student 核对 2026-11-20",
+          "completed": true
+        }
+      ],
+      "http": [
+        {
+          "phase": "enter",
+          "method": "GET",
+          "path": "/api/schedule",
+          "status": 200
+        },
+        {
+          "phase": "preview",
+          "method": "POST",
+          "path": "/api/schedule/sessions",
+          "status": 200,
+          "preview": true,
+          "rows": [
+            {
+              "courseId": "crs_01",
+              "roomId": "rm_a",
+              "date": "2026-11-06",
+              "start": "13:30",
+              "end": "15:00"
+            },
+            {
+              "courseId": "crs_01",
+              "roomId": "rm_a",
+              "date": "2026-11-13",
+              "start": "16:30",
+              "end": "18:00"
+            },
+            {
+              "courseId": "crs_01",
+              "roomId": "rm_a",
+              "date": "2026-11-20",
+              "start": "15:00",
+              "end": "16:30"
+            }
+          ]
+        },
+        {
+          "phase": "save",
+          "method": "POST",
+          "path": "/api/schedule/sessions",
+          "status": 200,
+          "preview": false,
+          "rows": [
+            {
+              "courseId": "crs_01",
+              "roomId": "rm_a",
+              "date": "2026-11-06",
+              "start": "13:30",
+              "end": "15:00"
+            },
+            {
+              "courseId": "crs_01",
+              "roomId": "rm_a",
+              "date": "2026-11-13",
+              "start": "16:30",
+              "end": "18:00"
+            },
+            {
+              "courseId": "crs_01",
+              "roomId": "rm_a",
+              "date": "2026-11-20",
+              "start": "15:00",
+              "end": "16:30"
+            }
+          ]
+        },
+        {
+          "phase": "save",
+          "method": "GET",
+          "path": "/api/schedule",
+          "status": 200
+        },
+        {
+          "phase": "readback",
+          "method": "GET",
+          "path": "/api/schedule",
+          "status": 200
+        }
+      ],
+      "ms": {
+        "open": 293.309,
+        "draft": 22.985,
+        "preview": 216.604,
+        "save": 112.128,
+        "openThroughSave": 645.076,
+        "readback": 1133.78,
+        "openThroughReadback": 1778.896
+      },
+      "skippedDefaults": [],
+      "writtenCsvFields": 15,
+      "csvCharacters": 113,
+      "actionsThroughSave": 5,
+      "postCountThroughSave": 2,
+      "originalIntact": true,
+      "savedRows": [
+        {
+          "courseId": "crs_01",
+          "roomId": "rm_a",
+          "date": "2026-11-06",
+          "start": "13:30",
+          "end": "15:00"
+        },
+        {
+          "courseId": "crs_01",
+          "roomId": "rm_a",
+          "date": "2026-11-13",
+          "start": "16:30",
+          "end": "18:00"
+        },
+        {
+          "courseId": "crs_01",
+          "roomId": "rm_a",
+          "date": "2026-11-20",
+          "start": "15:00",
+          "end": "16:30"
+        }
+      ],
+      "teacherChecked": [
+        "2026-11-06",
+        "2026-11-13",
+        "2026-11-20"
+      ],
+      "studentChecked": [
+        "2026-11-06",
+        "2026-11-13",
+        "2026-11-20"
+      ],
+      "actionsThroughReadback": 14
+    }
+  ],
+  "notes": [
+    "四轮使用同一个 JAR，逐轮创建和关闭独立 H2 实例。每题同条件，两条路径顺序对调。",
+    "教师打开课表到保存响应，另计师生刷新读回。登录、预置及 JVM 启动不计。",
+    "draft 为脚本生成并落盘第一稿后读回核对，或打开编辑器填写非默认值。没有人的思考或键入时间。",
+    "一次 click、整段 fill、select_option、导航或刷新各记一项。脚本初稿写入文件的 15 个字段单列，未作为按钮点击。未使用系统剪贴板。",
+    "http 仅跟踪教师浏览器页面的课表请求。排除测试布置、脚本直查、其他页面和学生请求。",
+    "记录真实墙钟毫秒。单轮受本地负载和启动顺序影响，不能推算真人节时或全校效果。"
+  ],
+  "passed": 4,
+  "failed": 0,
+  "notStarted": 0,
+  "browser": "159.0.4402.72"
+}

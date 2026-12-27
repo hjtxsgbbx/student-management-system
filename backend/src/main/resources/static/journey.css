@@ -1,26 +1,152 @@
 /* Keep links and form controls stationary while the new content arrives.
    In particular, repeated searches must not slide every result back in. */
 @media screen and (prefers-reduced-motion:no-preference) {
+  /* Only the previous main area gets a snapshot. The new page underneath
+     is interactive from its first frame, including during a slow request. */
+  :root.leaving-page {view-transition-name:none}
+  :root.leaving-page::view-transition,
+  :root.leaving-page::view-transition-group(folio-outgoing),
+  :root.leaving-page::view-transition-image-pair(folio-outgoing),
+  :root.leaving-page::view-transition-old(folio-outgoing) {
+    pointer-events:none;animation:none;mix-blend-mode:normal
+  }
+  :root.leaving-page::view-transition-group(folio-outgoing) {overflow:clip}
+  :root.leaving-page::view-transition-old(folio-outgoing) {
+    animation:folio-depart 148ms cubic-bezier(.37,0,.54,1) both;
+    transform-origin:50% 28%
+  }
   html[data-motion=auto] .shell :is(.body-inner>.panel, .student-detail-grid>section,
     .course-card, .folio-stats>.metric, .edu-metrics a, .edu-hero,
     .edu .sc-view .date-slip, .board-toolbar, .intro-line) {
     animation:none;
   }
-  html[data-motion=auto] :is(.auth-inner, .portal-heading, .page-intro) {
-    animation:folio-ready 155ms ease-out;
-  }
+  html[data-motion=auto] :is(.portal-heading, .page-intro) {animation:none}
   html[data-motion=auto] .shell .page-intro .chapter-art {
     animation-duration:240ms;
   }
-  html[data-motion=auto] dialog[open]:not(.book-reader),
-  html[data-motion=auto] .modal-mask[open] .modal {
-    animation:folio-ready 120ms ease-out;
+  html[data-motion=auto][data-page-hidden=false] .auth-inner {
+    animation:folio-settle 335ms var(--settle);
+  }
+  html[data-motion=auto][data-page-hidden=false] dialog[open]:not(.book-reader,.modal-mask),
+  html[data-motion=auto][data-page-hidden=false] .modal-mask[open] .modal {
+    animation:folio-panel 225ms var(--settle);
   }
 }
+@keyframes folio-depart {to {opacity:0;transform:translateY(-5px) scale(.994)}}
 @keyframes folio-ready {from {opacity:.74} to {opacity:1}}
+@keyframes folio-settle {from {opacity:.6;translate:0 5px}}
+@keyframes folio-panel {from {opacity:.48;translate:0 6px;scale:.982}}
+@keyframes folio-cross {from {translate:var(--line-start) 0} to {translate:0 0}}
 
 .folio-pages {
   display:flex;align-items:center;justify-content:center;flex-wrap:wrap;
   gap:8px 14px;margin-block:16px;color:var(--ink-2);font-size:14px
 }
 .folio-pages .btn {min-height:38px;padding-inline:12px}
+
+/* Motion follows the existing focus, selected and busy states. The navigation
+   links keep their original boxes, including the fixed mobile hit targets. */
+@media screen and (prefers-reduced-motion:no-preference) {
+  html[data-motion=auto][data-page-hidden=false] {
+    --settle:cubic-bezier(.2,.82,.23,1);
+    --spring:cubic-bezier(.22,.86,.29,1.14);
+
+    /* Both ends of the underline must stay in the rail, even on a rapid
+       return to the last item. Only the labels use an overshooting spring. */
+    & .scholar-head .rail[data-tracking]::before {
+      content:"";position:absolute;bottom:-1px;left:0;height:3px;border-radius:4px;
+      width:var(--line-size);transform:translateX(var(--line-x));background:var(--accent);
+      transition:transform 270ms var(--settle),width 270ms var(--settle);pointer-events:none
+    }
+    & .scholar-head .rail[data-crossing]::before {animation:folio-cross 300ms var(--settle)}
+    & .scholar-head .rail[data-tracking] > :is(a,button)::after {visibility:hidden}
+    & .scholar-head .rail > :is(a,button) > :is(span,small) {
+      transform-origin:50% 60%;transition:transform 240ms var(--spring)
+    }
+    & .scholar-head .rail > :is(a,button):active > :is(span,small) {
+      transform:scale(.96);transition-duration:75ms
+    }
+    & .scholar-head .rail[data-tracking=hover] > :is(a,button):not(:active) > :is(span,small) {
+      transform:translate(var(--push,0px),calc(var(--near,0) * -2.8px)) scale(calc(1 + var(--near,0) * .145));
+      transition-duration:155ms
+    }
+    & :is(.login-wrap,.shell,dialog,.shan-tools) :is(.btn,.icon-button,.quick-jump,.display-preferences,
+      .shan-switch,.context-trigger,.demo-roles button,.ls-jump,.service-toggle,.edu-jump,.command-scopes button)
+      :is(.glyph,svg) {transition:scale 205ms var(--spring),translate 205ms var(--spring)}
+    & :is(.login-wrap,.shell,dialog) :is(.btn,.demo-roles button,.icon-button,.ls-jump,.display-preferences,
+      .shan-switch,.quick-jump,.edu-jump,.agenda-row,.command-scopes button):not(:disabled,.danger,[aria-disabled=true]):active {
+      scale:.978;transition:scale 75ms ease-out
+    }
+    & :is(.login-wrap,.shell,dialog) .field:focus-within > label {color:var(--pri-deep)}
+    & .login-wrap .demo-roles button[aria-pressed=true] .glyph,
+    & .ls-option[aria-pressed=true] .glyph {animation:folio-mark 235ms var(--spring)}
+    & .login-wrap .demo-roles button {
+      transition:background-color 160ms,border-color 160ms,box-shadow 160ms,scale 200ms var(--spring)
+    }
+    & :is(.workspace-tabs,.mode-switch,.view-switch,.light-options,.slot-switch) [aria-pressed=true],
+    & .dt-steps [aria-current=step] {animation:folio-ready 170ms ease-out}
+    & :is(.workspace-tabs,.mode-switch,.view-switch,.slot-switch) button,
+    & .ac-desk nav a {transition:background-color 150ms,box-shadow 170ms,color 150ms,border-color 170ms}
+    & .workspace-tabs button[aria-pressed=true] .glyph {animation:folio-mark 235ms var(--spring)}
+    & .command-option {transition:background-color 115ms ease,color 115ms}
+    & .command-option[aria-selected=true] .glyph {animation:folio-mark 190ms var(--settle)}
+    & .command-option > div {transition:translate 150ms var(--settle)}
+    & .command-option[aria-selected=true] > div {translate:3px 0}
+
+    /* Keep data entry still. A restrained wash and a leading edge trace the
+       row being edited even when the keyboard is doing all the navigation. */
+    & .shell :is(.score-table,.directory-table,.member-table,.edu-table-wrap,.course-list,
+      .dt-table,.results-list,.rs-panel,.student-courses,.batch-grid) tbody :is(td,th) {
+      transition:background-color 135ms ease,box-shadow 160ms var(--settle)
+    }
+    & .shell :is(.score-table,.directory-table,.member-table,.edu-table-wrap,.course-list,
+      .dt-table,.results-list,.rs-panel,.student-courses,.batch-grid) tbody tr:focus-within > :first-child {
+      box-shadow:inset 3px 0 var(--jade)
+    }
+    & .shell :is(.score-input,.rs-sheet input,.ls-fields textarea,.edu-card :is(textarea,input,select)) {
+      transition:background-color 130ms,border-color 130ms,box-shadow 150ms
+    }
+    & .shell :is(.edu-card,.rs-panel,.ls-stack,.session-record,.audit-event,.edu-form,.sc-view)
+      > details[open] > :not(summary,script,style),
+    & .shell :is(.rs-record,.edu details)[open] > :not(summary,script,style) {
+      animation:folio-ready 180ms var(--settle)
+    }
+    & .shell :is(.edu-jump,.edu-metrics a,.session-record,.edu-notice,.ls-option,.ls-jump,.class-progress-row,
+      .board-queue a,.agenda-row,.slot-options button,.rs-record summary,.staff-panel a,.side-row) {
+      transition:background-color 145ms,color 145ms,border-color 145ms,box-shadow 180ms var(--settle)
+    }
+    & .shell :is(.edu-jump,.edu-metrics a,.agenda-row,.ls-jump,.class-progress-row,.board-queue a,.slot-options button)
+      :is(.glyph,.badge,.date-slip,.cover-mini) {transition:translate 225ms var(--spring),scale 225ms var(--spring)}
+    & .shell .ac-desk[aria-busy=true] .ac-message[role=status]:not(:empty),
+    & .shell :is(.ac-message,#lesson-status,.rs-message)[role=alert]:not(:empty) {
+      animation:folio-ready 160ms ease-out
+    }
+  }
+}
+@keyframes folio-mark {from {scale:.87} 72% {scale:1.05} to {scale:1}}
+@media screen and (min-width:791px) {
+  .shell.staff .scholar-head .rail {position:relative}
+}
+@media screen and (max-width:790px) {
+  html[data-motion=auto][data-page-hidden=false] .scholar-head .rail[data-tracking]::before {
+    bottom:auto;top:-1px
+  }
+}
+@media screen and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  html[data-motion=auto][data-page-hidden=false] {
+    & .shell .scholar-head .rail > :is(button,a):hover:not([aria-current],[aria-expanded=true]) {font-weight:500}
+    & :is(.login-wrap,.scholar-tools,.top-actions,dialog) :is(button,a):hover:not(:disabled,.danger,[aria-disabled=true]) > .glyph {
+      scale:1.09;translate:0 -1px
+    }
+    & .shell :is(.edu-jump,.edu-metrics a,.agenda-row,.ls-jump,.class-progress-row,.board-queue a,.slot-options button):hover:not(:disabled)
+      :is(.glyph,.badge,.date-slip,.cover-mini) {translate:2px 0;scale:1.055}
+    & .shell :is(.rs-record summary,.slot-options button,.agenda-row,.edu-notice,.ls-jump,.session-record,
+      .edu-jump,.class-progress-row,.audit-event article,.board-queue a):hover:not(:disabled,[aria-pressed=true]) {
+      box-shadow:inset 2px 0 color-mix(in srgb,var(--jade) 65%,transparent)
+    }
+    & .shell :is(.directory-table,.member-table,.course-list,.student-courses,.results-list,.edu-table-wrap,
+      .dt-table,.score-table,.rs-panel) tbody tr:has(:is(a,button,input,select)):hover > :first-child:not(:focus-within) {
+      box-shadow:inset 2px 0 color-mix(in srgb,var(--jade) 58%,transparent)
+    }
+  }
+}

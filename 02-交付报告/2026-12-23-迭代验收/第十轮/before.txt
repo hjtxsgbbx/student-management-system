@@ -1,0 +1,18 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_____________ test_retry_all_unavailable_dates_and_manual_recheck _____________
+tools\schedule_ui_test.py:1540: in test_retry_all_unavailable_dates_and_manual_recheck
+    expect(weeks.nth(1)).to_contain_text("10:30–12:00", timeout=3500)
+E   AssertionError: Locator expected to contain text '10:30–12:00'
+E   Actual value: 第 2 周2096-09-10 · 07:30–09:00明德楼 302原时段 09:00–10:30 已冲突 
+E   Call log:
+E     - Expect "to_contain_text" locator("[data-retry-weekly]").locator("[data-retry-preview] li").nth(1) with timeout 3500ms
+E     - waiting for locator("[data-retry-weekly]").locator("[data-retry-preview] li").nth(1)
+E       9 × locator resolved to <li>…</li>
+E         - unexpected value "第 2 周2096-09-10 · 07:30–09:00明德楼 302原时段 09:00–10:30 已冲突"
+E   
+E   Aria snapshot:
+E   - listitem: 第 2 周 2096-09-10 · 07:30–09:00 明德楼 302 原时段 09:00–10:30 已冲突
+=========================== short test summary info ===========================
+FAILED tools/schedule_ui_test.py::test_retry_all_unavailable_dates_and_manual_recheck
+1 failed in 17.76s

@@ -1,0 +1,156 @@
+{
+  "scope": "revisedWeeks with synthetic preview and same-room timeline; no server or user timing",
+  "order": [
+    "absoluteShiftMinutes",
+    "adjacentStartChanges",
+    "descendingStartVector"
+  ],
+  "scriptSha256": "10c70beeb3e46568afe84c25f8f9546ca5f14d1710c996e1909b26fa79ded46a",
+  "academicJsSha256": "675b1f191102fa18ffcc1ebc6fabfa5956e0d050cd63193fed1d4b8990fe3130",
+  "jarSha256": "48346023f0db1f2a590bbfe2b53b20f1716578df40e0155607163f90009fba1c",
+  "inputSha256": "4dfb91e5f35490299c35717e69b171f6f1233fe1585f6e5dd588289716d9e3e2",
+  "total": 392,
+  "multipleBlocked": 384,
+  "feasible": 389,
+  "impossible": 3,
+  "combinations": 674729,
+  "validPairs": 389,
+  "optimumTotals": {
+    "absoluteShiftMinutes": 74760,
+    "adjacentStartChanges": 492
+  },
+  "observedTotals": {
+    "absoluteShiftMinutes": 74760,
+    "adjacentStartChanges": 492
+  },
+  "passed": 392,
+  "differences": {},
+  "tieExample": {
+    "case": {
+      "name": "grid-90-540-540-540-3",
+      "starts": [
+        540,
+        540,
+        540
+      ],
+      "duration": 90,
+      "dates": [
+        "2030-01-10",
+        "2030-01-17",
+        "2030-01-24"
+      ],
+      "occupied": [
+        [
+          [
+            540,
+            630
+          ]
+        ],
+        [
+          [
+            540,
+            630
+          ]
+        ],
+        []
+      ],
+      "today": "2030-01-01",
+      "now": 720,
+      "reverse": false,
+      "duplicates": false
+    },
+    "blockedWeeks": [
+      1,
+      2
+    ],
+    "combinations": 196,
+    "optimum": [
+      180,
+      1,
+      [
+        630,
+        630,
+        540
+      ]
+    ],
+    "observed": [
+      180,
+      1,
+      [
+        630,
+        630,
+        540
+      ]
+    ],
+    "queries": [
+      540
+    ],
+    "previewCount": 2,
+    "error": null,
+    "problems": []
+  },
+  "example": {
+    "case": {
+      "name": "reviewer-example",
+      "starts": [
+        540,
+        540,
+        450
+      ],
+      "duration": 90,
+      "dates": [
+        "2030-01-10",
+        "2030-01-17",
+        "2030-01-24"
+      ],
+      "occupied": [
+        [
+          [
+            540,
+            630
+          ]
+        ],
+        [
+          [
+            540,
+            630
+          ]
+        ],
+        []
+      ],
+      "today": "2030-01-01",
+      "now": 720,
+      "reverse": false,
+      "duplicates": false
+    },
+    "blockedWeeks": [
+      1,
+      2
+    ],
+    "combinations": 196,
+    "optimum": [
+      180,
+      0,
+      [
+        450,
+        450,
+        450
+      ]
+    ],
+    "observed": [
+      180,
+      0,
+      [
+        450,
+        450,
+        450
+      ]
+    ],
+    "queries": [
+      540
+    ],
+    "previewCount": 2,
+    "error": null,
+    "problems": []
+  }
+}
