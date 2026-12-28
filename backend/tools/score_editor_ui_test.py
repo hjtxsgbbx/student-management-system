@@ -53,6 +53,7 @@ def test_filters_invalid_input_undo_and_bulk_guard(page):
         page.click(f'[data-digit="{digit}"]')
     page.click('#rapid-apply')
     expect(first).to_have_value('85.5')
+    expect(page.locator('#draft-indicator')).to_contain_text('已应用到本页')
     expect(page.locator('#class-progress')).to_have_text('4 / 4')
     expect(page.locator('#sheet-analysis')).to_be_hidden()
     page.click('#toggle-analysis')
@@ -117,6 +118,7 @@ def test_paused_write_keeps_input_and_network_failure_is_recoverable(page):
     expect(page.locator('#ws-confirm')).to_be_disabled()
     held[0].abort()
     expect(page.locator('#ws-msg')).to_contain_text('暂存失败')
+    expect(page.locator('#draft-indicator')).to_have_text('待核对')
     expect(first).to_be_enabled()
     expect(first).to_have_value('73')
     expect(page.locator('#ws-save')).to_be_enabled()
@@ -353,6 +355,9 @@ def test_two_reviewers_preserve_unrelated_changes_and_block_stale_publication(pa
         refresh.press('Enter')
         version = page.locator('#class-version')
         expect(version).to_contain_text(f'v{conflict_version+1}')
+        expect(page.locator('#draft-indicator')).to_have_text('待核对')
+        first_conflict = page.locator('.score-conflict tbody tr[data-overlap]').first
+        expect(first_conflict.locator('td')).to_have_text(['孙悦2026010201', '78', '63', '79.5'])
         expect(version).to_be_focused()
         rows = page.locator('#class-snapshot tbody tr')
         expect(rows).to_have_count(4)
@@ -461,16 +466,30 @@ def test_workflow_controls_are_reachable_without_horizontal_scroll(page, width):
                             ('teacher/courses/crs_01?view=overview', '#course-groups'),
                             ('teacher/courses/crs_01?group=grp_01a', '#score-search')]:
         page.goto(BASE + '/#/' + route)
+        if selector == '#score-search' and width <= 790:
+            filters = page.locator('#sheet-filters')
+            expect(filters).to_be_in_viewport(ratio=1)
+            expect(filters).to_have_attribute('aria-expanded', 'false')
+            filters.click()
+            expect(filters).to_have_attribute('aria-expanded', 'true')
         expect(page.locator(selector)).to_be_visible()
         assert page.locator('.body-inner').evaluate('el => el.scrollWidth <= el.clientWidth + 1')
         if selector == '#catalog-sort':
             page.locator('[data-catalog-view="list"]').click()
             assert page.locator('#catalog-results .panel').evaluate('el => el.scrollWidth <= el.clientWidth + 1')
+    if width <= 790:
+        menu = page.locator('#personal-tools')
+        expect(menu).to_be_in_viewport(ratio=1)
+        menu.click()
+        expect(page.locator('#account-options [data-logout]')).to_be_in_viewport(ratio=1)
     page.click('[data-logout]')
+    expect(page.locator('#loginName')).to_be_visible()
     login(page, STUDENT)
     page.locator('.rail a[href="#/student/grades"]').click()
     expect(page.locator('.student-courses tbody tr').first).to_be_in_viewport()
     page.fill('#student-course-search', 'DB-201')
+    if width <= 700:
+        page.click('#study-toggle')
     page.select_option('#student-course-sort', 'score')
     page.select_option('#student-status', 'FAILED')
     expect(page.locator('.student-courses tbody tr:visible')).to_have_count(1)
@@ -478,6 +497,18 @@ def test_workflow_controls_are_reachable_without_horizontal_scroll(page, width):
     expect(page.locator('#student-course-sort')).to_have_value('score')
     expect(page.locator('#student-course-search')).to_have_value('DB-201')
     assert not failures
+
+
+def test_short_phone_has_two_complete_score_rows_above_actions(page):
+    page.set_viewport_size({'width': 320, 'height': 568})
+    login(page, TEACHER)
+    page.goto(BASE + '/#/teacher/courses/crs_01?group=grp_01a')
+    for field in page.locator('.score-input').first, page.locator('.score-input').nth(1):
+        expect(field).to_be_in_viewport(ratio=1)
+        assert field.evaluate("""el => {
+            const box = el.getBoundingClientRect();
+            return box.height >= 44 && box.bottom <= document.querySelector('.footbar').getBoundingClientRect().top;
+        }""")
 
 
 def test_incomplete_sheet_identifies_student_and_recovers_from_hidden_row(page):

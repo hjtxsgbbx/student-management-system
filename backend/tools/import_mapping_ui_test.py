@@ -12,13 +12,17 @@ from learning_ui_test import open_paste
 @pytest.fixture()
 def importer(page):
     login(page, TEACHER)
-    field = open_paste(page)
+    with page.expect_response('**/scoresheets/grp_01a?*') as opened:
+        field = open_paste(page)
+    actual = opened.value.json()
+    identity = {key: actual[key] for key in ('scoresheetId', 'courseId', 'groupId')}
+    assert identity['groupId'] == 'grp_01a' and identity['courseId'] == 'crs_01'
     writes = []
 
     def sheet(route):
         if route.request.method == 'GET':
-            route.fulfill(json={'page': 1, 'pageSize': 100, 'total': 2, 'version': 9,
-                                'locked': False, 'scores': [
+            route.fulfill(json={**identity, 'page': 1, 'pageSize': 100, 'total': 2, 'version': 9,
+                                'classTotal': 2, 'componentMode': False, 'locked': False, 'scores': [
                                     {'studentId': 's1', 'sno': '00017', 'name': '林,乔', 'score': 65.5},
                                     {'studentId': 's2', 'sno': '00018', 'name': '贺宁', 'score': None},
                                 ]})
@@ -28,6 +32,20 @@ def importer(page):
 
     page.route('**/scoresheets/**', sheet)
     return field, writes
+
+
+def test_partial_roster_receipt_never_enables_paste(page, importer):
+    field, writes = importer
+    field.fill('学号,成绩\n00017,80')
+    page.route('**/scoresheets/**', lambda route: route.fulfill(json={
+        'page': 1, 'pageSize': 100, 'total': 1, 'version': 9, 'locked': False,
+        'scores': [{'studentId': 's1', 'sno': '00017', 'name': '林,乔', 'score': 65.5}],
+    }))
+    page.click('#paste-review')
+    expect(page.locator('#paste-preview')).to_contain_text('请重新预览')
+    expect(page.locator('#paste-save')).to_be_disabled()
+    expect(field).to_have_value('学号,成绩\n00017,80')
+    assert not writes
 
 
 def test_reordered_columns_preserve_text_ids_and_stale_draft(page, importer):

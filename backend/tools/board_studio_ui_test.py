@@ -63,7 +63,7 @@ def static_asset(path):
         return None
     if asset.name == 'index.html':
         html = asset.read_text(encoding='utf-8')
-        assert 'href="board-studio.css?' in html, 'Production index must wire the board stylesheet'
+        assert 'data-style="board-studio.css?' in html, 'Production index must wire the board stylesheet'
         return html, 'text/html'
     return asset.read_bytes(), mimetypes.guess_type(str(asset))[0] or 'application/octet-stream'
 
@@ -134,7 +134,8 @@ def navigate(page, url):
 
 def open_board(page, **query):
     navigate(page, BOARD + ('?' + urlencode(query) if query else ''))
-    expect(page.locator('#board-course')).to_be_visible()
+    expect(page.locator('#board-data')).to_be_visible()
+    expect(page.locator('#board-filter-toggle' if page.viewport_size['width'] <= 670 else '#board-course')).to_be_visible()
     expect(page.locator('#board-data')).not_to_have_attribute('aria-busy', 'true')
 
 
@@ -164,9 +165,11 @@ def test_distribution_uses_scored_count_and_keeps_queue_on_mode_changes(board_pa
     open_board(page)
     expect(page.locator('#metric-recorded')).to_have_text('4 / 4')
     expect(page.locator('.plot-ring b')).to_have_text('2')
+    expect(page.locator('#board-sample')).to_have_text('含草稿 · 有效成绩 2 人次')
     expect(page.locator('.chart-numbers strong')).to_have_text(['43.0', '50%'])
     page.evaluate("window.firstEntry = document.querySelector('#queue a')")
     page.click('[data-mode=published]')
+    expect(page.locator('#board-sample')).to_have_text('仅已公布 · 有效成绩 0 人次')
     expect(page.locator('#distribution')).to_contain_text('暂无已公布分数')
     page.click('[data-board-view=compare]')
     expect(page.locator('#queue')).to_have_attribute('data-view', 'compare')
@@ -404,6 +407,8 @@ def test_mobile_controls_comparison_keyboard_and_no_horizontal_overflow(board_pa
     page = board_page
     page.set_viewport_size({'width': width, 'height': 1000})
     open_board(page)
+    if width <= 670:
+        page.locator('#board-filter-toggle').press('Enter')
     page.locator('#board-search').focus()
     page.keyboard.type('A')
     expect(page.locator('#queue a')).to_have_count(2)
@@ -592,6 +597,8 @@ def test_board_pickers_follow_theme_and_keep_native_keyboard(board_page, width):
     page = board_page
     page.set_viewport_size({'width': width, 'height': 900})
     open_board(page)
+    if width <= 670:
+        page.locator('#board-filter-toggle').click()
     expect(page.locator('.folio-flight-scene')).to_have_count(1)
     expect(page.locator('.folio-flight-scene button')).to_have_count(0)
     for field in ('board-course', 'board-status', 'board-sort'):
@@ -614,6 +621,26 @@ def test_board_pickers_follow_theme_and_keep_native_keyboard(board_page, width):
     expect(page.locator('#board-status')).to_have_value('missing')
     expect(page.locator('#queue a')).to_have_count(1)
     assert 'status=missing' in page.url
+
+
+def test_short_board_exposes_resume_and_keeps_filters_when_folded(board_page):
+    page = board_page
+    page.set_viewport_size({'width': 320, 'height': 568})
+    open_board(page)
+    toggle = page.locator('#board-filter-toggle')
+    expect(page.locator('#resume-sheet')).to_be_in_viewport(ratio=1)
+    expect(page.locator('#board-search')).to_be_hidden()
+    expect(page.locator('#queue a').first).to_be_in_viewport(ratio=1)
+    expect(toggle).to_be_in_viewport(ratio=1)
+    toggle.press('Enter')
+    page.select_option('#board-status', 'missing')
+    toggle.press('Space')
+    expect(toggle).to_have_attribute('aria-expanded', 'false')
+    expect(toggle).to_contain_text('1')
+    expect(page.locator('#queue a')).to_have_count(1)
+    page.set_viewport_size({'width': 1200, 'height': 800})
+    expect(page.locator('#board-status')).to_be_visible()
+    expect(page.locator('#board-status')).to_have_value('missing')
 
 
 def test_board_scene_and_progress_respect_display_settings(board_page):

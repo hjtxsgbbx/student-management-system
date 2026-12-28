@@ -37,7 +37,7 @@ const Staff = (() => {
       return `<button type="button" class="nav-item" data-nav="#${esc(n.to)}" aria-label="${name[0]}"${current(n.key==='campus'?path==='#/campus/home':active===n.key)}>${text(...name)}</button>`;
     }).join('');
     const links = admin ? [
-      ['#/campus/timetable','排课中心','排课'], ['#/campus/reviews','成绩审批','审批']
+      ['#/campus/timetable','排课中心','排课'], ['#/campus/reviews','成绩审批','成绩审批']
     ] : [['#/campus/home','校园服务','服务'], ['#/teacher/audit','教学历史','历史']];
     const more = links.map(([url,label,short]) => {
       const service = !admin && url==='#/campus/home';
@@ -88,10 +88,22 @@ const Staff = (() => {
 
   // Only an open menu enters the top layer. The inline class strip and its
   // mobile picker share the same nodes, so search text and listeners survive.
+  function placeContextTrigger(shell) {
+    if (shell?.dataset.view !== 'directory' && shell?.dataset.page !== 'teacher-courses') return;
+    const picker = shell.querySelector('.context-trigger');
+    const target = shell.querySelector(narrow.matches && shell.querySelector('#personal-tools')
+      ? '.scholar-tools' : '.staff-actions');
+    if (!picker || !target || picker.parentElement === target) return;
+    const focused = document.activeElement === picker;
+    target.prepend(picker);
+    if (focused) picker.focus({preventScroll:true});
+  }
   narrow.addEventListener('change',event => {
     if (!event.matches) app.querySelector('[data-view="directory"] .staff-popup #app-sidebar .close-side')?.click();
+    placeContextTrigger(app.querySelector('.staff'));
   });
   function bind(shell) {
+    placeContextTrigger(shell);
     const strip = shell.querySelector('.class-strip');
     const selected = strip?.querySelector('.active:not([hidden])');
     if (selected && !narrow.matches) strip.scrollLeft = selected.offsetLeft - strip.offsetLeft - 12;

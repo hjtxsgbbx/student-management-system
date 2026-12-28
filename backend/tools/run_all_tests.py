@@ -211,6 +211,7 @@ def main():
                        ('原型 E2E', 'e2e_test.py'), ('成绩册 E2E', 'gradebook_e2e_test.py'),
                        ('工作区 UX', 'workspace_ui_test.py'), ('录分与响应式布局', 'score_editor_ui_test.py'), ('课程深化 UX', 'learning_ui_test.py'),
                        ('企业 UI', 'enterprise_ui_test.py'), ('目录交互', 'directory_ui_test.py'),
+                       ('学序界面回归', 'folio_ui_test.py'),
                         ('目录完整流程', 'directory_flow_test.py'),
                        ('动效 UI', 'atmosphere_ui_test.py'),
                        ('教学洞察', 'board_studio_ui_test.py'),
@@ -231,7 +232,7 @@ def main():
     def run_layer(layer):
         name, cmd, expected = layer
         try:
-            if name in ('企业 UI', '教务中心', '排课考勤选课', '排课交叉试用', '教务成绩',
+            if name in ('企业 UI', '学序界面回归', '教务中心', '排课考勤选课', '排课交叉试用', '教务成绩',
                         '教务恢复', '批量开课', '教务筛选', '教务申请', '课次学习'):
                 # The enterprise fixture starts its own JVM; do not nest another test_server.
                 r = run_pytest(*cmd[3:], env=isolated_env, passed_cases=passed[name],

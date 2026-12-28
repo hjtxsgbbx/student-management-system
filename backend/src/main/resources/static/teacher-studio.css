@@ -58,7 +58,7 @@
     }
     #board-lesson:not([hidden]) {
       font-size:14px;margin-top:7px;line-height:1.5;color:var(--ink-2);
-      min-height:36px;font-weight:500;
+      min-height:44px;font-weight:500;
     }
     .board-timetable:is(:hover,:focus-visible),#board-lesson:is(:hover,:focus-visible) {
       color:var(--accent);text-decoration:underline;text-underline-offset:5px;
@@ -82,7 +82,7 @@
     .metric .meter span {background:var(--paper);font:normal 19px var(--latin);color:var(--ink)}
     .board-toolbar {gap:5px 12px;margin:0 0 14px}
     :is(.board-field .input,#board-course,.board-tools .btn) {
-      min-height:42px;height:42px;background-color:transparent;border-radius:5px;
+      min-height:44px;height:44px;background-color:transparent;border-radius:5px;
     }
     .board-field .input:focus {background-color:var(--card)}
     .board-tools .btn:enabled:hover {color:var(--jade);background:var(--wash)}
@@ -102,7 +102,7 @@
       margin:0;padding:0;background:none;gap:clamp(10px,1.2vw,20px);
     }
     .mode-switch button {
-      padding:3px 0 0;min-height:39px;background:none;border-radius:0;
+      padding:3px 0 0;min-height:44px;background:none;border-radius:0;
       color:var(--sub);border-bottom:2px solid transparent;
     }
     .mode-switch button[aria-pressed=true],.mode-switch button:hover {
@@ -122,7 +122,7 @@
     .chart-numbers span {font-size:14px}
     .band-visual {margin-block:17px;gap:clamp(10px,2.3vw,34px)}
     .band-visual :is(th,td) {height:42px;font-size:14px}
-    .band-choice {min-height:40px}
+    .band-choice {min-height:44px}
     .chart-total {font-size:13px}
     .band-inspect {background:none;border-radius:5px}
 
@@ -157,11 +157,11 @@
       }
     }
     @media (max-width:670px) {
-      .shan-overview .intro-line {min-height:270px}
-      .board-welcome {max-width:100%;padding-block:22px}
+      .shan-overview .intro-line {min-height:212px}
+      .board-welcome {max-width:100%;padding-block:12px}
       .board-welcome .eyebrow {gap:9px;letter-spacing:.05em;font-size:13px}
       .board-welcome .eyebrow::before {width:20px}
-      .board-welcome h1 {margin:14px 0 10px;font-size:clamp(26px,7vw,35px);max-width:90%}
+      .board-welcome h1 {margin:8px 0 6px;font-size:clamp(26px,7vw,35px);max-width:90%}
       .board-welcome .board-next-label {
         max-width:64%;font-size:14px;border-radius:4px;
         background:color-mix(in srgb,var(--paper) 86%,transparent);
@@ -172,7 +172,7 @@
         background:color-mix(in srgb,var(--paper) 89%,transparent);border-radius:4px;
       }
       .board-timetable {padding-inline:6px}
-      #board-lesson:not([hidden]) {font-size:13px;max-width:88%;min-height:32px;padding-right:5px}
+      #board-lesson:not([hidden]) {font-size:13px;max-width:88%;min-height:44px;padding-right:5px}
       .intro-line.folio-atmosphere-host > .folio-flight-scene {
         mask-image:linear-gradient(transparent 9%,#000 36% 82%,transparent);
       }
@@ -240,4 +240,289 @@
     display:inline-flex;align-items:center;min-height:40px;white-space:nowrap;vertical-align:middle
   }
   .shell.staff[data-view=courses] .body-inner:has(.sheet-grid)>.page-intro.chapter {min-height:50px}
+}
+
+/* Give the marks the first available lines. Keep finding a student one tap away. */
+.sheet-panel .score-progress button[hidden] {display:none}
+.sheet-panel .score-progress [data-tally=invalid] {color:var(--bad-fg);font-weight:650}
+.sheet-panel .score-table .score-problem {display:block;max-width:17em;color:var(--bad-fg);font:500 13px/1.45 var(--font);white-space:normal;overflow-wrap:anywhere;padding-top:5px}
+.verify-save {align-items:flex-start;scroll-margin-block:15px}
+.verify-save .btn {display:flex;margin-top:10px;min-height:44px}
+@media screen and (max-width:760px) {
+  .staff[data-role=TEACHER] .body-inner .sheet-panel .panel-head {gap:6px;min-height:0;padding:3px 8px;margin-bottom:6px}
+  .staff .sheet-grid .sheet-panel .panel-head h3 {font-size:15px}
+  .staff .sheet-grid .sheet-panel .panel-head .btn {font-size:12px;min-height:44px;padding:4px 7px}
+  .staff .sheet-grid .sheet-panel .score-progress {margin:0 7px 6px}
+  .staff .sheet-grid .score-progress:has([data-tally=invalid]:not([hidden])) svg {display:none}
+  .staff .sheet-grid .score-progress button {padding:3px 2px;min-height:44px}
+  .staff .sheet-grid .sheet-panel .score-review {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1.1fr) minmax(0,1.25fr);gap:4px;padding:0 8px 6px}
+  .staff .sheet-panel .score-review .input-wrap {grid-column:1/3}
+  .staff .sheet-panel .score-review #score-filter {width:100%;grid-column:3/5;min-width:0}
+  .staff .sheet-panel .score-review #search-class {padding-inline:3px;font-size:13px}
+  .staff .sheet-panel .score-review #score-result {font-size:12px;text-align:center;white-space:normal;grid-row:2;grid-column:2/4}
+  .staff .sheet-panel .score-review #clear-class {grid-column:1/-1;grid-row:3}
+  .staff .sheet-panel .score-review #revert-page {grid-row:2;grid-column:4;margin:0;padding-inline:1px;font-size:12px}
+  .staff .sheet-panel .score-review #search-class {grid-row:2;grid-column:1}
+  .staff .sheet-panel .score-review #revert-page:disabled {display:none}
+  .staff .body-inner:has(.sheet-grid) .staff-actions.topbar {margin-bottom:5px}
+  .staff .body-inner:has(.sheet-grid) .sheet-tools {margin-block:7px;gap:4px 7px}
+  .staff .staff-actions #focus-entry .glyph {display:none}
+  .staff .staff-actions .top-actions:has(#focus-entry) {gap:8px}
+  .staff .staff-actions .top-actions:has(#focus-entry) #bulk-top {color:var(--jade);border-color:var(--line);background:var(--card)}
+  .staff .sheet-panel .score-review #score-result:not(:has(+ #revert-page:enabled)) {grid-column:2/-1;text-align:right;padding-right:5px}
+  .staff .sheet-grid .sheet-panel .score-review :is(.input,#search-class,#revert-page) {min-height:44px}
+  .staff .sheet-grid .sheet-panel .score-table .score-input {min-height:44px}
+  .staff .sheet-grid .score-table .score-problem {font-size:12px;min-width:0;max-width:9em}
+  .staff .sheet-panel .score-table .record-state .chip {font-size:12px}
+}
+
+@media screen and (max-width:440px) {
+  .staff .sheet-panel .score-review #revert-page span {display:none}
+}
+
+/* Keep the writing row and the draft actions within thumb reach. */
+@media screen and (max-width:790px) {
+  .shell.staff .staff-actions :is(.top-actions .btn,.context-trigger),
+  .shell.staff .body-inner .workspace-tabs button,
+  .staff .sheet-tools :is(#next-unfilled,#group-select),
+  .staff .sheet-grid :is(.expand-score,[data-note]),
+  .staff .foot-actions :is(#ws-save,#ws-confirm),
+  .shell.staff #grade-board #board-reset,
+  .shell.staff[data-view=directory] :is(#stu-search,#page-next,#page-prev,#del-class),
+  .shell.staff :is(.directory-table,.member-table) tr.row-hover .btn.text {min-height:44px}
+  .shell.staff .directory-table tr.row-hover td.student-row-actions {gap:12px}
+  .shell.staff .body-inner:has(.sheet-grid) {padding-top:6px}
+  .shell.staff .body-inner:has(.sheet-grid) .topbar {margin-bottom:0}
+  .shell.staff .body-inner:has(.sheet-grid)>.page-intro.chapter {min-height:42px;padding-block:4px}
+  .staff .body-inner:has(.sheet-grid) .sheet-tools {margin-block:5px}
+  .staff .body-inner .sheet-tools #group-select,.staff .sheet-panel .score-review .input {font-size:16px}
+  .staff .sheet-panel .score-table tr[data-row] {scroll-margin-block:10px}
+  .shell.staff .sheet-panel .score-progress button {font-size:12px}
+  .staff .footbar:has(#ws-save) {padding-block:5px}
+  .staff #catalog-results .course-card :is(.edit-cover,[data-catalog-delete]),
+  .shell.staff .catalog-toolbar .view-switch button[data-catalog-view] {min-width:44px;min-height:44px}
+  .staff #catalog-results .course-card .course-open {min-height:44px}
+  .staff #catalog-results .course-card footer {gap:8px;padding-block:6px}
+  .staff #catalog-results .course-card .course-counts {margin-right:0}
+  .staff .catalog-summary .metric-link {display:inline-flex;align-items:center;justify-content:center;min-height:44px}
+  .staff .catalog-summary .stat-card {padding-block:4px}
+  .shell.staff .body-inner .catalog-toolbar {gap:8px}
+  .shell.staff #grade-board .board-toolbar .board-field input.input,
+  .shell.staff .catalog-toolbar .catalog-search input.input {font-size:16px}
+  .shell.staff .catalog-toolbar .view-switch {padding:0;gap:4px}
+  .shell.staff .catalog-toolbar .select-label select.input {padding-right:22px;font-size:14px}
+  .shell.staff #grade-board .shan-overview {margin-bottom:12px}
+  .shell.staff #grade-board .board-notice:empty {margin:0}
+  .shell.staff #grade-board .board-toolbar {margin-bottom:4px}
+  .shell.staff #grade-board .board-range {min-height:28px}
+  .shell.staff #grade-board .board-caption {margin-block:2px 10px}
+  .staff .footbar:has(#ws-save) .foot-actions {gap:8px}
+}
+@media screen and (max-width:540px) {
+  .shell.staff .body-inner .catalog-toolbar .catalog-search {margin-right:108px}
+  .shell.staff .body-inner .catalog-toolbar .select-label select.input {padding-inline:5px 18px;font-size:13px}
+}
+@media screen and (max-width:370px) {
+  .staff .foot-actions :is(#ws-save,#ws-confirm) .glyph {display:none}
+  .staff .foot-actions :is(#ws-save,#ws-confirm) {padding-inline:10px}
+  .staff .sheet-tools #next-unfilled {padding-inline:8px}
+  .staff .sheet-panel .score-review .input-wrap input {padding-inline:27px 3px}
+  .staff .sheet-panel .score-review .input-wrap .glyph {left:5px;width:16px}
+  .staff .sheet-panel .score-review select.input {padding-left:6px;padding-right:20px}
+}
+@media screen and (pointer:coarse) and (min-width:761px) {
+  .shell.staff .sheet-grid .score-table .score-input {min-height:44px;font-size:18px}
+  .shell.staff :is(.sheet-panel,.sheet-tools,.staff-actions,.foot-actions) :is(.btn,.input,.context-trigger),
+  .shell.staff .sheet-tools #next-unfilled,
+  .shell.staff .sheet-grid .score-review #focus-entry {min-height:44px}
+}
+@media screen and (pointer:coarse) and (min-width:791px) and (max-width:960px) and (max-height:520px) {
+  .shell.staff .scholar-head {margin-inline:12px;min-height:50px;gap:6px}
+  .shell.staff .scholar-head .brand span {display:none}
+  .shell.staff .scholar-head .rail {gap:8px}
+  .shell.staff .scholar-head .rail > :is(a,button) {font-size:14px;letter-spacing:0;min-height:44px}
+  .shell.staff .scholar-head .scholar-tools {gap:0}
+  .shell.staff .scholar-head .scholar-tools > :is(a,button) {min-height:44px;min-width:44px}
+  .shell.staff .body-inner:has(.sheet-grid) {padding-top:6px}
+  .shell.staff .body-inner:has(.sheet-grid) .staff-actions {margin-bottom:2px}
+  .shell.staff .staff-actions:has(#focus-entry) .meta {display:none}
+  .shell.staff .body-inner:has(.sheet-grid) > .page-intro.chapter {min-height:44px;padding-block:4px}
+  .shell.staff .body-inner:has(.sheet-grid) .sheet-tools {margin-block:5px}
+  .shell.staff .footbar:has(#ws-save) {min-height:50px;padding-block:3px}
+}
+/* Split the keypad from identity and confirmation on a short landscape screen. */
+@media screen and (max-height:520px) and (min-width:540px) {
+  body:has(.shell) .rapid-panel.modal-mask {
+    width:min(720px,calc(100% - 24px));max-height:calc(100dvh - 16px);border-radius:12px
+  }
+  body:has(.shell) .rapid-panel .modal {
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);
+    grid-template-rows:auto 4px auto auto 1fr auto;column-gap:16px;padding:0 14px 12px
+  }
+  .rapid-panel .modal header {grid-area:1/1/2/-1;margin-inline:-14px;padding:8px 14px}
+  .rapid-panel .rapid-track {grid-area:2/1/3/-1;margin-inline:-14px}
+  .rapid-panel .rapid-current {grid-area:3/1;margin-top:12px}
+  .rapid-panel .rapid-current strong {font-size:18px;overflow-wrap:anywhere}
+  .rapid-panel #rapid-value {height:50px;font-size:26px}
+  .rapid-panel #rapid-status {grid-area:4/1;padding-block:6px}
+  .rapid-panel .modal p {grid-area:5/1;align-self:center;margin:4px 0 10px}
+  .rapid-panel .modal p span {display:none}
+  .rapid-panel footer {grid-area:6/1}
+  .rapid-panel .rapid-keys {grid-area:3/2/6/3;gap:6px;margin:10px 0 6px}
+  .rapid-panel .rapid-nav {grid-area:6/2;gap:6px;margin:0}
+}
+@media screen and (max-height:340px) and (min-width:540px) {
+  .rapid-panel .modal header {padding-block:4px}
+  .rapid-panel .rapid-keys {gap:4px;margin-block:6px 4px}
+  .rapid-panel .modal p {margin:0 0 4px}
+}
+@media screen and (max-width:960px), screen and (pointer:coarse) {
+  .rapid-panel .modal footer .btn {min-height:44px}
+  .rapid-panel .modal header {background:var(--jade);color:var(--paper)}
+  .rapid-panel .modal header :is(h3,span,.glyph) {color:inherit}
+  .rapid-panel .rapid-track i {background:var(--accent)}
+  .rapid-panel .rapid-current strong {overflow-wrap:anywhere}
+  .rapid-panel .rapid-keys button:enabled:active {background:var(--wash);border-color:var(--jade)}
+}
+
+/* A four-row roster still fits when the search tools open on taller phones.
+   Very short landscape screens already have a jump directly to the table. */
+@media screen and (max-width:600px) {
+  .shell.staff .sheet-panel .score-table tr[data-row]:not([hidden]) {padding-block:6px}
+}
+@media screen and (min-width:601px) {
+  .shell.staff .sheet-panel .score-table thead th {padding-block:4px}
+  .shell.staff .sheet-panel .score-table tr[data-row] td {padding-block:4px}
+  .shell.staff .sheet-panel .score-table .score-input {min-height:44px}
+  .shell.staff .sheet-panel #page-review {gap:6px;padding:0 10px 6px}
+  .shell.staff .sheet-panel #page-review #revert-page:disabled {display:none}
+}
+@media screen and (min-width:601px) and (max-width:790px) {
+  .shell.staff .sheet-grid .sheet-panel .panel-head {padding-block:2px;min-height:0;margin-bottom:4px}
+  .shell.staff .body-inner:has(.sheet-grid) > .workspace-tabs {margin-bottom:6px}
+  .shell.staff .sheet-panel #page-review {display:flex;align-items:center;flex-wrap:wrap}
+  .shell.staff .sheet-panel #page-review .input-wrap {flex:1;min-width:128px}
+  .shell.staff .sheet-panel #page-review #score-filter {width:132px}
+}
+/* Pair the page counts with their actions instead of stacking two toolbars. */
+@media screen and (min-width:791px) {
+  .shell.staff:has(.sheet-grid) .scholar-head {min-height:clamp(54px,8vh,78px)}
+  .shell.staff .body-inner:has(.sheet-grid) {padding-top:clamp(6px,4vh - 22px,20px)}
+  .shell.staff .body-inner:has(.sheet-grid) > .staff-actions {margin-bottom:clamp(0px,5vh - 35px,18px)}
+  .shell.staff[data-view=courses] .body-inner:has(.sheet-grid) > .page-intro.chapter {
+    min-height:clamp(44px,8vh,70px);padding-block:3px
+  }
+  .shell.staff .body-inner:has(.sheet-grid) .workspace-tabs {margin-bottom:6px}
+  .shell.staff .body-inner:has(.sheet-grid) .sheet-tools {margin-block:6px}
+  .shell.staff .sheet-grid .sheet-panel {display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start}
+  .shell.staff .sheet-grid .sheet-panel > * {grid-column:1/-1}
+  .shell.staff .sheet-grid .sheet-panel .panel-head {grid-row:1;grid-column:2;min-height:0;padding:6px 10px;margin:0;border:0}
+  .shell.staff .sheet-grid .sheet-panel .panel-head h3 {position:absolute;clip-path:inset(50%);overflow:hidden;width:1px;height:1px}
+  .shell.staff .sheet-grid .sheet-panel #page-tallies {grid-row:1;grid-column:1;margin:6px 0 6px 10px;padding:2px}
+  .shell.staff .sheet-grid .sheet-panel #page-tallies button {min-height:44px;padding:2px}
+}
+.shell.staff .sheet-panel #sheet-filters {display:none}
+@media screen and (max-width:519px),
+       screen and (max-width:790px) and (min-height:481px) {
+  .shell.staff .sheet-panel .panel-head h3 {
+    position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap
+  }
+  .shell.staff .sheet-panel #sheet-filters {display:inline-flex;color:var(--jade);gap:7px}
+  .shell.staff .sheet-panel #sheet-filters::after {
+    content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)
+  }
+  .shell.staff .sheet-panel #sheet-filters[aria-expanded=true]::after {transform:rotate(225deg)}
+  .shell.staff .sheet-panel:has(#sheet-filters[aria-expanded=false]) :is(#page-review,#page-tallies) {display:none}
+}
+
+/* Match the 600px directory card breakpoint in chapters.css. */
+@media screen and (min-width:601px) and (pointer:coarse) {
+  .shell.staff[data-view=directory] :is(#stu-search,#page-next,#page-prev,#del-class),
+  .shell.staff :is(.directory-table,.member-table) tr.row-hover .btn.text {min-height:44px;min-width:44px}
+  .shell.staff[data-view=directory] #stu-search {font-size:16px}
+  .shell.staff .directory-table tr.row-hover td.student-row-actions {width:136px;padding-inline:6px}
+  .shell.staff .directory-table [data-del-student] {margin-inline-start:10px}
+  .shell.staff .directory-table [data-transfer-student] {background:var(--wash);color:var(--jade)}
+  .shell.staff .directory-table tr.row-hover .btn.danger {background:color-mix(in srgb,var(--bad-bg) 50%,var(--card))}
+}
+.shell.staff #jump-scores {display:none}
+@media screen and (min-width:520px) and (max-width:960px) and (max-height:480px) {
+  .shell.staff .staff-actions #jump-scores {display:inline-flex;min-height:44px;color:var(--jade)}
+  .shell.staff .sheet-panel .score-table {scroll-margin-block:4px}
+}
+
+.staff .published-guide {display:none}
+.staff .published-actions {display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap}
+.staff .published-actions :is(a,button) {
+  color:var(--jade);padding:2px 0;display:inline-flex;align-items:center;
+  min-height:36px;font:500 14px/1.4 var(--font);white-space:nowrap
+}
+.staff .published-actions a {text-underline-offset:4px}
+.staff #draft-indicator {font-variant-numeric:tabular-nums;line-height:1.4;white-space:normal}
+.staff #draft-indicator[data-stage=check] {color:var(--bad-fg)}
+.staff .score-conflict [data-overlap] {background:var(--wash)}
+.staff .score-conflict [data-overlap] td:last-child {font-weight:700;color:var(--jade)}
+@media screen and (min-width:601px) {
+  .staff .sheet-panel .score-table.is-locked thead th:nth-child(1) {width:21%}
+  .staff .sheet-panel .score-table.is-locked thead th:nth-child(2) {width:18%}
+  .staff .sheet-panel .score-table.is-locked thead th:nth-child(5) {width:30%}
+}
+@media screen and (max-width:790px), screen and (pointer:coarse) {
+  .staff .published-actions :is(a,button) {min-height:44px}
+}
+@media screen and (max-width:760px) {
+  .shell.staff[data-view=courses] .body-inner .sheet-tools {
+    display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:auto auto;gap:0 8px;
+    margin-block:6px 8px
+  }
+  .shell.staff[data-view=courses] .body-inner .sheet-tools:has(#next-unfilled) {
+    grid-template-columns:minmax(0,1fr) auto auto auto
+  }
+  .shell.staff[data-view=courses] .sheet-tools #group-select {grid-area:1/1/3/2;width:100%!important;max-width:100%;min-width:0}
+  .shell.staff[data-view=courses] .sheet-tools .chip {
+    grid-area:1/2;justify-self:center;background:none;padding:0;min-height:0;line-height:1.35;font-size:12px
+  }
+  .shell.staff[data-view=courses] .sheet-tools .chip::before {display:none}
+  .shell.staff[data-view=courses] .sheet-tools .muted {grid-area:2/2;justify-self:center;margin:0;font-size:12px}
+  .shell.staff[data-view=courses] .sheet-tools .sheet-completion {
+    grid-area:1/3/3/4;text-align:center;font-size:12px;padding:0 0 3px;line-height:1.45
+  }
+  .staff .sheet-tools .sheet-completion strong {display:block;margin:0;font-size:13px}
+  .shell.staff[data-view=courses] .sheet-tools #next-unfilled {
+    grid-area:1/4/3/5;min-width:44px;gap:0;padding-inline:6px
+  }
+  .shell.staff .sheet-tools :is(.chip,.muted)>span {
+    position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap
+  }
+}
+@media screen and (max-width:600px) {
+  .staff .published-guide {display:inline}
+  .staff .published-actions {gap:0 16px;justify-content:flex-end}
+  .shell.staff .sheet-panel .score-table.is-locked tr:has([aria-expanded=true]) td.mono {grid-area:2/1/3/-1}
+  .shell.staff .sheet-panel .score-table.is-locked td:nth-child(5) {grid-area:3/1/4/-1}
+}
+@media screen and (max-width:370px) {
+  .shell.staff .sheet-tools #next-unfilled span {
+    position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap
+  }
+  .shell.staff[data-view=courses] .sheet-tools #group-select {font-size:14px;padding-left:6px;padding-right:18px}
+}
+@media screen and (max-width:670px) and (max-height:685px) {
+  .shell.staff .body-inner:has(#grade-board) {padding-top:6px}
+  .shell.staff #grade-board {
+    & .shan-overview {margin-bottom:8px}
+    & .shan-overview .intro-line {min-height:0}
+    & .board-welcome {padding-block:4px}
+    & .board-welcome .eyebrow, & #queue-section .board-caption {display:none}
+    & .board-welcome h1 {font-size:23px;margin:0 0 4px}
+    & .board-actions {row-gap:6px}
+    & #board-lesson:not([hidden]) {margin-top:2px;line-height:1.35}
+    & #board-stats .metric {padding-block:7px}
+    & #board-stats .metric dd {margin:2px 0 0}
+    & #queue-section .section-head {margin-block:0}
+    & #queue a {padding-block:6px;row-gap:4px}
+  }
+  .shell.staff .body-inner:has(.sheet-grid) .workspace-tabs {margin-bottom:6px}
+  .shell.staff .body-inner .published-notice {margin-block:6px;padding:6px 8px;line-height:1.45;font-size:12px}
+  .shell.staff .body-inner:has(.score-table.is-locked) .sheet-tools {margin-block:6px}
 }

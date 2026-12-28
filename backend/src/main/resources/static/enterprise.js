@@ -146,7 +146,10 @@ const Enterprise = (() => {
 
   function recover() {
     app.innerHTML = authLayout(`<h2>找回口令</h2>
-      <p class="auth-sub">输入已保存的恢复码。学生和教师如已遗失，可携本人证件到教务处核验，领取 15 分钟有效的临时恢复码。</p>
+      <p class="auth-sub">输入一次性恢复码和新口令，重设后需重新登录。</p>
+      <details class="recovery-help"><summary>恢复码遗失或过期了？</summary>
+        <p>学生和教师可携本人证件到教务处核验，领取 15 分钟有效的临时恢复码。过期后请重新领取。</p>
+      </details>
       <form id="recover-form">
         <div class="field"><label for="recover-login">登录名</label><input class="input" id="recover-login" autocomplete="username" required maxlength="128"></div>
         <div class="field"><label for="recover-code">恢复码</label><input class="input" id="recover-code" autocomplete="off" type="password" placeholder="32 位，可带连字符" required maxlength="128"></div>
@@ -176,7 +179,17 @@ const Enterprise = (() => {
         form.reset();
         go('#/login', {securityNotice:'口令已重设，原恢复码和全部会话已失效。请重新登录并生成新的恢复码。'});
       } catch (error) {
-        if (view.current()) { submit.disabled = false; message(status, error.message, true); }
+        if (view.current()) {
+          submit.disabled = false;
+          message(status, error.message, true);
+          if (error.error==='RECOVERY_INVALID') {
+            const code=form.querySelector('#recover-code');
+            form.previousElementSibling.open=true;
+            code.value='';
+            code.focus();
+          }
+          status.scrollIntoView({block:'nearest'});
+        }
       }
     };
   }

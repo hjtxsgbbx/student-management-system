@@ -386,7 +386,7 @@ python -X utf8 tools/demo.py
 mvn test
 ```
 
-**452 个用例定义**，分 43 个测试类。DirectoryApiTest、DirectoryOperationsTest、AccountRecoveryTest、AssistedRecoveryTest 和 RosterContentionTest 的 9 组参数化展开后共运行 474 项。
+**454 个用例定义**，分 43 个测试类。DirectoryApiTest、DirectoryOperationsTest、AccountRecoveryTest、AssistedRecoveryTest 和 RosterContentionTest 的 9 组参数化展开后共运行 476 项。
 
 | 测试类 | 用例 | 覆盖 |
 |---|---|---|
@@ -394,7 +394,7 @@ mvn test
 | `AccountRecoveryTest` | 7 | 恢复码轮换、一次性消费、限流与会话撤销 |
 | `BrowserSessionTest` | 4 | 浏览器 Cookie、CSRF 与非浏览器凭据兼容 |
 | `CourseLifecycleTest` | 15 | 教师改课、开课名称、授课交接、跨学期代码、调额、平行班与历史保护 |
-| `CoreTeachingTest` | 9 | 跨入口课程代码唯一、批量预览后冲突、归档、身份锁定、容量与越权、整班暂存与错误定位、审计与学生查询 |
+| `CoreTeachingTest` | 11 | 跨入口课程代码唯一、批量预览后冲突、归档、身份锁定、容量与越权、整班暂存与错误定位、审计与学生查询、公布后更正申请和在途审批限制 |
 | `PortalPagingTest` | 2 | 跨页通知检索、未读计数与学籍查询 |
 | `CampusApiTest` | 8 | 角色隔离、停用、交接、开课、锁定及转班 |
 | `ScheduleApiTest` | 50 | 排课审计追溯、 学校时钟、 时段精度与边界、原教室全部起点、跨周清单、站内送审、申请定位、驳回重提、原申请关联与审批规则变化、调课、教室、请假审批、考勤更正与隐私 |

@@ -88,3 +88,20 @@
 @media (prefers-reduced-motion:reduce) {
   .directory-tools-dialog,.directory-tools-dialog * {animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+/* Short landscape phones need the destination and both actions in the same view. */
+@media screen and (max-width:960px), screen and (pointer:coarse) {
+  .directory-tools-dialog :is(.dt-actions .btn,#directory-transfer-class) {min-height:44px}
+}
+@media screen and (min-width:520px) and (max-height:480px) {
+  .directory-transfer-dialog .directory-tools-panel {padding:12px 16px}
+  .directory-transfer-dialog .dt-heading {margin-bottom:4px}
+  .directory-transfer-dialog .dt-heading :is(.dialog-icon,.dt-eyebrow) {display:none}
+  .directory-transfer-dialog .dt-heading h3 {font-size:19px;margin:0}
+  .directory-transfer-dialog .sub,.directory-transfer-dialog .dt-history {margin:0 0 8px;line-height:1.45}
+  .directory-transfer-dialog .dt-facts {grid-template-columns:1.2fr 1fr;margin-bottom:8px;padding:6px 0}
+  .directory-transfer-dialog .dt-facts>div {grid-template-columns:auto minmax(0,1fr);gap:6px}
+  .modal-mask.directory-transfer-dialog .directory-tools-panel .field {display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;margin:0}
+  .directory-transfer-dialog .field label {margin:0}
+  .modal-mask.directory-transfer-dialog .directory-tools-panel .actions.dt-actions {margin:8px 0 0;padding-top:8px}
+}

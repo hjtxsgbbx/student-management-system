@@ -35,28 +35,18 @@ const OfficeFilters = (() => {
     const offering = shell.querySelector('[data-office=offering]');
     if (!term || !offering) return;
     const values = new FormData(term);
-    const draft = new FormData(offering);
-    const cover = offering.coverSelection.key();
-    const reference = offering.referenceCourse();
+    const drafts = offering.captureDrafts();
+    const mode = offering.elements.mode.value;
     function restore(root) {
       const fields = root.querySelector('[data-office=term]').elements;
       for (const [name,value] of values) fields.namedItem(name).value = value;
       const form = root.querySelector('[data-office=offering]');
-      const f = form.elements;
-      f.mode.value = draft.get('mode');
-      f.mode.onchange();
-      if (f.mode.value === 'archive') {
-        f.ref.value = draft.get('ref');
-        f.ref.onchange();
-      }
-      for (const [name,value] of draft) f.namedItem(name).value = value;
-      f.termId.onchange();
-      if (f.mode.value !== 'archive') form.coverSelection.reset(cover);
+      form.restoreDrafts(drafts,mode);
       const filter = root.querySelector('[data-office-term]');
       filter.scrollIntoView({block:'center',behavior:'instant'});
       filter.focus({preventScroll:true});
     }
-    return {reference, restore};
+    return {drafts, restore};
   }
   function bind({root,tab},d) {
     const controls=root.querySelector('.office-filters');

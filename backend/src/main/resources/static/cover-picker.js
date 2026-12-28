@@ -2,15 +2,15 @@
    Unsaved previews are local. A saved choice always travels with the course. */
 const CoverPicker = (() => {
   'use strict';
-  const {automatic, matches, neutral, choices, jacketArt} = CourseArt;
-  const labels = new Map(choices.map(({id,label})=>[id,label]));
+  let labels;
+  const courseLabels = () => labels ??= new Map(CourseArt.choices.map(({id,label})=>[id,label]));
   const basic = ['atlas','brocade','lattice','cosmos'];
-  const titleOf = key => key.split('.').slice(1).map(id=>labels.get(id)).join(' · ');
-  const allowed = id => labels.has(id) && !neutral(id);
+  const titleOf = key => key.split('.').slice(1).map(id=>courseLabels().get(id)).join(' · ');
+  const allowed = id => courseLabels().has(id) && !CourseArt.neutral(id);
   const primary = key => key.split('.')[1];
 
   function paint(host, course, motion=true) {
-    const art=jacketArt(course);
+    const art=CourseArt.jacketArt(course);
     host.style.setProperty('--cloth',art.color);
     host.innerHTML=art.print;
     host.appendChild(document.createElement('small')).textContent=course.code || '山河学卷';
@@ -25,8 +25,8 @@ const CoverPicker = (() => {
   // A high score is still only a suggestion. Low-confidence names keep the
   // title-seeded pattern. Never supersede a keyword hit or an explicit choice.
   async function suggest(view,name) {
-    const keys=matches(name);
-    const local=automatic(name);
+    const keys=CourseArt.matches(name);
+    const local=CourseArt.automatic(name);
     const result={key:local,related:keys,source:keys.length?'课名匹配':'专属纹样'};
     if (keys.length || !name || Array.from(name.trim()).length>100) return result;
     try {
@@ -63,12 +63,12 @@ const CoverPicker = (() => {
     const preview=get('.course-preview'), panel=get('.cover-options'), combine=get('[data-combine]');
     const save=get('[data-save]'), cancel=get('#cover-cancel'), alert=get('[role=alert]');
     let key=course.coverKey || 'v1.'+CourseArt.describe(course).motif;
-    let recommendation=automatic(course.name), related=matches(course.name);
+    let recommendation=CourseArt.automatic(course.name), related=CourseArt.matches(course.name);
     let overlay=false, useAutomatic=false, busy=false, conflict=false;
     const buttons=new Map();
-    for(const {id,label} of choices){
+    for(const {id,label} of CourseArt.choices){
       const btn=document.createElement('button');
-      const art=jacketArt({...course,coverKey:'v1.'+id});
+      const art=CourseArt.jacketArt({...course,coverKey:'v1.'+id});
       btn.type='button';
       btn.dataset.design=id;
       btn.style.setProperty('--cloth',art.color);
@@ -85,11 +85,11 @@ const CoverPicker = (() => {
       paint(preview,{...course,coverKey:key});
       const main=primary(key), secondary=key.split('.')[2];
       get('[role=status]').textContent=(overlay?'选择副图 · ':'')+titleOf(key);
-      combine.disabled=neutral(main);
+      combine.disabled=CourseArt.neutral(main);
       combine.textContent=overlay?'取消叠加':secondary?'移除副图':'叠加图案';
       combine.setAttribute('aria-pressed',String(overlay||!!secondary));
       for(const [id,btn] of buttons){
-        btn.disabled=overlay && (id===main || neutral(id));
+        btn.disabled=overlay && (id===main || CourseArt.neutral(id));
         btn.setAttribute('aria-pressed',String(id===main || id===secondary));
       }
     }
@@ -169,9 +169,9 @@ const CoverPicker = (() => {
       tools.hidden=host.hidden=nameField.disabled;
       if(host.hidden || !view.current()) return;
       if(savedKey){show(name,savedKey,'沿用上期');return;}
-      const local=automatic(name);
-      show(name,local,neutral(primary(local))?'专属纹样':'课名匹配');
-      if(name && neutral(primary(local))) {
+      const local=CourseArt.automatic(name);
+      show(name,local,CourseArt.neutral(primary(local))?'专属纹样':'课名匹配');
+      if(name && CourseArt.neutral(primary(local))) {
         timer=setTimeout(async()=>{
           if(!view.current() || version!==revision)return;
           const info=await suggest(view,name);
@@ -185,7 +185,7 @@ const CoverPicker = (() => {
       clearTimeout(timer);version++;
       const name=nameField.value.trim();
       if(!name)return;
-      open({name,code:codeField.value.trim(),coverKey:drawnName===name?key:automatic(name)},
+      open({name,code:codeField.value.trim(),coverKey:drawnName===name?key:CourseArt.automatic(name)},
         selected=>{if(view.current() && name===nameField.value.trim())show(name,selected,'已选择');});
     };
     nameField.addEventListener('input',event=>{
@@ -198,7 +198,7 @@ const CoverPicker = (() => {
     return {reset,key(){
       clearTimeout(timer); version++;
       const name=nameField.value.trim();
-      if(name!==drawnName)show(name,automatic(name),'课名配图');
+      if(name!==drawnName)show(name,CourseArt.automatic(name),'课名配图');
       return key;
     }};
   }

@@ -25,7 +25,7 @@
       maxlength="500" rows="3" required></textarea></label>`;
   const button = text => `<button class="btn primary" type="submit">${text}</button>`;
   const scoreField = (name, title, value = '', required = false, step = '0.1') =>
-    `<input class="input rs-score" type="number" min="0" max="100" step="${step}" name="${name}"
+    `<input class="input rs-score" type="number" inputmode="${step==='1'?'numeric':'decimal'}" min="0" max="100" step="${step}" name="${name}"
        aria-label="${title}" value="${value ?? ''}" ${required ? 'required' : ''}>`;
 
   async function submit(ctx, form, fn, resolved = null) {
@@ -105,11 +105,16 @@
         const preview = await ctx.api('GET',base+'/changes/'+encodeURIComponent(form.dataset.id)+'/impact');
         if (!current()) return;
         panel.innerHTML = impactPanel(preview,ctx.esc);
+        if (['score','earned','status','points'].some(k=>preview.before[k]!==preview.after[k])) {
+          const next=panel.querySelector('[data-after]');
+          next?.classList.add('rs-changed');
+          Ink.whenVisible(next,[{opacity:.4},{opacity:1}],240,'version');
+        }
         // A decision for another student can advance this sheet while the
         // reviewer keeps a draft. Display the version just reviewed.
         form.closest('.rs-record').querySelector('[data-sheet-version]').textContent = 'V' + preview.version;
         previews.set(form,preview);
-        approve.disabled = false;
+        approve.disabled = !!Store.me.coreTeaching;
       } catch (error) {
         if (current() && error.status === 409) {
           try {
@@ -134,7 +139,7 @@
     host.addEventListener('toggle',event=>{
       const form = event.target.querySelector('[data-action=decide]');
       if (!form) return;
-      if (event.target.open) load(form);
+      if (event.target.open && !form.querySelector('[data-recheck-preview]')) load(form);
       else invalidate(form);
     },true);
     return {previews,load,invalidate};
@@ -159,7 +164,7 @@
       const pending = history.find(r => r.status === 'PENDING');
       const eligible = g.score == null ? ['ABSENT', 'DEFERRED'].includes(g.parts?.examState)
         ? [g.parts.examState === 'DEFERRED' ? 'DEFERRED_EXAM' : 'MAKEUP'] : ['SUPPLEMENT'] : g.score < 60 ? ['MAKEUP', 'RETAKE', 'CORRECTION'] : ['CORRECTION'];
-      const options = eligible.filter(kind => belongs({kind}));
+      const options = Store.me.coreTeaching ? [] : eligible.filter(kind => belongs({kind}));
       const actionable = (admin && pendingHere(pending)) || (teacher && (open || (options.includes('SUPPLEMENT') && !pending)));
       const hasCase = events.length > 0 || review.length > 0 ||
         (attempts && ['ABSENT', 'DEFERRED'].includes(g.parts?.examState));
@@ -176,7 +181,8 @@
     root.innerHTML = `<section class="edu-card rs-panel">
       <h2>${attempts ? '考次与有效成绩' : '成绩复核与变更'}</h2>
       ${termId ? `<p>${e(details[0].g.termTitle)} · <a href="#/campus/${ctx.tab}">查看全部学期</a></p>` : ''}
-      <p>${attempts ? '缺考、缓考不计零分。未通过可补考或重修，缺考可补考。缓考核分按首次考试记载。以最近一次获批的成绩为准。'
+      <p>${Store.me.coreTeaching ? '基础教学模式下，成绩公布后永久只读。师生仍可申请复核和答复。'
+        : attempts ? '缺考、缓考不计零分。未通过可补考或重修，缺考可补考。缓考核分按首次考试记载。以最近一次获批的成绩为准。'
         : '复核答复不改变分数。成绩更正与缺分补录由任课教师申请，教务批准后生效。'}</p>
       <div class="edu-toolbar">
         <input type="search" class="input" aria-label="查找成绩" placeholder="${student ? '课程名称、代码' : '课程、班级、学号或姓名'}">
@@ -207,9 +213,12 @@
             <div class="edu-toolbar"><label><span>申请类型</span><select class="input" name="kind">
               ${options.map(k => option(k, label[k])).join('')}</select></label>
               <label><span>申请分数</span>${scoreField('score', '申请分数', '', true)}</label></div>
-            ${editor('reason','变更依据')}${button('提交教务审批')}</form>` : '';
+            ${editor('reason','变更依据')}
+            <div class="rs-proposal">${e(g.studentName)} · ${e(g.sno)}<br>当前 ${state(g)} · 拟改为 <output>待填写</output>
+              <small>教务批准后才会更新有效成绩，驳回则保留原记录。</small></div>
+            ${button('提交教务审批')}</form>` : '';
       return `<details class="rs-record" ${admin?'name="decision"':''} data-index="${i}">
-        <summary><span><strong>${e(courseLabel(g))}</strong>
+        <summary data-ink-key="${e(key(g))}"><span><strong>${e(courseLabel(g))}</strong>
         <small>${e(g.subjectCode)} · ${e(g.termTitle)}${student ? '' : ' · ' + e(g.className)}</small></span>
         ${student ? '' : `<span>${e(g.studentName)}<small>${e(g.sno)}</small></span>`}
         ${notice ? `<span class="edu-tag">${notice}</span>` : ''}
@@ -225,7 +234,7 @@
             <small>复核时 ${num(r.original)} 分 · ${e(time(r.requestedAt))}</small><p>${e(r.question)}</p>
             ${r.reply ? `<small>教师答复 · ${e(time(r.repliedAt))}</small><p>${e(r.reply)}</p>`
               : teacher ? `<form class="edu-form" data-action="reply" data-id="${e(r.id)}">
-                ${editor('reply','复核答复')}${button('答复学生')}</form>` : '<span class="edu-tag">等待教师答复</span>'}
+                ${editor('reply','复核答复')}<small>答复不会改变已公布的分数。</small>${button('答复学生')}</form>` : '<span class="edu-tag">等待教师答复</span>'}
             </div>`).join('')}
           ${events.map(d => `<div class="rs-entry">
             <strong>${label[d.kind]} · ${label[d.status]}　${d.original == null ? (missed ? label[g.parts.examState] : '缺分') : num(d.original)} 调整为 ${num(d.proposed)}</strong>
@@ -236,7 +245,7 @@
               : admin ? `<form class="edu-form" data-action="decide" data-id="${e(d.id)}">
                   <section class="rs-impact" aria-live="polite" aria-label="审批影响"></section>
                   ${editor('decision','审批意见')}<div class="edu-toolbar">
-                  <button class="btn primary" type="submit" value="approve" disabled>批准并生效</button>
+                  <button class="btn primary" type="submit" value="approve" disabled ${Store.me.coreTeaching?'hidden':''}>批准并生效</button>
                   <button class="btn ghost" type="submit" value="reject">驳回</button></div></form>` : ''}
             ${retained.has(d.id) ? `<div role="alert">这份申请已处理。以下意见仅在本页保留，请与批复核对。
               <p>${e(retained.get(d.id))}</p>
@@ -310,7 +319,7 @@
       host.scrollTop = 0;
       pager.querySelector('[data-list-page]:enabled')?.focus({preventScroll:true});
     };
-    const linkedStudent = admin && params.get('sheet') && params.get('student');
+    const linkedStudent = (admin || teacher) && params.get('sheet') && params.get('student');
     // Keep the current URL while other drafts own this view. The next full
     // read must retire the original deep link even if another row finishes last.
     let resolvedTarget = null;
@@ -320,8 +329,8 @@
     const selected = rows(1, focus);
     if (selected) {
       selected.open = true;
-      selected.scrollIntoView({block:'nearest'});
-    } else if (linkedStudent) toast('该记录已更新，请重新核对。');
+      selected.scrollIntoView({block:teacher ? 'start' : 'nearest'});
+    } else if (linkedStudent) ctx.toast('该记录已更新，请重新核对。',true);
     if (admin) {
       host.addEventListener('click', async event => {
         const clear = event.target.closest('[data-clear-note]');
@@ -353,8 +362,11 @@
         }
       };
     }
-    search.addEventListener('input', () => rows());
-    filter.addEventListener('change', event => rows(event.detail?.page));
+    search.addEventListener('input', event => {
+      if (event.isComposing) rows();
+      else Ink.rearrange(host,()=>rows());
+    });
+    filter.addEventListener('change', event => Ink.rearrange(host,()=>rows(event.detail?.page)));
 
     // A request or reply may be newer even at the same grade version. These
     // histories only grow, and a decision or reply cannot be taken back.
@@ -480,7 +492,11 @@
         // Another read may already have replaced this row. Other records in
         // this response can still contain decisions made in the meantime.
         mergeRecords(fresh);
-        if (approved) records.get(i)?.querySelector('.rs-value').classList.add('approved-score');
+        if (approved && changes.some(d=>d.id===id && d.status==='APPROVED')) {
+          const score=records.get(i)?.querySelector('.rs-value');
+          score?.classList.add('approved-score');
+          Ink.cue(score,[{opacity:.35,translate:'0 -4px'},{opacity:1,translate:'0 0'}],240,'approval');
+        }
       } catch (error) {
         if (!root.isConnected || records.get(i) !== row) return;
         row.querySelector('.rs-value').textContent = '待核对';
@@ -492,6 +508,11 @@
       }
     }
 
+    host.addEventListener('input', event => {
+      const score = event.target;
+      if (score.name !== 'score' || score.form?.dataset.action !== 'propose') return;
+      score.form.querySelector('output').textContent = score.validity.valid ? num(score.value) : '待填写';
+    });
     host.addEventListener('submit', event => {
       event.preventDefault();
       const form = event.target;
@@ -589,10 +610,12 @@
                   error = new Error(error.message + '。未能核实审批结果。' + readError.message);
                 }
               }
-              if (lost) {
+              if (lost || (approve && error.status === 409)) {
                 const panel = form.querySelector('.rs-impact');
-                panel.innerHTML = '<p role="alert">审批结果尚未核实。请重新核对预览，若申请已处理，请刷新查看结果。</p>' +
-                  '<button type="button" class="btn ghost">重新核对预览</button>';
+                const warning = lost ? '审批结果尚未核实。请重新核对预览，若申请已处理，请刷新查看结果。'
+                  : '原预览已失效。请重新核对成绩和学分变化，再决定是否批准。';
+                panel.innerHTML = `<p role="alert">${warning}</p>
+                  <button type="button" data-recheck-preview class="btn ghost">重新核对预览</button>`;
                 panel.querySelector('button').onclick = () => decisions.load(form);
               }
               throw error;
@@ -743,18 +766,21 @@
         return;
       }
       host.innerHTML = `<form class="edu-form rs-draft">
-        <p>权重合计须为 100%。有权重的分项都要填，零分有效，总分四舍五入到一位小数。缺考或缓考时请清空期末分。</p>
-        ${!g.weights ? '<p>首次使用会把原草稿总分带入期末列。请核对后再暂存全班分项。</p>' : ''}
+        <details class="rs-rules"><summary>计分规则 · 缺考或缓考请清空期末分</summary>
+          <p>权重合计须为 100%。正考时，有权重的分项都要填，零分有效，总分四舍五入到一位小数。缺项可暂存，补齐后再公布。</p>
+        </details>
+        ${!g.weights ? '<small>原草稿总分已带入期末列，请核对后暂存。</small>' : ''}
         <div class="edu-toolbar">
           ${parts.map(([key,title]) => `<label><span>${title}权重 %</span>${scoreField(key, title+'权重', weights[key], true, '1')}</label>`).join('')}
           <output class="edu-tag" aria-live="polite"></output>
+          <button type="button" class="btn ghost" data-first-issue hidden>定位首个问题</button>
         </div>
-        ${table(['学生','考试状态','实训','平时','期末','预计总分'], rows.map(r => `<tr>
-          <td>${e(r.studentName)}<small>${e(r.sno)}</small></td>
-          <td><select class="input" aria-label="${e(r.studentName)}考试状态" name="examState">
+        ${table(['学生','考试状态','实训','平时','期末','预计总分'], rows.map((r,i) => `<tr>
+          <td>${e(r.studentName)}<small id="rs-sno-${i}">${e(r.sno)}</small></td>
+          <td><select class="input" aria-label="${e(r.studentName)}考试状态" aria-describedby="rs-sno-${i}" name="examState">
           ${['REGULAR','ABSENT','DEFERRED'].map(k => option(k, label[k], r.parts?.examState === k)).join('')}</select></td>
           ${parts.map(([k,t]) => `<td>${scoreField(k, e(r.studentName)+t, !r.parts && k === 'exam' ? r.score : r.parts?.[k])}</td>`).join('')}
-          <td><output></output></td></tr>`))}
+          <td><output id="rs-total-${i}"></output></td></tr>`))}
         <div class="edu-toolbar">${button('暂存全班分项')}
         <button type="button" class="btn" data-publish disabled>公布本班成绩</button>
         <small>已存版本 ${g.version} · 暂存后核对无误再公布</small></div>
@@ -763,9 +789,18 @@
       const publish = form.querySelector('[data-publish]');
       const inputs = [...form.querySelectorAll('.edu-toolbar input')];
       const total = form.querySelector('.edu-toolbar output');
+      const locate = form.querySelector('[data-first-issue]');
+      let firstIssue;
+      locate.onclick = () => {
+        firstIssue?.focus({preventScroll:true});
+        firstIssue?.scrollIntoView({block:'center'});
+      };
       const fields = [...form.querySelectorAll('tbody tr')].map(tr => ({
         state:tr.querySelector('select'), scores:tr.querySelectorAll('input'), projected:tr.querySelector('output')
       }));
+      fields.forEach(({scores},i) => {
+        for (const input of scores) input.setAttribute('aria-describedby', 'rs-sno-'+i+' rs-total-'+i);
+      });
       function read(container) {
         return Object.fromEntries([...container].map(input => [input.name, input.value === '' ? null : Number(input.value)]));
       }
@@ -788,26 +823,33 @@
         const draft = snapshot();
         const validWeights = inputs.every(input => input.validity.valid);
         const sum = validWeights ? Object.values(draft.weights).reduce((n, w) => n+w, 0) : 0;
-        const summary = validWeights ? '合计 ' + sum + '%' : '各项须填 0 至 100 的整数';
+        const delta = sum < 100 ? '，还差 ' + (100-sum) + '%' : sum > 100 ? '，超出 ' + (sum-100) + '%' : '';
+        const summary = validWeights ? '合计 ' + sum + '%' + delta : '各项须填 0 至 100 的整数';
         if (total.textContent !== summary) total.textContent = summary;
         total.classList.toggle('is-balanced', sum === 100);
         total.style.setProperty('--amount', Math.max(0, Math.min(sum, 100)) + '%');
         inputs.forEach(input => input.style.setProperty('--weight', (input.validity.valid ? input.value : 0) + '%'));
-        let complete = sum === 100;
+        firstIssue = sum === 100 ? null : inputs.find(input=>!input.validity.valid) || inputs[0];
         draft.rows.forEach((row,i) => {
-          const missing = parts.some(([key]) => draft.weights[key] > 0 && row[key] == null);
           const exempt = row.examState !== 'REGULAR';
-          if ((missing && !exempt) || (exempt && row.exam != null)) complete = false;
+          const scores = fields[i].scores;
+          const invalid = [...scores].find(input=>!input.validity.valid);
+          const missing = exempt ? [] : parts.filter(([key])=>draft.weights[key]>0 && row[key]==null);
+          const clearExam = exempt && row.exam != null;
+          firstIssue ||= invalid || (clearExam ? scores[2] : missing.length ? scores[parts.indexOf(missing[0])] : null);
           const weighted = parts.reduce((n,[k]) => n + Math.round(row[k] * 10) * draft.weights[k], 0);
-          const projected = exempt ? label[row.examState]
-            : missing || sum !== 100 ? '待补齐' : num(Math.round(weighted / 100) / 10);
+          const projected = invalid ? '请填 0 至 100 的分数，最多一位小数' :
+            clearExam ? '请清空期末分' : exempt ? label[row.examState] :
+            sum!==100 ? '请核对权重' : missing.length ? '缺' + missing.map(([,title])=>title).join('、') : num(Math.round(weighted / 100) / 10);
+          fields[i].projected.classList.toggle('rs-problem', !!(invalid || clearExam || missing.length));
           // Keep the full-class validation, but leave unchanged outputs alone.
           if (fields[i].projected.textContent !== projected) fields[i].projected.textContent = projected;
         });
         const changed = initial !== JSON.stringify(draft);
         if (changed) drafts.set(g.sheetId, {initial, draft, roster:rows});
         else drafts.delete(g.sheetId);
-        publish.disabled = !g.weights || !complete || changed || !!unfinished();
+        locate.hidden = !firstIssue;
+        publish.disabled = !g.weights || !!firstIssue || changed || !!unfinished();
       }
       recalc();
       form.addEventListener('input', recalc);
@@ -945,7 +987,36 @@
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
 
-  async function transcript(ctx, selected, archived) {
+  function courseChanges(before, after) {
+    // An archived line contains the subject code and class, but no internal course ID.
+    // Never merge parallel classes just because they share a display name.
+    const index=rows=>{
+      const occurrences=new Map();
+      return new Map(rows.map(c=>{
+        const pair=JSON.stringify([c.subjectCode,c.className]);
+        const n=occurrences.get(pair)||0;
+        occurrences.set(pair,n+1);
+        return [pair+'#'+n,c];
+      }));
+    };
+    const old=index(before.courses), next=index(after.courses);
+    const changes=[];
+    for (const id of new Set([...old.keys(),...next.keys()])) {
+      const a=old.get(id), b=next.get(id);
+      const fields=[];
+      if (!a || !b) fields.push(!a?'新增课程':'此版本未列出');
+      else {
+        for (const [key,title,fmt] of [['score','分数',num],['credits','学分',num],
+            ['attempts','有效考次',n=>'第 '+n+' 次'],['state','考核',s=>label[s]||s]]) {
+          if (a[key]!==b[key]) fields.push(title+' '+fmt(a[key])+' → '+fmt(b[key]));
+        }
+      }
+      if (fields.length) changes.push({course:b||a,fields});
+    }
+    return changes;
+  }
+
+  async function transcript(ctx, selected, archived, previousBaseline) {
     const {root, api, esc:e} = ctx;
     const {student, terms, versions, progress:p} = await api('GET', base + '/transcript');
     if (!ctx.active()) return;
@@ -985,6 +1056,10 @@
         <button class="btn" data-export>导出 CSV</button><button class="btn primary" data-print>打印成绩单</button>
       </div>
       <p>更正生效前后自动留档，相同内容复用已有版本。仅导出所选学期、所选版本的公布记录。</p>
+      <div class="rs-compare" hidden>
+        <label>对照版本<select class="input" data-baseline></select></label>
+        <div role="status" data-changes></div>
+      </div>
       <div class="rs-paper"></div></section>`}`;
     if (!current) return;
     const period = root.querySelector('[data-term]');
@@ -993,20 +1068,54 @@
     const save = root.querySelector('[data-save]');
     const print = root.querySelector('[data-print]');
     const csv = root.querySelector('[data-export]');
+    const compare=root.querySelector('.rs-compare');
+    const baseline=compare.querySelector('[data-baseline]');
+    const changes=compare.querySelector('[data-changes]');
+    const read=(id,rev)=>rev ? api('GET',base+'/transcript/'+encodeURIComponent(id)+'/'+rev) : activeTerms.get(id);
+    const caption=rev=>rev?'存档 V'+rev:'当前成绩';
+    let compareToken=0, lastShown;
+    async function compareVersions() {
+      const token=++compareToken;
+      paper.querySelectorAll('.rs-changed').forEach(row=>row.classList.remove('rs-changed'));
+      changes.replaceChildren();
+      if (!visible || baseline.value==='off') return;
+      const rev=baseline.value;
+      changes.textContent='正在核对版本…';
+      try {
+        const source=await read(period.value,rev);
+        if (!ctx.active() || token!==compareToken) return;
+        const diff=courseChanges(source,visible);
+        changes.innerHTML=`<strong>${e(caption(rev))} → ${e(title)} · ${diff.length?diff.length+' 门有变化':'成绩与学分无变化'}</strong>`+
+          diff.map(({course:c,fields})=>`<p>${e(c.courseName)} · ${e(c.subjectCode)} · ${e(c.className)}<br>${e(fields.join('，'))}</p>`).join('');
+        const rows=new Map(visible.courses.map((c,i)=>[c,i]));
+        const lines=paper.querySelectorAll('tbody tr');
+        if (diff.length) Ink.cue(changes,[{opacity:.55},{opacity:1}],245,'version');
+        for (const {course} of diff) {
+          const row=lines[rows.get(course)];
+          row?.classList.add('rs-changed');
+          if (row && row.getBoundingClientRect().top<innerHeight) Ink.cue(row,[{opacity:.5},{opacity:1}],245,'version');
+        }
+      } catch (error) {
+        if (ctx.active() && token===compareToken) changes.textContent='对照读取失败，请重新选择版本。'+error.message;
+      }
+    }
+    baseline.onchange=compareVersions;
     let visible = null, title = '', request = 0;
     async function show() {
       const token = ++request;
       const id = period.value;
       const rev = revision.value;
+      ++compareToken;
+      compare.hidden=true;
+      changes.replaceChildren();
       print.disabled = csv.disabled = true;
       save.disabled = !!rev || !activeTerms.has(id);
       visible = null;
       paper.replaceChildren();
       try {
-        const term = rev ? await api('GET', base + '/transcript/' + encodeURIComponent(id) + '/' + rev)
-          : activeTerms.get(id);
+        const term = await read(id,rev);
         if (!ctx.active() || token !== request) return;
-        title = rev ? '存档 V' + rev : '当前成绩';
+        title = caption(rev);
         visible = term;
         paper.innerHTML = `<article class="transcript rs-print"><header>
           <small>学序 FOLIO · ${e(title)}</small>
@@ -1018,6 +1127,13 @@
               <td>${label[c.state]} · 第 ${c.attempts} 次</td><td>${c.points == null ? '—' : Number(c.points).toFixed(2)}</td></tr>`))}
           <footer><span>仅含已公布的分数和考试状态</span><span>60 分及以上通过</span></footer></article>`;
         print.disabled = csv.disabled = false;
+        const choices=Array.from(revision.options).filter(o=>o.value!==rev);
+        compare.hidden=!choices.length;
+        baseline.replaceChildren(new Option('不对照','off'),...choices.map(o=>new Option(o.text,o.value)));
+        if (lastShown?.id===id && lastShown.rev!==rev) baseline.value=lastShown.rev;
+        else if (!lastShown && id===selected && choices.some(o=>o.value===previousBaseline)) baseline.value=previousBaseline;
+        lastShown={id,rev};
+        await compareVersions();
       } catch (error) {
         if (ctx.active() && token === request) ctx.toast(error.message, true);
       }
@@ -1051,7 +1167,7 @@
     async render(ctx, selected, report, snapshot) {
       if (!ctx.active()) return;
       if (ctx.tab === 'weights') return renderWeights(ctx, selected);
-      if (ctx.tab === 'transcript') return ctx.role === 'ADMIN' ? curriculum(ctx) : transcript(ctx, report?.term, report?.revision);
+      if (ctx.tab === 'transcript') return ctx.role === 'ADMIN' ? curriculum(ctx) : transcript(ctx, report?.term, report?.revision, report?.baseline);
       return records(ctx, snapshot);
     }
   };

@@ -958,6 +958,8 @@ def test_shan_reader_turn_drag_filter_and_close(page, width, motion):
     page.set_viewport_size({'width':width,'height':820})
     login(page, STUDENT)
     open_student_courses(page)
+    if width <= 700:
+        page.click('#study-toggle')
     page.select_option('#student-course-sort', 'score')
     page.get_by_role('button', name='翻阅成绩', exact=True).click()
     reader = page.locator('.book-reader[open]')
@@ -974,12 +976,25 @@ def test_shan_reader_turn_drag_filter_and_close(page, width, motion):
     page.mouse.up()
     expect(reader.locator('.turn span')).to_have_text('2 / 4')
     expect(reader.locator('.points')).to_contain_text('0.0')
-    page.keyboard.press('ArrowRight')
-    expect(reader.locator('.turn span')).to_have_text('3 / 4')
+    # Turning the page rebuilds the link. Keep repeated keyboard turns inside the dialog.
+    details = reader.get_by_role('link', name='课程详情')
+    details.focus()
+    for key, number in [('ArrowRight', 3), ('ArrowRight', 4), ('ArrowLeft', 3)]:
+        page.keyboard.press(key)
+        expect(reader.locator('.turn span')).to_have_text(f'{number} / 4')
+        expect(details).to_be_focused()
     expect(reader.locator('.points')).to_have_count(0)
     expect(reader.locator('.pending')).to_have_text('未公布')
+    selected_course = reader.locator('h2').inner_text()
     page.keyboard.press('Escape')
     expect(reader).to_have_count(0)
+    selected_jacket = page.locator('#featured-book .volume-cover')
+    expect(selected_jacket).to_have_attribute('title', selected_course)
+    expect(selected_jacket).to_be_focused()
+    # Without another turn the original trigger still owns the focus.
+    page.locator('#open-volume').click()
+    expect(reader.locator('h2')).to_have_text(selected_course)
+    page.keyboard.press('Escape')
     expect(page.locator('#open-volume')).to_be_focused()
     page.fill('#student-course-search','DB-201')
     page.locator('.volume-cover:visible').click()
@@ -988,6 +1003,113 @@ def test_shan_reader_turn_drag_filter_and_close(page, width, motion):
     expect(page.locator('#detail-score')).to_have_text('42.0')
     expect(reader).to_have_count(0)
     assert not errors
+
+
+def test_shan_reader_touch_swipe_cancel_and_vertical_scroll(browser):
+    with browser.new_context(viewport={'width': 320, 'height': 568}, is_mobile=True,
+                             has_touch=True, reduced_motion='no-preference') as context:
+        page = context.new_page()
+        login(page, STUDENT)
+        open_student_courses(page)
+        page.locator('#open-volume').tap()
+        reader = page.locator('.book-reader[open]')
+        count = reader.locator('.turn span')
+        expect(count).to_have_text('1 / 4')
+        expect(reader.locator('.opening-viewport')).to_have_count(0)
+        session = context.new_cdp_session(page)
+
+        # A mouse drag cannot detect cancellation by the browser's native touch scrolling.
+        def gesture(dx, dy, cancel=False):
+            rect = reader.locator('.leaf.right').bounding_box()
+            x = rect['x'] + rect['width'] * .8
+            y = rect['y'] + rect['height'] * .46
+            for i in range(11):
+                session.send('Input.dispatchTouchEvent', {
+                    'type': 'touchMove' if i else 'touchStart',
+                    'touchPoints': [{'x': x + dx*i/10, 'y': y + dy*i/10}],
+                })
+            session.send('Input.dispatchTouchEvent', {
+                'type': 'touchCancel' if cancel else 'touchEnd', 'touchPoints': [],
+            })
+            expect(reader.locator('.swipe')).to_have_count(0)
+
+        gesture(-180, 0)
+        expect(count).to_have_text('2 / 4')
+        gesture(-140, 0, cancel=True)
+        expect(count).to_have_text('2 / 4')
+        page.emulate_media(reduced_motion='reduce')
+        gesture(-180, 0)
+        expect(count).to_have_text('3 / 4')
+        reader.locator('.leaf.right p').evaluate("p => p.textContent='一段很长的课程评语。'.repeat(100)")
+        gesture(0, -130)
+        page.wait_for_function("document.querySelector('.book-reader .leaf.right').scrollTop>0")
+        expect(count).to_have_text('3 / 4')
+        page.set_viewport_size({'width': 740, 'height': 360})
+        for control in ('.shut', '.prev', '.next'):
+            expect(reader.locator(control)).to_be_in_viewport(ratio=1)
+        assert reader.locator('.leaf.right .folio a').bounding_box()['height'] >= 44
+        assert reader.evaluate('el => el.scrollHeight <= el.clientHeight + 1')
+        reader.locator('.next').tap()
+        expect(count).to_have_text('4 / 4')
+
+        # Keep the course identifiable even when the browser scrolls to the details link.
+        page.set_viewport_size({'width': 568, 'height': 260})
+        details = reader.get_by_role('link', name='课程详情')
+        details.focus()
+        for number in (1, 2):
+            page.keyboard.press('ArrowRight')
+            expect(count).to_have_text(f'{number} / 4')
+            expect(details).to_be_focused()
+            expect(details).to_be_in_viewport(ratio=1)
+            name = reader.locator('h2').inner_text()
+            label = reader.locator('.turn .current-course')
+            expect(label).to_have_text(name)
+            expect(label).to_be_in_viewport(ratio=1)
+            expect(reader.locator('[aria-live=polite]')).to_have_text(f'{name}，第 {number} 门，共 4 门')
+
+
+@pytest.mark.parametrize('length', [125, 240])
+def test_long_feedback_keeps_the_course_visible(page, length):
+    comment = ('请结合实例说明表间关系。' * 24)[:length]
+
+    def long_review(route):
+        response = route.fetch()
+        data = response.json()
+        course = next(item for item in data['items'] if item['code'] == 'DB-201')
+        course['feedback'] = comment
+        route.fulfill(response=response, json=data)
+
+    page.route('**/api/student/courses', long_review)
+    page.emulate_media(reduced_motion='reduce')
+    page.set_viewport_size({'width': 320, 'height': 568})
+    login(page, STUDENT)
+    open_student_courses(page)
+    page.locator('#open-volume').click()
+    reader = page.locator('.book-reader[open]')
+    details = reader.get_by_role('link', name='课程详情')
+    details.focus()
+    page.keyboard.press('ArrowRight')
+    page.keyboard.press('ArrowRight')
+    expect(reader.locator('.leaf.right p')).to_have_text(comment)
+    expect(details).to_be_focused()
+    expect(details).to_be_in_viewport(ratio=1)
+    expect(reader.locator('.current-course')).to_have_text('数据库应用')
+    expect(reader.locator('.current-course')).to_be_in_viewport(ratio=1)
+    page.set_viewport_size({'width': 680, 'height': 750})
+    page.keyboard.press('ArrowLeft')
+    page.keyboard.press('ArrowRight')
+    expect(details).to_be_focused()
+    expect(details).to_be_in_viewport(ratio=1)
+    assert details.evaluate('''link => link.closest(".leaf").getBoundingClientRect().bottom
+                               - link.getBoundingClientRect().bottom >= 5''')
+    page.keyboard.press('Escape')
+    page.set_viewport_size({'width': 320, 'height': 568})
+    page.fill('#student-course-search', 'DB-201')
+    page.locator('.volume-cover:visible').click()
+    expect(reader.locator('.turn')).to_be_hidden()
+    details.focus()
+    expect(reader.locator('.booktop span')).to_have_text('数据库应用')
+    expect(reader.locator('.booktop span')).to_be_in_viewport(ratio=1)
 
 
 def test_shan_page_turns_respect_input_and_motion_preferences(page):
@@ -1194,7 +1316,7 @@ def test_cover_offline_late_lookup_and_small_screen(page):
 
 
 def test_every_cover_choice_draws_and_animates(page):
-    page.goto(BASE + '/#/login')
+    login(page, TEACHER)
     invalid = page.evaluate("""() => CourseArt.choices.flatMap(({id})=>{
         const art=CourseArt.jacketArt({name:'课程名称',coverKey:'v1.'+id});
         const host=document.createElement('div');
@@ -1227,7 +1349,7 @@ def test_every_cover_choice_draws_and_animates(page):
 
 
 def test_course_art_uses_the_title_and_never_inserts_it_into_svg(page):
-    page.goto(BASE + '/#/login')
+    login(page, TEACHER)
     cases = {
         '数据库原理与 SQL': 'database', '计算机网络': 'network', '机器学习': 'ai',
         '数据结构与算法': 'tree', '概率统计': 'stats', 'Ｐｙｔｈｏｎ 程序设计': 'python',

@@ -40,6 +40,8 @@ def submit(page, task, endpoint, **values):
     form = page.locator(f'[data-office="{task}"]')
     for key, value in values.items():
         field = form.locator(f'[name="{key}"]')
+        if task == 'offering' and key in ('addOpensOn', 'addClosesOn', 'dropClosesOn') and not field.is_visible():
+            form.locator('.offering-dates summary').click()
         if field.evaluate('e => e.tagName') == 'SELECT':
             field.select_option(value)
         else:
@@ -223,6 +225,13 @@ def test_handoff_and_notice(office, browser, campus_base):
         expect(page.locator('#notice-empty')).to_be_visible()
         page.get_by_label('搜索通知').fill('')
         expect(notice).to_be_visible()
+        preview = page.locator('.notice-preview').first
+        preview.click()
+        expect(page.locator('.notice-body').first).to_be_visible()
+        expect(notice).to_contain_text('未读')
+        preview.press('Enter')
+        expect(preview).to_be_focused()
+        expect(page.locator('.notice-body').first).to_be_hidden()
         with page.expect_response('**/api/campus/notices/*/read') as response:
             notice.click()
         assert response.value.ok
@@ -395,7 +404,7 @@ def test_select_conflicting_students_individually(browser, core, width):
 
     args = (*fixture_args(), "--app.core-teaching=" + str(core).lower())
     with isolated(*args, env=server_env(os.environ, True)) as base, \
-            browser.new_context(viewport={"width": width, "height": 720}) as ctx:
+            browser.new_context(viewport={"width": width, "height": 568 if width == 320 else 720}) as ctx:
         page, other = ctx.new_page(), ctx.new_page()
         page.set_default_timeout(12_000)
         other.set_default_timeout(12_000)
@@ -420,6 +429,13 @@ def test_select_conflicting_students_individually(browser, core, width):
         version = stale.value.json()["currentVersion"]
         choices = page.locator("[data-use-server]")
         expect(choices).to_have_count(2)
+        assert choices.evaluate_all("""items => items.every(item => {
+            const r = item.closest('tr').getBoundingClientRect();
+            const region = item.closest('.conflict-rows');
+            const box = region.getBoundingClientRect();
+            return r.bottom <= box.bottom + 1 && r.top >= box.top
+                && item.closest('label').getBoundingClientRect().height >= 44;
+        })""")
         expect(choices.first).to_have_accessible_name(
             f"孙悦（2026010201）采用 v{version} 的 0，放弃我填的 72")
         choices.first.press("Space")
@@ -590,10 +606,19 @@ def test_core_teaching_first_screen_and_immutable_identity(browser):
         expect(cards).to_have_count(2)
         expect(cards.first).to_contain_text("我的课程")
         expect(cards.last).to_contain_text("班级与学生目录")
-        first, second = cards.evaluate_all("nodes => nodes.map(node => node.getBoundingClientRect().toJSON())")
-        assert first["y"] == second["y"] and abs(first["width"] - second["width"]) <= 1
+        for width, height in [(1280, 880), (390, 844), (320, 568)]:
+            page.set_viewport_size({"width": width, "height": height})
+            first, second = cards.evaluate_all("""nodes => nodes.map(node => {
+                const title=node.querySelector('strong'), range=document.createRange();
+                range.selectNodeContents(title);
+                return {...node.getBoundingClientRect().toJSON(), overflow:node.scrollWidth-node.clientWidth,
+                        lines:new Set([...range.getClientRects()].map(rect=>Math.round(rect.top))).size};
+            })""")
+            assert first["y"] == second["y"] and abs(first["width"] - second["width"]) <= 1
+            assert first["height"] == second["height"] and first["right"] <= second["left"]
+            assert all(card["bottom"] < height and card["overflow"] <= 1 and card["lines"] == 1
+                       for card in (first, second)), (width, first, second)
         assert not requested
-        page.set_viewport_size({"width": 320, "height": 568})
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         cards.first.press("Enter")
         page.click("#new-course")
@@ -745,6 +770,8 @@ def test_offering_directory_filter_keeps_form_drafts_and_focus(office):
     title.fill('下学期草稿')
     name.fill('计算机网络')
     office.get_by_role('button', name='定位到课程目录').click()
+    expect(title).to_be_hidden()
+    expect(name).to_be_hidden()
     selector = office.locator('[data-office-term]')
     selector.select_option('term_autumn')
     expect(office.locator('.shell[data-route*="termId=term_autumn"] [data-office-term]')).to_be_focused()
@@ -763,6 +790,34 @@ def test_offering_directory_filter_keeps_form_drafts_and_focus(office):
     expect(offering.locator('[name=ref]')).to_have_value(reference)
     expect(offering.locator('[name=capacity]')).to_have_value('93')
     expect(offering.locator('[name=credits]')).to_have_value('8')
+    offering.locator('[name=mode]').select_option('new')
+    expect(name).to_have_value('计算机网络')
+    offering.locator('details summary').first.click()
+    selector.select_option('term_autumn')
+    expect(office.locator('.shell[data-route*="termId=term_autumn"] [data-office-term]')).to_be_focused()
+    expect(offering.locator('details[open]')).to_have_count(1)
+    offering.locator('[name=mode]').select_option('archive')
+    expect(offering.locator('[name=ref]')).to_have_value(reference)
+    expect(offering.locator('[name=capacity]')).to_have_value('93')
+
+
+def test_phone_term_panels_and_mode_drafts(office):
+    office.set_viewport_size({'width': 320, 'height': 720})
+    visit(office, 'terms')
+    form = office.locator('[data-office=offering]')
+    expect(office.locator('#campus-view > .edu-card:visible')).to_have_count(1)
+    form.locator('[name=name]').fill('数据结构')
+    form.locator('[name=capacity]').fill('61')
+    form.locator('[name=mode]').select_option('archive')
+    expect(form.locator('[name=teacherId]')).to_be_hidden()
+    form.locator('[name=mode]').select_option('new')
+    expect(form.locator('[name=name]')).to_have_value('数据结构')
+    office.get_by_role('button', name='定位到课程目录').press('Enter')
+    expect(office.locator('[data-office-term]')).to_be_visible()
+    expect(form).to_be_hidden()
+    office.get_by_role('button', name='定位到开课安排').click()
+    expect(form.locator('[name=capacity]')).to_have_value('61')
+    assert office.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')
 
 
 def test_large_timetable_pages_after_date_filter_and_finds_deep_link(office, campus_base):

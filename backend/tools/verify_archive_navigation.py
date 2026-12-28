@@ -59,6 +59,10 @@ def desk(browser, width, jar=JAR):
                     pages.append(int(query["page"][0]))
 
             page.on("request", observe)
+            # The comparison build predates the collapsible history.
+            if page.locator("[data-request-history]").count():
+                expect(page.locator("[data-find-approved]")).to_be_hidden()
+                page.locator("[data-request-history] > summary").click()
             page.locator("[data-find-approved]").fill("20261221")
             page.locator("[data-search-all]").click()
             expect(page.locator("[data-approved-count]")).to_contain_text("全部匹配 251 条 · 第 1 / 11 页")

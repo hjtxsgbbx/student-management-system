@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>学序 · 移动端预览</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eeeae0;color:#193d37;font:16px/1.65 "Microsoft YaHei",sans-serif}
+main{display:flex;width:max-content;max-width:100%;align-items:flex-start;gap:clamp(24px,5vw,86px);margin:auto;padding:24px}
+section{position:sticky;top:12px;width:232px;flex:none;padding-top:36px}
+h1{font:600 34px/1.4 "Songti SC",SimSun,serif;margin:12px 0 20px}
+h1 i{display:inline-block;font-size:23px;background:#a63820;color:white;font-style:normal;padding:2px 5px;transform:rotate(-3deg);margin-right:8px}
+p{font-size:14px;margin:16px 0;color:#415e56}
+fieldset{border:0;margin:22px 0;padding:0;min-width:0}
+legend{font-weight:600;margin-bottom:8px}
+label{display:flex;align-items:center;gap:8px;cursor:pointer;min-height:50px;padding:6px;border-bottom:1px solid #c8c5b7}
+input{accent-color:#21584c;width:17px;height:17px}
+label:has(:checked){background:#faf7ee;color:#8c321c;font-weight:bold}
+label small{margin-left:auto;font:14px Georgia,serif}
+a{color:#1b5646;text-underline-offset:4px}
+output{display:block;margin:12px 0;font-size:14px;color:#415e56;font-variant-numeric:tabular-nums}
+iframe{display:block;flex:none;width:390px;height:844px;max-height:max(480px,100dvh - 48px);border:0;outline:1px solid #c6bdab;box-shadow:0 14px 44px #18332b20}
+main:has(#short:checked) iframe{width:320px;height:568px}
+main:has(#wide:checked) iframe{width:740px;height:360px}
+@media(max-width:1100px){
+  main{width:100%;flex-direction:column;align-items:center;padding:8px;gap:8px}
+  section{position:static;width:min(740px,100%);padding:0}
+  p,legend,h1{display:none}
+  fieldset{display:flex;margin:0}
+  label{flex:1;justify-content:center}
+  label small{margin:0}
+  a,output{display:block;text-align:center}
+  output{margin:4px 0}
+  iframe{max-width:calc(100vw - 16px);max-height:max(360px,100dvh - 142px)}
+}
+@media(max-width:560px){small{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <section>
+    <h1><i aria-hidden="true">学</i>学序</h1>
+    <p>选择演示身份并登录，即可试用本机的移动端界面。切换宽度会保留当前页面，高度随窗口调整。</p>
+    <fieldset>
+      <legend>预览尺寸</legend>
+      <label><input type="radio" name="device" checked>竖屏<small>宽 390 px</small></label>
+      <label><input type="radio" name="device" id="short">小屏<small>宽 320 px</small></label>
+      <label><input type="radio" name="device" id="wide">横屏<small>宽 740 px</small></label>
+    </fieldset>
+    <output aria-label="实际预览尺寸"></output>
+    <a href="./" target="_blank" rel="noopener">全窗口打开学序 ↗</a>
+    <p>仅连接本机演示服务，服务停止后演示数据会清空。</p>
+  </section>
+  <iframe title="学序学生管理系统" src="./"></iframe>
+</main>
+<script>
+  const frame = document.querySelector("iframe");
+  const size = document.querySelector("output");
+  new ResizeObserver(() => {
+    size.value = `实际尺寸 ${frame.clientWidth} × ${frame.clientHeight} px`;
+  }).observe(frame);
+</script>
+</body>
+</html>

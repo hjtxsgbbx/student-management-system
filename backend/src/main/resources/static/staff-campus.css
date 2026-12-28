@@ -106,6 +106,12 @@
   .staff .edu :is([data-date],[data-move]):focus-visible {outline:2px solid var(--accent)}
   .staff .edu :is([data-date],[data-move])[aria-pressed=true] {background:var(--pri-tint);color:var(--jade)}
 }
+@media screen and (min-width:1100px) {
+  .shell.staff .edu[data-area=home] #campus-view:has(.allocation) {grid-auto-flow:row dense}
+  .shell.staff .edu[data-area=home] #campus-view:has(.allocation) > .edu-grid {grid-column:2}
+  .shell.staff .edu[data-area=home] #campus-view > .allocation {grid-column:1}
+}
+.shell.staff .edu .office-range {margin:-8px 0 0}
 @media screen and (min-width:1101px) {
   .shell.staff .edu[data-area=home] #campus-view {column-gap:4.4vw;row-gap:22px}
   .staff .edu .edu-grid {gap:26px}
@@ -119,7 +125,8 @@
   .staff .edu .edu-hero .office-actions a {font-size:14px;min-height:42px;padding:9px 12px}
   .staff .edu .edu-hero .office-actions a+a {background:color-mix(in srgb,var(--paper) 90%,transparent);padding-inline:7px;gap:4px}
   .staff .edu .edu-hero .folio-flight-scene::after {
-    background:linear-gradient(90deg,var(--paper) 6%,color-mix(in srgb,var(--paper) 89%,transparent) 32%,transparent 78%)
+    background:linear-gradient(90deg,var(--paper) 4%,color-mix(in srgb,var(--paper) 88%,transparent) 44%,transparent 86%),
+      linear-gradient(180deg,color-mix(in srgb,var(--paper) 84%,transparent) 0% 25%,transparent 54%)
   }
   .staff .edu-hero .folio-flight-scene .peak {inset:auto -16% 0 auto;width:max(124%,500px);height:92%}
   .staff .edu .shan-overview .edu-metrics a,.staff .edu .shan-overview .edu-metrics a:first-child {

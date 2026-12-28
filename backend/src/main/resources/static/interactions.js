@@ -6,6 +6,81 @@ const Interactions = (() => {
   let pendingShortcut = null;
   const mac = /Mac|iPhone|iPad/.test(navigator.platform);
   const modifierKey = key => mac ? '⌘' + key : 'Ctrl+' + key;
+  // The soft keyboard may resize only the visual viewport, leaving the inner
+  // scroller and its last input below the keyboard. Avoid moving a visible row.
+  const viewport = window.visualViewport;
+  let resizeFrame;
+  function revealField() {
+    const field = document.activeElement;
+    const scroller = field?.closest('.shell .body');
+    if (!scroller || !field.matches('textarea,input:not([type=checkbox],[type=radio])') ||
+        (viewport && viewport.scale !== 1) || !matchMedia('(max-width:960px), (pointer:coarse)').matches) return;
+    const bounds = scroller.getBoundingClientRect();
+    const top = Math.max(bounds.top, viewport?.offsetTop || 0);
+    const bottom = Math.min(bounds.bottom, viewport ? viewport.offsetTop + viewport.height : innerHeight);
+    if (bottom <= top) return;
+    const inset = Math.max(0, bounds.bottom - bottom);
+    if (inset) scroller.style.setProperty('--keyboard-inset', inset + 'px');
+    else scroller.style.removeProperty('--keyboard-inset');
+    const draft = field.closest('.rs-draft tbody tr');
+    if (draft && getComputedStyle(draft).display==='grid') {
+      // A small visual viewport can fit the student and current component even
+      // when it cannot fit the whole card. Account for the sticky identity line.
+      const card = draft.getBoundingClientRect();
+      const header = draft.cells[0].getBoundingClientRect();
+      const cell = field.closest('td').getBoundingClientRect();
+      const room = bottom-top;
+      if (card.height+8 <= room) {
+        if (card.top<top || card.bottom>bottom) scroller.scrollTop += card.top-top-4;
+      } else if (header.height+cell.height+8 <= room) {
+        if (cell.top<top+header.height || cell.bottom>bottom || header.top<top) {
+          scroller.scrollTop += cell.top-top-header.height-4;
+        }
+      } else {
+        const r = field.getBoundingClientRect();
+        scroller.scrollTop += r.bottom-bottom+4;
+      }
+      return;
+    }
+    const row = field.closest('tr[data-row]')?.getBoundingClientRect();
+    const box = row && row.height + 16 <= bottom-top ? row : field.getBoundingClientRect();
+    let results;
+    if (field.id === 'student-course-search') {
+      results = scroller.querySelector('#student-search-empty:not([hidden]),#student-status-empty');
+      if (!results && bottom-top <= 400) {
+        results = scroller.querySelector('.student-courses tr[data-order]:not([hidden])');
+      }
+    }
+    if (results && (box.top < top+8 || results.getBoundingClientRect().bottom > bottom-8)) {
+      // Keep the first match or recovery action below the query in a short viewport.
+      scroller.scrollTop += box.top - top - 8;
+    } else if (box.top < top+8 || box.bottom > bottom-8) {
+      scroller.scrollTop += (box.top + box.bottom - top - bottom) / 2;
+    }
+  }
+  function queueReveal() {
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame = requestAnimationFrame(revealField);
+  }
+  window.addEventListener('resize', queueReveal);
+  viewport?.addEventListener('resize', queueReveal);
+  document.addEventListener('focusin', queueReveal);
+  document.addEventListener('focusout', event => {
+    const source = event.target;
+    source.closest('.shell .body')?.style.removeProperty('--keyboard-inset');
+    // A wider layout replaces the focused disclosure with its visible fields.
+    const next = source.id === 'study-toggle' ? '#student-status'
+      : source.id === 'sheet-filters' ? '#score-search' : null;
+    if (!next || event.relatedTarget || !source.isConnected || source.offsetWidth) return;
+    requestAnimationFrame(() => {
+      if (!source.isConnected || source.offsetWidth || document.activeElement !== document.body) return;
+      const field = source.closest('.body')?.querySelector(next);
+      if (!field?.offsetWidth) return;
+      field.focus({preventScroll:true});
+      field.scrollIntoView({block:'center',inline:'nearest'});
+    });
+  });
+
   const shortcuts = [
     ['#focus-entry','逐个录分','notebook-pen','Alt + E'],
     ['#next-unfilled','定位漏分','list-end','Alt + N','下一项空分'],
@@ -73,8 +148,51 @@ const Interactions = (() => {
   function feedback() {
     return '<div class="request-progress" role="progressbar" aria-label="正在与服务器同步" hidden></div><div id="connection-banner" class="connection-banner" role="status" hidden></div>';
   }
+  // Keep the same controls, listeners and current theme when rotating.
+  const handset = matchMedia('(max-width: 790px)');
+  function arrangeAccount() {
+    const tools = app.querySelector('.scholar-tools');
+    if (!tools || !('showPopover' in HTMLElement.prototype)) return;
+    const panel = tools.querySelector('.account-options');
+    if (!handset.matches && panel) {
+      const trigger = tools.querySelector('#personal-tools');
+      const focused = panel.contains(document.activeElement) ? document.activeElement :
+        document.activeElement === trigger ? panel.querySelector('.userbar') : null;
+      if (panel.matches(':popover-open')) panel.hidePopover();
+      panel.replaceWith(...panel.querySelectorAll('button,a'));
+      trigger.remove();
+      focused?.focus({preventScroll:true});
+    }
+    if (!handset.matches || panel) return;
+    const actions = [...tools.querySelectorAll('.shan-switch,.display-preferences,.userbar,[data-logout]')];
+    if (!actions.length) return;
+    const focused = actions.includes(document.activeElement);
+    const button = document.createElement('button');
+    button.id = 'personal-tools';
+    button.type = 'button';
+    button.setAttribute('aria-label', Store.me.name + '的个人菜单');
+    button.setAttribute('popovertarget', 'account-options');
+    button.textContent = initialOf(Store.me.name);
+    const menu = document.createElement('div');
+    menu.className = menu.id = 'account-options';
+    menu.popover = 'auto';
+    menu.setAttribute('role', 'group');
+    menu.setAttribute('aria-label', '个人菜单');
+    const heading = document.createElement('strong');
+    heading.textContent = Store.me.name;
+    menu.append(heading, ...actions);
+    tools.append(button, menu);
+    if (focused) button.focus({preventScroll:true});
+    menu.addEventListener('click', event => {
+      if (!event.target.closest('a,button') || event.target.closest('.shan-switch')) return;
+      menu.hidePopover();
+      button.focus({preventScroll:true});
+    }, true);
+  }
+  handset.addEventListener('change', arrangeAccount);
   function bind() {
     const shell = app.querySelector('.shell');
+    arrangeAccount();
     shell.querySelectorAll('.rail a').forEach(a=>a.title=a.getAttribute('aria-label')||a.textContent.trim());
     document.querySelector('.quick-jump')?.addEventListener('click', open);
     updateStatus();
@@ -280,5 +398,5 @@ const Interactions = (() => {
     }
     if (activePanel?.open) activePanel.close(); else open();
   });
-  return {controls, feedback, bind, modifierKey};
+  return {controls, feedback, bind, modifierKey, queueReveal};
 })();

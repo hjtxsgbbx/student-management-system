@@ -32,11 +32,40 @@
   align-items:end; gap:12px; margin-bottom:12px;
 }
 .sc-view [data-catalog] .input {width:100%;min-width:0}
+.sc-view .sc-rules {grid-column:1/-1;font-size:14px}
+.sc-view .sc-rules summary {width:fit-content}
+.sc-view .sc-seat-status {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:5px;font-size:13px;color:var(--jade);font-weight:600}
+.sc-view [id^="sc-confirm-"] {white-space:pre-line;flex-basis:100%}
+.sc-view .sc-switch {flex:1 0 100%;min-width:0;display:grid;gap:8px;font-size:13px;line-height:1.55;color:var(--ink)}
+.sc-view .sc-switch>div {min-width:0;padding:9px 10px;border-radius:8px;background:var(--wash)}
+.sc-view .sc-switch>div:last-child {background:var(--pri-tint)}
+.sc-view .sc-switch strong {color:var(--pri-deep)}
+.sc-view .sc-switch details {padding-top:3px}
+.sc-view .sc-switch details[open] {min-width:0;max-height:12rem;overflow:auto}
+.sc-view .sc-switch .edu-tag,.sc-view .sc-seat-status[data-joined] .edu-tag {background:var(--jade);color:var(--card);scroll-margin-block:85px}
+.sc-view .sc-seat-status[data-joined] .edu-tag {position:relative;z-index:1}
+html[data-motion=auto] .sc-view .updated-seats [data-joined] .edu-tag {animation:none}
+@media (min-width:961px) {
+  .sc-view .sc-catalog .edu-table-wrap td:has(.sc-switch) {min-width:225px}
+}
+@media (min-width:1280px) {
+  .sc-view .sc-catalog .edu-table-wrap td:has(.sc-switch) {min-width:330px}
+  .sc-view .sc-switch {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media screen and (max-width:960px) {
+  .shell .edu .sc-catalog .stackable tr[data-course] td:first-child {padding-left:12px;font-size:16px}
+  .shell .edu .sc-catalog .stackable tr[data-course] td:first-child::before {display:none}
+}
 .sc-view .sc-archive {margin-top:16px}
 .sc-view [data-meetings] [role=status] {max-height:240px;overflow:auto;line-height:1.7}
 .sc-view [data-meetings] .sc-nowrap + .sc-nowrap {border-top:1px solid var(--line);padding-block:4px}
 @media (max-width:760px) {
-  .sc-view [data-catalog] {grid-template-columns:minmax(0,1fr)}
+  .sc-view .sc-catalog .sc-head {margin-bottom:10px;gap:6px}
+  .sc-view .sc-catalog [data-catalog] {grid-template-columns:1fr auto;gap:8px;margin-bottom:8px}
+  .sc-view [data-catalog] label {grid-column:1/-1;grid-template-columns:3em minmax(0,1fr);align-items:center;gap:8px}
+  .sc-view .sc-rules:not([open]) {grid-column:2}
+  .sc-view .sc-rules summary {display:list-item;line-height:24px;min-height:44px;padding:10px 0}
+  .sc-view [data-catalog] .edu-toolbar {gap:8px}
 }
 .sc-view select.input {overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .sc-view .sc-form {
@@ -90,7 +119,7 @@
 .slot-track i {display:block;position:absolute;top:1px;height:8px;border-radius:4px;background:color-mix(in srgb,var(--jade) 45%,var(--panel))}
 .slot-track:first-child i {border:1px dashed var(--ink-3);background:var(--panel-warm)}
 .slot-track.is-active {color:var(--pri-deep);font-weight:700}
-.slot-track.is-active i {background:var(--jade);transform:scaleY(1.35)}
+.slot-track.is-active i {background:var(--jade);height:10px;top:0;z-index:1}
 .slot-options {display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr))}
 .slot-options:not(:empty) {margin-top:12px}
 .slot-options button {
@@ -111,10 +140,8 @@
   .slot-options button {padding:8px 12px;gap:0 6px}
 }
 @media screen and (prefers-reduced-motion:no-preference) {
-  html[data-motion=auto] .slot-track i {animation:slot-mark .32s var(--brush-time);transform-origin:left;transition:transform .18s,background .18s}
   html[data-motion=auto] .slot-options button {animation:ink-settle .26s var(--brush-time);transition:border-color .2s,box-shadow .2s}
   html[data-motion=auto] .slot-options button:hover {box-shadow:0 5px 13px #152c4b14}
-  @keyframes slot-mark {from {transform:scaleX(.12);opacity:.4}}
 }
 @media (min-width:920px) {
   .sc-view .sc-editor label:first-child {grid-column:span 2}
@@ -129,6 +156,18 @@
 .sc-view .edu-table-wrap {overflow-x:auto}
 .sc-view .edu-table-wrap table {min-width:600px}
 .sc-view .sc-summary {margin-top:12px}
+.sc-view .sc-summary strong {color:var(--pri-deep);font-variant-numeric:tabular-nums;font-size:14px}
+.sc-view .sc-summary .edu-tag:first-of-type {color:var(--pri-deep);background:var(--pri-tint)}
+.sc-view .sc-roll-check {height:18px;width:18px;margin-left:5px;flex:none;color:var(--seal)}
+html[data-motion=auto] .sc-view :is(.sc-summary,[data-roster] tr:focus-within) .edu-tag {animation:none}
+@media (max-width:480px) {
+  .sc-view .sc-summary {gap:6px}
+  .sc-view .sc-summary strong {flex-basis:100%}
+}
+.sc-view .sc-draft-note:not(:empty) {margin-top:8px;line-height:1.6;color:var(--warn-fg);font-size:13px}
+.sc-view [data-roster] tr:focus-visible {outline:2px solid var(--jade);outline-offset:-2px}
+.sc-view [data-roster] form {min-height:44px}
+.sc-view [data-roster] form summary {min-height:44px;padding-block:9px}
 .sc-view h3 {margin-top:20px}
 .sc-view summary {cursor:pointer; color:var(--pri); font-weight:600; line-height:1.8}
 .sc-view summary:focus-visible {outline:2px solid currentColor; outline-offset:2px}
@@ -153,6 +192,9 @@
 .sc-view .weekly-checks {display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));list-style:none;gap:6px;padding:0;margin:12px 0}
 .sc-view .weekly-checks li {display:grid;gap:4px;padding:8px 10px;border-radius:6px;border-top:3px solid var(--sea);font-size:12px;background:var(--wash);color:var(--ink-2)}
 .sc-view .weekly-checks .clash {border-color:currentColor;color:var(--bad-fg);background:var(--bad-bg)}
+.sc-view .weekly-checks .clash summary {line-height:1.75;color:inherit;padding:1px 0;min-height:44px}
+.sc-view .weekly-checks .clash details div {color:var(--ink);margin-block:6px;line-height:1.6;overflow-wrap:anywhere}
+.sc-view .weekly-checks .clash details div:last-child {font-weight:600}
 .sc-view [data-week-preview] .weekly-checks {grid-template-columns:repeat(auto-fit,minmax(min(188px,100%),1fr));font-variant-numeric:tabular-nums}
 .sc-view [data-week-preview] li {border-color:var(--line);background:var(--card)}
 .sc-view [data-week-preview] li.changed {border-color:var(--jade);color:var(--pri-deep);background:var(--pri-tint)}

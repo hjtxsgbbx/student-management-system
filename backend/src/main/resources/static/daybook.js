@@ -29,12 +29,12 @@ const Daybook = (() => {
     const nav = Store.me.navigation.map(n => `<a class="${n.key==='campus'?'campus-nav':''}" href="#${esc(n.to)}"
       ${active===n.key?'aria-current="page"':''}><span>${esc(n.label)}</span></a>`).join('');
     document.title = (opts.topTitle || '今日课历') + (Store.me.coreTeaching ? ' · 基础教学' : ' · 扩展版') + ' · 学序 Folio';
-    return `<div class="shell scholar" data-view="${esc(opts.activeKey)}" data-page="${esc(path.slice(2).replaceAll('/','-'))}" data-route="${esc(location.hash)}">
+    return `<div class="shell scholar${Store.me.coreTeaching?' core-reader':''}" data-view="${esc(opts.activeKey)}" data-page="${esc(path.slice(2).replaceAll('/','-'))}" data-route="${esc(location.hash)}">
       <a class="skip-link" href="#main-content">跳至主要内容</a>
       <header class="scholar-head">${brand()}
         <nav class="rail" aria-label="学生主导航">${nav}</nav>
         <div class="scholar-tools">
-          ${Store.me.coreTeaching?'':`<a class="inbox" href="#/campus/notices" aria-label="站内通知">
+          ${Store.me.coreTeaching?daylight()+DisplayPreferences.control():`<a class="inbox" href="#/campus/notices" aria-label="站内通知">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9a7 7 0 0 1 14 0c0 6 2 6 2 8H3c0-2 2-2 2-8m4 11q3 4 6 0"/></svg><span>通知</span><b></b>
           </a>
           ${Interactions.controls()}`}
@@ -72,6 +72,15 @@ const Daybook = (() => {
     if ((destination==='#/student/report' || destination==='#/student/growth') && route.split('?')[0]!==destination) {
       data.gradesRoute = key==='grades' ? route : null;
     }
+    // A direct return to the grade list should land on the service that opened.
+    if (key==='grades' && route!==location.hash) {
+      const links = [...shell.querySelectorAll('.grade-actions a, .growth-entry')].filter(a=>a.hash===destination);
+      const action = links.find(a=>a===document.activeElement) || links.find(a=>a.getClientRects().length);
+      data.gradeAction = action ? {route, destination, footer:action.matches('.growth-entry')} : null;
+    } else if (data.gradeAction && location.hash!==data.gradeAction.route &&
+               destination!==data.gradeAction.destination) {
+      data.gradeAction = null;
+    }
     if (['courses','grades','today','home'].includes(key)) {
       data.scroll.set(key,shell.querySelector('.body').scrollTop);
       if (location.hash.startsWith('#/student/courses/')) {
@@ -89,8 +98,16 @@ const Daybook = (() => {
     // Consume this return even when the student has already moved to the navigation.
     const origin=data.origin?.route===location.hash ? data.origin : null;
     if (origin) data.origin=null;
+    const action = key==='grades' && data.gradeAction?.route===location.hash ? data.gradeAction : null;
+    if (action) data.gradeAction=null;
     if (!restorePosition) return;
     body.scrollTop = data.scroll.get(key) || 0;
+    if (action) {
+      const link = [...body.querySelectorAll(action.footer?'.growth-entry':'.grade-actions a')].find(a=>a.hash===action.destination);
+      const menu = link?.closest('details');
+      if (menu) menu.open=true;
+      link?.focus();
+    }
     if (origin) {
       const link=[...body.querySelectorAll('.row-link')].find(a=>a.hash===origin.detail);
       link?.focus({preventScroll:true});
@@ -100,10 +117,11 @@ const Daybook = (() => {
   function services() {
     const groups = [
       ['上课', ['timetable','exams','attendance','enroll']],
-      ['成绩', ['weights','reviews','attempts','transcript']],
+      ['成绩', ['weights','reviews','attempts','transcript',...(Store.me.coreTeaching?[]:['growth'])]],
       ['办事与消息', ['requests','notices','security']]
     ];
     const entries = new Map(CampusUI.commands('STUDENT').map(c=>[c.to.split('/').pop(),c]));
+    entries.set('growth',{to:'#/student/growth',label:'学期成长档案',icon:'graduation-cap'});
     entries.set('security',{to:'#/account/security',label:'账号与安全',icon:'lock-keyhole'});
     const intro = `<div class="study-title"><div><p class="study-kicker">${esc(Store.me.name)}　/　${esc(Store.me.department || '学生')}</p><h1>校园服务</h1></div>
       <button type="button" class="svc-search" aria-haspopup="dialog">${ICON.search}搜索服务与课程 <kbd>${Interactions.modifierKey('K')}</kbd></button></div>`;
@@ -237,6 +255,7 @@ const Daybook = (() => {
       const status = !current ? '课历' : exam(current) ? '考试' :
         i || time(current.starts_at)>clock ? '下一节' : time(current.ends_at)>clock?'上课中':'已结束';
       buttons.forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)));
+      Ink.dateRing(buttons[i],scene,active===undefined?0:Math.sign(i-active));
       if (active!==undefined && active!==i && motion()) {
         stop();
         River.wake(scene);
@@ -251,7 +270,9 @@ const Daybook = (() => {
       const name=current?.course_name || (lessons.length?'今日课程已结束':i?'当天没有安排':'今日没有安排');
       lead.classList.toggle('long',name.length>12);
       const when = current ? `<time>${esc(hours(current))}</time><span>${esc(current.room)}</span>` :
-        next ? `<span>下次${exam(next)?'考试':'上课'}　${dateOf(next).slice(5).replace('-',' 月 ')} 日　${esc(time(next.starts_at))}　${esc(next.course_name)}</span>` :
+        next ? `<a class="next-session" href="#/campus/${exam(next)?'exams':'timetable'}?session=${encodeURIComponent(next.session_id)}">
+          <span>下次${exam(next)?'考试':'上课'} · ${dateOf(next).slice(5).replace('-','/')} ${esc(time(next.starts_at))}</span>
+          <strong>${esc(next.course_name)}</strong></a>` :
         '<span>近期暂无课程或考试安排</span>';
       const jump=current && encodeURIComponent(current.session_id);
       lead.innerHTML=`<div class="day-copy"><p class="eyebrow">${Number(key.slice(5,7))} 月 ${Number(key.slice(8))} 日　星期${weekday}　/　${status}</p>

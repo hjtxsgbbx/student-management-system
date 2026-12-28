@@ -35,7 +35,7 @@ const Learning = (() => {
           ${summary('low','低于 60 分',total.failed,'bad')}
         </dl>
       </div>
-        ${items.length ? `<section aria-label="课程目录"><div class="catalog-toolbar"><div class="input-wrap catalog-search">${ICON.search}<input class="input" type="search" id="catalog-search" aria-label="搜索课程" placeholder="搜索课程名称或代码" value="${esc(st.q)}"></div><label class="select-label"><select aria-label="课程状态" class="input" id="catalog-status"><option value="all">全部课程（${items.length}）</option><option value="pending">待补录（${counts('pending')}）</option><option value="low">有低分（${counts('low')}）</option><option value="complete">录分完整（${counts('complete')}）</option><option value="empty">暂无成员（${counts('empty')}）</option></select></label><label class="select-label"><select aria-label="排序" class="input" id="catalog-sort"><option value="priority">优先处理待办</option><option value="name">课程名称</option><option value="members">成员最多</option></select></label><div class="view-switch" role="group" aria-label="课程显示方式"><button class="icon-button" data-catalog-view="cards" aria-label="卡片视图" title="卡片视图">${glyph('layout-dashboard')}</button><button class="icon-button" data-catalog-view="list" aria-label="列表视图" title="列表视图">${glyph('rows-3')}</button></div></div><span id="catalog-count" role="status"></span><div id="catalog-results"></div></section>` : empty}
+        ${items.length ? `<section aria-label="课程目录"><div class="catalog-toolbar"><div class="input-wrap catalog-search">${ICON.search}<input class="input" type="search" id="catalog-search" aria-label="搜索课程" placeholder="课程名或代码" value="${esc(st.q)}"></div><label class="select-label"><select aria-label="课程状态" class="input" id="catalog-status"><option value="all">全部课程（${items.length}）</option><option value="pending">待补录（${counts('pending')}）</option><option value="low">有低分（${counts('low')}）</option><option value="complete">录分完整（${counts('complete')}）</option><option value="empty">暂无成员（${counts('empty')}）</option></select></label><label class="select-label"><select aria-label="排序" class="input" id="catalog-sort"><option value="priority">优先处理待办</option><option value="name">课程名称</option><option value="members">成员最多</option></select></label><div class="view-switch" role="group" aria-label="课程显示方式"><button class="icon-button" data-catalog-view="cards" aria-label="卡片视图" title="卡片视图">${glyph('layout-dashboard')}</button><button class="icon-button" data-catalog-view="list" aria-label="列表视图" title="列表视图">${glyph('rows-3')}</button></div></div><span id="catalog-count" role="status"></span><div id="catalog-results"></div></section>` : empty}
         <p class="library-note">统计包含草稿 · 更新于 ${nowText()}</p>`});
     bindShell();
     ['new-course','new-course-empty'].forEach(id => {const b=document.getElementById(id); if(b) b.onclick=()=>openCreateCourse();});
@@ -82,12 +82,14 @@ const Learning = (() => {
         const index=positions.get(c.courseId);
         const jacket=Volumes.jacketArt(c);
         const progress=percent(recorded,c.stats.totalStudents);
-        return `<article class="course-card ${badgeClass(c.courseId)}" data-volume="${index}" style="--cloth:${jacket.color}">
+        return `<article class="course-card ${badgeClass(c.courseId)}" data-ink-key="${esc(c.courseId)}" data-volume="${index}" style="--cloth:${jacket.color}">
           <header>
             ${jacket.print}
             <p class="course-code mono">${esc(c.code)}${section(c)}</p>
             <h3${c.name.length>22?' data-long':''}><a href="${overviewUrl(c.courseId)}" title="${esc(c.name)}">${esc(c.name)}</a></h3>
-            <span class="binding-status">${esc(c.termTitle||'未归入学期')} · ${c.stats.totalStudents ? stateLabel(c)+' · '+c.stats.totalStudents+' 名成员' : '待加入成员'}</span>
+            <span class="binding-status">${esc(c.termTitle||'未归入学期')} · ${c.stats.totalStudents
+              ? stateLabel(c)+`<span class="binding-count"> · ${esc(c.stats.totalStudents)} 名成员</span>`
+              : '待加入成员'}</span>
           </header>
           <dl class="course-stats">
             ${catalogStats.map(([key,label])=>`<div><dt>${label}</dt><dd>${esc(c.stats[key])}</dd></div>`).join('')}
@@ -108,7 +110,7 @@ const Learning = (() => {
           ${catalogStats.map(([,label])=>`<th class="num" scope="col">${label}</th>`).join('')}
           <th>录入状态</th><th></th>
         </tr></thead>
-        <tbody>${selected.map(c=>`<tr data-list-index="${positions.get(c.courseId)}">
+        <tbody>${selected.map(c=>`<tr data-ink-key="${esc(c.courseId)}" data-list-index="${positions.get(c.courseId)}">
           <td>${CourseArt.thumbnail(c)}</td>
           <td><a class="row-link" href="${overviewUrl(c.courseId)}">${esc(c.name)}</a><div class="muted mono">${esc(c.code)}${section(c)} · ${esc(c.termTitle||'未归入学期')}</div></td>
           ${catalogStats.map(([key,label])=>`<td class="num" data-label="${label}">${esc(c.stats[key])}</td>`).join('')}
@@ -155,8 +157,8 @@ const Learning = (() => {
         Volumes.follow(e,card,items[index]);
       }
     };
-    query.oninput=()=>{st.q=query.value;st.page=1;paint();};
-    status.onchange=()=>{st.status=status.value;st.page=1;paint();};
+    query.oninput=e=>{st.q=query.value;st.page=1;if(e.isComposing)paint();else Ink.rearrange(host,paint);};
+    status.onchange=()=>{st.status=status.value;st.page=1;Ink.rearrange(host,paint);};
     sort.onchange=()=>{st.sort=sort.value;st.page=1;Ink.rearrange(host,paint);};
     document.querySelectorAll('[data-catalog-view]').forEach(b=>b.onclick=()=>{
       if(st.view!==b.dataset.catalogView){st.view=b.dataset.catalogView;paint();}
@@ -448,12 +450,17 @@ const Learning = (() => {
   async function readWholeSheet(url) {
     const first=await api('GET',url+'?page=1&pageSize=100');
     if(first.locked)throw new Error('本班成绩已公布，不能再导入分数。');
+    if(!Number.isSafeInteger(first.version)||first.pageSize!==100||!Number.isSafeInteger(first.total)||first.total<0)
+      throw new Error('成绩单信息不完整，请重新预览。');
     const pageCount=Math.ceil(first.total/first.pageSize);
     const readPass=async(firstPage)=>{
       const rows=[];
       for(let page=1;page<=pageCount;page++){
         const chunk=page===1 && firstPage ? firstPage : await api('GET',url+`?page=${page}&pageSize=100`);
-        if(chunk.version!==first.version||chunk.total!==first.total||chunk.locked||chunk.page!==page||chunk.pageSize!==first.pageSize)
+        if(chunk.version!==first.version||chunk.total!==first.total||chunk.locked!==false||chunk.page!==page||chunk.pageSize!==first.pageSize||
+           chunk.scoresheetId!==ws.sheet.scoresheetId||chunk.groupId!==ws.groupId||chunk.courseId!==ws.courseId||
+           chunk.classTotal!==first.total||chunk.componentMode!==false||chunk.rosterIssue||
+           chunk.scores.length!==Math.min(first.pageSize,first.total-rows.length))
           throw new Error('成绩或班级成员在读取期间发生了变化，请重新预览。');
         rows.push(...chunk.scores);
       }
@@ -524,19 +531,44 @@ const Learning = (() => {
       }catch(e){if(alive()&&ticket===attempt)preview.innerHTML=`<div class="notice bad">${esc(e.message)}</div>`;}
       finally{if(d.isConnected)review.disabled=false;}
     };
-    save.onclick=async()=>{
-      if(!snapshot||saving||!alive())return;
-      const draft=snapshot;
-      const payload=ScoreEditor.saveRequest(draft.data.version,draft.scores,draft.result.changes);
+    save.onclick=()=>submitBatch(snapshot,false);
+
+    async function submitBatch(draft,checkOnly){
+      if(!draft||saving||!alive())return;
+      const view=Enterprise.scope(app.firstElementChild), sheet=ws.sheet;
+      const current=()=>alive()&&view.current()&&sheet===ws.sheet;
+      const expected=draft.data.version+1;
+      let acknowledged=false;
       snapshot=null;saving=true;save.disabled=true;review.disabled=true;input.disabled=true;cancel.disabled=true;
       columns.disabled=true;
       const releaseWrite=protectSheetWrite();
       preview.setAttribute('aria-busy','true');
       try{
-        const result=await api('PUT',url,payload);
-        if(!alive())return;d.close();toast(`已暂存 ${draft.result.changes.length} 项成绩（v${result.version}），尚未公布`);await loadSheet();
+        if(!checkOnly){
+          const payload=ScoreEditor.saveRequest(draft.data.version,draft.scores,draft.result.changes);
+          const result=await Enterprise.request(view,'PUT',url,payload);
+          if(!current())return;
+          acknowledged=true;
+          if(result?.version!==expected)throw new Error('回执版本与预览不符');
+        }
+        preview.textContent='正在核对全班名单和分数…';
+        const data=await ScoreEditor.verifyPaste(view,sheet,draft.data,draft.result.changes);
+        if(!current())return;
+        d.close();
+        applySheet(data);
+        app.querySelector('#paste-scores')?.focus({preventScroll:true});
+        toast(`已暂存 ${draft.result.changes.length} 项成绩（v${data.version}），尚未公布`);
       }catch(e){
-        if(!alive())return;
+        if(!current())return;
+        if(checkOnly||acknowledged||!e.status||e.status>=500||e.body?.uncertain){
+          preview.innerHTML=`<div class="notice bad"><div><strong>暂存结果待核对，粘贴内容已保留。</strong>
+            <p>请先核对服务器记录，不要重复提交。如有其他修改，请重新预览。</p>
+            <button class="btn ghost" id="paste-check" type="button">只核对，不重提</button></div></div>`;
+          const check=preview.querySelector('#paste-check');
+          check.onclick=()=>submitBatch(draft,true);
+          check.focus();
+          return;
+        }
         let issues=e.error==='INVALID_SCORE' ? e.body.fieldErrors : null;
         if(e.error==='STALE_VERSION' && Array.isArray(e.body.latestValues)) {
           const members=new Set(e.body.latestValues.map(row=>row.studentId));
@@ -562,7 +594,7 @@ const Learning = (() => {
         saving=false;
         if(d.isConnected){preview.removeAttribute('aria-busy');review.disabled=false;columns.disabled=false;input.disabled=false;cancel.disabled=false;}
       }
-    };
+    }
     input.focus();
   }
 

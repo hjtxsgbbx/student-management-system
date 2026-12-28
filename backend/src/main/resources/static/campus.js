@@ -42,14 +42,15 @@ const CampusUI = (() => {
   async function render(tab, previousOffering = null, recordSnapshot) {
     const user = Store.me, role = user.role, admin=role==='ADMIN', tabs=roles[role];
     if (!tabs?.includes(tab)) { navigate('home'); return; }
-    const restoreDirectory = OfficeFilters.rememberDirectory(tab);
+    const restoreDirectory = admin ? OfficeFilters.rememberDirectory(tab) : null;
     const calendar = role==='STUDENT' && (tab==='timetable' || tab==='exams')
-      ? ScheduleUI.rememberCalendar(app) : null;
+      ? window.ScheduleUI?.rememberCalendar(app) : null;
     // Keep the chosen term and archive across a live refresh, including the export target.
     const report = role==='STUDENT' && tab==='transcript' && app.querySelector('[data-area="transcript"]');
     const selection = report && {
       term: report.querySelector('[data-term]')?.value,
-      revision: report.querySelector('[data-version]')?.value
+      revision: report.querySelector('[data-version]')?.value,
+      baseline: report.querySelector('[data-baseline]')?.value
     };
     app.innerHTML = shell({activeKey:'campus',topTitle:title(tab,role),
       body:`<div class="edu" data-area="${tab}">
@@ -72,6 +73,18 @@ const CampusUI = (() => {
     };
     const ctx={root,tab,role,user,active,reload,navigate,api:(...args)=>Enterprise.request(view,...args),esc,toast};
     try {
+      const features = schedule.includes(tab) ? ['schedule','academic']
+        : results.includes(tab) ? ['results','academic']
+        : tab==='requests' ? ['academic'] : tab==='terms' ? ['bulk-courses'] : [];
+      if (features.length) {
+        if (features.includes('schedule') && role !== 'STUDENT') {
+          // The optional optimizer must never hold up the timetable. The editor
+          // shows its own fallback if multi-week suggestions are requested.
+          void loadFeature('weekly-planner').catch(() => null);
+        }
+        await Promise.all(features.map(loadFeature));
+        if (!active()) return;
+      }
       if (role==='STUDENT' && tab==='home') {
         root.innerHTML=Daybook.services();
         River.mount(root.querySelector('.study-title'), 2);
@@ -97,18 +110,30 @@ const CampusUI = (() => {
       if (role==='STUDENT') Daybook.updateInbox(data);
       if (admin && ['home','terms','handoff'].includes(tab)) applyRoomLimits(data);
       root.innerHTML=officePage(ctx,data);
-      bindOffice(ctx,data,restoreDirectory?.reference);
+      bindOffice(ctx,data,restoreDirectory);
       restoreDirectory?.restore(root);
     } catch (error) {
       if (!active()) return;
       root.innerHTML=blank(error.message || '暂时无法读取，请重试')+'<button class="btn" id="edu-retry">重新加载</button>';
-      root.querySelector('#edu-retry').onclick=reload;
+      root.querySelector('#edu-retry').onclick=()=>reload();
     }
   }
 
   function noticeList(d,role,limit=150) {
-    return d.notices.slice(0,limit).map(n=>`<button type="button" class="edu-notice" data-notice="${esc(n.notice_id)}" data-to="${roles[role].includes(n.tab_name)?n.tab_name:'home'}">
-      <i class="letter${n.seen_at?' opened':''}" aria-hidden="true"></i>${badge(n.seen_at?'已读':'未读',!n.seen_at)}<span>${esc(n.summary)}<small>${stamp(n.sent_at)}</small></span></button>`).join('') || blank('没有新通知。课程安排和处理结果会出现在这里。');
+    return d.notices.slice(0,limit).map((n,index)=>{
+      const to=roles[role].includes(n.tab_name)?n.tab_name:'home';
+      const subject=esc(n.summary), destination=to==='home' && role!=='ADMIN'?'服务首页':titles[to];
+      return `<article class="notice-letter">
+        <button type="button" class="edu-notice" data-notice="${esc(n.notice_id)}" data-to="${to}">
+          <i class="letter${n.seen_at?' opened':''}" aria-hidden="true"></i>${badge(n.seen_at?'已读':'未读',!n.seen_at)}
+          <span><span class="notice-subject">${subject}</span><small>${stamp(n.sent_at)} · 进入${destination}</small></span>
+        </button>
+        <button type="button" class="notice-preview" aria-controls="notice-body-${index}" aria-expanded="false">展开<span class="sr-only">${subject}</span></button>
+        <div class="notice-body" id="notice-body-${index}" hidden>
+          <p>${subject}</p><small>${n.seen_at?'已读':'预览不改变未读状态。进入'+destination+'后标为已读。'}</small>
+          <button type="button" class="btn ghost" data-open-notice>进入${destination}</button>
+        </div></article>`;
+    }).join('') || blank('没有新通知。课程安排和处理结果会出现在这里。');
   }
 
   const noticeRows = (d,role) => d.notices.length ? noticeList(d,role)
@@ -190,22 +215,25 @@ const CampusUI = (() => {
     show(-1);
   }
 
-  function officeTasks(admin,d,unread,exceptions,termId) {
+  function officeTasks(admin,d,exceptions,termId) {
     // The overview returns one combined count for corrections and exam attempts.
     const query=new URLSearchParams();
-    if (admin && d.pending) query.set('status','todo');
+    if (admin) query.set('status','todo');
     if (admin && termId) query.set('termId',termId);
     const pending=query.size?'?'+query:'';
     const entries=admin ? [
-      ['reviews','成绩复核','更正与补录'],['attempts','补考与重修','审批考次成绩'],
-      ['handoff','授课交接','调整任课教师'],['notices','站内通知',unread+' 条未读']
+      ['reviews','成绩变更','更正与补录'],['attempts','考次审批','补考、缓考与重修'],
+      ['requests','教务申请','全部学期','?view=inbox'],['alerts','待处理异常',exceptions+' 项需核查',termId?'?termId='+encodeURIComponent(termId):'']
     ] : [
       ['weights','分项录分','权重与成绩确认'],['reviews','复核与更正','回复学生和申请更正'],
       ['alerts','名单异常',exceptions+' 项需核查'],['attendance','课堂点名','处理请假与补签']
     ];
+    // The two approval queues share a counter. Only move known outstanding
+    // alerts ahead of them when that combined approval queue is empty.
+    if (admin && d.pending === 0 && exceptions > 0) entries.unshift(entries.pop());
     return `<section class="edu-card office-tasks">
-      <header><h2>${admin?'教务办理':'常用操作'}</h2>${admin?`<span>成绩审批共 <b>${esc(d.pending)}</b> 项待审</span>`:''}</header>
-      <div class="edu-picks">${entries.map(([key,text,sub])=>`<a class="edu-jump" href="#/campus/${key}${results.includes(key)?pending:''}">
+      <header><h2>${admin?'待办与审批':'常用操作'}</h2>${admin?`<span>成绩变更与考次共 <b>${esc(d.pending)}</b> 项待审</span>`:''}</header>
+      <div class="edu-picks">${entries.map(([key,text,sub,suffix])=>`<a class="edu-jump" href="#/campus/${key}${suffix??(results.includes(key)?pending:'')}">
         ${glyph(icons[key])}<span><b>${text}</b><small>${esc(sub)}</small></span>${glyph('chevron-right')}</a>`).join('')}</div>
     </section>`;
   }
@@ -230,7 +258,7 @@ const CampusUI = (() => {
     const scoped=admin && new URLSearchParams(location.hash.split('?')[1]).get('termId');
     return `<div class="shan-overview">
       <section class="edu-hero">
-        <span>${esc(date)}${term?'　/　'+esc(term.title):''}</span>
+        <span>${esc(date)}${term?`<span class="office-term">${esc(term.title)}</span>`:''}</span>
         <h1>${admin?'教务概览':'你好，'+esc(user.name)}</h1>
         <div class="office-actions">
           <a href="#/campus/${admin?'terms':'timetable'}">${glyph(admin?'plus':'calendar-days')}${admin?'开设课程':'查看课表'}</a>
@@ -239,9 +267,9 @@ const CampusUI = (() => {
       </section>
       <div class="edu-metrics">${metrics.map(([name,k,n])=>`<a href="#/campus/${k}${scoped && ['terms','alerts'].includes(k)?'?termId='+encodeURIComponent(scoped):''}">${glyph(icons[k])}<span>${name}</span><strong>${esc(n)}</strong></a>`).join('')}</div>
       </div>
-      ${admin?OfficeFilters.controls('home',d):''}
+      ${admin?OfficeFilters.controls('home',d)+(scoped?'<p class="office-scope office-range">开课、异常、成绩审批、日程与容量按所选学期统计。师生人数为全校统计。</p>':''):''}
       <div class="edu-grid">
-        ${officeTasks(admin,d,unread,exceptions,scoped)}
+        ${officeTasks(admin,d,exceptions,scoped)}
         <section class="edu-card agenda">
           <header><h2>近期日程</h2><button type="button" class="agenda-reset">最近四场</button></header>
           <div class="agenda-days" role="group" aria-label="未来七天，按日期查看安排，可用左右方向键"></div>
@@ -334,7 +362,7 @@ const CampusUI = (() => {
         card('教务操作记录',OfficeFilters.history('log'));
       return card('公布后缺分 · '+d.exceptions.length,table(['课程','班级','学生','任课教师','处理方式'],d.exceptions.map(r=>[
         esc(r.course_name),esc(r.class_name),esc(r.student_name)+' · '+esc(r.sno),esc(r.owner_name),
-        '<a href="#/campus/reviews">申请补录</a>']),'已公布班级没有未处理的空分记录。'));
+        Store.me.coreTeaching?'已锁定':'<a href="#/campus/reviews">申请补录</a>']),'已公布班级没有未处理的空分记录。'));
     }
     if (tab==='staff') {
       const roster = table(['教师','所属院系','课程数','账号状态','操作'],d.staff.map(t=>[
@@ -355,12 +383,12 @@ const CampusUI = (() => {
         <small>退课至 ${esc(day(c.drop_closes_on||c.ends_on))}</small>
         <button type="button" class="btn" data-edit-offering="${esc(c.course_id)}">修改开课</button>`:'待归档']:[])]));
     if (tab==='handoff') return card('交接授课任务',form('handoff',
-      pick('原课程与教师','courseId',options(d.courses,'course_id',c=>[c.name,c.term_title||c.code,c.teacher_name,c.section_code].join(' · ')))+
-      pick('接任教师','to',teachers),'确认交接','接任教师将获得本门课程的操作权限。原教师不再有权修改，历史操作人保持原样。'))+card('授课安排',list);
+      pick('原课程与教师','courseId',options(d.courses,'course_id',c=>[c.name,c.subject_code||c.code,c.term_title||'未归档',c.section_code,c.teacher_name].join(' · ')))+
+      pick('接任教师','to',teachers)+'<p class="edu-hint handoff-review" role="status"></p>','确认交接','接任教师将获得本门课程的操作权限。原教师不再有权修改，历史操作人保持原样。'))+card('授课安排',list);
     const modes = `<label><span>办理方式</span><select name="mode" class="input">
       <option value="new">新开课程</option>${Store.me.coreTeaching?'':'<option value="repeat">沿用课程或开平行班</option>'}<option value="archive">旧课归入学期</option></select></label>`;
     const openingHelp = Store.me.coreTeaching
-      ? '每门课程须使用全校唯一的代码。已有课程请选择“旧课归入学期”，保留原成员和成绩。'
+      ? '课程代码须全校唯一，名称和代码创建后不可修改。归档旧课保留原成员和成绩。'
       : (d.parallelSections?'可由同一教师分班授课，以班号区分。':'同学期同代码可分教师开平行班。')+
         '名称和学分须一致。沿用课程只复制基本资料，归档旧课保留原成员和成绩。';
     return card('开课安排',form('offering',modes+pick('参考课程','ref','')+
@@ -368,8 +396,9 @@ const CampusUI = (() => {
       identityFields()+
       field('学分','credits','type="number" step=".1" min=".1" max="999.9" value="3"')+
       capacityField()+
-      windowFields()+'<div class="course-preview" aria-hidden="true"></div>',
-      '确认开课',openingHelp+windowHelp))+
+      '<details class="offering-dates"><summary>设置选退课日期</summary><div>'+windowFields()+'</div><p class="edu-hint">'+windowHelp+'</p></details>'+
+      '<div class="course-preview" aria-hidden="true"></div><p class="edu-hint opening-review" role="status"></p>',
+      '确认开课',openingHelp))+
       card('新建学期',form('term',field('学期名称','title','maxlength="60" placeholder="如 2027 春季学期"')+
         field('开始日期','start','type="date"')+field('结束日期','end','type="date"'),'添加学期'))+
       card('学期日历',table(['名称','开始','结束'],d.terms.map(t=>[esc(t.title),day(t.starts_on),day(t.ends_on)])))+
@@ -392,13 +421,48 @@ const CampusUI = (() => {
       card('转班记录',OfficeFilters.history('transfers'));
   }
 
-  function bindOffice(ctx,d,reference) {
+  function bindTermSections(root,index,headings,d,restoreDirectory) {
+    const params=new URLSearchParams(location.hash.split('?')[1]);
+    const course=d.courses.find(c=>c.course_id===params.get('courseId'));
+    const directory=course ? !!course.term_id : restoreDirectory || params.has('termId') || params.has('page');
+    const panels=headings.map(h=>h.parentElement);
+    const buttons=[...index.children];
+    const expand=document.createElement('button');
+    expand.type='button';
+    expand.className='office-expand';
+    expand.textContent='展开全部';
+    expand.onclick=()=>root.removeAttribute('data-single-section');
+    index.append(expand);
+    function select(current) {
+      panels.forEach((panel,i)=>{
+        panel.toggleAttribute('data-current-section',i===current);
+        if (i===current) buttons[i].setAttribute('aria-current','location');
+        else buttons[i].removeAttribute('aria-current');
+      });
+    }
+    panels.forEach((panel,i)=>{
+      panel.id='term-section-'+i;
+      buttons[i].setAttribute('aria-controls',panel.id);
+      buttons[i].onclick=()=>{
+        select(i);
+        root.setAttribute('data-single-section','');
+        headings[i].focus({preventScroll:true});
+        index.scrollIntoView({block:'nearest',behavior:'instant'});
+      };
+      // Retain the focused form when a wide comparison view narrows.
+      panel.addEventListener('focusin',()=>select(i));
+    });
+    select(directory?panels.length-1:0);
+  }
+
+  function bindOffice(ctx,d,restoreDirectory) {
     const {root,active,api,reload}=ctx;
     if (ctx.tab==='home') {
       bindAgenda(ctx,d.sessions,day(d.today)||nowText().slice(0,10),d.days);
       if (ctx.role==='ADMIN' && d.courses.length) {
         Insights.capacity(root,d.courses.map(c=>({...c,capacity:c.seats})));
         root.querySelector('.allocation header').insertAdjacentHTML('afterend',capacitySummary(d.occupancy));
+        root.querySelector('.edu-grid').after(root.querySelector('.allocation'));
       }
     }
     if (ctx.tab!=='home') {
@@ -420,6 +484,7 @@ const CampusUI = (() => {
           index.append(button);
         });
         root.prepend(index);
+        if (ctx.tab==='terms') bindTermSections(root,index,headings,d,restoreDirectory);
       }
     }
     if (ctx.tab==='notices') CampusLists.bind(ctx,d,result=>noticeRows(result,ctx.role));
@@ -432,11 +497,51 @@ const CampusUI = (() => {
       const preview=CoverPicker.attach(offering.querySelector('.course-preview'),fields.namedItem('name'),fields.code);
       offering.coverSelection=preview;
       // Filtering the directory must not remove the source of an in-progress offering.
-      const sources = reference && !d.courses.some(c=>c.course_id===reference.course_id)
-        ? [reference,...d.courses] : d.courses;
+      const sources = [...d.courses];
+      for (const {reference} of restoreDirectory?.drafts.values() || []) {
+        if (reference && !sources.some(c=>c.course_id===reference.course_id)) sources.push(reference);
+      }
       offering.referenceCourse=()=>sources.find(c=>c.course_id===fields.ref.value);
+      const dates=offering.querySelector('.offering-dates');
+      const review=offering.querySelector('.opening-review');
+      const keys=['addOpensOn','addClosesOn','dropClosesOn'];
+      function summarize() {
+        const term=d.terms.find(t=>t.term_id===fields.termId.value);
+        const end=day(term?.ends_on)||'学期末';
+        const open=fields.addOpensOn.value;
+        for (const key of keys) fields[key].max=day(term?.ends_on)||'2200-12-31';
+        fields.addClosesOn.min=fields.dropClosesOn.min=open||'1900-01-01';
+        const course=fields.mode.value==='archive' && offering.referenceCourse();
+        fields.capacity.min=course?Math.max(1,course.members):1;
+        const archive=course?`${course.name} · ${course.teacher_name} · 已有 ${course.members} 人。 `:'';
+        review.textContent=archive+`容量 ${fields.capacity.value||'未填'} 人 · 选课 ${open||'即刻'} 至 ${fields.addClosesOn.value||end} · 退课至 ${fields.dropClosesOn.value||end}`;
+      }
+      offering.addEventListener('input',summarize);
+      offering.addEventListener('invalid',event=>{
+        if (dates.contains(event.target)) dates.open=true;
+      },true);
+      const drafts=new Map();
+      let previousMode;
+      function rememberMode() {
+        drafts.set(previousMode,{values:new FormData(offering),cover:preview.key(),open:dates.open,
+          reference:offering.referenceCourse()});
+      }
+      offering.captureDrafts=()=>{
+        rememberMode();
+        return new Map(drafts);
+      };
+      offering.restoreDrafts=(saved,mode)=>{
+        saved.forEach((draft,key)=>drafts.set(key,draft));
+        previousMode=undefined;
+        fields.mode.value=mode;
+        setMode();
+      };
       function setMode() {
         const mode=fields.mode.value;
+        if (previousMode && previousMode!==mode) {
+          rememberMode();
+        }
+        previousMode=mode;
         fields.ref.disabled=mode==='new';
         fields.ref.parentElement.hidden=mode==='new';
         fields.ref.innerHTML=mode==='new'?'':'<option value="">请选择</option>'+options(
@@ -444,17 +549,22 @@ const CampusUI = (() => {
           c=>[c.subject_code||c.code,c.name,c.term_title,c.teacher_name,c.section_code].filter(Boolean).join(' · '));
         for (const key of ['code','name','teacherId']) {
           fields[key].disabled=mode==='archive';
+          fields[key].parentElement.hidden=mode==='archive';
           fields[key].value='';
         }
-        for (const key of ['addOpensOn','addClosesOn','dropClosesOn']) fields[key].value='';
-        preview.reset();
+        for (const key of [...keys,'credits','capacity']) fields[key].value=fields[key].defaultValue;
+        const saved=drafts.get(mode);
+        dates.open=saved?.open??false;
+        if (saved) {
+          fields.ref.value=saved.values.get('ref')||'';
+          if (mode==='archive') fields.ref.onchange();
+          for (const [name,value] of saved.values) if (name!=='mode') fields.namedItem(name).value=value;
+        }
+        preview.reset(saved?.cover);
+        summarize();
       }
       fields.mode.onchange=setMode;
-      fields.termId.onchange=()=>{
-        const term=d.terms.find(t=>t.term_id===fields.termId.value);
-        for (const key of ['addOpensOn','addClosesOn','dropClosesOn'])
-          fields[key].max=day(term?.ends_on)||'2200-12-31';
-      };
+      fields.termId.onchange=summarize;
       fields.ref.onchange=()=>{
         const course=offering.referenceCourse();
         if (!course) return;
@@ -464,13 +574,14 @@ const CampusUI = (() => {
         fields.credits.value=course.credits??3;
         fields.capacity.value=course.capacity??Math.max(course.members,40);
         preview.reset(course.cover_key);
+        summarize();
       };
       setMode();
       const editor=root.querySelector('#offering-editor');
       root.querySelectorAll('[data-edit-offering]').forEach(button=>button.onclick=()=>{
         const c=d.courses.find(row=>row.course_id===button.dataset.editOffering);
         const locked=Store.me.coreTeaching||c.members>0||c.drafts>0;
-        editor.innerHTML=`<h3>${esc(c.term_title)} · ${esc(c.name)} · ${esc(c.teacher_name)}</h3>`+
+        editor.innerHTML=`<h3>${esc(c.term_title)} · ${esc(c.name)} · ${esc(c.subject_code||c.code)} · 班号 ${esc(c.section_code)} · ${esc(c.teacher_name)}</h3>`+
           form('edit-offering',identityFields()+capacityField(c.capacity)+'<p id="capacity-preview" role="status"></p>'+
             windowFields(c)+'<button type="button" class="btn ghost">取消</button>',
             '保存修改',(Store.me.coreTeaching?'课程代码和名称创建后不能修改。':'已有教学记录或列入培养清单的课程须保留原名称和代码。')+windowHelp);
@@ -482,12 +593,24 @@ const CampusUI = (() => {
         bindCapacity(edit,c,d.today);
         edit.querySelector('button[type=button]').onclick=()=>{editor.replaceChildren();button.focus();};
         editor.scrollIntoView({block:'start'});
-        (locked?edit.elements.capacity:edit.elements.code).focus({preventScroll:true});
+        edit.elements.capacity.focus({preventScroll:true});
       });
     }
     if (ctx.role==='ADMIN') {
       OfficeFilters.bind(ctx,d);
       OfficeFilters.bindHistory(ctx,table,stamp);
+    }
+    const handoff=root.querySelector('[data-office="handoff"]');
+    if (handoff) {
+      const {courseId,to}=handoff.elements;
+      const review=handoff.querySelector('.handoff-review');
+      handoff.onchange=()=>{
+        const c=d.courses.find(x=>x.course_id===courseId.value);
+        for (const item of to.options) item.disabled=!!c && item.value===c.owner_teacher_id;
+        if (to.selectedOptions[0]?.disabled) to.value='';
+        review.textContent=c?handoffSummary(c,d.staff,to.value):'';
+      };
+      handoff.onchange();
     }
     const program=root.querySelector('[data-office="program"]');
     if (program) program.elements.classId.onchange=()=>{
@@ -500,6 +623,21 @@ const CampusUI = (() => {
       const btn=e.target.closest('button');
       if(!btn || btn.disabled || !active()) return;
       const {notice,state,transfer}=btn.dataset;
+      if (btn.matches('.notice-preview')) {
+        const detail=btn.nextElementSibling;
+        detail.hidden=!detail.hidden;
+        btn.setAttribute('aria-expanded',String(!detail.hidden));
+        btn.firstChild.nodeValue=detail.hidden?'展开':'收起';
+        if (!detail.hidden) Ink.cue(detail,[
+          {clipPath:'inset(0 0 90% 0)',opacity:.45},
+          {clipPath:'inset(0 0 0% 0)',opacity:1}],255,'notice');
+        btn.focus({preventScroll:true});
+        return;
+      }
+      if (btn.matches('[data-open-notice]')) {
+        btn.closest('.notice-letter').querySelector('.edu-notice').click();
+        return;
+      }
       if (btn.dataset.assist) return StaffRecovery.open(ctx,d,btn.dataset.assist);
       if(transfer) {
         const s=d.students.find(x=>x.student_id===transfer), box=root.querySelector('#transfer-box');
@@ -585,8 +723,12 @@ const CampusUI = (() => {
           case 'handoff': {
             const c=d.courses.find(x=>x.course_id===input.courseId);
             const teacher=d.staff.find(x=>x.teacher_id===input.to);
-            if (!await confirmAction('将《'+c.name+'》从 '+c.teacher_name+' 交接给 '+teacher.name+'？')) return;
-            await post('/courses/'+encodeURIComponent(c.course_id)+'/handoff',{from:c.owner_teacher_id,to:input.to});break;
+            if (!await confirmAction('确认交接？'+handoffSummary(c,d.staff,input.to)) || !active()) return;
+            await post('/courses/'+encodeURIComponent(c.course_id)+'/handoff',{from:c.owner_teacher_id,to:input.to});
+            if (!active()) return;
+            toast('《'+c.name+'》已交接给 '+teacher.name);
+            await reload();
+            return;
           }
           default:return;
         }
@@ -595,6 +737,13 @@ const CampusUI = (() => {
         if(active()) err.textContent=error.body?.fieldErrors?.[0]?.reason||error.message||'操作失败，请刷新核对。';
       } finally {btn.disabled=false;}
     };
+  }
+  function handoffSummary(c,staff,to) {
+    const name=id=>{
+      const teacher=staff.find(t=>t.teacher_id===id);
+      return teacher?teacher.name+'（'+teacher.login_name+'）':'待选择';
+    };
+    return `《${c.name}》${c.subject_code||c.code} · ${c.term_title||'未归档'} · 班号 ${c.section_code}。原任 ${name(c.owner_teacher_id)}，接任 ${name(to)}。`;
   }
   return {render,commands};
 })();

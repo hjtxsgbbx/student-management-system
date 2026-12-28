@@ -5,6 +5,7 @@ import com.example.sms.auth.CurrentUser;
 import com.example.sms.campus.CampusInbox;
 import com.example.sms.common.Times;
 import com.example.sms.common.ValidationEx;
+import com.example.sms.course.TeachingPolicy;
 import com.example.sms.results.ResultStore.Target;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -21,9 +22,12 @@ public class ResultDecisionService {
     private final ResultStore store;
     private final CampusInbox inbox;
     private final TranscriptService transcripts;
+    private final TeachingPolicy teachingPolicy;
 
-    ResultDecisionService(JdbcTemplate jdbc, ResultStore store, CampusInbox inbox, TranscriptService transcripts) {
+    ResultDecisionService(JdbcTemplate jdbc, ResultStore store, CampusInbox inbox, TranscriptService transcripts,
+                          TeachingPolicy teachingPolicy) {
         this.jdbc = jdbc;
+        this.teachingPolicy = teachingPolicy;
         this.store = store;
         this.inbox = inbox;
         this.transcripts = transcripts;
@@ -63,6 +67,7 @@ public class ResultDecisionService {
     public Map<String, String> decide(String id, Decision body) {
         CurrentUser admin = requireAdmin();
         if (body.approve == null) throw ValidationEx.field("approve", null, "请选择批准或驳回");
+        if (body.approve) teachingPolicy.requirePublishedChange();
         String decision = ResultStore.note(body.decision);
         store.lock();
         Pending p = pending(id, admin, true);

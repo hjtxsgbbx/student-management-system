@@ -5,6 +5,17 @@
 .rs-panel p {margin:10px 0;color:var(--ink-2);font-size:14px;line-height:1.7}
 .rs-panel small {display:block;color:var(--ink-3);font-size:12px;margin-top:4px}
 .rs-panel summary {cursor:pointer;line-height:1.6;font-weight:600}
+.rs-panel .rs-rules summary {padding-block:10px;min-height:44px;color:var(--pri);font-size:14px}
+.rs-panel .rs-proposal {padding:10px 12px;background:var(--card);border-radius:8px;line-height:1.65}
+.rs-panel .rs-proposal output {font-weight:700;color:var(--jade)}
+.rs-panel .rs-draft output.rs-problem {color:var(--warn-fg)}
+.rs-panel .rs-draft .rs-score {scroll-margin-block:80px}
+@media screen and (max-width:640px) {
+  .shell .rs-panel:has(.rs-sheet) > .edu-toolbar {margin:0 0 6px;gap:6px}
+  .shell .rs-panel .rs-draft > .edu-toolbar:has(output) {margin:0;gap:6px;padding:9px}
+  .shell .rs-panel .rs-draft > .edu-toolbar:has(output) [data-first-issue] {grid-column:1/-1}
+  .shell .rs-panel .rs-draft > small {margin:0 0 3px}
+}
 .rs-panel .edu-toolbar {margin:14px 0;align-items:end}
 .rs-panel .edu-toolbar > .input {width:auto;max-width:100%}
 .rs-panel select.input {max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -86,4 +97,15 @@
   }
   .rs-print table {width:100%!important;min-width:0!important}
   .rs-print table :is(th,td) {white-space:normal!important}
+}
+.rs-compare {padding:10px 0;line-height:1.7;overflow-wrap:anywhere}
+.rs-compare label {display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
+.rs-compare select.input {min-height:44px;min-width:0;flex:1 1 165px}
+.rs-compare [data-changes]:not(:empty) {
+  margin-block:12px;padding-inline-start:14px;border-inline-start:3px solid var(--jade);color:var(--ink-2)
+}
+.rs-compare [data-changes] p {margin-block:6px}
+@media screen {
+  .rs-paper .rs-changed > *,.rs-effects .rs-changed {background:color-mix(in srgb,var(--jade) 9%,var(--paper))}
+  .rs-paper .rs-changed th,.rs-effects .rs-changed {box-shadow:inset 3px 0 var(--jade)}
 }

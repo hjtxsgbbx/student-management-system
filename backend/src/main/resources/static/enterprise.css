@@ -27,9 +27,6 @@
 .enterprise-state.is-error>.glyph {color:var(--bad-fg)}
 .enterprise-spinner {width:21px;height:21px;border:2px solid var(--line);border-top-color:var(--pri);border-radius:50%;animation:enterprise-spin .8s linear infinite}
 @keyframes enterprise-spin {to{transform:rotate(360deg)}}
-.enterprise-message {font-size:13px;line-height:1.8;color:var(--pri);overflow-wrap:anywhere}
-.enterprise-message:empty {display:none}
-.enterprise-message.is-error {color:var(--bad-fg)}
 #session-message:not(:empty) {padding:12px 16px;margin:0 24px 12px;background:var(--pri-tint);border-radius:var(--r-s)}
 #session-message.is-error:not(:empty) {background:var(--bad-bg)}
 .session-records {list-style:none;padding:0;margin:0}
@@ -61,18 +58,11 @@
 .password-panel .field {margin-bottom:18px}
 .password-panel .field label {font-size:13px;font-weight:600}
 .password-panel .input {width:100%;min-width:0;height:43px;background:var(--card)}
-.enterprise-hint {display:block;font-size:11px;color:var(--ink-3);margin-top:6px;text-align:right;font-variant-numeric:tabular-nums}
 .password-consequence {display:flex;align-items:flex-start;gap:9px;padding:12px 0 18px;color:var(--ink-2)}
 .password-consequence .glyph {width:16px;height:16px;margin-top:3px}
 .password-consequence p {margin:0;font-size:12px;line-height:1.85}
 #security-password-submit {display:flex;justify-content:space-between;width:100%;min-height:42px}
 .enterprise-success {display:flex;gap:9px;padding:12px 14px;margin:0 0 18px;border:1px solid var(--card-line);background:var(--panel);border-radius:var(--r-s);color:var(--pri-deep);font-size:13px;line-height:1.7}
-.enterprise-auth-options {font-size:12px;color:var(--ink-3);margin:18px 0 0;line-height:1.7}
-.enterprise-auth-options .btn {padding:3px 0;min-height:30px;text-decoration:underline}
-.enterprise-registration-state {padding:20px 0}
-.enterprise-registration-state p {line-height:1.9;color:var(--ink-2);font-size:13px}
-.enterprise-registration-state .btn {margin-top:10px}
-.enterprise-password-policy {font-size:12px;color:var(--ink-3);line-height:1.7;margin:7px 0 0}
 .audit-filters {margin-bottom:28px}
 .audit-readonly {display:flex;align-items:center;gap:6px;color:var(--ink-3);font-size:12px;white-space:nowrap}
 .audit-readonly .glyph {width:14px;height:14px}

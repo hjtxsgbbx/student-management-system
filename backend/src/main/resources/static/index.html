@@ -2,78 +2,66 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
   <meta name="theme-color" content="#a63820">
   <title>学序 Folio · 成绩管理系统</title>
   <link rel="icon" type="image/svg+xml" href="art/folio.svg">
   <link rel="stylesheet" href="app.css?v=review3">
-  <link rel="stylesheet" href="screens.css?v=river2">
-  <link rel="stylesheet" href="gradebook.css?v=core40">
-  <link rel="stylesheet" href="learning.css?v=river1">
-  <link rel="stylesheet" href="lessons.css?v=scroll1">
-  <link rel="stylesheet" href="enterprise.css?v=account1">
-  <link rel="stylesheet" href="directory-tools.css?v=shan6">
+  <link rel="stylesheet" href="screens.css?v=ink12o">
+  <link rel="stylesheet" data-feature="common" data-style="gradebook.css?v=ink12d" data-script="gradebook.js?v=handset1">
+  <link rel="stylesheet" data-feature="workspace" data-style="learning.css?v=river1" data-script="learning.js?v=courses3">
+  <link rel="stylesheet" data-feature="workspace" data-style="lessons.css?v=ink12d" data-script="lessons.js?v=ink12h">
+  <link rel="stylesheet" data-feature="workspace-paper" data-style="enterprise.css?v=ink12o">
+  <link rel="stylesheet" data-feature="directory-tools" data-style="directory-tools.css?v=folio-mobile8" data-script="directory-tools.js?v=folio-mobile9">
   <link rel="stylesheet" href="interactions.css?v=gesture1223">
   <link rel="stylesheet" href="atmosphere.css?v=gesture1223">
-  <link rel="stylesheet" href="board-studio.css?v=shan6">
+  <link rel="stylesheet" data-feature="workspace" data-style="board-studio.css?v=shan6" data-script="insights.js?v=folio-ui5">
   <link rel="stylesheet" href="studio.css?v=folio1223">
   <link rel="stylesheet" href="whole-system.css?v=folio1223">
-  <link rel="stylesheet" href="teaching-polish.css?v=choices43">
-  <link rel="stylesheet" href="campus.css?v=creation1">
-  <link rel="stylesheet" href="schedule.css?v=compare39">
-  <link rel="stylesheet" href="results.css?v=river1">
-  <link rel="stylesheet" href="mountains.css?v=river2">
-  <link rel="stylesheet" href="ink.css?v=gesture1223">
-  <link rel="stylesheet" href="journey.css?v=arrival1223">
-  <link rel="stylesheet" href="library.css?v=course-stats2">
-  <link rel="stylesheet" href="chapters.css?v=find27">
-  <link rel="stylesheet" href="workbench.css?v=river1">
-  <link rel="stylesheet" href="daybook.css?v=owner37">
-  <link rel="stylesheet" href="staff.css?v=find27">
-  <link rel="stylesheet" href="teacher-studio.css?v=folio1223">
-  <link rel="stylesheet" href="staff-campus.css?v=office2-roster9">
-  <link rel="stylesheet" href="bulk-courses.css?v=batch1">
-  <link rel="stylesheet" href="academic.css?v=archive-jump">
-  <link rel="stylesheet" href="river.css?v=roster-review1">
+  <link rel="stylesheet" data-feature="common" data-style="teaching-polish.css?v=ink12d">
+  <link rel="stylesheet" data-feature="workspace" data-style="campus.css?v=ink12d" data-script="campus.js?v=ink12d">
+  <link rel="stylesheet" data-feature="schedule" data-style="schedule.css?v=ink12d" data-script="schedule.js?v=agenda1">
+  <link rel="stylesheet" data-feature="results" data-style="results.css?v=ink12d" data-script="results.js?v=ink12h">
+  <link rel="stylesheet" href="mountains.css?v=ink12o">
+  <link rel="stylesheet" data-feature="workspace-paper" data-style="ink.css?v=ink12q">
+  <link rel="stylesheet" href="journey.css?v=ink12o">
+  <link rel="stylesheet" data-feature="common" data-style="library.css?v=course-stats2">
+  <link rel="stylesheet" data-feature="common" data-style="chapters.css?v=ink12d">
+  <link rel="stylesheet" data-feature="common" data-style="workbench.css?v=river1">
+  <link rel="stylesheet" data-feature="common" data-style="daybook.css?v=ink12d">
+  <link rel="stylesheet" data-feature="staff" data-style="staff.css?v=find27" data-script="staff.js?v=catalog3">
+  <link rel="stylesheet" data-feature="staff" data-style="teacher-studio.css?v=handset1" data-script="cover-picker.js?v=ink12g">
+  <link rel="stylesheet" data-feature="staff" data-style="staff-campus.css?v=ink12d" data-script="staff-recovery.js?v=office2">
+  <link rel="stylesheet" data-feature="bulk-courses" data-style="bulk-courses.css?v=batch1" data-script="bulk-courses.js?v=batch1">
+  <link rel="stylesheet" data-feature="academic" data-style="academic.css?v=ink12d" data-script="academic.js?v=ink12f">
+  <link rel="stylesheet" href="river.css?v=handset2">
+  <link rel="stylesheet" data-feature="common" data-style="handset.css?v=study7b">
+  <meta data-feature="workspace" data-script="revisions.js?v=ink12j">
+  <meta data-feature="workspace" data-script="campus-lists.js?v=click1">
+  <meta data-feature="staff" data-script="office-filters.js?v=ink12d">
+  <meta data-feature="catalog" data-script="student-catalog.js?v=study1">
+  <meta data-feature="reader" data-script="growth.js?v=return1">
+  <meta data-feature="score-editor" data-script="score-editor.js?v=handset2">
+  <meta data-feature="weekly-planner" data-script="weekly-planner.js?v=compare39">
+  <meta data-feature="common" data-script="chapters.js?v=scroll1">
+  <meta data-feature="common" data-script="daybook.js?v=ink12d">
+  <meta data-feature="common" data-script="volumes.js?v=ink12p">
+  <meta data-feature="common" data-script="course-art.js?v=shan16">
 </head>
 <body>
   <div id="app"></div>
   <div id="toast-host" role="status" aria-live="polite" aria-atomic="true"></div>
   <script src="api.js?v=academic3"></script>
-  <script src="ink.js?v=click1"></script>
+  <script src="ink.js?v=ink12m"></script>
   <script src="river-art.js?v=arrival1223"></script>
-  <script src="river.js?v=scroll1"></script>
-  <script src="chapters.js?v=scroll1"></script>
-  <script src="workspace.js?v=roster-review1"></script>
+  <script src="river.js?v=ink12d"></script>
+  <script src="workspace.js?v=folio-mobile9"></script>
   <script src="display-preferences.js?v=shan4"></script>
-  <script src="course-art.js?v=shan16"></script>
-  <script src="cover-picker.js?v=shan16"></script>
-  <script src="insights.js?v=folio1223"></script>
-  <script src="gradebook.js?v=core42b"></script>
-  <script src="live.js?v=folio11d"></script>
-  <script src="growth.js?v=return1"></script>
-  <script src="revisions.js?v=folio11"></script>
-  <script src="lessons.js?v=folio1223"></script>
-  <script src="learning.js?v=edit-scope"></script>
-  <script src="enterprise.js?v=roster-review1"></script>
-  <script src="directory-tools.js?v=roster-review1"></script>
-  <script src="interactions.js?v=core42"></script>
-  <script src="score-editor.js?v=edit-scope"></script>
-  <script src="weekly-planner.js?v=compare39"></script>
-  <script src="schedule.js?v=attendance-drafts"></script>
-  <script src="results.js?v=roster-review1"></script>
-  <script src="campus-lists.js?v=click1"></script>
-  <script src="staff-recovery.js?v=office2"></script>
-  <script src="bulk-courses.js?v=batch1"></script>
-  <script src="office-filters.js?v=creation1"></script>
-  <script src="academic.js?v=archive-jump"></script>
-  <script src="campus.js?v=core40"></script>
-  <script src="volumes.js?v=gesture1223"></script>
-  <script src="journey.js?v=arrival1223"></script>
-  <script src="daybook.js?v=core42"></script>
-  <script src="student-catalog.js?v=catalog-title"></script>
-  <script src="staff.js?v=core42"></script>
-  <script src="app.js?v=edit-scope"></script>
+  <script src="live.js?v=folio-ui5"></script>
+  <script src="enterprise.js?v=ink12d"></script>
+  <script src="interactions.js?v=handset1"></script>
+  <script src="journey.js?v=boat3"></script>
+  <script src="app.js?v=handset2"></script>
   <script src="atmosphere.js?v=arrival1223"></script>
 </body>
 </html>

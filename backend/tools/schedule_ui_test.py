@@ -69,6 +69,7 @@ def test_teacher_schedules_two_weeks_and_moves_only_one(signed_in, schedule_base
     first = listing.get_by_role("row").filter(has_text="2026-11-16")
     expect(page.locator('[data-date="2026-11-23"] .time-band i')).to_have_count(1)
     page.locator('[data-date="2026-11-23"]').click()
+    expect(page.locator('.sc-dates svg.ink-day:visible')).to_have_count(1)
     expect(first).to_have_count(0)
     expect(listing).to_contain_text("2026-11-23")
     page.locator('[data-week]').select_option("2026-11-16")
@@ -116,6 +117,7 @@ def test_leave_roll_call_and_correction_preserve_private_records(signed_in, sche
     state, = [line for line in response.json()["students"] if line["studentId"] == student_id]
     assert (state["mark"], state["version"]) == ("ABSENT", version + 1)
     expect(form).to_have_attribute("data-version", str(version + 1))
+    expect(other.locator('.sc-roll-check')).to_be_visible()
     other.locator("summary").filter(has_text="补签").click()
     other.locator("input[name=reason]").fill("核对签到册")
     button(other, "提交").click()
@@ -159,11 +161,14 @@ def test_roll_call_preserves_unsent_reasons_and_isolates_stale_corrections(brows
         write(teacher, 1, "缺勤")
         first.locator("summary").filter(has_text="补签").click()
         reason.fill(note)
+        draft_input = reason.element_handle()
+        expect(teacher.locator(".sc-draft-note")).to_contain_text("1 份理由未提交")
         unrelated = write(teacher, 2, "缺勤")
         assert note not in unrelated.request.post_data
         expect(row(teacher, 2).locator("summary")).to_have_text("补签")
         expect(reason).to_have_value(note)
         expect(reason).to_be_visible()
+        assert draft_input.evaluate("field => field.isConnected"), "Another mark replaced the pending editor"
 
         # Switching lessons must not attach an unsent draft to another roll call.
         selector = teacher.locator(".sc-select select")
@@ -315,6 +320,26 @@ def test_students_wait_for_one_place_and_receive_it_on_withdrawal(signed_in, sch
         assert second.locator(".sc-view").evaluate("el => el.scrollWidth <= el.clientWidth + 1")
 
 
+def test_mobile_enrollment_identity_and_seats_precede_rules(signed_in, schedule_base):
+    page = signed_in("s2026010101")
+    page.set_viewport_size({"width": 320, "height": 568})
+    visit(page, schedule_base, "enroll")
+    first = page.locator("tr[data-course]").first
+    status = first.locator(".sc-seat-status")
+    expect(status).to_be_visible()
+    for element in (first.locator("b").first, status):
+        sample = element.evaluate("""el => {
+            const r = el.getBoundingClientRect();
+            const hit = document.elementFromPoint(r.x+r.width/2, r.bottom-2);
+            return {text:el.innerText, hit:hit?.tagName+'.'+hit?.className, rect:r.toJSON(),
+                    lines:el.getClientRects().length,
+                    ok:r.top >= 0 && r.bottom <= innerHeight && el.contains(hit)};
+        }""")
+        assert sample['ok'], sample
+    page.locator(".sc-rules summary").press("Enter")
+    expect(page.locator(".sc-rules p").first).to_be_visible()
+
+
 def test_conflict_in_second_week_to_student_timetable(signed_in):
     teacher = signed_in("teacher01")
     teacher.locator(".campus-nav:visible").first.click()
@@ -390,6 +415,7 @@ def test_conflict_in_second_week_to_student_timetable(signed_in):
     expect(choices.first).to_contain_text("10:30–12:00")
     choices.first.click()
     expect(editor.locator("[name=start]")).to_have_value("10:30")
+    expect(editor.locator(".slot-plot")).to_be_in_viewport(ratio=1)
     expect(teacher.locator("[data-list]")).not_to_contain_text("2026-12-07")
     button(editor, "保存安排").click()
     expect(teacher.locator("[data-list]")).to_contain_text("2026-12-07")
@@ -542,9 +568,13 @@ def test_switch_sections_from_filtered_target_retains_original_seat_on_race(sign
     student.set_viewport_size({"width": 360, "height": 780})
     button(row, "换到此班").press("Enter")
     expect(button(row, "确认换班")).to_be_focused()
+    expect(row.locator(".sc-switch")).to_contain_text("原班")
+    expect(row.locator(".sc-switch")).to_contain_text("目标班")
+    expect(row.locator(".sc-switch")).to_contain_text("余")
     assert student.locator(".sc-view").evaluate("el => el.scrollWidth <= el.clientWidth + 1")
     button(row, "确认换班").press("Enter")
     expect(button(row, "退课")).to_be_visible()
+    expect(row.locator("[data-joined]")).to_contain_text("已选")
     expect(row).to_be_focused()
     student.goto(catalog + source)
     expect(original).to_contain_text(target)
@@ -658,6 +688,33 @@ def test_conflict_waiver_from_parallel_section_keeps_source_until_switch(signed_
     assert not api(student, "GET", "schedule/enroll?q=" + source)["courses"][0]["joined"]
 
 
+def test_paged_inbox_distinguishes_empty_page_from_no_pending_reviews(signed_in, schedule_base):
+    admin = signed_in("admin01")
+    admin.set_viewport_size({"width": 320, "height": 568})
+
+    def desk(route):
+        page = int(route.request.url.split("page=")[-1])
+        records = [dict(request_id=str(i), version=1, status="TEACHER" if i < 26 else "OFFICE",
+                        kind="DEFER", actor_role="STUDENT", actor_id="student-"+str(i),
+                        actor_name="学生", actor_sno=str(2026000000+i), summary="缓考",
+                        submitted_at="2026-12-01", reason="待核实")
+                   for i in (range(1, 26) if page == 1 else [26])]
+        route.fulfill(json=dict(terms=[], requests=records, page=dict(page=page, size=25, total=26)))
+
+    admin.route("**/api/academic?page=*", desk)
+    admin.goto(schedule_base + "/#/campus/requests?view=inbox")
+    panel = admin.locator(".ac-content")
+    expect(panel.locator("h2").first).to_have_text("本页待我审批 · 0")
+    expect(panel.locator(".ac-empty")).to_contain_text("下一页")
+    expect(button(panel, "下一页")).to_be_in_viewport(ratio=1)
+    button(panel, "下一页").click()
+    expect(panel.locator("h2").first).to_have_text("本页待我审批 · 1")
+    expect(panel.locator('[data-request-id="26"] [name=note]')).to_be_visible()
+    expect(panel.locator('[data-request-id="26"]')).to_contain_text("学号 2026000026")
+    button(panel, "上一页").click()
+    expect(panel.locator(".ac-empty")).to_contain_text("下一页")
+
+
 def test_review_notes_survive_slow_decision_refresh_and_paging(signed_in, schedule_base):
     admin = signed_in("admin01")
 
@@ -703,6 +760,11 @@ def test_review_notes_survive_slow_decision_refresh_and_paging(signed_in, schedu
     first.update(status="APPROVED", version=2, decision=sent.value.post_data_json["note"])
     pending[0].fulfill(json=dict(status="APPROVED"))
     expect(rows.filter(has_text="已通过")).to_contain_text("已核对第一份")
+    # The archive uses the request ID and omits the pending student's number.
+    decision_step = admin.locator('[data-request-history][open] [data-request-id="a"] .ac-trail [aria-current]')
+    expect(decision_step).to_have_text("教务通过")
+    expect(decision_step).to_be_focused()
+    expect(decision_step).to_be_in_viewport(ratio=1)
     expect(button(b, "驳回")).to_be_enabled()
     expect(note).to_have_value("等待期间补充的意见")
     assert admin.evaluate("AcademicUI.dirty() && !AcademicUI.busy()")
@@ -801,8 +863,9 @@ def test_missing_weekly_script_preserves_shared_suggestions(signed_in, schedule_
     teacher = signed_in("teacher01")
     teacher.route("**/weekly-planner.js*", lambda route: route.abort())
     teacher.reload()
-    teacher.wait_for_function("typeof window.ScheduleUI === 'object'")
+    expect(teacher.locator(".rail")).to_be_visible()
     editor = weekly_editor(teacher, schedule_base, "2026-11-06", 2)
+    assert teacher.evaluate("typeof window.ScheduleUI === 'object' && !window.WeeklyPlanner")
     expect(editor.locator("[data-slots]")).to_contain_text("分周工具未加载")
     expect(editor.locator("[data-timeline]")).to_be_visible()
     editor.locator("[data-slot]").first.click()
@@ -912,6 +975,21 @@ def test_weekly_plan_no_common_start_and_student_readback(signed_in, schedule_ba
     expect(adopt).to_be_visible()
     expect(editor.locator("[name=start]")).to_have_value("09:00")
     expect(editor.locator("[name=date]")).to_be_enabled()
+    original = editor.get_by_role("list", name="原安排逐周核对")
+    expect(original.locator("li")).to_have_count(3)
+    conflicts = original.locator(".clash summary")
+    expect(conflicts).to_have_count(2)
+    for i in range(2):
+        toggle = conflicts.nth(i)
+        toggle.focus()
+        expect(toggle).to_be_focused()
+        teacher.keyboard.press("Enter")
+        details = original.locator("details[open]")
+        expect(details).to_have_count(1)
+        expect(details).to_contain_text("原安排 09:00–10:30")
+        expect(details).to_contain_text("可改为 " + times[i])
+        teacher.keyboard.press("Enter")
+        expect(details).to_have_count(0)
     adopt.click()
     teacher.keyboard.press("Tab")
     expect(button(editor, "保存安排")).to_be_focused()
@@ -1668,6 +1746,8 @@ def test_weekly_office_online_request(signed_in, schedule_base):
     # A date in the course name is not an approved lesson date.
     finder = admin.locator("[data-find-approved]")
     jump = admin.locator("[data-jump-approved]")
+    if not finder.is_visible():
+        admin.locator('[data-request-history] > summary').click()
     trace = button(request, "查创建记录")
     limit = "𠮷" * 120
     finder.fill(limit + "甲")
@@ -1705,6 +1785,8 @@ def test_weekly_office_online_request(signed_in, schedule_base):
     admin.reload()
     draft = admin.locator(".ac-request").filter(has_text="保留跨页查找时的办理意见").locator("[name=note]")
     draft.fill("待进一步核实时间")
+    if not finder.is_visible():
+        admin.locator('[data-request-history] > summary').click()
     all_pages = admin.locator("[data-search-all]")
     status = admin.locator("[data-approved-count]")
     finder.fill("20961224")
@@ -2313,3 +2395,17 @@ def test_student_live_calendar_keeps_selected_day_and_week(signed_in, schedule_b
     expect(week).to_have_value("2026-10-19")
     expect(student.locator("#sc-jump-feedback")).to_contain_text(neighbor)
     expect(student.locator('.sc-dates [data-date=""]')).to_have_attribute("aria-pressed", "true")
+
+    # Exercise a live refresh that removes the last selectable day.
+    def empty_calendar(route):
+        response = route.fetch()
+        payload = response.json()
+        payload['sessions'] = []
+        route.fulfill(response=response, json=payload)
+
+    student.route('**/api/schedule', empty_calendar, times=1)
+    current.focus()
+    with student.expect_response('**/api/schedule', timeout=30000):
+        add((day, '18:03', '19:03'))
+    expect(student.locator('.sc-dates')).to_be_hidden()
+    expect(week).to_be_focused()

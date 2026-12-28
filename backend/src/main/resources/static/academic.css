@@ -1,3 +1,12 @@
+.ac-request .ac-trail {
+  list-style:none;display:flex;flex-wrap:wrap;gap:6px 12px;padding:0;margin:8px 0;
+  font-size:13px;color:var(--ink-2);line-height:1.8
+}
+.ac-trail li {display:flex;gap:6px;align-items:center}
+.ac-trail li::before {content:"";width:7px;height:7px;background:currentColor;border-radius:50%;flex:none}
+.ac-trail li[aria-current] {color:var(--accent);font-weight:bold}
+.ac-trail li[aria-current]::before {border-radius:1px;transform:rotate(45deg)}
+.ac-trail li.ac-future::before {background:none;border:1px solid currentColor}
 .edu[data-area=requests] #campus-view{display:block;width:100%}
 .ac-desk{width:100%;max-width:980px;min-width:0;color:var(--ink);margin:0 auto 48px;overflow-wrap:anywhere}
 .ac-desk nav,.ac-actions,.ac-checks,.ac-request header,.ac-draw header{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
@@ -11,6 +20,14 @@
 .ac-content .edu-card{min-width:0;padding:clamp(16px,3vw,30px);margin:0}
 .ac-request,.ac-draw{padding:20px 0 8px;border-top:1px solid var(--line);margin-top:16px}
 .ac-request header,.ac-draw header{justify-content:space-between;line-height:1.6}
+.ac-desk [data-request-history]{margin-block:16px;border-block:1px solid var(--line)}
+.ac-desk [data-request-history]>summary{padding:13px 0;min-height:46px;line-height:1.6;font-weight:600}
+.ac-desk [data-request-history]>summary:focus-visible{outline:2px solid var(--jade);outline-offset:2px}
+.ac-desk [data-request-history][open]{padding-bottom:14px}
+.ac-desk .ac-reference{font-size:13px;color:var(--ink-2);overflow-wrap:anywhere}
+.ac-desk .ac-request:has(textarea) .ac-reference{color:var(--jade)}
+.ac-desk .ac-comparison{display:grid;gap:6px;padding-block:10px;border-block:1px solid var(--line);line-height:1.7;color:var(--ink-2);font-size:14px}
+.ac-desk .ac-comparison:empty{display:none}
 .ac-desk p,.ac-desk small{color:var(--ink-3);line-height:1.75}
 .ac-desk small{display:block;margin-top:6px}
 .ac-desk p{font-size:14px;margin:8px 0 14px;white-space:pre-wrap}

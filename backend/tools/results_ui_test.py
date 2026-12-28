@@ -173,6 +173,10 @@ def test_review_reply_correction_and_versioned_transcript(browser, base_url):
         expect(admin.locator(".rs-panel select")).to_have_value("todo")
         pending.locator("summary").click()
         expect(pending.locator("[name=decision]")).to_have_value("依据完整")
+        after = pending.locator("[data-after]")
+        expect(after).to_contain_text("3.25")
+        after.scroll_into_view_if_needed()
+        expect(after).to_be_in_viewport(ratio=1)
         student.evaluate("window.dispatchEvent(new Event('pagehide'))")
         pending.get_by_role("button", name="批准并生效").click()
         expect(pending.locator(".rs-value")).to_have_text("82.5")
@@ -186,6 +190,8 @@ def test_review_reply_correction_and_versioned_transcript(browser, base_url):
         expect(report).not_to_contain_text("JAVA2026A")
         student.locator("[data-version]").select_option("1")
         expect(report.locator(".score-num").first).to_have_text("42.0")
+        expect(student.locator('[data-changes]')).to_contain_text("82.5 → 42.0")
+        expect(report.locator("tr.rs-changed")).to_have_count(1)
         # A delayed approval must not switch a historical print or CSV back to current grades.
         student.locator("[data-version]").blur()
         with student.expect_response(base_url + "/api/results/transcript") as refreshed:
@@ -193,12 +199,16 @@ def test_review_reply_correction_and_versioned_transcript(browser, base_url):
         assert refreshed.value.status == 200
         expect(student.locator("[data-term]")).to_have_value("term_autumn")
         expect(student.locator("[data-version]")).to_have_value("1")
+        expect(student.locator('[data-changes]')).to_contain_text('82.5 → 42.0')
         expect(report.locator(".score-num").first).to_have_text("42.0")
         data = export_single_course(student)
         assert data["学号"] == "2026010101" and data["代码"] == "DB-201"
         assert float(data["分数"]) == 42 and data["版本"] == "存档 V1"
         student.locator("[data-version]").select_option("2")
         expect(report.locator(".score-num").first).to_have_text("82.5")
+        expect(student.locator('[data-changes]')).to_contain_text("42.0 → 82.5")
+        student.locator('[data-baseline]').select_option("off")
+        expect(report.locator("tr.rs-changed")).to_have_count(0)
         student.emulate_media(media="print")
         expect(report).to_be_visible()
         expect(student.locator(".rs-metrics")).to_be_hidden()
@@ -687,6 +697,51 @@ def test_invalid_component_target_requires_reselection_and_dirty_guard(browser, 
         assert not teacher.evaluate("ResultsUI.dirty()")
         picker.select_option("sh_01b")
         expect(picker).to_have_value("sh_01b")
+
+
+def test_teacher_result_links_and_mobile_components(browser, base_url):
+    with signed_in(browser, base_url, "teacher01") as teacher:
+        teacher.set_viewport_size({"width": 390, "height": 844})
+        for area in ("reviews", "attempts"):
+            visit(teacher, base_url, area + "?sheet=sh_03a&student=stu_0101")
+            expect(teacher.locator(".rs-record[open] summary")).to_contain_text("2026010101")
+        visit(teacher, base_url, "weights")
+        form = teacher.locator(".rs-draft")
+        field = form.locator("tbody input").first
+        expect(field).to_be_visible()
+        assert field.evaluate("""el => {
+            const r = el.getBoundingClientRect();
+            return r.top >= 0 && r.bottom <= innerHeight &&
+                document.elementFromPoint(r.x+r.width/2,r.bottom-3) === el;
+        }""")
+        exam = form.locator(".edu-toolbar [name=exam]")
+        exam.fill("80")
+        expect(form.locator(".edu-toolbar output")).to_contain_text("还差 20%")
+        form.locator("[data-first-issue]").press("Enter")
+        expect(form.locator(".edu-toolbar [name=practice]")).to_be_focused()
+        exam.fill("100")
+        first = form.locator("tbody tr").first
+        first.locator("[name=exam]").fill("76")
+        first.locator("select").select_option("ABSENT")
+        expect(first.locator("output")).to_have_text("请清空期末分")
+        form.locator("[data-first-issue]").press("Enter")
+        expect(first.locator("[name=exam]")).to_be_focused()
+        # Keep the identity with the field even when the keyboard shrinks the viewport.
+        for width, height in [(740, 320), (320, 568), (320, 320), (390, 844)]:
+            teacher.set_viewport_size({"width": width, "height": height})
+            if width == 740:
+                form.locator("[data-first-issue]").press("Enter")
+            teacher.wait_for_function("""() => {
+                const field = document.activeElement;
+                if (!field.matches('.rs-draft tbody input[name=exam]')) return false;
+                const row = field.closest('tr'), scroller = field.closest('.body').getBoundingClientRect();
+                return [row.cells[0], row.cells[0].querySelector('small'), field].every(el => {
+                    const r = el.getBoundingClientRect();
+                    return r.top >= Math.max(0, scroller.top) && r.bottom <= Math.min(innerHeight, scroller.bottom)
+                        && el.contains(document.elementFromPoint(r.x + r.width/2, r.y + r.height/2));
+                });
+            }""", timeout=3000)
+            expect(first.locator("[name=exam]")).to_have_value("76")
 
 
 def test_components_distinguish_absence_deferral_and_zero(browser, base_url):

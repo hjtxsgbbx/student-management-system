@@ -96,7 +96,7 @@ const Insights = (() => {
     panel.innerHTML = `<header><h2>课程容量</h2><div role="group" aria-label="课程比较方式">
       <button type="button" aria-pressed="true">占用率</button><button type="button" aria-pressed="false">选课人数</button></div></header>
       <div class="capacity-rows"></div>`;
-    host.querySelector('.shan-overview').after(panel);
+    (host.querySelector(':scope > .office-filters') || host.querySelector('.shan-overview')).after(panel);
     const options = panel.querySelectorAll('button');
     const peak = courses.reduce((max,c)=>Math.max(max,c.members),1);
     const ratio = c=>c.capacity > 0 ? c.members/c.capacity : -1;

@@ -150,6 +150,13 @@
   .daybook .landscape.river-host .river-art {width:155%;height:66%}
   .shell .edu-hero .river-art,#grade-board .river-art {width:154%}
   #growth .growth-title .river-art {inset:0 0 0 auto;width:139%}
+  #growth .growth-title .ls-landscape {
+    mask-image:linear-gradient(90deg,transparent 12%,rgb(0 0 0 / .1) 45%,#000 72%)
+  }
+  .shell #growth {gap:10px}
+  #growth .growth-title:not(:has(select)) {min-height:98px}
+  #growth .growth-title:has(select) {min-height:118px}
+  #growth .edu-card h2:first-child {margin-top:0}
 }
 @media print {
   .river-art,.ls-landscape,.ls-fold,.ls-stamp {display:none!important}
@@ -215,4 +222,100 @@
   .shell .reading-desk .study-title.river-host {min-height:56px}
   .shell .reading-desk .study-title .river-art {width:65%}
   .shell .service-index .study-title.river-host {column-gap:6px}
+}
+
+/* Fade the scroll behind the actual text width, including wrapped class names. */
+@media screen {
+  .shell .results-list .study-title.river-host > div:not(.river-art) {position:relative;isolation:isolate}
+  .shell .results-list .study-title.river-host > div:not(.river-art)::before {
+    content:'';position:absolute;z-index:-1;inset:-6px -32px -20px 0;pointer-events:none;
+    background:linear-gradient(90deg,var(--paper) calc(100% - 32px),transparent);opacity:.94;
+    mask-image:linear-gradient(transparent,#000 6px calc(100% - 20px),transparent)
+  }
+}
+
+.shell:is(.staff,.scholar) .body {padding-bottom:var(--keyboard-inset,0px)}
+.login-wrap .recovery-help {margin:-10px 0 14px;color:var(--ink-2);font-size:14px;line-height:1.65}
+.recovery-help summary {cursor:pointer;color:var(--pri);min-height:44px;padding:10px 0}
+.recovery-help p {margin:0 0 8px}
+.login-wrap #register-form .field:has(+ #reg-err:not(:empty)) {margin-bottom:6px}
+@media screen and (max-width:790px) {
+  .shell .body :is(.back-link,.edu details > summary) {min-height:44px}
+  .shell .body .back-link {display:inline-flex;align-items:center}
+  .shell .edu .agenda-reset {min-height:44px}
+  .shell .body :is([data-revoke-session],[data-overview-mode],[data-pending]) {min-height:44px}
+  .shell .course-card h3 a {display:flex;align-items:center;min-height:44px}
+}
+
+/* Touch surfaces across the three workspaces and the shared sign-in screen. */
+@media screen and (max-width:790px), screen and (pointer:coarse) {
+  .login-wrap .shan-tools :is(.shan-switch,.display-preferences) {min-height:44px;font-size:13px}
+  .login-wrap #login-form #eye {width:44px;height:44px;right:2px}
+  .login-wrap #password {padding-right:48px}
+  .login-wrap :is(.password-field,.auth-foot) a {
+    display:inline-flex;align-items:center;min-height:44px;font-size:14px
+  }
+  .login-wrap .password-field {align-items:center;margin-top:-8px}
+  .login-wrap .password-field label {margin:0}
+  .login-wrap .auth-foot {padding-top:4px}
+  .shell :is(.body,.staff-panel),dialog {scroll-padding-block:10px}
+  .shell .body :is(.report-actions,.detail-next,.scholar-actions) > :is(a,button) {
+    display:inline-flex;align-items:center;min-height:44px
+  }
+  .shell .body :is(.security-page,.audit-filter-actions,.enterprise-panel-head,.section-head,.audit-pagination) .btn,
+  .shell .body .security-page .input,.shell .body #security-password-submit,.shell .body #recovery-code-form .btn,
+  .shell .body :is(#audit-course,#audit-action,#audit-search,#member-search),
+  .shell.scholar .body :is(#open-volume,.svc-search,.study-links a),
+  .shell .body .ac-desk nav .ac-refresh,.shell .body .sheet-panel .score-review #revert-page {min-height:44px}
+  .shell :is(.scholar-tools,.rail,.student-row-actions) > :is(a,button):active {background:var(--wash)}
+  .shell .edu :is(.edu-card,.edu-toolbar) :is(.btn,.input),.shell .edu .sc-dates button,
+  .shell.staff .edu .edu-hero .office-actions a,.shell .edu .edu-card.allocation header button,
+  .shell .edu .mode-switch button,.shell .edu .section-index-links button,
+  .shell .body-inner .chapter.page-intro .eyebrow a,
+  body:has(.shell) .modal :is(.btn,.field .input) {min-height:44px}
+  .shell .edu .edu-toolbar .input,body:has(.shell) .modal .field .input {font-size:16px}
+  .shell .office-scope a,.shell .edu .sc-view .edu-table-wrap a {display:inline-flex;align-items:center;min-height:44px}
+  .shell button:enabled {touch-action:manipulation}
+}
+@media screen and (max-width:790px) {
+  .shell:is(.staff,.scholar) .scholar-head {min-height:54px}
+  .shell.staff[data-view=directory] .body .body-inner {padding-top:8px}
+  .shell.staff[data-view=directory] .staff-actions .top-actions {gap:8px}
+  .shell.staff[data-view=directory] .staff-actions .top-actions .btn {padding-inline:4px}
+}
+@media screen and (max-height:480px) and (max-width:790px) {
+  .shell:is(.staff,.scholar) .scholar-head {min-height:46px}
+  .shell:is(.staff,.scholar) .scholar-head .rail {height:calc(46px + env(safe-area-inset-bottom))}
+  .shell:is(.staff,.scholar) .scholar-head .rail > :is(a,button) {height:45px}
+  .shell:is(.staff,.scholar) .content {margin-bottom:calc(46px + env(safe-area-inset-bottom))}
+  .shell.staff .footbar:has(#ws-save) {padding-block:2px;min-height:0}
+}
+
+/* The login form continues on the same paper as the mobile landscape. */
+@media screen and (max-width:790px) {
+  #app .login-wrap .login-card,
+  #app .login-wrap .login-left,
+  #app .login-wrap .login-right {
+    background:var(--paper);box-shadow:none;border:0;border-radius:0
+  }
+  #app .login-left .folio-flight-scene {
+    mask-image:linear-gradient(transparent,#000 22% 74%,transparent)
+  }
+  #app .login-wrap .portal-heading h1 {font-family:var(--serif);letter-spacing:.04em;color:var(--ink)}
+  #app .login-wrap .auth-inner h2 {color:var(--ink);font:650 clamp(22px,6.5vw,28px)/1.4 var(--serif)}
+  #app .login-wrap .shan-tools button {border:0;box-shadow:none;background:none;color:var(--jade)}
+  #app .login-wrap .demo-roles > div {
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:3px;gap:0;
+    background:var(--pri-tint);border-radius:12px
+  }
+  #app .login-wrap .demo-roles button {
+    border:none;box-shadow:none;background:none;border-radius:9px;min-height:44px;color:var(--jade)
+  }
+  #app .login-wrap .demo-roles button:is(:focus-visible,:hover,[aria-pressed=true]) {
+    background:var(--card);color:var(--accent)
+  }
+  #app .login-wrap .field .input {border-radius:10px;box-shadow:none;background-color:var(--card)}
+  #app .login-wrap .field .input:not(:focus):not([aria-invalid=true]) {border-color:var(--line)}
+  #app .login-wrap .btn.submit {border-radius:24px;box-shadow:none}
+  #app .login-wrap .auth-foot {border:0}
 }

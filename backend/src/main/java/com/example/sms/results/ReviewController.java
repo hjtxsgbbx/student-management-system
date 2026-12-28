@@ -5,6 +5,7 @@ import com.example.sms.auth.CurrentUser;
 import com.example.sms.campus.CampusInbox;
 import com.example.sms.common.Times;
 import com.example.sms.common.ValidationEx;
+import com.example.sms.course.TeachingPolicy;
 import com.example.sms.results.ResultStore.Target;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -29,9 +30,12 @@ public class ReviewController {
     private final ResultStore store;
     private final CampusInbox inbox;
     private final ResultDecisionService decisions;
+    private final TeachingPolicy teachingPolicy;
 
-    public ReviewController(JdbcTemplate jdbc, ResultStore store, CampusInbox inbox, ResultDecisionService decisions) {
+    public ReviewController(JdbcTemplate jdbc, ResultStore store, CampusInbox inbox, ResultDecisionService decisions,
+                            TeachingPolicy teachingPolicy) {
         this.jdbc = jdbc;
+        this.teachingPolicy = teachingPolicy;
         this.store = store;
         this.inbox = inbox;
         this.decisions = decisions;
@@ -121,6 +125,7 @@ public class ReviewController {
     @PostMapping("/changes")
     public Map<String, String> propose(@RequestBody Proposal body) {
         CurrentUser teacher = AuthContext.requireTeacher();
+        teachingPolicy.requirePublishedChange();
         store.lock();
         Target t = store.target(teacher, body.sheetId, body.studentId);
         checkVersion(t, body.version);

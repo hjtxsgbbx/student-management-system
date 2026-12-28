@@ -11,6 +11,65 @@ from e2e_test import browser as browser
 from enterprise_ui_test import login
 
 
+def test_long_revision_switch_keeps_passage_and_cancels_obsolete_work(browser, campus_engine):
+    with campus_server(campus_engine) as base, browser.new_context(viewport={'width':320,'height':720}) as ctx:
+        page = ctx.new_page()
+        page.emulate_media(reduced_motion='no-preference')
+        errors = []
+        page.on('pageerror', lambda error: errors.append(str(error)))
+        page.goto(base + '/#/login')
+        login(page, ('teacher01', '123456'))
+        page.goto(base + '/#/lessons/crs_01?session=class_01')
+        expect(page.locator('#lesson-editor')).to_be_visible()
+        page.evaluate("""() => {
+            window.changedMarks=[];
+            const play=Element.prototype.animate;
+            Element.prototype.animate=function(...args) {
+                const a=play.apply(this,args);
+                if (a.id==='folio-revision') window.changedMarks.push([this.localName,this.textContent.length]);
+                return a;
+            };
+            const host=document.createElement('div');
+            host.id='revision-test';
+            host.innerHTML=Revisions.controls();
+            document.querySelector('#lessons').append(host);
+            const versions=['甲乙丙丁戊己庚辛壬癸','甲乙丙丁戊己庚辛壬子','甲新丙丁戊己庚辛壬子'];
+            Revisions.show(host.querySelector('button'),[
+                ...versions.map((text,i)=>({turn:5-i,text})),
+                {turn:2,text:'草'.repeat(4000)}, {turn:1,text:'稿'.repeat(4000)}]);
+        }""")
+        box = page.locator('#revision-test')
+        before = box.locator('[data-before]')
+        after = box.locator('[data-after]')
+        expect(box.locator('del')).to_have_text('子')
+        expect(box.locator('del')).not_to_be_in_viewport()
+        assert page.evaluate('changedMarks') == []
+        before.select_option('2')
+        expect(box.locator('del')).to_have_text('子')
+        expect(box.get_by_role('status')).to_contain_text('第 2/2')
+        box.get_by_label('只看修改处').check()
+        before.select_option('4')
+        after.select_option('3')
+        expect(box.get_by_role('status')).to_contain_text('删去 4000 字，新增 4000 字')
+        # A long change cannot fit into its own pane, even when the pane is fully visible.
+        for tag in ('del', 'ins'):
+            box.locator(tag).evaluate("mark => mark.parentElement.scrollIntoView({block:'center',behavior:'instant'})")
+            page.wait_for_function('tag => changedMarks.some(([name,n]) => name===tag && n===4000)', arg=tag)
+        after.select_option('0')
+        before.select_option('1')
+        expect(box.locator('del')).to_have_text('子')
+        after.select_option('0')
+        before.select_option('4')
+        page.evaluate("""() => {
+            const host=document.querySelector('#revision-test');
+            host.querySelector('[data-after]').value='3';
+            host.querySelector('[data-after]').dispatchEvent(new Event('change'));
+            Revisions.close(host.querySelector('button'));
+        }""")
+        expect(box.locator('.ls-compare')).to_be_empty()
+        assert not errors
+
+
 def test_lesson_cycle(browser, campus_engine):
     with campus_server(campus_engine) as base, ExitStack() as stack:
         errors = []
@@ -95,6 +154,7 @@ def test_lesson_cycle(browser, campus_engine):
         student.route('**/api/lessons/class_01/study', lambda r: r.abort(), times=1)
         first.locator('[data-choice=A]').click()
         expect(student.locator('#lesson-status')).to_contain_text('网络')
+        expect(student.locator('#lesson-announcer')).to_contain_text('网络')
         expect(first.locator('.ls-feedback')).to_have_count(0)
         first.locator('[data-choice=A]').click()
         expect(first).to_contain_text('再试')
@@ -111,6 +171,9 @@ def test_lesson_cycle(browser, campus_engine):
         expect(student.locator('[data-question="2"]')).to_contain_text('答对')
         button(student, '暂存作业').click()
         expect(student.locator('#lesson-status')).to_contain_text('作业已暂存')
+        expect(student.locator('#lesson-submit #lesson-status')).to_be_in_viewport()
+        expect(student.locator('#lesson-announcer')).to_contain_text('作业已暂存')
+        expect(student.locator('#toast-host .toast')).to_have_count(0)
         student.reload()
         expect(student.locator('[name=work]')).to_have_value('暂时没有写完')
         expect(first.locator('[data-fold]')).to_have_attribute('aria-pressed', 'true')
@@ -135,6 +198,12 @@ def test_lesson_cycle(browser, campus_engine):
         teacher.locator('[name=reply]').fill('下节课开头一起找林山')
         button(teacher, '发布回应').click()
         expect(teacher.locator('#lesson-status')).to_contain_text('回应已发布')
+        note = first.locator('.ls-margin-note')
+        expect(note).to_have_text('老师已回应，见页边笔记', timeout=10000)
+        expect(note).not_to_be_in_viewport()
+        note.scroll_into_view_if_needed()
+        expect(note).to_be_in_viewport(ratio=1)
+        expect(teacher.locator('[data-panel=inbox]')).to_contain_text('待批改')
         peer_row = teacher.locator('[data-review]').filter(has_text='同桌的答案')
         peer_row.locator('[name=feedback]').fill('同桌的反馈')
         row = teacher.locator('[data-review]').filter(has_text='第一稿 <em>普通文本</em>')
@@ -186,6 +255,14 @@ def test_lesson_cycle(browser, campus_engine):
         expect(diff.locator('ins')).not_to_have_count(0)
         expect(diff.locator('em')).to_have_count(0)
         expect(diff).to_contain_text('<em>普通文本</em>')
+        expect(diff.locator('[data-current-change]')).to_have_count(2)
+        diff.get_by_label('只看修改处').check()
+        if button(diff, '下一处').is_enabled():
+            button(diff, '下一处').click()
+            expect(diff.get_by_role('status')).to_contain_text('第 2/')
+            button(diff, '上一处').click()
+            expect(diff.get_by_role('status')).to_contain_text('第 1/')
+        diff.get_by_label('只看修改处').uncheck()
         check_page(student, 'feedback')
         student.set_viewport_size({'width': 320, 'height': 750})
         check_page(student, 'student-small')

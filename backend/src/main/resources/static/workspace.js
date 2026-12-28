@@ -88,9 +88,9 @@ function workspaceTabs(active) {
   return `<div class="workspace-tabs" role="group" aria-label="课程工作台视图">${[['overview','book-open','课程总览'],['scores','notebook-pen','成绩录入'],['members','users-round','成员管理']].map(([key,icon,label]) => `<button type="button" data-tab="${key}" aria-pressed="${key === active}">${glyph(icon)}${label}</button>`).join('')}</div>`;
 }
 
-function mountModal(mask, host = app) {
+function mountModal(mask, host = app, returnTarget = null) {
   const dialog = mask.querySelector('.modal');
-  const trigger = document.activeElement;
+  const opener = document.activeElement;
   mask.setAttribute('aria-label', dialog.querySelector('h3').textContent);
   host.append(mask);
   mask.addEventListener('cancel', event => {
@@ -99,7 +99,14 @@ function mountModal(mask, host = app) {
   });
   mask.addEventListener('close', () => {
     mask.remove();
-    if (trigger?.isConnected) trigger.focus({preventScroll:true});
+    const trigger = returnTarget ? returnTarget() : opener;
+    if (trigger?.isConnected) {
+      trigger.focus({preventScroll:true});
+      // A phone may have rotated while the modal covered the list.
+      if (document.activeElement===trigger && trigger.closest('.shell .body')) {
+        trigger.scrollIntoView({block:'nearest',inline:'nearest'});
+      }
+    }
   }, {once:true});
   mask.showModal();
 }

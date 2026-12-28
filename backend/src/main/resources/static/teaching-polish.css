@@ -137,7 +137,7 @@
 .shell[data-view="courses"] #course-groups .class-progress-copy > strong {line-height:1.55}
 .shell[data-view="courses"] #course-groups .class-progress-copy .course-progress {width:100%;max-width:240px;margin-top:3px}
 .shell[data-view="courses"] #course-overview .mode-switch {gap:3px;padding:3px;border-color:var(--teaching-border);border-radius:7px;background:var(--teaching-paper)}
-.shell[data-view="courses"] #course-overview .mode-switch button {min-height:36px;padding-inline:13px}
+.shell[data-view="courses"] #course-overview .mode-switch button {min-height:44px;padding-inline:13px}
 .shell[data-view="courses"] #course-overview .mode-switch [aria-pressed="true"] {color:var(--pri-deep);background:var(--card);box-shadow:0 1px 4px #31201218}
 .shell[data-view="courses"] #course-distribution .chart-numbers {gap:12px;margin:18px 0;padding:14px 0;border-block:1px solid var(--line)}
 .shell[data-view="courses"] #course-distribution .chart-numbers > div {flex:1;min-width:0}
@@ -187,7 +187,7 @@
 .score-conflict thead {position:sticky;top:0;background:var(--panel)}
 .score-conflict small {display:block;color:var(--ink-2)}
 .score-conflict .score-choice {
-  display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 5px;min-height:40px;
+  display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 5px;min-height:44px;min-width:44px;
   max-width:100%;font:inherit;cursor:pointer;overflow-wrap:anywhere;color:var(--ink);
 }
 .score-conflict .score-choice input {inline-size:17px;block-size:17px;margin:0;accent-color:var(--ink)}
@@ -275,7 +275,8 @@
   .score-conflict #conflict-help {margin:4px 0;line-height:1.35}
   .score-conflict :is(th,td) {padding-block:2px}
   /* Keep two differences above the controls. Longer lists scroll inside the labelled region. */
-  .score-conflict .conflict-rows:not(#latest-snapshot) {max-height:6.25rem}
+  .score-conflict > .conflict-rows:not(#latest-snapshot) {max-height:min(9.5rem,32dvh)}
+  .score-conflict > .conflict-rows:not(#latest-snapshot) .score-choice {justify-content:start}
   .score-conflict .conflict-actions {gap:5px;margin-top:7px}
   .score-conflict .conflict-actions .btn {padding-inline:6px}
   /* Leave room for both action rows and the focus outline on short screens. */
@@ -285,6 +286,7 @@
   .score-conflict #latest-snapshot small {display:inline-block;margin-inline-start:6px}
 }
 @media (max-height:500px) {
+  .score-conflict > .conflict-rows:not(#latest-snapshot) {max-height:6.25rem}
   .score-conflict #latest-snapshot {max-height:8rem}
 }
 @media (max-width:540px) {

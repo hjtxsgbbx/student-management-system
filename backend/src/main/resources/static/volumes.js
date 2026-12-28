@@ -11,10 +11,11 @@ const Volumes=(()=>{
    if(n>=100)return '卷'+n;
    return '卷'+(n<20?'':digits[Math.floor(n/10)])+'拾'+(n%10?digits[n%10]:'');
  }
- const {jacketArt} = CourseArt;
+ // Feature scripts may finish in any order. Read the art provider only at render time.
+ const jacketArt = course => CourseArt.jacketArt(course);
  function jacket(c,index) {
    const art=jacketArt(c);
-   return `<span class="cover" style="--cloth:${art.color}"><span class="frame"><span class="spine">${volumeLabel(index)}　 /　 ${art.scene}</span>
+   return `<span class="cover" style="--cloth:${art.color}"><span class="frame"><span class="spine">${volumeLabel(index)}<span class="spine-scene">　 /　 ${art.scene}</span></span>
      <strong>${esc(c.name)}</strong><small>${esc(c.code)}</small>${art.print}</span></span>`;
  }
  function cover(c,index){
@@ -354,9 +355,11 @@ const Volumes=(()=>{
  reader.className='book-reader';
  reader.setAttribute('aria-label','翻阅课程成绩');
  reader.innerHTML=`<div class="stage"><div class="booktop"><span>学序　 /　 个人成绩册</span><button type="button" aria-label="合上成绩册" class="shut">${glyph('x')}</button></div>
-   <div class="spread"></div><div class="turn"><button type="button" class="prev">上一门</button><span aria-live="polite"></span><button type="button" class="next">下一门</button></div>
+   <div class="spread"></div><div class="turn"><button type="button" class="prev">上一门</button><div class="position" aria-hidden="true"><b class="current-course"></b><span></span></div><button type="button" class="next">下一门</button></div>
+   <div class="sr-only" aria-live="polite" aria-atomic="true"></div>
    <p class="hint">左右拖动书页，或使用方向键翻阅</p></div>`;
  app.append(reader);
+ if(books.length===1)reader.querySelector('.booktop span').textContent=books[start].name;
  const spread=reader.querySelector('.spread');
  let current=start,drag=null,turningTo=null;
  const left=i=>`<div class="leaf left" aria-hidden="true">${jacket(books[i],numbers[i])}</div>`;
@@ -368,22 +371,34 @@ const Volumes=(()=>{
     <div class="folio"><a href="#/student/courses/${encodeURIComponent(c.courseId)}">课程详情</a><span>${volumeLabel(numbers[i])}</span></div></div>`;
  }
  function settle(i){
+   const restoreDetails=spread.contains(document.activeElement);
    if(i!==current)onTurn?.(i);
    current=i;spread.innerHTML=left(i)+right(i);
+   spread.removeAttribute('tabindex');
+   if(restoreDetails)spread.querySelector('.leaf.right a').focus();
+   reader.querySelector('.current-course').textContent=books[i].name;
    reader.querySelector('.turn span').textContent=(i+1)+'　 /　 '+books.length;
+   reader.querySelector('[aria-live]').textContent=books[i].name+'，第 '+(i+1)+' 门，共 '+books.length+' 门';
    reader.classList.toggle('single',books.length===1);
    turningTo=null;
  }
  function openBook(i){
    settle(i);
    reader.showModal();
-   if(canOpen())unfold(spread,source[i]);
+   if(canOpen())unfold(spread,app.querySelector('#featured-book .volume-cover') || source[i]);
  }
 function prepare(dir){
  const next=(current+dir+books.length)%books.length;
  const small=matchMedia('(max-width:680px)').matches;
  const turn=document.createElement('div');
  turn.className='flip '+(dir===1?'forward':'backward');
+ // The turning copy has its own link. Keep it out of the tab order and
+ // retain keyboard navigation while the original details link is replaced.
+ turn.inert=true;
+ if(spread.contains(document.activeElement)){
+  spread.tabIndex=-1;
+  spread.focus({preventScroll:true});
+ }
  // During a physical page turn the destination is exposed under the moving leaf.
  if(small){
   turn.className='swipe';
@@ -457,13 +472,22 @@ function release(e){
 spread.onpointerup=spread.onpointercancel=spread.onlostpointercapture=release;
 
 
- reader.querySelector('.shut').onclick=()=>reader.close();
+ const originalRoute=location.hash;
+ let closingRect;
+ function closeBook(){
+   stopTurn();
+   closingRect=spread.getBoundingClientRect();
+   reader.close();
+ }
+ reader.querySelector('.shut').onclick=closeBook;
+ reader.oncancel=event=>{event.preventDefault();closeBook();};
  reader.querySelector('.next').onclick=()=>flip(1);
  reader.querySelector('.prev').onclick=()=>flip(-1);
- reader.onclick=e=>{if(e.target===reader)reader.close()};
+ reader.onclick=e=>{if(e.target===reader)closeBook()};
  reader.onkeydown=e=>{
-   if(e.key==='ArrowRight')flip(1);
-   if(e.key==='ArrowLeft')flip(-1);
+   if(e.altKey||e.ctrlKey||e.metaKey||!['ArrowRight','ArrowLeft'].includes(e.key))return;
+   e.preventDefault();
+   flip(e.key==='ArrowRight'?1:-1);
  };
  const turns=new AbortController();
  const stopTurn=()=>{
@@ -474,90 +498,30 @@ spread.onpointerup=spread.onpointercancel=spread.onlostpointercapture=release;
  document.addEventListener('visibilitychange',stopTurn,{signal:turns.signal});
  document.addEventListener('folio:motion',stopTurn,{signal:turns.signal});
  matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change',stopTurn,{signal:turns.signal});
- reader.onclose=()=>{turns.abort();reader.remove()};
+ reader.onclose=()=>{
+   turns.abort();
+   reader.remove();
+   if (!closingRect || originalRoute!==location.hash || app.querySelector('.book-reader')) return;
+   // Turning the reader replaces the jacket node. Return to the newly selected book.
+   const cover=app.querySelector('#featured-book .volume-cover');
+   const target=current===start && source[current]?.isConnected ? source[current] : cover;
+   if (!target) return;
+   target.focus({preventScroll:true});
+   target.scrollIntoView({block:'nearest',behavior:'instant'});
+   const jacket=cover?.querySelector('.cover');
+   if (!jacket || !canOpen()) return;
+   const rect=jacket.getBoundingClientRect();
+   if (!rect.width || !rect.height) return;
+   const dx=closingRect.left+closingRect.width/2-rect.left-rect.width/2;
+   const dy=closingRect.top+closingRect.height/2-rect.top-rect.height/2;
+   const zoom=Math.max(1,Math.min(1.6,closingRect.height/rect.height));
+   Ink.cue(jacket,[
+     {translate:dx+'px '+dy+'px',scale:zoom,rotate:'y -47deg',opacity:.4},
+     {translate:'0 0',scale:1,rotate:'y 0deg',opacity:1}
+   ],300,'book-return');
+ };
  reader.querySelector('.spread').addEventListener('click',e=>{if(e.target.closest('a'))reader.close()});
  openBook(start);
  }
  return {read,cover,jacketArt,follow,heading,arrive,opening};
 })();
-
-/* A local preference, shared by the login portal and all three workspaces. */
-const Daylight = (() => {
- const html=document.documentElement;
- const key='folio.shan.light';
- let selected, restoreFrame;
- function apply(mode,syncSky){
-   if(html.dataset.light===mode)return;
-   if(html.dataset.light){
-     // Keep transitions off through the first paint without forcing layout.
-     cancelAnimationFrame(restoreFrame);
-     html.classList.add('changing-light');
-     // Keep the sky in sync on the last frame of a reversal, too.
-     // A manual sky drag still settles with its own transitions.
-     html.classList.toggle('sync-sky',syncSky);
-     restoreFrame=requestAnimationFrame(()=>{
-       restoreFrame=requestAnimationFrame(()=>html.classList.remove('changing-light','sync-sky'));
-     });
-   }
-   html.dataset.light=mode;
-   document.querySelectorAll('.shan-switch').forEach(b=>{
-     const night=mode==='night',label=night?'日景':'月夜';
-     b.setAttribute('aria-label','切换到'+label);b.title='切换到'+label;
-     b.querySelector('b').textContent=label;
-     b.querySelector('span').textContent=night?'☀':'☾';
-   });
-   document.querySelector('meta[name="theme-color"]')?.setAttribute('content',mode==='night'?'#101f2e':'#f6efdf');
-   document.dispatchEvent(new Event('shan:light'));
- }
- function light(value,save=false,origin=null){
-   const mode=value==='night'?'night':'day';
-   if(selected===mode)return;
-   // Use the most recent intent even before the browser captures its first frame.
-   selected=mode;
-   if(save){try{localStorage.setItem(key,mode)}catch(_){/* Session-only when storage is disabled. */}}
-   Ink.blendLight(mode,next=>apply(next,!!origin),origin);
- }
- try{light(localStorage.getItem(key))}catch(_){light('day')}
- window.addEventListener('storage',e=>{if(e.key===key||e.key===null)light(e.newValue)});
- const toggle=origin=>light(selected==='night'?'day':'night',true,origin);
- const commitSky=wasNight=>light(wasNight?'day':'night',true);
- document.addEventListener('click',e=>{
-   const button=e.target.closest('.shan-switch');
-   if(button){toggle(button.querySelector('span'));Ink.switchLight(button)}
-   const option=e.target.closest('[data-light-mode]');
-   if(option)light(option.dataset.lightMode,true,option);
- });
- let drag=null;
- document.addEventListener('pointerdown',e=>{
-   const host=e.target.closest('.folio-atmosphere-host');
-   if(!host||drag||e.button!==0||e.target.closest('a,button,select,input,label'))return;
-   const scene=host.querySelector('.folio-flight-scene');
-   if(!scene)return;
-   const r=scene.getBoundingClientRect();
-   if(!r.width||!r.height)return;
-   const dx=(e.clientX-r.left)/r.width,dy=(e.clientY-r.top)/r.height;
-   if(dx<.47||dy<.13||dy>.72)return;
-   drag={id:e.pointerId,x:e.clientX,y:e.clientY,scene,host,night:html.dataset.light==='night',amount:0};
-   host.setPointerCapture(e.pointerId);
- });
- document.addEventListener('pointermove',e=>{
-   if(drag?.id!==e.pointerId)return;
-   drag.amount=Math.min(1,Math.abs(e.clientX-drag.x)/Math.min(300,innerWidth*.35));
-   drag.scene.style.setProperty('--sky-mix',drag.night?1-drag.amount:drag.amount);
-   drag.scene.classList.add('scrub');
- });
- function finish(e){
-   if(drag?.id!==e.pointerId)return;
-   drag.scene.classList.remove('scrub');
-   drag.scene.style.removeProperty('--sky-mix');
-   if(e.type==='pointerup'){
-     if(drag.amount>=.5)commitSky(drag.night);
-     else if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)toggle({x:drag.x,y:drag.y});
-   }
-   drag=null;
- }
- for(const event of ['pointerup','pointercancel','lostpointercapture'])document.addEventListener(event,finish);
- document.addEventListener('folio:route-start',()=>{drag=null});
- return {commitSky};
-})();
-

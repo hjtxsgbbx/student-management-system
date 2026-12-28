@@ -115,13 +115,13 @@ const DirectoryTools = (() => {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  function sheet(kind, markup) {
+  function sheet(kind, markup, returnTarget = null) {
     const mask = document.createElement('dialog');
     mask.className = `modal-mask directory-tools-dialog directory-${kind}-dialog`;
     mask.innerHTML = `<div class="modal directory-tools-panel">${markup}</div>`;
     // A list response may redraw #app on this same route while a write is in
     // progress. Keep one-time results mounted until the dialog or route closes.
-    mountModal(mask, document.body);
+    mountModal(mask, document.body, returnTarget);
     const view = Enterprise.scope(mask);
     const host = mask.parentElement;
     const owner = Enterprise.scope();
@@ -448,7 +448,7 @@ const DirectoryTools = (() => {
     controls();
   }
 
-  function openTransfer(student, current) {
+  function openTransfer(student, current, returnTarget) {
     const person = {studentId:String(student?.studentId ?? ''), sno:String(student?.sno ?? ''), name:String(student?.name ?? '')};
     const source = {classId:String(current?.classId ?? ''), name:String(current?.name ?? '当前班级')};
     const seen = new Set();
@@ -466,7 +466,7 @@ const DirectoryTools = (() => {
       <div class="field"><label for="directory-transfer-class">目标班级</label><select class="input" id="directory-transfer-class" aria-describedby="directory-transfer-history directory-transfer-message">
       <option value="">${classes.length ? '请选择其他班级' : '暂无其他班级可选'}</option>${classes.map(item => `<option value="${esc(item.classId)}">${esc(item.name)}</option>`).join('')}</select></div>
       <div class="dt-message" id="directory-transfer-message" role="status" aria-live="polite" aria-atomic="true"></div>
-      <div class="actions dt-actions"><button type="button" class="btn ghost" id="directory-transfer-cancel">取消</button><button type="button" class="btn ghost" id="directory-transfer-refresh" hidden>关闭并刷新目录</button><button type="button" class="btn" id="directory-transfer-confirm" disabled>确认转班</button></div>`);
+      <div class="actions dt-actions"><button type="button" class="btn ghost" id="directory-transfer-cancel">取消</button><button type="button" class="btn ghost" id="directory-transfer-refresh" hidden>关闭并刷新目录</button><button type="button" class="btn" id="directory-transfer-confirm" disabled>确认转班</button></div>`, returnTarget);
     const {mask} = dialog;
     const select = mask.querySelector('#directory-transfer-class');
     const status = mask.querySelector('#directory-transfer-message');

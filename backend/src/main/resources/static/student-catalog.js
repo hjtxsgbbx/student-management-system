@@ -9,6 +9,39 @@ const StudentCatalog = (() => {
   const termOf = c => c.termTitle || '未归入学期';
   const choiceLabel = (c, selected) => (selected?'翻阅':'选择')+c.name+' · '+termOf(c);
   const hasText = value => typeof value==='string' && value.trim().length>0;
+  // Move the same links so keyboard order follows the phone layout. The one
+  // media listener only looks up the current screen and never retains a view.
+  const compactGrades = matchMedia('(max-width:700px)');
+  function arrangeServices() {
+    const index = app.querySelector('.results-list .study-index');
+    const nav = index?.querySelector('.grade-actions');
+    if (!nav) return;
+    const title = index.querySelector('.study-title');
+    const menu = nav.querySelector('details');
+    const short = compactGrades.matches;
+    if (short === (nav.parentElement === title)) return;
+    const focus = nav.contains(document.activeElement) ? document.activeElement : null;
+    const termLink = nav.querySelector('a[aria-describedby="term-use"]');
+    const heading = title.querySelector('h1');
+    const count = title.querySelector('#student-match-count');
+    if (short) {
+      if (focus === termLink) menu.open = true;
+      menu.querySelector('div').prepend(termLink);
+      const line = document.createElement('div');
+      line.className = 'report-heading';
+      heading.before(line);
+      line.append(heading,count);
+      title.append(nav);
+    } else {
+      menu.before(termLink);
+      title.querySelector('.report-heading').replaceWith(heading);
+      title.append(count);
+      title.after(nav);
+    }
+    menu.querySelector('summary').textContent = short ? '成绩服务' : '更多服务';
+    focus?.focus({preventScroll:true});
+  }
+  compactGrades.addEventListener('change',arrangeServices);
   // Times.of supplies an offset. Date.parse alone also accepts dates such as February 30.
   function validPublication(value) {
     if (value == null) return true; // Older publications have no recorded time.
@@ -57,10 +90,10 @@ const StudentCatalog = (() => {
     const published = c.publishStatus==='PUBLISHED' && c.score!=null;
     const grade = published ? fmtScore(c.score,true) : '<span class="dash-score">—</span>';
     const tone = !published?'warn':c.passStatus==='PASSED'?'ok':'bad';
-    const name = `<b>${esc(c.name)}</b><small>${esc(c.code)} · ${esc(termOf(c))}</small>`;
+    const name = `<b>${esc(c.name)}</b><small>${esc(c.code)} · <span class="course-term">${esc(termOf(c))}</span></small>`;
     const detail = esc('查看'+c.name+'的课程详情'+(c.termTitle?' · '+c.termTitle:''));
     const href = '#/student/courses/'+encodeURIComponent(c.courseId);
-    return `<tr data-order="${i}" data-number="${number}" data-name="${esc(c.name)}"
+    return `<tr data-ink-key="${esc(c.courseId)}" data-order="${i}" data-number="${number}" data-name="${esc(c.name)}"
         style="--cloth:${CourseArt.describe(c).color}">
       <td>${Store.me.coreTeaching?`<span class="row-link">${name}${c.feedback?`<small>评语 · ${esc(c.feedback)}</small>`:''}</span>`:
           reading?`<button type="button" data-choose aria-pressed="false" aria-label="${esc(choiceLabel(c,false))}">${name}</button>`:
@@ -136,41 +169,103 @@ const StudentCatalog = (() => {
       return `<option value="${status}" ${active===status?'selected':''}>${labels[status]}（${n}）</option>`;
     }).join('');
     const tools=`<div class="study-filters">
-      <label class="input-wrap">${ICON.search}<input class="input" type="search" id="student-course-search" aria-label="搜索我的课程" placeholder="查找课程名称或代码"></label>
-      ${terms.length>1 || (terms.length && all.length>8)?`<select class="input" id="student-term" aria-label="学期筛选"><option value="">全部学期</option>
+      <label class="input-wrap">${ICON.search}<input class="input" type="search" id="student-course-search" aria-label="搜索我的课程" enterkeyhint="search" placeholder="课程名或代码"></label>
+      <button type="button" id="study-toggle" aria-controls="study-options" aria-expanded="${!!memory.filtersOpen}">${glyph('sliders-horizontal')}筛选</button>
+      <div id="study-options">
+        ${terms.length>1 || (terms.length && all.length>8)?`<select class="input" id="student-term" aria-label="学期筛选"><option value="">全部学期</option>
         ${terms.map(t=>`<option>${esc(t)}</option>`).join('')}</select>`:''}
       <select class="input" id="student-status" aria-label="按公布或通过状态筛选">${statuses}</select>
       <select class="input" id="student-course-sort" aria-label="课程排序"><option value="original">课程顺序</option>
         <option value="name">课程名称</option><option value="score">分数从高到低</option></select>
-      <button class="icon-button" id="refresh-grades" aria-label="刷新成绩" title="刷新成绩">${glyph('refresh-cw')}</button></div>`;
+      </div>
+      <button class="icon-button" id="refresh-grades" aria-label="刷新成绩" title="刷新成绩">${glyph('refresh-cw')}</button>
+      <div class="study-applied" hidden><span></span><button type="button">重置筛选</button></div></div>`;
     const empty=all.length?emptyState({title:'当前筛选没有课程',desc:'没有「'+labels[active]+'」的课程。',action:'清除筛选',actionId:'clear-filter'}):
       Store.me.coreTeaching ? emptyState({title:'还没有加入任何课程',desc:'请联系任课教师核对教学班名单。'}) :
       emptyState({title:'还没有加入任何课程',desc:'可查看开放选课的课程，或请任课教师把你加入教学班。',action:'选课与候补',actionId:'choose-course'});
     const table=items.length?`<table class="student-courses" aria-label="${title}">
         <thead class="sr-only"><tr><th>课程</th><th>分数</th><th>状态</th>${reading?'<th>详情</th>':''}</tr></thead>
         <tbody>${items.map((c,i)=>row(c,i,reading,numbers.get(c))).join('')}</tbody>
-      </table>`:empty;
+      </table>`:all.length?`<div id="student-status-empty">${empty}</div>`:empty;
     const heading=reading ? esc(terms.length===1?terms[0]:'已选课程') :
       `<span>${esc(me.name)} · 学号 ${esc(me.sno)}</span><span>${esc(me.className||me.classLabel||'未分班')}</span>`;
+    function resultCount(status) {
+      const label=labels[status]+' '+counts[status];
+      if (Store.me.coreTeaching) return `<span>${label}</span>`;
+      const selected=active===status;
+      return `<button type="button" data-result-filter="${status}" aria-pressed="${selected}"
+        aria-label="${label}，${selected?'取消状态筛选':'筛选该状态'}">${label}</button>`;
+    }
     const breakdown=reading || !all.length ? '' : `<p class="study-breakdown"><span>全部课程</span>${
       ['PASSED','FAILED','UNPUBLISHED','ABSENT','DEFERRED']
         .filter(status=>counts[status] || !['ABSENT','DEFERRED'].includes(status))
-        .map(status=>`<span>${labels[status]} ${counts[status]}</span>`).join('')
+        .map(resultCount).join('')
     }</p>`;
     mount(`<article class="${reading?'reading-desk':'results-list'}${!items.length?' no-books':''}">
-      ${reading && items.length?'<div class="bookstage"><div id="featured-book"></div><button class="read-selected" id="open-volume" type="button">翻阅成绩</button></div>':''}
+      ${reading && items.length?'<div class="bookstage"><div id="featured-book"></div><div class="book-caption"><strong></strong><span></span></div><button class="read-selected" id="open-volume" type="button">翻阅成绩</button></div>':''}
       <div class="study-index">
         <div class="study-title"><div><p class="study-kicker">${heading}</p><h1 tabindex="-1">${title}</h1>${breakdown}</div>
           <span id="student-match-count" role="status"></span></div>
-        ${Store.me.coreTeaching?'':reading?(all.length?'<div class="study-links"><a href="#/campus/enroll">选课与候补</a></div>':''):`<div class="study-links"><a href="#/campus/transcript">学期成绩单</a><a href="#/student/report">个人成绩单</a>
-          <a href="#/student/growth">学期成长档案</a><a href="#/campus/weights">分项成绩</a><a href="#/campus/reviews">成绩复核</a><a href="#/campus/attempts">补考与重修</a></div>`}
+        ${Store.me.coreTeaching?'':reading?(all.length?'<div class="study-links"><a href="#/campus/enroll">选课与候补</a></div>':''):`<nav class="study-links grade-actions" aria-label="成绩服务">
+          <a href="#/student/report" class="personal-report" aria-label="个人成绩单" aria-describedby="report-use"><span><span class="report-prefix">个人</span>成绩单</span><small id="report-use">查看成绩与评语</small></a>
+          <a href="#/campus/transcript" aria-label="学期成绩单" aria-describedby="term-use">学期成绩单<small id="term-use">按学期导出</small></a>
+          <details><summary>更多服务</summary><div>
+            <a href="#/student/growth">学期成长档案</a>
+            <a href="#/campus/weights">分项成绩</a><a href="#/campus/reviews">成绩复核</a><a href="#/campus/attempts">补考与重修</a>
+          </div></details>
+        </nav>`}
         ${tools}${table}
         <div id="student-search-empty" hidden>${emptyState({icon:ICON.search,title:'没有匹配的课程',desc:'试试其他学期、名称或课程代码。',action:'清除搜索',actionId:'student-clear-search'})}</div>
         <p class="study-hint">${reading?'选择一行换书，轻点封面翻阅成绩。也可用方向键切换。':'未公布表示教师尚未确认成绩，不代表未通过。通过线为 60 分。已公布的 0 分计入均分，未公布、缺考和缓考不计入。'}<span>更新于 ${esc(fetchedAt)}</span></p>
         ${reading?'':Gradebook.studentStrip(all,active)}
+        ${reading || Store.me.coreTeaching ? '' : '<a class="growth-entry" href="#/student/growth">学期成长档案</a>'}
       </div></article>`);
     const root=app.querySelector('.study-index'), find=selector=>root.querySelector(selector);
+    const services = find('.grade-actions details');
+    if (services) arrangeServices();
+    // Capture the exact return point even on touch browsers that don't focus tapped links.
+    root.addEventListener('click',event=>{
+      const link=event.target.closest('.grade-actions a, .growth-entry');
+      if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey) link.focus({preventScroll:true});
+    });
+    services?.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !services.open) return;
+      event.preventDefault();
+      services.open = false;
+      services.querySelector('summary').focus();
+    });
     const query=find('#student-course-search'), sort=find('#student-course-sort'), term=find('#student-term');
+    const toggle=find('#study-toggle'), applied=find('.study-applied');
+    function setOptions(open) {
+      memory.filtersOpen=open;
+      toggle.setAttribute('aria-expanded',String(open));
+    }
+    toggle.onclick=()=>setOptions(!memory.filtersOpen);
+    // Rotation must not collapse a select that is already in use.
+    find('#study-options').addEventListener('focusin',()=>setOptions(true));
+    find('.study-filters').addEventListener('keydown',event=>{
+      if (event.key!=='Escape' || event.isComposing || !memory.filtersOpen || !toggle.offsetWidth ||
+          event.target===query || (CSS.supports('selector(:open)') && event.target.matches('select:open'))) return;
+      event.preventDefault();
+      setOptions(false);
+      toggle.focus();
+    });
+    function resetFilters() {
+      memory.selected=null;
+      if (active!=='ALL') {
+        memory.term='';
+        memory.sort='original';
+        memory.returnToFilters=true;
+        go(url(key,'ALL'));
+        return;
+      }
+      if (term) term.value='';
+      sort.value='original';
+      paint();
+      toggle.focus();
+    }
+    applied.querySelector('button').onclick=resetFilters;
+    if (find('#clear-filter')) find('#clear-filter').onclick=resetFilters;
     const book=app.querySelector('#featured-book'), trigger=app.querySelector('#open-volume');
     const rows=Array.from(root.querySelectorAll('tbody tr[data-order]'));
     const course=r=>items[Number(r.dataset.order)];
@@ -188,6 +283,9 @@ const StudentCatalog = (() => {
       mark(r,true);
       memory.selected=course(r).courseId;
       book.innerHTML=Volumes.cover(course(r),Number(r.dataset.number));
+      const caption=app.querySelector('.book-caption');
+      caption.querySelector('strong').textContent=course(r).name;
+      caption.querySelector('span').textContent=termOf(course(r))+' · '+course(r).code;
       book.firstElementChild.onclick=()=>read(book.firstElementChild);
       if (moveFocus) r.querySelector('button').focus();
     }
@@ -201,6 +299,11 @@ const StudentCatalog = (() => {
       memory.search=query.value;
       memory.sort=sort.value;
       memory.term=term?.value||'';
+      const filters=[memory.term,active!=='ALL' && labels[active],
+        memory.sort!=='original' && sort.selectedOptions[0].textContent].filter(Boolean);
+      applied.hidden=!filters.length || !rows.length;
+      applied.querySelector('span').textContent=filters.join(' · ');
+      toggle.setAttribute('aria-label',filters.length?'筛选与排序，已选 '+filters.length+' 项':'筛选与排序');
       const text=memory.search.trim().toLocaleLowerCase();
       if (order!==memory.sort) {
         order=memory.sort;
@@ -214,24 +317,55 @@ const StudentCatalog = (() => {
         if (r.hidden!==hidden) r.hidden=hidden;
       }
       visible=rows.filter(r=>!r.hidden);
-      find('#student-match-count').textContent=visible.length+' / '+rows.length+' 门';
+      find('#student-match-count').textContent=visible.length+' / '+all.length+' 门';
       find('#student-search-empty').hidden=!!visible.length || !rows.length;
+      if (!visible.length && rows.length) {
+        find('#student-clear-search').textContent=text?'清除搜索':'清除学期';
+      }
       if (book) {
         trigger.disabled=!visible.length;
         book.parentNode.hidden=!visible.length;
         root.parentNode.classList.toggle('no-books',!visible.length);
         choose(visible.find(r=>course(r).courseId===memory.selected)||visible[0]);
       }
+      // A single IME commit can remove or restore the whole book above the field.
+      if (document.activeElement===query) Interactions.queueReveal();
     }
     query.value=memory.search;
-    query.oninput=paint;
+    const arrange=()=>Ink.rearrange(find('table'),paint);
+    query.oninput=event=>{
+      // Leave the active filters in the summary while the keyboard is open.
+      if (query.value.trim() && memory.filtersOpen && toggle.offsetWidth) setOptions(false);
+      if (event.isComposing) paint(); else arrange();
+    };
     sort.value=memory.sort;
-    sort.onchange=()=>{ memory.selected=null; Ink.rearrange(find('table'),paint); };
-    if (term) { term.value=memory.term; term.onchange=paint; }
-    find('#student-clear-search').onclick=()=>{query.value='';if(term)term.value='';paint();query.focus();};
-    find('#student-status').onchange=e=>go(url(key,e.target.value));
+    sort.onchange=()=>{ memory.selected=null; arrange(); };
+    if (term) { term.value=memory.term; term.onchange=arrange; }
+    find('#student-clear-search').onclick=()=>{
+      if (query.value.trim()) query.value='';
+      else if (term) term.value='';
+      paint();
+      query.focus();
+    };
+    find('#student-status').onchange=e=>{
+      memory.returnToFilters=true;
+      go(url(key,e.target.value));
+    };
+    // The counts refer to all courses. Change only the status facet, keeping
+    // the same search, term, order and return route as the select control.
+    const counters=root.querySelectorAll('[data-result-filter]');
+    for (const counter of counters) {
+      const status=counter.dataset.resultFilter;
+      counter.onclick=()=>{
+        const next=status===active ? 'ALL' : status;
+        memory.resultOrigin={status,next};
+        go(url(key,next));
+      };
+    }
+    query.onkeydown=e=>{
+      if (e.key==='Enter' && !e.isComposing && e.keyCode!==229 && toggle.offsetWidth) query.blur();
+    };
     find('#refresh-grades').onclick=()=>{Daybook.remember();stuCache=null;render(active,reading,'refresh');};
-    if (find('#clear-filter')) find('#clear-filter').onclick=()=>go(url(key,'ALL'));
     if (find('#choose-course')) find('#choose-course').onclick=()=>go('#/campus/enroll');
     for (const r of rows) {
       if (reading) {
@@ -260,6 +394,18 @@ const StudentCatalog = (() => {
     paint();
     River.mount(find('.study-title'), reading ? 0 : 1);
     Daybook.restore(key,document.activeElement===document.body);
+    const origin=memory.resultOrigin;
+    delete memory.resultOrigin;
+    if (origin?.next===active && document.activeElement===document.body) {
+      find(`[data-result-filter="${origin.status}"]`)?.focus();
+    }
+    if (memory.returnToFilters) {
+      if (document.activeElement===document.body) {
+        const status=find('#student-status');
+        (status.offsetWidth ? status : toggle).focus();
+      }
+      memory.returnToFilters=false;
+    }
     // The shell was bound before the return link and its jacket were available.
     Volumes.arrive();
     if (action==='retry') focusTitle('.study-title h1');

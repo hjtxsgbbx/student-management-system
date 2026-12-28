@@ -19,7 +19,7 @@ const FolioLive = (() => {
   // Route changes cancel requests. Let foreground reads and writes finish before a background refresh.
   function blocked() {
     return document.hidden || Enterprise.hasPending() || document.querySelector('dialog[open]') ||
-      app.querySelector('input:focus,textarea:focus,select:focus') || Lessons.dirty() ||
+      app.querySelector('input:focus,textarea:focus,select:focus') || (typeof Lessons !== 'undefined' && Lessons.dirty()) ||
       (app.querySelector('.score-table') && (isDirty() || app.firstElementChild.matches('[aria-busy="true"]')));
   }
   function refresh(view) {

@@ -10,6 +10,46 @@ import static org.assertj.core.api.Assertions.assertThat;
 @TestPropertySource(properties = {"app.core-teaching=true",
         "spring.datasource.url=jdbc:h2:mem:core_teaching;MODE=MySQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE;DB_CLOSE_DELAY=-1"})
 class CoreTeachingTest extends ApiTestSupport {
+    @Test void publishedClassCannotBeChangedThroughCorrectionOrAnotherExam() throws Exception {
+        String teacher = teacherToken();
+        for (String kind : java.util.List.of("CORRECTION", "MAKEUP", "RETAKE")) {
+            String proposal = """
+                    {"sheetId":"sh_03a","studentId":"stu_0101","version":5,
+                     "kind":"%s","score":82,"reason":"复核课堂实验成绩"}
+                    """.formatted(kind);
+            var error = expect(409, postReq("/api/results/changes", teacher, proposal));
+            assertThat(error.path("error").asText()).isEqualTo("SHEET_LOCKED");
+        }
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM result_change WHERE scoresheet_id='sh_03a'",
+                Integer.class)).isZero();
+    }
+
+    @Test void switchingToClassroomModeProtectsAlreadyPendingApprovals() throws Exception {
+        // A pending request may predate the switch from extended to classroom mode.
+        jdbc.update("""
+                INSERT INTO result_change(change_id,scoresheet_id,student_id,kind,original_score,
+                    proposed_score,reason,requested_by,requested_at,status,open_slot)
+                VALUES('before-switch','sh_03a','stu_0101','CORRECTION',42,82,'漏计实验成绩',
+                       't_01',CURRENT_TIMESTAMP,'PENDING',1)
+                """);
+        String admin = login("admin01"), path = "/api/results/changes/before-switch";
+        var decision = om.createObjectNode().put("approve", true).put("decision", "核对完成");
+        decision.set("preview", ok(getReq(path + "/impact", admin)));
+        var error = expect(409, postReq(path + "/decision", admin, decision.toString()));
+        assertThat(error.path("error").asText()).isEqualTo("SHEET_LOCKED");
+        assertThat(jdbc.queryForObject("SELECT status FROM result_change WHERE change_id='before-switch'",
+                String.class)).isEqualTo("PENDING");
+        assertThat(jdbc.queryForObject("SELECT version FROM scoresheet WHERE scoresheet_id='sh_03a'",
+                Integer.class)).isEqualTo(5);
+        assertThat(jdbc.queryForObject("SELECT score FROM score WHERE scoresheet_id='sh_03a' AND student_id='stu_0101'",
+                java.math.BigDecimal.class)).isEqualByComparingTo("42");
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM grade_audit_event WHERE request_id='before-switch'",
+                Integer.class)).isZero();
+        decision.put("approve", false);
+        assertThat(ok(postReq(path + "/decision", admin, decision.toString())).path("status").asText())
+                .isEqualTo("REJECTED");
+    }
+
     private String classroomTerm(String admin) throws Exception {
         return ok(postReq("/api/campus/terms", admin, """
                 {"title":"课堂代码核验","start":"2000-01-01","end":"2199-12-31"}

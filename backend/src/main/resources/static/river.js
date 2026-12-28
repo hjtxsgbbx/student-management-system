@@ -116,7 +116,7 @@ const River = (() => {
     if (action==='FOLD') {
       const frames=[{transform:'perspective(180px) rotate3d(1,1,0,0deg)',opacity:0},
         {transform:'perspective(180px) rotate3d(1,1,0,-180deg)',opacity:1}];
-      play(box.querySelector('.ls-fold'),folded?frames:frames.reverse(),410);
+      Ink.cue(box.querySelector('.ls-fold'),folded?frames:frames.reverse(),270,'fold');
       return;
     }
     if (action!=='ANSWER' && action!=='REVISIT') return;

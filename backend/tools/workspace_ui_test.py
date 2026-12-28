@@ -611,6 +611,10 @@ def test_cancelled_leave_after_slow_save_keeps_editor_usable(page):
     expect(field).to_be_editable()
     expect(page.locator('#ws-save')).to_be_enabled()
 
+    # A cancelled route can outlive an ambiguous PUT. Reconcile before a second write.
+    page.click('#check-draft')
+    expect(page.locator('#ws-msg')).to_contain_text('尚未保存')
+    expect(field).to_have_value('72.5')
     # A PUT receipt alone must not attach a fresh version to the old rows.
     version = page.evaluate('ws.sheet.version')
     read_back = path + '?*'
@@ -627,6 +631,9 @@ def test_cancelled_leave_after_slow_save_keeps_editor_usable(page):
     expect(page).to_have_url(url)
     expect(field).to_have_value('72.5')
     assert not writes and not reads
+    page.click('#check-draft')
+    expect(page.locator('#ws-msg')).to_contain_text('尚未保存')
+    expect(field).to_have_value('72.5')
     writes.append(lambda route: route.fulfill(status=503, json={'message': '测试终止写入'}))
     with page.expect_request(path) as retry:
         page.click('#ws-save')
@@ -671,6 +678,7 @@ def test_locked_table_and_transcript_fit_narrow_screens(page):
             expect(first.locator('td.mono')).to_be_visible()
             expect(first.locator('[data-note]')).to_be_visible()
             first.locator('.expand-score').click()
+    page.locator('#personal-tools').click()
     page.locator('[data-logout]').click()
     login(page, STUDENT)
     page.locator('.rail a[href="#/student/grades"]').click()
@@ -707,7 +715,9 @@ def test_daybook_dates_letter_and_attendance_use_current_student(page):
     page.click('.heroactions button')
     expect(page.locator('.book-reader .leaf.left')).to_contain_text('Web 前端基础')
     page.keyboard.press('Escape')
+    page.click('#personal-tools')
     page.click('.scholar .shan-switch')
+    page.keyboard.press('Escape')
     expect(page.locator('html')).to_have_attribute('data-light', 'night')
     expect(page.locator('#revealed')).to_be_hidden()
     page.click('#marksNote')

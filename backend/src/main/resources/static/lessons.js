@@ -155,6 +155,7 @@ const Lessons = (() => {
     return `<span class="ls-fold" aria-hidden="true"></span>
       <div class="edu-toolbar"><h3>${i?'换一个情境':'先试一题'}</h3>
       ${t.smoothedAt?'':`<button class="btn text" data-fold aria-pressed="${a.folded}" type="button">${a.folded?'已折角 · 取消':'折个角，想听讲解'}</button>`}</div>
+      ${a.folded && !t.smoothedAt && page.reply?'<p class="ls-margin-note">老师已回应，见页边笔记</p>':''}
       <p>${text(q.prompt)}</p>${option('A')}${option('B')}
       ${a.tries?`<div class="ls-feedback ${correct?'ls-correct':'ls-retry'}" role="status">
         ${resultMark(correct)}<b>${correct?'答对了':'再试一次'}　·　首次选 ${a.first}，本次选 ${a.last}</b>
@@ -172,7 +173,7 @@ const Lessons = (() => {
         <small>暂存仅自己可见。提交后老师可看到姓名、学号和正文。</small>
         <div class="edu-toolbar">${btn('draft-work','暂存作业')}${btn('submit','提交作业',true)}</div></form>`:''}
       ${page.work.length>1?Revisions.controls():''}
-      ${page.work.map(w=>`<div class="ls-block"><strong>第 ${w.turn} 稿 · ${stateName[w.decision]}</strong>
+      ${page.work.map(w=>`<div class="ls-block" data-turn="${w.turn}"><strong>第 ${w.turn} 稿 · ${stateName[w.decision]}</strong>
         <small>　${date(w.submittedAt)} 已收</small><p>${text(w.text)}</p>
         ${w.feedback?`<p class="ls-feedback">老师的反馈　${text(w.feedback)}</p>`:''}</div>`).join('')}`;
   }
@@ -229,7 +230,7 @@ const Lessons = (() => {
     const initialQuery=sameLesson ? app.querySelector('#lesson-query')?.value : undefined;
     const initialSource=sameLesson ? app.querySelector('#lesson-source')?.value : undefined;
     app.innerHTML=shell({activeKey:'courses',topTitle:'课次学习',
-      body:`<div id="lessons" class="edu ls-stack">${skeletonRows(3)}</div>`});
+      body:`<div class="sr-only" id="lesson-announcer" role="status" aria-atomic="true"></div><div id="lessons" class="edu ls-stack">${skeletonRows(3)}</div>`});
     bindShell();
     const root=app.querySelector('#lessons'), view=Enterprise.scope(root);
     const find=selector=>root.querySelector(selector);
@@ -240,12 +241,19 @@ const Lessons = (() => {
     const notes=new Map();
     const path=()=>enc(row.sessionId);
 
-    function status(message,error=false) {
-      const box=find('#lesson-status');
+    let receiptBox, activeButton;
+    function status(message,error=false,anchor) {
+      const box=receiptBox;
+      if (!box || !view.current()) return;
+      const source=anchor || activeButton;
+      if (message && source?.isConnected) {
+        const controls=source.closest('.edu-toolbar,.ls-history') || source;
+        controls.after(box);
+      } else if (!box.isConnected || !message) find('#lesson-live').after(box);
       box.className=error?'notice warn':'';
       box.textContent=message;
-      if(error) box.scrollIntoView({block:'nearest'});
-      else if(message) toast(message);
+      app.querySelector('#lesson-announcer').textContent=message;
+      if (message) box.scrollIntoView({block:'nearest'});
     }
 
     function updateOptions(query='') {
@@ -271,7 +279,7 @@ const Lessons = (() => {
     }
 
     function shortcuts() {
-      const targets=teacher ? [['prep','备课'],['info','全班回应'],...(page.live?.assignment?[['inbox','作业批改']]:[])]
+      const targets=teacher ? [['prep','备课'],['info','全班回应'],...(page.live?.assignment?[['inbox',inbox?.waiting?'待批改 '+inbox.waiting:'作业批改']]:[])]
         : [['questions','自测'],['material','课堂材料'],...(page.material.assignment?[['work','课后作业']]:[])];
       return targets.map(([key,label])=>`<button class="ls-jump" type="button" data-panel="${key}">${label}</button>`).join('');
     }
@@ -299,9 +307,10 @@ const Lessons = (() => {
           ${btn('refresh','刷新')}</div>
         <nav class="ls-jumps" aria-label="本课内容">${shortcuts()}</nav>
         <div id="lesson-live" role="status"></div>
-        <div id="lesson-status" role="status" aria-live="polite">${esc(receipt)}</div>
+        <div id="lesson-status">${esc(receipt)}</div>
         ${teacher?teacherView(index,row,page):studentView(index,row,page)}`;
       const search=find('#lesson-query'), source=find('#lesson-source');
+      receiptBox=find('#lesson-status');
       if (search) {
         search.value=query;
         search.oninput=e=>updateOptions(e.target.value);
@@ -328,6 +337,9 @@ const Lessons = (() => {
       root.oninput=e=>{
         const form=e.target.form;
         if (!form) return;
+        if (form.contains(receiptBox) && !receiptBox.classList.contains('warn')) {
+          receiptBox.textContent='有改动，尚未保存';
+        }
         const id=form.dataset.review;
         if (!id) {
           form.dataset.edited='true';
@@ -345,7 +357,11 @@ const Lessons = (() => {
       const host=find('#lesson-inbox');
       host.hidden=!page.live?.assignment;
       host.toggleAttribute('data-edited',notes.size>0);
-      if (!host.hidden) host.innerHTML=inboxHtml(inbox,page.published,notes);
+      if (!host.hidden) {
+        host.innerHTML=inboxHtml(inbox,page.published,notes);
+        const jump=find('[data-panel="inbox"]');
+        if (jump) jump.textContent=inbox.waiting?'待批改 '+inbox.waiting:'作业批改';
+      }
     }
 
     async function loadInbox(n) {
@@ -455,7 +471,7 @@ const Lessons = (() => {
         waitUntilDue();
         if (!row) {
           const message=teacher?'没有这次排课，请先在课表安排上课时间。':'本课次暂无已发布的学习内容。';
-          root.innerHTML=`${backLink}<section class="edu-card ls-fields"><h2>${esc(index.name)}</h2>
+          root.innerHTML=`${backLink}<section class="edu-card ls-fields"><h1 class="lesson-empty-title">${esc(index.name)}</h1>
             <p>${message}</p><div class="edu-toolbar"><a href="#/campus/timetable">查看课表</a>
             ${classes.length?`<a href="${url(courseId)}">查看其他课次</a>`:''}${btn('refresh','刷新')}</div></section>`;
           root.onclick=interact;
@@ -464,6 +480,11 @@ const Lessons = (() => {
         }
         const scroll=window.scrollY;
         mount(receipt,automatic);
+        if (automatic && !teacher && page.reply && page.reply!==before?.reply) {
+          for (const note of root.querySelectorAll('.ls-margin-note')) {
+            Ink.whenVisible(note,[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)'}],280,'annotation');
+          }
+        }
         if (freshInbox) { ++inboxRequest; inbox=freshInbox; drawInbox(); }
         else if (teacher && page.live?.assignment) await loadInbox(1);
         applied=latest.stamp;
@@ -482,6 +503,7 @@ const Lessons = (() => {
       const button=event.target.closest('button');
       if (!button || button.closest('select') || busy || !view.current()) return;
       const action=button.dataset.do, form=button.closest('form');
+      if (!action && !button.matches('[data-panel],[data-choice],[data-smooth],[data-revisit],[data-fold]')) return;
       if (button.dataset.panel) {
         const panel=find('#lesson-'+button.dataset.panel);
         if (!panel || panel.hidden) return;
@@ -492,6 +514,7 @@ const Lessons = (() => {
       }
       if (action==='refresh') return go(location.hash);
       busy=true;
+      activeButton=button;
       change++;
       const focus=button;
       try {
@@ -521,9 +544,16 @@ const Lessons = (() => {
         status(error.message||'操作没有完成，请重新核对。',true);
       } finally {
         busy=false;
+        activeButton=null;
         root.inert=false;
         root.removeAttribute('aria-busy');
-        if (view.current() && focus.isConnected) focus.focus({preventScroll:true});
+        if (view.current()) {
+          if (focus.isConnected) focus.focus({preventScroll:true});
+          else if (receiptBox?.isConnected && receiptBox.textContent) {
+            receiptBox.tabIndex=-1;
+            receiptBox.focus({preventScroll:true});
+          }
+        }
         if (waiting || timed) sync();
       }
     }
@@ -539,7 +569,7 @@ const Lessons = (() => {
         }
         find('#lesson-prep').innerHTML=editor(source,!!page.live);
         find('#lesson-editor').dataset.edited='true';
-        return status(action==='restore'?'已载入上次发布版，核对后可重新发布。':'内容已填入，请核对补学要求后保存。');
+        return status(action==='restore'?'已载入上次发布版，核对后可重新发布。':'内容已填入，请核对补学要求后保存。',false,find('#lesson-editor h2'));
       }
       if (action==='prev'||action==='next') return loadInbox(inbox.page+(action==='next'?1:-1));
       if (action==='accept'||action==='return') {
@@ -550,7 +580,11 @@ const Lessons = (() => {
         appliedWrite(inbox.stamp);
         notes.delete(form.dataset.review);
         drawInbox();
-        return status('批改已保存');
+        const updated=[...root.querySelectorAll('[data-review]')].find(el=>el.dataset.review===form.dataset.review);
+        status('批改已保存 · '+(action==='accept'?'已通过':'已退回修订'),false,
+          updated?.querySelector('b') || find('#lesson-inbox h2'));
+        Ink.seal(receiptBox);
+        return;
       }
       const op={save:'DRAFT',publish:'PUBLISH',reply:'REPLY',withdraw:'WITHDRAW'}[action];
       if (!op) return;
@@ -569,7 +603,6 @@ const Lessons = (() => {
       if (form) delete form.dataset.edited;
       syncRow();
       if (action!=='save') find('#lesson-info').innerHTML=overview(page);
-      status({save:'草稿已保存',publish:'本课已发布',reply:'回应已发布',withdraw:'已撤回，记录保留'}[action]);
       if (['publish','withdraw'].includes(action)) {
         ++inboxRequest;
         if (action==='publish') find('#lesson-prep').innerHTML=editor(page.live,true);
@@ -580,10 +613,13 @@ const Lessons = (() => {
         if (page.live?.assignment) {
           try { await loadInbox(1); }
           catch(error) {
-            if (view.current()) status('本课状态已更新，作业列表读取失败。请刷新核对。',true);
+            return status('本课状态已更新，作业列表读取失败。请刷新核对。',true);
           }
         }
       }
+      const anchor=find('[data-do="'+action+'"]') || find('#lesson-summary h2');
+      status({save:'草稿已保存',publish:'本课已发布',reply:page.reply?'回应已发布':'已撤回回应',withdraw:'已撤回，记录保留'}[action],false,anchor);
+      if (action==='save' && page.draft) Ink.seal(receiptBox);
     }
 
     async function learn(button,action) {
@@ -625,12 +661,17 @@ const Lessons = (() => {
           if (document.documentElement.dataset.motion==='auto' && !matchMedia('(prefers-reduced-motion: reduce)').matches) next.classList.add('ls-unfold');
         }
         next?.focus({preventScroll:true});
-        if (payload.action==='FOLD') status(payload.folded?'已折角，老师可查看汇总':'已取消折角');
+        if (payload.action==='FOLD') status(payload.folded?'已折角，老师可查看汇总':'已取消折角',false,next);
         else (payload.action==='REVISIT'?box.querySelector('.ls-revisit .ls-feedback'):box.querySelector('.ls-feedback'))
           ?.scrollIntoView({block:'nearest'});
       } else {
-        find('#lesson-work').innerHTML=workHtml(page,row.due);
-        status(action==='submit'?'作业已提交，已生成回执':'作业已暂存');
+        if (action==='submit') {
+          find('#lesson-work').innerHTML=workHtml(page,row.due);
+          status('作业已提交，已生成回执',false,find('#lesson-work [data-turn] strong'));
+        } else {
+          delete button.form.dataset.edited;
+          status('作业已暂存，仅自己可见',false,button);
+        }
       }
     }
 

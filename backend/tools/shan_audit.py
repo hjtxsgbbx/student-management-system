@@ -43,10 +43,10 @@ STYLES = """mode => {
  const problems=[];
  if (document.documentElement.dataset.light !== mode) problems.push('wrong light mode');
  if (getComputedStyle(document.body).backgroundColor !==
-    (mode==='day'?'rgb(247, 240, 225)':'rgb(16, 28, 40)')) problems.push('wrong paper');
+    (mode==='day'?'rgb(248, 245, 237)':'rgb(16, 28, 40)')) problems.push('wrong paper');
  const paper=document.querySelector('.shell .body');
  if (paper && getComputedStyle(paper).backgroundColor !==
-     (mode==='day'?'rgb(248, 244, 233)':'rgb(16, 31, 41)')) problems.push('wrong workspace paper');
+     (mode==='day'?'rgb(248, 245, 237)':'rgb(16, 31, 41)')) problems.push('wrong workspace paper');
  for(const el of document.querySelectorAll('.daybook .weather')){
    if(el.querySelectorAll('img.plane').length!==4) problems.push('missing daybook layer');
  }
@@ -155,6 +155,8 @@ def run(base, output, browser):
                 page.click('[data-board-view=compare]')
                 page.wait_for_selector('#queue[data-view=compare]')
                 capture('compare')
+                if page.locator('#board-search').is_hidden():
+                    page.click('#board-filter-toggle')
                 page.fill('#board-search','不存在的班级')
                 page.wait_for_selector('.board-empty')
                 capture('board-empty')
@@ -212,6 +214,8 @@ def run(base, output, browser):
                 expect(page.locator('#open-volume')).to_be_hidden()
                 capture('no-matches')
                 page.fill('#student-course-search','')
+                if page.locator('#study-toggle').is_visible():
+                    page.click('#study-toggle')
                 page.select_option('#student-status','PASSED')
                 page.wait_for_url('**/courses?status=PASSED')
                 page.wait_for_selector('#clear-filter')

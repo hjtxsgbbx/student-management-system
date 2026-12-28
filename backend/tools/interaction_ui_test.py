@@ -123,17 +123,20 @@ def test_service_search_platform_hint_and_layout(page, platform, shortcut, key):
     page.keyboard.press(key)
     expect(page.locator("#command-query")).to_be_focused()
     page.keyboard.press("Escape")
-    for width in (1280, 375):
+    for width in (1280, 375, 320, 390, 700, 701, 790, 791):
         page.set_viewport_size({"width": width, "height": 812})
         expect(button).to_be_visible()
-        if width == 375:
+        if width <= 700:
             expect(button.locator("kbd")).to_be_hidden()
+            assert button.bounding_box()["height"] >= 44
         else:
             expect(button.locator("kbd")).to_be_visible()
         assert button.evaluate("""button => {
           const box = button.getBoundingClientRect();
           const art = button.parentElement.querySelector('.river-art').getBoundingClientRect();
-          return art.width > 0 && art.height > 0 && box.right <= art.left && art.right <= innerWidth;
+          const center = document.elementFromPoint(box.x + box.width/2, box.y + box.height/2);
+          return art.width > 0 && art.height > 0 && box.right <= art.left && art.right <= innerWidth
+              && box.left >= 0 && button.contains(center);
         }""")
         button.click()
         expect(page.locator("#command-query")).to_be_focused()
@@ -416,6 +419,27 @@ def test_navigation_interrupts_loading_without_replaying_on_filters(page):
     expect(page.locator(".course-card").first).to_be_visible()
     assert page.evaluate("replays") == 0
     expect(page.locator("html.leaving-page")).to_have_count(0)
+
+
+def test_webkit_snapshot_guard_keeps_live_navigation_and_theme(page):
+    # Stand in for WebKit in the Edge suite. Both paths must work without a snapshot.
+    page.add_init_script("""
+        const supports = CSS.supports.bind(CSS);
+        CSS.supports = (...args) =>
+            (args[0] === '-webkit-hyphens' && args[1] === 'none') || supports(...args);
+        window.snapshots = 0;
+        document.startViewTransition = () => { snapshots++; throw Error("unexpected snapshot"); };
+    """)
+    page.emulate_media(reduced_motion="no-preference")
+    login(page, STUDENT)
+    page.locator('.rail a[href="#/student/courses"]').click()
+    expect(page.locator('#open-volume')).to_be_visible()
+    page.locator('.shan-switch').click()
+    expect(page.locator('html')).to_have_attribute('data-light', 'night')
+    page.set_viewport_size({'width': 390, 'height': 844})
+    page.locator('#open-volume').click()
+    expect(page.locator('.book-reader[open]')).to_be_visible()
+    assert page.evaluate('snapshots') == 0
 
 
 def test_entrance_without_snapshots_or_worker_and_when_paused(page):

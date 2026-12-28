@@ -8,6 +8,14 @@ import org.springframework.stereotype.Component;
 /** One deployment-wide policy for teacher edits, office edits and the signed-in UI. */
 @Component
 public record TeachingPolicy(@Value("${app.core-teaching:false}") boolean coreTeaching) {
+    /** BR10 also covers changes requested or approved outside the gradebook. */
+    public void requirePublishedChange() {
+        if (coreTeaching) {
+            throw ApiException.of(HttpStatus.CONFLICT, "SHEET_LOCKED",
+                    "基础教学模式中，整班成绩公布后永久只读。可以复核和答复，不能变更成绩。");
+        }
+    }
+
     public void requireIdentityEdit() {
         if (coreTeaching) {
             throw ApiException.of(HttpStatus.CONFLICT, "COURSE_IDENTITY_LOCKED",

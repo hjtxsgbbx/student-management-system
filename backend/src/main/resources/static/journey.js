@@ -23,11 +23,103 @@ const PageMotion = (() => {
   }
   reduced.addEventListener?.('change', clear);
 
-  // Move the labels and the underline, leaving each link's hit area fixed.
-  // Carry only a position across route changes, never the previous user's DOM.
+  // Desktop tracks pointer and focus. The mobile boat follows the active
+  // destination only. Neither moves the links' hit areas.
   const fine = matchMedia('(hover:hover) and (pointer:fine)');
+  const bottomBar = matchMedia('(max-width:790px)');
   let previousRail = null, railFrame = null;
   const railSelector = '.scholar-head .rail';
+
+  // Keep one decorative layer per login. A loading shell and the finished
+  // page can mount the same rail twice during a single crossing.
+  const rivers = new WeakMap();
+  function makeRiver() {
+    const water = document.createElement('div');
+    water.className = 'rail-water';
+    water.setAttribute('aria-hidden','true');
+    water.innerHTML = `
+      <svg class="rail-ripples" viewBox="0 0 390 20" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-linecap="round">
+        <path d="M1 5h28m4 0h7m12 5h41m-24 4h25m8 0h11m-7-9h31m42 2h17m5 0h39m-13 5h32m6-7h23m21 3h37m5 0h39M2 13h23m-8 4h23m264-2h24m31 0h16"/>
+        <path opacity=".55" d="M0 8h18m22 5h12m29 4h71m-18-5h57m-20 4h27m15 2h51m-14-3h44m-7-5h16m30 2h30m13-2h17"/>
+      </svg>
+      <svg class="rail-boat" viewBox="0 0 68 31">
+        <g class="rail-rig">
+          <path fill="currentColor" d="M14 19c9 1.8 29 1.8 40-1.1l-6.8 5.5H21Z"/>
+          <path stroke="currentColor" stroke-width="1.3" d="M35 1v20"/>
+          <g class="rail-sail" fill="var(--accent)">
+            <path d="M33 2Q26 10 22 18h11ZM35 1 27 .8l8 2.5Z"/>
+            <path opacity=".82" d="M37 5q8 8 8 13l-8-2Z"/>
+            <path stroke="var(--paper)" stroke-width=".8" opacity=".8" d="M28 9.5h5m-8 4h8m4-2 5 1"/>
+          </g>
+        </g>
+        <path class="rail-wake" fill="none" stroke="currentColor" stroke-linecap="round"
+          d="M4 24h15m30 0h14m-48 2.5h38m-27 2.5h14M9 21h4m42 5h4"/>
+      </svg>`;
+    return water;
+  }
+
+  function moor(rail) {
+    const links = [...rail.querySelectorAll(':scope > :is(a,button)')];
+    const index = links.findIndex(link => link.matches('[aria-current=page]'));
+    const existing = rivers.get(Store.me);
+    if (!bottomBar.matches || links.length < 2 || index < 0) {
+      existing?.remove();
+      rivers.delete(Store.me);
+      return;
+    }
+    const water = existing || makeRiver();
+    if (!existing) rivers.set(Store.me, water);
+    rail.append(water);
+    const boat = water.querySelector('.rail-boat');
+    const berth = (index + .5) / links.length * 100 + '%';
+    if (boat.style.left === berth) return;
+
+    // Read the live position before cancelling, so a quick reversal never
+    // jumps to the previous destination. Only accepted routes call bindRail.
+    const effects = boat.getAnimations?.({subtree:true}) || [];
+    if (!existing || !allowed()) {
+      for (const effect of effects) effect.cancel();
+      boat.style.left = berth;
+      return;
+    }
+    const from = boat.getBoundingClientRect().left;
+    const rig = boat.querySelector('.rail-rig');
+    const sail = boat.querySelector('.rail-sail');
+    const wake = boat.querySelector('.rail-wake');
+    const tilt = getComputedStyle(rig).transform;
+    const ripple = {opacity:getComputedStyle(wake).opacity, transform:getComputedStyle(wake).transform};
+    const facing = effects.some(effect => effect.effect.target === sail) ? getComputedStyle(sail).transform :
+      sail.style.transform || 'scaleX(1)';
+    for (const effect of effects) effect.cancel();
+    boat.style.left = berth;
+    const delta = from - boat.getBoundingClientRect().left;
+    if (Math.abs(delta) < 1) return;
+    const direction = delta > 0 ? -1 : 1;
+    const duration = Math.min(410, 270 + Math.abs(delta) * .65);
+    sail.style.transform = 'scaleX(' + direction + ')';
+    boat.animate([{transform:'translateX('+delta+'px)'},{transform:'none'}],
+      {id:'rail-crossing', duration, easing:'cubic-bezier(.24,.62,.23,1)'});
+    if (facing !== sail.style.transform) {
+      sail.animate([{transform:facing},{transform:sail.style.transform}], {duration:145, easing:'ease-out'});
+    }
+    wake.animate([
+      ripple,
+      {opacity:.85,transform:'translateX('+(-direction*5)+'px) scaleX(1.3)',offset:.32},
+      {opacity:.52,transform:'none'}
+    ], {duration:duration+120, easing:'ease-out'});
+    const landing = duration / (duration+180);
+    rig.animate([
+      {transform:tilt,easing:'ease-out'}, {transform:'rotate('+(-direction*5)+'deg)',offset:.18},
+      {transform:'none',offset:landing,easing:'ease-out'},
+      {transform:'translateY(-1.4px)',offset:(1+landing)/2,easing:'ease-in-out'}, {transform:'none'}
+    ], {duration:duration+180});
+  }
+
+  bottomBar.addEventListener('change', () => {
+    const rail = document.querySelector(railSelector);
+    if (rail) moor(rail);
+  });
+
   function cancelMove() {
     if (railFrame !== null) cancelAnimationFrame(railFrame);
     railFrame = null;
@@ -45,6 +137,8 @@ const PageMotion = (() => {
   function resetRail() {
     cancelMove();
     previousRail = null;
+    const water = rivers.get(Store.me);
+    for (const effect of water?.getAnimations?.({subtree:true}) || []) effect.cancel();
     releaseRail(document.querySelector(railSelector));
   }
   window.addEventListener('blur', resetRail);
@@ -57,7 +151,7 @@ const PageMotion = (() => {
     cancelMove();
     const rail = document.querySelector(railSelector);
     previousRail = null;
-    if (!rail || !allowed()) return;
+    if (!rail || bottomBar.matches || !allowed()) return;
     const active = rail.querySelector('[aria-current=page]');
     if (!active) return;
     const box = active.getBoundingClientRect();
@@ -69,13 +163,14 @@ const PageMotion = (() => {
     const rail = shell.querySelector(railSelector);
     if (!rail || rail.dataset.boundMotion) return;
     rail.dataset.boundMotion = 'true';
+    moor(rail);
     const links = [...rail.querySelectorAll(':scope > :is(button,a)')];
     const current = rail.querySelector('[aria-current=page]');
     const previous = previousRail;
     let pointer = null;
 
     function track(mode, target, x) {
-      if (!rail.isConnected || !allowed()) return;
+      if (!rail.isConnected || bottomBar.matches || !allowed()) return;
       const bounds = rail.getBoundingClientRect();
       const boxes = links.map(link => link.getBoundingClientRect());
       const proximity = mode === 'hover';
@@ -150,7 +245,7 @@ const PageMotion = (() => {
   // Capture just the departing content area. The header, dialogs and incoming
   // controls stay live. Never return a network promise to the transition API.
   function leave(main, mount) {
-    if (!main || !document.startViewTransition || html.classList.contains('blending-light')) {
+    if (!main || !Ink.canSnapshot() || html.classList.contains('blending-light')) {
       return mount();
     }
     html.classList.add('leaving-page');
@@ -283,7 +378,10 @@ const PageMotion = (() => {
       await paint();
       if (ticket === revision && scope.current() && allowed()) arrive(key);
     };
-    if (!fullPage) return render();
+    // A document snapshot can own the first hit-test frame even with
+    // pointer-events:none on the old image. Keep mobile controls and the
+    // enrollment desk live, using their existing entry and rail animations.
+    if (!fullPage || bottomBar.matches || key === 'enroll') return render();
     return leave(shell?.querySelector('#main-content'),render);
   }
 

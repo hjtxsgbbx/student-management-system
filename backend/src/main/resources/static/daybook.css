@@ -74,6 +74,7 @@
 }
 @media screen and (max-width:450px) {
   .shell.scholar {--margin:5.2vw}
+  .shell.scholar .scholar-head .brand b {display:none}
   :is(.scholar,.staff) .scholar-tools :is(button,a) {min-width:32px;gap:2px;padding-inline:3px}
   .scholar-tools {gap:2px}
   .scholar-tools svg {width:17px}
@@ -128,6 +129,13 @@
   .eyebrow:before {content:'';height:1px;width:28px;background:currentColor;display:inline-block}
   .lead h1 {font-size:clamp(37px,4.3vw,75px);letter-spacing:-.025em;line-height:1.28;margin:17px 0 12px}
   .when {display:flex;gap:18px;align-items:baseline;flex-wrap:wrap;row-gap:1px}
+  .when .next-session {
+    display:grid;gap:2px;align-content:center;min-height:44px;max-width:100%;
+    color:var(--jade);text-decoration:none;overflow-wrap:anywhere;text-wrap:pretty;
+  }
+  .when .next-session strong {font-size:16px;line-height:1.5;text-shadow:0 0 6px var(--paper)}
+  .when .next-session strong::after {content:" ›";font-weight:500}
+  .when .next-session:hover strong {text-decoration:underline;text-underline-offset:4px}
   .when time {font:normal clamp(25px,2.2vw,36px)/1.3 var(--latin);letter-spacing:-.03em}
   .when span {font-size:16px;color:var(--sub);line-height:1.6}
   .heroactions {gap:26px;margin-top:28px}
@@ -369,6 +377,7 @@
   }
   .student-courses td:has([aria-pressed=true])::before {width:9px;top:18%;height:64%}
   [data-light=night] .student-courses td:first-child::before {background:color-mix(in srgb,var(--cloth) 62%,var(--paper))}
+  .student-courses .course-term {display:inline-block;max-width:100%;overflow-wrap:anywhere}
   .student-courses td b {display:block;font-size:17px;line-height:1.45}
   .student-courses td small {display:block;color:var(--ink-3);font-size:13px;margin-top:3px;letter-spacing:.04em}
   .student-courses tr:hover b,.student-courses [aria-pressed=true] b {color:var(--accent)}
@@ -435,10 +444,7 @@
   .scholar .student-courses td:nth-child(3) {width:48px}
   .scholar .student-courses td:nth-child(4) {width:44px}
   .scholar .student-courses td:last-child .row-link {min-width:40px;justify-content:center}
-  .scholar #student-course-detail .back-link {min-height:40px;margin-bottom:10px}
-  .scholar .report-actions a,.scholar .detail-next > a:not(.btn) {
-    display:inline-flex;align-items:center;min-height:42px
-  }
+  .scholar #student-course-detail .back-link {margin-bottom:10px}
   .scholar .student-courses [data-choose][aria-pressed=true] small::after {
     content:" · 翻阅";display:inline-block;letter-spacing:0;font-weight:600;color:var(--jade)
   }
@@ -461,4 +467,146 @@
 :is([data-motion=paused],[data-page-hidden=true]) .scholar *::before,
 :is([data-motion=paused],[data-page-hidden=true]) .scholar *::after {
   animation:none!important;transition:none!important;scroll-behavior:auto!important
+}
+
+@media screen and (max-width:790px) {
+  .shell.scholar.core-reader[data-page="student-grades"] .scholar-head .rail {display:none}
+  .shell.scholar.core-reader[data-page="student-grades"] .content {margin-bottom:env(safe-area-inset-bottom,0px)}
+}
+.scholar .grade-actions {
+  display:grid;grid-template-columns:auto auto 1fr;align-items:start;gap:8px 24px;
+  border-block:1px solid var(--line);padding:8px 0;margin:4px 0 12px
+}
+.scholar .grade-actions > a {display:grid;align-content:center;line-height:1.5;min-height:46px}
+.grade-actions small {color:var(--ink-2);font-size:13px;font-weight:400}
+.grade-actions details {align-self:center;justify-self:start;min-width:0}
+.grade-actions summary {cursor:pointer;padding:11px 0;min-height:44px;color:var(--jade);font-size:14px}
+.grade-actions details div {display:flex;flex-wrap:wrap;gap:0 20px}
+.scholar .growth-entry {display:inline-flex;align-items:center;min-height:44px;color:var(--jade);text-decoration:underline;text-underline-offset:4px}
+@media screen and (max-width:610px) {
+  .scholar .grade-actions {grid-template-columns:1fr 1fr auto;gap:6px;position:relative}
+  .grade-actions small {font-size:12px}
+  .scholar .grade-actions:has(details[open]) {grid-template-columns:1fr 1fr}
+  .grade-actions details[open] {grid-column:1/-1;width:100%;border-top:1px solid var(--line)}
+  .grade-actions details[open] div {display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+  .grade-actions details[open] div a {justify-content:flex-start}
+  .grade-actions summary {font-size:13px}
+}
+
+/* Six controls and the seal fit on one line at 320 px. */
+@media screen and (max-width:790px) {
+  .shell.scholar .scholar-tools {gap:0}
+  .shell.scholar .scholar-tools > :is(button,a) {min-width:44px;min-height:44px}
+  .shell.scholar .scholar-tools .inbox {position:relative}
+  .scholar .scholar-tools .inbox b:not(:empty) {
+    position:absolute;inset:0 0 auto auto;max-width:100%;overflow:hidden;text-overflow:ellipsis;
+    padding-inline:2px;font-size:12px;line-height:1.25;background:var(--paper)
+  }
+  .shell.scholar .grade-actions a {min-height:44px}
+  .shell.staff .scholar-tools {gap:0}
+  .shell.staff .scholar-tools > :is(button,a) {min-height:44px;min-width:44px}
+  .shell.scholar .study-filters :is(.input,.icon-button) {height:44px;min-height:44px}
+  .shell.scholar .study-filters .icon-button {width:44px}
+  .shell.scholar .study-summary .metric-link {display:inline-flex;align-items:center;min-height:44px}
+}
+@media screen and (max-width:440px) {
+  .shell.staff .scholar-head:has(.scholar-tools > :nth-child(7)) .brand span {display:none}
+}
+@media screen and (max-width:365px) {
+  .shell.staff .scholar-head:has(.scholar-tools > :nth-child(7)) {margin-inline:6px;grid-template-columns:1fr}
+  .shell.staff .scholar-head:has(.scholar-tools > :nth-child(7)) .staff-brand {display:none}
+  .shell.staff .scholar-tools:has(> :nth-child(7)) {justify-content:space-between}
+}
+@media screen and (max-width:389px) {
+  .shell .scholar-head {margin-inline:10px}
+  .shell .scholar-head .brand span {display:none}
+}
+@media screen and (max-width:315px) {
+  .shell .scholar-head .scholar-tools > :is(button,a) {min-width:32px}
+}
+
+@media screen and (pointer:coarse) and (min-width:791px) and (max-width:1080px) {
+  .shell.scholar .scholar-tools > :is(button,a) {min-height:44px;min-width:44px}
+  .shell.scholar .scholar-head .brand b {display:none}
+  .shell.scholar .scholar-head {gap:8px}
+}
+
+/* Narrow catalogues keep the search and current constraints next to the results. */
+#study-toggle,.scholar .study-applied,.scholar .book-caption {display:none}
+#study-options {display:contents}
+.reading-desk.no-books .study-hint {display:none}
+@media screen and (min-width:701px) and (pointer:coarse) {
+  .shell.scholar .study-filters :is(.input,.icon-button) {min-height:44px;font-size:16px}
+  .shell.scholar .study-filters .icon-button {min-width:44px}
+  .shell.scholar .student-courses td:last-child .row-link {min-width:44px;justify-content:center}
+  .shell.scholar .student-courses td:nth-child(4) {width:48px}
+}
+@media screen and (max-width:700px) {
+  .shell.scholar .study-filters {
+    display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:8px;margin:12px 0
+  }
+  .shell.scholar .study-filters .input {font-size:16px;width:100%;max-width:none}
+  .shell.scholar .study-filters label {grid-area:1/1}
+  .shell.scholar .study-filters #refresh-grades {grid-area:1/3}
+  #study-toggle {
+    grid-area:1/2;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    border:1px solid var(--line);background:var(--card);border-radius:6px;
+    min-height:44px;padding:0 11px;color:var(--jade);font-size:14px;font-weight:600
+  }
+  #study-toggle .glyph {width:17px;height:17px}
+  #study-toggle[aria-expanded=true] {background:var(--wash);border-color:var(--jade)}
+  #study-options {display:grid;grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #study-toggle[aria-expanded=false] + #study-options {display:none}
+  #study-options #student-term {grid-column:1/-1}
+  .scholar .study-applied:not([hidden]) {
+    grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;
+    gap:10px;color:var(--ink-2);font-size:14px;line-height:1.5
+  }
+  .study-applied button {flex:none;min-height:44px;color:var(--jade);font-weight:600;padding:0 6px}
+  .shell.scholar .study-title.river-host {flex-wrap:nowrap;gap:8px}
+  .shell.scholar .study-title #student-match-count {flex:none;padding-inline:6px;font-size:13px}
+  .shell.scholar .study-title .study-kicker {letter-spacing:.03em}
+  .shell.scholar .study-breakdown {gap:3px 8px}
+  .shell.scholar .study-breakdown span:first-child {display:none}
+  .shell.scholar .study-links a,.shell.scholar .svc-search,.shell.scholar #open-volume {min-height:44px}
+  .shell.scholar .study-summary .metric-link,.shell.scholar .student-courses td:last-child .row-link {min-width:44px}
+  .shell.scholar .student-courses td:nth-child(4) {width:48px}
+  .shell.scholar .student-courses td small {letter-spacing:0}
+  .shell.scholar .reading-desk:not(.no-books) {display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+  .reading-desk .study-index {display:contents}
+  .reading-desk .study-title {order:-1}
+  .reading-desk .study-links {justify-content:flex-end}
+  .shell.scholar .bookstage:not([hidden]) {
+    grid-template-columns:clamp(76px,21vw,100px) minmax(0,1fr);gap:2px 18px;
+    justify-items:start;padding:12px 4px 16px;border-block:1px solid var(--line)
+  }
+  .scholar #featured-book {grid-row:1/3;width:100%;align-self:center}
+  .scholar .book-caption {display:grid;gap:3px;align-self:end;line-height:1.45}
+  .book-caption strong {font:650 18px/1.4 var(--serif)}
+  .book-caption span {font-size:13px;color:var(--ink-2)}
+  .scholar #featured-book .frame :is(strong,small,.spine-scene) {display:none}
+  .shell.scholar .student-courses [data-choose][aria-pressed=true] small::after {content:none}
+  .shell.scholar .student-courses [data-choose][aria-pressed=true] b {text-decoration:underline;text-underline-offset:3px}
+  .scholar #featured-book .frame .spine {font-size:12px;white-space:nowrap;overflow:hidden;max-width:100%}
+  .scholar #featured-book .frame .etch {height:68%}
+  .shell.scholar #open-volume {font-size:15px;align-self:start;gap:6px}
+  .shell.scholar #open-volume::after {content:"";width:7px;height:7px;border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
+}
+@media screen and (max-width:960px) {
+  :is(#student-search-empty,#student-status-empty) .empty {
+    display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;
+    align-items:center;text-align:left;min-height:0;padding:6px 0;background:none
+  }
+  :is(#student-search-empty,#student-status-empty) .brick {display:none}
+  :is(#student-search-empty,#student-status-empty) .empty h4 {font-size:16px;margin:0}
+  :is(#student-search-empty,#student-status-empty) .empty p {font-size:13px;line-height:1.5;margin:0}
+  :is(#student-search-empty,#student-status-empty) .btn {grid-area:1/2/3/3;min-height:44px}
+}
+@media screen and (max-width:360px) {
+  .shell.scholar .reading-desk .study-filters {margin-top:5px}
+  .shell.scholar .bookstage:not([hidden]) {padding-block:9px 11px}
+  #study-toggle {padding-inline:10px}
+  #study-toggle .glyph {display:none}
+  #study-options {grid-template-columns:minmax(0,1fr)}
+  .scholar .study-filters #student-course-search {padding-right:4px}
 }
