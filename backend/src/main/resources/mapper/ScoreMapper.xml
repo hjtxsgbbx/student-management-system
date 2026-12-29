@@ -19,12 +19,18 @@
         <include refid="effectiveExamState"/>
     </sql>
 
+    <!-- BR10 and BR13 count every null in classroom mode. Only extended mode
+         can publish an exam state in place of a score. Keep the label in both. -->
+    <sql id="missingScore">
+        s.score IS NULL <if test="!coreTeaching">AND rc.exam_state IS NULL</if>
+    </sql>
+
     <sql id="classFilter">
         <if test="q != null">
             AND (LOCATE(#{q}, st.sno)>0 OR LOCATE(LOWER(#{q}), LOWER(st.name))>0)
         </if>
         <choose>
-            <when test="filter == 'missing'">AND s.score IS NULL AND rc.exam_state IS NULL</when>
+            <when test="filter == 'missing'">AND <include refid="missingScore"/></when>
             <when test="filter == 'failed'">AND s.score &lt; 60</when>
             <when test="filter == 'from60'">AND s.score >= 60 AND s.score &lt; 70</when>
             <when test="filter == 'from70'">AND s.score >= 70 AND s.score &lt; 85</when>
@@ -50,11 +56,11 @@
         ORDER BY st.sno
     </select>
 
-    <!-- 行号与分页使用相同的学号顺序。0 分、缺考和缓考都算已处理。 -->
+    <!-- 行号与分页使用相同的学号顺序。两种模式下 0 分均已录入。 -->
     <select id="progress" resultType="com.example.sms.mapper.ScoreMapper$Progress">
         SELECT COUNT(*) AS total, COUNT(*) - COUNT(gap) AS recorded, COALESCE(MIN(gap), 0) AS first_missing
         FROM (
-            SELECT CASE WHEN s.score IS NULL AND rc.exam_state IS NULL
+            SELECT CASE WHEN <include refid="missingScore"/>
                         THEN ROW_NUMBER() OVER (ORDER BY st.sno) END AS gap
             <include refid="groupFrom"/>
             WHERE m.group_id = #{groupId}

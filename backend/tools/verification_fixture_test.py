@@ -14,6 +14,25 @@ FIXTURE = server.BACKEND / "src/test/resources/verification/teaching-fixture.sql
 CONFIG = server.BACKEND / "src/test/resources/application-verification.yml"
 
 
+def test_runtime_mappings_cannot_silently_replace_another_handler():
+    from verify_routes import discover
+
+    def entry(method, name):
+        handler = dict(className="com.example.sms.Sample", name=name, descriptor="()V")
+        conditions = dict(methods=[method], patterns=["/api/sample"])
+        return dict(details=dict(handlerMethod=handler, requestMappingConditions=conditions))
+
+    entries = [entry("GET", "read"), entry("GET", "read"), entry("POST", "write")]
+    mappings = dict(contexts={"app": dict(mappings=dict(dispatcherServlets={"main": entries}))})
+    assert discover(mappings) == {
+        ("GET", "/api/sample"): "Sample#read",
+        ("POST", "/api/sample"): "Sample#write",
+    }
+    entries.append(entry("GET", "another"))
+    with pytest.raises(ValueError, match="Different handlers share GET /api/sample"):
+        discover(mappings)
+
+
 def test_legacy_domain_generator_preserves_current_sources(tmp_path):
     tools = tmp_path / "tools"
     tools.mkdir()

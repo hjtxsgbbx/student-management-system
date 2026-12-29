@@ -11,7 +11,8 @@ import org.apache.ibatis.annotations.Param;
 public interface CourseMapper {
 
     /** 本人创建的课程 + 三项统计（只列本人的，BR02）。 */
-    List<CourseListRow> findByOwner(@Param("teacherId") String teacherId, @Param("q") String q);
+    List<CourseListRow> findByOwner(@Param("teacherId") String teacherId, @Param("q") String q,
+                                    @Param("coreTeaching") boolean coreTeaching);
 
     Course findById(@Param("courseId") String courseId);
 
@@ -48,7 +49,7 @@ public interface CourseMapper {
     /** 该课程的成绩记录数。 */
     int countScores(@Param("courseId") String courseId);
 
-    CourseListRow findStatById(@Param("courseId") String courseId);
+    CourseListRow findStatById(@Param("courseId") String courseId, @Param("coreTeaching") boolean coreTeaching);
 
     String findMaxCourseId();
 }

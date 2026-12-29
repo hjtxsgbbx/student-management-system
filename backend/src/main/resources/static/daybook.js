@@ -21,7 +21,7 @@ const Daybook = (() => {
   const resultUrl = c => '#/student/courses/' + encodeURIComponent(c.courseId);
 
   function header(opts) {
-    const path = location.hash.split('?')[0];
+    const path = routeHash().split('?')[0];
     const active = path === '#/student/today' ? 'today' :
       path === '#/student/courses' || path.startsWith('#/lessons/') ? 'courses' :
       path.startsWith('#/student/courses/') ? (state().origin?.key || 'courses') :
@@ -29,7 +29,7 @@ const Daybook = (() => {
     const nav = Store.me.navigation.map(n => `<a class="${n.key==='campus'?'campus-nav':''}" href="#${esc(n.to)}"
       ${active===n.key?'aria-current="page"':''}><span>${esc(n.label)}</span></a>`).join('');
     document.title = (opts.topTitle || '今日课历') + (Store.me.coreTeaching ? ' · 基础教学' : ' · 扩展版') + ' · 学序 Folio';
-    return `<div class="shell scholar${Store.me.coreTeaching?' core-reader':''}" data-view="${esc(opts.activeKey)}" data-page="${esc(path.slice(2).replaceAll('/','-'))}" data-route="${esc(location.hash)}">
+    return `<div class="shell scholar${Store.me.coreTeaching?' core-reader':''}" data-view="${esc(opts.activeKey)}" data-page="${esc(path.slice(2).replaceAll('/','-'))}" data-route="${esc(routeHash())}">
       <a class="skip-link" href="#main-content">跳至主要内容</a>
       <header class="scholar-head">${brand()}
         <nav class="rail" aria-label="学生主导航">${nav}</nav>
@@ -38,7 +38,8 @@ const Daybook = (() => {
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9a7 7 0 0 1 14 0c0 6 2 6 2 8H3c0-2 2-2 2-8m4 11q3 4 6 0"/></svg><span>通知</span><b></b>
           </a>
           ${Interactions.controls()}`}
-          <a class="userbar" aria-label="账号与安全" title="${esc(Store.me.name)} · 账号与安全" href="#/account/security">${esc(initialOf(Store.me.name))}<span class="sr-only">${esc(Store.me.name)}</span></a>
+          ${Store.me.coreTeaching ? `<button type="button" class="userbar" aria-haspopup="dialog" data-reader-account aria-label="账号与安全" title="${esc(Store.me.name)} · 账号与安全">${esc(initialOf(Store.me.name))}<span class="sr-only">${esc(Store.me.name)}</span></button>` :
+            `<a class="userbar" aria-label="账号与安全" title="${esc(Store.me.name)} · 账号与安全" href="#/account/security">${esc(initialOf(Store.me.name))}<span class="sr-only">${esc(Store.me.name)}</span></a>`}
           <button type="button" data-logout aria-label="退出登录" title="退出登录">${ICON.logout}</button>
         </div>
       </header>
@@ -62,31 +63,33 @@ const Daybook = (() => {
     const route = shell.dataset.route;
     const data = state();
     const key = route.split('?')[0].split('/').pop();
-    const destination = location.hash.split('?')[0];
+    const destination = routeHash().split('?')[0];
     // A pending or failed list read may never reach restore() if the student leaves.
-    if (data.origin?.route===route && location.hash!==route) data.origin=null;
+    if (data.origin?.route===route && routeHash()!==route) data.origin=null;
     // Navigating from a detail to an unrelated section ends the return journey.
-    if (data.origin?.detail===route && location.hash!==route && location.hash!==data.origin.route) {
+    if (data.origin?.detail===route && routeHash()!==route && routeHash()!==data.origin.route) {
       data.origin=null;
     }
     if ((destination==='#/student/report' || destination==='#/student/growth') && route.split('?')[0]!==destination) {
       data.gradesRoute = key==='grades' ? route : null;
     }
     // A direct return to the grade list should land on the service that opened.
-    if (key==='grades' && route!==location.hash) {
+    if (key==='grades' && route!==routeHash()) {
       const links = [...shell.querySelectorAll('.grade-actions a, .growth-entry')].filter(a=>a.hash===destination);
       const action = links.find(a=>a===document.activeElement) || links.find(a=>a.getClientRects().length);
       data.gradeAction = action ? {route, destination, footer:action.matches('.growth-entry')} : null;
-    } else if (data.gradeAction && location.hash!==data.gradeAction.route &&
+    } else if (data.gradeAction && routeHash()!==data.gradeAction.route &&
                destination!==data.gradeAction.destination) {
       data.gradeAction = null;
     }
     if (['courses','grades','today','home'].includes(key)) {
       data.scroll.set(key,shell.querySelector('.body').scrollTop);
-      if (location.hash.startsWith('#/student/courses/')) {
-        data.origin = {key:key==='home'?'campus':key, route, detail:location.hash};
+      if (routeHash().startsWith('#/student/courses/')) {
+        const comparison=key==='grades' && document.activeElement?.matches('.score-strips a') &&
+          document.activeElement.hash===routeHash();
+        data.origin = {key:key==='home'?'campus':key, route, detail:routeHash(), comparison};
       }
-    } else if (location.hash.startsWith('#/student/courses/') && !route.startsWith('#/student/courses/')) {
+    } else if (routeHash().startsWith('#/student/courses/') && !route.startsWith('#/student/courses/')) {
       data.origin=null;
     }
   }
@@ -96,9 +99,9 @@ const Daybook = (() => {
     if (!body) return;
     const data=state();
     // Consume this return even when the student has already moved to the navigation.
-    const origin=data.origin?.route===location.hash ? data.origin : null;
+    const origin=data.origin?.route===routeHash() ? data.origin : null;
     if (origin) data.origin=null;
-    const action = key==='grades' && data.gradeAction?.route===location.hash ? data.gradeAction : null;
+    const action = key==='grades' && data.gradeAction?.route===routeHash() ? data.gradeAction : null;
     if (action) data.gradeAction=null;
     if (!restorePosition) return;
     body.scrollTop = data.scroll.get(key) || 0;
@@ -109,6 +112,16 @@ const Daybook = (() => {
       link?.focus();
     }
     if (origin) {
+      if (origin.comparison) {
+        const chart=body.querySelector('.course-compare');
+        const item=chart && [...chart.querySelectorAll('.score-strips a')].find(a=>a.hash===origin.detail);
+        if (item) {
+          chart.open=true;
+          item.focus({preventScroll:true});
+          item.scrollIntoView({block:'nearest',behavior:'instant'});
+          return;
+        }
+      }
       const link=[...body.querySelectorAll('.row-link')].find(a=>a.hash===origin.detail);
       link?.focus({preventScroll:true});
     }
@@ -136,7 +149,7 @@ const Daybook = (() => {
     if (River.mount(host)) return;
     // Only request the static fallback when canvas drawing is unavailable.
     const sky = mode => `<div class="weather ${mode}">${['sky','hills','tower','bough'].map((part,i)=>
-      `<img class="plane ${part}" alt="" draggable="false" src="art/shan-${i}-${mode}.webp">`).join('')}</div>`;
+      `<img class="plane ${part}" alt="" draggable="false" src="/art/shan-${i}-${mode}.webp">`).join('')}</div>`;
     host.innerHTML=sky('day')+sky('night');
   }
 
@@ -159,39 +172,90 @@ const Daybook = (() => {
     </div>`;
   }
 
-  function reminder(items) {
-    const published = items.filter(c=>c.publishStatus==='PUBLISHED');
-    const timed = published.filter(c=>c.publishedAt!=null);
-    const course = timed.sort((a,b)=>Date.parse(b.publishedAt)-Date.parse(a.publishedAt))[0] || published[0];
-    const description = timed.length===published.length ? '最近公布' : '已公布';
-    if (!course) return `<p class="noteexplain">${items.length?'还没有公布的成绩。公布后可在这里拆信查看。':'还没有加入任何课程。'} <a href="#/student/courses">我的课程</a></p>`;
-    return `<button type="button" id="marksNote" aria-expanded="false" aria-controls="revealed">
-      <span class="noticeSheet" id="sealed">
-        <svg viewBox="0 0 78 58" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.4" stroke-linejoin="round"><path d="M4 13h65v40H4zM4 13l32 23 33-23M4 53l24-22m15 0 26 22"/><path d="M9 9h65v40" opacity=".65"/><circle cx="36" cy="35" r="9" fill="currentColor"/><path d="M31 35h10m-6-5v9l-3-1m6-6-1 4" stroke="var(--paper)" stroke-linecap="round"/></svg>
-        <span class="scoretext"><strong>${esc(course.name)}</strong><small>${course.score==null?'考试状态':'成绩'}已公布</small></span>
-        <span class="lightbtn">展开成绩</span>
-      </span>
-      <span id="revealed" hidden><span class="noteindex">
-        <span class="score ${course.passStatus==='FAILED'?'fail':''}">${course.score==null?'—':fmtScore(course.score,true)}</span>
-        <span class="scoretext"><b>${esc(course.name)}</b><small class="${course.passStatus==='FAILED'?'fail':''}">${esc(course.statusLabel)}</small></span>
-        <span class="lightbtn">收起成绩</span></span></span>
-    </button>
-    <p class="noteexplain" id="sealedNote">点开信封查看${description}的成绩。</p>
-    <div id="revealedNote" hidden><a href="${resultUrl(course)}">课程详情与反馈</a>
-      ${course.score==null?'<a href="#/campus/attempts?course='+encodeURIComponent(course.courseId)+'">补考与重修</a>':'<a href="#/campus/reviews?course='+encodeURIComponent(course.courseId)+'">申请复核</a>'}</div>`;
+  function recentResults(items) {
+    // Legacy records without a time remain in server order, after dated results.
+    const timeOf = c => c.publishedAt == null ? -Infinity : Date.parse(c.publishedAt);
+    return items.filter(c=>c.publishStatus==='PUBLISHED')
+      .sort((a,b)=>timeOf(b)-timeOf(a)).slice(0,3);
   }
 
-  function bindLetter(root, signal) {
-    const toggle=root.querySelector('#marksNote');
-    if (!toggle) return;
-    const show = open => {
-      toggle.setAttribute('aria-expanded',String(open));
-      for (const id of ['sealed','sealedNote']) root.querySelector('#'+id).hidden=open;
-      for (const id of ['revealed','revealedNote']) root.querySelector('#'+id).hidden=!open;
-    };
-    toggle.onclick=()=>show(toggle.getAttribute('aria-expanded')==='false');
-    document.addEventListener('visibilitychange',()=>{if (document.hidden) show(false);},{signal});
-    window.addEventListener('pagehide',()=>show(false),{signal});
+  function letter(course,index) {
+    const suffix=index ? '-'+index : '';
+    const action=course.score==null ? 'attempts' : 'reviews';
+    return `<div class="grade-letter">
+      <button type="button" id="marksNote${suffix}" data-letter aria-expanded="false"
+              aria-controls="revealed${suffix} revealedNote${suffix}">
+        <span class="noticeSheet" id="sealed${suffix}">
+          <svg viewBox="0 0 78 58" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.4" stroke-linejoin="round"><path d="M4 13h65v40H4zM4 13l32 23 33-23M4 53l24-22m15 0 26 22"/><path d="M9 9h65v40" opacity=".65"/><circle cx="36" cy="35" r="9" fill="currentColor"/><path d="M31 35h10m-6-5v9l-3-1m6-6-1 4" stroke="var(--paper)" stroke-linecap="round"/></svg>
+          <span class="scoretext"><strong>${esc(course.name)}</strong><small>${esc(course.code)}</small></span>
+          <span class="lightbtn">展开成绩</span>
+        </span>
+        <span class="noteindex" id="revealed${suffix}" hidden></span>
+      </button>
+      <div class="letter-links" id="revealedNote${suffix}" hidden>
+        <a href="${resultUrl(course)}">课程详情与反馈</a>
+        <a href="#/campus/${action}?course=${encodeURIComponent(course.courseId)}">${course.score==null?'补考与重修':'申请复核'}</a>
+      </div>
+    </div>`;
+  }
+
+  function renderLetters(note, items, signal) {
+    const recent=recentResults(items);
+    if (!recent.length) {
+      note.innerHTML=`<p class="noteexplain">${items.length?'还没有公布的成绩。公布后可在这里拆信查看。':'还没有加入任何课程。'} <a href="#/student/courses">我的课程</a></p>`;
+      return;
+    }
+    note.innerHTML=recent.map(letter).join('')+
+      '<p class="noteexplain" id="sealedNote">切到后台，成绩自动收起。</p>';
+    const buttons=[...note.querySelectorAll('[data-letter]')];
+    let active;
+    function close() {
+      if (!active) return;
+      active.setAttribute('aria-expanded','false');
+      active.querySelector('.lightbtn').textContent='展开成绩';
+      const result=active.querySelector('.noteindex');
+      result.hidden=true;
+      result.replaceChildren();
+      active.nextElementSibling.hidden=true;
+      active=null;
+    }
+    buttons.forEach((button,index)=>{
+      button.onclick=()=>{
+        const wasOpen=active===button;
+        close();
+        if (!wasOpen) {
+          active=button;
+          const course=recent[index];
+          const result=button.querySelector('.noteindex');
+          result.innerHTML=`<span class="score">${course.score==null?'—':fmtScore(course.score,true)}</span>
+            <span>${esc(course.statusLabel)}</span>`;
+          result.classList.toggle('fail',course.passStatus==='FAILED');
+          result.hidden=false;
+          button.nextElementSibling.hidden=false;
+          button.querySelector('.lightbtn').textContent='收起成绩';
+          button.setAttribute('aria-expanded','true');
+        }
+        // The preceding letter may have collapsed above the tapped row.
+        const row=button.parentElement;
+        const frame=row.getBoundingClientRect();
+        const top=note.closest('.body').getBoundingClientRect().top;
+        const rail=app.querySelector('.scholar-head .rail')?.getBoundingClientRect();
+        const bottom=rail && rail.top>top ? rail.top : innerHeight;
+        if (frame.top<top || frame.bottom>bottom) {
+          row.scrollIntoView({block:frame.height>bottom-top?'start':'center',behavior:'instant'});
+        }
+      };
+    });
+    note.addEventListener('keydown',event=>{
+      if (event.key!=='Escape' || !active) return;
+      event.preventDefault();
+      const button=active;
+      close();
+      button.focus();
+    },{signal});
+    document.addEventListener('visibilitychange',()=>{if (document.hidden) close();},{signal});
+    window.addEventListener('pagehide',close,{signal});
+    signal.addEventListener('abort',close,{once:true});
   }
 
   function bindSky(root, signal) {
@@ -251,7 +315,7 @@ const Daybook = (() => {
       const {key,weekday,rows:lessons}=dayNames[i];
       const clock=nowText().slice(11);
       const current=chosen || lessons.find(s=>i || time(s.ends_at)>clock);
-      const next=rows.find(s=>dateOf(s)>key);
+      const next=current ? null : rows.find(s=>dateOf(s)>key);
       const status = !current ? '课历' : exam(current) ? '考试' :
         i || time(current.starts_at)>clock ? '下一节' : time(current.ends_at)>clock?'上课中':'已结束';
       buttons.forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)));
@@ -271,17 +335,29 @@ const Daybook = (() => {
       lead.classList.toggle('long',name.length>12);
       const when = current ? `<time>${esc(hours(current))}</time><span>${esc(current.room)}</span>` :
         next ? `<a class="next-session" href="#/campus/${exam(next)?'exams':'timetable'}?session=${encodeURIComponent(next.session_id)}">
-          <span>下次${exam(next)?'考试':'上课'} · ${dateOf(next).slice(5).replace('-','/')} ${esc(time(next.starts_at))}</span>
-          <strong>${esc(next.course_name)}</strong></a>` :
+          <span>下次${exam(next)?'考试':'上课'} · ${dateOf(next).slice(5).replace('-','/')}</span>
+          <strong>${esc(next.course_name)}</strong>
+          <small><bdi>${esc(hours(next))}</bdi>${next.room ? '<bdi>'+esc(next.room)+'</bdi>' : ''}</small></a>` :
         '<span>近期暂无课程或考试安排</span>';
       const jump=current && encodeURIComponent(current.session_id);
-      lead.innerHTML=`<div class="day-copy"><p class="eyebrow">${Number(key.slice(5,7))} 月 ${Number(key.slice(8))} 日　星期${weekday}　/　${status}</p>
+      lead.innerHTML=`<div class="day-copy"><p class="eyebrow"><span><span class="day-date">${Number(key.slice(5,7))} 月 ${Number(key.slice(8))} 日</span>　<span class="day-period">星期${weekday}  /  ${status}</span></span></p>
         <h1>${esc(name)}</h1><div class="when">${when}</div></div>
         <div class="heroactions"><a class="primary" href="${current?'#/campus/'+(exam(current)?'exams':'timetable')+'?session='+jump:'#/student/courses'}">${ICON.book}${current?'查看课表':'我的课程'}</a>
         ${current?`<a class="lightbtn" href="#/campus/${exam(current)?'exams':'attendance'}?session=${jump}">${exam(current)?'考试安排':'申请请假'}</a>`:
-        '<a class="lightbtn" href="#/campus/timetable">查看课表</a>'}</div>`;
+        '<a class="lightbtn" href="#/campus/timetable">查看课表</a>'}
+        ${!i ? '<button type="button" class="lightbtn" data-jump-letter aria-controls="marksNote"><svg aria-hidden="true" viewBox="0 0 24 20" width="21" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M2 4h20v14H2z M2 4l10 8 10-8 M2 18l7-7 M22 18l-7-7"/><circle cx="12" cy="11" r="2.5" fill="currentColor"/></svg>成绩提醒</button>' : ''}</div>`;
+      const jumpLetter = lead.querySelector('[data-jump-letter]');
+      if (jumpLetter) jumpLetter.onclick = () => {
+        // Keep the envelope sealed. Moving to it must not disclose a mark in public.
+        const letter = find('#marksNote');
+        if (!letter) return;
+        letter.focus({preventScroll:true});
+        letter.scrollIntoView({block:'center',behavior:'instant'});
+      };
       bindCourse(current);
-      const upcoming=rows.filter(s=>s!==current && (dateOf(s)>key || (dateOf(s)===key && (i || time(s.ends_at)>clock))));
+      const upcoming=rows.filter(s=>s!==current && s!==next && (dateOf(s)>key || (dateOf(s)===key && (i || time(s.ends_at)>clock))));
+      // The featured session already includes the room, times and direct link.
+      find('.upcoming').closest('section').hidden=!!next && !upcoming.length;
       find('.upcoming').innerHTML=upcoming.slice(0,4).map((s,n)=>{
         const date=dateOf(s);
         return `<button type="button" class="agenda-row" data-appointment="${n}">
@@ -341,6 +417,31 @@ const Daybook = (() => {
         <div class="notation">${skeletonRows(1)}</div></section>
       </div>`;
     const scene=root.querySelector('.day-scene'), note=root.querySelector('.notation');
+    // Measure the sealed envelope against the top-of-page viewport, independent
+    // of where a swipe, a retry or keyboard navigation has left the reader.
+    const scroller = root.closest('.body');
+    const rail = app.querySelector('.scholar-head .rail');
+    function placeReminder() {
+      if (!view.current()) return;
+      const letter = note.querySelector('#marksNote');
+      const narrow = window.innerWidth <= 790;
+      const limit = rail?.getBoundingClientRect().top || window.innerHeight;
+      const scroll = scroller?.scrollTop || 0;
+      root.toggleAttribute('data-note-below',
+        Boolean(narrow && letter && letter.getBoundingClientRect().bottom + scroll > limit));
+    }
+    if ('ResizeObserver' in window) {
+      let frame;
+      const observer = new ResizeObserver(() => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(placeReminder);
+      });
+      for (const el of [scene, note, root, scroller, rail]) if (el) observer.observe(el);
+      events.signal.addEventListener('abort', () => {
+        observer.disconnect();
+        cancelAnimationFrame(frame);
+      }, {once:true});
+    }
     let items=[], setCourses;
     async function loadCalendar(retrying=false) {
       scene.setAttribute('aria-busy','true');
@@ -379,8 +480,7 @@ const Daybook = (() => {
         const grades=await Enterprise.request(view,'GET','/api/student/courses');
         if (!view.current()) return;
         items=StudentCatalog.requireFullCourses(grades);
-        note.innerHTML=reminder(items);
-        bindLetter(root,events.signal);
+        renderLetters(note,items,events.signal);
         setCourses?.(items);
         if (retry) StudentCatalog.focusReadTarget(note.querySelector('#marksNote,a'));
       } catch (error) {

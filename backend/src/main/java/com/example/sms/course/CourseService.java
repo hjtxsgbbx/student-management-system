@@ -55,7 +55,8 @@ public class CourseService {
 
     @Transactional(readOnly = true)
     public List<CourseItem> list(String teacherId, String q) {
-        return courseMapper.findByOwner(teacherId, SearchPattern.literal(blankToNull(q))).stream()
+        return courseMapper.findByOwner(teacherId, SearchPattern.literal(blankToNull(q)),
+                        teachingPolicy.coreTeaching()).stream()
                 .map(CourseService::toItem)
                 .toList();
     }
@@ -138,7 +139,7 @@ public class CourseService {
         db.update("INSERT INTO campus_log(event_id,actor,action_name,details,created_at) VALUES (?,?,?,?,?)",
                 UUID.randomUUID().toString().replace("-", ""), actor.name()+" · "+actor.userId(), "修改未归档课程",
                 courseId+" · "+row.getCode()+" "+row.getName()+" → "+request.code()+" "+name, Times.now());
-        return toItem(courseMapper.findStatById(courseId));
+        return toItem(courseMapper.findStatById(courseId, teachingPolicy.coreTeaching()));
     }
 
     /** Called with the campus and course locks, including when correcting an offering. */

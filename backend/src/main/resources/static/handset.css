@@ -1,4 +1,18 @@
+.score-analysis #analysis-basis {
+  margin:8px 0 0;padding-inline-start:9px;border-inline-start:2px solid var(--gold);
+  font-size:14px;line-height:1.55;color:var(--ink-2);overflow-wrap:anywhere
+}
+.score-analysis:has(#analysis-basis:not([hidden])) h3 small {display:none}
 .sheet-tools > .sheet-version,.sheet-progress-tools {display:contents}
+.sheet-version .draft-audience {display:none}
+.sheet-tools > .sheet-group {display:contents}
+.sheet-group-name {display:none}
+#ws-save .review-label {display:none}
+/* A stale draft can only reopen its comparison. Keep publication out of that decision. */
+.shell.staff:has(#ws-msg .score-conflict) {
+  & #ws-confirm, & #ws-save .save-label {display:none}
+  & #ws-save .review-label {display:inline}
+}
 .sheet-calendar:not(:empty) {
   margin-block:6px;padding:5px 10px;border-left:2px solid var(--jade);
   font-size:14px;line-height:1.55;color:var(--ink);background:var(--pri-tint);
@@ -6,10 +20,19 @@
 .teaching-intro {position:relative;isolation:isolate}
 .teaching-intro .river-art {display:none}
 .edu-hero .office-term::before {content:"　/　"}
+@media screen {
+  .shell.scholar .results-list .report-heading {
+    display:flex;align-items:center;flex-wrap:wrap;gap:2px clamp(10px,1.2vw,18px);
+    & #student-match-count {white-space:nowrap}
+  }
+}
+@media screen and (min-width:701px) and (max-width:790px) {
+  .shell.scholar .results-list .study-title.river-host .report-heading {grid-area:2/1/3/-1}
+}
 @media screen and (min-width:791px) {
   .shell.scholar .results-list .study-breakdown {align-items:center}
-  .shell.scholar .results-list .study-title.river-host {
-    justify-content:flex-start;align-items:start;column-gap:18px;
+  .shell.scholar :is(.reading-desk,.results-list) .study-title.river-host {
+    justify-content:flex-start;align-items:center;column-gap:18px;
     & #student-match-count {
       align-self:center;background:none;color:var(--ink-2);
       padding:0;font-variant-numeric:tabular-nums;
@@ -365,6 +388,15 @@
   .shell.scholar #student-course-search {
     border:1px solid transparent;border-radius:22px;background:var(--pri-tint);box-shadow:none;min-height:44px;
   }
+  .shell.scholar .study-filters #student-course-search {padding-inline:35px 8px}
+  @media (max-width:359px) {
+    .shell.scholar .study-filters {
+      column-gap:5px;
+      & .input-wrap:has(#student-course-search) > .glyph {display:none}
+      & #student-course-search {padding-inline:12px 6px}
+      & #study-toggle {padding-inline:3px;min-width:44px}
+    }
+  }
   .shell.scholar #student-course-search:focus {border-color:var(--jade)}
   .shell.scholar .student-courses tr td {padding-block:15px}
   .shell.scholar .student-courses tr td:first-child {padding-left:12px}
@@ -483,7 +515,12 @@
     font-size:clamp(21px,5.9vw,28px);max-width:100%;margin:0;line-height:1.38;text-wrap:pretty;overflow-wrap:anywhere;
   }
   .shell.staff:has(.scholar-tools > .context-trigger) .body-inner:has(#focus-entry) > .page-intro.chapter .chapter-art {
-    width:56%;opacity:.33;
+    /* Fade the bridge into the paper under the controls, without a thumbnail edge. */
+    inset:auto 2.2rem 0 auto;height:100%;width:58%;max-width:255px;opacity:.65;
+    mask-image:linear-gradient(90deg,transparent 6%,#000 60%,transparent 99%),
+      linear-gradient(transparent,#000 56%,#000 77%,transparent);
+    mask-composite:intersect;
+    @media (max-width:359px) {right:1.4rem;opacity:.47}
   }
   .shell.staff .scholar-tools:has(#personal-tools) .context-trigger {width:auto;gap:5px;font-size:14px}
   .shell.staff[data-view=courses] .scholar-tools:has(#personal-tools) .context-trigger span {display:inline}
@@ -527,21 +564,79 @@
   .shell.staff .page-intro .sheet-version .chip span,.shell.staff .page-intro .sheet-version .chip::before,
   .shell.staff .page-intro .sheet-version .grow,.shell.staff .page-intro .sheet-version .muted span {display:none}
   .shell.staff .page-intro .sheet-version .muted {font-size:13px;color:var(--ink-2);margin:0}
+  .shell.staff .page-intro .sheet-version .chip .draft-audience {display:inline}
+  .shell.staff .page-intro.chapter .sheet-version {
+    flex-wrap:wrap;row-gap:0;position:relative;background:var(--paper);
+    box-shadow:5px 0 7px var(--paper);max-width:100%;
+  }
   .shell.staff .page-intro .sheet-version .muted::before {content:'·';margin-right:8px}
   .shell.staff[data-view=courses] .body-inner:has(.page-intro .sheet-version) .sheet-tools {
     display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-block:10px 0;
-    & #group-select {
-      flex:1 1 10.9em;min-width:min(10.9em,100%);max-width:100%;
-      overflow:hidden;text-overflow:ellipsis;
+    /* Native selects crop the distinguishing last characters of a long class.
+       Keep the picker on top of a label that can use more than one line. */
+    & .sheet-group {
+      display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;
+      position:relative;min-height:44px;flex:1 1 8em;min-width:min(8em,100%);max-width:100%;
+      color:var(--jade);font-size:14px;font-weight:600;line-height:1.4;
+    }
+    & .sheet-group-name {display:block;overflow-wrap:anywhere;text-wrap:pretty}
+    & .sheet-group::after {
+      content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;
+      margin:0 4px 4px 0;transform:rotate(45deg);
+    }
+    & .sheet-group:has(:focus-visible) {outline:2px solid currentColor;outline-offset:2px}
+    & .sheet-group #group-select {
+      position:absolute;inset:0;min-width:0;min-height:0;width:100%!important;height:100%;opacity:0;cursor:pointer;
     }
     & .sheet-progress-tools {
       display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;max-width:100%;margin-left:auto;
+    }
+    @media (max-width:370px) {
+      & {column-gap:10px}
+      & .sheet-progress-tools {column-gap:14px}
+      & #next-unfilled {padding-inline:2px}
     }
   }
   .shell.staff[data-view=courses] .body-inner:has(.page-intro .sheet-version) .sheet-tools .sheet-completion {
     grid-area:1/2/3/3;align-self:center;
   }
-  .shell.staff[data-view=courses] .body-inner:has(.page-intro .sheet-version) #next-unfilled {grid-area:1/3/3/4}
+  .shell.staff[data-view=courses] .body-inner:has(.page-intro .sheet-version) #next-unfilled {
+    grid-area:1/3/3/4;min-height:44px;font-weight:600;color:var(--accent);
+    text-underline-offset:5px;text-decoration:underline;
+    text-decoration-color:color-mix(in srgb,currentColor 40%,transparent);
+    &:is(:hover,:focus-visible) {text-decoration-color:currentColor}
+    &:disabled {text-decoration:none;color:var(--ink-2)}
+  }
+  /* Leave room below the last row when End rounds scrollTop to whole pixels. */
+  .shell.staff .score-conflict .conflict-rows {padding-block-end:4px}
+  .shell.staff .score-conflict > .conflict-rows:not(#latest-snapshot) {
+    & th:first-child {width:36%}
+    & th:nth-child(2) {width:17%}
+    & th:nth-child(3) {width:26%}
+    @media (min-height:501px) and (max-height:680px) {
+      max-height:min(10rem,30dvh);
+    }
+  }
+  @media (min-height:501px) and (max-height:680px) {
+    .shell.staff .score-conflict .conflict-actions .btn {min-height:44px}
+    /* The open snapshot shares the short viewport with the original comparison. */
+    .shell.staff .score-conflict:has(#latest-snapshot:not([hidden])) > .conflict-rows:not(#latest-snapshot) {
+      max-height:clamp(6.25rem,100dvh - 29rem,10rem);
+    }
+  }
+  .shell.staff .score-conflict .conflict-rows small {font-size:13px;line-height:1.4;font-variant-numeric:tabular-nums}
+  .shell.staff .score-conflict .conflict-rows small b {color:var(--ink);font-weight:750}
+  @media (max-width:359px) {
+    .shell.staff .score-conflict .conflict-rows small {font-size:12px}
+    /* Keep a ten-digit student number together at 150% text size. */
+    .shell.staff .sheet-panel #score-table:not(.is-locked) tr[data-row]:not([hidden]) {
+      padding-inline:7px;column-gap:4px;
+    }
+    .shell.staff .sheet-grid .sheet-panel .panel-head {
+      gap:4px;justify-content:space-between;
+      & .btn:is(#sheet-filters,#toggle-analysis,#paste-scores) {padding-inline:1px;gap:3px}
+    }
+  }
   .shell.staff .body-inner .core-home {margin:0 auto}
   .shell.staff .teaching-intro {display:flex;min-height:clamp(112px,19vh,178px);align-items:center;margin:0 0 12px}
   .shell.staff .teaching-intro h1 {margin:0;width:fit-content;font:700 clamp(24px,6.8vw,34px)/1.4 var(--serif)}
@@ -727,6 +822,78 @@
   .shell.staff .edu .office-filters {margin-top:3px}
 }
 
+/* Preserve seven equal day targets above the bottom rail and keep the action
+   list together with the term filter. */
+@media screen and (max-width:790px) {
+  .shell.staff .edu[data-area=home] .agenda .agenda-days button {
+    min-height:56px;padding-block:5px;gap:1px;scroll-margin-block:12px;
+    &:focus-visible {outline:2px solid var(--jade);outline-offset:-2px}
+  }
+  .shell.staff .edu[data-area=home] .agenda .agenda-days button > i {margin-top:1px}
+  .shell.staff .edu[data-area=home] .agenda header {margin-bottom:5px}
+  .shell.staff .edu[data-area=home] .agenda {padding-top:0}
+  .shell.staff .edu[data-area=home] .office-tasks {padding-bottom:0}
+  .shell.staff .edu[data-area=home] .office-filters {margin-top:2px}
+  .shell.staff .edu[data-area=home] .shan-overview .edu-metrics > a {padding-block:8px}
+  .shell.staff[data-role=ADMIN] .edu[data-area=home] {
+    & .shan-overview .edu-hero {min-height:146px;padding-block:10px}
+    & .shan-overview .edu-hero h1 {margin-block:5px}
+    & .shan-overview .edu-metrics > a {min-height:62px;gap:1px;padding-block:5px}
+    & .office-filters .edu-toolbar {margin-block:0}
+    & .office-filters .input {max-width:none;min-width:0}
+    & .office-tasks {padding-top:0}
+    & .office-tasks .edu-jump.has-alert small {font-weight:650;color:var(--accent)}
+    & .office-tasks .edu-jump.has-alert .glyph:first-child {color:var(--accent)}
+    & .office-tasks .edu-picks .edu-jump {padding-block:6px;min-height:48px}
+    & .agenda header h2 {font:650 21px/1.5 var(--serif)}
+    /* The recent list has at most four events. Use one page scroll even for
+       a single wrapping title. Keep the scroll region for long daily lists. */
+    & .agenda:has(.agenda-reset[aria-pressed=true]) .agenda-list {max-height:none;overflow:visible}
+    & .agenda-list .edu-event {scroll-margin-block:12px}
+    & .agenda header {flex-wrap:wrap;gap:2px 6px}
+    & .agenda header h2 {white-space:nowrap;margin-right:auto}
+    & .agenda header button {min-height:44px;white-space:nowrap}
+    & .agenda-reset {font-variant-numeric:tabular-nums}
+    & .agenda-list p {padding-block:6px}
+    & .agenda-list p a {display:inline-flex;align-items:center;min-height:44px}
+    & .agenda-days [aria-pressed=true] {box-shadow:inset 0 -2px currentColor}
+    @media (max-height:680px) {
+      & .shan-overview .edu-hero {min-height:119px;padding-block:5px}
+      & .shan-overview .edu-hero h1 {margin-block:2px}
+      & .shan-overview .edu-metrics > a {
+        min-height:54px;flex-direction:column;justify-content:flex-end;gap:1px;
+        padding-block:5px;line-height:1.3;
+      }
+      & .shan-overview .edu-metrics > a span {text-wrap:balance;text-align:center}
+      & .shan-overview .edu-metrics > a strong {font-size:21px}
+      & .office-tasks .edu-picks {margin-top:2px}
+      & .office-tasks .edu-picks .edu-jump {min-height:45px;padding-block:4px}
+    }
+  }
+}
+/* Keep seven 44px targets inside the calendar. Only its date strip
+   needs the full width, so the neighboring rows retain their usual gutter. */
+@media screen and (max-width:370px) {
+  .shell.staff .body .body-inner:has(> .edu[data-area=home]) {
+    --calendar-gutter:clamp(0px,50vw - 155px,var(--margin));
+    --text-inset:calc(var(--margin) - var(--calendar-gutter));
+    padding-inline:var(--calendar-gutter);
+    & #campus-view > :not(.edu-grid),
+    & #campus-view > .edu-grid > :not(.agenda),
+    & .agenda > :not(.agenda-days) {margin-inline:var(--text-inset)}
+    & .agenda {container-type:inline-size}
+    & .agenda-days {gap:0}
+    @container (width < 308px) {
+      & .agenda-days {grid-template-columns:repeat(4,minmax(0,1fr));row-gap:4px}
+    }
+  }
+}
+.enterprise-message .error-reference {white-space:normal;overflow-wrap:anywhere}
+.reader-account #session-message.is-error:not(:empty) {margin:0 var(--account-space) 8px;padding:8px 10px;line-height:1.55}
+.reader-account :is(#session-message,#security-password-error):focus-visible {
+  outline:2px solid var(--bad-fg);outline-offset:1px;scroll-margin-block:6px;
+}
+
 /* One reading order for the course directory. The same context button moves
    to the masthead on phones, leaving the title and creation actions together. */
 .sc-date-toggle {display:none}
@@ -890,34 +1057,60 @@
     & .study-breakdown {align-items:center;row-gap:0}
   }
 }
+.grade-actions .personal-report > .glyph {display:none}
 @media screen and (max-width:700px) {
-  /* Place service links below the filters in reading order. Let the landscape
-     recede behind the title and keep the course ledger on plain paper. */
+  /* Reserve plain paper for both the title and the report action. */
   .shell.scholar .results-list .study-title.river-host:has(.grade-actions) {
     grid-template-columns:auto minmax(0,1fr) auto;
     column-gap:10px;
     & .study-kicker {grid-column:1/-1;position:relative;z-index:1}
-    & .report-heading {grid-area:2/1/3/3;display:flex;align-items:center;flex-wrap:wrap;gap:2px 10px;z-index:1}
-    & #student-match-count {font-size:13px;white-space:nowrap}
+    & .report-heading {grid-area:2/1/3/3;z-index:1}
+    & #student-match-count {
+      font-size:13px;white-space:nowrap;
+      background:var(--paper);box-shadow:0 0 8px 4px var(--paper);
+    }
     & .river-art {
-      mask-image:linear-gradient(transparent 0%,#000 37% 65%,transparent 100%),linear-gradient(90deg,#000 88%,transparent);
+      mask-image:linear-gradient(transparent 0%,#000 37% 65%,transparent 100%),linear-gradient(90deg,#000 73%,transparent 99%);
       mask-composite:intersect;
-      top:12px;bottom:auto;height:70px;
+      top:12px;right:3.6em;bottom:auto;height:70px;width:calc(100% - 3.6em);
+    }
+    @media (max-width:380px) {
+      & .river-art {right:5.4em;width:calc(100% - 5.4em)}
+      & .report-heading {text-shadow:0 0 6px var(--paper)}
     }
     & .river-art::after {
-      background:linear-gradient(90deg,var(--paper) 22%,color-mix(in srgb,var(--paper) 92%,transparent) 50%,transparent 94%);
+      background:linear-gradient(90deg,var(--paper) 32%,color-mix(in srgb,var(--paper) 94%,transparent) 53%,transparent 83%);
     }
     & .study-breakdown {grid-area:3/1/4/3;align-self:start;z-index:1}
-    & [data-result-filter] {text-decoration:none;font-variant-numeric:tabular-nums;color:var(--ink-2)}
+    & .study-breakdown:has([data-result-filter]) {
+      /* Treat the status controls as an index along the edge of the page. */
+      gap:0 clamp(4px,2vw,14px);
+      & [data-result-filter] {
+        position:relative;padding-inline:2px;text-decoration:none;font-variant-numeric:tabular-nums;
+        color:var(--ink-2);font-weight:550;
+        &::after {
+          content:"";position:absolute;inset:auto 2px 3px;height:2px;
+          background:color-mix(in srgb,currentColor 22%,transparent);
+        }
+        &[aria-pressed=true] {
+          color:var(--accent);box-shadow:none;
+          &::after {background:currentColor;height:3px}
+        }
+        &:focus-visible {outline:2px solid var(--jade);outline-offset:-2px}
+      }
+    }
     & [data-result-filter]:is(:focus-visible,:hover,[aria-pressed=true]) {color:var(--accent)}
+    @media (max-height:600px) and (max-width:380px) {
+      & h1 {margin-block:4px}
+      & .river-art {top:6px}
+    }
     & .grade-actions {display:contents}
     & .grade-actions .personal-report {
-      grid-area:2/3;display:flex;align-items:center;justify-self:end;gap:3px;min-height:44px;z-index:1;
+      grid-area:2/3;display:flex;flex-direction:row;align-items:center;justify-self:end;gap:6px;min-height:44px;z-index:1;
       font-size:14px;font-weight:600;color:var(--jade);text-decoration:none;
     }
-    & .personal-report span {background:color-mix(in srgb,var(--paper) 91%,transparent);padding:2px 3px}
+    & .personal-report > .glyph {display:block;width:17px;height:17px}
     & .personal-report .report-prefix {display:none}
-    & .personal-report::after {content:'↗';font-size:1em}
     & .personal-report small {display:none}
     & .grade-actions details {grid-area:3/3;margin:0;border:0;justify-self:stretch;align-self:start}
     & .grade-actions summary {
@@ -938,31 +1131,865 @@
     & .grade-actions details[open] div a {min-height:44px;justify-content:start;font-weight:500}
   }
   .shell.scholar .results-list .study-title:has(.grade-actions details[open]) .study-breakdown {grid-column:1/-1}
-  .shell.scholar .results-list:has(.grade-actions) .study-filters {margin-top:2px}
-  /* When there is a selected volume, reserve the right end of its action row
-     for enrollment. An empty search keeps the link in normal flow. */
-  .shell.scholar .reading-desk:not(.no-books):has(.study-links) {
-    & .study-title {grid-area:1/1}
-    & .bookstage:not([hidden]) {grid-area:2/1}
-    & #open-volume {align-self:end;max-width:calc(100% - 92px);padding-inline:0;justify-content:start}
-    & .study-links {grid-area:2/1;align-self:end;justify-self:end;margin:0 0 17px;z-index:1;padding:0}
-    & .study-links a {min-height:44px;padding:0;justify-content:end}
+  .shell.scholar .results-list:has(.grade-actions) .study-filters {
+    margin-block:6px 10px;
+    & #student-course-search:focus-visible {outline-offset:1px}
+    & #refresh-grades {width:44px;min-height:44px}
+  }
+  .shell.scholar .results-list:has(.grade-actions) .student-courses tbody tr {
+    & td:first-child b {text-wrap:balance}
+    & td.result-number {width:1%;padding-inline:3px 5px;font-weight:600}
+    & td.result-number:has(.dash-score) {color:var(--ink-3);font-weight:400}
+    & td:last-child {padding-inline:5px 16px;width:1%}
+    & td:last-child::after {
+      content:"";position:absolute;right:3px;top:50%;pointer-events:none;
+      width:7px;height:7px;border:solid var(--ink-3);border-width:1.5px 1.5px 0 0;
+      transform:translateY(-50%) rotate(45deg)
+    }
+    &:has(.row-link:focus-visible) {outline:2px solid var(--jade);outline-offset:-2px}
+    & .row-link:focus-visible {outline:none}
+  }
+
+}
+/* Keep a single dated link for the nearest class or exam. */
+.daybook .when .next-session small {display:flex;flex-wrap:wrap;gap:0 10px;font-size:clamp(13px,1vw,16px);line-height:1.5;color:var(--ink-2);text-shadow:0 0 6px var(--paper)}
+.daybook .after section[hidden] {display:none}
+.shell.scholar .daybook .after > section[hidden] + section {border-top:0;padding-top:0;grid-column:1/-1}
+@media screen and (max-width:700px) {
+  .daybook .lead .when:has(.next-session) {width:max(59%,min(180px,72%))}
+}
+@media screen and (min-width:901px) {
+  .daybook .after > section[hidden] + section {
+    display:grid;grid-template-columns:minmax(210px,1fr) minmax(0,2.5fr);gap:clamp(36px,6vw,120px);
+    & .section-title {display:block}
+    & .section-title .lightbtn {padding-inline:0}
   }
 }
-@media screen and (max-width:374px) {
-  /* Use the same score column for the value and its status. No course, grade
-     or detail action is elided, including excessively long course names. */
-  .shell.scholar .reading-desk .student-courses {
-    & tbody {border-bottom:1px solid var(--line)}
-    & tbody tr:not([hidden]) {
-      display:grid;grid-template-columns:minmax(0,1fr) minmax(52px,max-content) 44px;column-gap:6px;
-      grid-template-rows:auto auto;align-items:center;padding-block:10px;border-bottom:0;
-    }
-    & tbody tr td {min-width:0;width:auto;height:auto;padding:0}
-    & tbody tr td:first-child {grid-area:1/1/3/2;padding-left:12px}
-    & tbody tr td.result-number {grid-area:1/2;align-self:end;font-size:18px}
-    & tbody tr td:nth-child(3) {grid-area:2/2;align-self:start}
-    & tbody tr td:last-child {grid-area:1/3/3/4}
-    & tbody tr td:last-child .row-link {padding-inline:0;min-height:44px;min-width:44px}
+
+/* Repeat the selected jacket's motif on the shelf. Keep the grade ledger plain. */
+.shell.scholar .results-list .student-courses tbody tr td:first-child {padding-left:0}
+.shell.scholar :is(.results-list,.reading-desk) .student-courses td:first-child::before {content:none}
+.shell.scholar .reading-desk .student-courses tbody tr td:first-child {padding-left:0}
+.shell.scholar .reading-desk .student-courses td:first-child [data-choose] {
+  display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-content:center;
+  width:100%;
+  & b,& small {grid-column:2}
+  & .cover-thumb {
+    grid-row:1 / 3;align-self:center;
+    width:33px;height:43px;border-radius:2px 5px 5px 2px;
+    box-shadow:inset 3px 0 #0002,inset 4px 0 #fff2,0 1px #d6b888,0 2px var(--cloth);
   }
+  @media (max-width:359px) {
+    column-gap:7px;
+    & .cover-thumb {width:25px;height:34px}
+    & .cover-mini {width:23px;height:23px}
+  }
+}
+.shell.scholar .reading-desk .study-hint {
+  display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:0 14px;margin-top:8px;
+  & span {margin:0}
+  @media (hover:none),(max-width:700px) {& .shelf-help {display:none}}
+}
+@media screen and (max-width:700px) {
+  .shell.scholar .reading-desk .student-courses td:first-child [data-choose][aria-pressed=true] {
+    display:block;
+    & .cover-thumb {display:none}
+  }
+}
+/* Keep enrolment anchored to the list, clear of the selected book. */
+@media screen and (max-width:700px) {
+  .shell.scholar .reading-desk .study-title.river-host:has(.study-links) {
+    display:grid;grid-template-columns:minmax(0,1fr) auto;
+    align-content:center;align-items:center;gap:2px 10px;min-height:94px;
+    & > div:not(.river-art,.study-links) {max-width:none}
+    & #student-match-count {grid-area:2/1;justify-self:start}
+    & > .study-links {
+      grid-area:1/2/3/3;min-width:0;max-width:none;justify-self:end;
+      z-index:1;position:relative;
+    }
+    & > .study-links a {min-height:44px;line-height:1.4;text-shadow:0 0 4px var(--paper)}
+    & .river-art {
+      inset:0 6.25em 0 auto;width:calc(100% - 6.25em);height:auto;
+      mask-image:linear-gradient(transparent,#000 22% 74%,transparent),
+        linear-gradient(90deg,transparent 33%,#000 64% 77%,transparent);
+      mask-composite:intersect;
+    }
+    @media (max-width:359px),(max-height:680px) {
+      min-height:52px;row-gap:0;
+      & h1 {font-size:25px;line-height:1.2}
+      & #student-match-count {font-size:13px;line-height:1.4}
+      & .river-art {opacity:.84}
+    }
+  }
+  /* The selected volume adds one line of actions. Keep the title and the
+     two result lines in the same columns as every other course. */
+  .shell.scholar .reading-desk .student-courses {
+    --jacket-width:clamp(44px,13vw,60px);
+    --gutter:clamp(6px,2vw,12px);
+    --shelf-columns:var(--jacket-width) minmax(0,1fr) minmax(52px,max-content) minmax(44px,max-content);
+    display:block;width:100%;
+    & tbody {
+      display:grid;grid-template-columns:var(--shelf-columns);column-gap:var(--gutter);
+      border-bottom:1px solid var(--line);width:100%;
+    }
+    & tbody tr:not([hidden]) {
+      display:grid;grid-column:1/-1;grid-template-columns:var(--shelf-columns);
+      @supports (grid-template-columns:subgrid) {grid-template-columns:subgrid}
+      grid-template-rows:auto auto;align-items:center;column-gap:var(--gutter);
+      padding-block:11px;border-bottom:0;
+      @media (max-width:374px), (max-height:620px) {padding-block:6px}
+      & td {padding:0;width:auto;height:auto;min-width:0}
+      & td:first-child {grid-area:1/1/3/3}
+      & td.result-number {grid-area:1/3;align-self:end;text-align:right}
+      & td:nth-child(3) {grid-area:2/3;align-self:start;text-align:right}
+      & td:last-child {grid-area:1/4/3/5;justify-self:end}
+      & td:last-child .row-link {min-width:44px;justify-content:center;min-height:44px;padding-inline:0}
+      & td:first-child [data-choose] {
+        grid-template-columns:var(--jacket-width) minmax(0,1fr);column-gap:var(--gutter);
+        min-width:0;-webkit-tap-highlight-color:transparent;
+      }
+      & [data-choose] b {font-size:clamp(15px,4.15vw,18px);line-height:1.42;text-wrap:pretty}
+      & [data-choose] small {line-height:1.45;letter-spacing:0;overflow-wrap:anywhere}
+      & [data-choose] .cover-thumb {justify-self:center}
+      & [data-choose]:active b {color:var(--accent)}
+    }
+    @media (hover:none) {
+      & tr:hover:not(:has(.bookstage)) {background:none}
+      & tr:hover [data-choose][aria-pressed=false] b {color:var(--ink)}
+    }
+    & tbody tr:not([hidden]):has(.bookstage) {
+      grid-template-rows:auto auto auto;
+      & td:first-child, & .bookstage:not([hidden]) {display:contents}
+      & td:first-child::before, & td:first-child :is(button,a)::after {content:none}
+      & .book-caption {display:none}
+      & [data-choose] {grid-area:1/2/3/3;align-self:center}
+      & [data-choose] b {text-decoration:none}
+      & #featured-book {grid-area:1/1/3/2;align-self:center}
+      & td:last-child {grid-area:3/4}
+      & #open-volume {
+        grid-area:3/2/4/4;display:flex;align-items:center;min-height:44px;margin:0;padding:0;
+        color:var(--jade);font-size:14px;justify-self:start;align-self:center;
+      }
+      & td:first-child #open-volume::after {
+        content:"";position:static;width:7px;height:7px;margin:0 3px 0 2px;
+        border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:rotate(45deg);
+      }
+    }
+  }
+}
+/* Keep the next task above the navigation on short screens without
+   reducing any of the tap targets. Longer names can still grow the row. */
+@media screen and (max-height:620px) and (max-width:700px) {
+  .shell.scholar .daybook {
+    & .plate:has(.next-session) {min-height:232px;align-items:center}
+    & .plate .lead:has(.next-session) {padding-block:8px 12px}
+    & .lead:has(.next-session) h1 {margin-block:6px;font-size:26px}
+    & .lead:has(.next-session) .heroactions {margin-top:9px}
+    & .after:has(> section[hidden]) {padding-top:8px}
+    & .after > section[hidden] + section .section-title {margin-bottom:0}
+    & [data-letter] .noticeSheet {min-height:68px;padding-block:7px}
+  }
+  .shell.scholar .reading-desk .study-filters {margin-block:4px 7px}
+  .shell.scholar .reading-desk .study-title.river-host {min-height:46px}
+}
+@media screen and (max-width:374px) and (max-height:620px) {
+  .shell.scholar .reading-desk .student-courses tbody tr:not([hidden]) {
+    padding-block:5px;
+    & [data-choose] b {text-wrap:pretty;line-break:strict}
+    &:has(.bookstage) {padding-block:6px}
+  }
+}
+/* Landscape has room for an inline reading action but no second toolbar. */
+@media screen and (min-width:520px) and (max-width:700px) and (max-height:420px) {
+  .shell.scholar .reading-desk .student-courses {
+    --shelf-columns:var(--jacket-width) minmax(0,1fr) minmax(98px,max-content) minmax(52px,max-content) minmax(44px,max-content);
+    & tbody tr:not([hidden]) {
+      & td:first-child {grid-area:1/1/3/4}
+      & td.result-number {grid-area:1/4}
+      & td:nth-child(3) {grid-area:2/4}
+      & td:last-child {grid-area:1/5/3/6}
+      & [data-choose] b {font-size:16px}
+      &:has(.bookstage) {
+        grid-template-rows:auto auto;
+        & #open-volume {grid-area:1/3/3/4}
+        & td:last-child {grid-area:1/5/3/6}
+      }
+    }
+  }
+}
+
+/* Keep the publication receipt in the document, above the roster. */
+.shell.staff .published-notice:focus-visible {
+  outline:2px solid var(--jade);outline-offset:2px
+}
+@media screen and (max-width:600px) {
+  .shell.staff .sheet-panel #score-table.is-locked tr[data-row]:not([hidden]) {
+    padding-block:4px;padding-inline:6px;column-gap:5px;
+    & .expand-score {
+      display:inline-grid;grid-template-columns:minmax(0,max-content) 8px;align-content:center;
+      gap:1px 6px;min-height:44px;min-width:44px
+    }
+    & .expand-score::after {grid-area:1/2}
+    & .expand-score .locked-number {
+      grid-column:1/-1;font:normal 12px/1.4 var(--font);color:var(--ink-2);
+      font-variant-numeric:tabular-nums;letter-spacing:0;overflow-wrap:anywhere
+    }
+    & .expand-score[aria-expanded=true] .locked-number {display:none}
+  }
+  .shell.staff .sheet-grid .sheet-panel .panel-head {
+    flex-wrap:wrap;column-gap:12px;row-gap:5px;
+    & .spacer {display:none}
+    & .btn:is(#sheet-filters,#toggle-analysis,#paste-scores) {min-height:44px;min-width:44px}
+  }
+}
+@media screen and (max-width:389px) {
+  .shell.staff .sheet-grid .sheet-panel .panel-head {
+    & #toggle-analysis .analysis-scope {display:none}
+    & .btn:is(#toggle-analysis,#paste-scores) {padding-inline:3px}
+    & #toggle-analysis {color:var(--jade)}
+  }
+}
+@media screen and (max-width:374px) and (max-height:620px) {
+  .shell.staff[data-view=courses] .body-inner:has(.published-notice) {
+    padding-top:4px;
+    & > .page-intro.chapter {min-height:52px;padding-block:2px}
+    & > .workspace-tabs {margin-block:0}
+    & .published-notice {padding:5px 8px;margin-block:4px;line-height:1.45}
+    & .sheet-tools {margin-block:3px}
+    & .sheet-panel .panel-head {padding-bottom:0;margin-bottom:0}
+  }
+}
+
+.study-summary .mean-guide {
+  border-top:1px solid var(--line);font-size:14px;line-height:1.65;color:var(--ink-2);
+  & summary {
+    display:flex;align-items:center;flex-wrap:wrap;gap:3px 10px;
+    min-height:46px;cursor:pointer;list-style:none;color:var(--jade);
+    font-weight:600;padding:6px 3px 6px 0;
+  }
+  & summary::-webkit-details-marker {display:none}
+  & summary span {margin-inline-start:auto;font-weight:400;color:var(--ink-2);text-wrap:balance}
+  & summary::after {
+    content:'';width:7px;height:7px;border:solid currentColor;
+    border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);
+  }
+  &[open] summary::after {transform:translateY(2px) rotate(225deg)}
+  & p {margin:0 0 12px;overflow-wrap:anywhere}
+  & .mean-equation {font:600 20px/1.45 var(--serif);font-variant-numeric:tabular-nums;color:var(--ink);margin-bottom:6px}
+}
+@media screen and (max-width:700px) {
+  .shell.scholar .results-list .study-hint {
+    display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;
+    font-size:13px;line-height:1.6;margin-top:14px;
+    & span {margin:0}
+  }
+  .shell.scholar .results-list .study-summary .folio-stats {
+    display:flex;align-items:stretch;justify-content:space-between;gap:6px 12px;
+    flex-wrap:wrap;padding-block:4px;
+  }
+  .shell.scholar .results-list .study-summary .metric {
+    display:flex;flex-wrap:wrap;align-items:center;gap:2px 7px;
+    border:0;min-height:44px;padding:0;
+    & dt {font-size:13px}
+    & dd {font-size:21px;margin:0;font-variant-numeric:tabular-nums}
+    & .metric-link {display:flex;align-items:center;min-height:44px}
+    &:has(.metric-link:is(:hover,:focus-visible,[aria-current])) {text-decoration:underline;text-underline-offset:5px}
+  }
+  @media (max-width:359px) {
+    .shell.scholar .results-list .study-summary .metric {gap:4px}
+    .shell.scholar .results-list .study-summary .metric dd {font-size:18px}
+  }
+}
+.study-feedback {display:contents}
+#result-mean {
+  flex-basis:100%;margin:0;padding:4px 0;font-size:14px;line-height:1.55;color:var(--jade);
+  font-variant-numeric:tabular-nums;font-weight:600;overflow-wrap:anywhere;
+}
+@media screen and (max-width:700px) {
+  .shell.scholar .results-list .study-feedback:has(#result-mean:not([hidden])) {
+    grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+    column-gap:10px;min-width:0;
+    & #result-mean {flex-basis:auto}
+    & .study-applied:not([hidden]) {flex:1;justify-content:end;min-width:fit-content}
+    & .study-applied:has(span:not([hidden])) {flex-basis:100%;min-width:0;justify-content:space-between}
+    & .study-applied span {overflow-wrap:anywhere}
+    & .study-applied button {padding:0 3px}
+  }
+}
+/* The linked count narrows the existing alert list to pending decisions. */
+.shell.staff .office-tasks header [data-pending] {
+  display:inline-flex;align-items:center;gap:4px;min-height:44px;
+  color:var(--jade);font-weight:600;text-underline-offset:4px;
+  & span, & b {color:inherit}
+  & .glyph {flex:none;width:15px}
+  &:is(:hover,:focus-visible) span {text-decoration:underline}
+}
+.shell.staff .office-tasks header .no-approvals {font-weight:400;color:var(--ink-2)}
+.shell.staff .edu .agenda header {flex-wrap:wrap;gap:3px 8px}
+.shell.staff .edu .agenda header .agenda-refresh:not([hidden]) {
+  margin-inline-start:auto;display:inline-flex;align-items:center;justify-content:center;
+  gap:5px;padding-inline:5px;min-height:44px;color:var(--jade);background:transparent;
+  & .glyph {width:15px}
+  &:is(:hover,:focus-visible) {text-decoration:underline;text-underline-offset:4px}
+}
+.agenda .agenda-list .refresh-day {
+  min-height:44px;padding-inline:9px;color:var(--jade);font-weight:600;text-underline-offset:4px;
+}
+.agenda .agenda-list .refresh-day:is(:hover,:focus-visible) {text-decoration:underline}
+.agenda .agenda-list .agenda-error {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  & span {overflow-wrap:anywhere;min-width:0;color:var(--ink-2)}
+  & button {flex:none;min-height:44px;padding-inline:12px;white-space:normal;max-width:48%}
+}
+.study-summary .mean-parts {
+  margin:0 0 12px;line-height:1.45;
+  & > div {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding-block:8px}
+  & > div + div {border-top:1px solid var(--line)}
+  & dt {color:var(--ink);overflow-wrap:anywhere}
+  & dt small {display:block;font-size:13px;color:var(--ink-2);margin-top:2px}
+  & dd {margin:0;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
+}
+.study-summary .mean-skip {
+  border-top:1px solid var(--line);
+  & h3 {font:600 14px/1.5 var(--font);color:var(--ink-2);margin:12px 0 4px}
+  & dd {font-weight:400;color:var(--ink-2)}
+}
+.study-summary .summary-scope {
+  margin:0;
+  padding:12px 0 2px;
+  color:var(--ink-2);
+  font-size:14px;
+  font-weight:600;
+}
+@media screen and (max-width:700px) {
+  .shell.scholar .results-list .study-title.river-host .study-kicker span {
+    background:var(--paper);
+    box-shadow:4px 0 6px var(--paper);
+  }
+}
+
+/* On short landscape phones use the blank end of the dateline, clear of the boat. */
+.daybook .heroactions [data-jump-letter] {display:none}
+@media screen and (min-width:480px) and (max-width:920px) and (max-height:450px) {
+  .shell.scholar .daybook:has([data-letter]):not(:has([data-letter][aria-expanded=true])) .lead:has([data-jump-letter]) {
+    & .eyebrow {padding-inline-end:8em}
+    & .heroactions [data-jump-letter] {
+      display:inline-flex;
+      align-items:center;
+      position:absolute;
+      top:0;
+      right:0;
+      min-height:44px;
+      padding:0 4px;
+      gap:6px;
+      color:var(--accent);
+      font-size:14px;
+      text-shadow:0 0 5px var(--paper);
+    }
+    & [data-jump-letter]:is(:focus-visible,:hover) {text-decoration:underline;text-underline-offset:4px}
+  }
+}
+
+@media screen and (max-width:700px) {
+  /* Leave space for the column names and a full multi-line student identity. */
+  .shell.staff .score-conflict > .conflict-rows:has([data-use-server]):not(#latest-snapshot) {
+    max-height:max(12rem,min(46dvh,17rem));
+    scroll-margin-block:6px;
+  }
+  .shell.staff .score-conflict :is(.conflict-actions,.snapshot-tools) .btn {
+    min-height:44px;
+    scroll-margin-block:6px;
+  }
+  .shell.staff .score-conflict > .snapshot-tools {
+    display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+    gap:4px 8px;margin-top:0;padding-top:5px;border-top:1px solid var(--line);
+    & #refresh-scores {padding-inline:8px}
+    & .snapshot-label {min-width:0}
+  }
+  .shell.staff .score-conflict .conflict-actions {row-gap:8px}
+  .shell.staff #class-snapshot {
+    & .snapshot-tools[hidden], & .snapshot-tools button[hidden] {display:none}
+    & #class-version {font:650 16px/1.45 var(--serif)}
+    & #snapshot-page {color:var(--ink-2)}
+    & tr td:not(:first-child), & tr th:not(:first-child) {text-align:center}
+    & tr td strong {color:var(--accent)}
+    & .conflict-rows {scroll-margin-block:8px}
+  }
+  .shell.staff .score-conflict #see-latest {color:var(--alert);font-weight:500}
+  @media (max-width:350px) {
+    .shell.staff .score-conflict > .snapshot-tools:has(#refresh-scores) {gap:4px}
+  }
+}
+
+@media screen and (max-width:700px) {
+  .shell.scholar .daybook .plate .lead {
+    & .eyebrow {letter-spacing:.04em;text-wrap:balance}
+    & h1 {text-wrap:balance}
+    & .next-session strong {text-wrap:balance}
+    & .heroactions .lightbtn:not([data-jump-letter]) {
+      background:radial-gradient(ellipse at center,var(--paper) 36%,transparent 77%);
+      text-shadow:0 0 5px var(--paper),0 0 2px var(--paper);
+    }
+  }
+  .shell.scholar .daybook .plate .lead:not(.long):has(.next-session) {
+    & h1 {max-width:100%}
+    & .when {width:clamp(59%,13em,84%)}
+    & .next-session {
+      background:radial-gradient(ellipse at left,var(--paper) 22%,transparent 74%);
+    }
+  }
+}
+@media screen and (min-width:671px) and (max-width:920px) and (max-height:450px) {
+  .shell.scholar .daybook .plate .lead:has([data-jump-letter]) {
+    width:calc(100% - 2 * var(--margin));
+    & .heroactions [data-jump-letter] {top:28px}
+    & .eyebrow {padding-inline-end:8em}
+    & .when, & h1 {max-width:59vw}
+  }
+}
+
+/* The brush ring must still surround two enlarged digits. Preserve seven equal touch areas. */
+@media screen and (max-width:700px) {
+  .shell.scholar .daybook .week.wrap {margin-inline:clamp(6px,50vw - 154px,var(--margin))}
+}
+
+.shell.scholar .daybook .days .ink-day {
+  width:max(39px,100% + 10px);
+  height:max(37px,100% + 10px);
+}
+
+/* Keep the next event and its actions together in a shallow landscape viewport. */
+@media screen and (min-width:480px) and (max-width:920px) and (max-height:450px) {
+  .shell.scholar .daybook .plate .lead:has(.next-session) {
+    padding-block:8px;
+    & .eyebrow {line-height:1.25;letter-spacing:0;gap:6px}
+    & .heroactions {margin-top:6px}
+    & .heroactions .primary {padding-block:5px}
+    & .heroactions [data-jump-letter] {top:0}
+    & h1 {margin-block:5px;line-height:1.18}
+    & .when .next-session :is(strong,span,small) {line-height:1.3}
+  }
+}
+@media screen and (min-width:480px) and (max-width:550px) and (max-height:450px) {
+  .shell.scholar .daybook .plate .lead:has(.next-session) {
+    & .eyebrow::before {display:none}
+    & .eyebrow {padding-inline-end:7.1em}
+    & .when {width:67%}
+  }
+}
+
+/* With no other agenda rows the two envelopes belong together above the rail. */
+@media screen and (max-width:385px) and (min-height:500px) and (max-height:620px) {
+  .shell.scholar .daybook:has(.after > section[hidden] + section [data-letter]#marksNote-1) {
+    & .plate:has(.next-session) {min-height:210px}
+    & .plate .lead:not(.long):has(.next-session) {padding-block:5px 10px}
+    & .after {padding-top:2px}
+    & .week {padding-bottom:8px}
+    & .after > section[hidden] + section .section-title {padding-bottom:0}
+    & [data-letter] .noticeSheet {
+      display:grid;grid-template-columns:40px minmax(0,1fr) auto;
+      column-gap:11px;row-gap:0;min-height:54px;padding-block:4px;
+    }
+    & .noticeSheet svg {grid-area:1/1/3/2;width:40px}
+    & .noticeSheet .scoretext {display:contents}
+    & .noticeSheet strong {grid-area:1/2/2/4;line-height:1.45;overflow-wrap:anywhere}
+    & .noticeSheet small {grid-area:2/2;overflow-wrap:anywhere}
+    & .noticeSheet .lightbtn {grid-area:2/3;min-height:0;line-height:1.5}
+  }
+}
+/* The same status picker is available in one tap when the filter form is folded. */
+#grade-board #board-missing {display:none}
+@media screen and (max-width:670px) {
+  .shell.staff[data-role=TEACHER] #grade-board {
+    & .board-toolbar {display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
+    & .board-toolbar #board-fields, & .board-toolbar .board-range {order:1;flex:1 0 100%}
+    & .board-toolbar .board-tools {margin-left:auto;flex:0 0 auto}
+    & #board-missing {
+      display:inline-flex;align-items:center;justify-content:center;
+      position:relative;font-size:13px;min-height:44px;min-width:44px;
+      padding:0 3px;color:var(--jade);font-weight:600;
+    }
+    & #board-missing[aria-pressed=true] {color:var(--accent)}
+    & #board-missing[aria-pressed=true]::after {
+      position:absolute;content:'';bottom:3px;inset-inline:4px;height:2px;background:currentColor;
+    }
+    & #board-filter-toggle {padding-inline:0 5px}
+    & .board-toolbar button {min-height:44px;min-width:44px;height:auto}
+    & #board-missing {-webkit-tap-highlight-color:transparent}
+    & #board-missing:active {color:var(--accent)}
+    & .board-toolbar .board-tools .btn {flex:none;min-height:44px;height:auto;padding-block:5px}
+  }
+}
+/* The first teaching group should follow the summary without an introductory screen. */
+@media screen and (min-width:1024px) {
+  .shell.staff[data-role=TEACHER] #grade-board {
+    & .shan-overview {margin-bottom:clamp(13px,1.9vh,24px)}
+    & .shan-overview .intro-line {min-height:clamp(214px,27vh,320px)}
+    & .board-welcome {padding-block:10px}
+    & .board-welcome h1 {font-size:clamp(36px,4.85vh,54px);line-height:1.22;margin-block:7px 5px}
+    & .board-actions {row-gap:10px}
+    & #board-lesson:not([hidden]) {margin-top:0}
+    & #board-stats .metric {min-height:0;padding-block:10px}
+    & .board-toolbar {margin-bottom:6px}
+    & .board-range {min-height:28px}
+    & .board-notice:empty {margin:0}
+    & #queue-section .board-caption {margin-bottom:7px}
+    & .folio-columns .section-head {margin-bottom:4px}
+  }
+}
+/* Keep the landscape next to a compact ledger on wide teaching desks. */
+@media screen and (min-width:1024px) {
+  .shell.staff[data-role=TEACHER] #grade-board {
+    & .shan-overview {
+      display:grid;grid-template-columns:minmax(0,1fr) clamp(280px,24vw,376px);
+      gap:clamp(20px,2.8vw,50px);align-items:center;
+      border-bottom:1px solid var(--line);padding-block:3px 11px;
+    }
+    & .shan-overview .intro-line {margin:0;min-width:0}
+    & .board-welcome {max-width:76%}
+    & .board-welcome :is(.board-next-label,h1,#board-lesson) {text-shadow:0 0 7px var(--paper),0 0 4px var(--paper)}
+    & .intro-line .folio-flight-scene::after {
+      background:linear-gradient(90deg,var(--paper) 4%,color-mix(in srgb,var(--paper) 89%,transparent) 29%,transparent 67%);
+    }
+    & #board-stats {
+      display:grid;grid-template-columns:minmax(0,1fr);gap:0;border:0;
+      background:none;margin:0;align-self:center;
+    }
+    & #board-stats .metric {
+      display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px;
+      padding:12px 0;border:0;min-width:0;text-align:left;
+    }
+    & #board-stats .metric + .metric {border-top:1px solid var(--line)}
+    & #board-stats .metric + .metric::before {content:none}
+    & #board-stats .metric.featured > div:first-child {display:contents}
+    & #board-stats .metric dt {grid-area:1/1;justify-content:start;color:var(--ink);font-weight:600}
+    & #board-stats .metric small {grid-area:2/1;line-height:1.6;color:var(--ink-2)}
+    & #board-stats .metric dd {grid-area:1/2/3/3;margin:0;font-size:clamp(24px,2vw,32px);font-variant-numeric:tabular-nums}
+    & #board-stats .metric.featured dd {grid-row:1}
+    & #board-stats .metric.featured small {grid-column:1/-1;padding-right:60px}
+    & #board-stats .metric .meter {
+      grid-area:3/1/4/-1;display:block;width:100%;height:4px;margin-top:5px;position:relative;
+      border-radius:2px;padding:0;background:linear-gradient(to right,var(--jade) var(--folio-level),var(--deep-paper) 0);
+    }
+    & #board-stats .metric .meter span {
+      position:absolute;right:0;bottom:10px;width:auto;height:auto;white-space:nowrap;background:none;
+      color:var(--jade);font:600 14px/1.45 var(--latin);
+    }
+    @media (max-height:800px) {
+      & .shan-overview {padding-block:0 5px;margin-bottom:10px}
+      & .shan-overview .intro-line {min-height:200px}
+      & .board-welcome {padding-block:4px}
+      & .board-welcome h1 {font-size:36px;line-height:1.15;margin-block:4px}
+      & .board-actions {row-gap:7px}
+      & #board-stats .metric {padding-block:8px}
+    }
+  }
+}
+@media screen and (max-width:670px) and (max-height:685px) {
+  .shell.staff[data-role=TEACHER] #grade-board {
+    & .board-welcome {padding-block:4px 0}
+    & .board-welcome h1 {font-size:24px;line-height:1.3;margin:0 0 6px;text-wrap:balance}
+    & .board-welcome .board-actions {row-gap:7px}
+    & #board-lesson:not([hidden]) {margin-top:2px;min-height:44px;line-height:1.4;padding-block:2px}
+    & #board-stats .metric {padding-block:6px}
+    & #board-stats .metric > div:first-child:not(.meter) {gap:2px}
+    & .board-toolbar {margin-bottom:0}
+    & #queue a {min-height:76px}
+  }
+}
+
+/* In portrait the alert action lives with the other tasks. On short landscape
+   screens keep the summary shortcut within reach above the fold instead. */
+@media screen and (max-width:790px) {
+  .shell.staff[data-role=ADMIN] .edu:has(.office-tasks a[href*="/alerts"]) .shan-overview .edu-metrics {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    & > a[href*="/alerts"] {display:none}
+  }
+}
+@media screen and (min-width:480px) and (max-width:790px) and (max-height:450px) {
+  .shell.staff[data-role=ADMIN] .edu:has(.office-tasks a[href*="/alerts"]) .shan-overview .edu-metrics {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    & > a[href*="/alerts"] {display:flex}
+  }
+  .shell.staff[data-role=ADMIN] .edu:has(.edu-metrics a[href*="/alerts"]) .office-tasks .edu-picks a[href*="/alerts"] {display:none}
+}
+
+/* Reduce the cast shadow to match the smaller binding on phones. */
+@media screen and (max-width:670px) {
+  .shell.scholar .reading-desk #featured-book .cover {
+    box-shadow:0 1px #dfc798,0 3px var(--cloth),-2px 7px 12px -7px #1b231f60;
+  }
+  /* The small moonlit vignette has less room for detail than the full scene. */
+  #app :is(.results-list .study-title:has(.grade-actions),.reading-desk .study-title:has(.study-links)) .river-art {
+    & :is(.river-front,.river-mid,.river-far) {
+      filter:brightness(calc(1 - .47 * var(--night-fraction))) hue-rotate(calc(36deg * var(--night-fraction)));
+    }
+    & .river-sky {opacity:calc(1 - .48 * var(--night-fraction))}
+    & .river-sun {filter:brightness(calc(1 + .32 * var(--night-fraction)))}
+  }
+}
+@media screen and (max-width:400px) and (max-height:650px) {
+  .shell.scholar .reading-desk .study-title.river-host .river-art {
+    mask-image:linear-gradient(transparent,#000 25% 73%,transparent),
+      linear-gradient(90deg,transparent 58%,#000 76% 87%,transparent);
+  }
+  .shell.staff #grade-board #board-lesson:not([hidden]) {text-wrap:balance}
+}
+
+/* Reserve a wider berth for the four-character label. A fixed ratio
+   keeps the boat centred even when only the text size changes. */
+@media screen and (max-width:520px) {
+  .shell.staff[data-role=ADMIN] .scholar-head .rail > :is(a,button) {
+    letter-spacing:normal;
+  }
+  .shell.staff[data-role=ADMIN] .scholar-head .rail > a[href="#/campus/reviews"] {flex-grow:1.82}
+  .shell.staff[data-role=ADMIN] .scholar-head .rail > :is(a,button) + :is(a,button)::before {
+    content:"";position:absolute;left:0;top:calc((100% - var(--label-space,0px)) / 2 - 7px);
+    height:14px;border-left:1px solid var(--line);pointer-events:none;
+  }
+}
+@media screen and (max-width:790px) and (max-height:480px) {
+  .shell.staff .scholar-head .rail:has(> .rail-water) {
+    --water-height:17px;--label-space:14px;--label-rise:0px;
+  }
+}
+@media screen and (max-width:400px) {
+  .shell.staff #grade-board .board-timetable,
+  .shell.staff .edu .edu-hero .office-actions a+a {
+    background:radial-gradient(ellipse,var(--paper) 20%,transparent 72%);
+    text-shadow:0 0 3px var(--paper),0 0 6px var(--paper);
+  }
+  .shell.staff #grade-board #board-stats .metric dt {text-wrap:balance}
+}
+
+/* When type growth pushes the sealed letter below the fold, offer a shortcut
+   in the date line. The same button moves focus without opening the envelope. */
+.daybook .lead :is(.day-date,.day-period) {white-space:nowrap}
+.daybook #sealedNote {text-wrap:balance}
+@media screen and (max-width:479px), screen and (max-width:790px) and (min-height:451px) {
+  .shell.scholar .daybook[data-note-below]:has([data-letter]):not(:has([data-letter][aria-expanded=true])) .lead:has([data-jump-letter]) {
+    & .eyebrow {min-height:44px;padding-inline-end:max(118px,6.3em);letter-spacing:0}
+    & .eyebrow::before {display:none}
+    & .heroactions [data-jump-letter] {
+      position:absolute;top:9px;right:0;display:inline-flex;align-items:center;gap:5px;min-height:44px;
+      padding:0 3px;color:var(--accent);font-size:14px;white-space:nowrap;
+    }
+    & .heroactions [data-jump-letter]:is(:focus-visible,:hover) {text-underline-offset:4px;text-decoration:underline}
+  }
+}
+
+/* The chart and its link share one identity, even for repeated course names. */
+@media screen {
+  .shell.scholar .results-list .study-summary .course-compare {
+    & > summary {
+      min-height:46px;padding:7px 0;flex-wrap:wrap;gap:3px 7px;color:var(--jade);
+      &::-webkit-details-marker {display:none}
+      & span {font-size:14px;color:var(--ink-2)}
+      &::after {
+        content:'';margin-inline:2px 3px;width:7px;height:7px;
+        border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);
+      }
+    }
+    &[open] > summary::after {content:'';transform:translateY(2px) rotate(225deg)}
+    & > small {padding:6px 0 14px;color:var(--ink-2);line-height:1.6;text-wrap:balance}
+    & .score-strips {
+      display:grid;gap:1px;padding:0;max-height:none;
+      & a {
+        display:grid;grid-template-columns:minmax(0,1fr) max-content;
+        gap:1px 14px;align-items:center;min-height:60px;
+        padding:7px 3px 13px;scroll-margin-block:62px 72px;
+        text-decoration:none;border-radius:0;font-size:15px;
+      }
+      & .compare-name {grid-area:1/1;font-weight:600;line-height:1.42;overflow-wrap:anywhere}
+      & small {grid-area:2/1;color:var(--ink-2);font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+      & strong {
+        grid-area:1/2/3/3;font:600 21px/1.2 var(--latin);font-variant-numeric:tabular-nums;color:var(--ink);
+      }
+      & .strip {grid-area:3/1/4/-1;margin-top:7px;height:6px;border-radius:1px;background:var(--line)}
+      & .strip::after {border-color:var(--ink-2);inset-block:-4px}
+      & .strip > i {background:var(--jade)}
+      & .below > i {background:var(--accent)}
+    }
+  }
+  @media (max-width:1079px) {
+    .shell.scholar .results-list .study-summary {
+      border-block:0;margin-block:2px 0;
+      & .mean-guide {border-top:0}
+      & .folio-stats {border-bottom:1px solid var(--line)}
+    }
+    .shell.scholar .results-list .study-summary .course-compare > summary .glyph {display:none}
+  }
+  @media (max-width:700px) {
+    .shell.scholar .results-list .study-summary .course-compare > summary {font-size:14px}
+    .shell.scholar .results-list .study-summary .course-compare .score-strips a {padding-inline:1px}
+    .shell.scholar .results-list .student-courses tbody tr:not(:last-child) {
+      border-bottom-color:color-mix(in srgb,var(--line) 52%,transparent);
+    }
+    .shell.scholar .results-list .student-courses tbody tr+tr {border-top-color:transparent}
+    .shell.scholar .results-list .study-hint {margin-top:6px}
+    .shell.scholar .results-list .growth-entry {
+      display:flex;justify-content:space-between;color:var(--jade);font-weight:600;
+      font-size:14px;scroll-margin-block:65px 75px;text-decoration:none;
+      &::after {content:'';border:solid currentColor;border-width:1.5px 1.5px 0 0;
+        width:7px;height:7px;transform:rotate(45deg);margin-right:4px}
+      &:is(:focus-visible,:hover) {text-decoration:underline}
+    }
+    .shell.scholar .results-list .study-summary .metric dt {color:var(--ink-2)}
+  }
+}
+
+/* Keep course names and marks in one reading column. The adjacent statistics
+   continue to describe the entire enrolment when a filter is active. */
+@media screen and (min-width:1080px) {
+  .shell.scholar .results-list .study-index:has(.study-summary) {
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,30%);align-items:start;
+    column-gap:clamp(26px,2.8vw,42px);
+    & > * {grid-column:1;min-width:0}
+    & > .study-title {grid-column:1/-1;margin-bottom:15px}
+    & > .study-summary {
+      grid-column:2;grid-row:2/span 7;align-self:start;margin:0;padding:0 0 0 24px;
+      border:0;border-inline-start:1px solid var(--line);
+    }
+    & .study-summary .folio-stats {grid-template-columns:auto auto auto;justify-content:space-between;padding:3px 0 18px}
+    & .study-summary .metric {border:0;text-align:left;padding:0}
+    & .study-summary .metric-link {display:inline-flex;align-items:center;min-height:36px}
+    & .study-summary .metric dd {font-size:28px;margin-block:1px 0}
+    & .study-summary .summary-scope {margin-bottom:8px}
+    & .course-compare {border-top:1px solid var(--line)}
+    & .study-summary .course-compare .score-strips {max-height:clamp(250px,40vh,440px)}
+    & .study-filters {margin:14px 0}
+    & .study-hint {line-height:1.75}
+    & .growth-entry {justify-self:start}
+  }
+}
+
+/* The queue has its own focus target. Offer direct access only if the first
+   group is below the bottom rail on a short or enlarged phone. */
+#queue-shortcut {display:none}
+@media screen and (max-width:790px) {
+  .shell.staff #grade-board .board-welcome .board-actions:has(#queue-shortcut[data-needed]) {
+    grid-template-columns:auto auto minmax(0,1fr);column-gap:10px;
+    & #queue-shortcut {
+      display:inline-flex;justify-self:start;align-items:center;justify-content:center;
+      color:var(--jade);background:radial-gradient(ellipse,var(--paper) 30%,transparent 78%);
+      border:0;min-height:44px;padding:0 3px;line-height:1.3;
+      font-size:14px;font-weight:600;text-shadow:0 0 4px var(--paper),0 0 6px var(--paper);
+    }
+    & #queue-shortcut:is(:focus-visible,:hover) {text-decoration:underline;text-underline-offset:4px}
+  }
+}
+@media screen and (max-width:399px) {
+  .shell.staff #grade-board .board-welcome .board-actions:has(#queue-shortcut[data-needed]) {
+    column-gap:14px;
+    background:linear-gradient(90deg,transparent 20%,var(--paper) 49% 93%,transparent) bottom / 100% 46px no-repeat;
+    & #board-resume #resume-sheet {padding-inline:12px}
+    & #board-resume #resume-sheet .glyph {display:none}
+    & .board-timetable {min-width:44px;justify-content:center;padding:0}
+    & .board-timetable span {display:none}
+    & #queue-shortcut {padding:0;font-size:15px;text-wrap:balance}
+  }
+}
+
+/* Allow a wide line for the course, then leave the right of the illustration
+   clear beside the time and location. Keep both lesson actions above the rail. */
+@media screen and (max-width:479px) {
+  .shell.scholar .daybook .plate:has(.lead.long .when time) .landscape.river-host::after {
+    background:linear-gradient(to bottom,var(--paper),transparent 20% 60%,var(--paper) 89%),
+      linear-gradient(to right,var(--paper),color-mix(in srgb,var(--paper) 89%,transparent) 47%,transparent 93%);
+  }
+  .shell.scholar .daybook .plate .lead.long:has(.when time) {
+    padding-block:10px 8px;
+    & h1 {
+      max-width:96%;line-height:1.24;margin-block:7px;
+      text-shadow:0 0 4px var(--paper),0 0 7px var(--paper);
+      background:linear-gradient(90deg,transparent 34%,color-mix(in srgb,var(--paper) 76%,transparent) 86%,transparent);
+    }
+    & .when {width:80%;text-shadow:0 0 5px var(--paper)}
+    & .when time {width:max-content;max-width:100%;line-height:1.25}
+    & .heroactions {margin-top:9px}
+  }
+}
+
+/* The classroom account is a dialog over the grade list. Only the chosen
+   section scrolls so that close and the other account actions remain in reach. */
+dialog.reader-account {
+  --account-space:clamp(14px,4vw,24px);
+  width:min(540px,calc(100vw - 22px));max-width:none;height:min(640px,calc(100dvh - 28px));max-height:calc(100dvh - 28px);
+  margin:auto;padding:0;border:1px solid var(--line);border-radius:12px;
+  color:var(--ink);background:var(--paper);overflow:hidden;overscroll-behavior:contain;
+  box-shadow:0 20px 70px #13292338;text-align:left;
+}
+.reader-account::backdrop {background:rgb(15 35 32 / 45%)}
+dialog.reader-account[open] {display:flex;flex-direction:column}
+.reader-account {
+  & .account-heading {
+    background:linear-gradient(110deg,var(--pri-tint),transparent 82%);
+    padding:14px 12px 4px var(--account-space);
+    display:flex;gap:12px;align-items:flex-start;justify-content:space-between;
+  }
+  & #account-heading {margin:0;font:600 24px/1.35 var(--display);letter-spacing:.03em;color:var(--jade)}
+  & .account-heading span {font-size:14px;color:var(--ink-2);overflow-wrap:anywhere}
+  & [data-close-account], & .account-choices button {
+    display:grid;place-items:center;min-width:44px;min-height:44px;
+    padding:0 4px;border:0;background:transparent;font:inherit;color:var(--ink);cursor:pointer;
+  }
+  & :is(button,summary):focus-visible {outline:2px solid var(--jade);outline-offset:-3px}
+  & [data-close-account] .glyph {width:20px;height:20px}
+  & .account-choices {
+    display:grid;grid-template-columns:minmax(0,4fr) minmax(0,4fr) minmax(0,3fr);
+    border-bottom:1px solid var(--line);padding:0 4px;
+  }
+  & .account-choices button {position:relative;font-size:15px;text-wrap:balance;padding-inline:2px;-webkit-tap-highlight-color:transparent}
+  & .account-choices button:active {background:var(--pri-tint)}
+  & .account-choices [aria-pressed=true] {color:var(--accent);font-weight:650}
+  & .account-choices [aria-pressed=true]::after {
+    content:'';position:absolute;bottom:-1px;left:20%;right:20%;height:3px;background:currentColor;
+  }
+  & .account-body {flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scroll-padding-block:14px}
+  & .security-page {padding:0;overflow-wrap:anywhere}
+  & .account-body .enterprise-panel {box-shadow:none}
+  & .account-body .session-record {border-radius:0;box-shadow:none}
+  & .account-body .session-label time {white-space:normal}
+  & .password-panel form .enterprise-panel-copy {padding-inline:0}
+  & .account-body .sessions-panel .enterprise-panel-head {justify-content:space-between;padding-top:12px}
+  & .account-body .sessions-panel .enterprise-panel-head h2 {font-size:17px}
+  & .enterprise-state.is-error {
+    min-height:0;padding:14px var(--account-space);gap:6px;
+    border-top:1px solid var(--line);
+  }
+  & .enterprise-state.is-error > .glyph {display:none}
+  & .enterprise-state.is-error h3 {color:var(--bad-fg)}
+  & .enterprise-state.is-error .btn {min-width:96px;margin:4px 0 0}
+  & .enterprise-state .error-reference {white-space:normal;overflow-wrap:anywhere}
+  & .enterprise-state p {min-width:0;max-width:100%;line-height:1.55}
+  & .account-body .sessions-panel:has(#session-list[data-state=error]) .sessions-footer {display:none}
+  & .account-body .enterprise-panel-head .btn {padding:4px 12px}
+  & .account-body .session-record summary {margin-right:78px}
+  & .account-body .session-record .btn {top:14px}
+  & .account-body .sessions-footer {background:none}
+  & .account-body .sessions-footer .btn {flex:0 1 auto}
+  & .security-columns {display:block}
+  & .enterprise-panel {border:0;border-radius:0;background:none;margin:0;overflow:visible}
+  & .enterprise-panel[hidden], & .enterprise-kicker, & .enterprise-panel-head > .glyph {display:none}
+  & .enterprise-panel-head {padding:14px var(--account-space) 8px;gap:6px}
+  & .enterprise-panel-head h2 {font-size:18px}
+  & .enterprise-panel-copy, & .session-record, & .sessions-footer, & .password-panel form {padding-inline:var(--account-space)}
+  & .enterprise-panel-copy {line-height:1.6;font-size:14px}
+  & .session-record.is-current {background:var(--pri-tint)}
+  & .session-record .btn, & .btn {min-height:44px}
+  & .session-record .btn {right:8px}
+  & .session-device {display:none}
+  & .sessions-footer {flex-wrap:wrap;gap:10px}
+  & .session-times {padding-left:0}
+  & .password-panel input {min-height:44px;font-size:16px}
+  & .btn {white-space:normal}
+  & .password-panel .field {max-width:none}
+}
+@media screen and (max-height:480px) {
+  dialog.reader-account {max-height:calc(100dvh - 12px)}
+  .reader-account .account-heading {padding-block:0;align-items:center}
+  .reader-account .account-heading > div {display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+  .reader-account .account-body {scroll-padding-block:4px}
+  .reader-account .enterprise-state.is-error {padding-block:8px}
+  .reader-account #account-heading {font-size:20px}
 }

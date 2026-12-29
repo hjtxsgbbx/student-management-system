@@ -19,11 +19,13 @@ public interface ScoreMapper {
                                @Param("q") String q,
                                @Param("filter") String filter,
                                @Param("limit") int limit,
-                               @Param("offset") int offset);
+                               @Param("offset") int offset,
+                               @Param("coreTeaching") boolean coreTeaching);
 
     record Progress(int total, int recorded, int firstMissing) {}
 
-    Progress progress(@Param("groupId") String groupId, @Param("q") String q, @Param("filter") String filter);
+    Progress progress(@Param("groupId") String groupId, @Param("q") String q, @Param("filter") String filter,
+                      @Param("coreTeaching") boolean coreTeaching);
 
     /**
      * 某分组**全部**成员的成绩（不分页）。

@@ -30,8 +30,8 @@ const Enterprise = (() => {
     return routeEpoch;
   }
   function scope(root = null) {
-    const epoch = routeEpoch, route = location.hash, token = Store.token;
-    return {token, route, current:() => epoch === routeEpoch && route === location.hash && token === Store.token && (!root || root.isConnected)};
+    const epoch = routeEpoch, route = routeHash(), token = Store.token;
+    return {token, route, current:() => epoch === routeEpoch && route === routeHash() && token === Store.token && (!root || root.isConnected)};
   }
   function endSession(view, message, expired = false) {
     if (!view.current()) return;
@@ -68,19 +68,19 @@ const Enterprise = (() => {
         // A discard prompt can outlast the timeout. Only measure network I/O.
         clearTimeout(timer);
       }
-      if (view.route !== location.hash) await waitForProtectedRoute(view);
+      if (view.route !== routeHash()) await waitForProtectedRoute(view);
       if (!view.current()) throw obsolete;
       let data = null;
       try { data = text ? JSON.parse(text) : null; }
       catch (_) {
         if (response.ok) throw new ApiError(response.status, {error:'INVALID_RESPONSE',
           message:uncertain ? '服务已接受操作，但返回的数据无法读取。请刷新核对结果，勿重复提交。' : '服务返回了无法读取的数据，请重试。',
-          uncertain, accepted:uncertain});
+          uncertain, accepted:uncertain}, response.headers.get('X-Request-ID'));
         data = {message:'服务请求失败，请重试。'};
       }
       if (!response.ok) {
         if (view.token && (response.status === 401 || data?.error === 'CSRF_INVALID')) endSession(view, '', true);
-        throw new ApiError(response.status, data);
+        throw new ApiError(response.status, data, response.headers.get('X-Request-ID'));
       }
       if (path === '/api/me') {
         const proof = response.headers.get('X-CSRF-Token');
@@ -90,7 +90,7 @@ const Enterprise = (() => {
       }
       return data;
     } catch (error) {
-      if (error !== obsolete && view.route !== location.hash) await waitForProtectedRoute(view);
+      if (error !== obsolete && view.route !== routeHash()) await waitForProtectedRoute(view);
       if (!view.current()) throw obsolete;
       if (timedOut || error instanceof TypeError) {
         const code = timedOut ? 'REQUEST_TIMEOUT' : 'NETWORK_ERROR';
@@ -137,11 +137,17 @@ const Enterprise = (() => {
   function message(host, text, bad = false) {
     host.className = 'enterprise-message' + (bad ? ' is-error' : ''); host.textContent = text;
   }
+  function writeFailure(host, error, fallback) {
+    message(host, error.message || fallback, true);
+    const reference = errorReference(error);
+    if (reference) host.insertAdjacentHTML('beforeend', reference);
+    host.setAttribute('tabindex','-1');
+  }
   function loading(text) {
     return `<div class="enterprise-state" role="status"><span class="enterprise-spinner" aria-hidden="true"></span><p>${esc(text)}</p></div>`;
   }
   function failure(error, retryId) {
-    return `<div class="enterprise-state is-error">${glyph('triangle-alert')}<h3>暂时无法读取</h3><p>${esc(error.message || '连接未完成，请重试。')}</p><button type="button" class="btn ghost" id="${retryId}">重试</button></div>`;
+    return `<div class="enterprise-state is-error" role="alert">${glyph('triangle-alert')}<h3>暂时无法读取</h3><p>${esc(error.message || '连接未完成，请重试。')}${errorReference(error)}</p><button type="button" class="btn ghost" id="${retryId}">重试</button></div>`;
   }
 
   function recover() {
@@ -195,19 +201,80 @@ const Enterprise = (() => {
   }
 
   function security() {
-    app.innerHTML = shell({activeKey:'security', topTitle:'账号与安全',
-      body:`<div class="enterprise-page security-page">
-        ${pageIntro('账号管理', '账号与安全', '管理登录中的会话，为你的教学与学业记录设置新的口令。')}
-        <div class="enterprise-account"><span class="enterprise-account-icon">${glyph('lock-keyhole')}</span><div><strong>${esc(Store.me.name)}</strong><span>${Store.me.role === 'ADMIN' ? '教务账号' : Store.me.role === 'TEACHER' ? '教师账号' : '学生账号'} · 仅显示本人的会话</span></div><span class="enterprise-account-mark">个人安全中心</span></div>
+    app.innerHTML = shell({activeKey:'security', topTitle:'账号与安全', body:securityBody(false)});
+    bindShell();
+    return bindSecurity(app.firstElementChild);
+  }
+
+  // Classroom students stay on the current grade list. The dialog owns its
+  // requests, so a late response cannot write into a reopened account panel.
+  function readerAccount() {
+    const owner = app.querySelector('.core-reader');
+    if (!owner || !Store.me?.coreTeaching || Store.me.role !== 'STUDENT' ||
+        document.querySelector('dialog[open]')) return;
+    const dialog = document.createElement('dialog');
+    dialog.className = 'reader-account';
+    dialog.setAttribute('aria-labelledby','account-heading');
+    dialog.innerHTML = `<header class="account-heading">
+        <div><h2 id="account-heading">账号与安全</h2><span>${esc(Store.me.name)} · 学生</span></div>
+        <button type="button" data-close-account autofocus aria-label="关闭账号与安全">${glyph('x')}</button>
+      </header>
+      <div class="account-choices" role="group" aria-label="选择账号设置">
+        <button type="button" aria-pressed="true" aria-controls="account-sessions">登录会话</button>
+        <button type="button" aria-pressed="false" aria-controls="account-password">修改口令</button>
+        <button type="button" aria-pressed="false" aria-controls="account-recovery">恢复码</button>
+      </div>
+      <div class="account-body">${securityBody(true)}</div>`;
+    const close = dialog.querySelector('[data-close-account]');
+    const choices = [...dialog.querySelectorAll('.account-choices button')];
+    const body = dialog.querySelector('.account-body');
+    function select(choice) {
+      for (const button of choices) {
+        const selected = button === choice;
+        button.setAttribute('aria-pressed', String(selected));
+        body.querySelector('#' + button.getAttribute('aria-controls')).hidden = !selected;
+      }
+      body.scrollTop = 0;
+    }
+    for (const button of choices) button.onclick = () => select(button);
+    select(choices[0]);
+    function discard() {
+      if (dialog.open) dialog.close();
+      dialog.querySelectorAll('form').forEach(form => form.reset());
+      dialog.querySelector('#recovery-output').replaceChildren();
+      dialog.remove();
+      window.removeEventListener('pagehide', discard);
+      document.removeEventListener('folio:route-start', discard);
+    }
+    window.addEventListener('pagehide', discard);
+    document.addEventListener('folio:route-start', discard);
+    close.onclick = () => dialog.close();
+    dialog.oncancel = event => { if (dialog.hasAttribute('data-writing')) event.preventDefault(); };
+    dialog.onclose = () => {
+      if (!dialog.isConnected) return;
+      discard();
+      if (owner.isConnected && !document.querySelector('dialog[open]')) {
+        owner.querySelector('#personal-tools, .scholar-tools > .userbar')?.focus({preventScroll:true});
+      }
+    };
+    owner.append(dialog);
+    dialog.showModal();
+    return bindSecurity(dialog);
+  }
+
+  function securityBody(embedded) {
+    return `<div class="${embedded ? '' : 'enterprise-page '}security-page">
+        ${embedded ? '' : `${pageIntro('账号管理', '账号与安全', '管理登录中的会话，为你的教学与学业记录设置新的口令。')}
+        <div class="enterprise-account"><span class="enterprise-account-icon">${glyph('lock-keyhole')}</span><div><strong>${esc(Store.me.name)}</strong><span>${Store.me.role === 'ADMIN' ? '教务账号' : Store.me.role === 'TEACHER' ? '教师账号' : '学生账号'} · 仅显示本人的会话</span></div><span class="enterprise-account-mark">个人安全中心</span></div>`}
         <div class="security-columns">
-          <section class="enterprise-panel sessions-panel" aria-labelledby="sessions-title">
+          <section id="account-sessions" class="enterprise-panel sessions-panel" aria-labelledby="sessions-title">
             <header class="enterprise-panel-head"><div><span class="enterprise-kicker">登录管理</span><h2 id="sessions-title">登录会话</h2></div><button type="button" class="btn ghost" id="refresh-sessions">${glyph('refresh-cw')}刷新</button></header>
             <p class="enterprise-panel-copy" id="session-policy">正在读取会话时限…</p>
             <div id="session-message" role="status" aria-live="polite" aria-atomic="true"></div>
             <div id="session-list" aria-busy="true" data-state="loading">${loading('正在读取登录会话…')}</div>
             <footer class="sessions-footer"><p id="session-count"></p><button type="button" class="btn ghost" id="revoke-others" disabled>撤销其他会话</button></footer>
           </section>
-          <section class="enterprise-panel password-panel" aria-labelledby="password-title">
+          <section id="account-password" class="enterprise-panel password-panel" aria-labelledby="password-title">
             <header class="enterprise-panel-head"><div><span class="enterprise-kicker">凭据更新</span><h2 id="password-title">修改口令</h2></div>${glyph('key-round')}</header>
             <form id="security-password-form" novalidate>
               <p class="enterprise-panel-copy" id="security-password-policy">使用 15–128 个字符。支持空格与 Unicode，无需特定字符组合。</p>
@@ -220,7 +287,7 @@ const Enterprise = (() => {
             </form>
           </section>
         </div>
-        <section class="enterprise-panel password-panel recovery-panel" aria-labelledby="recovery-title">
+        <section id="account-recovery" class="enterprise-panel password-panel recovery-panel" aria-labelledby="recovery-title">
           <header class="enterprise-panel-head"><div><span class="enterprise-kicker">忘记口令时使用</span><h2 id="recovery-title">一次性恢复码</h2></div>${glyph('key-round')}</header>
           <form id="recovery-code-form">
             <p class="enterprise-panel-copy">恢复码可在 180 天内使用一次。生成后旧码立即失效。请保存在密码管理器或安全的离线位置，勿向他人透露。</p>
@@ -230,9 +297,12 @@ const Enterprise = (() => {
             <div id="recovery-output"></div>
           </form>
         </section>
-      </div>`});
-    bindShell();
-    const root = app.firstElementChild, view = scope(root);
+      </div>`;
+  }
+
+  function bindSecurity(root) {
+    const view = scope(root);
+    const dismiss = root.querySelector('[data-close-account]');
     const list = root.querySelector('#session-list'), status = root.querySelector('#session-message');
     const refresh = root.querySelector('#refresh-sessions'), revokeOthers = root.querySelector('#revoke-others');
     const form = root.querySelector('#security-password-form'), submit = form.querySelector('[type="submit"]');
@@ -267,6 +337,20 @@ const Enterprise = (() => {
         if (view.current()) { mutating = false; busy(); }
       }
     };
+
+    function validSessions(items) {
+      if (!Array.isArray(items)) return false;
+      const ids = new Set();
+      let current = 0;
+      for (const item of items) {
+        const id = item?.sessionId;
+        if (typeof id !== 'string' || !id.trim() || id !== id.trim() || ids.has(id) ||
+            typeof item.current !== 'boolean') return false;
+        ids.add(id);
+        if (item.current) current++;
+      }
+      return !items.length || current === 1;
+    }
 
     function sessionRecord(item, index) {
       const current = item.current === true;
@@ -312,6 +396,11 @@ const Enterprise = (() => {
     }
 
     function busy() {
+      if (dismiss) {
+        root.toggleAttribute('data-writing', mutating);
+        dismiss.disabled = mutating;
+        root.querySelectorAll('.account-choices button').forEach(button => { button.disabled = mutating; });
+      }
       list.inert = reading || mutating;
       refresh.disabled = reading || mutating;
       revokeOthers.disabled = reading || mutating || !sessions.some(item => !item.current);
@@ -319,29 +408,40 @@ const Enterprise = (() => {
       submit.disabled = mutating;
       issue.disabled = mutating;
     }
+    const policyText = root.querySelector('#session-policy');
+    function focusSessions(target) {
+      if (list.closest('[hidden]') || reading || mutating) return;
+      // Disabling refresh or replacing retry leaves focus on the document.
+      // Keep a new selection made while the network request was pending.
+      const active = document.activeElement;
+      if (active && active !== document.body && active !== root && active !== refresh) return;
+      (target || list.querySelector('#retry-sessions') || refresh).focus();
+    }
     async function loadSessions(focus = false) {
       const ticket = ++sessionTicket;
       reading = true; busy(); list.dataset.state = 'loading'; list.setAttribute('aria-busy','true');
       count.textContent = '';
+      policyText.textContent = '正在读取会话时限…';
       list.innerHTML = loading('正在读取登录会话…');
       try {
         const data = await request(view, 'GET', '/api/auth/sessions');
         if (!view.current() || ticket !== sessionTicket) return;
-        if (!Array.isArray(data?.items)) throw new Error('会话列表格式不正确，请重试。');
+        if (!validSessions(data?.items)) throw new Error('会话列表格式不正确，请重试。');
         // Preserve server order among other sessions, even if this login is older.
         sessions = [...data.items].sort((a,b) => Number(b.current === true) - Number(a.current === true));
         const minutes = value => Number.isFinite(Number(value)) && Number(value) > 0 ? `${Number(value)} 分钟` : '以服务端设置为准';
-        root.querySelector('#session-policy').textContent = `空闲时限 ${minutes(data.idleTimeoutMinutes)} · 最长登录 ${minutes(data.absoluteTimeoutMinutes)}。时限由服务端校验。`;
+        policyText.textContent = `空闲时限 ${minutes(data.idleTimeoutMinutes)} · 最长登录 ${minutes(data.absoluteTimeoutMinutes)}。时限由服务端校验。`;
         renderSessions();
         list.dataset.state = 'ready';
       } catch (error) {
         if (!view.current() || ticket !== sessionTicket) return;
+        policyText.textContent = '本次未能获取登录时限。';
         sessions = []; list.dataset.state = 'error'; list.innerHTML = failure(error, 'retry-sessions');
         list.querySelector('#retry-sessions').onclick = () => loadSessions(true);
       } finally {
         if (view.current() && ticket === sessionTicket) {
           reading = false; list.setAttribute('aria-busy','false'); busy();
-          if (focus) refresh.focus({preventScroll:true});
+          if (focus) focusSessions();
         }
       }
     }
@@ -349,6 +449,7 @@ const Enterprise = (() => {
       if (reading || mutating || !view.current()) return;
       const prompt = session ? (session.current ? '结束当前会话？你需要重新登录。' : '撤销此会话？该处登录将立即失效。') : '撤销其他所有会话？你当前的登录会保留。';
       if (!await confirmAction(prompt) || !view.current()) return;
+      let reloaded = false;
       mutating = true; busy(); message(status, '正在更新会话…');
       try {
         const result = session
@@ -359,10 +460,16 @@ const Enterprise = (() => {
         if (session && (session.current || result.current === true)) { endSession(view, '当前会话已结束，请重新登录。'); return; }
         if (!session && (!Number.isInteger(result?.revokedCount) || result.revokedCount < 0)) throw new Error('服务未确认撤销结果，请刷新后重试。');
         message(status, session ? '该会话已撤销。' : `已撤销 ${result.revokedCount} 个其他会话。`);
-        await loadSessions(true);
+        await loadSessions();
+        reloaded = true;
       } catch (error) {
-        if (view.current()) { message(status, error.message || '会话更新失败，请重试。', true); status.setAttribute('tabindex','-1'); status.focus({preventScroll:true}); }
-      } finally { if (view.current()) { mutating = false; busy(); } }
+        if (view.current()) writeFailure(status, error, '会话更新失败，请先刷新核对。');
+      } finally {
+        if (view.current()) {
+          mutating = false; busy();
+          focusSessions(reloaded ? null : status);
+        }
+      }
     }
     list.onclick = event => {
       if (reading || mutating) return;
@@ -377,16 +484,21 @@ const Enterprise = (() => {
       const button = event.target.closest('[data-revoke-session]');
       if (button) revoke(sessions[Number(button.dataset.revokeSession)]);
     };
-    refresh.onclick = () => { message(status, ''); loadSessions(); };
+    refresh.onclick = () => { message(status, ''); loadSessions(true); };
     revokeOthers.onclick = () => revoke(null);
     fields.new.oninput = () => { form.querySelector('#security-password-count').textContent = `${passwordLength(fields.new.value)} / 128 个字符`; };
     form.addEventListener('input', event => {
       event.target.removeAttribute('aria-invalid'); event.target.removeAttribute('aria-errormessage');
       event.target.classList.remove('invalid'); passwordStatus.textContent = '';
     });
-    function showPasswordError(error) {
-      message(passwordStatus, error.message, true);
-      const field = fields[error.field] || fields.current;
+    function showPasswordError(error, name = error.field) {
+      writeFailure(passwordStatus, error, '口令更新失败，请先核对登录状态。');
+      if (!name) {
+        // An uncertain response does not identify any invalid input.
+        if ([document.body, root, submit].includes(document.activeElement)) passwordStatus.focus();
+        return;
+      }
+      const field = fields[name];
       field.classList.add('invalid'); field.setAttribute('aria-invalid','true'); field.setAttribute('aria-errormessage','security-password-error'); field.focus();
     }
     form.onsubmit = async event => {
@@ -400,17 +512,23 @@ const Enterprise = (() => {
       try {
         const result = await request(view, 'PUT', '/api/auth/password', {currentPassword:fields.current.value, newPassword:fields.new.value});
         if (!view.current()) return;
-        if (result?.changed !== true || result?.reauthenticate !== true) throw new Error('服务未确认口令已更新，请重试。');
+        if (result?.changed !== true || result?.reauthenticate !== true) throw new Error('服务未确认更新结果，请先核对登录状态，勿重复提交。');
         form.reset(); endSession(view, '口令已更新，所有会话已结束。请使用新口令重新登录。');
       } catch (error) {
         if (!view.current()) return;
-        const field = error.body?.fieldErrors?.[0]?.field;
-        showPasswordError({field:field === 'newPassword' ? 'new' : 'current', message:error.message || '口令更新失败，请重试。'});
+        const field = error.status === 400 ? error.body?.fieldErrors?.[0]?.field : null;
+        const current = field === 'currentPassword' ||
+          (error.status === 403 && error.error === 'CURRENT_PASSWORD_INVALID');
+        showPasswordError(error, current ? 'current' : field === 'newPassword' ? 'new' : null);
       } finally {
         if (view.current()) { mutating = false; form.removeAttribute('aria-busy'); submit.innerHTML = `更新口令 `; busy(); }
       }
     };
-    root.querySelector('.page-intro h1').setAttribute('tabindex','-1'); root.querySelector('.page-intro h1').focus({preventScroll:true});
+    if (!dismiss) {
+      const title = root.querySelector('.page-intro h1');
+      title.setAttribute('tabindex','-1');
+      title.focus({preventScroll:true});
+    }
     return loadSessions();
   }
 
@@ -434,7 +552,7 @@ const Enterprise = (() => {
   // Keep search text in this login's memory, not in the URL or browser storage.
   const auditFilters = new WeakMap();
   function audit() {
-    const params = new URLSearchParams(location.hash.split('?')[1] || '');
+    const params = new URLSearchParams(routeHash().split('?')[1] || '');
     if (!auditFilters.has(Store.me)) auditFilters.set(Store.me,new Map());
     const entries = auditFilters.get(Store.me);
     const entry = window.navigation?.currentEntry?.key ?? history.state?.auditEntry ?? entries.size;
@@ -531,5 +649,5 @@ const Enterprise = (() => {
     root.querySelector('.page-intro h1').setAttribute('tabindex','-1'); root.querySelector('.page-intro h1').focus({preventScroll:true});
     loadCourses(); return load();
   }
-  return {startRoute, scope, request, hasPending:() => pending.size > 0, authOptions, passwordLength, security, recover, audit};
+  return {startRoute, scope, request, hasPending:() => pending.size > 0, authOptions, passwordLength, security, readerAccount, recover, audit};
 })();

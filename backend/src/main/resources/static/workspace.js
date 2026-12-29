@@ -1,12 +1,12 @@
 /* Shared presentation primitives; the SVG sprite ships in the same jar. */
 function glyph(name) {
-  return `<svg class="glyph" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="art/lucide.svg?v=shan6#${name}"></use></svg>`;
+  return `<svg class="glyph" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/art/lucide.svg?v=shan6#${name}"></use></svg>`;
 }
 
 const ICON = Object.fromEntries(Object.entries({dashboard:'layout-dashboard', courses:'book-open', directory:'users-round', grades:'notebook-pen', users:'users-round', clock:'clock-3', alert:'triangle-alert', search:'search', book:'book-open', check:'check', lock:'lock-keyhole', plus:'plus', logout:'log-out'}).map(([key, name]) => [key, glyph(name)]));
 
 function brand() {
-  return '<div class="brand"><img src="art/folio.svg" width="38" height="38" alt=""><span>学序 <b lang="en">Folio</b></span></div>';
+  return '<div class="brand"><img src="/art/folio.svg" width="38" height="38" alt=""><span>学序 <b lang="en">Folio</b></span></div>';
 }
 
 function authLayout(form, register = false) {
@@ -14,7 +14,7 @@ function authLayout(form, register = false) {
   return `<main class="login-wrap"><div class="login-card">
     <section class="login-left" aria-label="学序成绩册">${brand()}
       <div class="portal-heading"><h1>学序成绩册</h1></div>
-      <img class="campus-plate" src="art/shan-2-day.webp" width="1260" height="320" alt="秋山与湖畔楼阁">
+      <img class="campus-plate" src="/art/shan-2-day.webp" width="1260" height="320" alt="秋山与湖畔楼阁">
     </section>
     <section class="login-right"><div class="shan-tools">${daylight()}${DisplayPreferences.control('auth-preferences')}</div><div class="auth-inner"><div class="eyebrow"><i></i>${register ? '学生账号' : '教学工作区'}</div>${form}</div></section>
   </div></main>`;
@@ -22,7 +22,7 @@ function authLayout(form, register = false) {
 
 function pageIntro(index, title, detail = '') {
   const overview = index === '教学概览' || index === '山河学卷';
-  const [path,query] = location.hash.split('?');
+  const [path,query] = routeHash().split('?');
   const key = path.startsWith('#/teacher/courses/')
     ? new URLSearchParams(query).get('view') || 'scores'
     : path.split('/').pop();
@@ -38,7 +38,7 @@ const captions = {
   attempts:'补考', transcript:'学业', roster:'名册', audit:'追溯', classes:'班级', security:'账号'
 };
 function pageBookmark() {
-  const [path, query] = location.hash.split('?');
+  const [path, query] = routeHash().split('?');
   const section = path.split('/').pop();
   const tab = new URLSearchParams(query).get('view');
   const name = path.includes('/courses/') ?
@@ -115,7 +115,7 @@ function mountModal(mask, host = app, returnTarget = null) {
 function confirmAction(message) {
   const existing = document.querySelector('.decision-dialog');
   if (existing) existing.close();
-  const route = location.hash;
+  const route = routeHash();
   const owner = document.querySelector('.shell');
   const dialog = document.createElement('dialog');
   dialog.className = 'modal-mask decision-dialog';
@@ -133,7 +133,7 @@ function confirmAction(message) {
       dialog.onclose = null;
       document.removeEventListener('folio:route-start', cancel);
       dialog.remove();
-      resolve(accepted && owner?.isConnected && route === location.hash);
+      resolve(accepted && owner?.isConnected && route === routeHash());
     }
     // The close event runs on a later frame. A quick forward traversal can
     // change the hash before then, undoing an explicit discard on the back path.

@@ -6,7 +6,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 # Group and method names refer to the tests under src/test/java.
-CASES = """S01a 登录和拒绝无效凭据 AuthApi teacherLogin studentLogin badCredentials blankLoginName
+CASES = """S01a 两个课堂入口、登录和拒绝无效凭据 AuthApi classroomEntryForwardsOnlyTheShell teacherLogin studentLogin badCredentials blankLoginName
 S01b 教师导航和访问限制 AuthApi teacherNavigation studentCannotCallTeacherApi
 S02 一次加载归属与全部课程 CoreTeaching combinedStudentReadKeepsProfileAndPublicationRules
 S03 共享目录与搜索 DirectoryApi sharedAcrossTeachers searchNoMatch searchBySnoPrefix searchByNameFragment
@@ -76,6 +76,7 @@ def trace(build):
         names = "、".join(f"`{m}`" for m in methods)
         lines.append(f"| {story} | {scope} | `{group}` | {names} |")
     lines += ["", "附件三 S20 重复，按一项保留。S23 是挂起项，核对禁止修改的边界。S26 来自附件二与 BR05。",
+              "S01a 的地址、返回和权限切换另查 folio_ui_test.py 的 test_classroom_entry_uses_server_path_and_survives_reload。",
               "S01b、S02、S16、S18 的页面另查 campus_ui_test.py 的 test_core_teaching_first_screen_and_immutable_identity。",
               "基础教学模式使用 --app.core-teaching=true。扩展模式保留进度看板、按行保存与其他学生服务。"]
     return "\n".join(lines) + "\n"

@@ -365,7 +365,8 @@ html:not([data-motion=paused]) dialog.book-reader[open] {animation:none}
 
 @media (prefers-reduced-motion:no-preference) {
   html[data-motion=auto] .book-reader:has(.opening-cover)::backdrop {animation:reader-shade .28s ease-out}
-  @keyframes reader-shade {from{opacity:0}to{opacity:1}}
+  /* Keep the catalogue dimmed from the first frame behind the reader title. */
+  @keyframes reader-shade {from{opacity:.86}to{opacity:1}}
 }
 .book-reader .spread > .opening-cover,
 .opening-paper {

@@ -14,10 +14,9 @@ HTML = '''<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta na
 <link rel="stylesheet" href="app.css"><link rel="stylesheet" href="screens.css"><link rel="stylesheet" href="gradebook.css">
 <link rel="stylesheet" href="learning.css"><link rel="stylesheet" href="interactions.css"><link rel="stylesheet" href="atmosphere.css">
 <link rel="stylesheet" href="chapters.css">
-</head><body><div id="app"></div><script src="chapters.js"></script><script src="workspace.js"></script><script src="display-preferences.js"></script><script src="atmosphere-fixture.js"></script><script src="atmosphere.js"></script></body></html>'''
+</head><body><div id="app"></div><script src="api.js"></script><script src="chapters.js"></script><script src="workspace.js"></script><script src="display-preferences.js"></script><script src="atmosphere-fixture.js"></script><script src="atmosphere.js"></script></body></html>'''
 FIXTURE = '''
 const app = document.getElementById('app');
-function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 window.showSurface = kind => {
   if (kind === 'login') app.innerHTML = authLayout('<h2>教师登录</h2><label for="login-name">登录名</label><input id="login-name" class="input"><button id="login-submit">登录</button>');
   if (kind === 'teacher') app.innerHTML = '<main id="grade-board"><div class="intro-line">' + pageIntro('教学概览','欢迎回来，教师') + '<div id="board-scope"><select aria-label="筛选课程"><option>全部课程</option></select></div></div><section id="business-content"><label>成绩<input id="score" value="60"></label><button id="save-score">保存成绩</button></section></main>';

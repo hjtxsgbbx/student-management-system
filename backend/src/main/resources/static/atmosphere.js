@@ -13,6 +13,7 @@
   let preference = 'auto';
   try { if (localStorage.getItem(KEY) === 'paused') preference = 'paused'; } catch (_) { /* Storage is optional. */ }
   let root = null, mutation = null, installed = false, queued = false, routePending = false;
+  let covered = false;
   let raf = null, previous = null, elapsed = 0, frames = 0;
   let drawCost = 0, peakCost = 0, quality = 2, slowFrames = 0, lightFrames = 0;
   let policyTimer = 0, policyReduced = Boolean(reduced?.matches);
@@ -41,7 +42,7 @@
   function watchPolicy() {
     if (policyTimer) clearTimeout(policyTimer);
     policyTimer = 0;
-    if (!installed || document.hidden || (preference !== 'paused' && !reduced?.matches)) return;
+    if (!installed || covered || document.hidden || (preference !== 'paused' && !reduced?.matches)) return;
     if (![...scenes.values(), ...cards.values()].some(surface => surface.exposed())) return;
     policyTimer = setTimeout(() => {
       policyTimer = 0;
@@ -50,7 +51,7 @@
     }, 400);
   }
   function needsFrames() {
-    if (!installed || routePending || document.hidden || !motion()) return false;
+    if (!installed || routePending || covered || document.hidden || !motion()) return false;
     return [...scenes.values()].some(scene => scene.active()) || [...cards.values()].some(card => card.active());
   }
   function schedule() {
@@ -84,7 +85,7 @@
     if (changed) document.dispatchEvent?.(new CustomEvent('folio:motion', {detail:preference}));
     watchPolicy();
     for (const scene of scenes.values()) scene.sync();
-    if (!motion() || document.hidden || !finePointer()) for (const card of cards.values()) card.reset();
+    if (covered || !motion() || document.hidden || !finePointer()) for (const card of cards.values()) card.reset();
     schedule();
   }
   function setMotion(value) {
@@ -141,7 +142,7 @@
     // Only the sky effects are repainted. The four engraved landscape layers
     // stay on the compositor, so pointer motion never redraws the mountains.
     function paint(time = elapsed, dt = 0) {
-      if (dead || !usable() || !width || !height) return;
+      if (covered || document.hidden || dead || !usable() || !width || !height) return;
       const t = time-start;
       if (motion() && !low()) {
         const follow=1-Math.exp(-5*dt);
@@ -182,8 +183,7 @@
     function syncState() {
       if (dead) return;
       const system = Boolean(reduced?.matches);
-      const paused = preference === 'paused';
-      wrap.dataset.state = !usable() ? 'fallback' : system ? 'reduced' : preference === 'paused' ? 'paused' : document.hidden ? 'hidden' : !visible || !width || !height ? 'offscreen' : 'running';
+      wrap.dataset.state = !usable() ? 'fallback' : system ? 'reduced' : preference === 'paused' ? 'paused' : document.hidden ? 'hidden' : covered ? 'covered' : !visible || !width || !height ? 'offscreen' : 'running';
       if (!motion() && usable()) paint(elapsed);
     }
     function measure() {
@@ -201,7 +201,7 @@
       visible = intersectionVisible !== false && rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < innerHeight && rect.right > 0 && rect.left < innerWidth;
       measured = true;
       if (usable()) prepareGlow();
-      if (usable()) paint(elapsed);
+      if (motion() && usable()) paint(elapsed);
       syncState(); schedule();
     }
     for (const target of [canvas, front]) {
@@ -265,7 +265,7 @@
     const jacket = element.querySelector('header .etch, .frame .etch');
     let x = 0, y = 0, vx = 0, vy = 0, tx = 0, ty = 0, hovering = false, focused = false, visible = true, dead = false;
     const cleanup = [];
-    function eligible() { return !dead && visible && element.isConnected && motion() && !document.hidden && finePointer() && !focused; }
+    function eligible() { return !dead && !covered && visible && element.isConnected && motion() && !document.hidden && finePointer() && !focused; }
     function active() { return eligible() && (Math.abs(x - tx) + Math.abs(y - ty) + Math.abs(vx) + Math.abs(vy) > .025); }
     function render() {
       const angle = Math.hypot(x,y);
@@ -359,14 +359,26 @@
     root = document.getElementById('app');
     if (!root) return;
     installed = true;
+    // Modal dialogs can be siblings of #app or disappear with a route.
+    // Recheck the whole stack after a batch; never poll the DOM in tick().
+    const modal = window.CSS?.supports?.('selector(dialog:modal)') ? 'dialog:modal' : 'dialog[open]';
+    covered = Boolean(document.querySelector(modal));
     mutation = new MutationObserver(records => {
+      const changes = records.filter(record => record.type === 'childList');
+      const dialogChanged = records.some(record => record.type === 'attributes' && record.target.localName === 'dialog') ||
+        changes.some(record => [...record.addedNodes,...record.removedNodes].some(node =>
+          node.nodeType === 1 && (node.localName === 'dialog' || node.querySelector('dialog[open]'))));
+      if (dialogChanged) {
+        const next = Boolean(document.querySelector(modal));
+        if (covered !== next) { covered = next; sync(); }
+      }
       // Ignore mutations generated by our own decoration.
       // A real DOM replacement, even on the same route, is a new mount.
-      const external = records.some(record => !record.target.closest?.('.folio-flight-scene,.folio-card-light') &&
+      const external = changes.some(record => root.contains(record.target) && !record.target.closest?.('.folio-flight-scene,.folio-card-light') &&
         [...record.addedNodes,...record.removedNodes].some(node => node.nodeType === 1 && !node.matches?.('.folio-flight-scene,.folio-card-light')));
       if (external) { routePending = false; queueScan(); }
     });
-    mutation.observe(root, {subtree:true,childList:true});
+    mutation.observe(document.body, {subtree:true,childList:true,attributeFilter:['open']});
     removers.push(listen(document,'folio:route-start',routeStart));
     removers.push(listen(document,'visibilitychange',sync));
     removers.push(mediaListen(reduced,sync), mediaListen(fine,sync));
@@ -379,11 +391,11 @@
   }
   function destroy() {
     installed = false; queued = false; routePending = false;
-    mutation?.disconnect(); mutation = null;
+    mutation?.disconnect(); mutation = null; covered = false;
     removers.splice(0).forEach(remove => remove()); clearSurfaces(); root = null;
   }
   window.FolioAtmosphere = Object.freeze({refresh,destroy,setMotion,getState:() => ({
-    scenes:scenes.size,cards:cards.size,raf:raf !== null,policyTimer:Boolean(policyTimer),frames,elapsed,quality,drawCost,peakCost,motion:motion(),preference,reduced:Boolean(reduced?.matches),finePointer:finePointer()
+    covered,scenes:scenes.size,cards:cards.size,raf:raf !== null,policyTimer:Boolean(policyTimer),frames,elapsed,quality,drawCost,peakCost,motion:motion(),preference,reduced:Boolean(reduced?.matches),finePointer:finePointer()
   })});
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',install,{once:true});
   else install();

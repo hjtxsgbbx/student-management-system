@@ -187,10 +187,10 @@
 .score-conflict thead {position:sticky;top:0;background:var(--panel)}
 .score-conflict small {display:block;color:var(--ink-2)}
 .score-conflict .score-choice {
-  display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 5px;min-height:44px;min-width:44px;
+  display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 5px;min-height:44px;min-width:44px;width:100%;
   max-width:100%;font:inherit;cursor:pointer;overflow-wrap:anywhere;color:var(--ink);
 }
-.score-conflict .score-choice input {inline-size:17px;block-size:17px;margin:0;accent-color:var(--ink)}
+.score-conflict .score-choice input {inline-size:21px;block-size:21px;flex:none;margin:0;accent-color:var(--jade)}
 .score-conflict .score-choice:has(:checked) {font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .score-conflict .score-choice:focus-within {outline:2px solid currentColor;outline-offset:2px}
 .score-conflict .conflict-actions {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}
@@ -206,7 +206,10 @@
 .score-conflict .snapshot-tools .btn {min-height:36px;padding:6px 10px;font-size:13px}
 .score-conflict .snapshot-tools [aria-disabled="true"] {color:var(--ink-2);cursor:default}
 .score-conflict .snapshot-tools [aria-pressed="true"] {background:var(--ink);color:var(--card)}
-.score-conflict #snapshot-time {font-size:12px;color:var(--ink-2)}
+.score-conflict .snapshot-label {
+  display:grid;gap:2px;font-size:12px;line-height:1.5;color:var(--ink-2);
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere
+}
 .score-conflict #refresh-status:empty {display:none}
 .score-conflict #class-version {margin:10px 0 0;padding-top:12px;border-top:1px solid var(--line);scroll-margin-top:12px}
 .score-conflict #class-snapshot .conflict-rows {max-height:min(45dvh,24rem)}

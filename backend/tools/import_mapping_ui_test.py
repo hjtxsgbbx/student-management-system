@@ -61,12 +61,92 @@ def test_reordered_columns_preserve_text_ids_and_stale_draft(page, importer):
     expect(rows.first).to_contain_text('00017')
     expect(rows.first).to_contain_text('65.5')
     expect(rows.first.locator('.new-score')).to_have_text('0')
+    expect(page.locator('.paste-summary .paste-lower')).to_have_text('其中 1 人降分')
+    expect(rows.first.locator('.paste-lower')).to_have_text('降分')
+    expect(rows.last.locator('.paste-lower')).to_have_count(0)
     page.click('#paste-save')
     expect(page.locator('#paste-preview')).to_contain_text('另一窗口更新')
+    expect(page.locator('#paste-preview .paste-lower')).to_have_count(0)
     expect(page.locator('#paste-save')).to_be_disabled()
     expect(field).to_have_value(data)
     assert writes == [{'version': 9, 'scores': [{'studentId': 's1', 'score': 0},
                                                 {'studentId': 's2', 'score': 86.5}]}]
+
+
+def test_lower_score_preview_only_counts_existing_marks_and_expires_on_edit(page, importer):
+    field, writes = importer
+    page.set_viewport_size({'width': 320, 'height': 568})
+    summary = page.locator('.paste-summary')
+    preview = page.locator('#paste-preview')
+    for raw in ('65.5', '', '99'):
+        field.fill(f'学号,成绩\n00018,0\n00017,{raw}')
+        page.click('#paste-review')
+        expect(summary).to_contain_text('新录 1')
+        expect(preview.locator('.paste-lower')).to_have_count(0)
+        expect(preview.locator('.new-score').first).to_have_text('0')
+    field.fill('学号,成绩\n00018,0\n00017,65.4')
+    page.click('#paste-review')
+    expect(summary.locator('.paste-lower')).to_have_text('其中 1 人降分')
+    expect(preview.locator('tr:has(.paste-lower)')).to_contain_text('00017')
+    expect(preview.locator('tr:has(.paste-lower) .new-score')).to_have_text('65.4')
+    expect(page.locator('#paste-save')).to_be_enabled()
+    assert page.locator('.paste-table-wrap').evaluate('e => e.scrollWidth <= e.clientWidth + 1')
+    expect(summary).to_be_in_viewport(ratio=1)
+    expect(page.locator('#paste-save')).to_be_in_viewport(ratio=1)
+    field.fill('学号,成绩\n00017,80')
+    expect(preview.locator('.paste-lower')).to_have_count(0)
+    expect(page.locator('#paste-save')).to_be_disabled()
+    assert not writes
+
+
+def test_bulk_decreases_are_reachable_without_filtering_or_reordering_the_write(page, importer):
+    field, writes = importer
+    page.set_viewport_size({'width': 320, 'height': 568})
+    roster = [{'studentId': f's{i}', 'sno': f'{i:010d}', 'name': '张同学', 'score': 76}
+              for i in range(1, 21)]
+    reads = []
+
+    def many_students(route):
+        if route.request.method != 'GET':
+            route.fallback()
+            return
+        reads.append(route.request.url)
+        sheet = route.fetch().json()
+        route.fulfill(json={**sheet, 'page': 1, 'pageSize': 100, 'total': len(roster),
+                            'classTotal': len(roster), 'version': 9, 'scores': roster})
+
+    page.route('**/scoresheets/**', many_students)
+    scores = [0 if i in (1, 6, 20) else 79 for i in range(1, 21)]
+    field.fill('学号,成绩\n' + '\n'.join(f"{row['sno']},{mark}" for row, mark in zip(roster, scores)))
+    page.click('#paste-review')
+    expect(page.locator('.paste-summary .paste-lower')).to_have_text('其中 3 人降分')
+    expect(page.locator('#paste-save')).to_be_in_viewport(ratio=1)
+    # readWholeSheet reads the roster twice to catch concurrent student changes.
+    assert len(reads) == 2 and reads[0] == reads[1]
+    reads.clear()
+    jump = page.locator('#paste-find-lower')
+    jump.focus()
+    for index in [1, 6, 20, 1]:
+        jump.press('Enter')
+        expect(jump).to_be_focused()
+        match = page.locator('#paste-changes tr[aria-current=true]')
+        expect(match).to_have_count(1)
+        expect(match).to_contain_text(f'{index:010d}')
+        expect(match).to_be_in_viewport(ratio=1)
+        header = page.locator('#paste-changes thead')
+        expect(header).to_be_in_viewport(ratio=1)
+        box = header.bounding_box()
+        assert box['y'] + box['height'] <= match.bounding_box()['y'] + 1
+        expect(page.locator('#paste-current-change')).to_contain_text(f'{index:010d}')
+        expect(page.locator('#paste-current-change')).to_contain_text('从 76 分调至 0 分')
+        expect(page.locator('#paste-location')).to_contain_text(f'第 {index + 1} 行')
+        expect(page.locator('#paste-changes tbody tr:visible')).to_have_count(20)
+        assert not writes and not reads
+    page.click('#paste-save')
+    expect(page.locator('#paste-preview')).to_contain_text('另一窗口更新')
+    assert writes == [{'version': 9, 'scores': [
+        {'studentId': row['studentId'], 'score': mark} for row, mark in zip(roster, scores)
+    ]}]
 
 
 def test_no_header_manual_columns_and_mapping_invalidates_preview(page, importer):
@@ -151,4 +231,63 @@ def test_all_error_rows_download_and_navigation_are_safe(page, importer, width):
     expect(field).to_be_focused()
     assert field.evaluate('e => e.value.slice(e.selectionStart, e.selectionEnd)') == 'A,00017,82,"林,乔"'
     assert page.locator('.paste-dialog').evaluate('e => e.scrollWidth <= e.clientWidth')
+    assert not writes
+
+
+@pytest.mark.parametrize('width,height', [(320, 568), (1366, 768)])
+def test_preview_keyboard_returns_to_changes_and_recovers_after_stale_save(page, importer, width, height):
+    field, writes = importer
+    page.set_viewport_size({'width': width, 'height': height})
+    data = '学号,成绩\n00017,0\n00018,59.8'
+    field.fill(data)
+    page.locator('#paste-review').focus()
+    page.keyboard.press('Enter')
+    save = page.locator('#paste-save')
+    expect(save).to_be_enabled()
+    summary = page.locator('.paste-summary')
+    expect(summary).to_be_focused()
+    expect(summary).to_be_in_viewport(ratio=1)
+    expect(summary).to_contain_text('其中 1 人降分')
+    expect(save).to_be_in_viewport(ratio=1)
+    page.keyboard.press('Enter')
+    page.keyboard.press('Tab')
+    expect(page.locator('#paste-changes')).to_be_focused()
+    assert not writes
+    for button in ['paste-cancel', 'paste-review', 'paste-save']:
+        page.keyboard.press('Tab')
+        expect(page.locator('#' + button)).to_be_focused()
+    page.keyboard.press('Enter')
+    warning = page.locator('#paste-preview .notice')
+    expect(warning).to_contain_text('已在另一窗口更新')
+    expect(warning).to_be_focused()
+    expect(warning).to_be_in_viewport(ratio=1)
+    expect(field).to_have_value(data)
+    expect(save).to_be_disabled()
+    page.keyboard.press('Enter')
+    page.keyboard.press('Escape')
+    expect(page.locator('#paste-scores')).to_be_focused()
+    assert len(writes) == 1
+
+
+def test_paste_keyboard_can_fix_first_error_and_preview_again_without_writing(page, importer):
+    field, writes = importer
+    page.set_viewport_size({'width': 320, 'height': 568})
+    field.fill('学号,成绩\n00017,159.8\n00018,0')
+    page.locator('#paste-review').focus()
+    page.keyboard.press('Enter')
+    target = page.get_by_role('button', name='定位第 2 行')
+    expect(target).to_be_focused()
+    expect(target).to_be_in_viewport(ratio=1)
+    expect(page.locator('#paste-save')).to_be_disabled()
+    assert page.locator('.paste-dialog').evaluate('e => e.scrollWidth <= e.clientWidth')
+    page.keyboard.press('Enter')
+    expect(field).to_be_focused()
+    assert field.evaluate('e => e.value.slice(e.selectionStart, e.selectionEnd)') == '00017,159.8'
+    page.keyboard.insert_text('00017,59.8')
+    expect(field).to_have_value('学号,成绩\n00017,59.8\n00018,0')
+    page.locator('#paste-review').focus()
+    page.keyboard.press('Enter')
+    expect(page.locator('.paste-summary')).to_be_focused()
+    expect(page.locator('#paste-save')).to_be_enabled()
+    expect(page.locator('.paste-issues')).to_have_count(0)
     assert not writes

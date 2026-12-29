@@ -44,7 +44,7 @@ const FolioLive = (() => {
     const grades=last.grades!==next.grades, lessons=last.lessons!==next.lessons;
     const calendar=last.calendar!==next.calendar;
     if (!grades && !lessons && !calendar) return;
-    const route=location.hash.split('?')[0];
+    const route=routeHash().split('?')[0];
     if (grades) {
       stuCache=null;
       if (Store.me?.role==='STUDENT') toast('成绩或教师评语有更新，可到「成绩」查看。', false, true);

@@ -108,16 +108,86 @@
 .paste-dialog label { font-size: 13px; font-weight: 600; }
 .paste-help { font-size: 12px; line-height: 1.7; margin: 5px 0 9px; color: var(--ink-3); }
 .paste-dialog textarea { width: 100%; height: auto; min-height: 125px; resize: vertical; font-family: var(--mono); font-size: 13px; line-height: 1.65; padding: 11px; }
-.paste-summary { display: flex; gap: 12px; flex-wrap: wrap; align-items: baseline; padding: 14px 0 10px; font-size: 12px; color: var(--ink-2); }
+#paste-columns { min-width: 0; margin: 14px 0 0; padding: 0 0 14px; border: 0; border-bottom: 1px solid var(--line); }
+#paste-columns legend { float: left; padding: 0; color: var(--ink); font: 700 16px/44px var(--serif); }
+#paste-columns .paste-header { display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-height: 44px; width: fit-content; margin-left: auto; }
+#paste-columns .paste-header input { width: 17px; height: 17px; margin: 0; }
+#paste-columns > div { clear: both; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+#paste-columns > div > div { display: grid; grid-template-columns: minmax(0,1fr); gap: 5px; }
+#paste-columns select { width: 100%; min-width: 0; min-height: 44px; }
+.paste-check { scroll-margin-block: 8px; }
+.paste-dialog .paste-check .actions { margin-top: 12px; }
+.paste-dialog .paste-check .btn { min-height: 44px; }
+.paste-summary, .paste-counts, .paste-locate { display: flex; gap: 4px 12px; flex-wrap: wrap; align-items: baseline; font-size: 13px; color: var(--ink-2); }
+.paste-summary { padding: 10px 0; }
+.paste-counts { margin-inline-start: auto; }
+.paste-locate { align-items: center; margin-block-end: 8px; }
+.paste-table-wrap tr[aria-current=true] { outline: 2px solid var(--warn-fg); outline-offset: -2px; }
 .paste-summary b { font-size: 20px; color: var(--ink); margin-right: 3px; }
-.paste-table-wrap { max-height: 270px; overflow: auto; border: 1px solid var(--line); border-radius: 5px; }
+.paste-table-wrap { max-height: 270px; overflow: auto; border: 1px solid var(--line); border-radius: 5px; padding-bottom: 3px; }
+.paste-table-wrap thead { position: sticky; top: 0; background: var(--panel); z-index: 1; }
 .paste-table-wrap caption { text-align: left; padding: 10px; font-size: 12px; color: var(--ink-2); background: var(--panel); }
 .paste-table-wrap th, .paste-table-wrap td { padding: 9px 12px; }
-.paste-table-wrap th:first-child { width: 50%; }
+.paste-table-wrap thead th:first-child { width: 18%; }
+.paste-table-wrap th[scope="row"] { overflow-wrap: anywhere; color: var(--ink); }
+.paste-table-wrap td { font-variant-numeric: tabular-nums; }
 .paste-table-wrap small { display: block; margin-top: 2px; font: 12px var(--font); }
 .paste-table-wrap .new-score { color: var(--pri); font-weight: 700; }
+.paste-summary .paste-lower, .paste-table-wrap .paste-lower { font-weight: 700; color: var(--warn-fg); }
+.paste-table-wrap td:has(.paste-lower) { background: var(--warn-bg); }
+@media (max-width: 540px) {
+  #paste-columns legend { font-size: 14px; }
+  #paste-columns > div { grid-template-columns: minmax(0,1fr); gap: 6px; }
+  #paste-columns > div > div { grid-template-columns: 7em minmax(0,1fr); align-items: center; font-size: 13px; }
+  #paste-columns select { padding-inline: 8px 26px; background-position: right 8px center; text-overflow: ellipsis; }
+  /* Without a header the example is an actual student number, often ten digits. */
+  #paste-columns:has(#paste-header:not(:checked)) > div > div { grid-template-columns: minmax(0,1fr); }
+  .paste-counts { width: 100%; justify-content: space-between; gap: 4px 8px; }
+  .paste-dialog .paste-check .actions { gap: 5px; justify-content: space-between; }
+  .paste-dialog .paste-check .actions .btn { min-width: 44px; padding-inline: 7px; font-size: 13px; }
+  .paste-table-wrap { max-height: min(270px, max(10rem, 100dvh - 21rem)); }
+  .paste-table-wrap table { table-layout: fixed; }
+  .paste-table-wrap thead th:first-child { width: 15%; }
+  .paste-table-wrap thead th:nth-child(2) { width: 39%; }
+  .paste-dialog .paste-table-wrap :is(th,td) { padding: 8px 4px; overflow-wrap: anywhere; }
+}
 #paste-preview .notice { margin: 12px 0 0; }
-#paste-preview ul { margin: 7px 0 0; padding-left: 18px; font-size: 12px; }
+#paste-preview .paste-issues {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 12px;
+}
+.paste-issues > strong { color: var(--bad, var(--ink)); }
+.paste-issues ul {
+  margin: 0;
+  padding: 0 4px;
+  list-style: none;
+  overflow-y: auto;
+  max-height: min(36dvh, 18rem);
+  scroll-padding-block: 4px;
+}
+.paste-issues li, .paste-pages { display: flex; align-items: center; gap: 10px; }
+.paste-issues li { padding-block: 5px; border-top: 1px solid var(--line); }
+.paste-issues li span { min-width: 0; overflow-wrap: anywhere; line-height: 1.6; }
+.paste-issues [data-paste-line] {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--pri);
+  background: var(--panel);
+  font-weight: 700;
+}
+.paste-pages { flex-wrap: wrap; justify-content: space-between; }
+#paste-export-errors { justify-self: start; }
+#paste-preview :is(.paste-summary, .notice, [data-paste-line]):focus-visible {
+  outline: 2px solid var(--pri);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
 @media (min-width: 1650px) { .course-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 1100px) { .course-card { padding: 19px 18px 0; } .catalog-toolbar { gap: 9px; padding: 14px; } .overview-columns { gap: 22px; } .overview-stats { gap: 15px; } .overview-stats > div + div { padding-left: 15px; } .student-detail-grid { gap: 20px; } .grade-ticket { padding-inline: 20px; } }
 @media (max-width: 760px) { .catalog-toolbar .catalog-search { flex-basis: 100%; } .catalog-toolbar .select-label { flex: 1; min-width: 0; } .catalog-toolbar .select-label .input { min-width: 0; width: 100%; } .view-switch { align-self: end; } .overview-columns { grid-template-columns: 1fr; gap: 30px; } .student-detail-grid { grid-template-columns: 1fr; } .grade-ticket { max-width: none; } .ticket-score { padding: 20px 0 10px; } .ticket-score strong { font-size: 58px; } .grade-ticket footer { margin-top: 22px; } .feedback-copy { min-height: 120px; } .student-course-tools { gap: 9px; } .student-course-tools .input-wrap { max-width: none; } }

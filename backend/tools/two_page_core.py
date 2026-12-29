@@ -14,6 +14,10 @@ from local_test_server import (
     assert_runtime_fixture_free,
 )
 
+if not __debug__:
+    raise SystemExit("two_page_core requires assertions. Disable -O and PYTHONOPTIMIZE.")
+
+
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--jar", required=True, type=Path)
 jar = parser.parse_args().jar.resolve()
@@ -78,10 +82,8 @@ with test_server(
         )
 
     before = get("GET", course + "scoresheets/grp_01b", t)
-    assert (
-        get("POST", course + "members", t, {"studentId": "stu_0105"})["studentId"]
-        == "stu_0105"
-    )
+    added = get("POST", course + "members", t, {"studentId": "stu_0105"})
+    assert added["studentId"] == "stu_0105"
     initial = get("GET", sheet + "?pageSize=100", t)
     rows = [
         {"studentId": p["studentId"], "score": v}

@@ -806,7 +806,11 @@ def test_late_calendar_keeps_grade_retry_in_view(page, width, height, count, ret
     ]
     calendar.fulfill(json={'unread': 0, 'sessions': sessions})
     expect(page.locator('[data-day]')).to_have_count(7)
-    expect(page.locator('.agenda-row')).to_have_count(count)
+    # The first appointment appears in the lead when the day itself is empty.
+    appointments = page.locator('.daybook .next-session, .daybook .agenda-row')
+    expect(appointments).to_have_count(count)
+    for i in range(count):
+        expect(appointments.nth(i)).to_contain_text(f'示例课程 {i}')
     # Read the geometry before any interaction that could scroll the target into view.
     state = button.evaluate("""async el => {
         await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));

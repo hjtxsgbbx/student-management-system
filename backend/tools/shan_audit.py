@@ -50,7 +50,10 @@ STYLES = """mode => {
  for(const el of document.querySelectorAll('.daybook .weather')){
    if(el.querySelectorAll('img.plane').length!==4) problems.push('missing daybook layer');
  }
- if (!document.querySelector('link[href^="mountains.css"]') ||
+ const mountains = Array.from(document.styleSheets).find(sheet =>
+   sheet.href && new URL(sheet.href).origin === location.origin &&
+   new URL(sheet.href).pathname === '/mountains.css' && !sheet.disabled);
+ if (!mountains?.cssRules.length ||
      document.querySelector('link[href*=festival],img[src*=evening],.folio-flight-scene button'))
    problems.push('legacy scene or missing stylesheet');
  for (const el of document.querySelectorAll('.btn,.action-link,.course-open,.edu-jump')) {

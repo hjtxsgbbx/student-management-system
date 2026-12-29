@@ -196,11 +196,11 @@ const Interactions = (() => {
     shell.querySelectorAll('.rail a').forEach(a=>a.title=a.getAttribute('aria-label')||a.textContent.trim());
     document.querySelector('.quick-jump')?.addEventListener('click', open);
     updateStatus();
-    // A keypress can land after location.hash changes but before the next shell mounts.
+    // A keypress can land after routeHash() changes but before the next shell mounts.
     if (pendingShortcut) {
       const {route, user} = pendingShortcut;
       pendingShortcut = null;
-      if (route === location.hash && user === Store.me) open();
+      if (route === routeHash() && user === Store.me) open();
     }
   }
 
@@ -225,7 +225,7 @@ const Interactions = (() => {
   }
 
   document.addEventListener('folio:route-start', () => {
-    if (pendingShortcut?.route !== location.hash) pendingShortcut = null;
+    if (pendingShortcut?.route !== routeHash()) pendingShortcut = null;
     const panel = activePanel; activePanel = null;
     if (panel?.open) panel.close();
   });
@@ -320,7 +320,7 @@ const Interactions = (() => {
           return;
         }
         mask.addEventListener('close', () => {
-          if (view.token !== Store.token || view.route !== location.hash) return;
+          if (view.token !== Store.token || view.route !== routeHash()) return;
           if (item.selector === 'search') perform('search');
           else if (usable(button)) button.click();
           else toast('此操作已不可用，请重新选择。',true);
@@ -343,7 +343,7 @@ const Interactions = (() => {
     mask.querySelector('#command-cancel').onclick = () => mask.close();
     mask.addEventListener('close', () => {
       if (activePanel === mask) activePanel = null;
-      if (view.token === Store.token && location.hash === view.route && document.activeElement === document.body) document.querySelector('.quick-jump')?.focus({preventScroll:true});
+      if (view.token === Store.token && routeHash() === view.route && document.activeElement === document.body) document.querySelector('.quick-jump')?.focus({preventScroll:true});
     }, {once:true});
     results.onclick = event => { const row = event.target.closest('[data-index]'); if (row) choose(Number(row.dataset.index)); };
     results.addEventListener('pointermove', event => {
@@ -392,8 +392,8 @@ const Interactions = (() => {
     if (!Store.token || !Store.me) return;
     event.preventDefault();
     const shell = app.querySelector('.shell');
-    if (shell && shell.dataset.route !== location.hash) {
-      pendingShortcut = {route:location.hash, user:Store.me};
+    if (shell && shell.dataset.route !== routeHash()) {
+      pendingShortcut = {route:routeHash(), user:Store.me};
       return;
     }
     if (activePanel?.open) activePanel.close(); else open();

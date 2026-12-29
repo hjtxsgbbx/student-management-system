@@ -140,78 +140,323 @@ const CampusUI = (() => {
     : '<p role="status" id="notice-empty">没有符合条件的通知</p>';
   const studentPage = d => '<div id="student-rows">'+studentRows(d.students)+'</div>';
 
-  function bindAgenda(ctx, sessions, today, counts) {
-    const {root,api,active}=ctx;
-    const strip = root.querySelector('.agenda-days');
-    const body = root.querySelector('.agenda-list');
-    const reset = root.querySelector('.agenda-reset');
-    const days = Array.from({length:7}, (_,i) => {
+  // The day endpoint returns at most 50 sessions and a fresh count for the week.
+  // Validate the response before touching the previously usable list or its cache.
+  function agendaTime(value) {
+    return /^\d{2}:\d{2}:(?:0[1-9]|[1-5]\d)$/.test(value) ? value : time(value);
+  }
+
+  function sessionSeconds(value) {
+    if (typeof value!=='string' || !/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/.test(value)) return NaN;
+    const [h,m,s=0]=value.split(':').map(Number);
+    return h*3600+m*60+s;
+  }
+
+  function calendarDate(value) {
+    if (typeof value!=='string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    const stamp=Date.parse(value+'T12:00:00Z');
+    return Number.isFinite(stamp) && new Date(stamp).toISOString().slice(0,10)===value;
+  }
+
+  function validAgendaRows(rows) {
+    const text=value=>typeof value==='string' && value.trim().length>0;
+    if (!Array.isArray(rows)) return false;
+    const valid=rows.every((s,i)=>{
+      if (!s || !calendarDate(s.session_date) || !text(s.session_id) ||
+          !text(s.course_name) || !text(s.room) || !['CLASS','EXAM'].includes(s.kind) ||
+          !(sessionSeconds(s.starts_at)<sessionSeconds(s.ends_at))) return false;
+      const prev=rows[i-1];
+      return !prev || s.session_date>prev.session_date ||
+        (s.session_date===prev.session_date && sessionSeconds(s.starts_at)>=sessionSeconds(prev.starts_at));
+    });
+    return valid && new Set(rows.map(s=>s.session_id)).size===rows.length;
+  }
+
+  // OfficeQueries returns a sparse, ordered week. An absent day has zero events.
+  function readWeek(data, days) {
+    if (!Array.isArray(data?.days)) throw new Error('日程统计不完整，请重试。');
+    const counts=new Map();
+    for (const item of data.days) {
+      const key=item?.session_date;
+      if (!days.some(d=>d.key===key) || counts.has(key) || !Number.isSafeInteger(item.events) || item.events<1) {
+        throw new Error('日期或场次不一致，请刷新页面。');
+      }
+      counts.set(key,item.events);
+    }
+    return days.map(d=>counts.get(d.key) ?? 0);
+  }
+
+  function readAgendaDay(data, days, index) {
+    const rows=data?.sessions;
+    const week=readWeek(data,days);
+    if (!validAgendaRows(rows) || rows.length!==Math.min(week[index],50) ||
+        rows.some(s=>s.session_date!==days[index].key)) {
+      throw new Error('当天日程数据不完整，请重试。');
+    }
+    return {rows,week};
+  }
+
+  function readRecentAgenda(data, days) {
+    const rows=data?.sessions;
+    const week=readWeek(data,days);
+    if (!validAgendaRows(rows) || rows.length>4) throw new Error('近期日程数据不完整，请重试。');
+    const expected=[];
+    week.forEach((count,i)=>{
+      for (let n=0;n<count && expected.length<4;n++) expected.push(days[i].key);
+    });
+    const last=days[days.length-1].key;
+    if (rows.length<expected.length ||
+        rows.some((s,i)=>i<expected.length ? s.session_date!==expected[i] : s.session_date<=last)) {
+      throw new Error('近期日程与场次不符，请重试。');
+    }
+    return {rows,week};
+  }
+
+  function weekStarting(today) {
+    if (!calendarDate(today)) throw new Error('日程日期无效，请重试。');
+    return Array.from({length:7}, (_,i) => {
       const date = new Date(today+'T12:00:00Z');
       date.setUTCDate(date.getUTCDate()+i);
       const key = date.toISOString().slice(0,10);
-      return {key,rows:[],label:i ? '周'+'日一二三四五六'[date.getUTCDay()] : '今天'};
+      return {key,rows:[],count:0,label:i ? '周'+'日一二三四五六'[date.getUTCDay()] : '今天'};
     });
-    // Sessions arrive in date/time order. Keep only the seven day buckets and
-    // the first four entries, which can extend beyond this week.
-    const byDate = new Map(days.map(d=>[d.key,d.rows]));
-    const upcoming = [];
-    for (const session of sessions) {
-      const key = day(session.session_date);
-      if (key<today) continue;
-      if (upcoming.length<4) upcoming.push(session);
-      byDate.get(key)?.push(session);
-      if (key>days[6].key && upcoming.length===4) break;
+  }
+
+  function overviewDate(terms,today) {
+    if (!calendarDate(today)) return '日期待核实';
+    const term=terms.find(t=>day(t.starts_on)<=today && day(t.ends_on)>=today);
+    const date=new Intl.DateTimeFormat('zh-CN',{month:'long',day:'numeric',weekday:'long',timeZone:'UTC'}).format(new Date(today+'T12:00:00Z'));
+    return esc(date)+(term?`<span class="office-term">${esc(term.title)}</span>`:'');
+  }
+
+  function bindAgenda(ctx, initial) {
+    const {root,api,active}=ctx;
+    const admin=ctx.role==='ADMIN';
+    const strip=root.querySelector('.agenda-days');
+    const body=root.querySelector('.agenda-list');
+    const reset=root.querySelector('.agenda-reset');
+    const refreshDay=root.querySelector('.agenda-refresh');
+    let days=[], upcoming=[], buttons=[];
+    let selected=-1, failed=-1, sequence=0;
+    let recentChanged=false;
+
+    function selection(index) {
+      selected=index;
+      reset.setAttribute('aria-pressed',String(index===-1));
+      if (admin) reset.textContent=index===-1 ? '近期安排' : '返回近期';
+      buttons.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
     }
-    for (const d of days) d.count=counts ? Number(counts.find(row=>day(row.session_date)===d.key)?.events||0) : d.rows.length;
-    const peak = Math.max(1,...days.map(d=>d.count));
-    strip.innerHTML = days.map(({key,count,label})=>`<button type="button" aria-label="${key}，${label}，${count} 场">
-      <span>${label}</span><b>${key.slice(-2)}</b>
-      <i aria-hidden="true"><i style="width:${100*count/peak}%"></i></i>
-    </button>`).join('');
-    let selected = -1;
-    const buttons = [...strip.children];
-    let sequence=0;
-    async function show(index) {
+
+    function drawWeek() {
+      if (!buttons.length) {
+        strip.innerHTML=days.map(()=>`<button type="button">
+          <span></span><b></b><i aria-hidden="true"><i></i></i>
+        </button>`).join('');
+        buttons=[...strip.children];
+        buttons.forEach(bindDay);
+      }
+      const peak=Math.max(1,...days.map(d=>d.count));
+      buttons.forEach((button,i)=>{
+        const {key,label,count}=days[i];
+        button.setAttribute('aria-label',`${key}，${label}，${count} 场`);
+        button.querySelector('span').textContent=label;
+        button.querySelector('b').textContent=key.slice(-2);
+        button.querySelector('i i').style.width=100*count/peak+'%';
+      });
+    }
+
+    // Commit dates and rows together. Late or invalid responses never touch the current week.
+    function accept(next,week,index,rows,discard) {
+      const focus=days[buttons.indexOf(document.activeElement)]?.key;
+      if (next!==days) {
+        days=next;
+        root.querySelector('.edu-hero > span').innerHTML=overviewDate(initial.terms,days[0].key);
+      }
+      days.forEach((date,i)=>{
+        if (discard || date.count!==week[i]) {
+          date.rows=[];
+          date.loaded=false;
+          date.refreshNeeded=false;
+        }
+        date.count=week[i];
+      });
+      if (index===-1) {
+        upcoming=rows;
+        recentChanged=false;
+      } else {
+        days[index].rows=rows;
+        days[index].loaded=true;
+        days[index].refreshNeeded=false;
+      }
+      drawWeek();
+      selection(index);
+      if (focus) (buttons[days.findIndex(date=>date.key===focus)] || reset).focus({preventScroll:true});
+    }
+
+    function failure(error,date,retry,trigger) {
+      failed=selected;
+      body.innerHTML=`<p class="agenda-error"><span>${esc(error.message||'读取日程失败')}</span>
+        <button type="button" class="btn ghost" aria-label="${date ? '重试 '+date.key+' 的日程' : '重试最近四场'}">${date ? '重试当天' : '重试最近四场'}</button></p>`;
+      body.querySelector('button').onclick=retry;
+      body.scrollTop=0;
+      revealResult(trigger);
+    }
+
+    async function show(index, trigger, reload=false) {
       const id=++sequence;
-      selected = index;
-      const date = days[index];
-      reset.setAttribute('aria-pressed',String(!date));
-      buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
-      if (date && counts && date.count && !date.loaded) {
+      selection(index);
+      failed=-1;
+      let date=days[index];
+      if (refreshDay) refreshDay.hidden=true;
+      function retry() {
+        if (!active() || id!==sequence) return;
+        const control=date ? buttons[index] : reset;
+        control.focus({preventScroll:true});
+        show(index,control,true);
+      }
+      // Invalidate first. Switching dates during a failed or slow refresh must not make
+      // the previous room appear current. A previously empty day also needs a new read.
+      if (admin && reload) {
+        recentChanged=true;
+        // A reschedule can change another day's room without changing its count.
+        // Recheck only the dates the user chooses, even if this request fails.
+        days.forEach(d=>d.refreshNeeded=true);
+      }
+      if (admin && (date ? date.refreshNeeded || (date.count && !date.loaded) : recentChanged)) {
         body.textContent='正在读取日程…';
         const params=new URLSearchParams(OfficeFilters.query('home'));
-        params.set('day',date.key);
+        if (date) params.set('day',date.key);
         try {
           const data=await api('GET','/api/campus/overview?'+params);
           if (!active() || id!==sequence) return;
-          date.rows=data.sessions;
-          date.loaded=true;
+          const next=days.length && data.today===days[0].key ? days : weekStarting(data.today);
+          if (date) {
+            const position=next.findIndex(d=>d.key===date.key);
+            if (position<0) {
+              // The chosen day has elapsed. Only the unfiltered query knows the new first four.
+              if (document.activeElement===trigger) reset.focus({preventScroll:true});
+              return show(-1,reset,true);
+            }
+            const {rows,week}=readAgendaDay(data,next,position);
+            const visible=upcoming.filter(row=>row.session_date===date.key);
+            const fields=['session_id','course_name','starts_at','ends_at','room','kind'];
+            // An explicit refresh can also invalidate a room on a different day with unchanged counts.
+            const discard=reload || next!==days;
+            if (discard || week.some((count,i)=>count!==days[i].count) ||
+                visible.some((row,i)=>fields.some(k=>row[k]!==rows[i]?.[k]))) recentChanged=true;
+            accept(next,week,position,rows,discard);
+            index=position;
+            date=days[index];
+            trigger=buttons[index];
+          } else {
+            const {rows,week}=readRecentAgenda(data,next);
+            accept(next,week,-1,rows,true);
+          }
         } catch (error) {
-          if (active() && id===sequence) body.textContent=error.message||'读取日程失败';
+          if (active() && id===sequence) failure(error,date,retry,trigger);
           return;
         }
       }
       const rows=date?date.rows:upcoming;
       const summary = date ? `${date.key.slice(5)} · ${date.count} 场安排` : `近期 ${rows.length} 场`;
+      if (admin && !date) reset.textContent=summary;
       body.innerHTML = `<span class="sr-only">${summary}</span>` + (rows.map(s=>`<a href="#/campus/${s.kind==='EXAM'?'exams':'timetable'}?session=${encodeURIComponent(s.session_id)}" class="edu-event">
         <time datetime="${esc(day(s.session_date))}">${esc(day(s.session_date).slice(5).replace('-','/'))}</time>
-        <span>${esc(s.course_name)}<small>${esc(time(s.starts_at))}–${esc(time(s.ends_at))}　${esc(s.room)}</small></span>
+        <span>${esc(s.course_name)}<small>${esc(agendaTime(s.starts_at))}–${esc(agendaTime(s.ends_at))}　${esc(s.room)}</small></span>
         ${badge(s.kind==='EXAM'?'考试':'上课',s.kind==='EXAM')}</a>`).join('') ||
         `<p>${date ? date.key.slice(5)+' 当天没有课程或考试' : '近期没有课程或考试'}　<a href="#/campus/timetable">查看课表</a></p>`);
+      if (admin && !date) {
+        refreshDay.hidden=false;
+        refreshDay.setAttribute('aria-label','刷新最近四场');
+        refreshDay.querySelector('span').textContent='刷新';
+        refreshDay.onclick=retry;
+      }
+      if (date && admin) {
+        refreshDay.querySelector('span').textContent='刷新当天';
+        const refresh=rows.length ? refreshDay : document.createElement('button');
+        if (!rows.length) {
+          refresh.type='button';
+          refresh.className='refresh-day';
+          refresh.textContent='刷新当天';
+          body.querySelector('p').append(refresh);
+        }
+        refresh.hidden=false;
+        refresh.setAttribute('aria-label',`刷新 ${date.key} 的日程`);
+        refresh.onclick=retry;
+      }
       if (date && date.count>rows.length) body.insertAdjacentHTML('beforeend','<p>只列出前 50 场，请查看<a href="#/campus/timetable">完整课表</a>和<a href="#/campus/exams">考试安排</a>。</p>');
       body.scrollTop=0;
+      revealResult(trigger);
     }
-    buttons.forEach((button,i)=>{
-      button.onclick=()=>show(selected===i?-1:i);
+    function revealResult(trigger) {
+      if (!trigger || !trigger.isConnected || !matchMedia('(max-width:790px)').matches) return;
+      const scroller=strip.closest('.body');
+      const shell=scroller?.closest('.shell');
+      if (!shell) return;
+      const pane=scroller.getBoundingClientRect();
+      const top=Math.max(pane.top,shell.querySelector('.scholar-head')?.getBoundingClientRect().bottom || 0)+6;
+      const rail=shell.querySelector('.rail');
+      const bottom=Math.min(pane.bottom,rail?.offsetHeight ? rail.getBoundingClientRect().top : innerHeight)-6;
+      const rect=trigger.getBoundingClientRect();
+      // A delayed response must not pull a reader back from another section.
+      if (rect.bottom<=top || rect.top>=bottom) return;
+      const first=body.querySelector(':scope > a, :scope > p') || body;
+      const needed=Math.ceil(first.getBoundingClientRect().bottom-bottom);
+      const room=Math.floor(rect.top-top);
+      if (needed>0 && room>0) scroller.scrollTop+=Math.min(room,needed);
+    }
+    function revealDay(button) {
+      // Keyboard focus may change dates without scrolling past the fixed rail.
+      const scroller = strip.closest('.body');
+      if (!scroller || !button.matches(':focus-visible')) return;
+      const box = button.getBoundingClientRect();
+      const bodyBox = scroller.getBoundingClientRect();
+      const rail = scroller.closest('.shell')?.querySelector('.rail');
+      const header = scroller.closest('.shell')?.querySelector('.scholar-head');
+      const top = Math.max(bodyBox.top, header?.getBoundingClientRect().bottom || 0) + 6;
+      const bottom = Math.min(bodyBox.bottom, rail?.offsetHeight ? rail.getBoundingClientRect().top : innerHeight) - 6;
+      if (bottom-top < box.height) return;
+      if (box.bottom > bottom) scroller.scrollTop += Math.ceil(box.bottom-bottom);
+      else if (box.top < top) scroller.scrollTop += Math.floor(box.top-top);
+    }
+    function bindDay(button,i) {
+      button.onfocus=()=>revealDay(button);
+      button.onclick=()=>show(selected===i && failed!==i?-1:i,button,failed===i);
       button.onkeydown=e=>{
         const index={ArrowLeft:(i+6)%7,ArrowRight:(i+1)%7,Home:0,End:6}[e.key];
         if (!Number.isInteger(index)) return;
         e.preventDefault();
         buttons[index].focus({preventScroll:true});
-        show(index);
+        show(index,buttons[index]);
       };
-    });
-    reset.onclick = () => show(-1);
+    }
+    reset.onclick=()=>show(-1,reset);
+    if (admin) {
+      try {
+        const next=weekStarting(initial.today);
+        const {week,rows}=readRecentAgenda(initial,next);
+        accept(next,week,-1,rows,true);
+      } catch (error) {
+        recentChanged=true;
+        selection(-1);
+        failure(error,null,()=>{
+          reset.focus({preventScroll:true});
+          show(-1,reset,true);
+        });
+        return;
+      }
+    } else {
+      // A teacher receives the full schedule, including past sessions.
+      days=weekStarting(day(initial.today)||nowText().slice(0,10));
+      for (const row of initial.sessions) {
+        const key=day(row.session_date);
+        if (key<days[0].key) continue;
+        if (upcoming.length<4) upcoming.push(row);
+        days.find(date=>date.key===key)?.rows.push(row);
+      }
+      days.forEach(date=>date.count=date.rows.length);
+      drawWeek();
+    }
     show(-1);
   }
 
@@ -223,17 +468,28 @@ const CampusUI = (() => {
     const pending=query.size?'?'+query:'';
     const entries=admin ? [
       ['reviews','成绩变更','更正与补录'],['attempts','考次审批','补考、缓考与重修'],
-      ['requests','教务申请','全部学期','?view=inbox'],['alerts','待处理异常',exceptions+' 项需核查',termId?'?termId='+encodeURIComponent(termId):'']
+      ['requests','教务申请','全部学期','?view=inbox'],['alerts','待处理异常',exceptions+' 项需核查'+(d.pending>0?'，含待审':''),termId?'?termId='+encodeURIComponent(termId):'']
     ] : [
       ['weights','分项录分','权重与成绩确认'],['reviews','复核与更正','回复学生和申请更正'],
       ['alerts','名单异常',exceptions+' 项需核查'],['attendance','课堂点名','处理请假与补签']
     ];
-    // The two approval queues share a counter. Only move known outstanding
-    // alerts ahead of them when that combined approval queue is empty.
-    if (admin && d.pending === 0 && exceptions > 0) entries.unshift(entries.pop());
+    // Pending approvals are a subset of the alert total. Use the combined
+    // filtered queue instead of asking staff to search two different inboxes.
+    let summary='';
+    if (admin) {
+      if (exceptions>0) entries.unshift(entries.pop());
+      if (d.pending>0) {
+        const approvals=new URLSearchParams({category:'pending'});
+        if (termId) approvals.set('termId',termId);
+        summary=`<a data-pending href="#/campus/alerts?${approvals}">
+          <span>成绩与考次待审 <b>${esc(d.pending)}</b> 项</span>${glyph('chevron-right')}</a>`;
+      } else {
+        summary='<span class="no-approvals">成绩与考次暂无待审</span>';
+      }
+    }
     return `<section class="edu-card office-tasks">
-      <header><h2>${admin?'待办与审批':'常用操作'}</h2>${admin?`<span>成绩变更与考次共 <b>${esc(d.pending)}</b> 项待审</span>`:''}</header>
-      <div class="edu-picks">${entries.map(([key,text,sub,suffix])=>`<a class="edu-jump" href="#/campus/${key}${suffix??(results.includes(key)?pending:'')}">
+      <header><h2>${admin?'教务待办':'常用操作'}</h2>${summary}</header>
+      <div class="edu-picks">${entries.map(([key,text,sub,suffix])=>`<a class="edu-jump${key==='alerts' && exceptions>0?' has-alert':''}" href="#/campus/${key}${suffix??(results.includes(key)?pending:'')}">
         ${glyph(icons[key])}<span><b>${text}</b><small>${esc(sub)}</small></span>${glyph('chevron-right')}</a>`).join('')}</div>
     </section>`;
   }
@@ -241,9 +497,7 @@ const CampusUI = (() => {
   function overview({role,user},d) {
     const admin=role==='ADMIN';
     const unread=d.unread ?? d.notices.filter(n=>!n.seen_at).length;
-    const today=day(d.today)||nowText().slice(0,10);
-    const term=d.terms.find(t=>day(t.starts_on)<=today && day(t.ends_on)>=today);
-    const date=new Intl.DateTimeFormat('zh-CN',{month:'long',day:'numeric',weekday:'long',timeZone:'UTC'}).format(new Date(today+'T12:00:00Z'));
+    const today=admin?d.today:day(d.today)||nowText().slice(0,10);
     const exceptions=admin?d.alertTotal:d.exceptions.length;
     const metrics=admin ? [['教师','staff',d.staff.length],['在册学生','directory',d.students],['开课记录','terms',d.total],['待处理异常','alerts',exceptions]] :
       [['我的课程','enroll',d.courses.length],['课表安排','timetable',d.sessions.filter(x=>x.kind==='CLASS').length],['考试','exams',d.sessions.filter(x=>x.kind==='EXAM').length],['未读通知','notices',unread]];
@@ -258,7 +512,7 @@ const CampusUI = (() => {
     const scoped=admin && new URLSearchParams(location.hash.split('?')[1]).get('termId');
     return `<div class="shan-overview">
       <section class="edu-hero">
-        <span>${esc(date)}${term?`<span class="office-term">${esc(term.title)}</span>`:''}</span>
+        <span>${overviewDate(d.terms,today)}</span>
         <h1>${admin?'教务概览':'你好，'+esc(user.name)}</h1>
         <div class="office-actions">
           <a href="#/campus/${admin?'terms':'timetable'}">${glyph(admin?'plus':'calendar-days')}${admin?'开设课程':'查看课表'}</a>
@@ -271,7 +525,10 @@ const CampusUI = (() => {
       <div class="edu-grid">
         ${officeTasks(admin,d,exceptions,scoped)}
         <section class="edu-card agenda">
-          <header><h2>近期日程</h2><button type="button" class="agenda-reset">最近四场</button></header>
+          <header><h2>${admin?'教学日程':'近期日程'}</h2>
+            ${admin?`<button type="button" class="agenda-refresh" hidden>${glyph('refresh-cw')}<span>刷新</span></button>`:''}
+            <button type="button" class="agenda-reset" title="最多显示最近四场">最近四场</button>
+          </header>
           <div class="agenda-days" role="group" aria-label="未来七天，按日期查看安排，可用左右方向键"></div>
           <div class="agenda-list" aria-live="polite"></div>
         </section>
@@ -458,7 +715,7 @@ const CampusUI = (() => {
   function bindOffice(ctx,d,restoreDirectory) {
     const {root,active,api,reload}=ctx;
     if (ctx.tab==='home') {
-      bindAgenda(ctx,d.sessions,day(d.today)||nowText().slice(0,10),d.days);
+      bindAgenda(ctx,d);
       if (ctx.role==='ADMIN' && d.courses.length) {
         Insights.capacity(root,d.courses.map(c=>({...c,capacity:c.seats})));
         root.querySelector('.allocation header').insertAdjacentHTML('afterend',capacitySummary(d.occupancy));

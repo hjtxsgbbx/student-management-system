@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /** 注册认证拦截器；登录接口与 H2 控制台放行。 */
@@ -27,6 +28,13 @@ public class WebMvcConfig implements WebMvcConfigurer {
                         String[] allowedOriginPatterns) {
         this.authInterceptor = authInterceptor;
         this.allowedOriginPatterns = allowedOriginPatterns;
+    }
+
+    @Override
+    public void addViewControllers(ViewControllerRegistry registry) {
+        // Bookmarks serve only the app shell. The API still resolves the session and role.
+        registry.addViewController("/teacher/dashboard").setViewName("forward:/index.html");
+        registry.addViewController("/student/grades").setViewName("forward:/index.html");
     }
 
     @Override

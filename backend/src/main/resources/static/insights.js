@@ -76,16 +76,25 @@ const Insights = (() => {
   }
 
   function student(courses) {
-    const graded = courses.filter(c => c.publishStatus==='PUBLISHED' && c.score != null);
+    const graded=courses.filter(c=>c.publishStatus==='PUBLISHED' && !c.examState && Number.isFinite(c.score));
     if (!graded.length) return '';
-    const passed = graded.filter(c=>Number(c.score)>=60).length;
-    return `<details class="course-compare" ${matchMedia('(min-width:1050px)').matches?'open':''}>
+    const passed=graded.filter(c=>c.score>=60).length;
+    function strip(c) {
+      const context=c.code+' · '+(c.termTitle || '未归入学期');
+      const mark=c.score.toFixed(1);
+      const outcome=c.score<60 ? '未通过' : '已通过';
+      return `<a href="#/student/courses/${encodeURIComponent(c.courseId)}"
+        aria-label="${esc(c.name)}，${esc(context)}，${mark} 分，${outcome}，查看成绩">
+        <span class="compare-name">${esc(c.name)}</span><small>${esc(context)}</small>
+        <strong>${mark}</strong>
+        <i class="strip ${c.score<60?'below':''}" aria-hidden="true">
+          <i style="width:${percentage(c.score,100)}%"></i>
+        </i>
+      </a>`;
+    }
+    return `<details class="course-compare">
       <summary>${glyph('chart-no-axes-column-increasing')}单科对比<span>通过 ${passed} / ${graded.length} 门</span></summary>
-      <div class="score-strips">${graded.map(c => `<a href="#/student/courses/${encodeURIComponent(c.courseId)}"
-        aria-label="${esc(c.name)}，${Number(c.score).toFixed(1)} 分，查看成绩">
-        <span>${esc(c.name)}</span><i class="strip ${Number(c.score)<60?'below':''}" aria-hidden="true">
-        <i style="width:${percentage(Number(c.score),100)}%"></i></i><strong>${Number(c.score).toFixed(1)}</strong>
-      </a>`).join('')}</div>
+      <div class="score-strips">${graded.map(strip).join('')}</div>
       <small>虚线为 60 分及格线 · 仅含已公布的有效成绩</small></details>`;
   }
 

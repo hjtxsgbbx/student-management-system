@@ -21,6 +21,8 @@ from uuid import uuid4
 import pytest
 from playwright.sync_api import sync_playwright, expect
 
+from local_test_server import BROWSER_SCOPE
+
 BASE = os.environ.get("SMS_BASE_URL", "http://127.0.0.1:8080")
 
 TEACHER = ("teacher01", "123456")
@@ -72,7 +74,7 @@ def hold_request(page, action, pattern="**/api/teacher/courses"):
 
 # Pytest registers this imported fixture once per test module. Close Playwright
 # before a second module starts a synchronous event loop in the same thread.
-@pytest.fixture(scope="module")
+@pytest.fixture(scope=BROWSER_SCOPE)
 def browser():
     with sync_playwright() as p:
         # 用系统自带的 Edge：不必下载 Playwright 专属 chromium
@@ -470,8 +472,10 @@ def test_switch_filter_does_not_refetch(page):
             gaps = heading.evaluate("""h => {
                 const style = getComputedStyle(h), box = h.getBoundingClientRect();
                 const edge = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
-                const above = h.parentElement.querySelector('.study-kicker').getBoundingClientRect();
-                const below = h.parentElement.querySelector('.study-breakdown').getBoundingClientRect();
+                // The mobile heading and count share a wrapper inside the same title area.
+                const title = h.closest('.study-title');
+                const above = title.querySelector('.study-kicker').getBoundingClientRect();
+                const below = title.querySelector('.study-breakdown').getBoundingClientRect();
                 return [box.top - edge - above.bottom, below.top - box.bottom - edge];
             }""")
             assert min(gaps) >= 4, f"成绩标题焦点框与上下文字的净空不足 4px：{gaps}"

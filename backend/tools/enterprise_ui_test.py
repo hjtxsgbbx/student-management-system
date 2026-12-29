@@ -13,7 +13,7 @@ from urllib.parse import unquote, urlsplit
 import pytest
 from playwright.sync_api import expect, sync_playwright
 
-from local_test_server import JAR, test_server as isolated_server
+from local_test_server import BROWSER_SCOPE, JAR, test_server as isolated_server
 
 TEACHER = ("teacher01", "123456")
 STUDENT = ("s2026010101", "123456")
@@ -27,14 +27,16 @@ def base_url():
         yield base
 
 
-@pytest.fixture(scope="module")
+@pytest.fixture(scope=BROWSER_SCOPE)
 def browser():
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(
             channel=os.environ.get("SMS_BROWSER_CHANNEL", "msedge")
         )
-        yield browser
-        browser.close()
+        try:
+            yield browser
+        finally:
+            browser.close()
 
 
 @pytest.fixture()

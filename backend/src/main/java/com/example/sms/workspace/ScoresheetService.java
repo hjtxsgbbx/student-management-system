@@ -54,6 +54,8 @@ public class ScoresheetService {
     private static final int DEFAULT_PAGE_SIZE = 4;
     private static final int MAX_PAGE_SIZE = 100;   // 防止 pageSize=1000000 这类请求
     private static final int SCAN_PAGE_SIZE = 4;
+    private static final String DEFER_HOLD =
+            "本班有已批准缓考。请保留草稿，联系教务在扩展模式办理缓考核分。其余成绩仍可暂存。";
 
     private final CourseService courseService;
     private final CourseGroupMapper groupMapper;
@@ -93,16 +95,17 @@ public class ScoresheetService {
         if (!List.of("all", "missing", "failed", "from60", "from70", "from85", "ABSENT", "DEFERRED").contains(filter)) {
             throw ValidationEx.field("filter", filter, "请选择有效的成绩范围");
         }
-        ScoreMapper.Progress progress = scoreMapper.progress(groupId, query, filter);
+        boolean core = teachingPolicy.coreTeaching();
+        ScoreMapper.Progress progress = scoreMapper.progress(groupId, query, filter, core);
         boolean narrowed = query != null || !"all".equals(filter);
-        var whole = narrowed ? scoreMapper.progress(groupId, null, "all") : progress;
+        var whole = narrowed ? scoreMapper.progress(groupId, null, "all", core) : progress;
         int total = progress.total();
         // 页码夹到 [1, 总页数]，避免出现「第 99 / 2 页」这种自相矛盾的分页条
         int maxPage = Math.max(1, (total + size - 1) / size);
         int currentPage = page == null || page < 1 ? 1 : Math.min(page, maxPage);
         int offset = (currentPage - 1) * size;
 
-        List<ScoreCell> scores = scoreMapper.findByGroup(groupId, query, filter, size, offset).stream()
+        List<ScoreCell> scores = scoreMapper.findByGroup(groupId, query, filter, size, offset, core).stream()
                 .map(row -> new ScoreCell(row.getStudentId(), row.getSno(), row.getName(), row.getScore(),
                         row.getFeedback(), row.getFeedbackVersion(), row.getExamState()))
                 .toList();
@@ -129,6 +132,11 @@ public class ScoresheetService {
         body.put("classTotal", roster.members());
         if (roster.incomplete()) body.put("rosterIssue", GradeRoster.MESSAGE);
         body.put("classRecorded", whole.recorded());
+        // Query the whole class so filters and page boundaries cannot hide an approved deferral.
+        if (core && "DRAFT".equals(sheet.getStatus()) && whole.recorded() < roster.members()
+                && !publication.deferred(sheet.getScoresheetId(), false).isEmpty()) {
+            body.put("publicationHold", DEFER_HOLD);
+        }
         body.put("recorded", progress.recorded());
         if (whole.firstMissing() > 0) {
             body.put("firstMissingPage", (whole.firstMissing() - 1) / size + 1);
@@ -193,7 +201,8 @@ public class ScoresheetService {
         var deferred = publication.deferred(sheet.getScoresheetId(),false);
         if (inputs.stream().anyMatch(input -> !input.invalidFormat() && input.score() != null
                 && input.studentId() != null && deferred.contains(input.studentId())))
-            throw ApiException.of(HttpStatus.CONFLICT,"DEFER_APPROVED","已批准缓考，请保留缓考状态，公布后通过缓考核分办理");
+            throw ApiException.of(HttpStatus.CONFLICT, "DEFER_APPROVED", teachingPolicy.coreTeaching()
+                    ? DEFER_HOLD : "已批准缓考，请保留缓考状态，公布后通过缓考核分办理");
         var seen = validateScoreRows(inputs, latestById);
 
         boolean wholeClass = saveComponents == null && teachingPolicy.coreTeaching();
@@ -282,13 +291,15 @@ public class ScoresheetService {
         for (int index = 0; index < all.size(); index++) {
             ScoreRow row = all.get(index);
             if (row.getScore() == null) {
-                if (exempt.contains(row.getStudentId())) continue;
+                // A classroom confirmation is irreversible, including after an extended draft is reopened.
+                if (!teachingPolicy.coreTeaching() && exempt.contains(row.getStudentId())) continue;
                 Map<String, Object> item = new LinkedHashMap<>();
                 // Both full validation and paged reads use ORDER BY st.sno.
                 item.put("position", index + 1);
                 item.put("studentId", row.getStudentId());
                 item.put("sno", row.getSno());
                 item.put("name", row.getName());
+                if (row.getExamState() != null) item.put("examState", row.getExamState());
                 notRecorded.add(item);
             } else if (scoreError(row.getScore()) != null) {
                 var item = FieldErrors.scoreRow(row.getStudentId(), row.getSno(), row.getName(),
@@ -304,7 +315,9 @@ public class ScoresheetService {
             details.put("invalid", invalid);
             details.put("scannedPages", scannedPages(all.size()));
             throw ApiException.withDetails(HttpStatus.CONFLICT, "INCOMPLETE_SHEET",
-                    "本班仍有未录入或非法的分数，整班不公布", details);
+                    teachingPolicy.coreTeaching() && !exempt.isEmpty()
+                            ? "本班仍有空分。基础教学模式公布后永久只读，请先核实缺考或缓考记录，保留草稿。"
+                            : "本班仍有未录入或非法的分数，整班不公布", details);
         }
 
         LocalDateTime now = Times.now();
@@ -406,7 +419,7 @@ public class ScoresheetService {
     }
 
     private Map<String, Object> courseStats(String courseId) {
-        CourseListRow stat = courseMapper.findStatById(courseId);
+        CourseListRow stat = courseMapper.findStatById(courseId, teachingPolicy.coreTeaching());
         Map<String, Object> stats = new LinkedHashMap<>();
         stats.put("totalStudents", stat == null || stat.getTotalStudents() == null
                 ? 0 : stat.getTotalStudents());

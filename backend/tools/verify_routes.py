@@ -21,6 +21,7 @@ class NoRedirect(HTTPRedirectHandler):
 
 def discover(mappings):
     routes = {}
+    identities = {}
     for context in mappings["contexts"].values():
         for servlet in context["mappings"]["dispatcherServlets"].values():
             for item in servlet:
@@ -34,7 +35,12 @@ def discover(mappings):
                     raise ValueError(f"Unbounded controller mapping in {name}")
                 for pattern in mapping["patterns"]:
                     for method in mapping["methods"]:
-                        routes[method, pattern] = name.rsplit(".", 1)[1] + "#" + handler["name"]
+                        key = method, pattern
+                        identity = name, handler["name"], handler.get("descriptor")
+                        if key in identities and identities[key] != identity:
+                            raise ValueError(f"Different handlers share {method} {pattern}")
+                        identities[key] = identity
+                        routes[key] = name.rsplit(".", 1)[1] + "#" + handler["name"]
     if not routes:
         raise ValueError("No application routes found")
     return routes
@@ -79,7 +85,11 @@ class Audit:
             if response.status != expected:
                 raise AssertionError(f"{self.scenario} {method} {key[1]} HTTP {response.status}, expected {expected}")
             if expected >= 400:
-                return None
+                error = json.load(response)
+                if (not isinstance(error, dict) or error.get("code") != expected
+                        or not error.get("error") or "data" in error):
+                    raise AssertionError(f"Invalid rejection on {method} {key[1]}")
+                return error
             if response.headers.get_content_type() == "text/csv":
                 result = response.read().decode("utf-8-sig")
             else:
@@ -261,9 +271,15 @@ def grades(a):
     assert saved["version"] == version + 1
     items = call("GET", "/student/courses", student)["items"]
     assert next(c for c in items if c["courseId"] == "crs_01")["score"] is None
-    call("POST", sheet + "/confirm", teacher, expected=400)
-    call("POST", sheet + "/confirm?version=" + str(version), teacher, expected=409)
-    assert not call("GET", sheet, teacher)["locked"]
+    missing = call("POST", sheet + "/confirm", teacher, expected=400)
+    assert missing["error"] == "VALIDATION_FAILED" and missing["fieldErrors"][0]["field"] == "version"
+    stale = call("POST", sheet + "/confirm?version=" + str(version), teacher, expected=409)
+    assert stale["error"] == "STALE_VERSION"
+    assert (stale["yourVersion"], stale["currentVersion"]) == (version, saved["version"])
+    draft = call("GET", sheet, teacher)
+    assert not draft["locked"] and draft["version"] == saved["version"]
+    assert next(c for c in call("GET", "/student/courses", student)["items"]
+                if c["courseId"] == "crs_01")["score"] is None
     assert call("POST", sheet + "/confirm?version=" + str(saved["version"]), teacher)["locked"]
     call("PUT", sheet + "/feedback/stu_0101", teacher, {"version": 0, "note": "实验记录完整"})
     items = call("GET", "/student/courses", student)["items"]
@@ -496,6 +512,7 @@ def report(audit, jar_hash, database="临时 H2 教学库"):
         "教务扩容并拒绝过期提交后，换班成功，原班按序递补。逐个账号重新读取名册。",
         f"- 错开时段实测 {audit.cases} 组，均保留最近可行项且与逐分钟枚举的最佳覆盖及调整量一致。"
         f"其中 {audit.improved} 组比仅按距离排序覆盖更多不同分钟。以上为同一课表下不同起点与时长的教学样例。",
+        "- 缺版本和持有旧版本的公布请求分别核对版本字段、业务码与当前版本，拒绝后仍为原草稿，学生重查仍不可见。",
         "- 缓考学生的补考申请被驳回后，学生成绩单、历史版本、学习进度、教师成绩册版本和导出内容均保持原样。",
         "",
         f"在独立 JVM 和{database}上，按 Spring 运行时的应用控制器映射枚举 HTTP 方法和路径。"
@@ -620,7 +637,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--jar", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--mapping-output", type=Path,
+                        help="Write discovered application mappings for offline comparison")
     args = parser.parse_args()
+    if args.mapping_output and args.output.resolve() == args.mapping_output.resolve():
+        parser.error("The report and mapping paths must differ")
     jar = args.jar.resolve(strict=True)
     assert_runtime_fixture_free(jar)
     digest = hashlib.sha256(jar.read_bytes()).hexdigest()
@@ -633,6 +654,17 @@ def main():
     summary = report(audit, digest)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(summary, encoding="utf-8")
+    if args.mapping_output:
+        mappings = {
+            "jar": digest,
+            "script": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+            "routes": [[method, path, audit.routes[method, path]]
+                       for method, path in sorted(audit.routes)],
+        }
+        args.mapping_output.parent.mkdir(parents=True, exist_ok=True)
+        with args.mapping_output.open("x", encoding="utf-8") as out:
+            json.dump(mappings, out, indent=2)
+            out.write("\n")
 
 
 if __name__ == "__main__":

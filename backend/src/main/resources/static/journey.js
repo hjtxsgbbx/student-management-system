@@ -58,6 +58,13 @@ const PageMotion = (() => {
     return water;
   }
 
+  // The office rail gives its longer label a wider touch area on narrow phones.
+  function berthFor(rail, link) {
+    const bar = rail.getBoundingClientRect();
+    const box = link.getBoundingClientRect();
+    return ((box.left + box.width / 2 - bar.left) / bar.width * 100).toFixed(4) + '%';
+  }
+
   function moor(rail) {
     const links = [...rail.querySelectorAll(':scope > :is(a,button)')];
     const index = links.findIndex(link => link.matches('[aria-current=page]'));
@@ -71,8 +78,8 @@ const PageMotion = (() => {
     if (!existing) rivers.set(Store.me, water);
     rail.append(water);
     const boat = water.querySelector('.rail-boat');
-    const berth = (index + .5) / links.length * 100 + '%';
-    if (boat.style.left === berth) return;
+    const berth = berthFor(rail, links[index]);
+    if (Math.abs(parseFloat(boat.style.left) - parseFloat(berth)) < .001) return;
 
     // Read the live position before cancelling, so a quick reversal never
     // jumps to the previous destination. Only accepted routes call bindRail.
@@ -134,12 +141,17 @@ const PageMotion = (() => {
       child.style.removeProperty('--push');
     }
   }
-  function resetRail() {
+  function resetRail(event) {
     cancelMove();
     previousRail = null;
     const water = rivers.get(Store.me);
     for (const effect of water?.getAnimations?.({subtree:true}) || []) effect.cancel();
-    releaseRail(document.querySelector(railSelector));
+    const rail = document.querySelector(railSelector);
+    releaseRail(rail);
+    if (event?.type === 'resize' && water?.isConnected && bottomBar.matches) {
+      const link = rail?.querySelector('[aria-current=page]');
+      if (link) water.querySelector('.rail-boat').style.left = berthFor(rail, link);
+    }
   }
   window.addEventListener('blur', resetRail);
   for (const event of ['folio:motion','visibilitychange','resize','pagehide']) {
@@ -387,7 +399,7 @@ const PageMotion = (() => {
 
   function local(key, paint) {
     clear();
-    return run(location.hash, paint, Enterprise.scope(), key);
+    return run(routeHash(), paint, Enterprise.scope(), key);
   }
 
   return {run, local, bindShell};

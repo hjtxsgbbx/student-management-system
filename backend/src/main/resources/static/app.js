@@ -32,7 +32,7 @@ function resetClientSession() {
 
 // Use the verified identity for sign-in, registration and session changes in another tab.
 function openHome(role) {
-  go(role === 'ADMIN' ? '#/campus/home' : role === 'TEACHER' ? '#/teacher/dashboard' : '#/student/grades');
+  go('#' + homePaths[role]);
 }
 
 async function completeAuthentication(result, view) {
@@ -47,9 +47,13 @@ async function completeAuthentication(result, view) {
     if (!identity.current()) return;
     if (!me || !['TEACHER','STUDENT','ADMIN'].includes(me.role) || !Array.isArray(me.navigation)) throw new Error('服务未返回有效账号，请重新登录。');
     if (me.role !== result.user.role || me.userId !== result.user.userId) throw new Error('登录账号已改变，请刷新页面。');
+    if (me.coreTeaching && result.redirectTo !== homePaths[me.role]) {
+      throw new Error('登录入口和账号身份不一致，请重新登录。');
+    }
     Store.me = me;
     sessionEvents?.postMessage('opened');
-    openHome(me.role);
+    if (me.coreTeaching) go('#' + result.redirectTo);
+    else openHome(me.role);
   } catch (error) {
     if (!identity.current()) return;
     resetClientSession();
@@ -134,6 +138,7 @@ function bindShell() {
   if (shell.classList.contains('scholar')) Daybook.updateInbox();
   Chapters.bind(shell);
   if (shell.classList.contains('staff')) Staff.bind(shell);
+  shell.querySelector('[data-reader-account]')?.addEventListener('click', Enterprise.readerAccount);
   shell.querySelector('.skip-link').onclick = e => { e.preventDefault(); shell.querySelector('main').focus(); };
   shell.querySelectorAll('[data-nav]').forEach(btn => { btn.onclick = () => go(btn.dataset.nav); });
   shell.querySelector('[data-logout]').onclick = async () => {
@@ -193,8 +198,7 @@ function errorState(err, retryActionId) {
   <div class="empty">
     <div class="brick" style="color:var(--bad-fg)">${ICON.alert}</div>
     <h4>读取失败</h4>
-    <p role="alert">${esc(err.message || '服务暂时不可用')}${
-      err.error && err.error!=='ERROR' ? `<br><span class="err-code">${esc(err.error)}</span>` : ''}</p>
+    <p role="alert">${esc(err.message || '服务暂时不可用')}${errorReference(err)}</p>
     <button class="btn" id="${retryActionId}">重试</button>
   </div>`;
 }
@@ -328,7 +332,7 @@ function renderLogin() {
     const retry = logoutNotice.querySelector('button');
     if (retry) retry.disabled = busy;
   }
-  function fieldErr(msg) { return `<div class="login-err">${ICON.alert}<div>${esc(msg)}</div></div>`; }
+  function fieldErr(msg, error) { return `<div class="login-err">${ICON.alert}<div>${esc(msg)}${errorReference(error)}</div></div>`; }
   if (state.retryLogout) {
     // Editing credentials must not dismiss a still-unconfirmed sign-out.
     logoutNotice.innerHTML = fieldErr(state.securityNotice);
@@ -362,7 +366,7 @@ function renderLogin() {
         passEl.value = ''; passEl.classList.add('invalid'); passEl.setAttribute('aria-invalid','true');
         root.querySelectorAll('.demo-roles button').forEach(button => button.setAttribute('aria-pressed','false'));
         errBox.innerHTML = fieldErr('登录名或口令不正确'); passEl.focus();
-      } else errBox.innerHTML = fieldErr(error.message || '登录失败，请重试。');
+      } else errBox.innerHTML = fieldErr(error.message || '登录失败，请重试。', error);
     }
   };
   root.querySelector('#eye').onclick = event => {
@@ -635,7 +639,7 @@ async function renderWorkspace(courseId) {
       // Removing the last member deletes the group. A later admission creates a new ID.
       ws.groupId = null;
       ws.page = 1;
-      const [path, query] = location.hash.split('?');
+      const [path, query] = routeHash().split('?');
       const params = new URLSearchParams(query);
       params.delete('group');
       history.replaceState(history.state, '', path + (params.size ? '?' + params : ''));
@@ -776,7 +780,7 @@ function switchWorkspace(tab, group = ws.groupId) {
   const query = new URLSearchParams();
   if (tab === 'members') query.set('view', tab);
   if (group) query.set('group', group);
-  history.replaceState(history.state, '', location.hash.split('?')[0] + '?' + query);
+  history.replaceState(history.state, '', routeHash().split('?')[0] + '?' + query);
   return PageMotion.local(tab, () => tab === 'members' ? renderMembersTab() : renderWorkspace(ws.courseId));
 }
 
@@ -807,6 +811,7 @@ function renderScoresTab() {
   const d = ws.data;
   const sheet = ws.sheet;
   const scores = sheet.scores || [];
+  const activeClass = d.groups?.find(group => group.groupId === ws.groupId);
 
   function publishedActions(row) {
     const target = new URLSearchParams({sheet:sheet.scoresheetId,student:row.studentId});
@@ -836,7 +841,7 @@ function renderScoresTab() {
       <tr class="row-hover" data-row>
         <td class="mono">${esc(r.sno)}</td>
         <td><span class="sheet-name">${esc(r.name)}</span>
-          ${ws.locked ? `<button type="button" class="expand-score" aria-expanded="false" aria-label="${esc(r.name)}的学号${esc(r.sno)}与成绩操作">${esc(r.name)}</button>` : ''}</td>
+          ${ws.locked ? `<button type="button" class="expand-score" aria-expanded="false" aria-label="${esc(r.name)}的学号${esc(r.sno)}与成绩操作"><span>${esc(r.name)}</span><span aria-hidden="true" class="locked-number">${esc(r.sno)}</span></button>` : ''}</td>
         <td>${cell}</td>
         <td class="record-state">${ScoreEditor.statusChip(r.score, r.examState)}</td>
         ${ws.locked ? publishedActions(r) : ''}
@@ -845,7 +850,7 @@ function renderScoresTab() {
 
   const weightsLink = `#/campus/weights?sheet=${encodeURIComponent(sheet.scoresheetId)}`;
   const lockedNotice = ws.locked
-    ? `<div class="notice neutral published-notice">${ICON.lock}<div><b>成绩已公布</b> · ${esc(
+    ? `<div class="notice neutral published-notice" role="status" tabindex="-1">${ICON.lock}<div><b>成绩已公布</b> · ${esc(
         sheet.confirmedAt ? sheet.confirmedAt.replace('T', ' ').slice(0, 16) : '')}
         <div><span class="sr-only">原成绩单已锁定。</span>${Store.me.coreTeaching
           ? '本班分数永久只读。填写评语不会改变成绩。'
@@ -868,14 +873,18 @@ function renderScoresTab() {
       <button class="btn ghost" type="button" id="jump-scores" aria-controls="score-table">跳至成绩表</button>`,
     body: `${pageIntro('课程工作台',d.name,`${d.code} · ${d.memberTotal} 名成员`)}${tabBar}
       ${lockedNotice}
+      ${sheet.publicationHold ? `<div class="notice warn" role="status" id="publication-hold">${esc(sheet.publicationHold)}</div>` : ''}
       ${sheet.rosterIssue ? `<div class="notice warn" role="alert">${esc(sheet.rosterIssue)}</div>` : ''}
       <div class="sheet-calendar" role="status"></div>
       <div class="sheet-tools">
-        <select class="input" id="group-select" aria-label="班级分组" style="width:240px">
-          ${(d.groups || []).map(g => `<option value="${esc(g.groupId)}" ${g.groupId === ws.groupId ? 'selected' : ''}>${esc(g.className)}</option>`).join('')}
-        </select>
+        <div class="sheet-group">
+          <span class="sheet-group-name" aria-hidden="true">${esc(activeClass?.className || '选择班级')}</span>
+          <select class="input" id="group-select" aria-label="班级分组" style="width:240px">
+            ${(d.groups || []).map(g => `<option value="${esc(g.groupId)}" ${g.groupId === ws.groupId ? 'selected' : ''}>${esc(g.className)}</option>`).join('')}
+          </select>
+        </div>
         <div class="sheet-version">
-          ${ws.locked ? '<span class="chip ok"><span>已确认 · </span>已公布</span>' : '<span class="chip warn">草稿<span> · 未确认</span></span>'}
+          ${ws.locked ? '<span class="chip ok"><span>已确认 · </span>已公布</span>' : '<span class="chip warn">草稿<span> · 未确认</span><span class="draft-audience"> · 学生不可见</span></span>'}
           <div class="grow"></div>
           <span class="muted"><span>版本 </span>v${sheet.version}</span>
         </div>
@@ -888,7 +897,7 @@ function renderScoresTab() {
       <div class="panel sheet-panel"><div class="panel-head"><h3>班级成绩册</h3>
         <button type="button" class="btn ghost" id="sheet-filters" aria-controls="page-tallies page-review" aria-expanded="false">查找筛选</button>
         <div class="spacer"></div>
-        <button class="btn ghost" id="toggle-analysis" aria-expanded="false" aria-controls="sheet-analysis">${glyph('chart-no-axes-column-increasing')}本页分析</button>
+        <button class="btn ghost" id="toggle-analysis" aria-label="本页分析" aria-expanded="false" aria-controls="sheet-analysis">${glyph('chart-no-axes-column-increasing')}<span><span class="analysis-scope">本页</span>分析</span></button>
         ${sheet.componentMode ? `<a class="btn ghost" href="${weightsLink}">${ws.locked ? '查看分项' : '编辑分项'}</a>`
           : ws.locked ? '' : `<button class="btn ghost" id="paste-scores">${glyph('clipboard-list')}粘贴录分</button>`}</div>
         ${ScoreEditor.progress()}
@@ -908,8 +917,8 @@ function renderScoresTab() {
     footRight: ws.locked
       ? '<span class="chip neutral">分数已锁定 · 评语可编辑</span>'
       : sheet.componentMode ? `<a class="btn primary" href="${weightsLink}">前往分项计分</a>`
-      : `<span id="draft-indicator" role="status"></span><button class="btn ghost" id="ws-save">${glyph('notebook-pen')}暂存草稿</button>
-         <button class="btn" id="ws-confirm" ${sheet.rosterIssue ? 'disabled' : ''}>${glyph('file-check-2')}最终确认</button>`
+          : `<span id="draft-indicator" role="status"></span><button class="btn ghost" id="ws-save">${glyph('notebook-pen')}<span class="save-label">暂存草稿</span><span class="review-label">核对差异</span></button>
+         <button class="btn" id="ws-confirm" ${sheet.rosterIssue || sheet.publicationHold ? 'disabled' : ''} ${sheet.publicationHold ? 'aria-describedby="publication-hold"' : ''}>${glyph('file-check-2')}最终确认</button>`
   });
   bindShell();
   bindSideGroups();
@@ -956,7 +965,7 @@ function bindWorkspaceActions() {
 function reviewPublication() {
   const msg = document.getElementById('ws-msg');
   if (ScoreEditor.needsCheck(ws.sheet)) {
-    const button = msg.querySelector('#check-draft');
+    const button = document.getElementById('check-draft');
     if (button) { button.focus(); button.scrollIntoView({block:'nearest'}); }
     else saveDraft();
     return;
@@ -1010,18 +1019,19 @@ async function saveDraft(version = ws.sheet.version, excluded = null) {
       ScoreEditor.saveRequest(version, scores, submitted));
     if (!view.current() || !msg.isConnected) return;
     if (!Number.isInteger(res?.version) || res.version !== version + 1) {
-      return ScoreEditor.uncertain(msg, version, submitted);
+      return ScoreEditor.uncertain(msg, version, submitted, null, {error:'RECEIPT_MISMATCH'});
     }
     // Only applySheet can install a version together with the rows it describes.
     // A cancelled navigation during read-back must leave the old version intact.
     const {data, error} = await requestSheet(view);
     if (!view.current() || !msg.isConnected || sheet !== ws.sheet) return;
-    if (error) return ScoreEditor.uncertain(msg,version,submitted);
+    if (error) return ScoreEditor.uncertain(msg,version,submitted,null,error);
     try {
       await ScoreEditor.verifySave(view,sheet,data,res.version,submitted);
-    } catch {
+    } catch (error) {
       if (view.current() && msg.isConnected && sheet === ws.sheet) {
-        ScoreEditor.uncertain(msg,version,submitted,'已收到暂存回执，暂时无法核实学生和分数。输入已保留，请先核对。');
+        ScoreEditor.uncertain(msg,version,submitted,'已收到暂存回执，暂时无法核实学生和分数。输入已保留，请先核对。',
+          error instanceof ApiError ? error : {error:'RECEIPT_MISMATCH'});
       }
       return;
     }
@@ -1047,8 +1057,8 @@ async function saveDraft(version = ws.sheet.version, excluded = null) {
       msg.innerHTML = `<div class="notice neutral">${ICON.lock}<div>${esc(e.message)}（只读，未写入任何数据）</div></div>`;
       return;
     }
-    if (sent && (e.body?.uncertain || e.status >= 500)) return ScoreEditor.uncertain(msg, version, submitted);
-    msg.innerHTML = `<div class="notice bad">${ICON.alert}<div>暂存失败：${esc(e.message)}<br>
+    if (sent && (e.body?.uncertain || e.status >= 500)) return ScoreEditor.uncertain(msg,version,submitted,null,e);
+    msg.innerHTML = `<div class="notice bad">${ICON.alert}<div>暂存失败：${esc(e.message)}${errorReference(e)}<br>
       <span class="muted">输入仍保留在页面上。</span></div></div>`;
     msg.scrollIntoView({block:'nearest'});
   } finally {
@@ -1078,8 +1088,16 @@ async function confirmSheet() {
       `/api/teacher/courses/${encodeURIComponent(ws.courseId)}/scoresheets/${encodeURIComponent(ws.groupId)}/confirm?version=${ws.sheet.version}`);
     if (result?.status !== 'CONFIRMED' || result.locked !== true) throw new Error('公布结果未能核实，请刷新后核对。');
     if (!view.current() || !msg.isConnected) return;
-    toast('已最终确认，整班转为只读');
-    await loadSheet();
+    // A toast would cover the first rows on small screens. Use the persistent
+    // receipt for this group, and distinguish a failed read from a failed write.
+    const course = ws.courseId, group = ws.groupId;
+    const refreshed = await loadSheet();
+    if (course !== ws.courseId || group !== ws.groupId || ws.tab !== 'scores') return;
+    if (refreshed && ws.locked) {
+      app.querySelector('.published-notice')?.focus();
+    } else if (app.querySelector('#retry-sheet')) {
+      toast('成绩已公布，读取名册失败。请重试查看。');
+    }
   } catch (e) {
     if (btn.isConnected) {
       restore();
@@ -2189,6 +2207,7 @@ function courseIdFromRoute(raw, fallback) {
 // On a cancelled hash navigation, return to the existing entry. Replacing the
 // target URL instead would leave two identical entries or overwrite the prior page.
 let activeEntry = null;
+let routedPath = location.pathname;
 let restoringShell = null;
 let pendingLeave = null;
 function currentEntry() {
@@ -2231,25 +2250,27 @@ function waitForProtectedRoute(view) {
   return new Promise(resolve => {
     const finish = () => {
       window.removeEventListener('hashchange', check);
+      window.removeEventListener('popstate', check);
       document.removeEventListener('folio:route-start', finish);
       clearTimeout(timer);
       resolve();
     };
     const check = () => {
-      if (view.route === location.hash || !shell.isConnected) finish();
+      if (view.route === routeHash() || !shell.isConnected) finish();
     };
     // If the browser ignores a traversal, keep the original view and its
     // receipt together. Never restore an old URL after a session or view change.
     let timer = setTimeout(function recover() {
       if (shell.isConnected && view.token === Store.token && view.route === shell.dataset.route &&
-          view.route !== location.hash) {
+          view.route !== routeHash()) {
         // Never decide on behalf of someone still reading the discard prompt.
         if (pendingLeave?.shell === shell) {
           timer = setTimeout(recover, 5000);
           return;
         }
         if (campusWriting() || restoringShell === shell) {
-          history.replaceState(history.state, '', view.route);
+          history.replaceState(history.state, '', '/' + view.route);
+          routedPath = location.pathname;
           activeEntry = currentEntry();
           restoringShell = null;
         }
@@ -2257,12 +2278,19 @@ function waitForProtectedRoute(view) {
       finish();
     }, 5000);
     window.addEventListener('hashchange', check);
+    window.addEventListener('popstate', check);
     document.addEventListener('folio:route-start', finish, {once:true});
   });
 }
 
 async function render(options) {
-  const requestedHash = location.hash;
+  // A fragment link from a bookmarked page must still resolve to the original
+  // root route. Replace this entry without adding an extra Back step.
+  if (location.hash && isClassroomPath(location.pathname)) {
+    history.replaceState(history.state, '', '/' + location.hash);
+  }
+  routedPath = location.pathname;
+  const requestedHash = routeHash();
   const hash = requestedHash || '#/login';
   const shell = app.querySelector('.shell');
   const previous = shell?.dataset.route;
@@ -2296,7 +2324,7 @@ async function render(options) {
       const leave = await answer;
       if (pendingLeave !== check) return;
       pendingLeave = null;
-      if (location.hash !== requestedHash || !shell.isConnected) return;
+      if (routeHash() !== requestedHash || !shell.isConnected) return;
       if (!leave) {
         restoreHistory(shell, entry);
         return;
@@ -2343,6 +2371,12 @@ async function renderPage(hash, routeView) {
 
   if (!routeView.current()) return;
   const me = Store.me;
+  const landing = homePaths[me.role];
+  if (me.coreTeaching && isClassroomPath(landing) && hash === '#' + landing &&
+      (location.pathname !== landing || location.hash || location.search)) {
+    history.replaceState(history.state, '', landing);
+    routedPath = location.pathname;
+  }
   const bundle = me.role!=='STUDENT' ? 'staff' : me.coreTeaching ? 'basicReader' : 'reader';
   try {
     if (!readyWorkspaces.has(bundle)) {
@@ -2363,7 +2397,16 @@ async function renderPage(hash, routeView) {
   }
   if (!routeView.current()) return;
   FolioLive.start();
-  if (hash === '#/account/security') { return Enterprise.security(); }
+  if (hash === '#/account/security') {
+    if (me.role !== 'STUDENT' || !me.coreTeaching) return Enterprise.security();
+    // Old bookmarks still open account controls, within the single classroom view.
+    history.replaceState(history.state, '', homePaths.STUDENT);
+    routedPath = location.pathname;
+    const reader = Enterprise.scope();
+    await StudentCatalog.render();
+    if (reader.current()) return Enterprise.readerAccount();
+    return;
+  }
   if (me.role === 'STUDENT' && me.coreTeaching && hash.split('?')[0] !== '#/student/grades') {
     go('#/student/grades');
     return;
@@ -2436,6 +2479,11 @@ sessionEvents?.addEventListener('message', event => {
   if (event.data === 'closed') { go('#/login'); return; }
   // No credentials are sent between tabs. Resolve identity again from the cookie.
   go('#/');
+});
+// A history traversal across different pathnames emits popstate without a
+// hashchange. A normal fragment click can emit both, so handle it only once.
+window.addEventListener('popstate', () => {
+  if (location.pathname !== routedPath) render();
 });
 window.addEventListener('hashchange', render);
 render();

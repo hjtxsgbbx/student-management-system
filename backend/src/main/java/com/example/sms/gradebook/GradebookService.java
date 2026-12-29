@@ -6,6 +6,7 @@ import com.example.sms.common.ApiException;
 import com.example.sms.common.Times;
 import com.example.sms.common.ValidationEx;
 import com.example.sms.course.CourseService;
+import com.example.sms.course.TeachingPolicy;
 import com.example.sms.domain.ScoreRow;
 import com.example.sms.domain.Scoresheet;
 import com.example.sms.mapper.GradebookMapper;
@@ -24,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class GradebookService {
     private final LiveUpdates live;
     private final GradebookMapper book;
+    private final TeachingPolicy teachingPolicy;
     private final CourseService courses;
     private final ScoresheetMapper sheets;
     private final ScoreMapper scores;
@@ -31,7 +33,9 @@ public class GradebookService {
     private final org.springframework.jdbc.core.JdbcTemplate db;
 
     public GradebookService(GradebookMapper book, CourseService courses, ScoresheetMapper sheets,
-                            ScoreMapper scores, GradeAuditRecorder audit, org.springframework.jdbc.core.JdbcTemplate db, LiveUpdates live) {
+                            ScoreMapper scores, GradeAuditRecorder audit, org.springframework.jdbc.core.JdbcTemplate db,
+                            LiveUpdates live, TeachingPolicy teachingPolicy) {
+        this.teachingPolicy = teachingPolicy;
         this.db=db;
         this.live=live;
         this.book = book;
@@ -42,7 +46,7 @@ public class GradebookService {
     }
 
     @Transactional(readOnly = true)
-    public List<GroupSummary> board(String teacher) { return book.findGroups(teacher); }
+    public List<GroupSummary> board(String teacher) { return book.findGroups(teacher, teachingPolicy.coreTeaching()); }
 
     private Scoresheet publishedSheet(String teacher, String courseId, String groupId) {
         return publishedSheet(teacher, courseId, groupId, false);

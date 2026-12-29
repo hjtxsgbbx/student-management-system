@@ -11,7 +11,18 @@ import zipfile
 
 BACKEND = Path(__file__).resolve().parents[1]
 JAR = Path(os.environ.get('SMS_TEST_JAR', BACKEND / 'target/student-management-system-1.0.0.jar'))
+# On Windows, sharing one Chrome or Chromium process across the import and
+# two-window tests can leave it running after the last context has closed.
+# Keep the database and server lifetime independent of the browser lifetime.
+BROWSER_SCOPE = (
+    'function' if os.name == 'nt' and os.environ.get('SMS_BROWSER_CHANNEL') in {'chrome', 'chromium'}
+    else 'module'
+)
 TEST_JVM_OPTIONS = ('-Xms32m', '-Xmx512m', '-XX:+UseSerialGC')
+# Only short-lived UI servers use this profile. Keep JUnit, demos, MySQL and
+# throughput measurements on the regular JVM. Never take raw JVM flags from the host.
+_COMPACT_UI_OPTIONS = ('-Xms32m', '-Xmx256m', '-XX:+UseSerialGC',
+                       '-XX:TieredStopAtLevel=1', '-XX:ActiveProcessorCount=2')
 
 
 TEST_RESOURCES = BACKEND / 'src/test/resources'
@@ -69,11 +80,14 @@ def test_server(*args, env=None, jar=JAR, verification_fixture=False):
         if args:
             raise ValueError('Verification mode disallows custom server arguments')
         args = fixture_args()
+    ui_fixture = ('--spring.profiles.active=h2,verification' in args and
+                  '--spring.sql.init.data-locations=' + FIXTURE.as_uri() in args)
+    options = _COMPACT_UI_OPTIONS if ui_fixture and env.get('SMS_UI_COMPACT') == '1' else TEST_JVM_OPTIONS
     # Let the OS remove the log when the final handle closes, including on
     # Windows where JVM termination can precede release of inherited handles.
     with tempfile.NamedTemporaryFile(prefix='sms-test-', suffix='.log', dir=jar.parent) as output, \
             open(output.name, 'rb', opener=_open_log_reader) as log:
-        proc = subprocess.Popen(['java', *TEST_JVM_OPTIONS, '-jar', str(jar), *args, '--server.address=127.0.0.1', '--server.port=0'],
+        proc = subprocess.Popen(['java', *options, '-jar', str(jar), *args, '--server.address=127.0.0.1', '--server.port=0'],
                                 cwd=BACKEND, env=env, stdout=output, stderr=subprocess.STDOUT)
         try:
             buf = b''

@@ -6,7 +6,7 @@
     <!--
       三项统计口径（BR13 / S22）：
         totalStudents = 课程实际成员数
-        notRecorded   = 尚无分数、缺考或缓考记录的成员数
+        notRecorded   = 课堂模式下所有空分。扩展模式排除已登记的缺考与缓考。
         failed        = 已填且 < 60 的成员数（含草稿）
       m.student_id IS NOT NULL 这个条件是必需的：课程一个成员都没有时，
       LEFT JOIN 仍会产出一行空行，不排除的话「未录入」会被算成 1。
@@ -15,7 +15,8 @@
         c.course_id, COALESCE(o.subject_code, c.code) AS code, c.code AS section_code, p.title AS term_title,
         c.name, c.cover_key, c.cover_revision, c.owner_teacher_id, t.name AS owner_name, c.created_at,
         COUNT(m.student_id) AS total_students,
-        COALESCE(SUM(CASE WHEN m.student_id IS NOT NULL AND s.score IS NULL AND rc.exam_state IS NULL THEN 1 ELSE 0 END), 0)
+        COALESCE(SUM(CASE WHEN m.student_id IS NOT NULL
+                          AND <include refid="com.example.sms.mapper.ScoreMapper.missingScore"/> THEN 1 ELSE 0 END), 0)
             AS not_recorded,
         COALESCE(SUM(CASE WHEN s.score IS NOT NULL AND s.score &lt; 60 THEN 1 ELSE 0 END), 0)
             AS failed

@@ -63,7 +63,6 @@ def static_asset(path):
         return None
     if asset.name == 'index.html':
         html = asset.read_text(encoding='utf-8')
-        assert 'data-style="board-studio.css?' in html, 'Production index must wire the board stylesheet'
         return html, 'text/html'
     return asset.read_bytes(), mimetypes.guess_type(str(asset))[0] or 'application/octet-stream'
 
@@ -135,6 +134,11 @@ def navigate(page, url):
 def open_board(page, **query):
     navigate(page, BOARD + ('?' + urlencode(query) if query else ''))
     expect(page.locator('#board-data')).to_be_visible()
+    # Check the resolved stylesheet after the workspace loads, outside the route callback.
+    assert page.evaluate('''() => [...document.styleSheets].some(sheet =>
+        sheet.href && new URL(sheet.href).origin === location.origin &&
+        new URL(sheet.href).pathname === '/board-studio.css' &&
+        !sheet.disabled && sheet.cssRules.length > 0)'''), 'The board stylesheet is missing or inactive'
     expect(page.locator('#board-filter-toggle' if page.viewport_size['width'] <= 670 else '#board-course')).to_be_visible()
     expect(page.locator('#board-data')).not_to_have_attribute('aria-busy', 'true')
 

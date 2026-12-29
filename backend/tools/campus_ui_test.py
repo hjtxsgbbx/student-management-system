@@ -250,7 +250,7 @@ def test_core_manual_keeps_automatic_rows_unchanged(browser):
         page.set_default_timeout(15000)
         page.goto(base + "/#/login")
         login(page, ("teacher01", "123456"))
-        expect(page).to_have_url(base + "/#/teacher/dashboard")
+        expect(page).to_have_url(base + "/teacher/dashboard")
         fixture = create_course(page, 121)
         students = fixture["students"]
         url = base + fixture["url"]
@@ -326,7 +326,7 @@ def test_core_paste_preserves_other_pages_and_rechecks_stale_preview(browser):
         page.set_default_timeout(15000)
         page.goto(base + "/#/login")
         login(page, ("teacher01", "123456"))
-        expect(page).to_have_url(base + "/#/teacher/dashboard")
+        expect(page).to_have_url(base + "/teacher/dashboard")
         fixture = create_course(page, 121)
         students = fixture["students"]
         url = base + fixture["url"]
@@ -410,7 +410,7 @@ def test_select_conflicting_students_individually(browser, core, width):
         other.set_default_timeout(12_000)
         page.goto(base + "/#/login")
         login(page, ("teacher01", "123456"))
-        expect(page).to_have_url(base + "/#/teacher/dashboard")
+        expect(page).to_have_url(base + ("/teacher/dashboard" if core else "/#/teacher/dashboard"))
         sheet = base + "/#/teacher/courses/crs_01?group=grp_01b"
         page.goto(sheet)
         other.goto(sheet)
@@ -601,7 +601,7 @@ def test_core_teaching_first_screen_and_immutable_identity(browser):
         expect(page.locator("#loginName")).to_have_value("teacher01")
         assert sends == ["POST"]
         login(page, ("teacher01", "123456"))
-        expect(page).to_have_url(base + "/#/teacher/dashboard")
+        expect(page).to_have_url(base + "/teacher/dashboard")
         cards = page.locator(".core-entries a")
         expect(cards).to_have_count(2)
         expect(cards.first).to_contain_text("我的课程")
@@ -688,7 +688,7 @@ def test_core_teaching_first_screen_and_immutable_identity(browser):
             student.on("request", lambda req: loads.append(req.url) if "/api/student/" in req.url else None)
             student.goto(base + "/#/login")
             login(student, ("s2026010101", "123456"))
-            expect(student).to_have_url(base + "/#/student/grades")
+            expect(student).to_have_url(base + "/student/grades")
             expect(student.locator(".results-list .student-courses")).to_be_visible()
             expect(student).to_have_title("我的成绩 · 基础教学 · 学序 Folio")
             expect(student.locator(".results-list")).to_contain_text("JavaWeb 应用开发")

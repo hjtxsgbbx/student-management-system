@@ -345,6 +345,29 @@ def test_test_server_uses_bounded_heap_and_serial_gc(monkeypatch, tmp_path, expl
     assert env["SPRING_DATASOURCE_URL"] == supplied["SPRING_DATASOURCE_URL"]
 
 
+@pytest.mark.parametrize("setting,fixture,compact", [
+    ("1", True, True), ("1", False, False), (None, True, False), ("-Xmx8g", True, False)
+])
+def test_compact_ui_jvm_is_opt_in_and_only_for_fixture_servers(monkeypatch, tmp_path, setting, fixture, compact):
+    import local_test_server as server
+
+    launches = []
+
+    def start(command, **kwargs):
+        launches.append(command)
+        kwargs["stdout"].write(b"Tomcat started on port 12345\n")
+        kwargs["stdout"].flush()
+        return SimpleNamespace(poll=lambda: None, terminate=lambda: None, wait=lambda **_kwargs: 0)
+
+    monkeypatch.setattr(server.subprocess, "Popen", start)
+    env = {} if setting is None else {"SMS_UI_COMPACT": setting}
+    with server.test_server(env=env, jar=tmp_path / "unused.jar", verification_fixture=fixture):
+        pass
+    options = launches[0][1:launches[0].index("-jar")]
+    assert options == (["-Xms32m", "-Xmx256m", "-XX:+UseSerialGC", "-XX:TieredStopAtLevel=1",
+                        "-XX:ActiveProcessorCount=2"] if compact else list(server.TEST_JVM_OPTIONS))
+
+
 def test_server_log_is_cleaned_even_if_java_cannot_launch(monkeypatch, tmp_path):
     import local_test_server as server
 

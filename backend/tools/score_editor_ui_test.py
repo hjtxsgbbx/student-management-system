@@ -207,7 +207,8 @@ def test_conflict_preview_preserves_draft_across_retry_and_confirmed_discard(pag
         expect(toggle).to_be_focused()
         expect(toggle).to_have_attribute('aria-expanded', 'true')
         expect(snapshot).to_be_visible()
-        expect(snapshot).to_have_accessible_name('本页最新值')
+        expect(snapshot).to_have_accessible_name(f'本页冲突快照 v{version}')
+        expect(snapshot.locator('thead th').last).to_have_text(f'冲突时 v{version}')
         expect(snapshot.get_by_role('table')).to_have_accessible_name(
             f'冲突时的服务器快照 v{version} · 本页 4 人 · 只读')
         expect(snapshot.locator('#snapshot-version')).to_contain_text(f'v{version}')
@@ -392,6 +393,8 @@ def test_two_reviewers_preserve_unrelated_changes_and_block_stale_publication(pa
             assert page.locator(selector).evaluate('el => el.scrollWidth <= el.clientWidth + 1')
         page.click('#preview-latest')
         expect(page.locator('#snapshot-version')).to_contain_text(f'v{conflict_version}')
+        expect(page.locator('#latest-snapshot')).to_have_accessible_name(f'本页冲突快照 v{conflict_version}')
+        expect(page.locator('#latest-snapshot thead th').last).to_have_text(f'冲突时 v{conflict_version}')
         expect(page.locator('#latest-snapshot tbody tr').first.locator('td').last).to_have_text('61')
         page.click('#keep-mine')
         dialog = page.locator('.decision-dialog')
@@ -431,15 +434,25 @@ def test_two_reviewers_preserve_unrelated_changes_and_block_stale_publication(pa
         dialog.locator('[value=cancel]').click()
         expect(dialog).to_have_count(0)
 
-        def with_addition(version, name):
+        def with_addition(version, name, *, stale_counts=False):
             def respond(route):
                 response = route.fetch()
                 body = response.json()
+                assert body['total'] == body['classTotal'] == 4
                 body.update(version=version, total=5, classTotal=5)
+                if not stale_counts:
+                    # Adding a numeric mark also increments both progress counters.
+                    body['recorded'] += 1
+                    body['classRecorded'] += 1
                 body['scores'].append(dict(studentId='extra', name=name, sno='2099010005', score=50))
                 route.fulfill(response=response, json=body)
             return respond
 
+        steps.append(with_addition(preview_version+1, '新增样本', stale_counts=True))
+        refresh.press('Enter')
+        expect(page.locator('#refresh-status')).to_contain_text('未能读取')
+        expect(version).to_have_count(0)
+        expect(first).to_have_value('81')
         steps.append(with_addition(preview_version+1, '新增样本'))
         refresh.press('Enter')
         expect(version).to_contain_text(f'v{preview_version+1}')

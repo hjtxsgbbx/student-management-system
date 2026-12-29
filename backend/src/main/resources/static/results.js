@@ -68,16 +68,17 @@
   function impactPanel(preview, esc) {
     const {before, after, version} = preview;
     const stateLabel = s => s === 'PENDING' ? '待取得成绩' : label[s];
-    const tile = (item, next) => `<div ${next?'data-after':'data-before'}>
-      <small>${next?'获批后':'当前'} · ${stateLabel(item.status)}</small>
-      <strong>${num(item.earned)} 学分</strong>
+    const column = (item, next) => `<div ${next?'data-after':'data-before'}>
+      <small><b>${next?'获批后':'当前'}</b> · ${stateLabel(item.status)}</small>
+      <strong>${num(item.earned)} <span>学分</span></strong>
       <span>课程绩点 ${item.points == null?'—':Number(item.points).toFixed(2)}</span>
-      <small>${esc(item.termTitle || '暂无计分记录')}${item.score == null?'':' · '+num(item.score)+' 分'}</small></div>`;
+      <small class="rs-basis">${item.score == null?'':'<span>成绩 '+num(item.score)+' 分</span>'}${esc(item.termTitle || '暂无计分记录')}</small>
+      ${next?'<i class="rs-stroke" aria-hidden="true"></i>':''}</div>`;
     const heading = `<div class="rs-impact-title"><b>本门课程的学分变化</b><span>班级成绩册 V${version} 至 V${version+1}</span></div>`;
     if (before.status === 'HISTORY') return heading+'<p>这门历史课程未设置学分，变更不影响学习进度。</p>';
     const delta = after.earned-before.earned;
     const message = delta===0?'已获学分不变':`已获学分${delta>0?'增加':'减少'} ${num(Math.abs(delta))}`;
-    return heading + `<div class="rs-effects">${tile(before,false)}${tile(after,true)}</div>
+    return heading + `<div class="rs-effects">${column(before,false)}${column(after,true)}</div>
       <small>${message}。同代码只计一次，优先采用最近一次通过的开课。</small>`;
   }
 
@@ -107,8 +108,12 @@
         panel.innerHTML = impactPanel(preview,ctx.esc);
         if (['score','earned','status','points'].some(k=>preview.before[k]!==preview.after[k])) {
           const next=panel.querySelector('[data-after]');
-          next?.classList.add('rs-changed');
-          Ink.whenVisible(next,[{opacity:.4},{opacity:1}],240,'version');
+          // The values stay readable throughout the comparison. Only the rule moves.
+          const stroke=next?.querySelector('.rs-stroke');
+          if (stroke) {
+            stroke.classList.add('active');
+            Ink.whenVisible(stroke,[{transform:'scaleX(0)'},{transform:'scaleX(1)'}],240,'version');
+          }
         }
         // A decision for another student can advance this sheet while the
         // reviewer keeps a draft. Display the version just reviewed.
@@ -201,6 +206,23 @@
     const search = root.querySelector('input[type=search]');
     const filter = root.querySelector('select');
     if (admin && params.get('status')==='todo') filter.value='todo';
+    const expandedReplies=new Set();
+    function correspondence(review, index, fold) {
+      if (!review.length) return '';
+      const thread=review.map(r => `<div class="rs-entry rs-exchange">
+        <small><b>${student?'我的提问':'学生提问'}</b> · 复核时 ${num(r.original)} 分 · ${e(time(r.requestedAt))}</small>
+        <p>${e(r.question)}</p>
+        ${r.reply ? `<div class="rs-answer"><small><b>教师答复</b> · ${e(time(r.repliedAt))}</small><p>${e(r.reply)}</p></div>`
+          : teacher ? `<form class="edu-form" data-action="reply" data-id="${e(r.id)}">
+            ${editor('reply','复核答复')}<small>答复不会改变已公布的分数。</small>${button('答复学生')}</form>` : '<span class="edu-tag">等待教师答复</span>'}
+        </div>`).join('');
+      if (!fold) return thread;
+      const visible=expandedReplies.has(index);
+      return `<button type="button" class="rs-replies" aria-expanded="${visible}" aria-controls="replies-${index}">
+        <b>复核往来 · ${review.length} 条</b><span>均已答复</span>
+      </button><div class="rs-thread" id="replies-${index}"${visible?'':' hidden'}>${thread}</div>`;
+    }
+
     function recordHtml({g, review, history, events, open, pending, options}, i) {
       const missed = ['ABSENT', 'DEFERRED'].includes(g.parts?.examState);
       const recorded = history.filter(d => d.status === 'APPROVED').reverse();
@@ -230,12 +252,7 @@
           ${student && missed && g.score==null ? '<p class="rs-guide">如需核对考试状态，请将课程代码和学期告知任课教师。分数公布后可在线申请成绩复核。</p>' : ''}
           ${attempts ? `<ol class="rs-trail"><li>首次记录 <b>${original == null ? (missed ? label[g.parts.examState] : '缺分') : num(original)}</b></li>
               ${recorded.filter(belongs).map((r, n) => `<li>第 ${n+(recorded.some(c=>c.kind==="DEFERRED_EXAM")?1:2)} 次 · ${label[r.kind]} <b>${num(r.proposed)}</b></li>`).join('')}</ol>` : ''}
-          ${review.map(r => `<div class="rs-entry">
-            <small>复核时 ${num(r.original)} 分 · ${e(time(r.requestedAt))}</small><p>${e(r.question)}</p>
-            ${r.reply ? `<small>教师答复 · ${e(time(r.repliedAt))}</small><p>${e(r.reply)}</p>`
-              : teacher ? `<form class="edu-form" data-action="reply" data-id="${e(r.id)}">
-                ${editor('reply','复核答复')}<small>答复不会改变已公布的分数。</small>${button('答复学生')}</form>` : '<span class="edu-tag">等待教师答复</span>'}
-            </div>`).join('')}
+          ${correspondence(review,i,admin && pendingHere(pending) && !open)}
           ${events.map(d => `<div class="rs-entry">
             <strong>${label[d.kind]} · ${label[d.status]}　${d.original == null ? (missed ? label[g.parts.examState] : '缺分') : num(d.original)} 调整为 ${num(d.proposed)}</strong>
             <small>${e(time(d.requestedAt))}${student ? '' : ' · 申请人 ' + e(d.requestedBy)}</small>
@@ -347,6 +364,18 @@
       host.onclick = event => {
         const record = event.target.closest('details');
         if (!record) return;
+        const replies=event.target.closest('.rs-replies');
+        if (replies) {
+          // Expanding completed replies must not reopen the record or read a new preview.
+          const index=Number(record.dataset.index);
+          const thread=record.querySelector('.rs-thread');
+          const show=thread.hidden;
+          if (show) expandedReplies.add(index);
+          else expandedReplies.delete(index);
+          thread.hidden=!show;
+          replies.setAttribute('aria-expanded',String(show));
+          return;
+        }
         const back = event.target.closest('[data-back]');
         if (getComputedStyle(record.querySelector('[data-back]')).display === 'none') return;
         if (back || (record.open && event.target.closest('summary'))) {
@@ -357,7 +386,11 @@
         } else if (event.target.closest('summary')) {
           top = body.scrollTop;
           requestAnimationFrame(() => {
-            if (record.open && record.isConnected) record.scrollIntoView({block:'start'});
+            if (!record.open || !record.isConnected) return;
+            const backLink=record.querySelector('[data-back]');
+            if (event.detail===0 && (document.activeElement===document.body ||
+                document.activeElement===record.querySelector('summary'))) backLink.focus({preventScroll:true});
+            record.scrollIntoView({block:'start',behavior:'instant'});
           });
         }
       };
@@ -767,7 +800,7 @@
       }
       host.innerHTML = `<form class="edu-form rs-draft">
         <details class="rs-rules"><summary>计分规则 · 缺考或缓考请清空期末分</summary>
-          <p>权重合计须为 100%。正考时，有权重的分项都要填，零分有效，总分四舍五入到一位小数。缺项可暂存，补齐后再公布。</p>
+          <p>权重合计须为 100%。正考时，有权重的分项都要填，零分有效，总分四舍五入到一位小数。缺项可暂存，补齐后再公布。${Store.me.coreTeaching ? '基础教学模式下，缺考、缓考仍为空分。请先核实实际成绩，不要用零分代填。' : ''}</p>
         </details>
         ${!g.weights ? '<small>原草稿总分已带入期末列，请核对后暂存。</small>' : ''}
         <div class="edu-toolbar">
@@ -832,16 +865,17 @@
         firstIssue = sum === 100 ? null : inputs.find(input=>!input.validity.valid) || inputs[0];
         draft.rows.forEach((row,i) => {
           const exempt = row.examState !== 'REGULAR';
+          const needsMark = Store.me.coreTeaching && exempt;
           const scores = fields[i].scores;
           const invalid = [...scores].find(input=>!input.validity.valid);
           const missing = exempt ? [] : parts.filter(([key])=>draft.weights[key]>0 && row[key]==null);
           const clearExam = exempt && row.exam != null;
-          firstIssue ||= invalid || (clearExam ? scores[2] : missing.length ? scores[parts.indexOf(missing[0])] : null);
+          firstIssue ||= invalid || (needsMark && !clearExam && fields[i].state) || (clearExam ? scores[2] : missing.length ? scores[parts.indexOf(missing[0])] : null);
           const weighted = parts.reduce((n,[k]) => n + Math.round(row[k] * 10) * draft.weights[k], 0);
           const projected = invalid ? '请填 0 至 100 的分数，最多一位小数' :
-            clearExam ? '请清空期末分' : exempt ? label[row.examState] :
+            clearExam ? '请清空期末分' : needsMark ? label[row.examState] + ' · 空分仅可暂存' : exempt ? label[row.examState] :
             sum!==100 ? '请核对权重' : missing.length ? '缺' + missing.map(([,title])=>title).join('、') : num(Math.round(weighted / 100) / 10);
-          fields[i].projected.classList.toggle('rs-problem', !!(invalid || clearExam || missing.length));
+          fields[i].projected.classList.toggle('rs-problem', !!(invalid || clearExam || needsMark || missing.length));
           // Keep the full-class validation, but leave unchanged outputs alone.
           if (fields[i].projected.textContent !== projected) fields[i].projected.textContent = projected;
         });

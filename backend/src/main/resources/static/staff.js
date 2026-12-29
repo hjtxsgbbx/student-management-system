@@ -26,7 +26,7 @@ const Staff = (() => {
   function header(opts) {
     const me = Store.me;
     const admin = me.role === 'ADMIN';
-    const path = location.hash.split('?')[0];
+    const path = routeHash().split('?')[0];
     const active = opts.activeKey;
     const title = me.coreTeaching ? '基础教学' : admin ? '山河教务' : '山河讲堂';
     const campus = admin || active==='campus';
@@ -55,7 +55,7 @@ const Staff = (() => {
     const actions = opts.topRight || '';
     const subtitle = [me.name,admin?'教务员':'教师',me.department].filter(Boolean).join(' · ');
     document.title = (opts.topTitle || title) + (me.coreTeaching ? ' · 基础教学' : ' · 扩展版') + ' · 学序 Folio';
-    return `<div class="shell staff" data-role="${me.role}" data-view="${esc(active)}" data-page="${esc(path.slice(2).replaceAll('/','-'))}" data-route="${esc(location.hash)}">
+    return `<div class="shell staff" data-role="${me.role}" data-view="${esc(active)}" data-page="${esc(path.slice(2).replaceAll('/','-'))}" data-route="${esc(routeHash())}">
       <a class="skip-link" href="#main-content">跳至主要内容</a>
       <header class="scholar-head">
         <div class="staff-brand">${brand()}<strong>${title}</strong></div>
@@ -113,7 +113,7 @@ const Staff = (() => {
       const anchor = panel.parentElement;
       trigger.onclick = () => {
         if (panel.id==='staff-services' && !panel.querySelector('section')) {
-          panel.insertAdjacentHTML('beforeend',serviceIndex(shell.dataset.role,location.hash.split('?')[0]));
+          panel.insertAdjacentHTML('beforeend',serviceIndex(shell.dataset.role,routeHash().split('?')[0]));
         }
         const popup = document.createElement('dialog');
         popup.className = 'staff-popup';

@@ -54,25 +54,111 @@
 .rs-exceptions>div {display:flex;align-items:start;gap:12px;margin-top:12px}
 .rs-exceptions>div>strong {flex:none;font-size:13px;padding:2px 7px;color:var(--warn-fg);background:var(--warn-bg);border-radius:6px}
 .rs-exceptions a {color:var(--pri);font-weight:600;display:inline-block;padding-block:5px;text-underline-offset:4px}
-.rs-impact {min-width:0;margin-block:6px;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;font-size:13px}
-.rs-impact-title {display:flex;align-items:baseline;justify-content:space-between;gap:5px;flex-wrap:wrap}
-.rs-impact-title>span {font-size:12px;color:var(--ink-3)}
-.rs-effects {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:8px;margin:10px 0}
-.rs-effects>div {padding:10px 12px;background:var(--card);border-radius:8px;border-top:3px solid var(--card-line)}
-.rs-effects [data-after] {background:var(--pri-tint);border-color:var(--jade)}
-.rs-effects strong {display:block;font-size:22px;font-variant-numeric:tabular-nums;line-height:1.65}
-.rs-effects [data-after] :is(strong,small) {color:var(--pri-deep)}
+/* The pending request stays visible while a reviewer checks the correspondence in place. */
+.shell .rs-panel .rs-exchange {
+  margin:0;padding:14px 0;background:transparent;border:0;border-radius:0;
+  border-top:1px solid var(--line);box-shadow:none;overflow-wrap:anywhere;
+  & small {color:var(--ink-2);font-variant-numeric:tabular-nums}
+  & small b {color:var(--ink);font-size:14px}
+  & p {margin:4px 0 0;line-height:1.7;text-wrap:pretty;max-width:54em}
+  & .rs-answer {
+    margin:12px 0 0;padding:0 0 0 14px;border-inline-start:2px solid var(--jade);
+    & b {color:var(--jade)}
+  }
+  & .edu-tag {display:inline-flex;margin-top:8px}
+}
+.shell .decision-desk .rs-replies {
+  display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;
+  width:100%;gap:3px 9px;padding:6px 4px 6px 0;min-height:44px;
+  color:var(--jade);background:transparent;border-block:1px solid var(--line);
+  font-size:14px;text-align:left;scroll-margin-block:60px 70px;
+  & > span {margin-left:auto;color:var(--ink-2);font-size:13px}
+  &::after {
+    content:'';width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;
+    transform:translateY(-2px) rotate(45deg)
+  }
+  &[aria-expanded=true]::after {transform:translateY(2px) rotate(225deg)}
+  &:is(:hover,:focus-visible) b {text-decoration:underline;text-underline-offset:4px}
+}
+.shell .rs-thread .rs-exchange:first-child {border:0}
+.shell .rs-thread[hidden] {display:none}
+@media screen and (max-width:1049px) {
+  .shell .decision-desk .rs-thread[hidden] + .rs-entry:has(>form[data-action=decide]) {
+    margin-top:0;border-top:0;padding-top:7px;
+    & > p {margin-block:4px 8px}
+  }
+  .shell .decision-desk .rs-detail:has(.rs-replies) {
+    & [name=decision] {height:68px;min-height:68px;resize:vertical;scroll-margin-block:64px 76px}
+    & [data-back]:focus-visible, & .rs-replies:focus-visible {outline-offset:-2px}
+    & > p {margin-block:4px 6px}
+    & .rs-impact {padding-block:7px 8px}
+    & .rs-effects {margin-block:7px}
+  }
+}
+/* One correction, with the current and proposed outcomes on the same baseline. */
+.shell .decision-desk .rs-entry:has(>form[data-action=decide]) {
+  background:transparent;border:0;border-radius:0;box-shadow:none;
+  border-top:1px solid var(--line);padding:12px 0 0;margin:12px 0 0;
+  & > strong {text-wrap:balance;font:650 17px/1.6 var(--serif);font-variant-numeric:tabular-nums}
+  & > small {display:block;color:var(--ink-2)}
+  & > p {margin-block:8px 14px}
+  & .edu-toolbar {gap:10px}
+  & .edu-toolbar button {min-height:44px}
+}
+.shell.staff .edu .decision-desk .rs-impact {
+  min-width:0;margin:0;padding:10px 0 12px;background:none;
+  border:0;border-block:1px solid var(--line);border-radius:0;box-shadow:none;
+  font-size:14px;line-height:1.55;font-variant-numeric:tabular-nums;
+  & > small {display:block;color:var(--ink-2);text-wrap:pretty}
+  & button {min-height:44px}
+}
+.rs-impact-title {display:flex;align-items:baseline;justify-content:space-between;gap:2px 8px;flex-wrap:wrap}
+.rs-impact-title>span {font-size:13px;color:var(--ink-2)}
+.rs-effects {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-block:10px 9px;
+  overflow-wrap:anywhere;line-height:1.5;
+  & > div {
+    position:relative;display:grid;grid-row:span 4;grid-template-rows:subgrid;
+    padding:9px 12px 10px;min-width:0;
+    & > small {color:var(--ink-2);text-wrap:pretty}
+    & > .rs-basis > span {display:block;color:var(--ink)}
+    & > strong {color:var(--ink);font:650 26px/1.5 var(--serif);font-variant-numeric:tabular-nums}
+    & > strong span {font:500 14px/1.5 var(--font)}
+    & > span {font-size:14px}
+  }
+  & [data-before] {padding-inline-start:0;border-top:2px solid var(--line)}
+  & [data-after] {
+    background:var(--pri-tint);color:var(--jade);border-top:2px solid transparent;
+    & > :is(small,strong) {color:var(--jade)}
+  }
+  & .rs-stroke {position:absolute;inset:-2px 0 auto;height:2px;background:var(--line);transform-origin:left}
+  & .rs-stroke.active {background:var(--jade)}
+}
+@container (max-width:345px) {
+  .rs-effects > div {padding-inline-end:5px}
+  .rs-effects [data-after] {padding-inline-start:8px}
+}
+@media screen and (max-width:1049px) {
+  /* Reserve the mobile detail's height while the server is still preparing the preview. */
+  .shell .decision-desk .rs-record[open] {
+    min-height:calc(100dvh - 100px);scroll-margin-block-start:0;
+    & .rs-detail {background:transparent;padding-block:5px 16px}
+    & .rs-detail h3 {font:650 21px/1.45 var(--serif);margin-block:5px}
+    & .rs-detail > small {color:var(--ink-2)}
+    & .rs-detail > p {margin-block:7px 10px}
+    & .rs-detail [data-back] {
+      min-height:44px;display:inline-flex;align-items:center;gap:9px;margin:0;
+      padding:5px 10px 5px 3px;border:0;background:transparent;box-shadow:none;color:var(--jade);
+      &::before {content:'';width:8px;height:8px;border:solid currentColor;border-width:0 0 1.5px 1.5px;transform:rotate(45deg)}
+    }
+  }
+}
 .rs-trail {list-style:none;display:flex;gap:0;flex-wrap:wrap;padding:0;margin-bottom:16px}
 .rs-trail li {position:relative;padding:12px 20px 0 0;min-width:110px;border-top:2px solid var(--line);font-size:13px;color:var(--ink-2)}
 .rs-trail li::before {content:'';position:absolute;top:-6px;left:0;width:10px;height:10px;border-radius:50%;background:var(--jade)}
 .rs-trail li b {display:block;color:var(--ink);font-size:17px}
-@media (prefers-reduced-motion:no-preference) {
-  html[data-motion=auto] .rs-effects>div {animation:ink-settle .3s var(--brush-time) both}
-  html[data-motion=auto] .rs-effects [data-after] {animation-delay:.09s}
-}
 @media (max-width:540px) {
   .rs-entry {padding:10px}
-  .rs-impact {padding:9px}
   .rs-entry .edu-toolbar {flex-wrap:wrap}
 }
 .rs-metrics {display:flex;flex-wrap:wrap;gap:18px 38px;padding:15px 0 18px;border-top:1px solid var(--line)}
@@ -106,6 +192,6 @@
 }
 .rs-compare [data-changes] p {margin-block:6px}
 @media screen {
-  .rs-paper .rs-changed > *,.rs-effects .rs-changed {background:color-mix(in srgb,var(--jade) 9%,var(--paper))}
-  .rs-paper .rs-changed th,.rs-effects .rs-changed {box-shadow:inset 3px 0 var(--jade)}
+  .rs-paper .rs-changed > * {background:color-mix(in srgb,var(--jade) 9%,var(--paper))}
+  .rs-paper .rs-changed th {box-shadow:inset 3px 0 var(--jade)}
 }

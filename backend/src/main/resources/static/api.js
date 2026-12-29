@@ -24,16 +24,29 @@ const Store = {
 
 /** 业务错误：带状态码与错误体，供视图区分 401/403/409/400 */
 class ApiError extends Error {
-  constructor(status, body) {
+  constructor(status, body, requestId) {
     super((body && body.message) || ('HTTP ' + status));
     this.status = status;
     this.body = body || {};
     this.error = (body && body.error) || 'ERROR';
+    // RequestIdFilter produces a new 32-digit hex value, never a client-supplied identifier.
+    this.requestId = /^[a-f0-9]{32}$/i.test(requestId) ? requestId : '';
   }
 }
 
 function api(method, path, body, asBlob = false) {
   return Enterprise.request(Enterprise.scope(app.firstElementChild), method, path, body, asBlob);
+}
+
+// Keep the explanation first. Only display a reference the user can quote to support.
+function errorReference(error, fallback = '') {
+  const code = typeof error?.error === 'string' && error.error !== 'ERROR' &&
+    /^[A-Z][A-Z0-9_]{1,63}$/.test(error.error) ? error.error : '';
+  const status = Number.isInteger(error?.status) && error.status >= 400 && error.status <= 599
+    ? 'HTTP ' + error.status : '';
+  const request = error instanceof ApiError && error.requestId ? '请求号 ' + error.requestId : '';
+  const label = [code || status || fallback, request].filter(Boolean).join(' · ');
+  return label ? `<span class="err-code error-reference">${esc(label)}</span>` : '';
 }
 
 /* ---------------- 工具 ---------------- */
@@ -143,9 +156,21 @@ function nowText() {
     + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
 }
 
+// Course links and history entries keep their original fragment identifiers.
+// The two classroom landing pages also work as standalone, reloadable URLs.
+const homePaths = Object.freeze({
+  TEACHER: '/teacher/dashboard', STUDENT: '/student/grades', ADMIN: '/campus/home'
+});
+function isClassroomPath(path) {
+  return path === homePaths.TEACHER || path === homePaths.STUDENT;
+}
+function routeHash() {
+  return location.hash || (isClassroomPath(location.pathname) ? '#' + location.pathname : '');
+}
+
 /** 路由跳转 */
 function go(hash, state) {
   if (state) Store.routeState = state;
-  if (location.hash === hash) render();
+  if (routeHash() === hash) render();
   else location.hash = hash;
 }

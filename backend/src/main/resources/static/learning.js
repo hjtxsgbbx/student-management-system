@@ -404,32 +404,73 @@ const Learning = (() => {
 
   function paintPastePreview(preview, input, data, {changes,errors,skipped,unchanged}) {
     const replaced = changes.filter(r=>r.old!=null).length;
+    const decreased = row => row.old != null && row.score < Number(row.old);
+    const lowerCount = changes.filter(decreased).length;
     const pageSize = 20;
     preview.innerHTML = `
-      <div class="paste-summary"><span><b>${changes.length}</b> 项变更</span><span>新录 ${changes.length-replaced}</span><span>替换 ${replaced}</span><span>跳过 ${skipped}</span><span>未变 ${unchanged}</span></div>
+      <div class="paste-summary" role="group" tabindex="-1" aria-label="录分预览摘要">
+        <span><b>${changes.length}</b> 项变更</span>
+        ${lowerCount?`<strong class="paste-lower">其中 ${lowerCount} 人降分</strong>`:''}
+        <div class="paste-counts">
+          <span>新录 ${changes.length-replaced}</span><span>替换 ${replaced}</span>
+          <span>跳过 ${skipped}</span><span>未变 ${unchanged}</span>
+        </div>
+      </div>
       ${errors.length?`<div class="notice bad paste-issues">
-        <div><strong>${errors.length} 行有误，整批暂不写入</strong>
-          <button class="btn ghost" id="paste-export-errors">${glyph('download')}导出错误行 CSV</button></div>
+        <strong id="paste-error-count">${errors.length} 行有误，整批暂不写入</strong>
         <ul></ul>
         ${errors.length>pageSize?`<div class="paste-pages">
           <button class="btn ghost" id="paste-prev">上一页</button>
           <span id="paste-page"></span>
           <button class="btn ghost" id="paste-next">下一页</button>
         </div>`:''}
+        <button class="btn ghost" id="paste-export-errors">${glyph('download')}导出错误行 CSV</button>
       </div>`:''}
-      ${changes.length?`<div class="paste-table-wrap" tabindex="0" role="region" aria-label="成绩变更明细"><table>
+      ${lowerCount && changes.length>4?`<div class="paste-locate">
+        <button type="button" class="btn ghost" id="paste-find-lower" aria-controls="paste-changes">定位降分行</button>
+        <span id="paste-location"></span><span class="sr-only" id="paste-current-change"></span>
+      </div>`:''}
+      ${changes.length?`<div class="paste-table-wrap" id="paste-changes" tabindex="0" role="region" aria-label="成绩变更明细"><table>
         <caption>变更预览 · 本班共 ${data.rows.length} 人 · 版本 v${data.version}</caption>
-        <thead><tr><th>原表行</th><th>学号 / 姓名</th><th>原分数</th><th>新分数</th></tr></thead>
-        <tbody>${changes.map(r=>`<tr><td>${r.line}</td><th scope="row"><span class="mono">${esc(r.sno)}</span><small>${esc(r.name)}</small></th><td>${r.old==null?'未录入':fmtScore(r.old)}</td><td class="new-score">${fmtScore(r.score)}</td></tr>`).join('')}</tbody>
+        <thead><tr><th aria-label="原表行号">行号</th><th>学号 / 姓名</th><th>原分数</th><th>新分数</th></tr></thead>
+        <tbody>${changes.map(r=>`<tr>
+          <td>${r.line}</td>
+          <th scope="row"><span class="mono">${esc(r.sno)}</span><small>${esc(r.name)}</small></th>
+          <td>${r.old==null?'未录入':fmtScore(r.old)}</td>
+          <td><span class="new-score">${fmtScore(r.score)}</span>${decreased(r)?'<small class="paste-lower">降分</small>':''}</td>
+        </tr>`).join('')}</tbody>
       </table></div>`:'<p class="reading-note">没有需要修改的成绩。</p>'}
       <p class="reading-note">未粘贴的成员保持原样。暂存后学生仍看不到草稿，需要另行确认公布。</p>`;
+    const jump = preview.querySelector('#paste-find-lower');
+    if (jump) {
+      // Move through the ordered preview without filtering the batch to be saved.
+      const scroller = preview.querySelector('#paste-changes');
+      const heading = scroller.querySelector('thead');
+      const rows = [...scroller.querySelectorAll('tbody tr')].filter((_,i)=>decreased(changes[i]));
+      let active = -1;
+      jump.onclick = () => {
+        rows[active]?.removeAttribute('aria-current');
+        active = (active + 1) % rows.length;
+        const row = rows[active];
+        row.setAttribute('aria-current','true');
+        // Keep the column labels, the jump button and the batch actions in view.
+        const area = scroller.getBoundingClientRect(), target = row.getBoundingClientRect();
+        const middle = (area.top + heading.getBoundingClientRect().height + area.bottom) / 2;
+        scroller.scrollTop += (target.top + target.bottom) / 2 - middle;
+        jump.textContent = rows.length === 1 ? '定位降分行' : '下一处降分';
+        preview.querySelector('#paste-location').textContent =
+          `${active + 1} / ${rows.length} · 第 ${row.cells[0].textContent} 行`;
+        preview.querySelector('#paste-current-change').textContent =
+          `${row.cells[1].innerText}，从 ${row.cells[2].textContent} 分调至 ${row.querySelector('.new-score').textContent} 分`;
+      };
+    }
     if (!errors.length) return;
     preview.querySelector('#paste-export-errors').onclick = ()=>exportPasteErrors(errors);
     const list = preview.querySelector('.paste-issues ul');
     const prev = preview.querySelector('#paste-prev'), next = preview.querySelector('#paste-next');
     const showErrors = offset=>{
       const batch = errors.slice(offset,offset+pageSize);
-      list.innerHTML = batch.map(e=>`<li><button data-paste-line="${e.line}" aria-label="定位第 ${e.line} 行">第 ${e.line} 行</button><span>${esc(e.id||'（空）')} ${esc(e.label)} · ${esc(e.reason)}</span></li>`).join('');
+      list.innerHTML = batch.map(e=>`<li><button data-paste-line="${e.line}" aria-label="定位第 ${e.line} 行" aria-describedby="paste-error-count paste-error-${e.line}">第 ${e.line} 行</button><span id="paste-error-${e.line}">${esc(e.id||'（空）')} ${esc(e.label)} · ${esc(e.reason)}</span></li>`).join('');
       list.scrollTop = 0;
       list.querySelectorAll('button').forEach((button,index)=>{
         button.onclick = ()=>{
@@ -437,6 +478,9 @@ const Learning = (() => {
           input.setSelectionRange(batch[index].start,batch[index].end);
         };
       });
+      if (offset || document.activeElement === prev || document.activeElement === next) {
+        list.querySelector('button')?.focus();
+      }
       if (!prev) return;
       prev.disabled = offset===0;
       next.disabled = offset+batch.length===errors.length;
@@ -500,8 +544,10 @@ const Learning = (() => {
           <div><label for="paste-name">姓名列（可选）</label><select id="paste-name" class="input"></select></div>
         </div>
       </fieldset>
-      <div id="paste-preview" role="status" aria-live="polite"><p class="reading-note">预览只核对数据，不会写入或公布成绩。</p></div>
-      <div class="actions"><button class="btn ghost" id="paste-cancel">取消</button><button class="btn ghost" id="paste-review">预览变更</button><button class="btn" id="paste-save" disabled>暂存这批成绩</button></div>
+      <div class="paste-check">
+        <div id="paste-preview" role="status" aria-live="polite"><p class="reading-note">预览只核对数据，不会写入或公布成绩。</p></div>
+        <div class="actions"><button class="btn ghost" id="paste-cancel">取消</button><button class="btn ghost" id="paste-review">预览变更</button><button class="btn" id="paste-save" disabled>暂存这批成绩</button></div>
+      </div>
     </div>`;
     mountModal(d);
     const input=d.querySelector('#paste-data'),preview=d.querySelector('#paste-preview'),review=d.querySelector('#paste-review'),save=d.querySelector('#paste-save'),cancel=d.querySelector('#paste-cancel');
@@ -513,6 +559,18 @@ const Learning = (() => {
       ticket++; snapshot=null; save.disabled=true;
       preview.innerHTML='<p class="reading-note">数据或列选项已修改，请重新预览。</p>';
     });
+    function presentPreview() {
+      // A disabled action releases focus. Keep any focus the user moved while waiting.
+      if (!alive() || ![document.body, d, review, save].includes(document.activeElement)) return;
+      const check = preview.closest('.paste-check');
+      check.scrollIntoView({block:check.offsetHeight > d.clientHeight ? 'start' : 'nearest'});
+      const target = preview.querySelector('[data-paste-line]') ||
+        preview.querySelector('.paste-summary, .notice');
+      if (!target) return;
+      if (target.matches('.notice')) target.tabIndex = -1;
+      target.focus({preventScroll:true});
+      target.scrollIntoView({block:'nearest'});
+    }
     review.onclick=async()=>{
       const attempt=++ticket; save.disabled=true; snapshot=null; review.disabled=true;
       preview.innerHTML='<p class="reading-note">正在核对本班全部成员…</p>';
@@ -522,14 +580,16 @@ const Learning = (() => {
         if(!alive()||ticket!==attempt)return;
         const result=checkPaste(mapping,data.rows);
         paintPastePreview(preview,input,data,result);
-        preview.scrollIntoView({block:'nearest'});
         if(!result.errors.length&&result.changes.length){
           const scores=ScoreEditor.pasteSubmission(data,result.changes);
           snapshot={data,result,scores};
           save.disabled=false;
         }
       }catch(e){if(alive()&&ticket===attempt)preview.innerHTML=`<div class="notice bad">${esc(e.message)}</div>`;}
-      finally{if(d.isConnected)review.disabled=false;}
+      finally{
+        if (d.isConnected) review.disabled=false;
+        if (ticket===attempt) presentPreview();
+      }
     };
     save.onclick=()=>submitBatch(snapshot,false);
 
@@ -584,11 +644,13 @@ const Learning = (() => {
           });
           if(errors.length) {
             paintPastePreview(preview,input,draft.data,{...draft.result,changes:[],errors});
+            presentPreview();
             return;
           }
         }
         const hint=e.error==='STALE_VERSION'?'成绩已在另一窗口更新。粘贴文本仍在，请重新预览并核对最新分数后再暂存。':e.error==='SHEET_LOCKED'?'本班已被另一窗口公布，不能再写入。粘贴文本已保留。':'暂存未能确认成功。文本已保留，请重新预览服务端当前数据后再决定。';
         preview.innerHTML=`<div class="notice bad"><div><strong>${esc(hint)}</strong><p>${esc(e.message)}</p></div></div>`;
+        presentPreview();
       }finally{
         releaseWrite();
         saving=false;

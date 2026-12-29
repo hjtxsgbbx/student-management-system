@@ -6,6 +6,7 @@ are deliberately ignored. Each test owns its disposable JVM.
 """
 import csv
 import os
+import re
 from contextlib import contextmanager
 
 import pytest
@@ -91,7 +92,195 @@ def export_single_course(student):
     return data[0]
 
 
-def test_review_reply_correction_and_versioned_transcript(browser, base_url):
+def test_approval_review_keeps_credit_comparison_visible(browser, base_url, tmp_path):
+    """Open a known pending correction and read both outcomes. Stop before a decision."""
+    import json
+    from time import monotonic
+    from phone_readability import GROW
+    from mobile_trial import at_rest
+
+    with signed_in(browser, base_url, "teacher01") as teacher:
+        post(teacher, base_url, "results/changes", sheetId="sh_03a", studentId="stu_0101",
+             version=5, kind="CORRECTION", score=82.5, reason="补入实训记录")
+    with signed_in(browser, base_url, "admin01") as admin:
+        admin.set_viewport_size(dict(width=390, height=844))
+        visit(admin, base_url, "reviews")
+        case = admin.locator(".rs-record").filter(has_text="DB-201").filter(has_text="2026010101")
+        summary = case.locator("summary")
+        expect(summary).to_contain_text("待审批")
+        summary.scroll_into_view_if_needed()
+        at_rest(admin)
+        reads, errors = [], []
+        admin.on("request", lambda r: reads.append(r.method) if "/api/results/" in r.url else None)
+        admin.on("pageerror", lambda error: errors.append(str(error)))
+        admin.evaluate("""()=>{
+            window.impactSamples=[];
+            const observer=new MutationObserver(()=>{
+                const cell=document.querySelector('.rs-record[open] [data-after]');
+                if (!cell) return;
+                observer.disconnect();
+                const start=performance.now();
+                const frame=now=>{
+                    const alpha=el=>Number(getComputedStyle(el).opacity);
+                    window.impactSamples.push([Math.round(now-start),alpha(cell),alpha(cell.querySelector('strong'))]);
+                    if (now-start<460) requestAnimationFrame(frame);
+                };
+                requestAnimationFrame(frame);
+            });
+            observer.observe(document.querySelector('.rs-list'),{subtree:true,childList:true});
+        }""")
+        start = monotonic()
+        summary.click()
+        before, after = case.locator("[data-before]"), case.locator("[data-after]")
+        expect(before).to_contain_text("0.0 学分")
+        expect(after).to_contain_text("3.0 学分")
+        expect(after).to_contain_text("3.25")
+        expect(case.locator("[value=approve]")).to_be_enabled()
+        admin.wait_for_function("window.impactSamples.at(-1)?.[0] >= 460")
+        at_rest(admin)
+        bounds = """el=>{
+            const top=document.querySelector('.scholar-head').getBoundingClientRect().bottom;
+            const rail=document.querySelector('.rail').getBoundingClientRect().top;
+            const box=selector=>{
+                const node=el.querySelector(selector), r=node.getBoundingClientRect();
+                const hit=(x,y)=>node.contains(document.elementFromPoint(x,y));
+                return {top:r.top,bottom:r.bottom,width:r.width,height:r.height,
+                  clear:r.top>=top && r.bottom<=rail && hit(r.x+r.width/2,r.y+3) && hit(r.x+r.width/2,r.bottom-3)};
+            };
+            return {top,rail,before:box('[data-before]'),after:box('[data-after]'),
+                    panel:box('.rs-effects'),comment:box('[name=decision]'),approve:box('[value=approve]'),
+                    reject:box('[value=reject]'),back:box('[data-back]')};
+        }"""
+        opening = case.evaluate(bounds)
+        admin.screenshot(path=tmp_path / "open.png")
+        moves = 0
+        if not opening["before"]["clear"] or not opening["after"]["clear"]:
+            case.locator(".rs-effects").evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})")
+            moves += 1
+            at_rest(admin)
+        finish = case.evaluate(bounds)
+        elapsed = round(1000 * (monotonic() - start))
+        samples = admin.evaluate("window.impactSamples")
+        result = dict(width=390, height=844, start=opening, finish=finish, samples=samples,
+                      clicks=1, scrolls=moves, elapsedMs=elapsed, pageErrors=errors,
+                      minOpacity=min(a*b for _, a, b in samples), requests=list(reads),
+                      completed=finish["before"]["clear"] and finish["after"]["clear"])
+        admin.screenshot(path=tmp_path / "review.png")
+        sizes = []
+        for w,h in [(320,568), (568,320), (390,844)]:
+            admin.set_viewport_size(dict(width=w, height=h))
+            if w == 390:
+                admin.evaluate(GROW, 1.5)
+            case.locator(".rs-effects").evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})")
+            at_rest(admin)
+            admin.screenshot(path=tmp_path / f"read-{w}.png")
+            overflow = case.evaluate("""el=>[el, ...el.querySelectorAll(
+                '.rs-effects,.rs-effects *, .rs-impact,.rs-impact-title,[data-action=decide],.edu-toolbar,button'
+            )].filter(n=>n.clientWidth && n.scrollWidth>n.clientWidth+1).map(n=>n.className||n.tagName)""")
+            sizes.append(dict(width=w, height=h, overflow=overflow, bounds=case.evaluate(bounds)))
+        result["sizes"] = sizes
+        (tmp_path / "review.json").write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf8")
+        assert not errors and reads == ["GET"]
+        assert result["completed"] and not moves, result
+        assert result["minOpacity"] >= .99, samples
+        assert not any(size["overflow"] for size in sizes), sizes
+        assert all(opening[key]["height"] >= 44 for key in ("back", "approve", "reject"))
+
+
+def _inspect_approval_history(admin, pending, tmp_path):
+    import json
+    from mobile_trial import at_rest
+    from phone_readability import GROW
+
+    toggle = pending.locator(".rs-replies")
+    thread = pending.locator(".rs-thread")
+    expect(toggle).to_have_accessible_name(re.compile("复核往来.*2 条.*均已答复"))
+    expect(toggle).to_have_attribute("aria-expanded", "false")
+    expect(thread).to_be_hidden()
+    assert toggle.get_attribute("aria-controls") == thread.get_attribute("id")
+    at_rest(admin)
+    opening = pending.evaluate("""el=>{
+        const rail=document.querySelector('.rail').getBoundingClientRect().top;
+        const top=document.querySelector('.scholar-head').getBoundingClientRect().bottom;
+        const active=selector=>{
+            const node=el.querySelector(selector), r=node.getBoundingClientRect();
+            return {top:r.top,bottom:r.bottom,width:r.width,height:r.height,
+               hit:node.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};
+        };
+        return {rail, top, toggle:active('.rs-replies'), back:active('[data-back]'),
+             decision:active('[name=decision]'), approve:active('[value=approve]'),
+             reject:active('[value=reject]'), after:active('[data-after]')};
+    }""")
+    admin.screenshot(path=tmp_path / "overview.png")
+    requests = []
+
+    def observe(request):
+        if "/api/results/" in request.url:
+            requests.append(request.method)
+
+    admin.on("request", observe)
+    try:
+        toggle.press("Enter")
+        expect(toggle).to_have_attribute("aria-expanded", "true")
+        expect(toggle).to_be_focused()
+        expect(thread.locator(".rs-answer")).to_have_count(2)
+        expect(thread).to_contain_text("请复核实训成绩")
+        expect(thread).to_contain_text("已核对实训，申请更正")
+        expect(thread).to_contain_text("更正审批完成了吗")
+        expect(thread).to_contain_text("已提交，正在审批")
+        at_rest(admin)
+        admin.screenshot(path=tmp_path / "thread.png")
+        admin.set_viewport_size({"width": 320, "height": 568})
+        admin.evaluate("""()=>window.originalTextStyles=new Map(
+            Array.from(document.querySelectorAll('main *, .scholar-head *, .rail *'),
+                el=>[el,[el.style.fontSize,el.style.getPropertyPriority('font-size')]]))""")
+        admin.evaluate(GROW, 1.5)
+        expect(toggle).to_be_focused()
+        at_rest(admin)
+        admin.screenshot(path=tmp_path / "enlarged.png")
+        overflow = pending.evaluate("""el=>[el, ...el.querySelectorAll('.rs-thread, .rs-exchange, .rs-answer, .rs-replies, .rs-exchange p')].filter(n=>n.scrollWidth>n.clientWidth+1).map(n=>n.className)""")
+        toggle.press("Space")
+        expect(thread).to_be_hidden()
+        expect(toggle).to_be_focused()
+        expect(pending.locator("[name=decision]")).to_have_value("依据完整")
+        expect(pending.locator("[value=approve]")).to_be_enabled()
+        pending.locator("[data-action=decide] .edu-toolbar").evaluate(
+            "el=>el.scrollIntoView({block:'center',behavior:'instant'})")
+        at_rest(admin)
+        actions = pending.locator("[value=approve],[value=reject]").evaluate_all("""buttons=>buttons.map(el=>{
+            const r=el.getBoundingClientRect(), x=r.x+r.width/2;
+            return {action:el.value, height:r.height,width:r.width,bottom:r.bottom,top:r.top,
+                rail:document.querySelector('.rail').getBoundingClientRect().top,
+                header:document.querySelector('.scholar-head').getBoundingClientRect().bottom,
+                clear:[r.y+4, r.bottom-4].every(y=>el.contains(document.elementFromPoint(x,y)))};
+        })""")
+        admin.screenshot(path=tmp_path / "actions.png")
+        admin.evaluate("""()=>{
+            for (const [el,[value,priority]] of window.originalTextStyles) {
+                if (value) el.style.setProperty('font-size',value,priority);
+                else el.style.removeProperty('font-size');
+            }
+            delete window.originalTextStyles;
+        }""")
+        admin.set_viewport_size({"width": 390, "height": 820})
+        at_rest(admin)
+    finally:
+        admin.remove_listener("request", observe)
+    data = dict(opening=opening, actions=actions, requests=requests, overflow=overflow,
+                replies=thread.locator(".rs-answer").count(), decision=pending.locator("[name=decision]").input_value())
+    (tmp_path / "thread.json").write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf8")
+    assert requests == [] and overflow == [], data
+    assert [a["action"] for a in actions] == ["approve", "reject"], actions
+    for a in actions:
+        assert a["clear"] and a["header"] <= a["top"] < a["bottom"] <= a["rail"]
+        assert min(a["height"], a["width"]) >= 44
+    for name in ("back", "toggle", "after", "decision", "approve", "reject"):
+        box = opening[name]
+        assert opening["top"] <= box["top"] and box["bottom"] <= opening["rail"] and box["hit"], (name, data)
+        assert min(box["width"], box["height"]) >= 44, name
+
+
+def test_review_reply_correction_and_versioned_transcript(browser, base_url, tmp_path):
     with signed_in(browser, base_url, "s2026010101") as student, \
             signed_in(browser, base_url, "teacher01") as teacher, \
             signed_in(browser, base_url, "admin01") as admin:
@@ -135,9 +324,22 @@ def test_review_reply_correction_and_versioned_transcript(browser, base_url):
         expect(answered).to_contain_text("已核对实训，申请更正")
         expect(answered.locator(".rs-value")).to_have_text("42.0")
         expect(answered).not_to_contain_text("82.5")
+        student.screenshot(path=tmp_path / "pending.png")
+        student.set_viewport_size({"width": 320, "height": 568})
+        answered.evaluate("el=>el.scrollIntoView({block:'start',behavior:'instant'})")
+        expect(answered.locator(".rs-answer")).to_be_visible()
+        expect(answered.locator(".rs-replies")).to_have_count(0)
+        assert answered.evaluate("el=>el.scrollWidth<=el.clientWidth+1")
+        student.screenshot(path=tmp_path / "student-reply.png")
+        student.set_viewport_size({"width": 1440, "height": 960})
         answered.locator("[name=question]").fill("更正审批完成了吗")
         answered.get_by_role("button", name="提交复核").click()
         expect(answered.locator("summary")).to_contain_text("待答复")
+        visit(admin, base_url, "reviews?status=todo")
+        unanswered = record(admin, "DB-201", "2026010101")
+        expect(unanswered.get_by_text("等待教师答复")).to_be_visible()
+        expect(unanswered.locator(".rs-replies")).to_have_count(0)
+        expect(unanswered.locator(".rs-exchange")).to_have_count(2)
         teacher.reload()
         other = record(teacher, "DB-201", "2026010105")
         other.locator("[name=reason]").fill("保留另一位同学的草稿")
@@ -171,12 +373,17 @@ def test_review_reply_correction_and_versioned_transcript(browser, base_url):
         pending.get_by_role("button", name="返回名单").click()
         expect(pending.locator("summary")).to_be_visible()
         expect(admin.locator(".rs-panel select")).to_have_value("todo")
-        pending.locator("summary").click()
+        expect(pending.locator("summary")).to_be_focused()
+        admin.emulate_media(reduced_motion="reduce")
+        pending.locator("summary").press("Enter")
+        expect(pending.get_by_role("button", name="返回名单")).to_be_focused()
         expect(pending.locator("[name=decision]")).to_have_value("依据完整")
         after = pending.locator("[data-after]")
         expect(after).to_contain_text("3.25")
+        _inspect_approval_history(admin, pending, tmp_path)
         after.scroll_into_view_if_needed()
         expect(after).to_be_in_viewport(ratio=1)
+        admin.screenshot(path=tmp_path / "impact.png")
         student.evaluate("window.dispatchEvent(new Event('pagehide'))")
         pending.get_by_role("button", name="批准并生效").click()
         expect(pending.locator(".rs-value")).to_have_text("82.5")
@@ -204,9 +411,11 @@ def test_review_reply_correction_and_versioned_transcript(browser, base_url):
         data = export_single_course(student)
         assert data["学号"] == "2026010101" and data["代码"] == "DB-201"
         assert float(data["分数"]) == 42 and data["版本"] == "存档 V1"
+        student.screenshot(path=tmp_path / "v1.png")
         student.locator("[data-version]").select_option("2")
         expect(report.locator(".score-num").first).to_have_text("82.5")
         expect(student.locator('[data-changes]')).to_contain_text("42.0 → 82.5")
+        student.screenshot(path=tmp_path / "v2.png")
         student.locator('[data-baseline]').select_option("off")
         expect(report.locator("tr.rs-changed")).to_have_count(0)
         student.emulate_media(media="print")

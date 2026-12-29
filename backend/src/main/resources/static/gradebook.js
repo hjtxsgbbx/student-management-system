@@ -44,7 +44,7 @@ const Gradebook = (() => {
   let returnPoint;
 
   function boardQuery() {
-    const params = new URLSearchParams(location.hash.split('?')[1] || '');
+    const params = new URLSearchParams(routeHash().split('?')[1] || '');
     const state = {course:boardText(params.get('course')), q:boardText(params.get('q'))};
     for (const [key, allowed] of Object.entries(boardChoices)) {
       state[key] = allowed.includes(params.get(key)) ? params.get(key) : allowed[0];
@@ -102,7 +102,7 @@ const Gradebook = (() => {
     disposeBoard();
     const me = Store.me, token = Store.token;
     if (!me || me.role !== 'TEACHER' || !token) return;
-    if (me.coreTeaching && location.hash==='#/teacher/dashboard') {
+    if (me.coreTeaching && routeHash()==='#/teacher/dashboard') {
       returnPoint = null;
       app.innerHTML = shell({activeKey:'dashboard',topTitle:'教学首页',topMeta:me.department,
         body:`<section class="core-home" aria-labelledby="core-title">
@@ -122,10 +122,10 @@ const Gradebook = (() => {
       return;
     }
     const state = boardQuery();
-    const resume = returnPoint?.token === token && returnPoint.hash === location.hash ? returnPoint : null;
+    const resume = returnPoint?.token === token && returnPoint.hash === routeHash() ? returnPoint : null;
     returnPoint = null;
     state.page = resume?.page || 1;
-    let ownedHash = location.hash, alive = true, requestId = 0, rows = [], selected = [], loaded = false;
+    let ownedHash = routeHash(), alive = true, requestId = 0, rows = [], selected = [], loaded = false;
     const thumbnails = new Map();
     let visibleRows = [];
     const lifecycle = new AbortController();
@@ -149,7 +149,8 @@ const Gradebook = (() => {
                 </header>
                 <div class="board-actions">
                   <div id="board-resume"></div>
-                  <a class="board-timetable" href="#/campus/timetable">查看课表</a>
+                  <a class="board-timetable" aria-label="查看课表" href="#/campus/timetable"><span>查看</span>课表</a>
+                  <button type="button" id="queue-shortcut" data-jump="queue-section">班级进度</button>
                 </div>
                 <a id="board-lesson" href="#/campus/timetable" hidden></a>
               </div>
@@ -158,6 +159,7 @@ const Gradebook = (() => {
           </div>
           <div class="board-toolbar" role="region" aria-label="教学分组筛选">
             <button type="button" class="btn ghost" id="board-filter-toggle" aria-expanded="false" aria-controls="board-fields">筛选排序</button>
+            <button type="button" id="board-missing" aria-controls="queue" aria-label="只看待补录" aria-pressed="false" disabled>待补录</button>
             <div id="board-fields">
             <div class="board-field" id="board-scope"><label for="board-course">课程范围</label><select class="input" id="board-course"><option value="">全部课程</option>${state.course ? `<option value="${esc(state.course)}">选定课程（正在读取）</option>` : ''}</select></div>
             <div class="board-field"><label for="board-status">工作状态</label><select class="input" id="board-status"><option value="all">全部状态</option><option value="missing">待补录</option><option value="ready">待确认</option><option value="published">已公布</option><option value="empty">空课程 / 分组</option></select></div>
@@ -181,7 +183,9 @@ const Gradebook = (() => {
               <div class="section-head"><div class="section-title"><span class="section-index" aria-hidden="true">02</span><h2 id="board-chart-title">成绩分布</h2></div>
                 <div class="mode-switch" role="group" aria-label="成绩统计口径"><button type="button" aria-pressed="true" data-mode="all">含草稿</button><button type="button" aria-pressed="false" data-mode="published">仅已公布</button></div>
               </div>
-              <p class="board-caption"><strong id="board-sample" role="status"></strong>统计含 0 分，缺考和缓考只计入录入进度。</p>
+              <p class="board-caption"><strong id="board-sample" role="status"></strong>${me.coreTeaching
+                ? '0 分计入成绩。空分、缺考和缓考均待补录。'
+                : '统计含 0 分，缺考和缓考只计入录入进度。'}</p>
               <div id="distribution"></div>
             </section>
           </div>
@@ -191,7 +195,7 @@ const Gradebook = (() => {
     const boardRoot = document.getElementById('grade-board');
     const root = boardRoot.querySelector('#board-data');
     const find = selector => boardRoot.querySelector(selector);
-    const current = () => alive && root.isConnected && location.hash === ownedHash
+    const current = () => alive && root.isConnected && routeHash() === ownedHash
       && Store.token === token && Store.me === me && Store.me.role === 'TEACHER';
     const jumpers = app.querySelectorAll('[data-jump]');
     jumpers.forEach(button => { button.disabled = true; });
@@ -199,7 +203,37 @@ const Gradebook = (() => {
     find('#board-status').value = state.status;
     find('#board-search').value = state.q;
     find('#board-sort').value = state.sort;
+    const queueShortcut = find('#queue-shortcut');
+    const scroller = boardRoot.closest('.body');
+    const rail = app.querySelector('.scholar-head .rail');
+    if ('ResizeObserver' in window) {
+      let frame;
+      const observer = new ResizeObserver(() => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => {
+          if (!current()) return;
+          const first = find('#queue a[data-entry]');
+          const limit = rail?.getBoundingClientRect().top || window.innerHeight;
+          const below = window.innerWidth <= 790 && first &&
+            first.getBoundingClientRect().bottom + (scroller?.scrollTop || 0) > limit;
+          queueShortcut.toggleAttribute('data-needed', Boolean(below));
+        });
+      });
+      for (const el of [boardRoot, find('#queue'), scroller, rail]) if (el) observer.observe(el);
+      lifecycle.signal.addEventListener('abort', () => {
+        observer.disconnect();
+        cancelAnimationFrame(frame);
+      }, {once:true});
+    }
     const filterToggle = find('#board-filter-toggle');
+    const missingToggle = find('#board-missing');
+    missingToggle.onclick = () => {
+      if (!current() || !loaded) return;
+      // Keep the same URL, paging, focus and filtering path as the full selector.
+      const status = find('#board-status');
+      status.value = state.status === 'missing' ? 'all' : 'missing';
+      status.dispatchEvent(new Event('change', {bubbles:true}));
+    };
     const showFilters = open => filterToggle.setAttribute('aria-expanded', String(open));
     filterToggle.onclick = () => showFilters(filterToggle.getAttribute('aria-expanded') !== 'true');
     find('#board-fields').addEventListener('focusin', () => showFilters(true));
@@ -221,9 +255,9 @@ const Gradebook = (() => {
       const hash = '#/teacher/dashboard' + (query.size ? '?' + query.toString() : '');
       // Filter edits must not dispatch hashchange: the router would unmount this
       // board, lose input focus, refetch and abort an in-flight explicit refresh.
-      try { history.replaceState(history.state, '', hash); ownedHash = location.hash; }
+      try { history.replaceState(history.state, '', hash); ownedHash = routeHash(); }
       catch (_) { /* Restricted history still permits local filtering. */ }
-      app.querySelector('.shell').dataset.route = location.hash;
+      app.querySelector('.shell').dataset.route = routeHash();
     }
 
     // The inputs are DOM percentages produced by completion() and distribution().
@@ -292,6 +326,8 @@ const Gradebook = (() => {
       showDistribution();
       const meter = find('#board-stats .meter');
       animateChange(meter, priorMeter, meter.style.getPropertyValue('--progress'));
+      missingToggle.disabled = !loaded;
+      missingToggle.setAttribute('aria-pressed', String(state.status === 'missing'));
       find('#board-export').disabled = !loaded || !selected.length;
       find('#board-reset').disabled = !state.course && state.status === 'all' && !state.q && state.sort==='priority';
       const filterCount = [state.course, state.status !== 'all', state.q.trim(), state.sort !== 'priority'].filter(Boolean).length;
@@ -397,7 +433,7 @@ const Gradebook = (() => {
       if (!current() || !entry) return;
       const row = visibleRows[entry.dataset.entry];
       if (!event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
-        returnPoint = {token,hash:location.hash,page:state.page,scroll:boardRoot.closest('.body').scrollTop,href:entry.hash};
+        returnPoint = {token,hash:routeHash(),page:state.page,scroll:boardRoot.closest('.body').scrollTop,href:entry.hash};
       }
       Volumes.follow(event, entry, {name:row.courseName, code:row.code, courseId:row.courseId, coverKey:row.coverKey});
     });
@@ -428,7 +464,7 @@ const Gradebook = (() => {
       if (!current()) return;
       const target = find('#'+button.dataset.jump);
       target.focus({preventScroll:true});
-      target.scrollIntoView({block:'nearest'});
+      target.scrollIntoView({block:button===queueShortcut ? 'start' : 'nearest'});
     }; });
     await refresh();
     if (current() && resume && !boardRoot.contains(document.activeElement)) {
@@ -440,32 +476,77 @@ const Gradebook = (() => {
     }
   }
 
+  // The breakdown is local to the student. Never render a draft score,
+  // even if a malformed unpublished row were to contain a number.
+  const countsForMean = c => c.publishStatus === 'PUBLISHED' && !c.examState && Number.isFinite(c.score);
+
+  function meanBreakdown(items) {
+    const included = [], excluded = [];
+    for (const c of items) {
+      const published = c.publishStatus === 'PUBLISHED';
+      const counted = countsForMean(c);
+      const reason = !published ? '未公布' : c.examState === 'ABSENT' ? '缺考'
+        : c.examState === 'DEFERRED' ? '缓考' : '无分数';
+      const reference = [c.code,c.termTitle].filter(Boolean).join(' · ');
+      const entry = `<div><dt>${esc(c.name || '未命名课程')}${reference ? `<small>${esc(reference)}</small>` : ''}</dt>
+        <dd>${counted ? fmt(c.score)+' 分' : reason}</dd></div>`;
+      (counted ? included : excluded).push(entry);
+    }
+    return (included.length ? `<dl class="mean-parts" aria-label="计入均分的课程">${included.join('')}</dl>` : '') +
+      (excluded.length ? `<div class="mean-skip">
+        <h3>未计入的课程（${excluded.length} 门）</h3>
+        <dl class="mean-parts" aria-label="未计入均分的课程">${excluded.join('')}</dl>
+      </div>` : '');
+  }
+
+  // Apply the same inclusion and rounding rules to the whole transcript and search results.
+  function numericSummary(items) {
+    let count=0, zeros=0, sum=0;
+    for (const item of items) {
+      if (!countsForMean(item)) continue;
+      count++;
+      sum+=tenths(item.score);
+      if (item.score===0) zeros++;
+    }
+    return {count,zeros,sum,displayed:mean(sum,count)};
+  }
+
   function studentStrip(items, active) {
     const pub=items.filter(c=>c.publishStatus==='PUBLISHED');
-    const graded=pub.filter(c=>c.score!=null);
+    const {count,zeros,sum,displayed}=numericSummary(pub);
+    const included=count ? `${count} 门计入${zeros ? '，含 '+zeros+' 门零分' : ''}` : '暂无可计分课程';
+    const equation=count ? `<p class="mean-equation">${fmt(sum/10)} ÷ ${count} ${sum%count ? '≈' : '='} ${displayed} 分</p>` : '';
+    const guide=`<details class="mean-guide">
+      <summary>均分计算<span>${included}</span></summary>
+      ${equation}
+      <p>按全部课程计算，每门课权重相同，保留一位小数。已公布的 0 分也计入均分。</p>
+      ${meanBreakdown(items)}
+    </details>`;
+    const heading = '<section class="study-summary" aria-label="全部课程统计">' +
+      '<p class="summary-scope" hidden>全部课程统计 · 不随筛选变化</p>';
     if (Store.me.coreTeaching) {
-      return `<section class="study-summary" aria-label="全部课程统计"><dl class="folio-stats">
+      return `${heading}<dl class="folio-stats">
         <div class="metric"><dt>在读课程</dt><dd>${items.length}</dd></div>
         <div class="metric"><dt>已公布</dt><dd>${pub.length}</dd></div>
-        <div class="metric"><dt>已公布均分</dt><dd>${average(graded,'score')}</dd></div>
-      </dl></section>`;
+        <div class="metric"><dt>已公布均分</dt><dd>${displayed}</dd></div>
+      </dl>${guide}</section>`;
     }
-    return `<section class="study-summary">
+    return `${heading}
       <dl class="folio-stats">
         <div class="metric"><dt><a class="metric-link" href="#/student/grades" aria-label="查看全部在读课程，共 ${items.length} 门">在读课程</a></dt><dd>${items.length}</dd></div>
         <div class="metric"><dt><a class="metric-link" href="${active==='PUBLISHED'?'#/student/grades':'#/student/grades?status=PUBLISHED'}"
           ${active==='PUBLISHED'?'aria-current="true"':''} aria-label="${active==='PUBLISHED'?'清除已公布筛选':'查看已公布课程'}，共 ${pub.length} 门">已公布</a></dt><dd>${pub.length}</dd></div>
-        <div class="metric" title="已公布成绩按课程等权计算"><dt><a class="metric-link" href="#/student/report" aria-label="已公布均分，查看各科分数与评语">已公布均分</a></dt><dd>${average(graded,'score')}</dd></div>
-      </dl>${Insights.student(items)}</section>`;
+        <div class="metric" title="已公布成绩按课程等权计算"><dt><a class="metric-link" href="#/student/report" aria-label="已公布均分，查看各科分数与评语">已公布均分</a></dt><dd>${displayed}</dd></div>
+      </dl>${guide}${Insights.student(items)}</section>`;
   }
 
   async function transcript(retry=false) {
-    const token = Store.token, hash = location.hash;
+    const token = Store.token, hash = routeHash();
     app.innerHTML = shell({activeKey:'grades',topTitle:'个人成绩单',
       body:`<div id="report-host" aria-busy="true">${skeletonRows(3)}</div>`});
     bindShell();
     const host = document.getElementById('report-host');
-    const current = () => host.isConnected && location.hash === hash && token === Store.token;
+    const current = () => host.isConnected && routeHash() === hash && token === Store.token;
     try {
       const [me, data] = await Promise.all([api('GET','/api/student/me'), api('GET','/api/student/courses')]);
       if (!current()) return;
@@ -561,5 +642,5 @@ const Gradebook = (() => {
     const note = app.querySelector('.note-dialog[open] #note-text');
     return !!note && note.value !== note.defaultValue;
   }
-  return {board,studentStrip,transcript,exportSheet,noteEditor,noteDirty,distribution,tenths,mean};
+  return {board,studentStrip,numericSummary,transcript,exportSheet,noteEditor,noteDirty,distribution,tenths,mean};
 })();

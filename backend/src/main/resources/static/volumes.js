@@ -19,7 +19,7 @@ const Volumes=(()=>{
      <strong>${esc(c.name)}</strong><small>${esc(c.code)}</small>${art.print}</span></span>`;
  }
  function cover(c,index){
-   return `<button type="button" class="volume-cover" data-jacket="${index}" title="${esc(c.name)}" aria-label="翻阅${esc(c.name)}">${jacket(c,index)}</button>`;
+   return `<button type="button" class="volume-cover" data-jacket="${index}" title="${esc(c.name)}" aria-label="翻阅${esc(c.name)} · ${esc(c.code)} · ${esc(c.statusLabel)}">${jacket(c,index)}</button>`;
  }
  // The same spine anchors a temporary title spread and the live grade reader.
  // Keep the link native. Rendering and network requests run during the turn.
@@ -365,9 +365,12 @@ const Volumes=(()=>{
  const left=i=>`<div class="leaf left" aria-hidden="true">${jacket(books[i],numbers[i])}</div>`;
  function right(i){
    const c=books[i], published=c.publishStatus==='PUBLISHED'&&c.score!=null;
+   const explanation=c.publishStatus==='UNPUBLISHED' ? '教师公布后，这里会显示成绩。未公布的课程不计入均分。'
+     : c.examState==='DEFERRED' ? '本次为缓考，暂不计入均分。考试安排请查看课程详情。'
+     : '本次记录为缺考，不计入均分。如有疑问，请联系任课教师。';
    return `<div class="leaf right"><div class="number">${esc(c.code)}　 /　 ${esc(me.name)}</div>
     <h2${c.name.length>22?' data-long':''}>${esc(c.name)}</h2><div class="result">${published?`<span class="points">${fmtScore(c.score,true)}<small> / 100</small></span><b class="stamp">${c.passStatus==='PASSED'?'已通过':'未通过'}</b>`:`<span class="pending">${esc(c.statusLabel||'未公布')}</span>`}</div>
-    <h3>${published?'教师评语':'成绩说明'}</h3><p>${published?esc(c.feedback||'暂无评语。'):'当前没有有效分数，不计入均分。'}</p>
+    <h3>${published?'教师评语':'成绩说明'}</h3><p>${published?esc(c.feedback||'暂无评语。'):explanation}</p>
     <div class="folio"><a href="#/student/courses/${encodeURIComponent(c.courseId)}">课程详情</a><span>${volumeLabel(numbers[i])}</span></div></div>`;
  }
  function settle(i){

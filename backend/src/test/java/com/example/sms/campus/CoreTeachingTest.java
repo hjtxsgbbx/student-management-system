@@ -286,4 +286,176 @@ class CoreTeachingTest extends ApiTestSupport {
         assertThat(ok(putReq(path, admin, edit)).path("revision").asInt()).isEqualTo(1);
         expect(409, putReq(path, admin, edit));
     }
+
+    // The same four-student group is exercised under the extended policy in ResultsApiTest.
+    private String mixedMarks(int version, String exam, String absent, String deferred) {
+        return """
+                {"version":%d,"weights":{"practice":40,"routine":0,"exam":60},"rows":[
+                {"studentId":"stu_0101","examState":"REGULAR","practice":80,"exam":%s},
+                {"studentId":"stu_0102",%s},
+                {"studentId":"stu_0103",%s},
+                {"studentId":"stu_0104","examState":"REGULAR","practice":0,"exam":0}]}
+                """.formatted(version, exam, absent, deferred);
+    }
+
+    private static final String ABSENCE = "\"examState\":\"ABSENT\"";
+    private static final String DEFERRAL = "\"examState\":\"DEFERRED\"";
+    private static final String GRADED = "\"examState\":\"REGULAR\",\"practice\":80,\"exam\":90";
+    private static final String COMPONENTS = "/api/results/weights/sh_02a";
+    private static final String WEB_SHEET = "/api/teacher/courses/crs_02/scoresheets/grp_02a";
+
+    @Test void classroomCountsAllNullsAndKeepsAnExplicitZeroInTheFailingBand() throws Exception {
+        String teacher = teacherToken();
+        var saved = ok(putReq(COMPONENTS, teacher, mixedMarks(2, "null", ABSENCE, DEFERRAL)));
+        var stats = ok(getReq("/api/teacher/courses?q=WEB-101", teacher)).at("/items/0/stats");
+        assertThat(stats).isEqualTo(saved.path("courseStats"));
+        assertThat(stats.path("notRecorded").asInt(-1)).isEqualTo(3);
+        assertThat(stats.path("failed").asInt(-1)).isOne();
+        var groups = ok(getReq("/api/teacher/gradebook", teacher)).get("groups");
+        var group = java.util.stream.StreamSupport.stream(groups.spliterator(), false)
+                .filter(g -> "grp_02a".equals(g.path("groupId").asText())).findFirst().orElseThrow();
+        assertThat(group.path("recorded").asInt(-1)).isOne();
+        assertThat(group.path("below60").asInt(-1)).isOne();
+        var sheet = ok(getReq(WEB_SHEET, teacher));
+        assertThat(sheet.has("publicationHold")).isFalse();
+        assertThat(sheet.path("classRecorded").asInt(-1)).isOne();
+        assertThat(sheet.at("/scores/3/score").asDouble(-1)).isZero();
+        var missing = ok(getReq(WEB_SHEET + "?filter=missing", teacher));
+        assertThat(missing.path("total").asInt(-1)).isEqualTo(3);
+        assertThat(missing.path("recorded").asInt(-1)).isZero();
+        assertThat(missing.at("/scores/1/examState").asText()).isEqualTo("ABSENT");
+        assertThat(missing.at("/scores/2/examState").asText()).isEqualTo("DEFERRED");
+        assertThat(ok(getReq(WEB_SHEET + "?filter=failed", teacher)).at("/scores/0/studentId").asText())
+                .isEqualTo("stu_0104");
+        expect(409, postReq(WEB_SHEET + "/confirm?version=3", teacher, "{}"));
+        assertThat(ok(getReq(WEB_SHEET, teacher))).isEqualTo(sheet);
+    }
+
+    @Test void classroomKeepsDeferredAndAbsentDraftsEditableUntilActualMarksAreAvailable() throws Exception {
+        String teacher = teacherToken();
+        String student = login("s2026010103");
+        ok(putReq(COMPONENTS, teacher, mixedMarks(2, "90", ABSENCE, DEFERRAL)));
+        var before = ok(getReq(WEB_SHEET, teacher));
+        var blocked = expect(409, postReq(WEB_SHEET + "/confirm?version=3", teacher, "{}"));
+        assertThat(blocked.path("error").asText()).isEqualTo("INCOMPLETE_SHEET");
+        assertThat(blocked.at("/notRecorded/0/studentId").asText()).isEqualTo("stu_0102");
+        assertThat(blocked.at("/notRecorded/1/studentId").asText()).isEqualTo("stu_0103");
+        assertThat(ok(getReq(WEB_SHEET, teacher))).isEqualTo(before);
+        assertThat(ok(getReq("/api/student/courses?status=UNPUBLISHED", student)).toString()).contains("crs_02");
+        ok(putReq(COMPONENTS, teacher, mixedMarks(3, "90", GRADED, DEFERRAL)));
+        expect(409, postReq(WEB_SHEET + "/confirm?version=4", teacher, "{}"));
+        ok(putReq(COMPONENTS, teacher, mixedMarks(4, "90", GRADED, GRADED)));
+        ok(postReq(WEB_SHEET + "/confirm?version=5", teacher, "{}"));
+        var published = ok(getReq(WEB_SHEET, teacher));
+        assertThat(published.path("locked").asBoolean()).isTrue();
+        assertThat(published.at("/scores/3/score").asDouble(-1)).isZero();
+        var result = ok(getReq("/api/student/courses?status=PASSED", student));
+        assertThat(result.path("items")).anySatisfy(item -> {
+            assertThat(item.path("courseId").asText()).isEqualTo("crs_02");
+            assertThat(item.path("score").asDouble(-1)).isEqualTo(86);
+        });
+        expect(409, putReq(COMPONENTS, teacher, mixedMarks(6, "80", GRADED, GRADED)));
+        assertThat(ok(getReq(WEB_SHEET, teacher))).isEqualTo(published);
+    }
+
+    @Test void classroomWillNotFinalizeAnApprovedDeferralFromAnExistingDraft() throws Exception {
+        jdbc.update("UPDATE campus_term SET ends_on='2099-12-31' WHERE term_id='term_autumn'");
+        jdbc.update("UPDATE campus_session SET session_date='2030-06-01' WHERE session_id='exam_01'");
+        String teacher = teacherToken();
+        String requests = "/api/academic/requests";
+        String id = ok(postReq(requests, studentToken(), """
+                {"kind":"DEFER","reason":"病假须核实","sessionId":"exam_01","evidence":"校医院证明 A01"}
+                """)).get("id").asText();
+        String decision = requests + "/" + id + "/decision";
+        String approve = """
+                {"action":"APPROVE","version":%d,"note":"已查阅记录"}
+                """;
+        assertThat(ok(postReq(decision, teacher, approve.formatted(1))).path("status").asText()).isEqualTo("OFFICE");
+        assertThat(ok(postReq(decision, login("admin01"), approve.formatted(2))).path("status").asText())
+                .isEqualTo("APPROVED");
+        String sheet = "/api/teacher/courses/crs_01/scoresheets/grp_01a";
+        var before = ok(getReq(sheet, teacher));
+        assertThat(before.path("classRecorded").asInt(-1)).isEqualTo(3);
+        assertThat(before.at("/scores/0/examState").asText()).isEqualTo("DEFERRED");
+        String hold = before.path("publicationHold").asText();
+        assertThat(hold).contains("已批准缓考", "教务", "扩展模式");
+        assertThat(ok(getReq(sheet + "?page=2&pageSize=1", teacher)).path("publicationHold").asText())
+                .isEqualTo(hold);
+        var edit = expect(409, putReq(sheet, teacher, """
+                {"version":7,"scores":[{"studentId":"stu_0101","score":90}]}
+                """));
+        assertThat(edit.path("error").asText()).isEqualTo("DEFER_APPROVED");
+        assertThat(edit.path("message").asText()).isEqualTo(hold);
+        assertThat(before.path("version").asInt()).isEqualTo(7);
+        assertThat(before.path("locked").asBoolean(true)).isFalse();
+        var response = expect(409, postReq(sheet + "/confirm?version=7", teacher, "{}"));
+        assertThat(response.path("error").asText()).isEqualTo("INCOMPLETE_SHEET");
+        assertThat(response.at("/notRecorded/0/studentId").asText()).isEqualTo("stu_0101");
+        assertThat(ok(getReq(sheet, teacher))).isEqualTo(before);
+
+        // A hold applies to publication. Work on another learner must still survive a full-class save.
+        var draft = om.createObjectNode().put("version", 7);
+        var rows = draft.putArray("scores");
+        for (var original : before.path("scores")) {
+            rows.addObject().put("studentId", original.path("studentId").asText()).set("score", original.get("score"));
+        }
+        ((ObjectNode) rows.get(3)).put("score", 89);
+        draft.putArray("editedStudentIds").add(rows.at("/3/studentId").asText());
+        ok(putReq(sheet, teacher, draft.toString()));
+        var saved = ok(getReq(sheet, teacher));
+        assertThat(saved.path("version").asInt()).isEqualTo(8);
+        assertThat(saved.path("publicationHold").asText()).isEqualTo(hold);
+        assertThat(saved.at("/scores/3/score").asDouble(-1)).isEqualTo(89);
+        assertThat(saved.at("/scores/0/examState").asText()).isEqualTo("DEFERRED");
+        assertThat(saved.at("/scores/0/score").isNull()).isTrue();
+        assertThat(saved.at("/scores/1/score").asDouble(-1)).isZero();
+        expect(409, postReq(sheet + "/confirm?version=8", teacher, "{}"));
+        assertThat(ok(getReq(sheet, teacher))).isEqualTo(saved);
+    }
+
+    @Test void fourStudentExampleCountsZeroButNeverTreatsABlankAsFailure() throws Exception {
+        String teacher = teacherToken();
+        var initial = ok(getReq(WEB_SHEET, teacher));
+        assertThat(initial.path("classTotal").asInt(-1)).isEqualTo(4);
+        assertThat(initial.at("/scores/0/score").isNull()).isTrue();
+        assertThat(initial.at("/scores/1/score").asDouble(-1)).isZero();
+        assertThat(initial.at("/scores/2/score").asDouble(-1)).isEqualTo(59.9);
+        assertThat(initial.at("/scores/3/score").asDouble(-1)).isEqualTo(60);
+        assertThat(initial.path("version").asInt()).isEqualTo(2);
+        assertWebStats(teacher, 1, 2);
+
+        int version = 2;
+        for (boolean clearZero : new boolean[]{true, false}) {
+            var request = om.createObjectNode().put("version", version);
+            var rows = request.putArray("scores");
+            for (var row : initial.path("scores")) {
+                rows.addObject().put("studentId", row.path("studentId").asText()).set("score", row.get("score"));
+            }
+            if (clearZero) ((ObjectNode) rows.get(1)).putNull("score");
+            request.putArray("editedStudentIds").add(rows.at("/1/studentId").asText());
+            var saved = ok(putReq(WEB_SHEET, teacher, request.toString()));
+            version++;
+            assertThat(saved.path("version").asInt()).isEqualTo(version);
+            assertThat(saved.path("courseStats"))
+                    .isEqualTo(assertWebStats(teacher, clearZero ? 2 : 1, clearZero ? 1 : 2));
+            var readBack = ok(getReq(WEB_SHEET, teacher));
+            if (clearZero) assertThat(readBack.at("/scores/1/score").isNull()).isTrue();
+            else assertThat(readBack.at("/scores/1/score").asDouble(-1)).isZero();
+            var missing = expect(409, postReq(WEB_SHEET + "/confirm?version=" + version, teacher, "{}"));
+            assertThat(missing.path("error").asText()).isEqualTo("INCOMPLETE_SHEET");
+            assertThat(missing.path("notRecorded").size()).isEqualTo(clearZero ? 2 : 1);
+            assertThat(ok(getReq(WEB_SHEET, teacher))).isEqualTo(readBack);
+        }
+    }
+
+    private com.fasterxml.jackson.databind.JsonNode assertWebStats(String teacher, int missing, int failed)
+            throws Exception {
+        var course = ok(getReq("/api/teacher/courses?q=WEB-101", teacher)).at("/items/0");
+        assertThat(course.path("courseId").asText()).isEqualTo("crs_02");
+        var stats = course.path("stats");
+        assertThat(stats.path("totalStudents").asInt(-1)).isEqualTo(4);
+        assertThat(stats.path("notRecorded").asInt(-1)).isEqualTo(missing);
+        assertThat(stats.path("failed").asInt(-1)).isEqualTo(failed);
+        return stats;
+    }
 }

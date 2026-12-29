@@ -3,7 +3,8 @@
 <mapper namespace="com.example.sms.mapper.GradebookMapper">
     <select id="findGroups" resultType="com.example.sms.gradebook.GroupSummary">
         SELECT c.course_id, COALESCE(o.subject_code,c.code) AS code, c.name AS course_name, g.group_id, g.class_name_snapshot AS class_name,
-               sh.status, COUNT(m.student_id) AS members, COUNT(s.score) + COUNT(rc.exam_state) AS recorded,
+               sh.status, COUNT(m.student_id) AS members,
+               COUNT(s.score) <if test="!coreTeaching">+ COUNT(rc.exam_state)</if> AS recorded,
                COALESCE(SUM(s.score), 0) AS points,
                SUM(CASE WHEN s.score &lt; 60 THEN 1 ELSE 0 END) AS below60,
                SUM(CASE WHEN s.score &gt;= 60 AND s.score &lt; 70 THEN 1 ELSE 0 END) AS from60,

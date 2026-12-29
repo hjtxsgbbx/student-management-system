@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import re
 from pathlib import Path
 from time import perf_counter
 
@@ -26,7 +27,9 @@ def attempt(ctx, base, log, output):
         tab.on("pageerror", lambda exc: log["errors"].append(exc.name))
     page.goto(base + "/#/login")
     login(page, ("teacher01", "123456"))
-    expect(page).to_have_url(base + "/#/teacher/dashboard")
+    # The baseline build uses the legacy fragment. Both runs must open the same board.
+    expect(page).to_have_url(re.compile(re.escape(base) + r"/(?:#/)?teacher/dashboard$"))
+    expect(page.locator(".core-home")).to_be_visible()
     url = base + "/#/teacher/courses/crs_01?group=grp_01b"
     for tab in page, other:
         tab.goto(url)

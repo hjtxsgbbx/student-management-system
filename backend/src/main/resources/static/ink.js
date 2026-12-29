@@ -190,6 +190,15 @@ const Ink = (() => {
     for (const [id, {el, r}] of after) {
       const old = before.get(id)?.r;
       if (!old || (r.x === old.x && r.y === old.y)) continue;
+      // Keep a filtered grade, its course and its tap target in the same place.
+      // Draw on the row separator so a zero or a failing mark never fades.
+      if (el.matches('.student-courses tr')) {
+        cue(el, [
+          {boxShadow:'inset 0 -2px color-mix(in srgb, var(--jade) 68%, transparent)'},
+          {boxShadow:'inset 0 0 transparent'}
+        ],230,'filter');
+        continue;
+      }
       const dy=crossing?0:Math.sign(old.y-r.y)*Math.min(Math.abs(old.y-r.y),r.height*.10,9);
       cue(el,[{translate:`0 ${dy}px`,opacity:.68},
         {translate:'0 0',opacity:1}],230,'filter');

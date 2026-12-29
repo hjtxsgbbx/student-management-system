@@ -29,18 +29,37 @@ LAYOUT = """() => {
         '.study-kicker span,.study-title h1,.grade-actions a,.grade-actions summary,.study-breakdown button,'+
         '.student-courses .row-link,.student-courses td,.rail a,.sheet-tools button,'+
         '.workspace-tabs button,.footbar button,.score-table td,.score-input,.expand-score,.context-trigger,'+
-        '#student-match-count,#group-select,.sheet-completion'
+        '#student-match-count,#group-select,.sheet-group-name,.sheet-completion'
     )).filter(e=>e.getClientRects().length && e.offsetHeight);
+    const group=document.querySelector('#group-select'), total=document.querySelector('#student-match-count');
+    const label=document.querySelector('.sheet-group-name');
+    // At phone widths the native control receives taps. Its transparent, single-line
+    // text is replaced by a visible wrapping label. Check every line and its hit area.
+    const overlay=group && getComputedStyle(group).opacity==='0';
     const clipping=elements.filter(el=>
-        (el.scrollWidth>el.clientWidth+2 && el.clientWidth>0 && !el.matches('input')) ||
+        (el.scrollWidth>el.clientWidth+2 && el.clientWidth>0 && !el.matches('input') &&
+            !(el===group && overlay)) ||
         el.getBoundingClientRect().right>innerWidth+1 || el.getBoundingClientRect().left< -1
     ).map(el=>({tag:el.tagName,key:el.id || el.className,extra:el.scrollWidth-el.clientWidth}));
-    const group=document.querySelector('#group-select'), total=document.querySelector('#student-match-count');
-    let overlap=null, countLines=null;
+    let overlap=null, countLines=null, picker=null;
     if(group){
         const a=group.getBoundingClientRect(), b=document.querySelector('.sheet-completion').getBoundingClientRect();
         overlap=Math.min(a.right,b.right)>Math.max(a.left,b.left)+1 &&
             Math.min(a.bottom,b.bottom)>Math.max(a.top,b.top)+1;
+        if(overlay){
+            const range=document.createRange();
+            range.selectNodeContents(label);
+            const lines=[...range.getClientRects()];
+            picker={nativeOverflow:group.scrollWidth-group.clientWidth, lines:lines.length,
+                matches:label.innerText.trim()===group.selectedOptions[0].text.trim(),
+                visible:label.checkVisibility({opacityProperty:true,visibilityProperty:true}) &&
+                    lines.length>0 && lines.every(r=>r.left>=a.left-1 && r.right<=a.right+1 &&
+                        r.top>=a.top-1 && r.bottom<=a.bottom+1),
+                tappable:a.height>=44 && a.width>=44 && !group.disabled &&
+                    document.elementFromPoint(a.left+a.width/2, a.top+a.height/2)===group};
+            if(!picker.visible || !picker.matches || !picker.tappable)
+                clipping.push({key:'sheet-group-name',picker});
+        }
     }
     if(total){
         const r=document.createRange();
@@ -57,7 +76,27 @@ LAYOUT = """() => {
             glyphs.left<box.left-1 || glyphs.right>box.right+1) wrappedMarks.push(mark.textContent);
     }
     const body=document.querySelector('.body');
-    return {inspected:elements.length,clipping,overlap,countLines,documentOverflow:document.documentElement.scrollWidth-innerWidth,
+    const search=document.querySelector('#student-course-search');
+    let hint=null;
+    if(search){
+        const style=getComputedStyle(search,'::placeholder'), box=getComputedStyle(search);
+        const measure=document.createElement('canvas').getContext('2d');
+        measure.font=style.fontWeight+' '+style.fontSize+' '+style.fontFamily;
+        hint={text:search.placeholder, width:measure.measureText(search.placeholder).width,
+            space:search.clientWidth-parseFloat(box.paddingLeft)-parseFloat(box.paddingRight)};
+    }
+    const first=document.querySelector('.score-input');
+    let firstMark=null;
+    if(first){
+        const row=first.closest('tr').getBoundingClientRect(), box=first.getBoundingClientRect();
+        const bar=document.querySelector('.footbar').getBoundingClientRect();
+        const sno=document.createRange();
+        sno.selectNodeContents(first.closest('tr').querySelector('td.mono'));
+        firstMark={rowBottom:row.bottom, stop:bar.top, numberLines:sno.getClientRects().length,
+            visible:row.top>=body.getBoundingClientRect().top && row.bottom<=bar.top &&
+                document.elementFromPoint(box.x+box.width/2,box.y+box.height/2)===first};
+    }
+    return {inspected:elements.length,clipping,overlap,countLines,picker,firstMark,hint,documentOverflow:document.documentElement.scrollWidth-innerWidth,
         scrollerOverflow:body.scrollWidth-body.clientWidth,wrappedMarks};
 }"""
 SAMPLE = """async () => {
@@ -77,11 +116,15 @@ SAMPLE = """async () => {
 
 
 def observe(page, report, output, role):
+    selector = ".student-courses tr[data-order]" if role == "student" else ".score-input"
+    # A fragment navigation may return before the score sheet has replaced the home page.
+    expect(page.locator(selector).first).to_be_visible()
+    address = page.url
     for width, height in [(320, 568), (390, 844)]:
         for percent in (100, 130, 150):
             page.set_viewport_size({"width": width, "height": height})
             page.reload()
-            selector = ".student-courses tr[data-order]" if role == "student" else ".score-input"
+            expect(page).to_have_url(address)
             expect(page.locator(selector).first).to_be_visible()
             at_rest(page)
             n = page.evaluate(GROW, percent/100) if percent > 100 else 0
@@ -137,8 +180,10 @@ def main():
     for key, result in report["layouts"].items():
         if key.startswith("student-"):
             assert result["countLines"] == 1 and not result["wrappedMarks"], (key, result)
+            assert result["hint"]["text"] and result["hint"]["width"] <= result["hint"]["space"], (key, result)
         else:
-            assert result["overlap"] is False, (key, result)
+            assert result["overlap"] is False and result["firstMark"]["visible"], (key, result)
+            assert result["firstMark"]["numberLines"] == 1, (key, result)
 
 
 if __name__ == "__main__":

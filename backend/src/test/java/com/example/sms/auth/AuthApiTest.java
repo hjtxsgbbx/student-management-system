@@ -11,9 +11,22 @@ import org.springframework.http.MediaType;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** E1-1 / E1-2 / E2-1 与 X-01 权限边界（BR01、BR02、BR14）。 */
 class AuthApiTest extends ApiTestSupport {
+
+    @Test
+    @DisplayName("课堂登录落点可直接刷新，匿名页面只转交静态外壳")
+    void classroomEntryForwardsOnlyTheShell() throws Exception {
+        for (String path : List.of("/teacher/dashboard", "/student/grades")) {
+            mvc.perform(get(path))
+                    .andExpect(status().isOk())
+                    .andExpect(forwardedUrl("/index.html"));
+        }
+        mvc.perform(get("/api/me")).andExpect(status().isUnauthorized());
+    }
 
     @Test
     @DisplayName("教师登录：返回 TEACHER 与教师落点；登录名两端空格被忽略")

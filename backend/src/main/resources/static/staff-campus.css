@@ -116,6 +116,27 @@
   .shell.staff .edu[data-area=home] #campus-view {column-gap:4.4vw;row-gap:22px}
   .staff .edu .edu-grid {gap:26px}
 }
+/* Keep the four approval destinations in view on short laptop screens. */
+@media screen and (min-width:1100px) {
+  .shell.staff .edu[data-area=home] #campus-view:has(> .office-filters) {
+    row-gap:14px;
+    & .shan-overview {margin-bottom:0}
+    & .edu-hero {min-height:clamp(186px,26vh,280px);padding-block:16px;gap:8px}
+    & .edu-hero h1 {font-size:clamp(40px,5.8vh,60px);margin-bottom:4px}
+    & .edu-metrics a {min-height:80px;padding-block:8px}
+    & .office-filters {margin:0}
+    & .office-filters .edu-toolbar {margin:0;align-items:center}
+    & .office-filters label {
+      display:flex;align-items:center;gap:14px;min-height:44px;font-size:14px;color:var(--ink-2);white-space:nowrap;
+    }
+    & [data-office-term] {
+      width:auto;min-height:44px;max-width:min(36em,60vw);font-weight:600;color:var(--jade);
+      background-color:transparent;border-color:transparent;
+    }
+    & [data-office-term]:hover {border-color:var(--line)}
+    & .office-range {margin:0}
+  }
+}
 @media screen and (max-width:790px) {
   .staff .edu .shan-overview .edu-hero {min-height:226px;padding:22px 0}
   .staff .edu .edu-hero>span {font-size:12px;letter-spacing:.03em;gap:6px}
